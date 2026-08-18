@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "proptech/evidence-receipt/1.0.0",
+  "title": "PropTech Evidence Receipt",
+  "description": "Exact-revision evidence object per Mandate §8.3. Claims without inspectable evidence remain UNVERIFIED (Invariant 4).",
+  "type": "object",
+  "required": ["id", "work_package", "revisions", "toolchain", "method", "totals",
+               "timestamps", "roles", "verdict"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^EV-[0-9]{4}$" },
+    "work_package": { "type": "string", "pattern": "^WP-[0-9]{4}$" },
+    "requirements": { "type": "array", "items": { "type": "string" } },
+    "revisions": {
+      "type": "object",
+      "required": ["evaluated_commit"],
+      "properties": {
+        "source_head": { "type": ["string", "null"] },
+        "target_base": { "type": ["string", "null"] },
+        "merge_base": { "type": ["string", "null"] },
+        "merge_method": { "type": ["string", "null"] },
+        "evaluated_commit": { "type": "string" },
+        "result_tree": { "type": ["string", "null"] }
+      }
+    },
+    "digests": { "type": "object", "additionalProperties": { "type": "string" } },
+    "environment": { "type": ["string", "null"] },
+    "versions": {
+      "type": "object",
+      "description": "policy / schema / model / dataset / configuration versions in force",
+      "additionalProperties": { "type": "string" }
+    },
+    "test_epoch": { "type": ["string", "null"] },
+    "totals": {
+      "type": "object",
+      "properties": {
+        "tests_run": { "type": ["integer", "null"] },
+        "passed": { "type": ["integer", "null"] },
+        "failed": { "type": ["integer", "null"] },
+        "scans": { "type": ["integer", "null"] }
+      }
+    },
+    "method": { "type": "array", "items": { "type": "string" }, "minItems": 1,
+                "description": "Reproducible commands or evaluation method" },
+    "timestamps": {
+      "type": "object",
+      "required": ["produced_utc"],
+      "properties": { "produced_utc": { "type": "string" } }
+    },
+    "roles": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+    "findings": { "type": "array", "items": { "type": "string" } },
+    "limitations": { "type": "array", "items": { "type": "string" } },
+    "exceptions": { "type": "array", "items": { "type": "string" } },
+    "expiry": { "type": ["string", "null"] },
+    "verdict": { "type": "string",
+                 "enum": ["PASS", "PASS_WITH_CONDITIONS", "FAIL", "UNVERIFIED",
+                          "UNKNOWN", "NOT_MEASURABLE", "NOT_APPLICABLE"] },
+    "invalidation_triggers": { "type": "array", "items": { "type": "string" } }
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "proptech/ballot/1.0.0",
+  "title": "PropTech Autonomous Ballot",
+  "description": "Machine-verifiable decision record per Mandate §6.3. A ballot must not approve the mechanism that grants its own voters new authority.",
+  "type": "object",
+  "required": ["id", "decision", "artifact", "eligible_roles", "quorum", "votes", "disposition"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^BALLOT-[0-9]{4}$" },
+    "decision": { "type": "string", "minLength": 10, "description": "Exact decision statement" },
+    "artifact": {
+      "type": "object",
+      "required": ["revision"],
+      "properties": {
+        "revision": { "type": "string" },
+        "digest": { "type": ["string", "null"] },
+        "description": { "type": "string" }
+      }
+    },
+    "risk_class": { "type": "string", "enum": ["R1", "R2", "R3", "R4"] },
+    "eligible_roles": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+    "quorum": { "type": "integer", "minimum": 1 },
+    "threshold": { "type": "string" },
+    "votes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["role", "vote"],
+        "properties": {
+          "role": { "type": "string" },
+          "vote": { "type": "string", "enum": ["APPROVE", "APPROVE_WITH_CONDITIONS", "REJECT", "ABSTAIN"] },
+          "conditions": { "type": "array", "items": { "type": "string" } },
+          "runtime_identity": { "type": "string" }
+        }
+      }
+    },
+    "conflicts_and_recusals": { "type": "array", "items": { "type": "string" } },
+    "independence_limitation": { "type": ["string", "null"],
+      "description": "Recorded honestly when voters share a runtime (§5.1); such ballots cannot exceed the authority the matrix grants single-runtime operation" },
+    "evidence": { "type": "array", "items": { "type": "string" } },
+    "expiry": { "type": ["string", "null"] },
+    "invalidated_when": { "type": "array", "items": { "type": "string" } },
+    "disposition": { "type": "string",
+                     "enum": ["APPROVED", "APPROVED_WITH_CONDITIONS", "REJECTED", "EXPIRED", "INVALIDATED", "PENDING"] }
+  },
+  "additionalProperties": false
+}

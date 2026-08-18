@@ -1,0 +1,36 @@
+# Stage State — PropTech Advancement Ladder
+
+**Governed by:** `/AGENTS.md` §10–§11 · Append-only round log at the bottom.
+
+## Honest current determination (2026-08-19, Round 1)
+
+**Current stage: 0 — Autonomous Bootstrap and Governance (IN_PROGRESS).**
+
+The repository holds *out-of-order verified assets* produced before this mandate
+took effect. Per §11 rule 2 they are retained as verified research/implementation
+running ahead — they do not grant stage labels:
+
+| Stage | Status | Evidence / gap |
+| --- | --- | --- |
+| 0 Bootstrap | IN_PROGRESS (this round) | Schemas, authority matrix, stage machine now exist; admission-control gap tracked as condition C-1 |
+| 1 Discovery | NOT_STARTED | No charter, stakeholder map, or success indicators. `docs/asset-evaluation-flow.md` is design input, not discovery evidence |
+| 2 PRD | NOT_STARTED | No baselined PRD, no measurable acceptance criteria, no NFR thresholds, no RTM |
+| 3 Backlog | NOT_STARTED | Depends on Stage 2 |
+| 4 Architecture/Tech Freeze | PARTIAL (ahead) | `docs/technology-freeze.md` = TF-001, operator-ratified APPROVED_WITH_CONDITIONS; mandate Stage 4 additionally requires ADRs, NFR satisfaction proof, fitness functions — cannot claim ARCHITECTURE_AND_TECH_FROZEN |
+| 5 Solution design | PARTIAL (ahead) | `docs/land-title-database-design.md` (complete, reviewed by operator delivery); not yet traced to requirements |
+| 6 Secure design | NOT_STARTED | No threat model, no privacy assessment |
+| 7 Implementation planning | PARTIAL (ahead) | CI (SHA-pinned, fail-closed on gates it has), podman env live, Alembic baseline executed |
+| 8 Development | FRAGMENT (ahead) | Valuation engine + golden vectors GV-001..004, 11 tests green — verified but not requirement-traced |
+| 9–14 | NOT_STARTED | — |
+
+**Contradiction register:** none open. (R-01 resolved: TF-001 assumed a bOPEN OIDC
+dependency; mandate §16 forbids importing bOPEN semantics but §2 requires
+authentication. Ruling recorded in Round 1 report: TF-001's *technology* choices
+stand; identity-provider integration is re-decided at Stage 4 completion with
+bOPEN as one candidate — an external-platform decision, not an inherited fact.)
+
+## Round log (append-only)
+
+| Round | Date | Verdict | Stage | Head | Summary |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 2026-08-19 | ADVANCED | 0 | (recorded in ROUND-0001) | Mandate adopted as /AGENTS.md; prior contract superseded to docs/governance/; WP/evidence/ballot schemas authored + validated; authority matrix + stage machine established; README added; governance validation wired into CI. Stage 0 gate NOT claimed: condition C-1 (mechanical WP admission control) open |

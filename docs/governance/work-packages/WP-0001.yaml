@@ -1,0 +1,67 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0001
+stage: 0
+objective: "Establish the Stage 0 fail-closed operating foundation: adopt the operator mandate as /AGENTS.md, author durable work/evidence/ballot schemas, authority matrix, stage state machine, root README, and wire deterministic governance validation into CI."
+outcome: "Repository operates under the Master Mandate with machine-validated governance contracts; every subsequent material change can bind to a schema-valid Work Package."
+problem: "Verified 2026-08-19: repo had implementation fragments but no governance schemas, no authority matrix, no stage machine, no README — Stage 0 outputs absent; mandate execution impossible without them."
+scope:
+  in:
+    - "/AGENTS.md adoption and supersession of the prior contract (preserved, immutable)"
+    - "contracts/schemas: work-package, evidence-receipt, ballot (JSON Schema 2020-12)"
+    - "docs/governance: authority-matrix, stage-state, this WP, round report"
+    - "README.md (root)"
+    - "CI: governance-contract validation step"
+  out:
+    - "Stage 1+ artifacts (charter, PRD, RTM)"
+    - "Mechanical commit-to-WP admission enforcement (condition C-1, next round)"
+    - "Any application/product code change"
+requirements: ["Mandate §10 Stage 0 required outputs"]
+risks: ["Single-runtime independence limitation (recorded in authority-matrix)"]
+authority:
+  risk_class: R1
+  grant: "Operator-issued Master Mandate §16 initial execution instruction (2026-08-19); governance-doc additions are reversible documentation changes; /AGENTS.md installation executes the operator's explicit delivery of that exact content"
+  protected_surfaces_touched: ["/AGENTS.md (operator-supplied content, verbatim adoption)", "contracts/schemas/", ".github/workflows/ci.yml (additive validation step)"]
+roles:
+  proposer: "Governor/Orchestrator (this runtime)"
+  implementer: "Implementation Agent (this runtime)"
+  reviewer: "Deterministic gates (CI on pushed revision)"
+  verifier: "CI + jsonschema meta/instance validation; operator retains post-hoc review"
+  conflict_analysis: "Single runtime performs proposer+implementer; permitted for R1 per authority-matrix; independent leg = deterministic CI on the exact pushed revision."
+dependencies:
+  - ref: "Operator mandate delivery (2026-08-19 message)"
+    status: MET
+  - ref: "Verified baseline commit 8d4e673 (CI green)"
+    status: MET
+affected:
+  domains: ["governance", "repository"]
+  files: ["AGENTS.md", "README.md", "contracts/schemas/*", "docs/governance/*", ".github/workflows/ci.yml", "apps/api/tests/test_governance_contracts.py", "apps/api/pyproject.toml", "apps/api/uv.lock"]
+budget:
+  timebox: "one advancement round (single session turn)"
+  retry_limit: 3
+  circuit_breaker: "Any CI failure not fixed in 3 attempts quarantines the failing artifact and ships the remainder"
+acceptance_criteria:
+  - "All three schemas meta-validate against JSON Schema 2020-12"
+  - "WP-0001 itself validates against work-package.schema.json"
+  - "CI runs governance validation and is green on the pushed revision"
+  - "Prior contract preserved at docs/governance/PTBST-T01-AE-AGENTS-001.md with supersession banner; git history intact"
+  - "README.md states product identity, §4.2 boundary disclaimers, and verified baseline"
+tests:
+  positive: ["test_governance_contracts.py: schema meta-validation, WP-0001 instance validation"]
+  negative: ["test_governance_contracts.py: invalid WP (missing rollback) rejected"]
+  regression: ["Existing 11 API tests remain green"]
+obligations:
+  privacy: "No personal data introduced"
+  security: "No secrets; CI actions remain SHA-pinned"
+  legal: "README carries §4.2 not-a-certified-valuation disclaimer"
+  data_quality: "N/A this WP"
+  accessibility: "N/A this WP"
+evidence_obligations:
+  - "EV entry embedded in ROUND-0001 report: commands, totals, evaluated commit"
+  - "CI run URL/status on pushed revision"
+rollback: "git revert of the round's commits restores the prior baseline (8d4e673); superseded contract already preserved, no data mutation involved"
+completion_conditions:
+  - "Acceptance criteria all pass on the pushed main revision"
+invalidation_conditions:
+  - "Operator amends or withdraws the mandate"
+  - "Schema versions change (new WPs must reference the new version)"
+status: IN_PROGRESS

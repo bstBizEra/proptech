@@ -1,0 +1,106 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "proptech/work-package/1.0.0",
+  "title": "PropTech Work Package",
+  "description": "Durable work contract per Mandate §8.1. No ticket, no material work (Invariant 2).",
+  "type": "object",
+  "required": ["id", "stage", "objective", "outcome", "scope", "authority", "roles",
+               "dependencies", "budget", "acceptance_criteria", "evidence_obligations",
+               "rollback", "completion_conditions", "status"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^WP-[0-9]{4}$" },
+    "stage": { "type": "integer", "minimum": 0, "maximum": 14 },
+    "objective": { "type": "string", "minLength": 10 },
+    "outcome": { "type": "string", "description": "Measurable product outcome" },
+    "problem": { "type": "string", "description": "Verified problem or opportunity" },
+    "scope": {
+      "type": "object",
+      "required": ["in", "out"],
+      "properties": {
+        "in": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+        "out": { "type": "array", "items": { "type": "string" }, "minItems": 1 }
+      }
+    },
+    "requirements": { "type": "array", "items": { "type": "string" } },
+    "risks": { "type": "array", "items": { "type": "string" } },
+    "authority": {
+      "type": "object",
+      "required": ["risk_class", "grant"],
+      "properties": {
+        "risk_class": { "type": "string", "enum": ["R0", "R1", "R2", "R3", "R4"] },
+        "grant": { "type": "string", "description": "The effective authority covering this work" },
+        "protected_surfaces_touched": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "roles": {
+      "type": "object",
+      "required": ["proposer", "implementer", "verifier"],
+      "properties": {
+        "proposer": { "type": "string" },
+        "implementer": { "type": "string" },
+        "reviewer": { "type": "string" },
+        "verifier": { "type": "string", "description": "Must be independent of implementer for material change (§5.1); deterministic gates count when policy permits" },
+        "conflict_analysis": { "type": "string" }
+      }
+    },
+    "dependencies": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["ref", "status"],
+        "properties": {
+          "ref": { "type": "string" },
+          "status": { "type": "string", "enum": ["MET", "PENDING", "BLOCKED"] }
+        }
+      }
+    },
+    "affected": {
+      "type": "object",
+      "properties": {
+        "domains": { "type": "array", "items": { "type": "string" } },
+        "files": { "type": "array", "items": { "type": "string" } },
+        "apis": { "type": "array", "items": { "type": "string" } },
+        "data": { "type": "array", "items": { "type": "string" } },
+        "infrastructure": { "type": "array", "items": { "type": "string" } },
+        "users": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "budget": {
+      "type": "object",
+      "required": ["timebox", "retry_limit"],
+      "properties": {
+        "timebox": { "type": "string" },
+        "retry_limit": { "type": "integer", "minimum": 0 },
+        "circuit_breaker": { "type": "string" }
+      }
+    },
+    "acceptance_criteria": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+    "tests": {
+      "type": "object",
+      "properties": {
+        "positive": { "type": "array", "items": { "type": "string" } },
+        "negative": { "type": "array", "items": { "type": "string" } },
+        "boundary": { "type": "array", "items": { "type": "string" } },
+        "adversarial": { "type": "array", "items": { "type": "string" } },
+        "recovery": { "type": "array", "items": { "type": "string" } },
+        "regression": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "obligations": {
+      "type": "object",
+      "properties": {
+        "privacy": { "type": "string" },
+        "security": { "type": "string" },
+        "legal": { "type": "string" },
+        "data_quality": { "type": "string" },
+        "accessibility": { "type": "string" }
+      }
+    },
+    "evidence_obligations": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+    "rollback": { "type": "string", "minLength": 5 },
+    "completion_conditions": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+    "invalidation_conditions": { "type": "array", "items": { "type": "string" } },
+    "status": { "type": "string", "enum": ["DRAFT", "READY", "IN_PROGRESS", "BLOCKED_BY_DEPENDENCY", "BLOCKED_BY_EXTERNAL_AUTHORITY", "DONE", "SUPERSEDED", "RETIRED"] }
+  },
+  "additionalProperties": false
+}
