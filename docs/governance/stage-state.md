@@ -33,4 +33,4 @@ bOPEN as one candidate — an external-platform decision, not an inherited fact.
 
 | Round | Date | Verdict | Stage | Head | Summary |
 | --- | --- | --- | --- | --- | --- |
-| 1 | 2026-08-19 | ADVANCED | 0 | (recorded in ROUND-0001) | Mandate adopted as /AGENTS.md; prior contract superseded to docs/governance/; WP/evidence/ballot schemas authored + validated; authority matrix + stage machine established; README added; governance validation wired into CI. Stage 0 gate NOT claimed: condition C-1 (mechanical WP admission control) open |
+| 1 | 2026-08-19 | ADVANCED | 0 | `dc4e1bc` | Mandate adopted as /AGENTS.md; prior contract superseded to docs/governance/; WP/evidence/ballot schemas authored + validated; authority matrix + stage machine established; README added; governance validation wired into CI. Stage 0 gate NOT claimed: condition C-1 (mechanical WP admission control) open |
