@@ -1,0 +1,140 @@
+{
+  "golden_vector_set": "contracts/valuation/golden-vectors-v1",
+  "version": "1.0.0",
+  "rounding_policy": "exact intermediate arithmetic; quantize each published figure to 4dp ROUND_HALF_UP",
+  "calculation_timestamp": "2026-08-19T00:00:00Z",
+  "vectors": [
+    {
+      "id": "GV-001",
+      "description": "Clean baseline, no adjustments, no building",
+      "inputs": {
+        "eligible_area_sqm": "400.0000",
+        "reference_unit_price": "1500000.0000",
+        "currency": "LAK",
+        "adjustments": [],
+        "depreciated_building_value": "0",
+        "ruleset_version": "RS-2026-08-19.1",
+        "market_dataset_version": "MD-TEST-1"
+      },
+      "expected": {
+        "model_version": "R1-DETERMINISTIC-1.0",
+        "land_baseline": "600000000.0000",
+        "adjusted_land_value": "600000000.0000",
+        "indicative_asset_value": "600000000.0000",
+        "input_digest": "917acddc784ed61998acfa1036f6836e365081b61b897efd1586bb69a1261e4b",
+        "result_digest": "2106da9b959b2a71114a1b803e3f1e50fea99ba03eb6678242ae86808c3df30c"
+      }
+    },
+    {
+      "id": "GV-002",
+      "description": "Two adjustments: +10% frontage, -7% irregular plot",
+      "inputs": {
+        "eligible_area_sqm": "400.0000",
+        "reference_unit_price": "1500000.0000",
+        "currency": "LAK",
+        "adjustments": [
+          {
+            "criterion_code": "MAIN_ROAD_FRONTAGE",
+            "criterion_version": "v1",
+            "rate": "0.10"
+          },
+          {
+            "criterion_code": "IRREGULAR_PLOT",
+            "criterion_version": "v1",
+            "rate": "-0.07"
+          }
+        ],
+        "depreciated_building_value": "0",
+        "ruleset_version": "RS-2026-08-19.1",
+        "market_dataset_version": "MD-TEST-1"
+      },
+      "expected": {
+        "model_version": "R1-DETERMINISTIC-1.0",
+        "land_baseline": "600000000.0000",
+        "adjusted_land_value": "613800000.0000",
+        "indicative_asset_value": "613800000.0000",
+        "input_digest": "b383d9c3dce5736c8e178deefb6e9c96d6efe9b0c836510783d966129bc21483",
+        "result_digest": "01aaba4b9feffe51868be615e99625023fc8eea6e5109e1e5cc4d8609059225f"
+      }
+    },
+    {
+      "id": "GV-003",
+      "description": "All six design-doc example adjustments plus building value",
+      "inputs": {
+        "eligible_area_sqm": "400.0000",
+        "reference_unit_price": "1500000.0000",
+        "currency": "LAK",
+        "adjustments": [
+          {
+            "criterion_code": "MAIN_ROAD_FRONTAGE",
+            "criterion_version": "v1",
+            "rate": "0.10"
+          },
+          {
+            "criterion_code": "COMMERCIAL_ZONE",
+            "criterion_version": "v1",
+            "rate": "0.15"
+          },
+          {
+            "criterion_code": "IRREGULAR_PLOT",
+            "criterion_version": "v1",
+            "rate": "-0.07"
+          },
+          {
+            "criterion_code": "FLOOD_EXPOSURE",
+            "criterion_version": "v1",
+            "rate": "-0.12"
+          },
+          {
+            "criterion_code": "COMPLETE_UTILITIES",
+            "criterion_version": "v1",
+            "rate": "0.05"
+          },
+          {
+            "criterion_code": "OWNERSHIP_RESTRICTION",
+            "criterion_version": "v1",
+            "rate": "-0.10"
+          }
+        ],
+        "depreciated_building_value": "250000000.0000",
+        "ruleset_version": "RS-2026-08-19.1",
+        "market_dataset_version": "MD-TEST-1"
+      },
+      "expected": {
+        "model_version": "R1-DETERMINISTIC-1.0",
+        "land_baseline": "600000000.0000",
+        "adjusted_land_value": "587001492.0000",
+        "indicative_asset_value": "837001492.0000",
+        "input_digest": "fcfe99d18c27b6cc6bf3cd55c495d8ae5809241295d65cb2414cdb9c9053c84d",
+        "result_digest": "b2deb164de58e8ab24fa480294119f3877be60bd28f64dbbf21fb595c4d9fd5a"
+      }
+    },
+    {
+      "id": "GV-004",
+      "description": "Messy decimals exercising HALF_UP 4dp quantization (regression pin)",
+      "inputs": {
+        "eligible_area_sqm": "123.4567",
+        "reference_unit_price": "2345678.1234",
+        "currency": "LAK",
+        "adjustments": [
+          {
+            "criterion_code": "FLOOD_EXPOSURE",
+            "criterion_version": "v1",
+            "rate": "-0.0333"
+          }
+        ],
+        "depreciated_building_value": "45678901.2345",
+        "ruleset_version": "RS-2026-08-19.1",
+        "market_dataset_version": "MD-TEST-1"
+      },
+      "expected": {
+        "model_version": "R1-DETERMINISTIC-1.0",
+        "land_baseline": "289589680.3772",
+        "adjusted_land_value": "279946344.0206",
+        "indicative_asset_value": "325625245.2551",
+        "input_digest": "01959316bdf1d90b6e4efa884a5dbfcd3a3cb69b2f4b55f8f9cd1261f63faf71",
+        "result_digest": "4eb2d7b558dcfc27f28e43ffff25878578c7e50786e5519e6669c955266ecdf7"
+      }
+    }
+  ]
+}

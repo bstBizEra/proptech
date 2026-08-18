@@ -1,0 +1,67 @@
+# PropTech local/integration environment (TF-001 §12).
+#
+# This slice provides the four infrastructure services; proptech-web,
+# proptech-api and proptech-worker join as their images materialize in later
+# slices. TF-001 §3 requires immutable image digests in the effective baseline:
+# the tags below are digest-pinned (tag@sha256:...) on first verified pull —
+# tracked as an open freeze task, not an accepted end state.
+
+name: proptech
+
+services:
+  postgres-postgis:
+    image: postgis/postgis:17-3.6
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-proptech}
+      POSTGRES_USER: ${POSTGRES_USER:-proptech}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set in .env, never committed}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-proptech} -d ${POSTGRES_DB:-proptech}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    # Non-authoritative cache/rate control only — never the system of record (TF-001 §4).
+    image: redis:7-alpine
+    ports:
+      - "127.0.0.1:6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  s3-compatible-storage:
+    image: minio/minio:latest # digest-pin on first verified pull; 'latest' is not acceptable in the effective baseline (TF-001 §3)
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-proptech-local}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?set in .env, never committed}
+    ports:
+      - "127.0.0.1:9000:9000"
+      - "127.0.0.1:9001:9001"
+    volumes:
+      - miniodata:/data
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.116.0
+    command: ["--config=/etc/otelcol/config.yaml"]
+    volumes:
+      - ./otel-collector-config.yaml:/etc/otelcol/config.yaml:ro
+    ports:
+      - "127.0.0.1:4317:4317"
+      - "127.0.0.1:4318:4318"
+
+volumes:
+  pgdata:
+  miniodata:
