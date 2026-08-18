@@ -1,0 +1,42 @@
+# CI gates (TF-001 §14) — the gates that exist so far. Others (tenant isolation,
+# contract tests, security scans, image/SBOM) arrive with their surfaces.
+# TF-001 §3: actions are pinned by commit SHA, never floating tags.
+
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  api-tests:
+    name: API tests (golden vectors, guards, health)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Set up uv
+        uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d # v10.0.1
+        with:
+          enable-cache: true
+          cache-dependency-glob: |
+            apps/api/uv.lock
+            database/uv.lock
+      - name: Sync API dependencies (frozen lockfile)
+        working-directory: apps/api
+        run: uv sync --frozen --group dev
+      - name: Run API tests
+        working-directory: apps/api
+        run: uv run pytest
+      - name: Sync database tooling (frozen lockfile)
+        working-directory: database
+        run: uv sync --frozen
+      - name: Migration renders offline (no DB required)
+        working-directory: database
+        env:
+          DATABASE_URL: postgresql+psycopg://ci:ci@localhost:5432/ci
+        run: uv run alembic -c migrations/alembic.ini upgrade head --sql > /dev/null

@@ -1,0 +1,13 @@
+[project]
+name = "proptech-database"
+version = "0.1.0"
+description = "Database migration tooling — Alembic forward-controlled migrations (TF-001 §2)"
+requires-python = ">=3.12"
+dependencies = [
+    "alembic==1.16.4",
+    "sqlalchemy==2.0.43",
+    "psycopg[binary]==3.2.9",
+]
+
+[tool.uv]
+package = false
