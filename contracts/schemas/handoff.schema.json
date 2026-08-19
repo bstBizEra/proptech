@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "proptech/handoff/1.0.0",
+  "title": "PropTech Handoff Record",
+  "description": "Mandate §8.4 — a summary must never erase unresolved conditions.",
+  "type": "object",
+  "required": ["id", "work_package", "completed", "remaining", "open_risks",
+               "dependency_state", "next_action"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^HO-[0-9]{4}$" },
+    "work_package": { "type": "string", "pattern": "^WP-[0-9]{4}$" },
+    "completed": { "type": "array", "items": { "type": "string" } },
+    "remaining": { "type": "array", "items": { "type": "string" } },
+    "decisions": { "type": "array", "items": { "type": "string" } },
+    "evidence": { "type": "array", "items": { "type": "string" } },
+    "open_risks": { "type": "array", "items": { "type": "string" } },
+    "dependency_state": { "type": "string" },
+    "next_action": { "type": "string", "minLength": 5 }
+  },
+  "additionalProperties": false
+}

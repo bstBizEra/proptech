@@ -1,0 +1,16 @@
+# Governed exception — validates against contracts/schemas/exception.schema.json
+id: EXC-0001
+version: "1.0"
+statement: "The otel-collector container exec-fails on this WSL host under rootless podman (binary present in image; core and contrib variants fail identically). Local observability collector is quarantined; the service definition remains in compose for standard hosts and CI."
+deviates_from: "TF-001 §2 observability stack running locally; Mandate Phase G observability verification on local environment"
+scope: "Local WSL development host only; does not apply to CI, staging, or production environments"
+owner: "SRE/Operations (this runtime); operator informed 2026-08-19"
+expiry: "Re-test on first staging deployment, or on podman/kernel upgrade of this host, whichever first"
+compensating_controls:
+  - "Structured JSON logging remains available from all services"
+  - "Compose definition digest-pinned and unchanged so any standard host runs the collector"
+  - "Round reports record the quarantine so no observability claim is inflated"
+evidence:
+  - "podman logs proptech_otel-collector_1: exec container process '/otelcol-contrib': No such file or directory (2026-08-19)"
+  - "podman export of core image confirms /otelcol present in filesystem; exec still fails — environmental"
+status: ACTIVE

@@ -1,0 +1,60 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0002
+stage: 0
+objective: "Close Stage 0: author the five remaining governance schema kinds (context-receipt, handoff, risk, exception, disposition), implement C-1 mechanical Work-Package admission control in CI, record the otel quarantine as governed exception EXC-0001, and evaluate the BOOTSTRAP_VERIFIED gate honestly."
+outcome: "All 8 mandated schema kinds validate; no commit can merge without binding to a schema-valid executable Work Package; Stage 0 exit gates evaluated with evidence."
+problem: "Round 1 shipped 3/8 schema kinds and left condition C-1 open, blocking BOOTSTRAP_VERIFIED (BALLOT-0001)."
+scope:
+  in:
+    - "contracts/schemas: context-receipt, handoff, risk, exception, disposition"
+    - ".github/scripts/check_wp_admission.py + CI admission step"
+    - "docs/governance/exceptions/EXC-0001 (otel quarantine)"
+    - "Governance test extension; Stage 0 gate evaluation + BALLOT-0002"
+  out:
+    - "Stage 1 artifacts (charter, discovery)"
+    - "Retroactive rewriting of pre-governance commits (exempt floor dc4e1bc)"
+requirements: ["Mandate §10 Stage 0 exit gates", "BALLOT-0001 condition C-1"]
+risks: ["RISK: admission check parses git history — must fail closed on parse errors (implemented: any exception exits non-zero)"]
+authority:
+  risk_class: R1
+  grant: "Master Mandate §16; BALLOT-0001 condition C-1 explicitly scoped this work"
+  protected_surfaces_touched: ["contracts/schemas/ (additive)", ".github/ (additive admission gate)"]
+roles:
+  proposer: "Governor/Orchestrator (this runtime)"
+  implementer: "Implementation Agent (this runtime)"
+  reviewer: "Deterministic gates (CI on pushed revision, incl. the new admission check judging its own introducing commit)"
+  verifier: "CI + jsonschema; operator post-hoc"
+  conflict_analysis: "Single runtime; R1 per authority-matrix; the admission gate is self-testing — its introducing commit must itself pass admission."
+dependencies:
+  - ref: "WP-0001 / Round 1 (commit c793caf, CI green)"
+    status: MET
+affected:
+  domains: ["governance", "ci"]
+  files: ["contracts/schemas/*", ".github/scripts/check_wp_admission.py", ".github/workflows/ci.yml", "docs/governance/*", "apps/api/tests/test_governance_contracts.py"]
+budget:
+  timebox: "one advancement round"
+  retry_limit: 3
+  circuit_breaker: "If the admission gate cannot be made deterministic in 3 attempts, ship schemas without it and keep C-1 open"
+acceptance_criteria:
+  - "All 8 schemas meta-validate; every governance instance file validates against its schema"
+  - "Admission script passes on this round's commits and fails on a WP-less synthetic commit message"
+  - "CI green on the pushed revision including the admission step"
+  - "Stage 0 exit-gate evaluation recorded with per-gate evidence in ROUND-0002"
+tests:
+  positive: ["8 schema meta-validations; WP + exception instance validations; admission --head pass"]
+  negative: ["Admission unit: commit without [WP-] ref rejected; WP in DRAFT status rejected"]
+  regression: ["Prior 18 tests remain green"]
+obligations:
+  privacy: "No personal data"
+  security: "Admission script runs read-only git commands; no new secrets"
+  legal: "N/A"
+  data_quality: "N/A"
+  accessibility: "N/A"
+evidence_obligations:
+  - "Test totals + admission output in ROUND-0002; CI run on exact revision"
+rollback: "git revert of the round's commits; admission gate removal restores prior CI behavior; no data mutation"
+completion_conditions:
+  - "Acceptance criteria pass on pushed main revision"
+invalidation_conditions:
+  - "Schema version bump; mandate amendment"
+status: IN_PROGRESS

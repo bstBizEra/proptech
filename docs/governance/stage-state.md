@@ -4,7 +4,7 @@
 
 ## Honest current determination (2026-08-19, Round 1)
 
-**Current stage: 0 — Autonomous Bootstrap and Governance (IN_PROGRESS).**
+**Current stage: 1 — Discovery and Product Definition (entered Round 2 close; Stage 0 = BOOTSTRAP_VERIFIED).**
 
 The repository holds *out-of-order verified assets* produced before this mandate
 took effect. Per §11 rule 2 they are retained as verified research/implementation
@@ -12,7 +12,7 @@ running ahead — they do not grant stage labels:
 
 | Stage | Status | Evidence / gap |
 | --- | --- | --- |
-| 0 Bootstrap | IN_PROGRESS (this round) | Schemas, authority matrix, stage machine now exist; admission-control gap tracked as condition C-1 |
+| 0 Bootstrap | **BOOTSTRAP_VERIFIED** (Round 2, BALLOT-0002) | 8/8 schemas + C-1 mechanical admission in CI + EXC-0001; conditions C-2, C-3 carried |
 | 1 Discovery | NOT_STARTED | No charter, stakeholder map, or success indicators. `docs/asset-evaluation-flow.md` is design input, not discovery evidence |
 | 2 PRD | NOT_STARTED | No baselined PRD, no measurable acceptance criteria, no NFR thresholds, no RTM |
 | 3 Backlog | NOT_STARTED | Depends on Stage 2 |

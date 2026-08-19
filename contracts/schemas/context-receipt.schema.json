@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "proptech/context-receipt/1.0.0",
+  "title": "PropTech Context Receipt",
+  "description": "Agent handoff binding per Mandate §8.2.",
+  "type": "object",
+  "required": ["id", "task", "work_package", "source_authority", "base_revision",
+               "permitted_actions", "prohibited_effects", "budget", "expected_output"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^CR-[0-9]{4}$" },
+    "task": { "type": "string", "minLength": 10 },
+    "work_package": { "type": "string", "pattern": "^WP-[0-9]{4}$" },
+    "source_authority": { "type": "string" },
+    "base_revision": { "type": "string" },
+    "artifacts": { "type": "array", "items": { "type": "string" } },
+    "assumptions": { "type": "array", "items": { "type": "string" } },
+    "unresolved_questions": { "type": "array", "items": { "type": "string" } },
+    "permitted_actions": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+    "prohibited_effects": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+    "budget": { "type": "string" },
+    "expiry": { "type": ["string", "null"] },
+    "expected_output": { "type": "string" },
+    "expected_evidence": { "type": "array", "items": { "type": "string" } }
+  },
+  "additionalProperties": false
+}

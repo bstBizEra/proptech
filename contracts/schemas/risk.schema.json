@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "proptech/risk/1.0.0",
+  "title": "PropTech Risk Record",
+  "description": "Risk register entry; classes per Mandate §14.K.",
+  "type": "object",
+  "required": ["id", "class", "statement", "evidence", "impact", "treatment", "owner", "status"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^RISK-[0-9]{4}$" },
+    "class": { "type": "string",
+               "enum": ["authority", "scope", "dependency", "security", "privacy", "legal",
+                        "data", "valuation", "design", "implementation", "platform",
+                        "operational", "evidence", "external_fact"] },
+    "statement": { "type": "string", "minLength": 10 },
+    "evidence": { "type": "string" },
+    "impact": { "type": "string" },
+    "likelihood": { "type": ["string", "null"] },
+    "treatment": { "type": "string" },
+    "owner": { "type": "string" },
+    "review_trigger": { "type": ["string", "null"] },
+    "status": { "type": "string", "enum": ["OPEN", "TREATED", "ACCEPTED", "CLOSED", "SUPERSEDED"] }
+  },
+  "additionalProperties": false
+}

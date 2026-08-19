@@ -19,6 +19,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # admission control needs history to reach the exemption floor
       - name: Set up uv
         uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d # v10.0.1
         with:
@@ -29,6 +31,22 @@ jobs:
       - name: Sync API dependencies (frozen lockfile)
         working-directory: apps/api
         run: uv sync --frozen --group dev
+      - name: WP admission control (C-1 — no ticket, no material work)
+        working-directory: apps/api
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            RANGE="origin/${{ github.base_ref }}..HEAD"
+            git fetch --no-tags origin "${{ github.base_ref }}"
+          elif [ "${{ github.event.before }}" != "0000000000000000000000000000000000000000" ] && [ -n "${{ github.event.before }}" ]; then
+            RANGE="${{ github.event.before }}..${{ github.sha }}"
+          else
+            RANGE=""
+          fi
+          if [ -n "$RANGE" ]; then
+            uv run python ../../.github/scripts/check_wp_admission.py --range "$RANGE"
+          else
+            uv run python ../../.github/scripts/check_wp_admission.py --head
+          fi
       - name: Run API tests (includes governance-contract validation)
         working-directory: apps/api
         run: uv run pytest

@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "proptech/disposition/1.0.0",
+  "title": "PropTech Disposition Record",
+  "description": "Explicit-state disposition per Mandate §7 state vocabulary.",
+  "type": "object",
+  "required": ["id", "subject", "state", "justification", "timestamp_utc"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^DISP-[0-9]{4}$" },
+    "subject": { "type": "string", "description": "Artifact, claim, work item, or finding being dispositioned" },
+    "state": { "type": "string",
+               "enum": ["UNKNOWN", "UNVERIFIED", "NOT_APPLICABLE", "NOT_AUTHORIZED",
+                        "BLOCKED_BY_DEPENDENCY", "BLOCKED_BY_EXTERNAL_AUTHORITY",
+                        "SECURITY_HOLD", "PRIVACY_HOLD", "DATA_QUALITY_HOLD",
+                        "EVIDENCE_INSUFFICIENT", "SUPERSEDED", "RETIRED", "VERIFIED", "RESOLVED"] },
+    "justification": { "type": "string", "minLength": 10 },
+    "evidence": { "type": "array", "items": { "type": "string" } },
+    "timestamp_utc": { "type": "string" },
+    "superseded_by": { "type": ["string", "null"] }
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "proptech/exception/1.0.0",
+  "title": "PropTech Governed Exception",
+  "description": "Invariant 15: no silent exception — versioned, owned, scoped, expiring, compensated, evidenced.",
+  "type": "object",
+  "required": ["id", "version", "statement", "scope", "owner", "expiry",
+               "compensating_controls", "evidence", "status"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^EXC-[0-9]{4}$" },
+    "version": { "type": "string" },
+    "statement": { "type": "string", "minLength": 10 },
+    "deviates_from": { "type": "string" },
+    "scope": { "type": "string" },
+    "owner": { "type": "string" },
+    "expiry": { "type": "string", "description": "Date or measurable trigger; never open-ended" },
+    "compensating_controls": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+    "evidence": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+    "status": { "type": "string", "enum": ["ACTIVE", "EXPIRED", "CLOSED", "SUPERSEDED"] }
+  },
+  "additionalProperties": false
+}
