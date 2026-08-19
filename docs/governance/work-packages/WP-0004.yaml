@@ -1,0 +1,52 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0004
+stage: 2
+objective: "Author the baselined PRD: personas, capability map, MVP boundary, functional requirements with acceptance criteria, NFRs with numeric thresholds, domain (title/ownership/valuation/document/audit) requirements, abuse/edge cases, release hypothesis + KPI targets, and the initial RTM binding requirements to existing verified assets."
+outcome: "PRD_BASELINED gate evaluable; Stage 3 decomposition unblocked; every requirement ID usable in commit traces and future admission checks."
+problem: "Stage 2 entered with no PRD: charter defines problems and indicators but no testable requirements or thresholds exist (stage-state, Round 3)."
+scope:
+  in:
+    - "docs/prd/prd.md (baselined PRD v1.0.0)"
+    - "docs/prd/rtm.md (initial Requirements Traceability Matrix)"
+    - "Gate evaluation + BALLOT-0004 + ROUND-0004"
+  out:
+    - "Stage 3 decomposition into stories/WPs"
+    - "Resolution of EF-01..07 (labels carry into PRD)"
+    - "Design documents (Stage 5) and threat model (Stage 6)"
+requirements: ["Mandate §10 Stage 2 required outputs", "Charter SI-1..7"]
+risks: ["RISK: PROPOSED business thresholds could ossify unratified — mitigated by condition C-5 requiring operator ratification at/before Stage 4 exit"]
+authority:
+  risk_class: R1
+  grant: "Master Mandate §16; documentation-only, reversible; business-sensitive numbers marked PROPOSED, not asserted"
+  protected_surfaces_touched: []
+roles:
+  proposer: "Product Strategist (this runtime)"
+  implementer: "Business Analyst + Domain and Land Specialist (this runtime)"
+  reviewer: "Deterministic gates (CI); contradiction scan recorded in round report"
+  verifier: "CI on pushed revision; operator = reviewer of record for PROPOSED thresholds (C-5)"
+  conflict_analysis: "Single runtime; R1 documentation; PRD acceptance is ballot-conditioned, not self-claimed as business truth."
+dependencies:
+  - ref: "PRODUCT_DEFINITION_VALIDATED (Round 3, 32b9a67)"
+    status: MET
+affected:
+  domains: ["prd", "governance"]
+  files: ["docs/prd/*", "docs/governance/*"]
+budget:
+  timebox: "one advancement round"
+  retry_limit: 3
+  circuit_breaker: "If a requirement cannot be made testable, it is excluded from baseline and logged — never baselined vague"
+acceptance_criteria:
+  - "Every P1 requirement has: unambiguous statement, priority, R-class, testable acceptance criterion, trace source"
+  - "Every NFR carries a numeric threshold; business-sensitive ones tagged PROPOSED"
+  - "RTM binds at least the already-verified assets (valuation engine, golden vectors, schemas, migration 0001) to their requirements with VERIFIED status"
+  - "Contradiction scan recorded; no unresolved critical contradiction"
+  - "CI green on pushed revision"
+evidence_obligations:
+  - "Gate table + contradiction scan in ROUND-0004"
+rollback: "git revert; documentation only"
+completion_conditions:
+  - "Acceptance criteria pass on pushed main revision"
+invalidation_conditions:
+  - "Operator amends PROPOSED thresholds (reopens affected requirements only)"
+  - "EF resolutions contradicting PRD assumptions"
+status: IN_PROGRESS

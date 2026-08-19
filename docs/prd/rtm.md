@@ -1,0 +1,29 @@
+# Requirements Traceability Matrix — initial (v1.0.0, WP-0004)
+
+Status vocabulary: **VERIFIED** (evidence exists at exact revision) · PLANNED
+(design source exists, no implementation) · DESIGNED (design doc covers it).
+This RTM is extended every implementation round; requirements never disappear —
+they are superseded with trace.
+
+| Requirement | Design source | Implementation | Verification | Status |
+| --- | --- | --- | --- | --- |
+| FR-VAL-01 calculation | flow §6, TF-001 §7 | `apps/api/.../valuation_engine/engine.py` | golden vectors GV-001..004; 30-test suite; CI run 32215867787 | **VERIFIED** |
+| FR-VAL-02 version+digest binding | TF-001 §7.2 | engine `evaluate()` binds model/ruleset/dataset + input/result digests | `test_valuation_golden_vectors.py` digest assertions | **VERIFIED** (engine level; persistence PLANNED) |
+| FR-VAL-03 immutability | flow §6; mandate inv. 11 | engine has no mutation path; DB persistence pending | timestamp-vs-digest test | PARTIAL-VERIFIED |
+| FR-VAL-05 reference-price versioning | DB design §valuation | — | — | PLANNED |
+| FR-TTL-01..07 title capture + invariants | DB design §5, §7, §12, §32–35 | schemas `registry` created (migration 0001); tables pending | migration verified live 2026-08-19 (11 schemas, PostGIS 3.6) | DESIGNED |
+| FR-REG-01..04 registration | flow §Stage 1 | — | — | PLANNED (identity decision C-2 shapes implementation) |
+| FR-PRO-01..03 profiles | flow §Stage 2 | `customer` schema exists | — | DESIGNED |
+| FR-AST-01..04 assets/portfolio | flow §Stage 4; DB design §23 | `asset` schema exists | — | DESIGNED |
+| FR-DOC-01..03 documents | TF-001 §10; DB design §18–19 | `evidence` schema + MinIO verified locally | — | DESIGNED |
+| FR-AUD-01 audit trail | DB design §36; TF-001 §15 | `audit` schema exists | — | DESIGNED |
+| FR-AUD-02 reference admin | DB design §30 | `bopen_reference` schema exists (rename pending C-2 ruling) | — | DESIGNED |
+| NFR-REP-01 reproducibility | mandate inv. 11 | engine determinism | `test_determinism_same_inputs_same_digests` | **VERIFIED** |
+| NFR-SEC-02 authz model | TF-001 §9 | — | adversarial tests at Stage 6 plan | PLANNED |
+| NFR-I18-01 Lao rendering | DB design §31 | — | shaping verification at Stage 5/9 | PLANNED |
+| Remaining NFRs | PRD §4 | — | measured at Stages 9/11/13 | PLANNED |
+| Governance: no-ticket-no-work | mandate inv. 2 | CI admission gate | negative tests + live CI verdicts | **VERIFIED** |
+
+**Trace-density note:** 4 requirements VERIFIED, 1 partial, 6 groups DESIGNED,
+rest PLANNED. The ahead-of-stage engine work is now formally requirement-bound —
+resolving the Round-1 observation that verified assets lacked traceability.
