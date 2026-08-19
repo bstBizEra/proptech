@@ -57,4 +57,4 @@ completion_conditions:
   - "Acceptance criteria pass on pushed main revision"
 invalidation_conditions:
   - "Schema version bump; mandate amendment"
-status: IN_PROGRESS
+status: DONE

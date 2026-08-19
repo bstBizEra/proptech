@@ -64,4 +64,4 @@ completion_conditions:
 invalidation_conditions:
   - "Operator amends or withdraws the mandate"
   - "Schema versions change (new WPs must reference the new version)"
-status: IN_PROGRESS
+status: DONE

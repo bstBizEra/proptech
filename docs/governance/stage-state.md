@@ -34,3 +34,4 @@ bOPEN as one candidate — an external-platform decision, not an inherited fact.
 | Round | Date | Verdict | Stage | Head | Summary |
 | --- | --- | --- | --- | --- | --- |
 | 1 | 2026-08-19 | ADVANCED | 0 | `dc4e1bc` | Mandate adopted as /AGENTS.md; prior contract superseded to docs/governance/; WP/evidence/ballot schemas authored + validated; authority matrix + stage machine established; README added; governance validation wired into CI. Stage 0 gate NOT claimed: condition C-1 (mechanical WP admission control) open |
+| 2 | 2026-08-19 | STAGE_GATE_PASSED | 0→1 | `8ec3a63` | BOOTSTRAP_VERIFIED: 8/8 schemas, C-1 admission gate live in CI (run 32215867787 green on its own introducing commit), EXC-0001 recorded; BALLOT-0002 approved w/ conditions C-2, C-3. Stage 1 discovery entered |
