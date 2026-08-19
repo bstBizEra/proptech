@@ -1,0 +1,51 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0005
+stage: 3
+objective: "Decompose PRD v1.0.0 into epics, stories with test obligations, a dependency DAG with critical path, Definition of Ready/Done, vertical release slices, and NFR allocation; establish the next-stage Work Package (WP-0006, Stage 4 closure) as READY."
+outcome: "BACKLOG_IMPLEMENTATION_READY gate evaluable; every P1 requirement mapped to implementable, dependency-bound work with acceptance and evidence obligations."
+problem: "Stage 3 entered with a baselined PRD but no decomposition: no story-level work, no dependency graph, no slice plan (stage-state, Round 4)."
+scope:
+  in:
+    - "docs/backlog/backlog.md (epics, stories, DAG, DoR/DoD, slices, NFR allocation)"
+    - "docs/governance/work-packages/WP-0006.yaml (Stage 4 closure, READY)"
+    - "Gate evaluation + BALLOT-0005 + ROUND-0005"
+  out:
+    - "Stage 4-7 execution (subsequent rounds)"
+    - "Implementation of any story"
+    - "Resolution of C-2/C-5 (owned by Stage 4 round)"
+requirements: ["Mandate §10 Stage 3 required outputs", "PRD v1.0.0 FR/NFR set"]
+risks: ["RISK: story estimates are effort-unknown — budgets set per-WP at activation, not fabricated now"]
+authority:
+  risk_class: R1
+  grant: "Master Mandate §16; documentation-only, reversible"
+  protected_surfaces_touched: []
+roles:
+  proposer: "Planning Agent (this runtime)"
+  implementer: "Planning Agent + Business Analyst (this runtime)"
+  reviewer: "Deterministic gates (CI); DAG acyclicity check recorded in round report"
+  verifier: "CI on pushed revision; operator post-hoc"
+  conflict_analysis: "Single runtime; R1 documentation; completion claims are gate-table-based, not planner self-assertion."
+dependencies:
+  - ref: "PRD_BASELINED (Round 4, 79291e6)"
+    status: MET
+affected:
+  domains: ["backlog", "governance"]
+  files: ["docs/backlog/*", "docs/governance/*"]
+budget:
+  timebox: "one advancement round"
+  retry_limit: 3
+  circuit_breaker: "A story that cannot be given a testable acceptance ref is excluded and logged, never baselined vague"
+acceptance_criteria:
+  - "Every P1 FR maps to at least one story; every story carries FR trace + test obligation"
+  - "Dependency DAG is acyclic; critical path identified"
+  - "DoR and DoD explicit; vertical slices ordered with rationale"
+  - "All 15 NFRs allocated to an epic or platform enabler"
+  - "CI green on pushed revision"
+evidence_obligations:
+  - "Gate table + acyclicity statement in ROUND-0005"
+rollback: "git revert; documentation only"
+completion_conditions:
+  - "Acceptance criteria pass on pushed main revision"
+invalidation_conditions:
+  - "PRD version change (re-decomposition of affected epics only)"
+status: IN_PROGRESS

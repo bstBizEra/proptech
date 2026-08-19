@@ -4,7 +4,7 @@
 
 ## Honest current determination (2026-08-19, Round 1)
 
-**Current stage: 3 — Requirement Decomposition and Backlog (entered Round 4 close; Stage 2 = PRD_BASELINED w/ condition C-5).**
+**Current stage: 4 — Architecture and Technology Freeze closure (entered Round 5 close; Stage 3 = BACKLOG_IMPLEMENTATION_READY).**
 
 The repository holds *out-of-order verified assets* produced before this mandate
 took effect. Per §11 rule 2 they are retained as verified research/implementation
@@ -15,8 +15,8 @@ running ahead — they do not grant stage labels:
 | 0 Bootstrap | **BOOTSTRAP_VERIFIED** (Round 2, BALLOT-0002) | 8/8 schemas + C-1 mechanical admission in CI + EXC-0001; conditions C-2, C-3 carried |
 | 1 Discovery | **PRODUCT_DEFINITION_VALIDATED** (Round 3, BALLOT-0003) | Charter + landscape + glossary, provenance-tagged; EF-01..07 register; condition C-4: real-user falsification before Stage 9 |
 | 2 PRD | **PRD_BASELINED** (Round 4, BALLOT-0004) | prd.md v1.0.0: 27 FRs w/ acceptance criteria, 15 numeric NFRs (6 PROPOSED→C-5), 11 abuse cases, KPI targets; initial RTM binds verified assets |
-| 3 Backlog | IN_PROGRESS (next) | PRD ready for decomposition |
-| 4 Architecture/Tech Freeze | PARTIAL (ahead) | `docs/technology-freeze.md` = TF-001, operator-ratified APPROVED_WITH_CONDITIONS; mandate Stage 4 additionally requires ADRs, NFR satisfaction proof, fitness functions — cannot claim ARCHITECTURE_AND_TECH_FROZEN |
+| 3 Backlog | **BACKLOG_IMPLEMENTATION_READY** (Round 5, BALLOT-0005) | 9 epics, 24 P1 stories w/ traces+tests, acyclic DAG, 6 slices, DoR/DoD, 15/15 NFRs allocated; EF-08 registered |
+| 4 Architecture/Tech Freeze | IN_PROGRESS (WP-0006 READY) | TF-001 ratified (ahead); remaining: ADRs, C-2 identity ballot, C-5 operator ratification, fitness functions |
 | 5 Solution design | PARTIAL (ahead) | `docs/land-title-database-design.md` (complete, reviewed by operator delivery); not yet traced to requirements |
 | 6 Secure design | NOT_STARTED | No threat model, no privacy assessment |
 | 7 Implementation planning | PARTIAL (ahead) | CI (SHA-pinned, fail-closed on gates it has), podman env live, Alembic baseline executed |

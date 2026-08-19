@@ -1,0 +1,53 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0006
+stage: 4
+objective: "Close Stage 4 (Architecture and Technology Freeze): author the ADR set formalizing existing verified architecture decisions, resolve C-2 (identity mechanism + bopen_reference schema rename) via architecture ballot, obtain operator ratification of C-5 PROPOSED thresholds, define fitness functions, and evaluate the ARCHITECTURE_AND_TECH_FROZEN gate."
+outcome: "Architecture baseline approved and reproducible; C-2 and C-5 closed; implementation planning (Stage 7) unblocked with no open architecture decisions."
+problem: "TF-001 is ratified but the mandate's Stage 4 additionally requires ADRs, experimental verification of critical claims, fitness functions, and closure of C-2/C-5 (stage-state; ROUND-0002/0004 conditions)."
+scope:
+  in:
+    - "docs/adr/: ADR set (stack, modular monolith, identity mechanism, schema naming, valuation determinism, outbox pattern)"
+    - "C-2 resolution: R2 architecture ballot on identity mechanism; schema rename decision"
+    - "C-5 resolution: operator structured-decision prompt on PROPOSED thresholds"
+    - "Fitness functions + gate evaluation + BALLOT-0006 + ROUND-0006"
+  out:
+    - "Implementation of any story (Stage 8)"
+    - "Threat model (Stage 6)"
+requirements: ["Mandate §10 Stage 4 required outputs", "Conditions C-2, C-5"]
+risks: ["RISK: C-5 needs operator response — if unavailable, Stage 4 exit blocks on that transition only; ADR/fitness work completes regardless"]
+authority:
+  risk_class: R2
+  grant: "Master Mandate §16; identity-mechanism choice is a reversible architecture decision (R2 ballot); threshold ratification is explicitly operator-owned (C-5)"
+  protected_surfaces_touched: ["database/migrations/ (schema rename, reversible)"]
+roles:
+  proposer: "Solution Architect (this runtime)"
+  implementer: "Solution Architect + Security and Privacy Agent (this runtime)"
+  reviewer: "Deterministic gates + recorded R2 ballot with independence limitation"
+  verifier: "CI; operator for C-5"
+  conflict_analysis: "Single runtime; R2 requires recorded ballot; operator holds the C-5 leg — no self-ratification of business thresholds."
+dependencies:
+  - ref: "BACKLOG_IMPLEMENTATION_READY (Round 5)"
+    status: MET
+  - ref: "Operator availability for C-5 ratification"
+    status: PENDING
+affected:
+  domains: ["architecture", "governance", "database"]
+  files: ["docs/adr/*", "database/migrations/*", "docs/governance/*"]
+budget:
+  timebox: "one advancement round (C-5 wait excluded)"
+  retry_limit: 3
+  circuit_breaker: "If C-5 unanswered, record BLOCKED_BY_EXTERNAL_AUTHORITY on the exit ballot only; ship ADRs and continue eligible work"
+acceptance_criteria:
+  - "ADRs cover every load-bearing architecture decision with status and consequences"
+  - "C-2 resolved by recorded ballot; schema rename migration written and tested if renaming"
+  - "C-5 thresholds ratified or the exact blocked transition recorded"
+  - "Fitness functions defined and at least one executing in CI"
+  - "CI green on pushed revision"
+evidence_obligations:
+  - "Gate table in ROUND-0006; ballot records; operator decision record for C-5"
+rollback: "git revert; schema rename migration carries a tested downgrade"
+completion_conditions:
+  - "Acceptance criteria pass on pushed main revision"
+invalidation_conditions:
+  - "Operator amends TF-001 or rejects proposed identity mechanism (reopens C-2 only)"
+status: READY

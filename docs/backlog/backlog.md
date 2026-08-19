@@ -1,0 +1,99 @@
+# PropTech Backlog — Decomposition of PRD v1.0.0
+
+**Stage 3 artifact** · WP-0005 · 2026-08-19 · Source: [PRD](../prd/prd.md) · Trace vocabulary: story IDs `S-<epic>-<n>`, every story cites its FR/NFR and test obligation.
+
+## Epics
+
+| Epic | Scope | Requirements | State |
+| --- | --- | --- | --- |
+| E1 Identity & Access | Registration, verification, account states, lockout, sessions | FR-REG-01..04, NFR-SEC-02 | Mechanism-neutral until C-2 ruling (Stage 4) |
+| E2 Profiles & Verification | Individual/org profiles, verification levels | FR-PRO-01..03 | Ready after E1 |
+| E3 Reference & Geo Data *(enabler)* | Provinces/districts/villages (effective-dated), land types, admin gating | FR-AUD-02, EC-03 | **Ready now** — no dependencies |
+| E4 Asset & Portfolio | Asset creation, typed relationships, claims, portfolio | FR-AST-01..04 | Service-level ready after E3; user-bound parts need E1 |
+| E5 Land-Title Capture | LTD identity, Sections 01–08, invariants, duplicates, field verification | FR-TTL-01..07 | Service-level ready after E3 |
+| E6 Documents & Evidence | Object storage, signed URLs, scan status | FR-DOC-01..03 | After E4 (subjects must exist) |
+| E7 Valuation | Persistence around the VERIFIED engine: requests, snapshots, results, reference prices | FR-VAL-01..06 | Engine VERIFIED; persistence after E4/E5 |
+| E8 Audit Spine | Append-only audit events wired through every mutation | FR-AUD-01 | Cross-cutting; starts with first table |
+| E9 Platform Enablers | Observability, deploy, backup/restore, CI extension | NFR-AVL/REL/REC/PRF | Stages 7/11 |
+
+**Spikes:** SPK-1 Lao-script PDF/shaping proof (de-risks R2 reports; charter risk) · SPK-2 OTP/SMS delivery options for FR-REG-02 (**new external fact EF-08**: an SMS provider for Lao numbers — operator choice + credentials required; until resolved, verification runs in dev-mode code channel) · SPK-3 adversarial breaker exercise (condition C-3).
+
+## Stories (P1 set; one line each, acceptance = cited FR's criterion + named test)
+
+| ID | Story | Trace | Test obligation |
+| --- | --- | --- | --- |
+| S-E3-01 | Geo tables + migration (provinces/districts/villages, effective-dated, name_lo/name_en) | EC-03, FR-PRO-01 | migration test; hierarchy FK test |
+| S-E3-02 | Seed Lao provinces/districts with provenance-tagged reference data (verification_status per row) | EC-03 | seed idempotency + provenance-fields test |
+| S-E3-03 | Reference-data admin endpoints, role-gated + audited | FR-AUD-02 | non-admin 403 test; version-history test |
+| S-E1-01 | Account entity + state machine (5 states, audited transitions) | FR-REG-01/03 | illegal-transition tests |
+| S-E1-02 | Registration endpoint + consent record + Lao/English preference | FR-REG-01 | E2E create; consent persisted |
+| S-E1-03 | Contact verification flow (dev-mode channel until EF-08) | FR-REG-02 | unverified-cannot-act test |
+| S-E1-04 | Login, sessions/tokens per C-2 ruling, lockout 5/15min | FR-REG-04 | 6th-attempt-locked test |
+| S-E2-01 | Individual profile CRUD, Lao-text byte-exact, geo-FK address | FR-PRO-01 | round-trip + Lao preservation test |
+| S-E2-02 | Verification levels + evidence-linked level decisions | FR-PRO-03 | self-escalation-rejected test |
+| S-E4-01 | Asset entity + typed party relationships (8 roles, effective-dated); no owner column on asset | FR-AST-01 | schema + relationship tests |
+| S-E4-02 | Asset creation paths (manual, LTD-id, claim) with source recorded | FR-AST-02 | per-path creation tests |
+| S-E4-03 | Ownership claims PENDING + evidence-linked verification decisions | FR-AST-03 | claim-without-evidence-stays-PENDING test |
+| S-E4-04 | Portfolio query via active relationships only | FR-AST-04, NFR-SEC-02 | asset-id-enumeration 403 test |
+| S-E5-01 | Parcel + title + party tables per DB design; LTD canonical/display; surrogate PKs | FR-TTL-01..03 | uniqueness, PK, INV-LTD-03 tests |
+| S-E5-02 | Sections 01–08 field capture with §32 mapping | FR-TTL-02 | field-inventory test |
+| S-E5-03 | Title-party roles + SPOUSE≠CO_OWNER + share arithmetic (≤100, NULL) | FR-TTL-04/05 | INV-LTD-05/10 property tests |
+| S-E5-04 | Duplicate fingerprint + match classes, no merge API | FR-TTL-06 | golden duplicate fixtures |
+| S-E5-05 | Field-level verification state machine | FR-TTL-07 | per-domain state tests |
+| S-E6-01 | Object upload: digest, limits, metadata, private bucket (MinIO) | FR-DOC-01 | digest round-trip; public-access-fails test |
+| S-E6-02 | Signed-URL issuance bound to relationships, short expiry | FR-DOC-02 | expiry + foreign-user tests |
+| S-E7-01 | Reference-price versioned records with provenance | FR-VAL-05 | version-binding test |
+| S-E7-02 | Evaluation request + immutable snapshot + result persistence binding the engine's digests | FR-VAL-02/03 | supersession-chain test; recompute-equals-stored test |
+| S-E7-03 | Result presentation contract: inputs, adjustments, versions, bilingual §4.2 disclaimer | FR-VAL-04 | disclaimer-presence test |
+| S-E8-01 | Audit-event table + write-path helper; wired into every E1–E7 mutation | FR-AUD-01 | append-only test; coverage checklist test |
+
+P2 stories (org profiles, malware-scan gate, request lifecycle states, R2 items) tracked in epics, decomposed when their slice activates.
+
+## Dependency DAG (acyclic)
+
+```mermaid
+graph LR
+    E3[E3 Reference/Geo] --> E5[E5 Title capture]
+    E3 --> E4[E4 Asset]
+    E3 --> E2[E2 Profiles]
+    E1[E1 Identity] --> E2
+    E2 --> E4u[E4 user-bound parts]
+    E4 --> E4u
+    E4 --> E6[E6 Documents]
+    E4 --> E7[E7 Valuation persistence]
+    E5 --> E7
+    E8[E8 Audit spine] -.cross-cutting.-> E1 & E3 & E4 & E5 & E6 & E7
+    C2{{C-2 identity ruling, Stage 4}} --> E1
+```
+
+**Critical path to MVP E2E:** C-2 → E1 → E2 → E4(user-bound) → E7 → UI journey.
+**Parallel-start now (no C-2 dependency):** E3, E5, E4 service-level, E8.
+
+## Vertical slices (release order)
+
+| Slice | Contents | Rationale |
+| --- | --- | --- |
+| VS-0 | S-E3-01..03 + S-E8-01 | Foundation every table needs; audit spine from day one |
+| VS-1 | S-E5-01..05 + S-E4-01..03 (service level) | The domain core; all INV-LTD invariants proven before any UI |
+| VS-2 | S-E7-01..03 | Wires the already-VERIFIED engine to durable, immutable records |
+| VS-3 | S-E1-01..04 + S-E2-01..02 + S-E4-04 (after C-2) | User-bound access; relationship-gated portfolio |
+| VS-4 | S-E6-01..02 | Evidence upload on existing subjects |
+| VS-5 | Web UI journey (register→asset→title→evaluate→portfolio) | E2E MVP; consumes all prior slices |
+
+## Definition of Ready / Done
+
+**Ready:** story has FR trace + test obligation; its WP is schema-valid and executable; dependencies MET; affected files declared; C-x conditions it touches are resolved.
+**Done:** acceptance criterion passes as a named test on the pushed revision; CI green; RTM row updated; audit/evidence obligations recorded; no scope-breaker triggered; round report references the evidence.
+
+## NFR allocation
+
+| NFR | Allocated to |
+| --- | --- |
+| NFR-SEC-02, NFR-PRV-01 | Every epic (enforced per-endpoint; verified in E4/E6 tests + Stage 6 plan) |
+| NFR-REP-01 | E7 (already VERIFIED at engine; persistence test re-proves) |
+| NFR-DQ-01/02 | E5 |
+| NFR-I18-01 | E2/E5/E7 surfaces + VS-5; SPK-1 de-risks reports |
+| NFR-PRF-01/02, NFR-REL-01 | E9 measurement at Stage 9; engine already sub-second |
+| NFR-AVL-01, NFR-REC-01/02, NFR-PRF-03 | E9 (Stages 7/11) |
+| NFR-ACC-01 | VS-5 |
+| NFR-SEC-01 | Stage 6 design + Stage 10 assurance |
