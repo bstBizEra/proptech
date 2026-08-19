@@ -48,4 +48,4 @@ completion_conditions:
   - "Acceptance criteria pass on pushed main revision"
 invalidation_conditions:
   - "PRD version change (re-decomposition of affected epics only)"
-status: IN_PROGRESS
+status: DONE
