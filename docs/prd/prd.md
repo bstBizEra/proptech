@@ -2,7 +2,7 @@
 
 **Version:** 1.0.0-baseline · **Status:** BASELINED (BALLOT-0004, conditions apply) · **Date:** 2026-08-19 · **WP:** WP-0004
 **Sources:** [charter](../discovery/product-charter.md) · [flow design](../asset-evaluation-flow.md) · [land-title DB design](../land-title-database-design.md) · [TF-001](../technology-freeze.md) · [glossary](../discovery/glossary.md) (binding vocabulary)
-**Threshold tags:** `[SET]` engineering-standard, autonomously set · `[PROPOSED]` business-sensitive, requires operator ratification at/before Stage 4 exit (condition C-5) · targets never silently change — amendments create a new PRD version.
+**Threshold tags:** `[SET]` engineering-standard, autonomously set · `[RATIFIED 2026-08-19]` operator-ratified via structured decision (C-5 closed) · targets never silently change — amendments create a new PRD version.
 
 ## 1. Personas
 
@@ -93,20 +93,20 @@ Priorities: P1 = release-blocking, P2 = release-target, P3 = deferred-tolerant. 
 
 | ID | Requirement | Threshold | Tag |
 | --- | --- | --- | --- |
-| NFR-AVL-01 | Service availability (pilot, monthly) | ≥ 99.5% | `[PROPOSED]` |
+| NFR-AVL-01 | Service availability (pilot, monthly) | ≥ 99.5% | `[RATIFIED 2026-08-19]` |
 | NFR-PRF-01 | API read latency | p95 < 500 ms | `[SET]` |
 | NFR-PRF-02 | Valuation calculation server-side | p95 < 5 s | `[SET]` |
-| NFR-PRF-03 | Concurrent active users (pilot capacity) | ≥ 100 without degradation beyond NFR-PRF-01 | `[PROPOSED]` |
+| NFR-PRF-03 | Concurrent active users (pilot capacity) | ≥ 100 without degradation beyond NFR-PRF-01 | `[RATIFIED 2026-08-19]` |
 | NFR-REL-01 | API error rate (5xx) | < 1% of requests | `[SET]` |
-| NFR-REC-01 | Recovery time objective | ≤ 4 h | `[PROPOSED]` |
-| NFR-REC-02 | Recovery point objective (backup cadence) | ≤ 24 h | `[PROPOSED]` |
+| NFR-REC-01 | Recovery time objective | ≤ 4 h | `[RATIFIED 2026-08-19]` |
+| NFR-REC-02 | Recovery point objective (backup cadence) | ≤ 24 h | `[RATIFIED 2026-08-19]` |
 | NFR-SEC-01 | Security posture | OWASP ASVS Level 2 orientation; TF-001 §9/§15 controls mandatory; zero critical/high unresolved at release | `[SET]` |
 | NFR-SEC-02 | AuthZ correctness | 100% of resource endpoints enforce relationship-based access; cross-user negative tests pass | `[SET]` |
 | NFR-PRV-01 | Privacy | Data minimization per field justification table (Stage 6); consent recorded before processing; retention classes assigned | `[SET]` |
 | NFR-I18-01 | Bilingual UI Lao/English; Lao script renders correctly (shaping-verified) on all screens and outputs | 100% of user-facing surfaces | `[SET]` |
-| NFR-ACC-01 | Web accessibility | WCAG 2.1 AA on critical journeys | `[PROPOSED]` |
-| NFR-DQ-01 | Title-record field validity (SI-5) | ≥ 90% of VERIFIED-state fields pass validation rules | `[PROPOSED]` |
-| NFR-DQ-02 | Duplicate-flag precision (SI-6) | ≥ 80% on curated fixture set | `[PROPOSED]` |
+| NFR-ACC-01 | Web accessibility | WCAG 2.1 AA on critical journeys | `[RATIFIED 2026-08-19]` |
+| NFR-DQ-01 | Title-record field validity (SI-5) | ≥ 90% of VERIFIED-state fields pass validation rules | `[RATIFIED 2026-08-19]` |
+| NFR-DQ-02 | Duplicate-flag precision (SI-6) | ≥ 80% on curated fixture set | `[RATIFIED 2026-08-19]` |
 | NFR-REP-01 | Valuation reproducibility (SI-4) | 100% byte-identical recomputation | `[SET — mandate-fixed]` |
 
 ## 5. Abuse and edge cases (bind to adversarial tests)
@@ -131,12 +131,12 @@ Priorities: P1 = release-blocking, P2 = release-target, P3 = deferred-tolerant. 
 
 | KPI | Target | Tag |
 | --- | --- | --- |
-| SI-1 registration completion | ≥ 60% | `[PROPOSED]` |
-| SI-2 asset registration depth | ≥ 50% of assets with title link + ≥1 document | `[PROPOSED]` |
-| SI-3 self-evaluation completion | ≥ 70% | `[PROPOSED]` |
+| SI-1 registration completion | ≥ 60% | `[RATIFIED 2026-08-19]` |
+| SI-2 asset registration depth | ≥ 50% of assets with title link + ≥1 document | `[RATIFIED 2026-08-19]` |
+| SI-3 self-evaluation completion | ≥ 70% | `[RATIFIED 2026-08-19]` |
 | SI-4 reproducibility | 100% | fixed |
-| SI-5 title-data validity | ≥ 90% | `[PROPOSED]` (mirrors NFR-DQ-01) |
-| SI-6 duplicate precision | ≥ 80% | `[PROPOSED]` (mirrors NFR-DQ-02) |
+| SI-5 title-data validity | ≥ 90% | `[RATIFIED 2026-08-19]` (mirrors NFR-DQ-01) |
+| SI-6 duplicate precision | ≥ 80% | `[RATIFIED 2026-08-19]` (mirrors NFR-DQ-02) |
 | SI-7 audit completeness | 100% | fixed |
 
 ## 7. Dependencies, constraints, open facts
