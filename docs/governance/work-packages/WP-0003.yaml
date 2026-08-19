@@ -1,0 +1,51 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0003
+stage: 1
+objective: "Stage 1 Discovery: author the product charter (vision, stakeholders, problems, journeys, value, success indicators), the data/market/legal/integration landscape, and the Lao land-title domain glossary — with every externally-unverifiable business fact explicitly labeled UNVERIFIED and routed to its resolution source."
+outcome: "PRODUCT_DEFINITION_VALIDATED gate evaluation possible on documentary evidence; Stage 2 PRD authoring unblocked."
+problem: "Stage ladder verified at Stage 1 with zero discovery artifacts: no charter, stakeholder map, problem statements, glossary, or success indicators (stage-state.md, Round 2)."
+scope:
+  in:
+    - "docs/discovery/product-charter.md"
+    - "docs/discovery/landscape.md"
+    - "docs/discovery/glossary.md"
+    - "Gate evaluation + BALLOT-0003 + ROUND-0003"
+  out:
+    - "PRD authoring (Stage 2)"
+    - "Market falsification experiments with real users (condition C-4; requires real users)"
+    - "Any legal conclusion about Lao regulation (EXTERNAL_AUTHORITY_REQUIRED)"
+requirements: ["Mandate §10 Stage 1 required outputs"]
+risks: ["RISK: discovery evidence is sponsor-authored (operator artifacts), not market-validated — recorded as condition, not hidden"]
+authority:
+  risk_class: R1
+  grant: "Master Mandate §16; documentation-only, reversible"
+  protected_surfaces_touched: []
+roles:
+  proposer: "Product Strategist (this runtime)"
+  implementer: "Product Strategist + Domain and Land Specialist (this runtime)"
+  reviewer: "Deterministic gates (CI) + gate-table evaluation in round report"
+  verifier: "CI on pushed revision; operator post-hoc review of business claims"
+  conflict_analysis: "Single runtime; R1 documentation; product acceptance is NOT self-claimed — validation gate is ballot-conditioned on operator-reviewable evidence labels."
+dependencies:
+  - ref: "BOOTSTRAP_VERIFIED (Round 2, 8ec3a63)"
+    status: MET
+affected:
+  domains: ["discovery", "governance"]
+  files: ["docs/discovery/*", "docs/governance/*"]
+budget:
+  timebox: "one advancement round"
+  retry_limit: 3
+  circuit_breaker: "If any required output cannot be evidence-backed, label UNVERIFIED and continue; never invent"
+acceptance_criteria:
+  - "All nine Stage 1 required-output categories present across the three documents"
+  - "Every business claim carries a provenance tag: MANDATE, DESIGN-DOC, TF-001, WORKSPACE-OBSERVED, or UNVERIFIED"
+  - "Open external facts enumerated with IDs and resolution sources"
+  - "CI green on pushed revision"
+evidence_obligations:
+  - "Gate table in ROUND-0003; provenance tags inspectable in the documents themselves"
+rollback: "git revert; documentation only, no data or behavior change"
+completion_conditions:
+  - "Acceptance criteria pass on pushed main revision"
+invalidation_conditions:
+  - "Operator supplies discovery facts contradicting labeled assumptions (reopens affected sections only, per §11.4)"
+status: IN_PROGRESS

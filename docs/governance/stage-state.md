@@ -4,7 +4,7 @@
 
 ## Honest current determination (2026-08-19, Round 1)
 
-**Current stage: 1 — Discovery and Product Definition (entered Round 2 close; Stage 0 = BOOTSTRAP_VERIFIED).**
+**Current stage: 2 — PRD Baseline (entered Round 3 close; Stage 1 = PRODUCT_DEFINITION_VALIDATED w/ condition C-4).**
 
 The repository holds *out-of-order verified assets* produced before this mandate
 took effect. Per §11 rule 2 they are retained as verified research/implementation
@@ -13,8 +13,8 @@ running ahead — they do not grant stage labels:
 | Stage | Status | Evidence / gap |
 | --- | --- | --- |
 | 0 Bootstrap | **BOOTSTRAP_VERIFIED** (Round 2, BALLOT-0002) | 8/8 schemas + C-1 mechanical admission in CI + EXC-0001; conditions C-2, C-3 carried |
-| 1 Discovery | NOT_STARTED | No charter, stakeholder map, or success indicators. `docs/asset-evaluation-flow.md` is design input, not discovery evidence |
-| 2 PRD | NOT_STARTED | No baselined PRD, no measurable acceptance criteria, no NFR thresholds, no RTM |
+| 1 Discovery | **PRODUCT_DEFINITION_VALIDATED** (Round 3, BALLOT-0003) | Charter + landscape + glossary, provenance-tagged; EF-01..07 register; condition C-4: real-user falsification before Stage 9 |
+| 2 PRD | IN_PROGRESS (next) | No baselined PRD yet; charter + SI definitions ready as inputs |
 | 3 Backlog | NOT_STARTED | Depends on Stage 2 |
 | 4 Architecture/Tech Freeze | PARTIAL (ahead) | `docs/technology-freeze.md` = TF-001, operator-ratified APPROVED_WITH_CONDITIONS; mandate Stage 4 additionally requires ADRs, NFR satisfaction proof, fitness functions — cannot claim ARCHITECTURE_AND_TECH_FROZEN |
 | 5 Solution design | PARTIAL (ahead) | `docs/land-title-database-design.md` (complete, reviewed by operator delivery); not yet traced to requirements |
