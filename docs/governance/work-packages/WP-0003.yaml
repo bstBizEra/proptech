@@ -48,4 +48,4 @@ completion_conditions:
   - "Acceptance criteria pass on pushed main revision"
 invalidation_conditions:
   - "Operator supplies discovery facts contradicting labeled assumptions (reopens affected sections only, per §11.4)"
-status: IN_PROGRESS
+status: DONE
