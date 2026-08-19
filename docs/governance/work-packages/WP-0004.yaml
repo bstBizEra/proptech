@@ -49,4 +49,4 @@ completion_conditions:
 invalidation_conditions:
   - "Operator amends PROPOSED thresholds (reopens affected requirements only)"
   - "EF resolutions contradicting PRD assumptions"
-status: IN_PROGRESS
+status: DONE
