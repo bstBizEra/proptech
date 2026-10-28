@@ -60,7 +60,7 @@ jobs:
         run: uv run alembic -c migrations/alembic.ini upgrade head --sql > /dev/null
 
   db-tests:
-    name: Database tests (migrations round-trip, reference geography, identity, audit, profiles)
+    name: Database tests (migrations round-trip, reference geography, identity, audit, profiles, evidence)
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -77,6 +77,10 @@ jobs:
       DATABASE_URL: postgresql+psycopg://ci:ci@localhost:5432/ci
       TEST_DATABASE_URL: postgresql+psycopg://ci:ci@localhost:5432/ci
       REQUIRE_DB: "1" # a missing database fails the job instead of skipping tests
+      S3_ENDPOINT: http://localhost:8333
+      S3_BUCKET: proptech-evidence
+      CLAMD_HOST: localhost
+      REQUIRE_EVIDENCE_INFRA: "1" # missing object store or scanner fails the job instead of skipping
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -97,11 +101,14 @@ jobs:
       - name: Seed checksums match (data provenance)
         working-directory: database/seed
         run: sha256sum -c geo/SHA256SUMS
-      - name: Database tests
+      - name: Start evidence services (SeaweedFS S3 + ClamAV) and provision the bucket
+        run: .github/scripts/start_evidence_infra.sh
+      - name: Database and evidence-integration tests
         working-directory: apps/api
         run: |
           uv sync --frozen --group dev
-          uv run pytest tests/test_reference_geo.py tests/test_identity_db.py tests/test_profiles_db.py tests/test_invitations_db.py
+          uv run pytest tests/test_reference_geo.py tests/test_identity_db.py tests/test_profiles_db.py tests/test_invitations_db.py \
+            tests/test_evidence_db.py tests/test_evidence_integration.py
 
   clients:
     name: Clients (typecheck, unit tests, contract drift, web build, mobile bundles)
@@ -139,7 +146,7 @@ jobs:
         run: pnpm bundle
 
   web-e2e:
-    name: Web E2E (Playwright against API + PostGIS + Keycloak)
+    name: Web E2E (Playwright against API + PostGIS + Keycloak + S3 + ClamAV)
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -161,6 +168,9 @@ jobs:
       OIDC_CLIENT_ID: proptech-web
       APP_BASE_URL: http://localhost:3000
       PROPTECH_WEB_ORIGIN: http://localhost:3000
+      S3_ENDPOINT: http://localhost:8333
+      S3_BUCKET: proptech-evidence
+      CLAMD_HOST: localhost
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -196,6 +206,8 @@ jobs:
             start-dev --import-realm --hostname=http://localhost:8080
           for i in $(seq 1 90); do curl -fsS -o /dev/null "$OIDC_ISSUER/.well-known/openid-configuration" && exit 0; sleep 2; done
           docker logs keycloak | tail -50; exit 1
+      - name: Start evidence services (SeaweedFS S3 + ClamAV) and provision the bucket
+        run: .github/scripts/start_evidence_infra.sh
       - name: Migrate and load reference data (+ synthetic test villages/POIs)
         run: |
           (cd database && uv sync --frozen && uv run alembic -c migrations/alembic.ini upgrade head)
@@ -225,3 +237,4 @@ jobs:
         run: |
           tail -100 /tmp/api.log /tmp/web.log
           docker logs keycloak 2>&1 | tail -50
+          docker logs s3 2>&1 | tail -20; docker logs clamd 2>&1 | tail -20

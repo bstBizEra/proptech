@@ -44,8 +44,10 @@
 | S-E5-03 | Title-party roles + SPOUSE≠CO_OWNER + share arithmetic (≤100, NULL) | FR-TTL-04/05 | INV-LTD-05/10 property tests |
 | S-E5-04 | Duplicate fingerprint + match classes, no merge API | FR-TTL-06 | golden duplicate fixtures |
 | S-E5-05 | Field-level verification state machine | FR-TTL-07 | per-domain state tests |
-| S-E6-01 | Object upload: digest, limits, metadata, private bucket (MinIO) | FR-DOC-01 | digest round-trip; public-access-fails test |
-| S-E6-02 | Signed-URL issuance bound to relationships, short expiry | FR-DOC-02 | expiry + foreign-user tests |
+| S-E6-01 | Object upload: digest, limits, metadata, private bucket (S3-compatible; SeaweedFS in dev/CI) | FR-DOC-01 | digest round-trip; public-access-fails test — **DONE (WP-0016)** |
+| S-E6-02 | Signed-URL issuance bound to relationships, short expiry | FR-DOC-02 | expiry + foreign-user tests — **DONE (WP-0016)** 60 s URLs, mandate evidence private to its holder |
+| S-E6-03 | Malware scan status gate (ClamAV), rescan worker; admin decisions cite stored documents | FR-DOC-03, FR-PRO-03 | infected-never-stored + unscanned-not-served tests — **DONE (WP-0016)** |
+| S-E6-04 | Mobile document upload (camera / files) | FR-DOC-01 | jest screen tests | 
 | S-E7-01 | Reference-price versioned records with provenance | FR-VAL-05 | version-binding test |
 | S-E7-02 | Evaluation request + immutable snapshot + result persistence binding the engine's digests | FR-VAL-02/03 | supersession-chain test; recompute-equals-stored test |
 | S-E7-03 | Result presentation contract: inputs, adjustments, versions, bilingual §4.2 disclaimer | FR-VAL-04 | disclaimer-presence test |

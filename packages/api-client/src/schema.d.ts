@@ -21,6 +21,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/documents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Admin Documents */
+        get: operations["admin_documents_api_v1_admin_documents_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/mandates": {
         parameters: {
             query?: never;
@@ -101,6 +118,41 @@ export interface paths {
         put?: never;
         /** Accept Consent */
         post: operations["accept_consent_api_v1_consents_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/documents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Documents */
+        get: operations["list_documents_api_v1_documents_get"];
+        put?: never;
+        /** Upload Document */
+        post: operations["upload_document_api_v1_documents_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/documents/{document_id}/url": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Document Url */
+        post: operations["document_url_api_v1_documents__document_id__url_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -508,6 +560,42 @@ export interface components {
             /** Village Missing Reason */
             village_missing_reason?: "NO_VILLAGE_DATA" | null;
         };
+        /** AdminDocument */
+        AdminDocument: {
+            /** Digest Seen Elsewhere */
+            digest_seen_elsewhere: boolean;
+            /** Document Type */
+            document_type: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Media Type */
+            media_type: string;
+            /** Original Filename */
+            original_filename: string;
+            /** Scan Status */
+            scan_status: string;
+            /** Sha256 */
+            sha256: string;
+            /** Size Bytes */
+            size_bytes: number;
+            /**
+             * Subject Id
+             * Format: uuid
+             */
+            subject_id: string;
+            /** Subject Type */
+            subject_type: string;
+            /**
+             * Uploaded At
+             * Format: date-time
+             */
+            uploaded_at: string;
+            /** Uploaded By Name Lo */
+            uploaded_by_name_lo: string | null;
+        };
         /** AdminUnit */
         AdminUnit: {
             /** Code */
@@ -550,6 +638,11 @@ export interface components {
              * Format: date-time
              */
             decided_at: string;
+            /**
+             * Document Ids
+             * @default []
+             */
+            document_ids: string[];
             /** Evidence Ref */
             evidence_ref: string;
             /** From Value */
@@ -570,6 +663,40 @@ export interface components {
             subject_type: string;
             /** To Value */
             to_value: string;
+        };
+        /** Document */
+        Document: {
+            /** Document Type */
+            document_type: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Media Type */
+            media_type: string;
+            /** Original Filename */
+            original_filename: string;
+            /** Scan Status */
+            scan_status: string;
+            /** Sha256 */
+            sha256: string;
+            /** Size Bytes */
+            size_bytes: number;
+            /**
+             * Uploaded At
+             * Format: date-time
+             */
+            uploaded_at: string;
+            /** Uploaded By Me */
+            uploaded_by_me: boolean;
+        };
+        /** DocumentUrl */
+        DocumentUrl: {
+            /** Expires In */
+            expires_in: number;
+            /** Url */
+            url: string;
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -666,8 +793,10 @@ export interface components {
              * @enum {string}
              */
             decision: "VERIFY" | "REJECT" | "REVOKE";
+            /** Evidence Document Ids */
+            evidence_document_ids?: string[];
             /** Evidence Ref */
-            evidence_ref: string;
+            evidence_ref?: string | null;
             /** Reason */
             reason: string;
         };
@@ -960,8 +1089,10 @@ export interface components {
         };
         /** VerificationLevelIn */
         VerificationLevelIn: {
+            /** Evidence Document Ids */
+            evidence_document_ids?: string[];
             /** Evidence Ref */
-            evidence_ref: string;
+            evidence_ref?: string | null;
             /**
              * Level
              * @enum {string}
@@ -1020,6 +1151,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Decision"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    admin_documents_api_v1_admin_documents_get: {
+        parameters: {
+            query: {
+                subject_type: "PARTY" | "MANDATE";
+                subject_id: string;
+            };
+            header?: {
+                "x-correlation-id"?: string | null;
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminDocument"][];
                 };
             };
             /** @description Validation Error */
@@ -1229,6 +1395,116 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_documents_api_v1_documents_get: {
+        parameters: {
+            query: {
+                subject_type: "PARTY" | "MANDATE";
+                subject_id: string;
+            };
+            header?: {
+                "x-correlation-id"?: string | null;
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Document"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    upload_document_api_v1_documents_post: {
+        parameters: {
+            query: {
+                subject_type: "PARTY" | "MANDATE";
+                subject_id: string;
+                document_type: "ENTERPRISE_REGISTRATION_CERTIFICATE" | "TAX_REGISTRATION_CERTIFICATE" | "AUTHORIZATION_LETTER" | "PERSONAL_ID" | "OTHER";
+                filename?: string;
+            };
+            header?: {
+                "x-correlation-id"?: string | null;
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/octet-stream": string;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Document"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    document_url_api_v1_documents__document_id__url_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-correlation-id"?: string | null;
+                authorization?: string | null;
+            };
+            path: {
+                document_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentUrl"];
+                };
             };
             /** @description Validation Error */
             422: {

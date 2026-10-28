@@ -74,7 +74,7 @@ test("an admin verifies the claim with evidence", async ({ page }) => {
 test("the verified representative creates a one-time invitation code", async ({ page }) => {
   await signIn(page, "noy.test", new URL(orgUrl).pathname);
   await expect(page.getByTestId("org-mandate")).toContainText("ກວດສອບແລ້ວ");
-  await page.getByLabel("ບົດບາດ").selectOption({ label: "ຜູ້ອຳນວຍການ" });
+  await page.getByLabel("ບົດບາດ", { exact: true }).selectOption({ label: "ຜູ້ອຳນວຍການ" });
   await page.getByLabel("ໃຊ້ໄດ້ພາຍໃນ").selectOption({ label: "24 ຊົ່ວໂມງ" });
   await page.getByRole("button", { name: "ສ້າງລະຫັດເຊີນ" }).click();
   const shown = page.getByTestId("invite-code");

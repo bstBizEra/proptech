@@ -77,7 +77,8 @@ async function runVoid(call: Promise<Result<unknown>>): Promise<void> {
 export type ErrorKey =
   | "errDuplicate" | "errNeedProfile" | "errNeedConsent" | "errNeedVerified" | "errLocked" | "errInvalid"
   | "errTooMany" | "errInvalidCode" | "errAlreadyMember" | "errConflictOfInterest" | "errStale"
-  | "invitationOnlyVerified" | "networkError" | "signInRequired";
+  | "invitationOnlyVerified" | "networkError" | "signInRequired"
+  | "errUnsupportedFile" | "errFileTooLarge" | "errMalware" | "errNotScanned" | "errNotCitable" | "errStorage";
 
 /** Map an API refusal (status + parsed body) to the message the user should see. */
 export function errorKey(status: number | undefined, data: unknown): ErrorKey {
@@ -85,6 +86,12 @@ export function errorKey(status: number | undefined, data: unknown): ErrorKey {
   const code = body?.code ?? (body?.detail as { code?: string } | undefined)?.code;
   const text = typeof body?.detail === "string" ? body.detail : "";
   if (status === 401) return "signInRequired";
+  if (status === 413) return "errFileTooLarge";
+  if (status === 415) return "errUnsupportedFile";
+  if (status === 503) return "errStorage";
+  if (code === "MALWARE_DETECTED") return "errMalware";
+  if (code === "NOT_SCANNED") return "errNotScanned";
+  if (code === "DOCUMENT_NOT_CITABLE") return "errNotCitable";
   if (status === 428) return "errNeedConsent";
   if (status === 429) return "errTooMany";
   if (status === 404 && code === "INVALID_INVITATION") return "errInvalidCode";

@@ -37,5 +37,13 @@ export interface OrganizationReviewItem {
 }
 export interface Decision {
   id: string; subject_type: string; subject_id: string; from_value: string; to_value: string;
-  evidence_ref: string; reason: string; decided_at: string;
+  evidence_ref: string; reason: string; decided_at: string; document_ids: string[];
+}
+
+export interface StoredDocument {
+  id: string; document_type: string; media_type: string; size_bytes: number; sha256: string;
+  original_filename: string; uploaded_at: string; scan_status: string; uploaded_by_me: boolean;
+}
+export interface CaseDocument extends Omit<StoredDocument, "uploaded_by_me"> {
+  subject_type: string; subject_id: string; uploaded_by_name_lo: string | null; digest_seen_elsewhere: boolean;
 }

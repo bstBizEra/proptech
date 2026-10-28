@@ -6,6 +6,29 @@ import { NextResponse } from "next/server";
 import { configOr503, sameOrigin } from "@/lib/auth/http";
 import { accessToken, clearSession } from "@/lib/auth/session";
 
+const MAX_BODY_BYTES = 10 * 1024 * 1024 + 64 * 1024;
+
+class TooLarge extends Error {}
+
+/** Read the body as bytes, refusing more than MAX_BODY_BYTES even without a Content-Length. */
+async function readCapped(request: Request): Promise<ArrayBuffer> {
+  if (!request.body) return new ArrayBuffer(0);
+  const reader = request.body.getReader();
+  const parts: Uint8Array[] = [];
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > MAX_BODY_BYTES) { await reader.cancel(); throw new TooLarge(); }
+    parts.push(value);
+  }
+  const out = new Uint8Array(size);
+  let offset = 0;
+  for (const p of parts) { out.set(p, offset); offset += p.byteLength; }
+  return out.buffer;
+}
+
 /**
  * Authenticated proxy: browser → /bff/<path> → API /api/v1/<path> with the session's
  * bearer token. Tokens never reach the browser (ADR-0001 §4).
@@ -20,12 +43,25 @@ async function forward(request: Request, { params }: { params: Promise<{ path: s
   if (path.some((s) => s === ".." || s === "." || s.includes("/") || s.includes("\\"))) {
     return NextResponse.json({ detail: "bad path" }, { status: 400 });
   }
+  // Bodies are forwarded as bytes (document uploads are binary). Cap them here so an oversized
+  // upload is refused before it is buffered; the API enforces its own 10 MiB limit as well.
+  const declared = Number(request.headers.get("content-length") ?? "0");
+  if (declared > MAX_BODY_BYTES) {
+    return NextResponse.json({ detail: "request body too large" }, { status: 413 });
+  }
   const store = await cookies();
   const token = await accessToken(store, cfg);
   if (!token) return NextResponse.json({ detail: "not signed in" }, { status: 401 });
 
   const target = new URL(`${cfg.apiOrigin}/api/v1/${path.map(encodeURIComponent).join("/")}`);
   target.search = new URL(request.url).search;
+  let body: ArrayBuffer | undefined;
+  try {
+    body = request.method === "GET" ? undefined : await readCapped(request);
+  } catch (e) {
+    if (e instanceof TooLarge) return NextResponse.json({ detail: "request body too large" }, { status: 413 });
+    throw e;
+  }
   const upstream = await fetch(target, {
     method: request.method,
     headers: {
@@ -33,7 +69,7 @@ async function forward(request: Request, { params }: { params: Promise<{ path: s
       "Content-Type": request.headers.get("content-type") ?? "application/json",
       "X-Correlation-Id": randomUUID(),
     },
-    body: request.method === "GET" ? undefined : await request.text(),
+    body,
     cache: "no-store",
   });
   if (upstream.status === 401) clearSession(store); // token revoked upstream: drop the stale session

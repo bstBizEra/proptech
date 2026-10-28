@@ -30,7 +30,7 @@ evidence ([schema](contracts/schemas/evidence-receipt.schema.json)).
 | `packages/` | Shared TypeScript: generated API client + picker state (`api-client`), Lao/English catalogs (`i18n`) |
 | `contracts/` | Machine-readable contracts: governance schemas, valuation golden vectors |
 | `database/` | Alembic migrations (11 logical schemas, PostGIS) |
-| `infrastructure/compose` | Local stack (Podman): PostGIS 17/3.6, Redis, MinIO, OTel |
+| `infrastructure/compose` | Local stack (Podman): PostGIS 17/3.6, Redis, SeaweedFS (S3), ClamAV, Keycloak, OTel |
 | `docs/` | Design inputs, technology freeze, governance records |
 
 ## Verified quickstart (local, WSL2 + Podman)

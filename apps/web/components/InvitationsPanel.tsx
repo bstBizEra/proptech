@@ -4,11 +4,9 @@ import { t, type Lang, type MessageKey } from "@proptech/i18n";
 import { useCallback, useEffect, useState } from "react";
 
 import { bff, errorKey } from "./bff";
+import { when } from "./DocumentsPanel";
 import { Field, inputClass, Notice } from "./Field";
 import { INVITE_EXPIRY_HOURS, INVITE_ROLES, type Invitation, type InvitationCreated } from "./orgTypes";
-
-const when = (iso: string, lang: Lang) =>
-  new Date(iso).toLocaleString(lang === "lo" ? "lo-LA" : "en-GB", { dateStyle: "medium", timeStyle: "short" });
 
 /**
  * Representative invitations (FR-PRO-02). Visible to members; only a VERIFIED representative

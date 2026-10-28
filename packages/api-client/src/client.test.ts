@@ -115,6 +115,12 @@ describe("errorKey", () => {
     [403, { detail: "only a verified representative can manage invitations" }, "invitationOnlyVerified"],
     [403, { detail: "verify your email" }, "errNeedVerified"],
     [422, { detail: [] }, "errInvalid"],
+    [413, { detail: "files are limited to 10 MB" }, "errFileTooLarge"],
+    [415, { detail: { code: "ACTIVE_CONTENT" } }, "errUnsupportedFile"],
+    [422, { detail: { code: "MALWARE_DETECTED" } }, "errMalware"],
+    [409, { detail: { code: "NOT_SCANNED" } }, "errNotScanned"],
+    [422, { detail: { code: "DOCUMENT_NOT_CITABLE" } }, "errNotCitable"],
+    [503, { detail: "document storage is unavailable" }, "errStorage"],
     [500, null, "networkError"],
   ])("maps %i %j to %s", (status, body, key) => {
     expect(errorKey(status, body)).toBe(key);

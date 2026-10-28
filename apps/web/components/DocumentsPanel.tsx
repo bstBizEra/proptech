@@ -1,0 +1,107 @@
+"use client";
+
+import { t, type Lang, type MessageKey } from "@proptech/i18n";
+import { useCallback, useEffect, useRef, useState } from "react";
+
+import { bff, bffUpload, errorKey } from "./bff";
+import { Field, inputClass, Notice } from "./Field";
+import type { StoredDocument } from "./orgTypes";
+
+export const when = (iso: string, lang: Lang) =>
+  new Date(iso).toLocaleString(lang === "lo" ? "lo-LA" : "en-GB", { dateStyle: "medium", timeStyle: "short" });
+export const kb = (n: number) => `${Math.max(1, Math.round(n / 1024))} KB`;
+
+/**
+ * Open a stored document through a short-lived signed URL (FR-DOC-02). The tab is opened
+ * synchronously (so popup blockers allow it) and detached from this page before navigating.
+ */
+export async function openDocument(id: string): Promise<MessageKey | null> {
+  const tab = window.open("about:blank", "_blank");
+  if (tab) tab.opener = null;
+  const r = await bff<{ url: string }>(`documents/${id}/url`, { method: "POST" });
+  if (!r.ok) { tab?.close(); return errorKey(r.status, r.data); }
+  if (tab) tab.location.href = r.data.url; else window.location.assign(r.data.url);
+  return null;
+}
+
+/** Evidence on one subject (a company or my mandate): list, open, upload (FR-DOC-01). */
+export function DocumentsPanel({ subjectType, subjectId, types, title, hint, lang, testId }: {
+  subjectType: "PARTY" | "MANDATE"; subjectId: string; types: readonly string[]; title: MessageKey; hint: MessageKey;
+  lang: Lang; testId: string;
+}) {
+  const m = (k: MessageKey) => t(lang, k);
+  const [docs, setDocs] = useState<StoredDocument[]>([]);
+  const [docType, setDocType] = useState(types[0]!);
+  const [file, setFile] = useState<File | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState<{ kind: "error" | "ok"; key: MessageKey } | null>(null);
+  const input = useRef<HTMLInputElement>(null);
+  const query = `subject_type=${subjectType}&subject_id=${subjectId}`;
+
+  const load = useCallback(async () => {
+    const r = await bff<StoredDocument[]>(`documents?${query}`);
+    if (r.ok) setDocs(r.data);
+  }, [query]);
+  useEffect(() => { void load(); }, [load]);
+
+  const upload = async () => {
+    if (!file) return;
+    setBusy(true); setMessage(null);
+    const r = await bffUpload(`documents?${query}&document_type=${docType}&filename=${encodeURIComponent(file.name)}`, file);
+    setBusy(false);
+    if (r.ok) {
+      setMessage({ kind: "ok", key: "uploaded" }); setFile(null);
+      if (input.current) input.current.value = "";
+    } else setMessage({ kind: "error", key: errorKey(r.status, r.data) });
+    await load();
+  };
+
+  const open = async (id: string) => {
+    const err = await openDocument(id);
+    if (err) setMessage({ kind: "error", key: err });
+  };
+
+  return (
+    <section aria-labelledby={`${testId}-h`} data-testid={testId}
+      className="flex flex-col gap-3 rounded-lg border border-[var(--pt-line)] bg-[var(--pt-surface)] p-4">
+      <h2 id={`${testId}-h`} className="font-semibold">{m(title)}</h2>
+      <p className="text-sm text-[var(--pt-muted)]">{m(hint)}</p>
+
+      {docs.length === 0 ? <p className="text-sm text-[var(--pt-muted)]">{m("noDocuments")}</p> : (
+        <ul className="flex flex-col divide-y divide-[var(--pt-line)] text-sm">
+          {docs.map((d) => (
+            <li key={d.id} className="flex flex-wrap items-center justify-between gap-2 py-2" data-testid={`doc-${d.original_filename}`}>
+              <span>
+                <strong>{m(`doc_${d.document_type}` as MessageKey)}</strong> · {d.original_filename} · {kb(d.size_bytes)}
+                <span className="text-[var(--pt-muted)]"> · {when(d.uploaded_at, lang)} · </span>
+                <span data-testid="scan-status">{m(`scan_${d.scan_status}` as MessageKey)}</span>
+              </span>
+              {(d.scan_status === "CLEAN" || (d.scan_status === "PENDING" && d.uploaded_by_me)) && (
+                <button type="button" onClick={() => void open(d.id)} className="rounded-md border border-[var(--pt-line)] px-2 py-1">
+                  {m("view")}
+                </button>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+
+      <form className="flex flex-wrap items-end gap-3" onSubmit={(e) => { e.preventDefault(); void upload(); }}>
+        <Field id={`${testId}-type`} label={m("documentType")}>
+          <select id={`${testId}-type`} className={inputClass} value={docType} onChange={(e) => setDocType(e.target.value)}>
+            {types.map((ty) => <option key={ty} value={ty}>{m(`doc_${ty}` as MessageKey)}</option>)}
+          </select>
+        </Field>
+        <Field id={`${testId}-file`} label={m("chooseFile")}>
+          <input id={`${testId}-file`} ref={input} type="file" accept="application/pdf,image/jpeg,image/png"
+            className={inputClass} onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
+        </Field>
+        <button type="submit" disabled={!file || busy}
+          className="rounded-md bg-[var(--pt-brand)] px-3 py-2 font-semibold text-[var(--pt-brand-ink)] disabled:opacity-40">
+          {busy ? m("uploading") : m("upload")}
+        </button>
+      </form>
+      {message && <Notice kind={message.kind} testId={`${testId}-message`}>{m(message.key)}</Notice>}
+    </section>
+  );
+}

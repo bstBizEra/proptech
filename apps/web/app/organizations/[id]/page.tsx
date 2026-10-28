@@ -7,6 +7,7 @@ import { useCallback, useEffect, useState } from "react";
 
 import { bff, errorKey } from "@/components/bff";
 import { Field, inputClass, Notice } from "@/components/Field";
+import { DocumentsPanel } from "@/components/DocumentsPanel";
 import { InvitationsPanel } from "@/components/InvitationsPanel";
 import { LocationPicker } from "@/components/LocationPicker";
 import type { Organization, Representative } from "@/components/orgTypes";
@@ -127,6 +128,15 @@ export default function OrganizationPage() {
             <LocationPicker embedded onConfirm={saveAddress} />
           </>
         )}
+      </section>
+
+      <section className="grid gap-4 md:grid-cols-2">
+        <DocumentsPanel subjectType="PARTY" subjectId={org.id} lang={lang} testId="org-docs"
+          types={["ENTERPRISE_REGISTRATION_CERTIFICATE", "TAX_REGISTRATION_CERTIFICATE", "OTHER"]}
+          title="companyDocuments" hint="companyDocumentsHint" />
+        <DocumentsPanel subjectType="MANDATE" subjectId={org.my_mandate.id} lang={lang} testId="role-docs"
+          types={["AUTHORIZATION_LETTER", "PERSONAL_ID", "OTHER"]}
+          title="myRoleDocuments" hint="myRoleDocumentsHint" />
       </section>
 
       <InvitationsPanel orgId={org.id} canManage={org.my_mandate.status === "VERIFIED"} lang={lang} />

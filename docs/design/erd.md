@@ -331,7 +331,7 @@ erDiagram
     }
 ```
 
-## 4. Cross-cutting: evidence and audit (DESIGNED — VS-0 audit spine, VS-4 documents)
+## 4. Cross-cutting: evidence and audit (IMPLEMENTED — VS-0 audit spine; VS-4 documents in migration 0006, WP-0016)
 
 ```mermaid
 erDiagram

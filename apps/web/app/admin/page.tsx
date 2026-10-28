@@ -5,31 +5,36 @@ import { useCallback, useEffect, useState, type ReactNode } from "react";
 
 import { bff, errorKey } from "@/components/bff";
 import { Field, inputClass, Notice } from "@/components/Field";
+import { kb, openDocument, when } from "@/components/DocumentsPanel";
 import {
-  VERIFICATION_LEVELS, type Decision, type OrganizationReviewItem, type PendingMandate,
+  VERIFICATION_LEVELS, type CaseDocument, type Decision, type OrganizationReviewItem, type PendingMandate,
 } from "@/components/orgTypes";
 import { useLang } from "@/components/useLang";
 import { useMe } from "@/components/useMe";
 
 type Message = { kind: "error" | "ok"; key: MessageKey } | null;
 
-const when = (iso: string, lang: Lang) =>
-  new Date(iso).toLocaleString(lang === "lo" ? "lo-LA" : "en-GB", { dateStyle: "medium", timeStyle: "short" });
-
 /** Evidence + reason form and the subject's decision history. Decisions are append-only server-side. */
-function ReviewPanel({ subjectId, lang, children, onSubmit }: {
-  subjectId: string; lang: Lang;
+function ReviewPanel({ subjectType, subjectId, lang, children, onSubmit, onError }: {
+  subjectType: "MANDATE" | "PARTY"; subjectId: string; lang: Lang;
   children: (submit: (action: string) => void, ready: boolean) => ReactNode;
-  onSubmit: (action: string, evidence_ref: string, reason: string) => Promise<void>;
+  onSubmit: (action: string, evidence: { evidence_ref?: string; evidence_document_ids: string[] }, reason: string) => Promise<void>;
+  onError: (key: MessageKey) => void;
 }) {
   const m = (k: MessageKey) => t(lang, k);
   const [history, setHistory] = useState<Decision[] | null>(null);
+  const [docs, setDocs] = useState<CaseDocument[] | null>(null);
+  const [cited, setCited] = useState<string[]>([]);
   const [evidence, setEvidence] = useState("");
   const [reason, setReason] = useState("");
   useEffect(() => {
     bff<Decision[]>(`admin/decisions?subject_id=${subjectId}`).then((r) => setHistory(r.ok ? r.data : []));
-  }, [subjectId]);
-  const ready = evidence.trim().length >= 3 && reason.trim().length >= 3;
+    bff<CaseDocument[]>(`admin/documents?subject_type=${subjectType}&subject_id=${subjectId}`)
+      .then((r) => setDocs(r.ok ? r.data : []));
+  }, [subjectType, subjectId]);
+  // A decision rests on cited documents, an out-of-band reference, or both (never on nothing).
+  const ready = (evidence.trim().length >= 3 || cited.length > 0) && reason.trim().length >= 3;
+  const toggle = (id: string) => setCited((c) => (c.includes(id) ? c.filter((x) => x !== id) : [...c, id]));
   return (
     <div className="mt-3 flex flex-col gap-3 border-t border-[var(--pt-line)] pt-3">
       <div>
@@ -39,12 +44,40 @@ function ReviewPanel({ subjectId, lang, children, onSubmit }: {
         ) : (
           <ol className="text-sm" data-testid={`history-${subjectId}`}>
             {history.map((d) => (
-              <li key={d.id}>{when(d.decided_at, lang)} · {d.from_value} → {d.to_value} · {d.evidence_ref} · {d.reason}</li>
+              <li key={d.id}>{when(d.decided_at, lang)} · {d.from_value} → {d.to_value} ·{" "}
+                {d.document_ids.length ? `${d.document_ids.length} ${m("citedCount")}` : d.evidence_ref} · {d.reason}</li>
             ))}
           </ol>
         )}
       </div>
-      <Field id={`ev-${subjectId}`} label={`${m("evidenceRef")} *`} hint={m("evidenceHint")}>
+      <div>
+        <h4 className="text-sm font-semibold">{m("caseFile")}</h4>
+        {docs === null ? <p className="text-sm">{m("loading")}</p> : docs.length === 0 ? (
+          <p className="text-sm text-[var(--pt-muted)]">{m("noDocuments")}</p>
+        ) : (
+          <ul className="flex flex-col gap-1 text-sm" data-testid={`case-${subjectId}`}>
+            {docs.map((d) => (
+              <li key={d.id} className="flex flex-wrap items-center gap-2" data-testid={`case-doc-${d.original_filename}`}>
+                <label className="flex items-center gap-2">
+                  <input type="checkbox" disabled={d.scan_status !== "CLEAN"} checked={cited.includes(d.id)}
+                    onChange={() => toggle(d.id)} aria-label={`${m("cite")}: ${d.original_filename}`} />
+                  <span><strong>{m(`doc_${d.document_type}` as MessageKey)}</strong> · {d.original_filename} · {kb(d.size_bytes)} ·{" "}
+                    {m(`scan_${d.scan_status}` as MessageKey)}{d.uploaded_by_name_lo ? ` · ${d.uploaded_by_name_lo}` : ""}</span>
+                </label>
+                {d.digest_seen_elsewhere && (
+                  <span className="rounded bg-[var(--pt-warn-bg)] px-1.5 text-xs" data-testid="digest-warning">⚠ {m("digestSeenElsewhere")}</span>
+                )}
+                {d.scan_status === "CLEAN" && (
+                  <button type="button" className="rounded-md border border-[var(--pt-line)] px-2 py-0.5"
+                    onClick={() => void openDocument(d.id).then((err) => { if (err) onError(err); })}>{m("view")}</button>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+      <Field id={`ev-${subjectId}`} label={`${m("evidenceRef")}${cited.length ? "" : " *"}`}
+        hint={cited.length ? `${cited.length} ${m("citedCount")} · ${m("evidenceOptionalWhenCited")}` : m("evidenceHint")}>
         <input id={`ev-${subjectId}`} className={inputClass} value={evidence} maxLength={300}
           onChange={(e) => setEvidence(e.target.value)} />
       </Field>
@@ -53,7 +86,9 @@ function ReviewPanel({ subjectId, lang, children, onSubmit }: {
           onChange={(e) => setReason(e.target.value)} />
       </Field>
       <div className="flex flex-wrap items-end gap-2">
-        {children((action) => void onSubmit(action, evidence.trim(), reason.trim()), ready)}
+        {children((action) => void onSubmit(action, {
+          ...(evidence.trim() ? { evidence_ref: evidence.trim() } : {}), evidence_document_ids: cited,
+        }, reason.trim()), ready)}
       </div>
     </div>
   );
@@ -83,10 +118,12 @@ export default function AdminPage() {
     else setMessage({ kind: "error", key: errorKey(r.status, r.data) });
     if (r.ok || r.status === 409) await load();
   };
-  const decideMandate = (id: string) => async (decision: string, evidence_ref: string, reason: string) =>
-    after(await bff(`admin/mandates/${id}/decision`, { method: "POST", body: { decision, evidence_ref, reason } }));
-  const decideLevel = (id: string) => async (lvl: string, evidence_ref: string, reason: string) =>
-    after(await bff(`admin/parties/${id}/verification-level`, { method: "POST", body: { level: lvl, evidence_ref, reason } }));
+  type Evidence = { evidence_ref?: string; evidence_document_ids: string[] };
+  const decideMandate = (id: string) => async (decision: string, evidence: Evidence, reason: string) =>
+    after(await bff(`admin/mandates/${id}/decision`, { method: "POST", body: { decision, ...evidence, reason } }));
+  const decideLevel = (id: string) => async (lvl: string, evidence: Evidence, reason: string) =>
+    after(await bff(`admin/parties/${id}/verification-level`, { method: "POST", body: { level: lvl, ...evidence, reason } }));
+  const showError = (key: MessageKey) => setMessage({ kind: "error", key });
 
   if (me === undefined) return <main className="mx-auto max-w-5xl px-4 py-6">{m("loading")}</main>;
   if (!me) return <main className="mx-auto max-w-5xl px-4 py-6"><Notice kind="error">{m("signInRequired")}</Notice></main>;
@@ -122,7 +159,7 @@ export default function AdminPage() {
                   onClick={() => { setOpen(open === x.id ? null : x.id); setMessage(null); }}>{m("review")}</button>
               </div>
               {open === x.id && (
-                <ReviewPanel subjectId={x.id} lang={lang} onSubmit={decideMandate(x.id)}>
+                <ReviewPanel subjectType="MANDATE" subjectId={x.id} lang={lang} onSubmit={decideMandate(x.id)} onError={showError}>
                   {(submit, ready) => (<>
                     <button type="button" className={primary} disabled={!ready} onClick={() => submit("VERIFY")}>{m("verify")}</button>
                     <button type="button" className={secondary} disabled={!ready} onClick={() => submit("REJECT")}>{m("rejectDecision")}</button>
@@ -152,7 +189,7 @@ export default function AdminPage() {
                   onClick={() => { setOpen(open === o.id ? null : o.id); setMessage(null); }}>{m("review")}</button>
               </div>
               {open === o.id && (
-                <ReviewPanel subjectId={o.id} lang={lang} onSubmit={decideLevel(o.id)}>
+                <ReviewPanel subjectType="PARTY" subjectId={o.id} lang={lang} onSubmit={decideLevel(o.id)} onError={showError}>
                   {(submit, ready) => (<>
                     <Field id={`lvl-${o.id}`} label={m("verificationLevel")}>
                       <select id={`lvl-${o.id}`} className={inputClass} value={level} onChange={(e) => setLevel(e.target.value)}>

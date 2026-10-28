@@ -8,7 +8,7 @@ import uuid
 from datetime import date, datetime
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 EnterpriseForm = Literal[
     "INDIVIDUAL_ENTERPRISE", "ORDINARY_PARTNERSHIP", "LIMITED_PARTNERSHIP", "LIMITED_COMPANY",
@@ -157,10 +157,23 @@ class Representative(BaseModel):
     is_me: bool
 
 
-class MandateDecisionIn(Strict):
-    decision: Literal["VERIFY", "REJECT", "REVOKE"]
-    evidence_ref: str = Field(min_length=3, max_length=300)
+class Evidenced(Strict):
+    """A decision rests on stored documents, an out-of-band reference, or both — never on nothing."""
+    evidence_ref: str | None = Field(default=None, min_length=3, max_length=300)
+    evidence_document_ids: list[uuid.UUID] = Field(default_factory=list, max_length=10)
     reason: str = Field(min_length=3, max_length=1000)
+
+    @model_validator(mode="after")
+    def _needs_evidence(self) -> "Evidenced":
+        if not self.evidence_ref and not self.evidence_document_ids:
+            raise ValueError("cite at least one stored document or give an evidence reference")
+        if len(set(self.evidence_document_ids)) != len(self.evidence_document_ids):
+            raise ValueError("a document is cited twice")
+        return self
+
+
+class MandateDecisionIn(Evidenced):
+    decision: Literal["VERIFY", "REJECT", "REVOKE"]
 
 
 class PendingMandate(BaseModel):
@@ -198,9 +211,8 @@ class Decision(BaseModel):
     evidence_ref: str
     reason: str
     decided_at: datetime
+    document_ids: list[uuid.UUID] = []
 
 
-class VerificationLevelIn(Strict):
+class VerificationLevelIn(Evidenced):
     level: VerificationLevel
-    evidence_ref: str = Field(min_length=3, max_length=300)
-    reason: str = Field(min_length=3, max_length=1000)

@@ -22,6 +22,7 @@ from sqlalchemy import Connection, text
 from sqlalchemy.exc import IntegrityError
 
 from proptech_api.customer import schemas as s
+from proptech_api.evidence.citations import cite, evidence_reference
 from proptech_api.identity.accounts import Account, sync_account, write_audit
 from proptech_api.identity.router import require_principal
 from proptech_api.identity.tokens import Principal
@@ -473,8 +474,12 @@ def admin_list_decisions(subject_id: uuid.UUID, c: Caller = Depends(caller),
                          conn: Connection = Depends(get_connection)):
     _require_admin(c)
     rows = conn.execute(text("""
-        SELECT id, subject_type, subject_id, from_value, to_value, evidence_ref, reason, decided_at
-        FROM customer.verification_decision WHERE subject_id = :s ORDER BY decided_at
+        SELECT d.id, d.subject_type, d.subject_id, d.from_value, d.to_value, d.evidence_ref, d.reason, d.decided_at,
+               COALESCE(array_agg(c.document_id ORDER BY c.document_id) FILTER (WHERE c.document_id IS NOT NULL),
+                        '{}') AS document_ids
+        FROM customer.verification_decision d
+        LEFT JOIN customer.verification_decision_document c ON c.decision_id = d.id
+        WHERE d.subject_id = :s GROUP BY d.id ORDER BY d.decided_at
     """), {"s": subject_id})
     return [s.Decision(**r._mapping) for r in rows]
 
@@ -500,20 +505,23 @@ def admin_decide_mandate(mandate_id: uuid.UUID, body: s.MandateDecisionIn, c: Ca
         new_status = TRANSITIONS.get((row.status, body.decision))
         if new_status is None:
             raise HTTPException(status_code=409, detail=f"cannot {body.decision.lower()} a {row.status.lower()} mandate")
+        ev = evidence_reference(body.evidence_ref, body.evidence_document_ids)
         conn.execute(text("""
             UPDATE customer.representative_mandate
             SET status = :st, evidence_ref = COALESCE(:ev, evidence_ref), decided_by_account = :a,
                 decided_at = now(), decision_reason = :r, record_version = record_version + 1
             WHERE id = :m
-        """), {"st": new_status, "ev": body.evidence_ref, "a": c.account.id, "r": body.reason, "m": mandate_id})
-        conn.execute(text("""
+        """), {"st": new_status, "ev": ev, "a": c.account.id, "r": body.reason, "m": mandate_id})
+        decision_id = conn.execute(text("""
             INSERT INTO customer.verification_decision
                 (subject_type, subject_id, from_value, to_value, decided_by_account, evidence_ref, reason)
-            VALUES ('MANDATE', :m, :f, :t, :a, :ev, :r)
+            VALUES ('MANDATE', :m, :f, :t, :a, :ev, :r) RETURNING id
         """), {"m": mandate_id, "f": row.status, "t": new_status, "a": c.account.id,
-               "ev": body.evidence_ref, "r": body.reason})
+               "ev": ev, "r": body.reason}).scalar()
+        cite(conn, decision_id, "MANDATE", mandate_id, body.evidence_document_ids)
         c.audit(conn, "MANDATE_DECIDED", "mandate", mandate_id, before={"status": row.status},
-                after={"status": new_status, "evidence_ref": body.evidence_ref}, reason=body.reason)
+                after={"status": new_status, "evidence_ref": ev,
+                       "evidence_document_ids": [str(d) for d in body.evidence_document_ids]}, reason=body.reason)
     return s.Mandate(id=mandate_id, role=row.role, status=new_status)
 
 
@@ -534,13 +542,16 @@ def admin_set_verification_level(party_id: uuid.UUID, body: s.VerificationLevelI
             return Response(status_code=204)
         conn.execute(text("""UPDATE customer.party SET verification_level = :l, updated_at = now(),
                              record_version = record_version + 1 WHERE id = :p"""), {"l": body.level, "p": party_id})
-        conn.execute(text("""
+        ev = evidence_reference(body.evidence_ref, body.evidence_document_ids)
+        decision_id = conn.execute(text("""
             INSERT INTO customer.verification_decision
                 (subject_type, subject_id, from_value, to_value, decided_by_account, evidence_ref, reason)
-            VALUES ('PARTY', :p, :f, :t, :a, :ev, :r)
+            VALUES ('PARTY', :p, :f, :t, :a, :ev, :r) RETURNING id
         """), {"p": party_id, "f": row.verification_level, "t": body.level, "a": c.account.id,
-               "ev": body.evidence_ref, "r": body.reason})
+               "ev": ev, "r": body.reason}).scalar()
+        cite(conn, decision_id, "PARTY", party_id, body.evidence_document_ids)
         c.audit(conn, "PARTY_VERIFICATION_CHANGED", "party", party_id,
                 before={"verification_level": row.verification_level},
-                after={"verification_level": body.level, "evidence_ref": body.evidence_ref}, reason=body.reason)
+                after={"verification_level": body.level, "evidence_ref": ev,
+                       "evidence_document_ids": [str(d) for d in body.evidence_document_ids]}, reason=body.reason)
     return Response(status_code=204)

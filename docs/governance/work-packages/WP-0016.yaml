@@ -1,0 +1,57 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0016
+stage: 8
+objective: "Start slice VS-4 evidence upload: store identity, authority and company documents in a private S3-compatible bucket with digest, type and size controls (FR-DOC-01), serve them only through short-lived signed URLs to authorized relationships (FR-DOC-02), gate them on a malware scan (FR-DOC-03), and let admin decisions cite stored documents instead of free text (FR-PRO-03)."
+outcome: "A company representative uploads the enterprise registration certificate and their authorization letter; an administrator opens them from the case file and verifies the mandate and the company level by citing them; nobody outside the case can open them, and unsafe files never reach anyone."
+problem: "Since WP-0013 every admin decision rests on a typed evidence reference that nobody can check later; VS-4 is next on the critical path (E6 after E2), and the operator directed 'start the evidence upload slice'. Observed drift: the MinIO image pinned in the compose baseline no longer exists on Docker Hub."
+scope:
+  in:
+    - "database/migrations/versions/0006_evidence_documents.py (evidence.document, evidence.document_link, customer.verification_decision_document)"
+    - "apps/api/src/proptech_api/evidence/ (content, storage, scanner, router, citations, rescan, provision); decision endpoints accept evidence_document_ids; OpenAPI contract"
+    - "apps/api/tests/test_evidence_db.py (41), tests/test_evidence_integration.py (8, real SeaweedFS + ClamAV)"
+    - "apps/web: BFF forwards binary bodies with a cap; documents panels on the company page; admin case file with citations; e2e/documents.spec.ts"
+    - "infrastructure: SeaweedFS replaces the withdrawn MinIO image; ClamAV service; identities rendered from env; CI starts both per run"
+  out:
+    - "Mobile document upload (S-E6-04; needs a file/camera picker dependency)"
+    - "Production object-storage provider and encryption at rest (C-9, operator decision)"
+    - "Retention and deletion schedule for KYC evidence (EF-15, legal fact)"
+    - "Land-title deed images (attach to assets/titles in E4/E5; the link table already allows new subject types)"
+    - "Withdrawing a document (decision evidence must stay immutable; needs a retention rule first)"
+requirements: ["FR-DOC-01", "FR-DOC-02", "FR-DOC-03", "FR-PRO-03", "FR-AUD-01", "NFR-SEC-02", "NFR-I18-01", "AB-06"]
+risks:
+  - "RISK: dev/CI storage has no encryption at rest (recorded per object as encryption_status=NONE) — production requires SSE (C-9)"
+  - "RISK: PDF active-content check is a heuristic (compressed object streams hide names) — bounded by the ClamAV scan of every upload"
+  - "RISK: ClamAV runs with its bundled signatures in dev/CI (no freshclam) — production must enable signature updates"
+authority:
+  risk_class: R2
+  grant: "Operator directive 2026-10-28; reversible schema change with tested downgrade; storage and scanner are dev/CI services; no production effect"
+  protected_surfaces_touched: ["database/migrations/ (revision 0006, tested downgrade)", "authorization rules for documents — adversarial + mutation tested", "BFF request forwarding (binary bodies)", "infrastructure/compose (object store replaced)", "CI workflow"]
+roles:
+  proposer: "Product Strategist + Security and Privacy Agent (this runtime)"
+  implementer: "Implementation Agents — API, web, infrastructure (this runtime)"
+  reviewer: "Deterministic gates incl. mutation testing of 11 document controls"
+  verifier: "CI db-tests (with real S3 + ClamAV), clients, web-e2e on pushed revision"
+  conflict_analysis: "Single runtime; controls are proven by tests that fail when the control is removed (11/11 mutants killed, ROUND-0013), not by self-review."
+dependencies:
+  - ref: "WP-0013/0014 parties, mandates, admin decisions"
+    status: MET
+budget:
+  timebox: "one advancement round"
+  retry_limit: 3
+  circuit_breaker: "Any path that serves an unscanned or foreign document aborts merge until fixed"
+acceptance_criteria:
+  - "Media type is decided from the bytes; only PDF/JPEG/PNG; PDFs with scripts, actions or attachments refused; 10 MiB cap holds for chunked uploads"
+  - "Only members can upload to or list a company; identity documents on a mandate are visible only to its holder and admins"
+  - "Object keys carry no personal data; the store verifies the SHA-256 on write; the bucket refuses anonymous access"
+  - "Signed URLs expire after 60 s, cannot be retargeted, and are never logged or audited"
+  - "Infected files keep metadata but never bytes; unscanned files reach only their uploader; a rescan job completes pending scans"
+  - "Admin decisions can cite in-scope CLEAN documents instead of free text; citations are append-only"
+  - "Web E2E against real Keycloak, S3 and ClamAV: upload, refusal of disguised and infected files, admin opens and cites, owner sees the outcome"
+evidence_obligations:
+  - "ROUND-0013 totals; mutation-test results; screenshots; CI run ids"
+rollback: "alembic downgrade 0005 (tested); git revert; documents are additive"
+completion_conditions:
+  - "Acceptance criteria pass on pushed revision with all CI jobs green"
+invalidation_conditions:
+  - "Legal review sets a retention schedule or data-residency rule that the storage design cannot meet (EF-15, C-9)"
+status: DONE
