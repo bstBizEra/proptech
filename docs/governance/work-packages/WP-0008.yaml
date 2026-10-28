@@ -1,0 +1,48 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0008
+stage: 8
+objective: "Implement the pure-domain valuation extensions required by PRD v1.1 A-1: market-evidence aggregation (MKT-R1-1.0) producing a reference unit price, P25-P75 range, confidence class and dataset digest; criteria catalog (RS-MVP-1.0) with guard band; POI proximity level; building depreciation — with a hand-derived vector and adversarial tests."
+outcome: "FR-MKT-03..05 and FR-VAL-07..10 VERIFIED at engine level; frozen R1 engine and its golden vectors unchanged."
+problem: "A-1 makes multi-source pricing and criteria MVP-blocking; their calculation rules are the highest-uncertainty part of the valuation and are cheapest to prove as pure functions before persistence (VS-2)."
+scope:
+  in:
+    - "apps/api/src/proptech_api/valuation_engine/market_evidence.py"
+    - "apps/api/src/proptech_api/valuation_engine/criteria.py"
+    - "contracts/valuation/market-evidence-vectors-v1.json"
+    - "apps/api/tests/test_market_evidence_and_criteria.py"
+  out:
+    - "Persistence, API endpoints, UI (S-E7-06/07, VS-2/VS-5)"
+    - "Changes to engine.py or golden-vectors-v1 (frozen contract)"
+requirements: ["FR-MKT-01", "FR-MKT-03", "FR-MKT-04", "FR-MKT-05", "FR-VAL-07", "FR-VAL-08", "FR-VAL-09", "FR-VAL-10", "AB-03", "AB-09", "NFR-REP-01"]
+risks: ["RISK: parameters are PROPOSED (C-6); code versions them so ratification is a data change, not a rewrite"]
+authority:
+  risk_class: R1
+  grant: "Master Mandate §16; isolated, reversible code with no external effect, no persistence, no user surface"
+  protected_surfaces_touched: []
+roles:
+  proposer: "Valuation Science Agent (this runtime)"
+  implementer: "Implementation Agent (this runtime)"
+  reviewer: "Deterministic gates: hand-derived vector computed before code ran"
+  verifier: "CI on pushed revision"
+  conflict_analysis: "Single runtime; independence comes from the expected figures being derived by hand from the PRD rules before the first run (all matched first time; only the digest is a regression pin)."
+dependencies:
+  - ref: "WP-0007 PRD v1.1 A-1"
+    status: MET
+  - ref: "R1 engine (VERIFIED)"
+    status: MET
+budget:
+  timebox: "one advancement round"
+  retry_limit: 3
+  circuit_breaker: "Any golden-vector-v1 change aborts the WP"
+acceptance_criteria:
+  - "Hand-derived vector matches exactly (string-equal decimals)"
+  - "Order independence, poisoning resistance, insufficiency fail-closed, guard band proven by tests"
+  - "Pre-existing 36 tests (incl. WP schema tests) still pass unchanged; CI green"
+evidence_obligations:
+  - "pytest totals in ROUND-0006; CI run on pushed revision"
+rollback: "git revert; modules are unreferenced by the running API"
+completion_conditions:
+  - "Acceptance criteria pass on the pushed revision"
+invalidation_conditions:
+  - "C-6 ratification changes a parameter (new ruleset version + vector required)"
+status: DONE
