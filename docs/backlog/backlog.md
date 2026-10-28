@@ -33,8 +33,8 @@
 | S-E1-04 | Login, sessions/tokens per C-2 ruling, lockout 5/15min | FR-REG-04 | 6th-attempt-locked test — **DONE (WP-0012)**: OIDC web BFF + mobile PKCE; lockout verified at IdP |
 | S-E1-05 | Lao login theme for the IdP (messages + fonts) | NFR-I18-01, C-8 | Lao rendering on login/registration pages |
 | S-E1-06 | Registration fields per FR-REG-01 (username + mobile number, optional email) in the IdP user profile; SMS OTP when EF-08 resolves | FR-REG-01/02, C-8 | registration E2E; unverified-cannot-create-asset test |
-| S-E2-01 | Individual profile CRUD, Lao-text byte-exact, geo-FK address | FR-PRO-01 | round-trip + Lao preservation test |
-| S-E2-02 | Verification levels + evidence-linked level decisions | FR-PRO-03 | self-escalation-rejected test |
+| S-E2-01 | Individual profile CRUD, Lao-text byte-exact, geo-FK address | FR-PRO-01 | round-trip + Lao preservation test — **DONE (WP-0013)** |
+| S-E2-02 | Verification levels + evidence-linked level decisions | FR-PRO-03 | self-escalation-rejected test — **DONE (WP-0013)**, API; admin console next |
 | S-E4-01 | Asset entity + typed party relationships (8 roles, effective-dated); no owner column on asset | FR-AST-01 | schema + relationship tests |
 | S-E4-02 | Asset creation paths (manual, LTD-id, claim) with source recorded | FR-AST-02 | per-path creation tests |
 | S-E4-03 | Ownership claims PENDING + evidence-linked verification decisions | FR-AST-03 | claim-without-evidence-stays-PENDING test |
@@ -55,7 +55,10 @@
 
 | ID | Story | Trace | Test obligation |
 | --- | --- | --- | --- |
-| S-E2-03 | Organization profile + authorized representatives with evidence-linked mandates | FR-PRO-02 | round-trip; no-mandate-cannot-act test |
+| S-E2-03 | Organization profile + authorized representatives with evidence-linked mandates | FR-PRO-02 | round-trip; no-mandate-cannot-act test — **DONE (WP-0013)** creator mandate + admin decisions; invite-a-representative next |
+| S-E2-04 | Admin review console (web) for mandates and verification levels | FR-PRO-03 | E2E: admin verifies, owner sees VERIFIED |
+| S-E2-05 | Invite a representative (privacy-safe: invitation code, no person search) | FR-PRO-02 | E2E: invitee accepts; non-invitee cannot |
+| S-E2-06 | Mobile profile + company screens | FR-PRO-01/02 | jest screen tests |
 | S-E7-04 | Market-evidence aggregation domain module (MKT-R1-1.0) | FR-MKT-03..05 | **DONE (WP-0008)** — hand-derived vector, poisoning, insufficiency tests |
 | S-E7-05 | Criteria catalog, POI level and building depreciation (RS-MVP-1.0) | FR-VAL-07..09 | **DONE (WP-0008)** — catalog, guard-band, POI, depreciation tests |
 | S-E7-06 | Price-observation persistence + submission API (URL + screenshot evidence, redaction status), market-dataset versioning | FR-MKT-01/02/05 | evidence-required test; dataset-digest recompute test |

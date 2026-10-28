@@ -15,11 +15,12 @@ they are superseded with trace.
 | FR-MKT-01/02/06 observation capture, no-scraping, contributions (A-1) | RN-0001 | domain type `PriceObservation` only | field validation tests | PARTIAL (API/persistence PLANNED) |
 | FR-VAL-07..09 criteria, POI, building (A-1) | flow §6; RN-0001 §4 | `valuation_engine/criteria.py` | catalog/guard/POI/depreciation tests | **VERIFIED** (engine level) |
 | FR-VAL-10 range + confidence (A-1) | PRD v1.1 | market range × engine | `test_end_to_end_indicative_value_and_range` | **VERIFIED** (engine level; UI PLANNED VS-5) |
-| FR-PRO-02 organization profile (A-1 → P1) | flow §Stage 2 | — | — | PLANNED (S-E2-03) |
+| FR-PRO-02 organization profile (A-1 → P1) | flow §Stage 2 | see FR-PRO-01..03 row | — | SUPERSEDED by the FR-PRO-01..03 row (Round 10) |
 | FR-TTL-01..07 title capture + invariants | DB design §5, §7, §12, §32–35 | schemas `registry` created (migration 0001); tables pending | migration verified live 2026-08-19 (11 schemas, PostGIS 3.6) | DESIGNED |
 | FR-REG-01..04 registration/auth | flow §Stage 1; ADR-0001 | Keycloak realm (registration, lockout 5/15, password policy); API `/me` + `identity_projection.account`; web BFF; mobile PKCE | token + identity-DB tests; Playwright identity journeys incl. lockout; IdP admin readout | **PARTIAL-VERIFIED**: FR-REG-02 (PENDING→ACTIVE on IdP-verified contact) and FR-REG-04 VERIFIED; FR-REG-01 fields/consent and FR-REG-03 SUSPENDED/LOCKED admin transitions PLANNED (C-8, VS-3) |
 | FR-AUD-01 audit spine | DB design §36; ADR-0001 §3 | `audit.audit_event` append-only (trigger), `write_audit()` | append-only test (UPDATE/DELETE/TRUNCATE rejected); account events audited | **PARTIAL-VERIFIED**: wired for account events; every later mutation must call it |
-| FR-PRO-01..03 profiles | flow §Stage 2 | `customer` schema exists | — | DESIGNED |
+| FR-PRO-01..03 profiles | flow §Stage 2; RN-0003 | migration 0004; `customer/router.py`; web /profile, /organizations | `test_profiles_db.py` (24, incl. mutation-tested authz); `e2e/organizations.spec.ts` | **VERIFIED (web + API)**: FR-PRO-01 individual (reference side + residential address), FR-PRO-02 organization + mandates, FR-PRO-03 evidence-linked decisions; mobile screens PLANNED |
+| FR-REG-01 consent record | ADR-0001 open item | `customer.consent` + `/consents` | DB test; E2E | **VERIFIED** (legal texts EF-13) |
 | FR-AST-01..04 assets/portfolio | flow §Stage 4; DB design §23 | `asset` schema exists | — | DESIGNED |
 | FR-DOC-01..03 documents | TF-001 §10; DB design §18–19 | `evidence` schema + MinIO verified locally | — | DESIGNED |
 | FR-AUD-01 audit trail | DB design §36; TF-001 §15 | `audit` schema exists | — | SUPERSEDED by the "FR-AUD-01 audit spine" row (Round 9) |
