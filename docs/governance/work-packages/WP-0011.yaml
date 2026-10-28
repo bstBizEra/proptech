@@ -1,0 +1,56 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0011
+stage: 8
+objective: "Location-picker proof of concept on web (Next.js) and mobile (Expo) per TCP-0001 condition TCP-C1: pnpm monorepo, OpenAPI contract export with drift gate, generated typed API client, shared picker state machine and Lao/English catalogs, a web picker (dropdowns + MapLibre map pick + GPS → locate → suggestion → confirm) with Playwright E2E against the real API and PostGIS, and the same flow in an Expo app with screen tests and production Android/iOS bundles."
+outcome: "Owners can choose a property location by list or map on web and phone, with the suggest-then-confirm rule enforced identically on both from one shared implementation."
+problem: "TCP-0001 approved web + mobile with condition TCP-C1 (device PoC). The reference API existed but no client consumed it, so the cross-platform claims (shared code, MapLibre on both, Lao rendering) were unproven."
+scope:
+  in:
+    - "Root pnpm workspace (package.json, pnpm-workspace.yaml, .npmrc, pnpm-lock.yaml)"
+    - "packages/api-client, packages/i18n"
+    - "apps/web (Next.js 16.4.1, React 19.2.3, MapLibre GL JS 6.14.0, Tailwind 4.3.3, Playwright 1.64.1)"
+    - "apps/mobile (Expo SDK 57.0.29, RN 0.86.3, MapLibre RN 11.5.0, expo-router, expo-location)"
+    - "API: /reference/boundaries FeatureCollection; uvicorn; OpenAPI export + drift test"
+    - "CI jobs clients + web-e2e; screenshots under docs/design/screens"
+  out:
+    - "Running on a physical Android device / iOS simulator (no device or macOS in this environment; TCP-C1 device leg open)"
+    - "Store builds and signing (TCP-C4, operator credentials)"
+    - "Authentication (C-2 identity leg) and persisting the confirmed location (VS-3/VS-1)"
+requirements: ["TCP-0001 TCP-C1", "TCP-C3 (web leg)", "FR-PRO-01 (address selection)", "FR-VAL-08 (point for POI proximity)", "NFR-I18-01", "NFR-ACC-01 (critical-journey labels)", "Invariant 12 (no silent location write)"]
+risks: ["RISK: Expo SDK 58 pins a React Native release candidate — SDK 57 chosen; revisit when SDK 58 ships stable RN", "RISK: map E2E dispatches canvas clicks through a test hook (NEXT_PUBLIC_E2E build flag); the hook is absent from normal builds"]
+authority:
+  risk_class: R1
+  grant: "Master Mandate §16; TCP-0001 (BALLOT-0008) authorizes the client stack; additive, reversible code with no production deployment"
+  protected_surfaces_touched: []
+roles:
+  proposer: "Solution Architect (TCP-0001)"
+  implementer: "Implementation Agents — web + mobile (this runtime)"
+  reviewer: "Deterministic gates: typecheck, vitest, jest, Playwright on real API + PostGIS, OpenAPI drift, Metro bundles"
+  verifier: "CI jobs clients + web-e2e on pushed revision"
+  conflict_analysis: "Single runtime; behaviour asserted by browser-level E2E against the real backend and by screen tests driving the real RN component, not by self-review."
+dependencies:
+  - ref: "WP-0010 reference API"
+    status: MET
+  - ref: "TCP-0001 approved with conditions"
+    status: MET
+  - ref: "Physical device / macOS runner for TCP-C1 device leg"
+    status: PENDING
+budget:
+  timebox: "one advancement round"
+  retry_limit: 3
+  circuit_breaker: "If MapLibre cannot render in the target runtime, fall back to list-only selection and record the blocker"
+acceptance_criteria:
+  - "Same reducer/client/i18n code is used by web and mobile (no duplicated business logic)"
+  - "A map pick never changes the selection until the user accepts the suggestion (unit + E2E + screen tests)"
+  - "Points outside Laos are rejected with a Lao message on both platforms"
+  - "Web E2E passes on desktop and mobile viewports against the real API + PostGIS"
+  - "Mobile app typechecks, screen tests pass, Android and iOS production bundles build"
+  - "OpenAPI drift fails CI if the API and the generated client disagree"
+evidence_obligations:
+  - "ROUND-0008 totals; screenshots; CI run ids on pushed revision"
+rollback: "git revert; clients are additive (API unaffected except an added read-only endpoint)"
+completion_conditions:
+  - "Acceptance criteria pass on pushed revision with all CI jobs green"
+invalidation_conditions:
+  - "Operator changes the client stack (TCP-0001 superseded)"
+status: DONE

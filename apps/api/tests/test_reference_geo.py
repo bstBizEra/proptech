@@ -1,6 +1,7 @@
 """Reference geography against real PostGIS (WP-0010; FR-PRO-01 address FK, FR-AUD-02, EC-03, FR-VAL-08).
 
-Needs a migrated database in TEST_DATABASE_URL. Without one these tests skip
+Needs a DEDICATED, migrated, otherwise-empty database in TEST_DATABASE_URL (never the
+dev database: rows loaded there, e.g. demo villages, change the expected counts). Without one these tests skip
 locally; CI sets REQUIRE_DB=1 so a missing database fails instead of skipping.
 Every test runs in a transaction that is rolled back.
 """
@@ -232,3 +233,14 @@ def test_poi_proximity_feeds_criteria_level(client, conn) -> None:
     assert d["BANK"] > 3000                     # outside the 3 km bank radius
     assert body["level"] == "HIGH"              # market, school, hospital, main road within radius
     assert "OpenStreetMap" in body["license_notice"]
+
+
+def test_boundaries_layer_for_map(client) -> None:
+    provinces = client.get("/api/v1/reference/boundaries", params={"level": "provinces"}).json()
+    assert provinces["type"] == "FeatureCollection" and len(provinces["features"]) == 18
+    capital = _province(client, "Vientiane Capital")
+    districts = client.get("/api/v1/reference/boundaries",
+                           params={"level": "districts", "province_id": capital["id"]}).json()
+    assert len(districts["features"]) == 9
+    assert all(f["geometry"]["type"] == "MultiPolygon" for f in districts["features"])
+    assert client.get("/api/v1/reference/boundaries", params={"level": "districts"}).status_code == 422

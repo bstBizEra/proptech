@@ -179,6 +179,38 @@ def boundary(
             "geometry": json.loads(row.geom)}
 
 
+@router.get("/boundaries")
+def boundaries(
+    level: Literal["provinces", "districts"],
+    province_id: uuid.UUID | None = None,
+    tolerance: float = Query(default=0.005, ge=0, le=0.05),
+    conn: Connection = Depends(get_connection),
+) -> dict:
+    """GeoJSON FeatureCollection of current outlines for a map layer (one request per layer).
+
+    `districts` requires `province_id`, so a client never pulls all 148 district shapes at once.
+    """
+    if level == "districts" and province_id is None:
+        raise HTTPException(status_code=422, detail="province_id is required for districts")
+    if level == "provinces":
+        sql = """SELECT id, name_en, name_lo, boundary FROM reference.admin_province
+                 WHERE valid_to IS NULL AND boundary IS NOT NULL"""
+    else:
+        sql = """SELECT id, name_en, name_lo, boundary FROM reference.admin_district
+                 WHERE valid_to IS NULL AND boundary IS NOT NULL AND province_id = :pid"""
+    rows = conn.execute(text(f"""
+        SELECT id, name_en, name_lo,
+               ST_AsGeoJSON(ST_Multi(ST_SimplifyPreserveTopology(boundary, :tol)), 5) AS geom
+        FROM ({sql}) u ORDER BY name_en, id
+    """), {"tol": tolerance, "pid": province_id})
+    return {"type": "FeatureCollection", "features": [
+        {"type": "Feature", "id": str(r.id),
+         "properties": {"id": str(r.id), "name_en": r.name_en, "name_lo": r.name_lo},
+         "geometry": json.loads(r.geom)}
+        for r in rows
+    ]}
+
+
 @router.get("/locate", response_model=LocateResult)
 def locate(lat: float, lon: float, conn: Connection = Depends(get_connection)) -> LocateResult:
     params = _point(lat, lon)
