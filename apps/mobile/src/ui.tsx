@@ -1,0 +1,77 @@
+/** Small shared building blocks for the signed-in screens (same look as AccountScreen). */
+
+import type { ReactNode } from "react";
+import { Pressable, StyleSheet, Text, TextInput, View, type TextInputProps } from "react-native";
+
+export const colors = { brand: "#0f5c8c", line: "#d8dee6", muted: "#5b6672", warn: "#fff6e0", ok: "#e7f6ec", bg: "#f7f8fa" };
+
+export function Card({ children, testID }: { children: ReactNode; testID?: string }) {
+  return <View testID={testID} style={styles.card}>{children}</View>;
+}
+
+export function Field({ label, testID, ...input }: { label: string; testID: string } & TextInputProps) {
+  return (
+    <View style={{ gap: 4 }}>
+      <Text style={styles.label}>{label}</Text>
+      <TextInput testID={testID} accessibilityLabel={label} style={styles.input} placeholderTextColor={colors.muted} {...input} />
+    </View>
+  );
+}
+
+export function Button({ title, onPress, testID, kind = "primary", disabled = false }: {
+  title: string; onPress: () => void; testID: string; kind?: "primary" | "secondary"; disabled?: boolean;
+}) {
+  return (
+    <Pressable testID={testID} accessibilityRole="button" accessibilityState={{ disabled }} disabled={disabled}
+      onPress={onPress} style={[kind === "primary" ? styles.primary : styles.secondary, disabled && { opacity: 0.4 }]}>
+      <Text style={kind === "primary" ? styles.primaryText : styles.secondaryText}>{title}</Text>
+    </Pressable>
+  );
+}
+
+/** Single choice from a short list, as a row of chips (accessible radio group). */
+export function Choice<T extends string | number>({ label, options, value, onChange, testID }: {
+  label: string; options: readonly { value: T; label: string }[]; value: T; onChange: (v: T) => void; testID: string;
+}) {
+  return (
+    <View style={{ gap: 4 }} accessibilityRole="radiogroup" accessibilityLabel={label}>
+      <Text style={styles.label}>{label}</Text>
+      <View style={styles.wrap}>
+        {options.map((o) => (
+          <Pressable key={String(o.value)} testID={`${testID}-${o.value}`} accessibilityRole="radio"
+            accessibilityState={{ selected: o.value === value }} onPress={() => onChange(o.value)}
+            style={[styles.chip, o.value === value && styles.chipOn]}>
+            <Text style={o.value === value ? styles.primaryText : undefined}>{o.label}</Text>
+          </Pressable>
+        ))}
+      </View>
+    </View>
+  );
+}
+
+export function Notice({ kind, children, testID }: { kind: "error" | "ok"; children: ReactNode; testID?: string }) {
+  return (
+    <Text testID={testID} accessibilityRole={kind === "error" ? "alert" : "text"} accessibilityLiveRegion="polite"
+      style={[styles.notice, { backgroundColor: kind === "error" ? colors.warn : colors.ok }]}>{children}</Text>
+  );
+}
+
+export const styles = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: colors.bg },
+  content: { padding: 16, gap: 12 },
+  title: { fontSize: 22, fontWeight: "600", lineHeight: 34 },
+  h2: { fontSize: 17, fontWeight: "600", lineHeight: 28 },
+  card: { backgroundColor: "#ffffff", borderRadius: 8, borderWidth: 1, borderColor: colors.line, padding: 16, gap: 10 },
+  label: { fontWeight: "600", lineHeight: 24 },
+  small: { color: colors.muted, fontSize: 13, lineHeight: 20 },
+  input: { borderWidth: 1, borderColor: colors.line, borderRadius: 6, paddingHorizontal: 12, paddingVertical: 10, fontSize: 16, backgroundColor: "#fff" },
+  wrap: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  chip: { borderWidth: 1, borderColor: colors.line, borderRadius: 6, paddingVertical: 8, paddingHorizontal: 12 },
+  chipOn: { backgroundColor: colors.brand, borderColor: colors.brand },
+  primary: { backgroundColor: colors.brand, borderRadius: 6, paddingVertical: 12, alignItems: "center" },
+  primaryText: { color: "#ffffff", fontWeight: "600" },
+  secondary: { borderWidth: 1, borderColor: colors.brand, borderRadius: 6, paddingVertical: 12, alignItems: "center" },
+  secondaryText: { color: colors.brand, fontWeight: "600" },
+  notice: { padding: 10, borderRadius: 6, lineHeight: 22 },
+  link: { color: colors.brand, textDecorationLine: "underline", paddingVertical: 6 },
+});

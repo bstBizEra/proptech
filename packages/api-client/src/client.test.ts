@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { ApiError, createAccountApi, createReferenceApi } from "./client";
+import { ApiError, createAccountApi, createCustomerApi, createReferenceApi, errorKey, errorKeyOf } from "./client";
 
 const respond = (status: number, body: unknown) =>
   (async () => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } })) as typeof fetch;
@@ -63,5 +63,64 @@ describe("account client", () => {
     }) as unknown as typeof fetch;
     await createAccountApi("http://api.test", async () => "t", fetchImpl).updateMe("en");
     expect(JSON.parse(body)).toEqual({ preferred_language: "en" });
+  });
+});
+
+describe("customer client", () => {
+  const capture = (status: number, body: unknown) => {
+    const seen: { method: string; url: string; body: string }[] = [];
+    const fetchImpl = (async (req: Request) => {
+      seen.push({ method: req.method, url: req.url, body: await req.text() });
+      return status === 204 ? new Response(null, { status })
+        : new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
+    }) as unknown as typeof fetch;
+    return { seen, api: createCustomerApi("http://api.test", async () => "t", fetchImpl) };
+  };
+
+  it("sends the invitation body and path", async () => {
+    const { seen, api } = capture(201, { id: "i1", code: "AAAA-BBBB-CCCC", role: "DELEGATE", expires_at: "x" });
+    await api.createInvitation("org-1", "DELEGATE", 72);
+    expect(seen[0]).toMatchObject({ method: "POST", url: "http://api.test/api/v1/organizations/org-1/invitations" });
+    expect(JSON.parse(seen[0]!.body)).toEqual({ role: "DELEGATE", expires_in_hours: 72 });
+  });
+
+  it("accepts 204 responses", async () => {
+    const { seen, api } = capture(204, null);
+    await expect(api.revokeInvitation("org-1", "inv-9")).resolves.toBeUndefined();
+    expect(seen[0]!.url).toBe("http://api.test/api/v1/organizations/org-1/invitations/inv-9/revoke");
+  });
+
+  it("returns null for a missing profile instead of failing", async () => {
+    const { api } = capture(404, { detail: "no profile yet" });
+    await expect(api.profile()).resolves.toBeNull();
+  });
+
+  it("keeps the API's reason so the UI can explain a refusal", async () => {
+    const { api } = capture(404, { code: "INVALID_INVITATION", detail: "x" });
+    const err = await api.acceptInvitation("ZZZZ-ZZZZ-ZZZZ").catch((e: unknown) => e);
+    expect(errorKeyOf(err)).toBe("errInvalidCode");
+  });
+});
+
+describe("errorKey", () => {
+  it.each([
+    [401, null, "signInRequired"],
+    [428, { detail: { code: "CONSENT_REQUIRED" } }, "errNeedConsent"],
+    [429, { detail: "too many" }, "errTooMany"],
+    [409, { detail: { code: "DUPLICATE_REGISTRATION" } }, "errDuplicate"],
+    [409, { detail: "create your personal profile first" }, "errNeedProfile"],
+    [409, { detail: "you already represent this organization" }, "errAlreadyMember"],
+    [409, { detail: "cannot verify a verified mandate" }, "errStale"],
+    [403, { detail: "you cannot decide your own mandate" }, "errConflictOfInterest"],
+    [403, { detail: "only a verified representative can manage invitations" }, "invitationOnlyVerified"],
+    [403, { detail: "verify your email" }, "errNeedVerified"],
+    [422, { detail: [] }, "errInvalid"],
+    [500, null, "networkError"],
+  ])("maps %i %j to %s", (status, body, key) => {
+    expect(errorKey(status, body)).toBe(key);
+  });
+
+  it("treats non-API errors as network errors", () => {
+    expect(errorKeyOf(new TypeError("offline"))).toBe("networkError");
   });
 });

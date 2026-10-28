@@ -12,6 +12,15 @@ export type Village = components["schemas"]["Village"];
 export type LocateResult = components["schemas"]["LocateResult"];
 export type PoiProximity = components["schemas"]["PoiProximity"];
 export type Me = components["schemas"]["Me"];
+export type ConsentStatus = components["schemas"]["ConsentStatus"];
+export type Person = components["schemas"]["Person"];
+export type PersonIn = components["schemas"]["PersonIn"];
+export type Organization = components["schemas"]["Organization"];
+export type OrganizationIn = components["schemas"]["OrganizationIn"];
+export type OrganizationSummary = components["schemas"]["OrganizationSummary"];
+export type Representative = components["schemas"]["Representative"];
+export type Invitation = components["schemas"]["Invitation"];
+export type InvitationCreated = components["schemas"]["InvitationCreated"];
 
 export interface GeoJsonFeatureCollection {
   type: "FeatureCollection";
@@ -27,29 +36,73 @@ export interface GeoJsonFeatureCollection {
 export type ApiFailure = "OUTSIDE_LAOS" | "NOT_FOUND" | "UNAUTHORIZED" | "FORBIDDEN" | "NETWORK";
 
 export class ApiError extends Error {
-  constructor(readonly failure: ApiFailure, readonly status?: number) {
+  /** `body` is the parsed error response, for callers that need the API's reason (see `errorKey`). */
+  constructor(readonly failure: ApiFailure, readonly status?: number, readonly body?: unknown) {
     super(`API ${failure}${status ? ` (${status})` : ""}`);
   }
 }
 
-function fail(status: number | undefined): never {
-  if (status === 401) throw new ApiError("UNAUTHORIZED", status);
-  if (status === 403) throw new ApiError("FORBIDDEN", status);
-  if (status === 422) throw new ApiError("OUTSIDE_LAOS", status);
-  if (status === 404) throw new ApiError("NOT_FOUND", status);
-  throw new ApiError("NETWORK", status);
+function fail(status: number | undefined, body?: unknown): never {
+  if (status === 401) throw new ApiError("UNAUTHORIZED", status, body);
+  if (status === 403) throw new ApiError("FORBIDDEN", status, body);
+  if (status === 422) throw new ApiError("OUTSIDE_LAOS", status, body);
+  if (status === 404) throw new ApiError("NOT_FOUND", status, body);
+  throw new ApiError("NETWORK", status, body);
 }
 
-async function run<T>(call: Promise<{ data?: T; response: Response }>): Promise<T> {
-  let result: { data?: T; response: Response };
+type Result<T> = { data?: T; error?: unknown; response: Response };
+
+async function settle<T>(call: Promise<Result<T>>): Promise<Result<T>> {
   try {
-    result = await call;
+    return await call;
   } catch (e) {
     if (e instanceof ApiError) throw e;
     throw new ApiError("NETWORK");
   }
-  if (!result.response.ok || result.data === undefined) fail(result.response.status);
+}
+
+async function run<T>(call: Promise<Result<T>>): Promise<T> {
+  const result = await settle(call);
+  if (!result.response.ok || result.data === undefined) fail(result.response.status, result.error);
   return result.data;
+}
+
+/** For endpoints that answer 204 No Content. */
+async function runVoid(call: Promise<Result<unknown>>): Promise<void> {
+  const result = await settle(call);
+  if (!result.response.ok) fail(result.response.status, result.error);
+}
+
+/** Catalog keys (in @proptech/i18n) for API refusals, shared by web and mobile. */
+export type ErrorKey =
+  | "errDuplicate" | "errNeedProfile" | "errNeedConsent" | "errNeedVerified" | "errLocked" | "errInvalid"
+  | "errTooMany" | "errInvalidCode" | "errAlreadyMember" | "errConflictOfInterest" | "errStale"
+  | "invitationOnlyVerified" | "networkError" | "signInRequired";
+
+/** Map an API refusal (status + parsed body) to the message the user should see. */
+export function errorKey(status: number | undefined, data: unknown): ErrorKey {
+  const body = (data as { detail?: unknown; code?: string } | null | undefined);
+  const code = body?.code ?? (body?.detail as { code?: string } | undefined)?.code;
+  const text = typeof body?.detail === "string" ? body.detail : "";
+  if (status === 401) return "signInRequired";
+  if (status === 428) return "errNeedConsent";
+  if (status === 429) return "errTooMany";
+  if (status === 404 && code === "INVALID_INVITATION") return "errInvalidCode";
+  if (status === 409 && code === "DUPLICATE_REGISTRATION") return "errDuplicate";
+  if (status === 409 && text.includes("profile")) return "errNeedProfile";
+  if (status === 409 && text.includes("locked")) return "errLocked";
+  if (status === 409 && text.includes("already represent")) return "errAlreadyMember";
+  if (status === 409 && text.startsWith("cannot ")) return "errStale";
+  if (status === 403 && text.includes("cannot decide")) return "errConflictOfInterest";
+  if (status === 403 && text.includes("verified representative")) return "invitationOnlyVerified";
+  if (status === 403) return "errNeedVerified";
+  if (status === 422) return "errInvalid";
+  return "networkError";
+}
+
+/** `errorKey` for a thrown error (ApiError or anything else). */
+export function errorKeyOf(e: unknown): ErrorKey {
+  return e instanceof ApiError ? errorKey(e.status, e.body) : "networkError";
 }
 
 export function createReferenceApi(baseUrl: string, fetchImpl: typeof fetch = globalThis.fetch) {
@@ -83,11 +136,7 @@ export type ReferenceApi = ReturnType<typeof createReferenceApi>;
  * bearer token from `getAccessToken`. No token → UNAUTHORIZED without a network call.
  * (The web app uses the same-origin BFF instead and never handles tokens.)
  */
-export function createAccountApi(
-  baseUrl: string,
-  getAccessToken: () => Promise<string | null>,
-  fetchImpl: typeof fetch = globalThis.fetch,
-) {
+function authedClient(baseUrl: string, getAccessToken: () => Promise<string | null>, fetchImpl: typeof fetch) {
   const client = createClient<paths>({ baseUrl, fetch: fetchImpl });
   client.use({
     async onRequest({ request }) {
@@ -97,6 +146,15 @@ export function createAccountApi(
       return request;
     },
   });
+  return client;
+}
+
+export function createAccountApi(
+  baseUrl: string,
+  getAccessToken: () => Promise<string | null>,
+  fetchImpl: typeof fetch = globalThis.fetch,
+) {
+  const client = authedClient(baseUrl, getAccessToken, fetchImpl);
   return {
     me: () => run(client.GET("/api/v1/me")),
     updateMe: (preferred_language: "lo" | "en") =>
@@ -105,3 +163,50 @@ export function createAccountApi(
 }
 
 export type AccountApi = ReturnType<typeof createAccountApi>;
+
+/** Profiles, companies and representative invitations for native clients (bearer token). */
+export function createCustomerApi(
+  baseUrl: string,
+  getAccessToken: () => Promise<string | null>,
+  fetchImpl: typeof fetch = globalThis.fetch,
+) {
+  const client = authedClient(baseUrl, getAccessToken, fetchImpl);
+  const org = (id: string) => ({ params: { path: { org_id: id } } });
+  return {
+    consents: () => run(client.GET("/api/v1/consents")),
+    acceptConsent: (document: "TERMS" | "PRIVACY", version: string) =>
+      runVoid(client.POST("/api/v1/consents", { body: { document, version } })),
+    /** `null` when the person has no profile yet (the API answers 404). */
+    profile: async (): Promise<Person | null> => {
+      try { return await run(client.GET("/api/v1/profile")); } catch (e) {
+        if (e instanceof ApiError && e.status === 404) return null;
+        throw e;
+      }
+    },
+    saveProfile: (body: PersonIn) => run(client.PUT("/api/v1/profile", { body })),
+    organizations: () => run(client.GET("/api/v1/organizations")),
+    createOrganization: (body: OrganizationIn) => run(client.POST("/api/v1/organizations", { body })),
+    organization: (id: string) => run(client.GET("/api/v1/organizations/{org_id}", org(id))),
+    representatives: (id: string) => run(client.GET("/api/v1/organizations/{org_id}/representatives", org(id))),
+    invitations: (id: string) => run(client.GET("/api/v1/organizations/{org_id}/invitations", org(id))),
+    createInvitation: (id: string, role: "DIRECTOR" | "AUTHORIZED_SIGNATORY" | "DELEGATE", expires_in_hours: number) =>
+      run(client.POST("/api/v1/organizations/{org_id}/invitations", { ...org(id), body: { role, expires_in_hours } })),
+    revokeInvitation: (id: string, invitationId: string) =>
+      runVoid(client.POST("/api/v1/organizations/{org_id}/invitations/{invitation_id}/revoke",
+        { params: { path: { org_id: id, invitation_id: invitationId } } })),
+    acceptInvitation: (code: string) => run(client.POST("/api/v1/invitations/accept", { body: { code } })),
+  };
+}
+
+export type CustomerApi = ReturnType<typeof createCustomerApi>;
+
+/** Enterprise Law (Amended) No. 74/NA forms, plus a bucket for other registered organizations (RN-0003). */
+export const ENTERPRISE_FORMS = [
+  "INDIVIDUAL_ENTERPRISE", "ORDINARY_PARTNERSHIP", "LIMITED_PARTNERSHIP", "LIMITED_COMPANY",
+  "SOLE_LIMITED_COMPANY", "PUBLIC_COMPANY", "STATE_ENTERPRISE", "MIXED_ENTERPRISE", "COOPERATIVE",
+  "OTHER_REGISTERED_ORGANIZATION",
+] as const;
+export const MANDATE_ROLES = ["OWNER", "DIRECTOR", "AUTHORIZED_SIGNATORY", "DELEGATE"] as const;
+export const INVITE_ROLES = ["DIRECTOR", "AUTHORIZED_SIGNATORY", "DELEGATE"] as const;
+export const INVITE_EXPIRY_HOURS = [24, 72, 168, 336] as const;
+export const VERIFICATION_LEVELS = ["BASIC", "IDENTITY_VERIFIED", "OWNERSHIP_VERIFIED", "ENHANCED_DUE_DILIGENCE"] as const;

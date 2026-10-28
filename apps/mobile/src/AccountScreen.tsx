@@ -1,6 +1,6 @@
 import { ApiError, createAccountApi, type Me } from "@proptech/api-client";
 import { t, type Lang, type MessageKey } from "@proptech/i18n";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -13,7 +13,8 @@ const STATUS: Record<string, MessageKey> = {
   SUSPENDED: "statusSuspended",
 };
 
-export function AccountScreen() {
+/** `signedInExtras`: navigation shown once signed in (routes live in app/, so the screen stays router-free). */
+export function AccountScreen({ signedInExtras }: { signedInExtras?: (lang: Lang) => ReactNode } = {}) {
   const { status, error, signIn, signOut, getAccessToken } = useAuth();
   const api = useMemo(() => createAccountApi(API_BASE_URL, getAccessToken), [getAccessToken]);
   const [me, setMe] = useState<Me | null>(null);
@@ -69,6 +70,7 @@ export function AccountScreen() {
               </Pressable>
             ))}
           </View>
+          {signedInExtras?.(lang)}
           <Pressable testID="sign-out" accessibilityRole="button" style={styles.secondary} onPress={signOut}>
             <Text>{m("signOut")}</Text>
           </Pressable>

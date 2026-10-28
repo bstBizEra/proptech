@@ -9,6 +9,10 @@ export default function RootLayout() {
       <StatusBar style="auto" />
       <Stack screenOptions={{ headerShown: false }}>
         <Stack.Screen name="account" options={{ headerShown: true, title: "" }} />
+        <Stack.Screen name="profile" options={{ headerShown: true, title: "" }} />
+        <Stack.Screen name="organizations/index" options={{ headerShown: true, title: "" }} />
+        <Stack.Screen name="organizations/[id]" options={{ headerShown: true, title: "" }} />
+        <Stack.Screen name="invitations/accept" options={{ headerShown: true, title: "" }} />
       </Stack>
     </AuthProvider>
   );

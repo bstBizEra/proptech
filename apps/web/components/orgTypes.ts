@@ -1,9 +1,6 @@
-export const ENTERPRISE_FORMS = [
-  "INDIVIDUAL_ENTERPRISE", "ORDINARY_PARTNERSHIP", "LIMITED_PARTNERSHIP", "LIMITED_COMPANY",
-  "SOLE_LIMITED_COMPANY", "PUBLIC_COMPANY", "STATE_ENTERPRISE", "MIXED_ENTERPRISE", "COOPERATIVE",
-  "OTHER_REGISTERED_ORGANIZATION",
-] as const;
-export const MANDATE_ROLES = ["OWNER", "DIRECTOR", "AUTHORIZED_SIGNATORY", "DELEGATE"] as const;
+export {
+  ENTERPRISE_FORMS, INVITE_EXPIRY_HOURS, INVITE_ROLES, MANDATE_ROLES, VERIFICATION_LEVELS,
+} from "@proptech/api-client";
 
 export interface Mandate { id: string; role: string; status: string }
 export interface Unit { id: string; name_lo: string | null; name_en: string | null }
@@ -20,9 +17,6 @@ export interface Organization extends OrganizationSummary {
   registered_address: Address | null;
 }
 export interface Representative { mandate_id: string; name_lo: string; name_en: string | null; role: string; status: string; is_me: boolean }
-export const INVITE_ROLES = ["DIRECTOR", "AUTHORIZED_SIGNATORY", "DELEGATE"] as const;
-export const INVITE_EXPIRY_HOURS = [24, 72, 168, 336] as const;
-export const VERIFICATION_LEVELS = ["BASIC", "IDENTITY_VERIFIED", "OWNERSHIP_VERIFIED", "ENHANCED_DUE_DILIGENCE"] as const;
 
 export interface Invitation {
   id: string; role: string; status: string; code_hint: string; expires_at: string; created_at: string;

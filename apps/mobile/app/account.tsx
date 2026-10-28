@@ -1,5 +1,20 @@
+import { t, type Lang } from "@proptech/i18n";
+import { useRouter } from "expo-router";
+import { Pressable, Text } from "react-native";
+
 import { AccountScreen } from "../src/AccountScreen";
+import { styles } from "../src/ui";
+
+function Links({ lang }: { lang: Lang }) {
+  const router = useRouter();
+  const go = (path: "/profile" | "/organizations" | "/invitations/accept", key: "navProfile" | "navOrganizations" | "haveCode") => (
+    <Pressable testID={`nav-${key}`} accessibilityRole="link" onPress={() => router.push(path)}>
+      <Text style={styles.link}>{t(lang, key)}</Text>
+    </Pressable>
+  );
+  return <>{go("/profile", "navProfile")}{go("/organizations", "navOrganizations")}{go("/invitations/accept", "haveCode")}</>;
+}
 
 export default function Account() {
-  return <AccountScreen />;
+  return <AccountScreen signedInExtras={(lang) => <Links lang={lang} />} />;
 }
