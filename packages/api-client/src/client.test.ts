@@ -124,6 +124,7 @@ describe("errorKey", () => {
     [409, { detail: { code: "TITLE_ALREADY_REGISTERED" } }, "errTitleTaken"],
     [422, { detail: { code: "INVALID_LTD" } }, "errInvalidLtd"],
     [409, { detail: { code: "TITLE_LOCKED" } }, "errTitleLocked"],
+    [422, { detail: { code: "OWNERSHIP_NEEDS_DOCUMENTS" } }, "errOwnershipNeedsDocument"],
     [500, null, "networkError"],
   ])("maps %i %j to %s", (status, body, key) => {
     expect(errorKey(status, body)).toBe(key);

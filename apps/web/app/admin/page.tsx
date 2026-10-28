@@ -1,98 +1,18 @@
 "use client";
 
-import { t, type Lang, type MessageKey } from "@proptech/i18n";
-import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { t, type MessageKey } from "@proptech/i18n";
+import { useCallback, useEffect, useState } from "react";
 
 import { bff, errorKey } from "@/components/bff";
+import { AdminAssetClaims } from "@/components/AdminAssetClaims";
+import { when } from "@/components/DocumentsPanel";
 import { Field, inputClass, Notice } from "@/components/Field";
-import { kb, openDocument, when } from "@/components/DocumentsPanel";
-import {
-  VERIFICATION_LEVELS, type CaseDocument, type Decision, type OrganizationReviewItem, type PendingMandate,
-} from "@/components/orgTypes";
+import { VERIFICATION_LEVELS, type OrganizationReviewItem, type PendingMandate } from "@/components/orgTypes";
+import { ReviewPanel, type Evidence } from "@/components/ReviewPanel";
 import { useLang } from "@/components/useLang";
 import { useMe } from "@/components/useMe";
 
 type Message = { kind: "error" | "ok"; key: MessageKey } | null;
-
-/** Evidence + reason form and the subject's decision history. Decisions are append-only server-side. */
-function ReviewPanel({ subjectType, subjectId, lang, children, onSubmit, onError }: {
-  subjectType: "MANDATE" | "PARTY"; subjectId: string; lang: Lang;
-  children: (submit: (action: string) => void, ready: boolean) => ReactNode;
-  onSubmit: (action: string, evidence: { evidence_ref?: string; evidence_document_ids: string[] }, reason: string) => Promise<void>;
-  onError: (key: MessageKey) => void;
-}) {
-  const m = (k: MessageKey) => t(lang, k);
-  const [history, setHistory] = useState<Decision[] | null>(null);
-  const [docs, setDocs] = useState<CaseDocument[] | null>(null);
-  const [cited, setCited] = useState<string[]>([]);
-  const [evidence, setEvidence] = useState("");
-  const [reason, setReason] = useState("");
-  useEffect(() => {
-    bff<Decision[]>(`admin/decisions?subject_id=${subjectId}`).then((r) => setHistory(r.ok ? r.data : []));
-    bff<CaseDocument[]>(`admin/documents?subject_type=${subjectType}&subject_id=${subjectId}`)
-      .then((r) => setDocs(r.ok ? r.data : []));
-  }, [subjectType, subjectId]);
-  // A decision rests on cited documents, an out-of-band reference, or both (never on nothing).
-  const ready = (evidence.trim().length >= 3 || cited.length > 0) && reason.trim().length >= 3;
-  const toggle = (id: string) => setCited((c) => (c.includes(id) ? c.filter((x) => x !== id) : [...c, id]));
-  return (
-    <div className="mt-3 flex flex-col gap-3 border-t border-[var(--pt-line)] pt-3">
-      <div>
-        <h4 className="text-sm font-semibold">{m("history")}</h4>
-        {history === null ? <p className="text-sm">{m("loading")}</p> : history.length === 0 ? (
-          <p className="text-sm text-[var(--pt-muted)]">{m("noHistory")}</p>
-        ) : (
-          <ol className="text-sm" data-testid={`history-${subjectId}`}>
-            {history.map((d) => (
-              <li key={d.id}>{when(d.decided_at, lang)} · {d.from_value} → {d.to_value} ·{" "}
-                {d.document_ids.length ? `${d.document_ids.length} ${m("citedCount")}` : d.evidence_ref} · {d.reason}</li>
-            ))}
-          </ol>
-        )}
-      </div>
-      <div>
-        <h4 className="text-sm font-semibold">{m("caseFile")}</h4>
-        {docs === null ? <p className="text-sm">{m("loading")}</p> : docs.length === 0 ? (
-          <p className="text-sm text-[var(--pt-muted)]">{m("noDocuments")}</p>
-        ) : (
-          <ul className="flex flex-col gap-1 text-sm" data-testid={`case-${subjectId}`}>
-            {docs.map((d) => (
-              <li key={d.id} className="flex flex-wrap items-center gap-2" data-testid={`case-doc-${d.original_filename}`}>
-                <label className="flex items-center gap-2">
-                  <input type="checkbox" disabled={d.scan_status !== "CLEAN"} checked={cited.includes(d.id)}
-                    onChange={() => toggle(d.id)} aria-label={`${m("cite")}: ${d.original_filename}`} />
-                  <span><strong>{m(`doc_${d.document_type}` as MessageKey)}</strong> · {d.original_filename} · {kb(d.size_bytes)} ·{" "}
-                    {m(`scan_${d.scan_status}` as MessageKey)}{d.uploaded_by_name_lo ? ` · ${d.uploaded_by_name_lo}` : ""}</span>
-                </label>
-                {d.digest_seen_elsewhere && (
-                  <span className="rounded bg-[var(--pt-warn-bg)] px-1.5 text-xs" data-testid="digest-warning">⚠ {m("digestSeenElsewhere")}</span>
-                )}
-                {d.scan_status === "CLEAN" && (
-                  <button type="button" className="rounded-md border border-[var(--pt-line)] px-2 py-0.5"
-                    onClick={() => void openDocument(d.id).then((err) => { if (err) onError(err); })}>{m("view")}</button>
-                )}
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
-      <Field id={`ev-${subjectId}`} label={`${m("evidenceRef")}${cited.length ? "" : " *"}`}
-        hint={cited.length ? `${cited.length} ${m("citedCount")} · ${m("evidenceOptionalWhenCited")}` : m("evidenceHint")}>
-        <input id={`ev-${subjectId}`} className={inputClass} value={evidence} maxLength={300}
-          onChange={(e) => setEvidence(e.target.value)} />
-      </Field>
-      <Field id={`why-${subjectId}`} label={`${m("decisionReason")} *`}>
-        <textarea id={`why-${subjectId}`} className={inputClass} value={reason} maxLength={1000} rows={2}
-          onChange={(e) => setReason(e.target.value)} />
-      </Field>
-      <div className="flex flex-wrap items-end gap-2">
-        {children((action) => void onSubmit(action, {
-          ...(evidence.trim() ? { evidence_ref: evidence.trim() } : {}), evidence_document_ids: cited,
-        }, reason.trim()), ready)}
-      </div>
-    </div>
-  );
-}
 
 export default function AdminPage() {
   const [lang] = useLang();
@@ -117,8 +37,8 @@ export default function AdminPage() {
     if (r.ok) { setOpen(null); setMessage({ kind: "ok", key: "decided" }); }
     else setMessage({ kind: "error", key: errorKey(r.status, r.data) });
     if (r.ok || r.status === 409) await load();
+    return r.ok;
   };
-  type Evidence = { evidence_ref?: string; evidence_document_ids: string[] };
   const decideMandate = (id: string) => async (decision: string, evidence: Evidence, reason: string) =>
     after(await bff(`admin/mandates/${id}/decision`, { method: "POST", body: { decision, ...evidence, reason } }));
   const decideLevel = (id: string) => async (lvl: string, evidence: Evidence, reason: string) =>
@@ -206,6 +126,8 @@ export default function AdminPage() {
           ))}
         </ul>
       </section>
+
+      <AdminAssetClaims lang={lang} onMessage={setMessage} />
     </main>
   );
 }

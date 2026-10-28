@@ -26,6 +26,8 @@ export type TitleIn = components["schemas"]["TitleIn"];
 export type AssetSummary = components["schemas"]["AssetSummary"];
 export type AssetDetail = components["schemas"]["AssetDetail"];
 export type Title = components["schemas"]["Title"];
+export type AdminTitle = components["schemas"]["AdminTitle"];
+export type AssetClaim = components["schemas"]["AssetClaim"];
 
 export interface GeoJsonFeatureCollection {
   type: "FeatureCollection";
@@ -84,7 +86,7 @@ export type ErrorKey =
   | "errTooMany" | "errInvalidCode" | "errAlreadyMember" | "errConflictOfInterest" | "errStale"
   | "invitationOnlyVerified" | "networkError" | "signInRequired"
   | "errUnsupportedFile" | "errFileTooLarge" | "errMalware" | "errNotScanned" | "errNotCitable" | "errStorage"
-  | "errTitleTaken" | "errInvalidLtd" | "errTitleLocked";
+  | "errTitleTaken" | "errInvalidLtd" | "errTitleLocked" | "errOwnershipNeedsDocument";
 
 /** Map an API refusal (status + parsed body) to the message the user should see. */
 export function errorKey(status: number | undefined, data: unknown): ErrorKey {
@@ -101,6 +103,7 @@ export function errorKey(status: number | undefined, data: unknown): ErrorKey {
   if (code === "TITLE_ALREADY_REGISTERED") return "errTitleTaken";
   if (code === "INVALID_LTD") return "errInvalidLtd";
   if (code === "TITLE_LOCKED") return "errTitleLocked";
+  if (code === "OWNERSHIP_NEEDS_DOCUMENTS") return "errOwnershipNeedsDocument";
   if (status === 428) return "errNeedConsent";
   if (status === 429) return "errTooMany";
   if (status === 404 && code === "INVALID_INVITATION") return "errInvalidCode";
