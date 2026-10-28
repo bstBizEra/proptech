@@ -63,6 +63,22 @@ services:
       - ./otel-collector-config.yaml:/etc/otelcol/config.yaml:ro
     network_mode: host # WSL rootless podman: no /dev/net/tun for slirp4netns; host networking for local dev only
 
+  keycloak:
+    # Reference OIDC IdP for dev/pilot (ADR-0001). Dev mode uses embedded storage;
+    # production runs Keycloak on PostgreSQL with HA (ADR-0001 open items).
+    image: docker.io/keycloak/keycloak:26.8.1@sha256:a78d6b79572168cb25886b80a8b5b8d4ed4390743e3eecb810538683e209dd6b
+    command: ["start-dev", "--import-realm", "--http-port=8080", "--hostname=http://localhost:8080"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KC_BOOTSTRAP_ADMIN_USERNAME:-admin}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KC_BOOTSTRAP_ADMIN_PASSWORD:?set in .env, never committed}
+      PROPTECH_WEB_CLIENT_SECRET: ${PROPTECH_WEB_CLIENT_SECRET:?set in .env, never committed}
+      PROPTECH_WEB_ORIGIN: ${PROPTECH_WEB_ORIGIN:-http://localhost:3000}
+      PROPTECH_DEV_USER_PASSWORD: ${PROPTECH_DEV_USER_PASSWORD:?set in .env, never committed}
+    network_mode: host # WSL rootless podman: no /dev/net/tun for slirp4netns; host networking for local dev only
+    volumes:
+      - ../keycloak/realm/proptech-realm.json:/opt/keycloak/data/import/proptech-realm.json:ro
+      - ../keycloak/dev/proptech-users-0.json:/opt/keycloak/data/import/proptech-users-0.json:ro # dev only
+
 volumes:
   pgdata:
   miniodata:

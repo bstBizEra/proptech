@@ -1,0 +1,59 @@
+{
+  "realm": "proptech",
+  "users": [
+    {
+      "username": "noy.test",
+      "enabled": true,
+      "email": "noy.test@example.invalid",
+      "emailVerified": true,
+      "firstName": "Noy",
+      "lastName": "Test",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${PROPTECH_DEV_USER_PASSWORD}",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "default-roles-proptech"
+      ]
+    },
+    {
+      "username": "unverified.test",
+      "enabled": true,
+      "email": "unverified.test@example.invalid",
+      "emailVerified": false,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${PROPTECH_DEV_USER_PASSWORD}",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "default-roles-proptech"
+      ],
+      "firstName": "Test",
+      "lastName": "User"
+    },
+    {
+      "username": "lockout.test",
+      "enabled": true,
+      "email": "lockout.test@example.invalid",
+      "emailVerified": true,
+      "firstName": "Lockout",
+      "lastName": "Test",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${PROPTECH_DEV_USER_PASSWORD}",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "default-roles-proptech"
+      ]
+    }
+  ]
+}

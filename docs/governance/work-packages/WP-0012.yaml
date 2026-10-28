@@ -1,0 +1,56 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0012
+stage: 8
+objective: "Implement sign-in with OIDC on web and mobile and close condition C-2 (identity leg): provider-neutral resource-server validation in the API, a minimal identity projection with an append-only audit spine, a Next.js BFF (Authorization Code + PKCE, sealed httpOnly session), an Expo public client (PKCE, Keychain/Keystore refresh token), and Keycloak as the reference IdP with FR-REG-04 lockout — all verified against a real Keycloak."
+outcome: "Users can sign in and out on web and mobile; the API knows who is calling, records their account state (PENDING_VERIFICATION/ACTIVE) and audits every account change; no PropTech component stores passwords."
+problem: "C-2 blocked E1 Identity and every user-bound slice (backlog critical path C-2 → E1 → E2 → E4u → E7). The operator directed 'start the login with OIDC on web and mobile'."
+scope:
+  in:
+    - "docs/adr/ADR-0001-identity-oidc.md (C-2 resolution; production IdP reserved to operator)"
+    - "infrastructure/keycloak (realm, dev users, README) + compose service"
+    - "API: identity/tokens.py, accounts.py, router.py (/api/v1/me GET/PATCH); migration 0003 (identity_projection.account, audit.audit_event append-only)"
+    - "packages/api-client createAccountApi + UNAUTHORIZED/FORBIDDEN failures; packages/i18n identity strings"
+    - "apps/web: lib/auth (config, seal, returnTo, oidc, session, http), /auth/login|callback|logout, /bff/[...path], header AuthStatus, /account"
+    - "apps/mobile: AuthProvider, tokenStore, AccountScreen, /account route, header entry"
+    - "Tests: API token + DB identity tests, web vitest + Playwright auth journeys vs real Keycloak, mobile jest lifecycle; CI Keycloak in web-e2e"
+  out:
+    - "Production IdP selection and deployment (operator, R3/system-of-record)"
+    - "Lao Keycloak login theme (S-E1-05), registration form fields per FR-REG-01 incl. mobile number (S-E1-06), SMS OTP (EF-08), SMTP email verification"
+    - "Consent record (FR-REG-01) — profile slice VS-3"
+    - "Device run of the mobile sign-in (TCP-C1 device leg)"
+requirements: ["C-2", "FR-REG-01 (partial: registration via IdP)", "FR-REG-02", "FR-REG-03 (partial: projection states)", "FR-REG-04", "FR-AUD-01 (spine)", "NFR-SEC-01", "NFR-SEC-02 (authn half)", "TF-001 §9, §15, §17"]
+risks: ["RISK: identity system-of-record choice is reserved to the operator — code is provider-neutral so the choice changes configuration only", "RISK: Keycloak login pages are English-only until a Lao theme exists (NFR-I18-01 gap, tracked)"]
+authority:
+  risk_class: R2
+  grant: "Operator directive 2026-10-28 ('start the login with OIDC'); TF-001 §18 architecture ballot for the mechanism (BALLOT-0009); production IdP selection explicitly NOT exercised (reserved)"
+  protected_surfaces_touched: ["database/migrations/ (new revision 0003 with tested downgrade)", "security controls (authn) — adversarial tests added"]
+roles:
+  proposer: "Solution Architect + Security and Privacy Agent (this runtime)"
+  implementer: "Implementation Agents — API, web, mobile (this runtime)"
+  reviewer: "Deterministic gates: adversarial token tests, real-IdP E2E, lockout verified via IdP admin API, secret scan"
+  verifier: "CI jobs api-tests, db-tests, clients, web-e2e (with Keycloak) on pushed revision"
+  conflict_analysis: "Single runtime; security claims are asserted by attack-shaped tests (alg none, HMAC confusion, forged origin, tampered cookie, open redirect, code replay) against real components, not by self-review. Production IdP choice left to the operator (no self-authorization of a system-of-record change)."
+dependencies:
+  - ref: "WP-0011 clients + OpenAPI contract"
+    status: MET
+  - ref: "Operator production IdP selection"
+    status: PENDING
+budget:
+  timebox: "one advancement round"
+  retry_limit: 3
+  circuit_breaker: "Any token-validation bypass found in testing aborts merge until fixed"
+acceptance_criteria:
+  - "API rejects missing, malformed, wrong-issuer, wrong-audience, expired, not-yet-valid, alg=none, HMAC-confused, unknown-key and non-access tokens; missing config → 503"
+  - "Audit table refuses UPDATE, DELETE and TRUNCATE"
+  - "Web: real Keycloak sign-in/out; tokens never readable by browser JS; cross-origin writes 403; tampered cookie 401; external returnTo neutralised"
+  - "Five failed logins lock the account for 15 minutes (verified at the IdP)"
+  - "Mobile: PKCE exchange, keychain refresh token with rotation, revocation + end-session on sign-out, single-use code handling"
+  - "No secret in the repository; CI green on all jobs"
+evidence_obligations:
+  - "ROUND-0009 totals; Keycloak admin-API lockout readout; secret scan; CI run ids"
+rollback: "git revert; alembic downgrade 0002 (tested); clients fall back to signed-out behaviour"
+completion_conditions:
+  - "Acceptance criteria pass on pushed revision with all CI jobs green"
+invalidation_conditions:
+  - "Operator selects an IdP that cannot issue audience-scoped JWT access tokens (re-open ADR-0001)"
+status: DONE

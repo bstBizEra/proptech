@@ -1,0 +1,18 @@
+# Identity provider (Keycloak) — reference OIDC IdP for development and test
+
+Governed by [ADR-0001](../../docs/adr/ADR-0001-identity-oidc.md). PropTech is a
+**standards-based OIDC relying party / resource server**; Keycloak is the reference
+IdP used in development, CI and the pilot unless the operator selects another
+production IdP (the code is provider-neutral: issuer, audience and client ids are config).
+
+| Path | Loaded where | Contents |
+| --- | --- | --- |
+| `realm/proptech-realm.json` | every environment | realm `proptech`: clients `proptech-web` (confidential BFF, PKCE S256) and `proptech-mobile` (public, PKCE S256), audience `proptech-api`, flat `roles` claim, brute-force lockout 5 failures / 15 min (FR-REG-04), password policy, 5-min access tokens, refresh-token rotation |
+| `dev/proptech-users-0.json` | **dev and CI only — never production** | two test users (`noy.test` verified, `unverified.test` unverified) |
+
+Secrets are **never** in these files: Keycloak substitutes `${ENV}` placeholders at
+import time. Required variables: `PROPTECH_WEB_CLIENT_SECRET`, `PROPTECH_WEB_ORIGIN`
+(e.g. `http://localhost:3000`), and for dev users `PROPTECH_DEV_USER_PASSWORD`.
+
+Production gaps tracked in ADR-0001: Lao login theme (NFR-I18-01), SMS OTP for Lao
+mobile numbers (EF-08), SMTP for email verification, Keycloak on PostgreSQL with HA.
