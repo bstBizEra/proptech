@@ -47,7 +47,19 @@
 | S-E7-03 | Result presentation contract: inputs, adjustments, versions, bilingual §4.2 disclaimer | FR-VAL-04 | disclaimer-presence test |
 | S-E8-01 | Audit-event table + write-path helper; wired into every E1–E7 mutation | FR-AUD-01 | append-only test; coverage checklist test |
 
-P2 stories (org profiles, malware-scan gate, request lifecycle states, R2 items) tracked in epics, decomposed when their slice activates.
+**A-1 stories (PRD v1.1, operator MVP directive 2026-10-28):**
+
+| ID | Story | Trace | Test obligation |
+| --- | --- | --- | --- |
+| S-E2-03 | Organization profile + authorized representatives with evidence-linked mandates | FR-PRO-02 | round-trip; no-mandate-cannot-act test |
+| S-E7-04 | Market-evidence aggregation domain module (MKT-R1-1.0) | FR-MKT-03..05 | **DONE (WP-0008)** — hand-derived vector, poisoning, insufficiency tests |
+| S-E7-05 | Criteria catalog, POI level and building depreciation (RS-MVP-1.0) | FR-VAL-07..09 | **DONE (WP-0008)** — catalog, guard-band, POI, depreciation tests |
+| S-E7-06 | Price-observation persistence + submission API (URL + screenshot evidence, redaction status), market-dataset versioning | FR-MKT-01/02/05 | evidence-required test; dataset-digest recompute test |
+| S-E7-07 | Valuation result carries range + confidence; INSUFFICIENT routes to review | FR-VAL-10 | end-to-end range test (engine DONE) + API contract test |
+
+S-E7-06 joins VS-2. S-E2-03 joins VS-3. S-E7-04/05 ran ahead as pure domain code (no persistence or user surface), like the original engine.
+
+P2 stories (malware-scan gate, request lifecycle states, R2 items) tracked in epics, decomposed when their slice activates.
 
 ## Dependency DAG (acyclic)
 

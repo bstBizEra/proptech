@@ -1,8 +1,15 @@
 # PropTech by BST — Product Requirements Document
 
-**Version:** 1.0.0-baseline · **Status:** BASELINED (BALLOT-0004, conditions apply) · **Date:** 2026-08-19 · **WP:** WP-0004
-**Sources:** [charter](../discovery/product-charter.md) · [flow design](../asset-evaluation-flow.md) · [land-title DB design](../land-title-database-design.md) · [TF-001](../technology-freeze.md) · [glossary](../discovery/glossary.md) (binding vocabulary)
-**Threshold tags:** `[SET]` engineering-standard, autonomously set · `[RATIFIED 2026-08-19]` operator-ratified via structured decision (C-5 closed) · targets never silently change — amendments create a new PRD version.
+**Version:** 1.1.0 · **Status:** BASELINED (BALLOT-0004) + amendment A-1 (operator MVP directive 2026-10-28, BALLOT-0007) · **Date:** 2026-10-28 · **WP:** WP-0004, WP-0007
+**Sources:** [charter](../discovery/product-charter.md) · [flow design](../asset-evaluation-flow.md) · [land-title DB design](../land-title-database-design.md) · [TF-001](../technology-freeze.md) · [glossary](../discovery/glossary.md) (binding vocabulary) · [RN-0001 title & price sources](../research/lao-title-and-price-sources.md)
+**Threshold tags:** `[SET]` engineering-standard, autonomously set · `[RATIFIED 2026-08-19]` operator-ratified via structured decision (C-5 closed) · `[PROPOSED]` methodology parameter awaiting operator ratification (condition C-6) · targets never silently change — amendments create a new PRD version.
+
+### Change log
+
+| Version | Change | Authority |
+| --- | --- | --- |
+| 1.0.0 | Baseline | BALLOT-0004 |
+| 1.1.0 (A-1) | Operator MVP directive: organization profile promoted to P1. New FR-MKT: multi-source price evidence covering appraisal firms, transactions, portals, social media (Facebook/TikTok) and user-reported prices. Adjustment criteria (road access, land level, flood, shape, utilities, POI proximity), building depreciation and value range + confidence moved from R2/R3 into MVP as FR-VAL-07..09. New AB-09/AB-10, EF-09/EF-10, condition C-6 | Operator directive (product owner, scope authority) + BALLOT-0007 |
 
 ## 1. Personas
 
@@ -16,9 +23,9 @@
 
 ## 2. Capability map and release boundary
 
-**MVP (Release 1)** `[DESIGN-DOC MVP-R1]`: registration/auth · customer profile · create/claim asset · title-deed reference/link (Sections 01–08 capture) · land + location data entry · evidence upload · price-per-m² indicative valuation · portfolio · full audit trail.
-**Release 2:** reference-price administration by location, adjustment criteria, comparables, building valuation, ownership verification, PDF report, dispute workflow.
-**Release 3:** GIS/parcel maps, AVM, institutional workflows/APIs, confidence scoring, fraud detection, monitoring/revaluation.
+**MVP (Release 1)** `[DESIGN-DOC MVP-R1]` + A-1: registration/auth · individual **and organization** profile · create/claim asset · title-deed reference/link (Sections 01–08 capture) · land + location data entry · evidence upload · **multi-source price evidence → versioned zone reference price (A-1)** · **adjustment criteria + building depreciation (A-1)** · price-per-m² indicative valuation **with range and confidence class (A-1)** · portfolio · full audit trail.
+**Release 2:** comparables selection, ownership verification, inspection-verified criteria, OSM POI extract (EF-10), barcode/QR deed intake, PDF report (SPK-1), dispute workflow, appraisal-firm partner portal.
+**Release 3:** GIS/parcel maps, AVM (ML), institutional workflows/APIs, fraud detection, monitoring/revaluation.
 **Out of scope (binding, Mandate §4.2):** certified valuation; ownership proof; registry integration/mutation (EF-05 assumed absent); legal advice; credit decisions; ML valuation in R1 (TF-001 §7).
 
 ## 3. Functional requirements — Release 1
@@ -39,7 +46,7 @@ Priorities: P1 = release-blocking, P2 = release-target, P3 = deferred-tolerant. 
 | ID | Requirement | Pri | Acceptance criterion |
 | --- | --- | --- | --- |
 | FR-PRO-01 | Individual profile: names (Lao required, English optional), DOB, nationality, ID/passport ref, occupation, contacts, structured address (province/district/village) | P1 | Create/read/update round-trips; Lao text preserved byte-exact; address FK-validated against reference data |
-| FR-PRO-02 | Organization profile: legal name, enterprise reg no, tax id, representative, registered address | P2 | Same round-trip test for organization |
+| FR-PRO-02 | Organization profile: legal name (Lao required, English optional), enterprise reg no, tax id, organization type, one or more authorized representatives (each a verified individual profile with an evidence-linked mandate), registered address | **P1 (A-1)** | Same round-trip test for organization; a representative without a mandate record cannot act for the organization |
 | FR-PRO-03 | Verification levels BASIC / IDENTITY_VERIFIED / OWNERSHIP_VERIFIED / ENHANCED_DUE_DILIGENCE; level changes only via evidence-linked decision, audited | P1 | Level cannot be self-escalated by profile edit; test proves decision + evidence required |
 
 ### FR-AST — Assets and portfolio
@@ -80,7 +87,22 @@ Priorities: P1 = release-blocking, P2 = release-target, P3 = deferred-tolerant. 
 | FR-VAL-03 | Issued valuations are immutable; a new request supersedes, never overwrites | P1 | Update path absent; supersession chain test |
 | FR-VAL-04 | Every result displays: inputs, adjustments applied, method version, limitations, and the §4.2 indicative-only disclaimer in Lao and English | P1 | UI/content test: disclaimer present on every result surface incl. any export |
 | FR-VAL-05 | Reference prices are versioned records with provenance (source, effective dates); calculations bind the exact version used | P1 | Price-change test: old evaluations unaffected, re-evaluation uses new version |
+| FR-VAL-07 (A-1) | Adjustment criteria from a versioned catalog (RS-MVP-1.0): ROAD_ACCESS, CORNER_PLOT, LAND_LEVEL (vs. road), FLOOD_EXPOSURE, PLOT_SHAPE, UTILITIES, POI_PROXIMITY. Each applied criterion records code:level, version and rate. Unknown codes/levels are rejected. A stacked factor outside [0.60, 1.30] `[PROPOSED]` routes to professional review instead of issuing a result | P1 | **VERIFIED (engine level)** — `test_market_evidence_and_criteria.py` |
+| FR-VAL-08 (A-1) | POI proximity level is derived deterministically from nearest distances per category (market, school, hospital/clinic, main road, bank, government office) with per-category radii `[PROPOSED]` | P1 | **VERIFIED (engine level)** — POI level tests |
+| FR-VAL-09 (A-1) | Building value = Σ floor area × replacement cost/m² × max(1 − age/useful life, 20% floor). Useful life by building type `[PROPOSED]`. Replacement cost/m² comes from a versioned, provenance-tagged cost table supplied by the operator, never hardcoded | P1 | **VERIFIED (engine level)** — depreciation test |
+| FR-VAL-10 (A-1) | Every result shows an indicative **range** (computed with the zone P25/P75 reference prices) and a **confidence class** HIGH/MEDIUM/LOW. INSUFFICIENT evidence issues no automated value and routes to review | P1 | **VERIFIED (engine level)** — end-to-end range test; UI presentation at VS-5 |
 | FR-VAL-06 | Evaluation request lifecycle per design: DRAFT→SUBMITTED→DATA_VALIDATION→(NEEDS_INFORMATION↔)→ELIGIBLE→CALCULATING→EVALUATED→ACCEPTED/DISPUTED…; transitions validated + audited | P2 | State-machine tests incl. illegal transitions |
+
+### FR-MKT — Market price evidence (A-1)
+
+| ID | Requirement | Pri | Acceptance criterion |
+| --- | --- | --- | --- |
+| FR-MKT-01 | A price observation records zone, source class (APPRAISER_FIRM / RECORDED_TRANSACTION / PORTAL_LISTING / SOCIAL_LISTING / USER_REPORTED), price basis (APPRAISED / TRANSACTION / ASKING), unit price per m², currency, observed date, verification state, contributor and source reference (URL, report no. or evidence object) | P1 | Domain validation tests: non-positive or float prices are rejected; required ids are enforced |
+| FR-MKT-02 | Social-media and portal observations are entered by a person (analyst or user). Each entry carries the post URL and a screenshot as evidence. **No automated scraping** of Facebook, TikTok or other platforms (RN-0001 §2, EF-09). Stored screenshots have seller personal identifiers redacted before reuse | P1 | No crawler component exists (architecture review). Submission API requires the evidence object. Redaction status field is gated before any non-owner display |
+| FR-MKT-03 | Zone reference price = weighted median of basis-adjusted unit prices. Weights come from source class × verification state. Asking prices are discounted to transaction basis. Range = weighted P25..P75. Ruleset MKT-R1-1.0 `[PROPOSED]` | P1 | **VERIFIED (engine level)** — hand-derived vector `market-evidence-vectors-v1.json` |
+| FR-MKT-04 | Eligibility: rejected, stale (> 730 days `[PROPOSED]`), future-dated, wrong-zone and wrong-currency observations are excluded, with a recorded reason. Each contributor counts once per zone (latest observation). Fewer than 3 eligible observations → INSUFFICIENT, no reference price | P1 | **VERIFIED (engine level)** — exclusion, flooding and insufficiency tests |
+| FR-MKT-05 | Each aggregation is a versioned market dataset bound by a digest over its eligible evidence. Valuations bind that digest as `market_dataset_version` (FR-VAL-02/05) | P1 | **VERIFIED (engine level)** — order-independence + digest pin; persistence at VS-2 |
+| FR-MKT-06 | Users may contribute a price (own sale, offer received, neighbour's sale) under consent. Contributions start UNVERIFIED and are verified only through an evidence-linked analyst decision | P2 | Contribution without evidence stays UNVERIFIED; state change requires decision record |
 
 ### FR-AUD — Audit and administration
 
@@ -121,6 +143,8 @@ Priorities: P1 = release-blocking, P2 = release-target, P3 = deferred-tolerant. 
 | AB-06 | Document exfiltration via URL sharing | FR-DOC-02 short expiry |
 | AB-07 | Misrepresenting output as official appraisal | FR-VAL-04 disclaimer; §4.2 binding copy |
 | AB-08 | Admin insider silently editing reference prices | FR-AUD-02, FR-VAL-05 versioning |
+| AB-09 (A-1) | Price poisoning: one actor floods a zone with fake high or low prices to move the reference | FR-MKT-04 (one contributor = one vote), FR-MKT-03 (low weight for unverified/social), FR-VAL-07 guard band |
+| AB-10 (A-1) | Unlawful data acquisition: scraping social platforms against their terms, or storing sellers' personal data | FR-MKT-02 (manual entry, redaction), EF-09 |
 | EC-01 | Deed without stated ownership percentages | FR-TTL-05 (NULL, no invention) |
 | EC-02 | Parcel with deed/survey/GIS area disagreement | Three values stored + variance surfaced (DB design §6) |
 | EC-03 | Administrative unit renamed/merged since issue | Effective-dated geo reference data |
@@ -144,3 +168,17 @@ Priorities: P1 = release-blocking, P2 = release-target, P3 = deferred-tolerant. 
 TF-001 frozen stack (modular monolith; identity decision C-2 open at Stage 4).
 EF-01..07 register (charter) carries into this PRD unchanged; EF-02/EF-05
 remain EXTERNAL_AUTHORITY_REQUIRED and gate launch decisions, not build.
+
+**A-1 additions:**
+- **EF-09** — legal position on using social-media listing content (Facebook/TikTok
+  terms; Lao Law No. 25/NA on electronic data). Status: EXTERNAL_AUTHORITY_REQUIRED.
+  It gates *production use* of SOCIAL_LISTING evidence; build and test proceed.
+- **EF-10** — OSM ODbL compliance plan for a POI extract (R2). Status: UNVERIFIED.
+- **EF-11** — building replacement-cost table per m² by type and province, with
+  provenance. Owned by the operator or a partner appraisal firm. Until it exists,
+  building value is entered per evaluation by a reviewer.
+- **Condition C-6** — operator ratification of every `[PROPOSED]` methodology
+  parameter: the MKT-R1-1.0 weights, asking discount, age limit and confidence
+  thresholds, and the RS-MVP-1.0 rates, guard band, POI radii and useful lives.
+  Required before Stage 9 valuation acceptance. Build proceeds against the
+  versioned values.

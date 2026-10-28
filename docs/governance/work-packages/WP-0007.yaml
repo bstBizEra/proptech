@@ -1,0 +1,48 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0007
+stage: 2
+objective: "Amend the baselined PRD to v1.1.0 (A-1) per the operator's MVP directive of 2026-10-28: organization profile to P1; multi-source market price evidence (appraisal firms, transactions, portals, Facebook/TikTok, user-reported); adjustment criteria (building, land level, POIs, access) plus range/confidence moved into MVP; research note RN-0001 on Lao title data and price-source rights."
+outcome: "PRD, RTM and backlog reflect the operator's MVP scope with testable acceptance criteria; data-rights risks of social-media pricing registered (EF-09) and designed out of the build (no scraping)."
+problem: "The operator directive names MVP capabilities (social/user price evidence, criteria, org profile) that PRD v1.0.0 defers to R2/R3 or omits; building against v1.0.0 would miss them, and building them without a rights analysis would breach Invariant 10 / §15 (unapproved data rights)."
+scope:
+  in:
+    - "docs/prd/prd.md v1.1.0 amendment A-1 + change log"
+    - "docs/prd/rtm.md and docs/backlog/backlog.md A-1 rows"
+    - "docs/research/lao-title-and-price-sources.md (RN-0001)"
+    - "BALLOT-0007 + ROUND-0006"
+  out:
+    - "Ratification of PROPOSED methodology parameters (condition C-6, operator)"
+    - "Legal conclusion on social-media data use (EF-09, external)"
+    - "Stage 4 closure items (WP-0006)"
+requirements: ["Operator MVP directive 2026-10-28", "Mandate §3 source order (operator scope > PRD)", "Invariant 10 data minimization"]
+risks: ["RISK: social-media evidence may be legally unusable in production (EF-09) — mitigated: low weight, manual entry, gated by EF-09 before production use"]
+authority:
+  risk_class: R2
+  grant: "Operator (product owner) issued the scope directive directly; PRD amendment is a reversible documentary change recorded via BALLOT-0007"
+  protected_surfaces_touched: ["docs/prd/prd.md (baselined artifact — versioned amendment, not silent edit)"]
+roles:
+  proposer: "Operator (scope); Product Strategist (amendment text)"
+  implementer: "Product Strategist + Research Agent + Business Analyst (this runtime)"
+  reviewer: "Deterministic gates + recorded ballot with independence limitation"
+  verifier: "CI on pushed revision; operator post-hoc"
+  conflict_analysis: "Scope originates with the operator, not the runtime; runtime does not self-ratify PROPOSED thresholds (C-6 held for operator)."
+dependencies:
+  - ref: "PRD_BASELINED (Round 4)"
+    status: MET
+budget:
+  timebox: "one advancement round"
+  retry_limit: 2
+  circuit_breaker: "If an amendment contradicts §4.2 boundary, drop that item and record it"
+acceptance_criteria:
+  - "Every A-1 FR has an unambiguous statement, priority and testable criterion"
+  - "Every PROPOSED value is tagged and aggregated under C-6"
+  - "Social-media data acquisition route is rights-safe by design (no scraping) and EF-09 registered"
+  - "RTM and backlog trace every A-1 requirement"
+evidence_obligations:
+  - "ROUND-0006 gate table; RN-0001 with sources"
+rollback: "git revert of the amendment commit restores PRD v1.0.0"
+completion_conditions:
+  - "Acceptance criteria pass on the pushed revision with CI green"
+invalidation_conditions:
+  - "Operator amends or withdraws the 2026-10-28 directive"
+status: DONE

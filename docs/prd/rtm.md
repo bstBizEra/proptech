@@ -11,6 +11,11 @@ they are superseded with trace.
 | FR-VAL-02 version+digest binding | TF-001 §7.2 | engine `evaluate()` binds model/ruleset/dataset + input/result digests | `test_valuation_golden_vectors.py` digest assertions | **VERIFIED** (engine level; persistence PLANNED) |
 | FR-VAL-03 immutability | flow §6; mandate inv. 11 | engine has no mutation path; DB persistence pending | timestamp-vs-digest test | PARTIAL-VERIFIED |
 | FR-VAL-05 reference-price versioning | DB design §valuation | — | — | PLANNED |
+| FR-MKT-03..05 multi-source reference price (A-1) | RN-0001 §2; PRD v1.1 | `valuation_engine/market_evidence.py` | `market-evidence-vectors-v1.json` (hand-derived); `test_market_evidence_and_criteria.py` | **VERIFIED** (engine level; persistence PLANNED S-E7-06) |
+| FR-MKT-01/02/06 observation capture, no-scraping, contributions (A-1) | RN-0001 | domain type `PriceObservation` only | field validation tests | PARTIAL (API/persistence PLANNED) |
+| FR-VAL-07..09 criteria, POI, building (A-1) | flow §6; RN-0001 §4 | `valuation_engine/criteria.py` | catalog/guard/POI/depreciation tests | **VERIFIED** (engine level) |
+| FR-VAL-10 range + confidence (A-1) | PRD v1.1 | market range × engine | `test_end_to_end_indicative_value_and_range` | **VERIFIED** (engine level; UI PLANNED VS-5) |
+| FR-PRO-02 organization profile (A-1 → P1) | flow §Stage 2 | — | — | PLANNED (S-E2-03) |
 | FR-TTL-01..07 title capture + invariants | DB design §5, §7, §12, §32–35 | schemas `registry` created (migration 0001); tables pending | migration verified live 2026-08-19 (11 schemas, PostGIS 3.6) | DESIGNED |
 | FR-REG-01..04 registration | flow §Stage 1 | — | — | PLANNED (identity decision C-2 shapes implementation) |
 | FR-PRO-01..03 profiles | flow §Stage 2 | `customer` schema exists | — | DESIGNED |
