@@ -1,0 +1,323 @@
+"""Assets and land-title deeds (WP-0017; FR-AST-01..04, FR-TTL-01..07) on real PostgreSQL, rolled back per test."""
+
+import os
+
+import pytest
+from sqlalchemy import text
+from sqlalchemy.exc import DBAPIError
+
+DB_URL = os.environ.get("TEST_DATABASE_URL")
+if not DB_URL:
+    if os.environ.get("REQUIRE_DB") == "1":
+        raise RuntimeError("REQUIRE_DB=1 but TEST_DATABASE_URL is not set")
+    pytest.skip("TEST_DATABASE_URL not set", allow_module_level=True)
+
+from tests.evidence_support import PDF, PNG, scanner, store, upload  # noqa: E402,F401  (pytest fixtures)
+from tests.profiles_support import (  # noqa: E402,F401  (pytest fixtures)
+    User, admin, audit, client, conn, engine, idp, noy, other, unit_ids,
+)
+
+DECIDE_MANDATE = {"decision": "VERIFY", "evidence_ref": "ERC scan DOC-77", "reason": "ERC and ID match"}
+LTD = "000001 01 003 0037"
+
+
+def location(conn):
+    ids = unit_ids(conn, "Vientiane Capital", "Xaysetha")
+    return {"province_id": str(ids.p), "district_id": str(ids.d), "village_missing_reason": "NO_VILLAGE_DATA",
+            "point": {"lat": 17.9757, "lon": 102.6331}, "point_source": "MAP"}
+
+
+def deed(ltd=LTD, **kw):
+    body = {"ltd_number": ltd, "barcode": None, "issue_number": "0123/2015", "issue_date": "2015-03-01",
+            "authority_name_lo": "ກະຊວງຊັບພະຍາກອນທຳມະຊາດ ແລະ ສິ່ງແວດລ້ອມ",
+            "titleholder": {"name_lo": "ນາງ ນ້ອຍ ທົດສອບ", "is_registrant": True},
+            "right_type": "SOLE", "acquisition_method": "PURCHASE", "plot_no": "45", "deed_area_sqm": "600.5"}
+    return {**body, **kw}
+
+
+def register(user, conn, holder=None, role="OWNER", title=None, **kw):
+    holder = holder or user.get("/api/v1/profile").json()["party_id"]
+    return user.post("/api/v1/assets", json={"holder_party_id": holder, "my_role": role, "asset_type": "LAND",
+                                             "location": location(conn), "title": title, **kw})
+
+
+def onboarded(user, name="ນາງ ນ້ອຍ ທົດສອບ"):
+    user.onboard(name)
+    return user
+
+
+# --- model invariants ------------------------------------------------------------------
+
+def test_an_asset_has_no_owner_column(conn) -> None:
+    cols = set(conn.execute(text("""SELECT column_name FROM information_schema.columns
+                                    WHERE table_schema = 'asset' AND table_name = 'asset'""")).scalars())
+    assert cols and not cols & {"owner_id", "owner", "user_id", "party_id", "account_id", "owner_party_id"}
+
+
+def test_registering_with_a_deed_keeps_parcel_title_and_asset_separate(noy, conn) -> None:
+    onboarded(noy)
+    r = register(noy, conn, title=deed(barcode="LA-998877", others=[{"role": "SPOUSE", "name_lo": "ທ້າວ ສາມີ"}]))
+    assert r.status_code == 201, r.text
+    asset = r.json()
+    assert asset["onboarding_source"] == "LTD_ID" and asset["asset_code"].startswith("PT-")
+    assert asset["ltd_display"] == LTD and asset["title"]["ltd_number"] == "000001010030037"
+    assert asset["title"]["authority_name_lo"] == "ກະຊວງຊັບພະຍາກອນທຳມະຊາດ ແລະ ສິ່ງແວດລ້ອມ"   # printed text as entered
+    assert [(p["role"], p["share_pct"], p["is_registrant"]) for p in asset["title"]["parties"]] == \
+        [("TITLEHOLDER", None, True), ("SPOUSE", None, False)]
+    assert set(asset["title"]["verification"].values()) == {"UNVERIFIED"}                  # FR-TTL-07
+    assert len(asset["title"]["verification"]) == 9
+    assert [(x["role"], x["status"]) for x in asset["my_relationships"]] == [("OWNER", "CLAIMED")]  # FR-AST-03
+    counts = conn.execute(text("""SELECT (SELECT count(*) FROM registry.land_parcel), (SELECT count(*) FROM registry.land_title),
+                                         (SELECT count(*) FROM asset.asset), (SELECT count(*) FROM asset.asset_parcel)""")).one()
+    assert tuple(counts) == (1, 1, 1, 1)
+    assert [audit(conn, a) for a in ("ASSET_CREATED", "TITLE_CAPTURED", "ASSET_RELATIONSHIP_CLAIMED")] == [1, 1, 1]
+
+
+def test_titles_and_parcels_are_never_deleted(noy, conn) -> None:
+    onboarded(noy)
+    register(noy, conn, title=deed())
+    for table in ("registry.land_title", "registry.land_parcel"):
+        with pytest.raises(DBAPIError, match="append-only|DELETE rejected"):
+            with conn.begin_nested():
+                conn.execute(text(f"DELETE FROM {table}"))
+
+
+@pytest.mark.parametrize("change,expected", [
+    ({"others": [{"role": "SPOUSE", "name_lo": "ທ້າວ ສາມີ", "share_pct": "50"}]}, "spouse"),
+    ({"titleholder": {"name_lo": "A", "share_pct": "70"}, "others": [{"role": "CO_OWNER", "name_lo": "B", "share_pct": "40"}]},
+     "100%"),
+    ({"right_type": "LEASEHOLD"}, "term end"),
+    ({"issue_date": "2999-01-01"}, "future"),
+    ({"deed_area_sqm": "0"}, None),
+    ({"verification": {"TITLEHOLDER": "VERIFIED"}}, None),                              # cannot self-verify
+])
+def test_deed_rules_are_enforced_at_the_api(noy, conn, change, expected) -> None:
+    onboarded(noy)
+    r = register(noy, conn, title=deed(**change))
+    assert r.status_code == 422
+    if expected:
+        assert expected in r.text
+
+
+def test_the_database_enforces_spouse_and_share_rules_too(noy, conn) -> None:
+    onboarded(noy)
+    title = register(noy, conn, title=deed(titleholder={"name_lo": "A", "share_pct": "60"})).json()["title"]["id"]
+    with pytest.raises(DBAPIError, match="title_party_check"):
+        with conn.begin_nested():
+            conn.execute(text("INSERT INTO registry.title_party (title_id, role, name_lo, share_pct) VALUES (:t, 'SPOUSE', 'S', 10)"),
+                         {"t": title})
+    with pytest.raises(DBAPIError, match="more than 100"):
+        with conn.begin_nested():
+            conn.execute(text("INSERT INTO registry.title_party (title_id, role, name_lo, share_pct) VALUES (:t, 'CO_OWNER', 'B', 50)"),
+                         {"t": title})
+
+
+def test_unstated_shares_stay_unknown(noy, conn) -> None:
+    onboarded(noy)
+    r = register(noy, conn, title=deed(others=[{"role": "CO_OWNER", "name_lo": "ທ້າວ ຮ່ວມ"}]))
+    assert [p["share_pct"] for p in r.json()["title"]["parties"]] == [None, None]          # no invented 50/50
+
+
+@pytest.mark.parametrize("raw", ["000001 01 003 003", "ABCDEF 01 003 0037", "000001 01 003 00377"])
+def test_malformed_deed_numbers_are_refused(noy, conn, raw) -> None:
+    onboarded(noy)
+    r = register(noy, conn, title=deed(ltd=raw))
+    assert r.status_code == 422 and (r.json()["detail"]["code"] == "INVALID_LTD" if isinstance(r.json()["detail"], dict) else True)
+
+
+def test_a_number_that_disagrees_with_the_location_is_kept_but_sent_for_review(noy, conn) -> None:
+    onboarded(noy)
+    r = register(noy, conn, title=deed(ltd="000001 02 003 0037"))                       # province 02 ≠ Vientiane (01)
+    assert r.status_code == 201
+    title = r.json()["title"]
+    assert title["consistency_warnings"] == ["LTD_PROVINCE_MISMATCH"]
+    assert title["verification"]["TITLE_IDENTITY"] == "REVIEW_REQUIRED"
+
+
+# --- who may register and see ------------------------------------------------------------
+
+def test_registration_preconditions(client, idp, conn) -> None:
+    pending = User(client, idp, "pending-user", verified=False)
+    pending.onboard()
+    assert register(pending, conn, title=deed()).status_code == 403                       # contact not verified
+    fresh = User(client, idp, "fresh-user")
+    assert fresh.post("/api/v1/assets", json={"holder_party_id": "00000000-0000-0000-0000-000000000000",
+                                              "my_role": "OWNER", "asset_type": "LAND",
+                                              "location": location(conn)}).status_code == 428   # no consents
+
+
+def test_company_assets_need_a_verified_representative(noy, other, admin, conn) -> None:
+    onboarded(noy)
+    org = noy.create_org().json()
+    assert register(noy, conn, holder=org["id"], title=deed()).status_code == 403          # CLAIMED mandate
+    onboarded(other, "ທ້າວ ສົມໃຈ")
+    assert register(other, conn, holder=org["id"], title=deed()).status_code == 404        # not a member
+    admin.post(f"/api/v1/admin/mandates/{org['my_mandate']['id']}/decision", json=DECIDE_MANDATE)
+    r = register(noy, conn, holder=org["id"], role="OWNER", title=deed(titleholder={"name_lo": "ບໍລິສັດ ທົດສອບ ຈຳກັດ",
+                                                                                     "is_registrant": True}))
+    assert r.status_code == 201
+    assert r.json()["my_relationships"][0]["party_name_lo"] == "ບໍລິສັດ ທົດສອບ ຈຳກັດ"
+
+
+def test_knowing_an_asset_id_grants_nothing(noy, other, conn) -> None:
+    onboarded(noy)
+    asset = register(noy, conn, title=deed()).json()
+    onboarded(other, "ທ້າວ ສົມໃຈ")
+    assert other.get("/api/v1/assets").json() == []
+    assert other.get(f"/api/v1/assets/{asset['id']}").status_code == 404
+    assert other.put(f"/api/v1/assets/{asset['id']}/title", json=deed()).status_code == 404
+    assert [x["id"] for x in noy.get("/api/v1/assets").json()] == [asset["id"]]
+
+
+# --- duplicates (AB-02, FR-TTL-06) ---------------------------------------------------------
+
+def test_the_same_deed_number_twice_is_refused_without_revealing_the_first(noy, other, conn) -> None:
+    onboarded(noy)
+    first = register(noy, conn, title=deed()).json()
+    onboarded(other, "ທ້າວ ສົມໃຈ")
+    r = register(other, conn, title=deed(ltd="000001-01-003-0037", titleholder={"name_lo": "ທ້າວ ສົມໃຈ"}))
+    assert r.status_code == 409 and r.json()["detail"]["code"] == "TITLE_ALREADY_REGISTERED"
+    assert first["asset_code"] not in r.text and "ນ້ອຍ" not in r.text
+    assert conn.execute(text("SELECT count(*) FROM asset.asset")).scalar() == 1
+    assert audit(conn, "TITLE_DUPLICATE_ATTEMPT") == 1                                   # committed despite the 409
+
+
+def test_near_duplicates_are_flagged_for_reviewers_never_merged_or_shown(noy, other, admin, conn) -> None:
+    onboarded(noy)
+    first = register(noy, conn, title=deed(barcode="LA-998877")).json()
+    onboarded(other, "ທ້າວ ສົມໃຈ")
+    second = register(other, conn, title=deed(ltd="000002 01 003 0037", barcode="la 998877",
+                                              titleholder={"name_lo": "ທ້າວ ສົມໃຈ"}))
+    assert second.status_code == 201
+    assert "EXACT" not in second.text and first["asset_code"] not in second.text         # customer sees nothing
+    view = admin.get(f"/api/v1/admin/titles/{second.json()['title']['id']}").json()
+    assert [(d["match_class"], d["matched_on"], d["matched_asset_codes"]) for d in view["duplicates"]] == \
+        [("EXACT_MATCH", ["barcode"], [first["asset_code"]])]
+    assert conn.execute(text("SELECT count(*) FROM registry.land_title")).scalar() == 2    # never merged
+    claims = {c["asset_code"]: c for c in admin.get("/api/v1/admin/asset-claims").json()}
+    assert claims[first["asset_code"]]["worst_duplicate"] == "EXACT_MATCH"               # both sides flagged
+    assert audit(conn, "TITLE_DUPLICATE_FLAGGED") == 1
+
+
+# --- corrections ----------------------------------------------------------------------------
+
+def test_manual_asset_gets_its_deed_later(noy, conn) -> None:
+    onboarded(noy)
+    asset = register(noy, conn, nickname="ດິນສວນ").json()
+    assert asset["onboarding_source"] == "MANUAL" and asset["title"] is None
+    r = noy.put(f"/api/v1/assets/{asset['id']}/title", json=deed())
+    assert r.status_code == 200 and r.json()["ltd_display"] == LTD and r.json()["onboarding_source"] == "MANUAL"
+
+
+def test_deed_corrections_are_allowed_until_a_reviewer_verifies_part_of_it(noy, admin, conn) -> None:
+    onboarded(noy)
+    asset = register(noy, conn, title=deed()).json()
+    r = noy.put(f"/api/v1/assets/{asset['id']}/title", json=deed(deed_area_sqm="620"))
+    assert r.status_code == 200 and r.json()["title"]["deed_area_sqm"] == "620.0000"
+    assert audit(conn, "TITLE_CORRECTED") == 1
+    before = conn.execute(text("SELECT before FROM audit.audit_event WHERE action = 'TITLE_CORRECTED'")).scalar()
+    assert before["deed_area_sqm"] == "600.5000"                                          # history kept in the audit log
+    admin.post(f"/api/v1/admin/titles/{asset['title']['id']}/verification", json={
+        "domain": "PARCEL_REGISTRY", "status": "VERIFIED", "evidence_ref": "Deed seen at counter", "reason": "matches"})
+    r = noy.put(f"/api/v1/assets/{asset['id']}/title", json=deed(deed_area_sqm="999"))
+    assert r.status_code == 409 and r.json()["detail"]["code"] == "TITLE_LOCKED"
+
+
+def test_a_correction_cannot_take_another_deeds_number(noy, other, conn) -> None:
+    onboarded(noy)
+    register(noy, conn, title=deed())
+    onboarded(other, "ທ້າວ ສົມໃຈ")
+    mine = register(other, conn, title=deed(ltd="000009 01 003 0037")).json()
+    assert other.put(f"/api/v1/assets/{mine['id']}/title", json=deed()).status_code == 409
+
+
+# --- review --------------------------------------------------------------------------------
+
+def test_only_admins_verify_fields_and_every_change_is_a_recorded_decision(noy, admin, conn) -> None:
+    onboarded(noy)
+    title = register(noy, conn, title=deed()).json()["title"]["id"]
+    body = {"domain": "TITLEHOLDER", "status": "VERIFIED", "evidence_ref": "ID card checked", "reason": "name matches"}
+    assert noy.post(f"/api/v1/admin/titles/{title}/verification", json=body).status_code == 403
+    assert admin.post(f"/api/v1/admin/titles/{title}/verification",
+                      json={**body, "evidence_ref": None}).status_code == 422
+    assert admin.post(f"/api/v1/admin/titles/{title}/verification", json=body).status_code == 204
+    history = admin.get("/api/v1/admin/decisions", params={"subject_id": title}).json()
+    assert [(d["from_value"], d["to_value"]) for d in history] == [("TITLEHOLDER:UNVERIFIED", "TITLEHOLDER:VERIFIED")]
+    assert noy.get("/api/v1/assets").json()[0]["ltd_display"] == LTD
+    detail = noy.get(f"/api/v1/assets/{noy.get('/api/v1/assets').json()[0]['id']}").json()
+    assert detail["title"]["verification"]["TITLEHOLDER"] == "VERIFIED"
+
+
+def test_an_ownership_claim_needs_a_cited_stored_document(noy, admin, store, scanner, conn) -> None:
+    onboarded(noy)
+    asset = register(noy, conn, title=deed()).json()
+    claim = asset["my_relationships"][0]["id"]
+    url = f"/api/v1/admin/asset-claims/{claim}/decision"
+    r = admin.post(url, json={"decision": "VERIFY", "evidence_ref": "saw the deed", "reason": "looks right"})
+    assert r.status_code == 422 and r.json()["detail"]["code"] == "OWNERSHIP_NEEDS_DOCUMENTS"
+    scan = upload(noy, "TITLE", asset["title"]["id"], "LAND_TITLE_DEED", PNG, "deed-front.png").json()
+    case = admin.get("/api/v1/admin/documents", params={"subject_type": "ASSET_RELATIONSHIP", "subject_id": claim}).json()
+    assert [d["id"] for d in case] == [scan["id"]]
+    r = admin.post(url, json={"decision": "VERIFY", "evidence_document_ids": [scan["id"]], "reason": "deed matches ID"})
+    assert r.status_code == 200 and r.json()["status"] == "VERIFIED"
+    assert noy.get(f"/api/v1/assets/{asset['id']}").json()["my_relationships"][0]["status"] == "VERIFIED"
+    assert all(c["id"] != claim for c in admin.get("/api/v1/admin/asset-claims").json())
+    assert admin.post(url, json={"decision": "VERIFY", "evidence_ref": "x" * 3, "reason": "again",
+                                 "evidence_document_ids": [scan["id"]]}).status_code == 409
+
+
+def test_a_non_ownership_role_can_be_verified_on_a_reference(noy, admin, conn) -> None:
+    onboarded(noy)
+    claim = register(noy, conn, role="VALUATION_REQUESTER", title=deed()).json()["my_relationships"][0]["id"]
+    r = admin.post(f"/api/v1/admin/asset-claims/{claim}/decision",
+                   json={"decision": "VERIFY", "evidence_ref": "bank referral 77", "reason": "requested by lender"})
+    assert r.status_code == 200
+
+
+def test_a_rejected_claim_removes_access(noy, admin, conn) -> None:
+    onboarded(noy)
+    asset = register(noy, conn, title=deed()).json()
+    claim = asset["my_relationships"][0]["id"]
+    assert admin.post(f"/api/v1/admin/asset-claims/{claim}/decision",
+                      json={"decision": "REJECT", "evidence_ref": "deed belongs to someone else",
+                            "reason": "titleholder differs"}).status_code == 200
+    assert noy.get(f"/api/v1/assets/{asset['id']}").status_code == 404
+    assert noy.get("/api/v1/assets").json() == []
+
+
+def test_admins_cannot_review_their_own_assets(admin, conn) -> None:
+    onboarded(admin, "ທ່ານ ຜູ້ດູແລ")
+    asset = register(admin, conn, title=deed()).json()
+    claim = asset["my_relationships"][0]["id"]
+    assert admin.post(f"/api/v1/admin/asset-claims/{claim}/decision",
+                      json={"decision": "VERIFY", "evidence_ref": "self", "reason": "self approve"}).status_code == 403
+    assert admin.post(f"/api/v1/admin/titles/{asset['title']['id']}/verification", json={
+        "domain": "TITLEHOLDER", "status": "VERIFIED", "evidence_ref": "self", "reason": "self"}).status_code == 403
+
+
+def test_deed_documents_follow_the_asset(noy, other, store, scanner, conn) -> None:
+    onboarded(noy)
+    asset = register(noy, conn, title=deed()).json()
+    title = asset["title"]["id"]
+    doc = upload(noy, "TITLE", title, "LAND_TITLE_DEED", PDF, "deed.pdf")
+    assert doc.status_code == 201
+    assert upload(noy, "TITLE", title, "PERSONAL_ID").status_code == 422                 # wrong type for a deed
+    assert upload(noy, "ASSET", asset["id"], "SITE_PHOTO", PNG, "front.png").status_code == 201
+    onboarded(other, "ທ້າວ ສົມໃຈ")
+    assert upload(other, "TITLE", title, "LAND_TITLE_DEED").status_code == 404
+    assert other.post(f"/api/v1/documents/{doc.json()['id']}/url").status_code == 404
+    assert noy.post(f"/api/v1/documents/{doc.json()['id']}/url").status_code == 200
+
+
+def test_company_assets_are_visible_only_to_verified_representatives(noy, other, admin, conn) -> None:
+    onboarded(noy)
+    org = noy.create_org().json()
+    admin.post(f"/api/v1/admin/mandates/{org['my_mandate']['id']}/decision", json=DECIDE_MANDATE)
+    asset = register(noy, conn, holder=org["id"], title=deed(titleholder={"name_lo": "ບໍລິສັດ ທົດສອບ ຈຳກັດ"})).json()
+    code = noy.post(f"/api/v1/organizations/{org['id']}/invitations", json={"role": "DIRECTOR"}).json()["code"]
+    onboarded(other, "ທ້າວ ສົມໃຈ")
+    som_mandate = other.post("/api/v1/invitations/accept", json={"code": code}).json()["my_mandate"]["id"]
+    assert other.get("/api/v1/assets").json() == []                                      # CLAIMED: not yet
+    assert other.get(f"/api/v1/assets/{asset['id']}").status_code == 404
+    admin.post(f"/api/v1/admin/mandates/{som_mandate}/decision", json=DECIDE_MANDATE)
+    assert [x["id"] for x in other.get("/api/v1/assets").json()] == [asset["id"]]          # VERIFIED: yes

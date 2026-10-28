@@ -21,6 +21,11 @@ export type OrganizationSummary = components["schemas"]["OrganizationSummary"];
 export type Representative = components["schemas"]["Representative"];
 export type Invitation = components["schemas"]["Invitation"];
 export type InvitationCreated = components["schemas"]["InvitationCreated"];
+export type AssetIn = components["schemas"]["AssetIn"];
+export type TitleIn = components["schemas"]["TitleIn"];
+export type AssetSummary = components["schemas"]["AssetSummary"];
+export type AssetDetail = components["schemas"]["AssetDetail"];
+export type Title = components["schemas"]["Title"];
 
 export interface GeoJsonFeatureCollection {
   type: "FeatureCollection";
@@ -78,7 +83,8 @@ export type ErrorKey =
   | "errDuplicate" | "errNeedProfile" | "errNeedConsent" | "errNeedVerified" | "errLocked" | "errInvalid"
   | "errTooMany" | "errInvalidCode" | "errAlreadyMember" | "errConflictOfInterest" | "errStale"
   | "invitationOnlyVerified" | "networkError" | "signInRequired"
-  | "errUnsupportedFile" | "errFileTooLarge" | "errMalware" | "errNotScanned" | "errNotCitable" | "errStorage";
+  | "errUnsupportedFile" | "errFileTooLarge" | "errMalware" | "errNotScanned" | "errNotCitable" | "errStorage"
+  | "errTitleTaken" | "errInvalidLtd" | "errTitleLocked";
 
 /** Map an API refusal (status + parsed body) to the message the user should see. */
 export function errorKey(status: number | undefined, data: unknown): ErrorKey {
@@ -92,6 +98,9 @@ export function errorKey(status: number | undefined, data: unknown): ErrorKey {
   if (code === "MALWARE_DETECTED") return "errMalware";
   if (code === "NOT_SCANNED") return "errNotScanned";
   if (code === "DOCUMENT_NOT_CITABLE") return "errNotCitable";
+  if (code === "TITLE_ALREADY_REGISTERED") return "errTitleTaken";
+  if (code === "INVALID_LTD") return "errInvalidLtd";
+  if (code === "TITLE_LOCKED") return "errTitleLocked";
   if (status === 428) return "errNeedConsent";
   if (status === 429) return "errTooMany";
   if (status === 404 && code === "INVALID_INVITATION") return "errInvalidCode";

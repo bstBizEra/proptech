@@ -1,0 +1,123 @@
+import { expect, test, type Page } from "@playwright/test";
+
+// WP-0017: asset registration with a Lao land title deed (FR-AST-01..04, FR-TTL-01..07), end to end
+// against real Keycloak, BFF, API, PostGIS, S3 storage and ClamAV. Desktop only; run in order.
+const PASSWORD = process.env.PROPTECH_DEV_USER_PASSWORD;
+test.skip(!PASSWORD, "PROPTECH_DEV_USER_PASSWORD not set: no identity provider for this run");
+test.describe.configure({ mode: "serial" });
+
+// Unique per run (deed numbers are globally unique). Province digits 16 = Champasak.
+const RECORD = String(Date.now()).slice(-6);
+const LTD = `${RECORD} 16 001 0001`;
+const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64");
+let assetUrl = "";
+
+async function signIn(page: Page, username: string, returnTo = "/") {
+  await page.goto(`/auth/login?returnTo=${encodeURIComponent(returnTo)}`);
+  await page.locator("#username").fill(username);
+  await page.locator("#password").fill(PASSWORD!);
+  await page.locator("#kc-login").click();
+  await page.waitForURL(`http://localhost:3000${returnTo}`);
+}
+
+async function onboard(page: Page, nameLo: string) {
+  await page.goto("/profile");
+  for (const doc of ["TERMS", "PRIVACY"]) {
+    const box = page.getByTestId(`consent-${doc}`);
+    await expect(box).toBeVisible();
+    if (!(await box.isChecked())) await box.check();
+    await expect(box).toBeChecked();
+  }
+  await page.getByLabel("ຊື່ ແລະ ນາມສະກຸນ (ລາວ) *").fill(nameLo);
+  await page.getByRole("button", { name: "ບັນທຶກ" }).click();
+  await expect(page.getByTestId("profile-message")).toHaveText("ບັນທຶກແລ້ວ");
+}
+
+async function pickChampasakKhong(page: Page) {
+  await page.getByLabel("ແຂວງ").selectOption({ label: "ຈຳປາສັກ" });
+  await page.getByLabel("ເມືອງ").selectOption({ label: "Khong (EN)" });
+  await expect(page.getByTestId("no-villages")).toBeVisible();
+  await page.getByRole("button", { name: "ຢືນຢັນທີ່ຕັ້ງ" }).click();
+  await expect(page.getByTestId("location-ready")).toBeVisible();
+}
+
+async function fillDeed(page: Page, ltd: string, holder: string) {
+  await page.getByLabel("ເລກທີໃບຕາດິນ *").fill(ltd);
+  await page.getByLabel("ບາໂຄດ").fill(`LA-E2E-${RECORD}`);
+  await page.getByLabel("ເລກທີອອກ").fill(`${RECORD}/2015`);
+  await page.getByLabel("ວັນທີອອກ").fill("2015-03-01");
+  await page.getByTestId("person-0").getByLabel("ຊື່ຕາມທີ່ພິມໃນໃບຕາດິນ *").fill(holder);
+  await page.getByRole("button", { name: "ເພີ່ມຄູ່ສົມລົດ ຫຼື ເຈົ້າຂອງຮ່ວມ" }).click();
+  await page.getByTestId("person-1").getByLabel("ຊື່ຕາມທີ່ພິມໃນໃບຕາດິນ").fill("ທ້າວ ສາມີ ທົດສອບ");
+  await expect(page.getByTestId("person-1").getByLabel("ສ່ວນແບ່ງ (%)")).toHaveCount(0);   // a spouse has no share field
+  await page.getByLabel("ໄດ້ມາໂດຍ").selectOption({ label: "ຊື້" });
+  await page.getByLabel("ເລກຕອນດິນ").fill("45");
+  await page.getByLabel("ເນື້ອທີ່ຕາມໃບຕາດິນ (ມ²) *").fill("600.5");
+}
+
+test("an owner registers land with its deed and attaches the deed image", async ({ page }) => {
+  await signIn(page, "noy.test");
+  await onboard(page, "ນາງ ນ້ອຍ ທົດສອບ");
+  await page.getByTestId("assets-link").click();
+  await page.getByTestId("register-asset").click();
+  await page.waitForURL("**/assets/new");
+
+  await page.getByLabel("ຊື່ເອີ້ນຊັບສິນນີ້ (ບໍ່ບັງຄັບ)").fill(`ດິນສວນ ${RECORD}`);
+  const submit = page.getByTestId("submit-asset");
+  await expect(submit).toBeDisabled();                                // no location, no deed yet
+  await pickChampasakKhong(page);
+  await fillDeed(page, LTD, "ນາງ ນ້ອຍ ທົດສອບ");
+  await expect(submit).toBeEnabled();
+  await submit.click();
+
+  await page.waitForURL(/\/assets\/[0-9a-f-]{36}$/);
+  assetUrl = page.url();
+  await expect(page.getByTestId("deed-ltd")).toHaveText(LTD);
+  await expect(page.getByTestId("deed-area")).toHaveText("600.5 m²");
+  await expect(page.getByTestId("deed-parties")).toContainText("ຜູ້ຖືໃບຕາດິນ: ນາງ ນ້ອຍ ທົດສອບ");
+  await expect(page.getByTestId("deed-parties")).toContainText("ຄູ່ສົມລົດ: ທ້າວ ສາມີ ທົດສອບ");
+  await expect(page.getByTestId("relationships")).toContainText("ເຈົ້າຂອງ, ແຈ້ງແລ້ວ — ລໍຖ້າການກວດສອບ");   // FR-AST-03
+  await expect(page.getByTestId("vs-TITLEHOLDER")).toContainText("ຍັງບໍ່ໄດ້ກວດສອບ");                         // FR-TTL-07
+  await expect(page.getByTestId("deed-warning")).toHaveCount(0);
+
+  const docs = page.getByTestId("deed-docs");
+  await docs.getByLabel("ໄຟລ໌ (PDF, JPEG ຫຼື PNG, ບໍ່ເກີນ 10 MB)").setInputFiles({ name: "deed-front.png", mimeType: "image/png", buffer: PNG });
+  await docs.getByRole("button", { name: "ອັບໂຫຼດ" }).click();
+  await expect(docs.getByTestId("doc-deed-front.png").getByTestId("scan-status")).toHaveText("ກວດແລ້ວ — ປອດໄພ");
+
+  await page.goto("/assets");
+  await expect(page.getByTestId("asset-list")).toContainText(`ດິນສວນ ${RECORD}`);
+});
+
+test("a correction is saved while nothing is verified yet", async ({ page }) => {
+  await signIn(page, "noy.test", new URL(assetUrl).pathname);
+  await page.getByRole("button", { name: "ແກ້ໄຂໃບຕາດິນ" }).click();
+  await page.getByLabel("ເນື້ອທີ່ຕາມໃບຕາດິນ (ມ²) *").fill("612");
+  await page.getByTestId("save-deed").click();
+  await expect(page.getByTestId("asset-message")).toHaveText("ບັນທຶກແລ້ວ");
+  await expect(page.getByTestId("deed-area")).toHaveText("612 m²");
+});
+
+test("someone else cannot see the asset or register the same deed again", async ({ page }) => {
+  await signIn(page, "somchai.test");
+  await onboard(page, "ທ້າວ ສົມໃຈ ທົດສອບ");
+  await page.goto(new URL(assetUrl).pathname);
+  await expect(page.getByTestId("asset-not-found")).toBeVisible();   // knowing the id grants nothing (FR-AST-04)
+
+  await page.goto("/assets/new");
+  await pickChampasakKhong(page);
+  await fillDeed(page, LTD.replaceAll(" ", ""), "ທ້າວ ສົມໃຈ ທົດສອບ");   // same number, typed without spaces
+  await page.getByTestId("submit-asset").click();
+  await expect(page.getByTestId("asset-error")).toContainText("ເລກທີໃບຕາດິນນີ້ໄດ້ລົງທະບຽນໃນ PropTech ແລ້ວ");
+  await expect(page.getByTestId("asset-error")).not.toContainText("ນ້ອຍ");                 // nothing about the first owner
+});
+
+test("a number whose province digits disagree with the location is kept and flagged", async ({ page }) => {
+  await signIn(page, "noy.test", "/assets/new");
+  await pickChampasakKhong(page);
+  await fillDeed(page, `${RECORD} 01 001 0002`, "ນາງ ນ້ອຍ ທົດສອບ");                      // 01 = Vientiane Capital
+  await page.getByTestId("submit-asset").click();
+  await page.waitForURL(/\/assets\/[0-9a-f-]{36}$/);
+  await expect(page.getByTestId("deed-warning")).toContainText("ລະຫັດແຂວງໃນເລກທີໃບຕາດິນບໍ່ກົງກັບແຂວງທີ່ເລືອກ");
+  await expect(page.getByTestId("vs-TITLE_IDENTITY")).toContainText("ຕ້ອງກວດຄືນ");
+});

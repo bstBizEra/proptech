@@ -77,7 +77,16 @@ erDiagram
 `reference_poi` and `reference_main_road` have no foreign keys. They are joined
 **spatially** (distance to an asset location), and their licence stays separate (RN-0002 §2).
 
-## 2. Parties, profiles, assets and land titles (DESIGNED — VS-1/VS-3)
+## 2. Parties, profiles, assets and land titles (IMPLEMENTED — migrations 0004–0007; WP-0013..0017)
+
+Implementation notes (WP-0017), where the build differs from the diagram below:
+- `asset_ownership_claim` is folded into `asset.party_relationship.status` (CLAIMED → VERIFIED / REJECTED /
+  ENDED), the same pattern as representative mandates: one row per party and role, one state machine.
+- `registry_title_party` stores names **as printed** (`name_lo`), with `party_id` set only when a printed
+  name is identified as a PropTech party (INV-LTD-04/08). Roles are TITLEHOLDER, CO_OWNER and SPOUSE.
+- Field-level review lives in `registry.title_field_verification` (nine domains), and near-duplicates in
+  `registry.title_duplicate_flag`. `registry_encumbrance`, `asset_building` and `asset_site_attributes` are not
+  built yet (Section 09 and VS-2).
 
 ```mermaid
 erDiagram

@@ -22,6 +22,7 @@ export function AuthStatus() {
           {me.roles.includes("platform_admin") && (
             <a href="/admin" data-testid="admin-link" className="rounded-md px-3 py-1.5 underline">{t(lang, "navAdmin")}</a>
           )}
+          <a href="/assets" data-testid="assets-link" className="rounded-md px-3 py-1.5 underline">{t(lang, "navAssets")}</a>
           <a href="/organizations" className="rounded-md px-3 py-1.5 underline">{t(lang, "navOrganizations")}</a>
           <a href="/profile" className="rounded-md px-3 py-1.5 underline">{t(lang, "navProfile")}</a>
           <a href="/account" data-testid="account-link" className="rounded-md px-3 py-1.5 underline">{t(lang, "account")}</a>

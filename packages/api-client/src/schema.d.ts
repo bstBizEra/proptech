@@ -4,6 +4,40 @@
  */
 
 export interface paths {
+    "/api/v1/admin/asset-claims": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Claims */
+        get: operations["list_claims_api_v1_admin_asset_claims_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/asset-claims/{claim_id}/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Decide Claim */
+        post: operations["decide_claim_api_v1_admin_asset_claims__claim_id__decision_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/decisions": {
         parameters: {
             query?: never;
@@ -100,6 +134,92 @@ export interface paths {
         put?: never;
         /** Admin Set Verification Level */
         post: operations["admin_set_verification_level_api_v1_admin_parties__party_id__verification_level_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/titles/{title_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Admin Title */
+        get: operations["admin_title_api_v1_admin_titles__title_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/titles/{title_id}/verification": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Verify Field */
+        post: operations["verify_field_api_v1_admin_titles__title_id__verification_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/assets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Assets */
+        get: operations["list_assets_api_v1_assets_get"];
+        put?: never;
+        /** Create Asset */
+        post: operations["create_asset_api_v1_assets_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/assets/{asset_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Asset */
+        get: operations["get_asset_api_v1_assets__asset_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/assets/{asset_id}/title": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Put Title */
+        put: operations["put_title_api_v1_assets__asset_id__title_put"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -596,6 +716,80 @@ export interface components {
             /** Uploaded By Name Lo */
             uploaded_by_name_lo: string | null;
         };
+        /** AdminTitle */
+        AdminTitle: {
+            /** Acquired On */
+            acquired_on: string | null;
+            /** Acquisition Method */
+            acquisition_method: string | null;
+            /** Asset Codes */
+            asset_codes: string[];
+            /** Authority Name Lo */
+            authority_name_lo: string | null;
+            /** Barcode */
+            barcode: string | null;
+            /** Boundary Description Lo */
+            boundary_description_lo: string | null;
+            /** Cadastral Ref */
+            cadastral_ref: string | null;
+            /** Certification Date */
+            certification_date: string | null;
+            /** Certifying Officer Name Lo */
+            certifying_officer_name_lo: string | null;
+            /** Consistency Warnings */
+            consistency_warnings: string[];
+            /** Deed Area Sqm */
+            deed_area_sqm: string | null;
+            /** Department Name Lo */
+            department_name_lo: string | null;
+            /** Duplicates */
+            duplicates: components["schemas"]["DuplicateFlag"][];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Issue Date */
+            issue_date: string | null;
+            /** Issue Number */
+            issue_number: string | null;
+            /** Issue Place Lo */
+            issue_place_lo: string | null;
+            /** Issue Revision */
+            issue_revision: number | null;
+            /** Land Map No */
+            land_map_no: string | null;
+            /** Land Type Printed Lo */
+            land_type_printed_lo: string | null;
+            /** Ltd Display */
+            ltd_display: string;
+            /** Ltd Number */
+            ltd_number: string;
+            /** Map Scale Denominator */
+            map_scale_denominator: number | null;
+            /** Office Name Lo */
+            office_name_lo: string | null;
+            /** Parties */
+            parties: components["schemas"]["TitleParty"][];
+            /** Plot No */
+            plot_no: string | null;
+            /** Record Status */
+            record_status: string;
+            /** Registration Book No */
+            registration_book_no: string | null;
+            /** Right Type */
+            right_type: string;
+            /** Sheet No */
+            sheet_no: string | null;
+            /** Survey Area Sqm */
+            survey_area_sqm: string | null;
+            /** Term End */
+            term_end: string | null;
+            /** Verification */
+            verification: {
+                [key: string]: string;
+            };
+        };
         /** AdminUnit */
         AdminUnit: {
             /** Code */
@@ -611,6 +805,176 @@ export interface components {
             name_lo: string | null;
             /** Verification Status */
             verification_status: string;
+        };
+        /** AssetClaim */
+        AssetClaim: {
+            /** Asset Code */
+            asset_code: string;
+            /**
+             * Asset Id
+             * Format: uuid
+             */
+            asset_id: string;
+            /** Asset Type */
+            asset_type: string;
+            /** Consistency Warnings */
+            consistency_warnings: string[];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Ltd Display */
+            ltd_display: string | null;
+            /**
+             * Party Id
+             * Format: uuid
+             */
+            party_id: string;
+            /** Party Name Lo */
+            party_name_lo: string;
+            /** Role */
+            role: string;
+            /** Status */
+            status: string;
+            /** Title Id */
+            title_id: string | null;
+            /** Titleholder Name Lo */
+            titleholder_name_lo: string | null;
+            /** Worst Duplicate */
+            worst_duplicate: string | null;
+        };
+        /** AssetDetail */
+        AssetDetail: {
+            /** Asset Code */
+            asset_code: string;
+            /** Asset Type */
+            asset_type: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Deed Area Sqm */
+            deed_area_sqm: string | null;
+            /** District */
+            district: {
+                [key: string]: unknown;
+            };
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Location Source */
+            location_source: string;
+            /** Ltd Display */
+            ltd_display: string | null;
+            /** My Relationships */
+            my_relationships: components["schemas"]["Relationship"][];
+            /** Nickname */
+            nickname: string | null;
+            /** Onboarding Source */
+            onboarding_source: string;
+            /** Point */
+            point: {
+                [key: string]: unknown;
+            } | null;
+            /** Province */
+            province: {
+                [key: string]: unknown;
+            };
+            /** Relationships */
+            relationships: components["schemas"]["Relationship"][];
+            /** Status */
+            status: string;
+            title: components["schemas"]["Title"] | null;
+            /** Village */
+            village: {
+                [key: string]: unknown;
+            } | null;
+            /** Village Missing Reason */
+            village_missing_reason: string | null;
+        };
+        /** AssetIn */
+        AssetIn: {
+            /**
+             * Asset Type
+             * @enum {string}
+             */
+            asset_type: "LAND" | "LAND_AND_BUILDING" | "CONDO";
+            /**
+             * Holder Party Id
+             * Format: uuid
+             */
+            holder_party_id: string;
+            location: components["schemas"]["AddressIn"];
+            /**
+             * My Role
+             * @enum {string}
+             */
+            my_role: "OWNER" | "CO_OWNER" | "SPOUSE" | "AUTHORIZED_REPRESENTATIVE" | "BENEFICIAL_OWNER" | "BORROWER" | "VALUATION_REQUESTER" | "PROPERTY_MANAGER";
+            /** Nickname */
+            nickname?: string | null;
+            title?: components["schemas"]["TitleIn"] | null;
+        };
+        /** AssetSummary */
+        AssetSummary: {
+            /** Asset Code */
+            asset_code: string;
+            /** Asset Type */
+            asset_type: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Deed Area Sqm */
+            deed_area_sqm: string | null;
+            /** District */
+            district: {
+                [key: string]: unknown;
+            };
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Ltd Display */
+            ltd_display: string | null;
+            /** My Relationships */
+            my_relationships: components["schemas"]["Relationship"][];
+            /** Nickname */
+            nickname: string | null;
+            /** Onboarding Source */
+            onboarding_source: string;
+            /** Province */
+            province: {
+                [key: string]: unknown;
+            };
+            /** Village */
+            village: {
+                [key: string]: unknown;
+            } | null;
+        };
+        /** ClaimDecisionIn */
+        ClaimDecisionIn: {
+            /**
+             * Decision
+             * @enum {string}
+             */
+            decision: "VERIFY" | "REJECT" | "END";
+            /** Evidence Document Ids */
+            evidence_document_ids?: string[];
+            /** Evidence Ref */
+            evidence_ref?: string | null;
+            /** Reason */
+            reason: string;
         };
         /** ConsentIn */
         ConsentIn: {
@@ -697,6 +1061,41 @@ export interface components {
             expires_in: number;
             /** Url */
             url: string;
+        };
+        /** DuplicateFlag */
+        DuplicateFlag: {
+            /** Match Class */
+            match_class: string;
+            /** Matched Asset Codes */
+            matched_asset_codes: string[];
+            /** Matched Ltd Display */
+            matched_ltd_display: string;
+            /** Matched On */
+            matched_on: string[];
+            /**
+             * Matched Title Id
+             * Format: uuid
+             */
+            matched_title_id: string;
+        };
+        /** FieldVerificationIn */
+        FieldVerificationIn: {
+            /**
+             * Domain
+             * @enum {string}
+             */
+            domain: "TITLE_IDENTITY" | "LOCATION" | "ISSUE_AUTHORITY" | "TITLEHOLDER" | "SPOUSE_CO_OWNERS" | "RIGHTS" | "PARCEL_REGISTRY" | "SURVEY" | "CERTIFICATION";
+            /** Evidence Document Ids */
+            evidence_document_ids?: string[];
+            /** Evidence Ref */
+            evidence_ref?: string | null;
+            /** Reason */
+            reason: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "VERIFIED" | "REJECTED" | "REVIEW_REQUIRED";
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -938,6 +1337,25 @@ export interface components {
             /** Verification Level */
             verification_level: string;
         };
+        /** OtherPartyIn */
+        OtherPartyIn: {
+            /**
+             * Is Registrant
+             * @default false
+             */
+            is_registrant: boolean;
+            /** Name En */
+            name_en?: string | null;
+            /** Name Lo */
+            name_lo: string;
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "CO_OWNER" | "SPOUSE";
+            /** Share Pct */
+            share_pct?: number | string | null;
+        };
         /** PendingMandate */
         PendingMandate: {
             /**
@@ -1042,6 +1460,25 @@ export interface components {
             /** Lon */
             lon: number;
         };
+        /** Relationship */
+        Relationship: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Party Id
+             * Format: uuid
+             */
+            party_id: string;
+            /** Party Name Lo */
+            party_name_lo: string;
+            /** Role */
+            role: string;
+            /** Status */
+            status: string;
+        };
         /** Representative */
         Representative: {
             /** Is Me */
@@ -1077,6 +1514,165 @@ export interface components {
             name_lo: string | null;
             /** Verification Status */
             verification_status: string;
+        };
+        /** Title */
+        Title: {
+            /** Acquired On */
+            acquired_on: string | null;
+            /** Acquisition Method */
+            acquisition_method: string | null;
+            /** Authority Name Lo */
+            authority_name_lo: string | null;
+            /** Barcode */
+            barcode: string | null;
+            /** Boundary Description Lo */
+            boundary_description_lo: string | null;
+            /** Cadastral Ref */
+            cadastral_ref: string | null;
+            /** Certification Date */
+            certification_date: string | null;
+            /** Certifying Officer Name Lo */
+            certifying_officer_name_lo: string | null;
+            /** Consistency Warnings */
+            consistency_warnings: string[];
+            /** Deed Area Sqm */
+            deed_area_sqm: string | null;
+            /** Department Name Lo */
+            department_name_lo: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Issue Date */
+            issue_date: string | null;
+            /** Issue Number */
+            issue_number: string | null;
+            /** Issue Place Lo */
+            issue_place_lo: string | null;
+            /** Issue Revision */
+            issue_revision: number | null;
+            /** Land Map No */
+            land_map_no: string | null;
+            /** Land Type Printed Lo */
+            land_type_printed_lo: string | null;
+            /** Ltd Display */
+            ltd_display: string;
+            /** Ltd Number */
+            ltd_number: string;
+            /** Map Scale Denominator */
+            map_scale_denominator: number | null;
+            /** Office Name Lo */
+            office_name_lo: string | null;
+            /** Parties */
+            parties: components["schemas"]["TitleParty"][];
+            /** Plot No */
+            plot_no: string | null;
+            /** Record Status */
+            record_status: string;
+            /** Registration Book No */
+            registration_book_no: string | null;
+            /** Right Type */
+            right_type: string;
+            /** Sheet No */
+            sheet_no: string | null;
+            /** Survey Area Sqm */
+            survey_area_sqm: string | null;
+            /** Term End */
+            term_end: string | null;
+            /** Verification */
+            verification: {
+                [key: string]: string;
+            };
+        };
+        /** TitleIn */
+        TitleIn: {
+            /** Acquired On */
+            acquired_on?: string | null;
+            /** Acquisition Method */
+            acquisition_method?: ("PURCHASE" | "INHERITANCE" | "GIFT" | "STATE_ALLOCATION" | "LAND_CONVERSION" | "EXCHANGE" | "COURT_DECISION" | "MARRIAGE_PROPERTY" | "CUSTOMARY_RECOGNITION" | "OTHER") | null;
+            /** Authority Name Lo */
+            authority_name_lo?: string | null;
+            /** Barcode */
+            barcode?: string | null;
+            /** Boundary Description Lo */
+            boundary_description_lo?: string | null;
+            /** Cadastral Ref */
+            cadastral_ref?: string | null;
+            /** Certification Date */
+            certification_date?: string | null;
+            /** Certifying Officer Name Lo */
+            certifying_officer_name_lo?: string | null;
+            /** Deed Area Sqm */
+            deed_area_sqm: number | string;
+            /** Department Name Lo */
+            department_name_lo?: string | null;
+            /** Issue Date */
+            issue_date?: string | null;
+            /** Issue Number */
+            issue_number?: string | null;
+            /** Issue Place Lo */
+            issue_place_lo?: string | null;
+            /** Issue Revision */
+            issue_revision?: number | null;
+            /** Land Map No */
+            land_map_no?: string | null;
+            /** Land Type Printed Lo */
+            land_type_printed_lo?: string | null;
+            /** Ltd Number */
+            ltd_number: string;
+            /** Map Scale Denominator */
+            map_scale_denominator?: number | null;
+            /** Office Name Lo */
+            office_name_lo?: string | null;
+            /** Others */
+            others?: components["schemas"]["OtherPartyIn"][];
+            /** Plot No */
+            plot_no?: string | null;
+            /** Registration Book No */
+            registration_book_no?: string | null;
+            /**
+             * Right Type
+             * @enum {string}
+             */
+            right_type: "SOLE" | "JOINT" | "CO_OWNERSHIP" | "HOUSEHOLD" | "COMPANY" | "STATE" | "COLLECTIVE" | "CUSTOMARY" | "LEASEHOLD" | "OTHER";
+            /** Sheet No */
+            sheet_no?: string | null;
+            /** Survey Area Sqm */
+            survey_area_sqm?: number | string | null;
+            /** Term End */
+            term_end?: string | null;
+            titleholder: components["schemas"]["TitleholderIn"];
+        };
+        /** TitleParty */
+        TitleParty: {
+            /** Is Registrant */
+            is_registrant: boolean;
+            /** Name En */
+            name_en: string | null;
+            /** Name Lo */
+            name_lo: string;
+            /** Role */
+            role: string;
+            /** Share Pct */
+            share_pct: string | null;
+        };
+        /**
+         * TitleholderIn
+         * @description A person or organization named on the deed, exactly as printed (INV-LTD-08).
+         */
+        TitleholderIn: {
+            /**
+             * Is Registrant
+             * @default false
+             */
+            is_registrant: boolean;
+            /** Name En */
+            name_en?: string | null;
+            /** Name Lo */
+            name_lo: string;
+            /** Share Pct */
+            share_pct?: number | string | null;
         };
         /** ValidationError */
         ValidationError: {
@@ -1130,6 +1726,78 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    list_claims_api_v1_admin_asset_claims_get: {
+        parameters: {
+            query?: {
+                status?: "CLAIMED" | "VERIFIED" | "REJECTED" | "ENDED";
+            };
+            header?: {
+                "x-correlation-id"?: string | null;
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetClaim"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    decide_claim_api_v1_admin_asset_claims__claim_id__decision_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-correlation-id"?: string | null;
+                authorization?: string | null;
+            };
+            path: {
+                claim_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClaimDecisionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Relationship"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     admin_list_decisions_api_v1_admin_decisions_get: {
         parameters: {
             query: {
@@ -1167,7 +1835,7 @@ export interface operations {
     admin_documents_api_v1_admin_documents_get: {
         parameters: {
             query: {
-                subject_type: "PARTY" | "MANDATE";
+                subject_type: "PARTY" | "MANDATE" | "TITLE" | "ASSET_RELATIONSHIP";
                 subject_id: string;
             };
             header?: {
@@ -1341,6 +2009,216 @@ export interface operations {
             };
         };
     };
+    admin_title_api_v1_admin_titles__title_id__get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-correlation-id"?: string | null;
+                authorization?: string | null;
+            };
+            path: {
+                title_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminTitle"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    verify_field_api_v1_admin_titles__title_id__verification_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-correlation-id"?: string | null;
+                authorization?: string | null;
+            };
+            path: {
+                title_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FieldVerificationIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_assets_api_v1_assets_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-correlation-id"?: string | null;
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetSummary"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_asset_api_v1_assets_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-correlation-id"?: string | null;
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssetIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_asset_api_v1_assets__asset_id__get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-correlation-id"?: string | null;
+                authorization?: string | null;
+            };
+            path: {
+                asset_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_title_api_v1_assets__asset_id__title_put: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-correlation-id"?: string | null;
+                authorization?: string | null;
+            };
+            path: {
+                asset_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TitleIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     consents_api_v1_consents_get: {
         parameters: {
             query?: never;
@@ -1410,7 +2288,7 @@ export interface operations {
     list_documents_api_v1_documents_get: {
         parameters: {
             query: {
-                subject_type: "PARTY" | "MANDATE";
+                subject_type: "PARTY" | "MANDATE" | "TITLE" | "ASSET";
                 subject_id: string;
             };
             header?: {
@@ -1445,9 +2323,9 @@ export interface operations {
     upload_document_api_v1_documents_post: {
         parameters: {
             query: {
-                subject_type: "PARTY" | "MANDATE";
+                subject_type: "PARTY" | "MANDATE" | "TITLE" | "ASSET";
                 subject_id: string;
-                document_type: "ENTERPRISE_REGISTRATION_CERTIFICATE" | "TAX_REGISTRATION_CERTIFICATE" | "AUTHORIZATION_LETTER" | "PERSONAL_ID" | "OTHER";
+                document_type: "ENTERPRISE_REGISTRATION_CERTIFICATE" | "TAX_REGISTRATION_CERTIFICATE" | "AUTHORIZATION_LETTER" | "PERSONAL_ID" | "LAND_TITLE_DEED" | "SITE_PHOTO" | "OTHER";
                 filename?: string;
             };
             header?: {

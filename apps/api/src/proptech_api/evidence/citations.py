@@ -3,6 +3,9 @@
 Scope of a decision subject:
 - MANDATE: documents on the mandate, on its organization, and on the mandate holder.
 - PARTY:   documents on the party and, for an organization, on any of its mandates.
+- TITLE:   documents on the deed and on the assets built on its parcel.
+- ASSET_RELATIONSHIP (an asset claim): documents on the asset, on its current deed(s), and on the
+           claiming party.
 A citation must be in scope and CLEAN; it is stored append-only next to the decision.
 """
 
@@ -23,6 +26,17 @@ SCOPE_SQL = """
               WHERE subject.t = 'MANDATE' AND m.id = subject.id
         UNION SELECT 'MANDATE', m.id FROM customer.representative_mandate m, subject
               WHERE subject.t = 'PARTY' AND m.organization_party_id = subject.id
+        UNION SELECT 'ASSET', ap.asset_id FROM registry.land_title t
+              JOIN asset.asset_parcel ap ON ap.parcel_id = t.parcel_id, subject
+              WHERE subject.t = 'TITLE' AND t.id = subject.id
+        UNION SELECT 'ASSET', r.asset_id FROM asset.party_relationship r, subject
+              WHERE subject.t = 'ASSET_RELATIONSHIP' AND r.id = subject.id
+        UNION SELECT 'PARTY', r.party_id FROM asset.party_relationship r, subject
+              WHERE subject.t = 'ASSET_RELATIONSHIP' AND r.id = subject.id
+        UNION SELECT 'TITLE', t.id FROM asset.party_relationship r
+              JOIN asset.asset_parcel ap ON ap.asset_id = r.asset_id AND ap.effective_to IS NULL
+              JOIN registry.land_title t ON t.parcel_id = ap.parcel_id AND t.record_status = 'CURRENT', subject
+              WHERE subject.t = 'ASSET_RELATIONSHIP' AND r.id = subject.id
     )
 """
 

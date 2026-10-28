@@ -258,6 +258,360 @@
         "title": "AdminDocument",
         "type": "object"
       },
+      "AdminTitle": {
+        "properties": {
+          "acquired_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Acquired On"
+          },
+          "acquisition_method": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Acquisition Method"
+          },
+          "asset_codes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Asset Codes",
+            "type": "array"
+          },
+          "authority_name_lo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Authority Name Lo"
+          },
+          "barcode": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Barcode"
+          },
+          "boundary_description_lo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Boundary Description Lo"
+          },
+          "cadastral_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cadastral Ref"
+          },
+          "certification_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Certification Date"
+          },
+          "certifying_officer_name_lo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Certifying Officer Name Lo"
+          },
+          "consistency_warnings": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Consistency Warnings",
+            "type": "array"
+          },
+          "deed_area_sqm": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deed Area Sqm"
+          },
+          "department_name_lo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Department Name Lo"
+          },
+          "duplicates": {
+            "items": {
+              "$ref": "#/components/schemas/DuplicateFlag"
+            },
+            "title": "Duplicates",
+            "type": "array"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "issue_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Issue Date"
+          },
+          "issue_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Issue Number"
+          },
+          "issue_place_lo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Issue Place Lo"
+          },
+          "issue_revision": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Issue Revision"
+          },
+          "land_map_no": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Land Map No"
+          },
+          "land_type_printed_lo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Land Type Printed Lo"
+          },
+          "ltd_display": {
+            "title": "Ltd Display",
+            "type": "string"
+          },
+          "ltd_number": {
+            "title": "Ltd Number",
+            "type": "string"
+          },
+          "map_scale_denominator": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Map Scale Denominator"
+          },
+          "office_name_lo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Office Name Lo"
+          },
+          "parties": {
+            "items": {
+              "$ref": "#/components/schemas/TitleParty"
+            },
+            "title": "Parties",
+            "type": "array"
+          },
+          "plot_no": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plot No"
+          },
+          "record_status": {
+            "title": "Record Status",
+            "type": "string"
+          },
+          "registration_book_no": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Registration Book No"
+          },
+          "right_type": {
+            "title": "Right Type",
+            "type": "string"
+          },
+          "sheet_no": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sheet No"
+          },
+          "survey_area_sqm": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Survey Area Sqm"
+          },
+          "term_end": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Term End"
+          },
+          "verification": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Verification",
+            "type": "object"
+          }
+        },
+        "required": [
+          "id",
+          "ltd_number",
+          "ltd_display",
+          "record_status",
+          "barcode",
+          "cadastral_ref",
+          "issue_number",
+          "issue_revision",
+          "issue_date",
+          "issue_place_lo",
+          "authority_name_lo",
+          "department_name_lo",
+          "office_name_lo",
+          "parties",
+          "right_type",
+          "acquisition_method",
+          "acquired_on",
+          "term_end",
+          "registration_book_no",
+          "sheet_no",
+          "land_map_no",
+          "plot_no",
+          "land_type_printed_lo",
+          "deed_area_sqm",
+          "survey_area_sqm",
+          "map_scale_denominator",
+          "boundary_description_lo",
+          "certification_date",
+          "certifying_officer_name_lo",
+          "verification",
+          "consistency_warnings",
+          "duplicates",
+          "asset_codes"
+        ],
+        "title": "AdminTitle",
+        "type": "object"
+      },
       "AdminUnit": {
         "properties": {
           "code": {
@@ -311,6 +665,496 @@
           "verification_status"
         ],
         "title": "AdminUnit",
+        "type": "object"
+      },
+      "AssetClaim": {
+        "properties": {
+          "asset_code": {
+            "title": "Asset Code",
+            "type": "string"
+          },
+          "asset_id": {
+            "format": "uuid",
+            "title": "Asset Id",
+            "type": "string"
+          },
+          "asset_type": {
+            "title": "Asset Type",
+            "type": "string"
+          },
+          "consistency_warnings": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Consistency Warnings",
+            "type": "array"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "ltd_display": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ltd Display"
+          },
+          "party_id": {
+            "format": "uuid",
+            "title": "Party Id",
+            "type": "string"
+          },
+          "party_name_lo": {
+            "title": "Party Name Lo",
+            "type": "string"
+          },
+          "role": {
+            "title": "Role",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "title_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title Id"
+          },
+          "titleholder_name_lo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Titleholder Name Lo"
+          },
+          "worst_duplicate": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Worst Duplicate"
+          }
+        },
+        "required": [
+          "id",
+          "asset_id",
+          "asset_code",
+          "asset_type",
+          "party_id",
+          "party_name_lo",
+          "role",
+          "status",
+          "created_at",
+          "title_id",
+          "ltd_display",
+          "titleholder_name_lo",
+          "worst_duplicate",
+          "consistency_warnings"
+        ],
+        "title": "AssetClaim",
+        "type": "object"
+      },
+      "AssetDetail": {
+        "properties": {
+          "asset_code": {
+            "title": "Asset Code",
+            "type": "string"
+          },
+          "asset_type": {
+            "title": "Asset Type",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "deed_area_sqm": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deed Area Sqm"
+          },
+          "district": {
+            "additionalProperties": true,
+            "title": "District",
+            "type": "object"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "location_source": {
+            "title": "Location Source",
+            "type": "string"
+          },
+          "ltd_display": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ltd Display"
+          },
+          "my_relationships": {
+            "items": {
+              "$ref": "#/components/schemas/Relationship"
+            },
+            "title": "My Relationships",
+            "type": "array"
+          },
+          "nickname": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nickname"
+          },
+          "onboarding_source": {
+            "title": "Onboarding Source",
+            "type": "string"
+          },
+          "point": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Point"
+          },
+          "province": {
+            "additionalProperties": true,
+            "title": "Province",
+            "type": "object"
+          },
+          "relationships": {
+            "items": {
+              "$ref": "#/components/schemas/Relationship"
+            },
+            "title": "Relationships",
+            "type": "array"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Title"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "village": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Village"
+          },
+          "village_missing_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Village Missing Reason"
+          }
+        },
+        "required": [
+          "id",
+          "asset_code",
+          "asset_type",
+          "nickname",
+          "onboarding_source",
+          "ltd_display",
+          "deed_area_sqm",
+          "province",
+          "district",
+          "village",
+          "my_relationships",
+          "created_at",
+          "point",
+          "location_source",
+          "village_missing_reason",
+          "status",
+          "relationships",
+          "title"
+        ],
+        "title": "AssetDetail",
+        "type": "object"
+      },
+      "AssetIn": {
+        "additionalProperties": false,
+        "properties": {
+          "asset_type": {
+            "enum": [
+              "LAND",
+              "LAND_AND_BUILDING",
+              "CONDO"
+            ],
+            "title": "Asset Type",
+            "type": "string"
+          },
+          "holder_party_id": {
+            "format": "uuid",
+            "title": "Holder Party Id",
+            "type": "string"
+          },
+          "location": {
+            "$ref": "#/components/schemas/AddressIn"
+          },
+          "my_role": {
+            "enum": [
+              "OWNER",
+              "CO_OWNER",
+              "SPOUSE",
+              "AUTHORIZED_REPRESENTATIVE",
+              "BENEFICIAL_OWNER",
+              "BORROWER",
+              "VALUATION_REQUESTER",
+              "PROPERTY_MANAGER"
+            ],
+            "title": "My Role",
+            "type": "string"
+          },
+          "nickname": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nickname"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TitleIn"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "holder_party_id",
+          "my_role",
+          "asset_type",
+          "location"
+        ],
+        "title": "AssetIn",
+        "type": "object"
+      },
+      "AssetSummary": {
+        "properties": {
+          "asset_code": {
+            "title": "Asset Code",
+            "type": "string"
+          },
+          "asset_type": {
+            "title": "Asset Type",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "deed_area_sqm": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deed Area Sqm"
+          },
+          "district": {
+            "additionalProperties": true,
+            "title": "District",
+            "type": "object"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "ltd_display": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ltd Display"
+          },
+          "my_relationships": {
+            "items": {
+              "$ref": "#/components/schemas/Relationship"
+            },
+            "title": "My Relationships",
+            "type": "array"
+          },
+          "nickname": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nickname"
+          },
+          "onboarding_source": {
+            "title": "Onboarding Source",
+            "type": "string"
+          },
+          "province": {
+            "additionalProperties": true,
+            "title": "Province",
+            "type": "object"
+          },
+          "village": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Village"
+          }
+        },
+        "required": [
+          "id",
+          "asset_code",
+          "asset_type",
+          "nickname",
+          "onboarding_source",
+          "ltd_display",
+          "deed_area_sqm",
+          "province",
+          "district",
+          "village",
+          "my_relationships",
+          "created_at"
+        ],
+        "title": "AssetSummary",
+        "type": "object"
+      },
+      "ClaimDecisionIn": {
+        "additionalProperties": false,
+        "properties": {
+          "decision": {
+            "enum": [
+              "VERIFY",
+              "REJECT",
+              "END"
+            ],
+            "title": "Decision",
+            "type": "string"
+          },
+          "evidence_document_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 10,
+            "title": "Evidence Document Ids",
+            "type": "array"
+          },
+          "evidence_ref": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "minLength": 3,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evidence Ref"
+          },
+          "reason": {
+            "maxLength": 1000,
+            "minLength": 3,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason",
+          "decision"
+        ],
+        "title": "ClaimDecisionIn",
         "type": "object"
       },
       "ConsentIn": {
@@ -492,6 +1336,110 @@
           "expires_in"
         ],
         "title": "DocumentUrl",
+        "type": "object"
+      },
+      "DuplicateFlag": {
+        "properties": {
+          "match_class": {
+            "title": "Match Class",
+            "type": "string"
+          },
+          "matched_asset_codes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Matched Asset Codes",
+            "type": "array"
+          },
+          "matched_ltd_display": {
+            "title": "Matched Ltd Display",
+            "type": "string"
+          },
+          "matched_on": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Matched On",
+            "type": "array"
+          },
+          "matched_title_id": {
+            "format": "uuid",
+            "title": "Matched Title Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "matched_title_id",
+          "matched_ltd_display",
+          "matched_asset_codes",
+          "match_class",
+          "matched_on"
+        ],
+        "title": "DuplicateFlag",
+        "type": "object"
+      },
+      "FieldVerificationIn": {
+        "additionalProperties": false,
+        "properties": {
+          "domain": {
+            "enum": [
+              "TITLE_IDENTITY",
+              "LOCATION",
+              "ISSUE_AUTHORITY",
+              "TITLEHOLDER",
+              "SPOUSE_CO_OWNERS",
+              "RIGHTS",
+              "PARCEL_REGISTRY",
+              "SURVEY",
+              "CERTIFICATION"
+            ],
+            "title": "Domain",
+            "type": "string"
+          },
+          "evidence_document_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 10,
+            "title": "Evidence Document Ids",
+            "type": "array"
+          },
+          "evidence_ref": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "minLength": 3,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evidence Ref"
+          },
+          "reason": {
+            "maxLength": 1000,
+            "minLength": 3,
+            "title": "Reason",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "VERIFIED",
+              "REJECTED",
+              "REVIEW_REQUIRED"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "domain",
+          "status",
+          "reason"
+        ],
+        "title": "FieldVerificationIn",
         "type": "object"
       },
       "HTTPValidationError": {
@@ -1180,6 +2128,64 @@
         "title": "OrganizationSummary",
         "type": "object"
       },
+      "OtherPartyIn": {
+        "additionalProperties": false,
+        "properties": {
+          "is_registrant": {
+            "default": false,
+            "title": "Is Registrant",
+            "type": "boolean"
+          },
+          "name_en": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name En"
+          },
+          "name_lo": {
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Name Lo",
+            "type": "string"
+          },
+          "role": {
+            "enum": [
+              "CO_OWNER",
+              "SPOUSE"
+            ],
+            "title": "Role",
+            "type": "string"
+          },
+          "share_pct": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 100.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Share Pct"
+          }
+        },
+        "required": [
+          "name_lo",
+          "role"
+        ],
+        "title": "OtherPartyIn",
+        "type": "object"
+      },
       "PendingMandate": {
         "properties": {
           "granted_at": {
@@ -1552,6 +2558,41 @@
         "title": "PointIn",
         "type": "object"
       },
+      "Relationship": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "party_id": {
+            "format": "uuid",
+            "title": "Party Id",
+            "type": "string"
+          },
+          "party_name_lo": {
+            "title": "Party Name Lo",
+            "type": "string"
+          },
+          "role": {
+            "title": "Role",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "party_id",
+          "party_name_lo",
+          "role",
+          "status"
+        ],
+        "title": "Relationship",
+        "type": "object"
+      },
       "Representative": {
         "properties": {
           "is_me": {
@@ -1656,6 +2697,781 @@
           "kind"
         ],
         "title": "Subdistrict",
+        "type": "object"
+      },
+      "Title": {
+        "properties": {
+          "acquired_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Acquired On"
+          },
+          "acquisition_method": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Acquisition Method"
+          },
+          "authority_name_lo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Authority Name Lo"
+          },
+          "barcode": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Barcode"
+          },
+          "boundary_description_lo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Boundary Description Lo"
+          },
+          "cadastral_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cadastral Ref"
+          },
+          "certification_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Certification Date"
+          },
+          "certifying_officer_name_lo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Certifying Officer Name Lo"
+          },
+          "consistency_warnings": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Consistency Warnings",
+            "type": "array"
+          },
+          "deed_area_sqm": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deed Area Sqm"
+          },
+          "department_name_lo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Department Name Lo"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "issue_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Issue Date"
+          },
+          "issue_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Issue Number"
+          },
+          "issue_place_lo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Issue Place Lo"
+          },
+          "issue_revision": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Issue Revision"
+          },
+          "land_map_no": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Land Map No"
+          },
+          "land_type_printed_lo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Land Type Printed Lo"
+          },
+          "ltd_display": {
+            "title": "Ltd Display",
+            "type": "string"
+          },
+          "ltd_number": {
+            "title": "Ltd Number",
+            "type": "string"
+          },
+          "map_scale_denominator": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Map Scale Denominator"
+          },
+          "office_name_lo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Office Name Lo"
+          },
+          "parties": {
+            "items": {
+              "$ref": "#/components/schemas/TitleParty"
+            },
+            "title": "Parties",
+            "type": "array"
+          },
+          "plot_no": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plot No"
+          },
+          "record_status": {
+            "title": "Record Status",
+            "type": "string"
+          },
+          "registration_book_no": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Registration Book No"
+          },
+          "right_type": {
+            "title": "Right Type",
+            "type": "string"
+          },
+          "sheet_no": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sheet No"
+          },
+          "survey_area_sqm": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Survey Area Sqm"
+          },
+          "term_end": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Term End"
+          },
+          "verification": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Verification",
+            "type": "object"
+          }
+        },
+        "required": [
+          "id",
+          "ltd_number",
+          "ltd_display",
+          "record_status",
+          "barcode",
+          "cadastral_ref",
+          "issue_number",
+          "issue_revision",
+          "issue_date",
+          "issue_place_lo",
+          "authority_name_lo",
+          "department_name_lo",
+          "office_name_lo",
+          "parties",
+          "right_type",
+          "acquisition_method",
+          "acquired_on",
+          "term_end",
+          "registration_book_no",
+          "sheet_no",
+          "land_map_no",
+          "plot_no",
+          "land_type_printed_lo",
+          "deed_area_sqm",
+          "survey_area_sqm",
+          "map_scale_denominator",
+          "boundary_description_lo",
+          "certification_date",
+          "certifying_officer_name_lo",
+          "verification",
+          "consistency_warnings"
+        ],
+        "title": "Title",
+        "type": "object"
+      },
+      "TitleIn": {
+        "additionalProperties": false,
+        "properties": {
+          "acquired_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Acquired On"
+          },
+          "acquisition_method": {
+            "anyOf": [
+              {
+                "enum": [
+                  "PURCHASE",
+                  "INHERITANCE",
+                  "GIFT",
+                  "STATE_ALLOCATION",
+                  "LAND_CONVERSION",
+                  "EXCHANGE",
+                  "COURT_DECISION",
+                  "MARRIAGE_PROPERTY",
+                  "CUSTOMARY_RECOGNITION",
+                  "OTHER"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Acquisition Method"
+          },
+          "authority_name_lo": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Authority Name Lo"
+          },
+          "barcode": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Barcode"
+          },
+          "boundary_description_lo": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Boundary Description Lo"
+          },
+          "cadastral_ref": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cadastral Ref"
+          },
+          "certification_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Certification Date"
+          },
+          "certifying_officer_name_lo": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Certifying Officer Name Lo"
+          },
+          "deed_area_sqm": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 100000000.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Deed Area Sqm"
+          },
+          "department_name_lo": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Department Name Lo"
+          },
+          "issue_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Issue Date"
+          },
+          "issue_number": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Issue Number"
+          },
+          "issue_place_lo": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Issue Place Lo"
+          },
+          "issue_revision": {
+            "anyOf": [
+              {
+                "maximum": 999.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Issue Revision"
+          },
+          "land_map_no": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Land Map No"
+          },
+          "land_type_printed_lo": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Land Type Printed Lo"
+          },
+          "ltd_number": {
+            "maxLength": 25,
+            "minLength": 15,
+            "title": "Ltd Number",
+            "type": "string"
+          },
+          "map_scale_denominator": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 1000000.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Map Scale Denominator"
+          },
+          "office_name_lo": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Office Name Lo"
+          },
+          "others": {
+            "items": {
+              "$ref": "#/components/schemas/OtherPartyIn"
+            },
+            "maxItems": 10,
+            "title": "Others",
+            "type": "array"
+          },
+          "plot_no": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plot No"
+          },
+          "registration_book_no": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Registration Book No"
+          },
+          "right_type": {
+            "enum": [
+              "SOLE",
+              "JOINT",
+              "CO_OWNERSHIP",
+              "HOUSEHOLD",
+              "COMPANY",
+              "STATE",
+              "COLLECTIVE",
+              "CUSTOMARY",
+              "LEASEHOLD",
+              "OTHER"
+            ],
+            "title": "Right Type",
+            "type": "string"
+          },
+          "sheet_no": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sheet No"
+          },
+          "survey_area_sqm": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 100000000.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Survey Area Sqm"
+          },
+          "term_end": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Term End"
+          },
+          "titleholder": {
+            "$ref": "#/components/schemas/TitleholderIn"
+          }
+        },
+        "required": [
+          "ltd_number",
+          "titleholder",
+          "right_type",
+          "deed_area_sqm"
+        ],
+        "title": "TitleIn",
+        "type": "object"
+      },
+      "TitleParty": {
+        "properties": {
+          "is_registrant": {
+            "title": "Is Registrant",
+            "type": "boolean"
+          },
+          "name_en": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name En"
+          },
+          "name_lo": {
+            "title": "Name Lo",
+            "type": "string"
+          },
+          "role": {
+            "title": "Role",
+            "type": "string"
+          },
+          "share_pct": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Share Pct"
+          }
+        },
+        "required": [
+          "role",
+          "name_lo",
+          "name_en",
+          "share_pct",
+          "is_registrant"
+        ],
+        "title": "TitleParty",
+        "type": "object"
+      },
+      "TitleholderIn": {
+        "additionalProperties": false,
+        "description": "A person or organization named on the deed, exactly as printed (INV-LTD-08).",
+        "properties": {
+          "is_registrant": {
+            "default": false,
+            "title": "Is Registrant",
+            "type": "boolean"
+          },
+          "name_en": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name En"
+          },
+          "name_lo": {
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Name Lo",
+            "type": "string"
+          },
+          "share_pct": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 100.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Share Pct"
+          }
+        },
+        "required": [
+          "name_lo"
+        ],
+        "title": "TitleholderIn",
         "type": "object"
       },
       "ValidationError": {
@@ -1817,10 +3633,180 @@
   },
   "info": {
     "title": "PropTech Asset Evaluation API",
-    "version": "0.6.0"
+    "version": "0.7.0"
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/v1/admin/asset-claims": {
+      "get": {
+        "operationId": "list_claims_api_v1_admin_asset_claims_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "default": "CLAIMED",
+              "enum": [
+                "CLAIMED",
+                "VERIFIED",
+                "REJECTED",
+                "ENDED"
+              ],
+              "title": "Status",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-correlation-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Correlation-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AssetClaim"
+                  },
+                  "title": "Response List Claims Api V1 Admin Asset Claims Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Claims",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/asset-claims/{claim_id}/decision": {
+      "post": {
+        "operationId": "decide_claim_api_v1_admin_asset_claims__claim_id__decision_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "claim_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Claim Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-correlation-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Correlation-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClaimDecisionIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Relationship"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Decide Claim",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
     "/api/v1/admin/decisions": {
       "get": {
         "operationId": "admin_list_decisions_api_v1_admin_decisions_get",
@@ -1911,7 +3897,9 @@
             "schema": {
               "enum": [
                 "PARTY",
-                "MANDATE"
+                "MANDATE",
+                "TITLE",
+                "ASSET_RELATIONSHIP"
               ],
               "title": "Subject Type",
               "type": "string"
@@ -2325,6 +4313,461 @@
         ]
       }
     },
+    "/api/v1/admin/titles/{title_id}": {
+      "get": {
+        "operationId": "admin_title_api_v1_admin_titles__title_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "title_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Title Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-correlation-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Correlation-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminTitle"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Admin Title",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/titles/{title_id}/verification": {
+      "post": {
+        "operationId": "verify_field_api_v1_admin_titles__title_id__verification_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "title_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Title Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-correlation-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Correlation-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FieldVerificationIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Verify Field",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/assets": {
+      "get": {
+        "operationId": "list_assets_api_v1_assets_get",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-correlation-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Correlation-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AssetSummary"
+                  },
+                  "title": "Response List Assets Api V1 Assets Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Assets",
+        "tags": [
+          "assets"
+        ]
+      },
+      "post": {
+        "operationId": "create_asset_api_v1_assets_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-correlation-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Correlation-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssetIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssetDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Asset",
+        "tags": [
+          "assets"
+        ]
+      }
+    },
+    "/api/v1/assets/{asset_id}": {
+      "get": {
+        "operationId": "get_asset_api_v1_assets__asset_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "asset_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Asset Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-correlation-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Correlation-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssetDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Asset",
+        "tags": [
+          "assets"
+        ]
+      }
+    },
+    "/api/v1/assets/{asset_id}/title": {
+      "put": {
+        "operationId": "put_title_api_v1_assets__asset_id__title_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "asset_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Asset Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-correlation-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Correlation-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TitleIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssetDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Put Title",
+        "tags": [
+          "assets"
+        ]
+      }
+    },
     "/api/v1/consents": {
       "get": {
         "operationId": "consents_api_v1_consents_get",
@@ -2471,7 +4914,9 @@
             "schema": {
               "enum": [
                 "PARTY",
-                "MANDATE"
+                "MANDATE",
+                "TITLE",
+                "ASSET"
               ],
               "title": "Subject Type",
               "type": "string"
@@ -2561,7 +5006,9 @@
             "schema": {
               "enum": [
                 "PARTY",
-                "MANDATE"
+                "MANDATE",
+                "TITLE",
+                "ASSET"
               ],
               "title": "Subject Type",
               "type": "string"
@@ -2587,6 +5034,8 @@
                 "TAX_REGISTRATION_CERTIFICATE",
                 "AUTHORIZATION_LETTER",
                 "PERSONAL_ID",
+                "LAND_TITLE_DEED",
+                "SITE_PHOTO",
                 "OTHER"
               ],
               "title": "Document Type",

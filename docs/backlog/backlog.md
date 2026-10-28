@@ -35,15 +35,15 @@
 | S-E1-06 | Registration fields per FR-REG-01 (username + mobile number, optional email) in the IdP user profile; SMS OTP when EF-08 resolves | FR-REG-01/02, C-8 | registration E2E; unverified-cannot-create-asset test |
 | S-E2-01 | Individual profile CRUD, Lao-text byte-exact, geo-FK address | FR-PRO-01 | round-trip + Lao preservation test — **DONE (WP-0013)** |
 | S-E2-02 | Verification levels + evidence-linked level decisions | FR-PRO-03 | self-escalation-rejected test — **DONE (WP-0013)**, API; admin console next |
-| S-E4-01 | Asset entity + typed party relationships (8 roles, effective-dated); no owner column on asset | FR-AST-01 | schema + relationship tests |
-| S-E4-02 | Asset creation paths (manual, LTD-id, claim) with source recorded | FR-AST-02 | per-path creation tests |
-| S-E4-03 | Ownership claims PENDING + evidence-linked verification decisions | FR-AST-03 | claim-without-evidence-stays-PENDING test |
-| S-E4-04 | Portfolio query via active relationships only | FR-AST-04, NFR-SEC-02 | asset-id-enumeration 403 test |
-| S-E5-01 | Parcel + title + party tables per DB design; LTD canonical/display; surrogate PKs | FR-TTL-01..03 | uniqueness, PK, INV-LTD-03 tests |
-| S-E5-02 | Sections 01–08 field capture with §32 mapping | FR-TTL-02 | field-inventory test |
-| S-E5-03 | Title-party roles + SPOUSE≠CO_OWNER + share arithmetic (≤100, NULL) | FR-TTL-04/05 | INV-LTD-05/10 property tests |
-| S-E5-04 | Duplicate fingerprint + match classes, no merge API | FR-TTL-06 | golden duplicate fixtures |
-| S-E5-05 | Field-level verification state machine | FR-TTL-07 | per-domain state tests |
+| S-E4-01 | Asset entity + typed party relationships (8 roles, effective-dated); no owner column on asset | FR-AST-01 | schema + relationship tests — **DONE (WP-0017)** |
+| S-E4-02 | Asset creation paths (manual, LTD-id, claim) with source recorded | FR-AST-02 | per-path creation tests — **DONE (WP-0017)** manual + LTD-id; claim-existing path next |
+| S-E4-03 | Ownership claims PENDING + evidence-linked verification decisions | FR-AST-03 | claim-without-evidence-stays-PENDING test — **DONE (WP-0017)** API; admin web queue next |
+| S-E4-04 | Portfolio query via active relationships only | FR-AST-04, NFR-SEC-02 | asset-id-enumeration 403 test — **DONE (WP-0017)** |
+| S-E5-01 | Parcel + title + party tables per DB design; LTD canonical/display; surrogate PKs | FR-TTL-01..03 | uniqueness, PK, INV-LTD-03 tests — **DONE (WP-0017)** |
+| S-E5-02 | Sections 01–08 field capture with §32 mapping | FR-TTL-02 | field-inventory test — **DONE (WP-0017)** |
+| S-E5-03 | Title-party roles + SPOUSE≠CO_OWNER + share arithmetic (≤100, NULL) | FR-TTL-04/05 | INV-LTD-05/10 property tests — **DONE (WP-0017)** API + DB trigger |
+| S-E5-04 | Duplicate fingerprint + match classes, no merge API | FR-TTL-06 | golden duplicate fixtures — **DONE (WP-0017)** 12 golden fixtures |
+| S-E5-05 | Field-level verification state machine | FR-TTL-07 | per-domain state tests — **DONE (WP-0017)** API; admin web UI next |
 | S-E6-01 | Object upload: digest, limits, metadata, private bucket (S3-compatible; SeaweedFS in dev/CI) | FR-DOC-01 | digest round-trip; public-access-fails test — **DONE (WP-0016)** |
 | S-E6-02 | Signed-URL issuance bound to relationships, short expiry | FR-DOC-02 | expiry + foreign-user tests — **DONE (WP-0016)** 60 s URLs, mandate evidence private to its holder |
 | S-E6-03 | Malware scan status gate (ClamAV), rescan worker; admin decisions cite stored documents | FR-DOC-03, FR-PRO-03 | infected-never-stored + unscanned-not-served tests — **DONE (WP-0016)** |

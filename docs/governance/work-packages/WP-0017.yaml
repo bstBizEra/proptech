@@ -1,0 +1,64 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0017
+stage: 8
+objective: "Start asset registration with the Lao land title deed: the VS-1 domain core (parcel ≠ title ≠ asset, Sections 01–08, INV-LTD-01..10, duplicate fingerprint, field-level verification) and the customer-facing registration, portfolio and deed-correction surfaces, with evidence-linked admin decisions on ownership claims."
+outcome: "A verified user registers land for themselves (or for a company they verifiably represent) with its deed, sees it in their portfolio as a claim awaiting verification, attaches deed images, and corrects the deed until a reviewer verifies part of it; the same deed cannot be registered twice and near-duplicates reach reviewers, never customers."
+problem: "E4/E5 are the next slices on the critical path (assets are the subject of every valuation); the operator directed 'start the asset registration with land title deed'. The DB design (§3–§13, §23, §32–§35) and PRD FR-AST/FR-TTL were DESIGNED only."
+scope:
+  in:
+    - "database/migrations/versions/0007_assets_and_land_titles.py"
+    - "apps/api/src/proptech_api/asset/ (domain, schemas, router, admin); evidence subjects TITLE and ASSET; citation scopes for titles and asset claims; OpenAPI contract"
+    - "apps/api/tests/test_land_title_domain.py (32), tests/test_assets_db.py (30), tests/evidence_support.py (shared doubles)"
+    - "apps/web /assets, /assets/new (Sections 01–08 + embedded location picker), /assets/[id] (deed, review status, deed images, site photos, correction); i18n; e2e/assets.spec.ts"
+  out:
+    - "Admin web UI for asset claims and deed-field review (API done; next round)"
+    - "Claim-an-existing-asset path (FR-AST-02 third path) — the duplicate refusal points users to support until then"
+    - "Section 09 transactions and encumbrances; parcel geometry and survey map upload as geometry"
+    - "Buildings and site attributes (VS-2 criteria)"
+    - "Mobile asset screens"
+    - "Mapping between LTD PP/DDD/VVVV and official codes (EF-16): mismatches are flagged, not rejected"
+requirements: ["FR-AST-01", "FR-AST-02", "FR-AST-03", "FR-AST-04", "FR-TTL-01", "FR-TTL-02", "FR-TTL-03", "FR-TTL-04", "FR-TTL-05", "FR-TTL-06", "FR-TTL-07", "FR-DOC-01", "FR-AUD-01", "NFR-SEC-02", "NFR-I18-01", "AB-01", "AB-02", "AB-04", "EC-01"]
+risks:
+  - "RISK: LTD segment semantics unconfirmed (EF-16) — warnings only; TITLE_IDENTITY goes to REVIEW_REQUIRED"
+  - "RISK: a legitimate co-owner whose deed is already registered is refused (409) until the claim-existing path exists — mitigated by the support message and the TITLE_DUPLICATE_ATTEMPT audit"
+  - "RISK: Lao legal terms (right types, acquisition methods, section names) are translations pending native-speaker and legal review (TCP-C3, EF-02)"
+authority:
+  risk_class: R2
+  grant: "Operator directive 2026-10-28; reversible schema change with tested downgrade; no external effect; PropTech records customer evidence and is not the registry (PRD §4.2)"
+  protected_surfaces_touched: ["database/migrations/ (revision 0007, tested downgrade)", "evidence document/link and decision CHECK constraints (widened)", "authorization rules for assets and deed documents — adversarial + mutation tested"]
+roles:
+  proposer: "Product Strategist + Domain and Land Specialist + Data Architect (this runtime)"
+  implementer: "Implementation Agents — API, web (this runtime)"
+  reviewer: "Deterministic gates incl. mutation testing of 13 asset/title controls and 12 golden duplicate fixtures"
+  verifier: "CI api-tests (domain), db-tests (assets with real S3 + ClamAV), clients, web-e2e on pushed revision"
+  conflict_analysis: "Single runtime; controls are proven by tests that fail when the control is removed (13/13 mutants killed, ROUND-0014), not by self-review."
+dependencies:
+  - ref: "WP-0010 reference geography (province codes for LTD consistency)"
+    status: MET
+  - ref: "WP-0013/0014 parties and verified mandates"
+    status: MET
+  - ref: "WP-0016 evidence documents and decision citations"
+    status: MET
+budget:
+  timebox: "one advancement round"
+  retry_limit: 3
+  circuit_breaker: "Any path exposing another party's asset, deed or duplicate match aborts merge until fixed"
+acceptance_criteria:
+  - "Asset has no owner column; parties relate only through typed relationships that start CLAIMED"
+  - "LTD numbers canonicalize to 15 ASCII digits, are unique business ids (never PKs), and display spaced"
+  - "Parcel, title and asset are separate rows; titles and parcels cannot be deleted"
+  - "Spouse carries no share and stated shares never exceed 100% — in the API and in the database; unstated shares stay NULL"
+  - "A second registration of the same deed number is refused with no information about the first, and audited"
+  - "Near-duplicates (barcode, issue, cadastral ref, plot, holder) are flagged EXACT/PROBABLE/POSSIBLE for reviewers, never merged or shown to customers"
+  - "Nine field domains start UNVERIFIED (or REVIEW_REQUIRED on a location mismatch); only an admin with evidence changes them; deed corrections lock once any domain is VERIFIED"
+  - "Ownership-role claims are verified only with a cited stored document; admins cannot review their own assets"
+  - "Portfolio and detail only through live relationships; company assets only for VERIFIED representatives"
+  - "Web E2E: register with deed and image, correct, duplicate refused, stranger 404, mismatch flagged"
+evidence_obligations:
+  - "ROUND-0014 totals; mutation-test results; screenshots; CI run ids"
+rollback: "alembic downgrade 0006 (tested, with no LAND_TITLE_DEED/SITE_PHOTO documents present); git revert"
+completion_conditions:
+  - "Acceptance criteria pass on pushed revision with all CI jobs green"
+invalidation_conditions:
+  - "Confirmation that LTD segments use a different coding (EF-16) or that deeds carry fields outside §32"
+status: DONE

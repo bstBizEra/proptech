@@ -7,6 +7,8 @@ file, stores it under a key that carries no personal data, and links it to the s
 Who may see a document:
 - a person's own documents and documents on their own mandate: that person;
 - an organization's documents: its live representatives (CLAIMED or VERIFIED);
+- deed and asset documents: parties with a live relationship to the asset (for a deed: to an asset
+  on the deed's parcel), counting companies only where my mandate is VERIFIED;
 - platform admins: any document (audited).
 Only CLEAN documents are served, except that an uploader may open their own PENDING
 file. INFECTED bytes are never stored. Everything else is a 404 (no existence oracle).
@@ -34,13 +36,16 @@ from proptech_api.reference.db import get_connection
 
 router = APIRouter(prefix="/api/v1", tags=["documents"])
 
-SubjectType = Literal["PARTY", "MANDATE"]
+SubjectType = Literal["PARTY", "MANDATE", "TITLE", "ASSET"]
+CaseSubject = Literal["PARTY", "MANDATE", "TITLE", "ASSET_RELATIONSHIP"]
 DocumentType = Literal["ENTERPRISE_REGISTRATION_CERTIFICATE", "TAX_REGISTRATION_CERTIFICATE",
-                       "AUTHORIZATION_LETTER", "PERSONAL_ID", "OTHER"]
+                       "AUTHORIZATION_LETTER", "PERSONAL_ID", "LAND_TITLE_DEED", "SITE_PHOTO", "OTHER"]
 ALLOWED_TYPES = {
     "PERSON": {"PERSONAL_ID", "OTHER"},
     "ORGANIZATION": {"ENTERPRISE_REGISTRATION_CERTIFICATE", "TAX_REGISTRATION_CERTIFICATE", "OTHER"},
     "MANDATE": {"AUTHORIZATION_LETTER", "PERSONAL_ID", "OTHER"},
+    "TITLE": {"LAND_TITLE_DEED", "OTHER"},
+    "ASSET": {"SITE_PHOTO", "OTHER"},
 }
 UPLOADS_PER_HOUR = 30
 
@@ -82,10 +87,19 @@ class DocumentUrl(BaseModel):
 
 
 def _subject_kind(conn: Connection, c: Caller, subject_type: str, subject_id: uuid.UUID) -> str | None:
-    """PERSON / ORGANIZATION / MANDATE when the caller may read and upload for this subject, else None."""
+    """PERSON / ORGANIZATION / MANDATE / TITLE / ASSET when the caller may read and upload for this subject."""
     me = _person_party_id(conn, c.account.id)
     if me is None:
         return None
+    if subject_type in ("TITLE", "ASSET"):
+        from proptech_api.asset.router import related_asset_ids  # late import: asset builds on evidence
+        mine = related_asset_ids(conn, c.account.id)
+        if subject_type == "ASSET":
+            return "ASSET" if subject_id in mine else None
+        on_my_asset = conn.execute(text("""SELECT 1 FROM registry.land_title t JOIN asset.asset_parcel ap
+                                           ON ap.parcel_id = t.parcel_id WHERE t.id = :t AND ap.asset_id = ANY(:a)"""),
+                                   {"t": subject_id, "a": mine}).first()
+        return "TITLE" if on_my_asset else None
     if subject_type == "PARTY" and subject_id == me:
         return "PERSON"
     if subject_type == "PARTY":
@@ -259,7 +273,7 @@ def document_url(document_id: uuid.UUID, c: Caller = Depends(caller), conn: Conn
 
 
 @router.get("/admin/documents", response_model=list[AdminDocument])
-def admin_documents(subject_type: SubjectType, subject_id: uuid.UUID, c: Caller = Depends(caller),
+def admin_documents(subject_type: CaseSubject, subject_id: uuid.UUID, c: Caller = Depends(caller),
                     conn: Connection = Depends(get_connection)) -> list[AdminDocument]:
     _require_admin(c)
     return [AdminDocument(**r._mapping) for r in scoped_documents(conn, subject_type, subject_id)]
