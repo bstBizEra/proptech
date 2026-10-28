@@ -4,6 +4,75 @@
  */
 
 export interface paths {
+    "/api/v1/admin/mandates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Admin List Mandates */
+        get: operations["admin_list_mandates_api_v1_admin_mandates_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/mandates/{mandate_id}/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Admin Decide Mandate */
+        post: operations["admin_decide_mandate_api_v1_admin_mandates__mandate_id__decision_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/parties/{party_id}/verification-level": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Admin Set Verification Level */
+        post: operations["admin_set_verification_level_api_v1_admin_parties__party_id__verification_level_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/consents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Consents */
+        get: operations["consents_api_v1_consents_get"];
+        put?: never;
+        /** Accept Consent */
+        post: operations["accept_consent_api_v1_consents_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me": {
         parameters: {
             query?: never;
@@ -20,6 +89,112 @@ export interface paths {
         head?: never;
         /** Patch Me */
         patch: operations["patch_me_api_v1_me_patch"];
+        trace?: never;
+    };
+    "/api/v1/organizations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Organizations */
+        get: operations["list_organizations_api_v1_organizations_get"];
+        put?: never;
+        /** Create Organization */
+        post: operations["create_organization_api_v1_organizations_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organizations/{org_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Organization */
+        get: operations["get_organization_api_v1_organizations__org_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Patch Organization */
+        patch: operations["patch_organization_api_v1_organizations__org_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/organizations/{org_id}/registered-address": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Put Registered Address */
+        put: operations["put_registered_address_api_v1_organizations__org_id__registered_address_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organizations/{org_id}/representatives": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Representatives */
+        get: operations["list_representatives_api_v1_organizations__org_id__representatives_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Profile */
+        get: operations["get_profile_api_v1_profile_get"];
+        /** Put Profile */
+        put: operations["put_profile_api_v1_profile_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/profile/address": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Profile Address */
+        get: operations["get_profile_address_api_v1_profile_address_get"];
+        /** Put Profile Address */
+        put: operations["put_profile_address_api_v1_profile_address_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/reference/boundaries": {
@@ -190,6 +365,58 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** Address */
+        Address: {
+            /** Address Line */
+            address_line: string | null;
+            /** District */
+            district: {
+                [key: string]: unknown;
+            };
+            /** Location Source */
+            location_source: string;
+            /** Point */
+            point: {
+                [key: string]: unknown;
+            } | null;
+            /** Province */
+            province: {
+                [key: string]: unknown;
+            };
+            /** Purpose */
+            purpose: string;
+            /** Village */
+            village: {
+                [key: string]: unknown;
+            } | null;
+            /** Village Missing Reason */
+            village_missing_reason: string | null;
+        };
+        /**
+         * AddressIn
+         * @description Matches the location picker's ConfirmedLocation, plus a free-text line.
+         */
+        AddressIn: {
+            /** Address Line */
+            address_line?: string | null;
+            /**
+             * District Id
+             * Format: uuid
+             */
+            district_id: string;
+            point?: components["schemas"]["PointIn"] | null;
+            /** Point Source */
+            point_source?: ("MAP" | "GPS") | null;
+            /**
+             * Province Id
+             * Format: uuid
+             */
+            province_id: string;
+            /** Village Id */
+            village_id?: string | null;
+            /** Village Missing Reason */
+            village_missing_reason?: "NO_VILLAGE_DATA" | null;
+        };
         /** AdminUnit */
         AdminUnit: {
             /** Code */
@@ -205,6 +432,25 @@ export interface components {
             name_lo: string | null;
             /** Verification Status */
             verification_status: string;
+        };
+        /** ConsentIn */
+        ConsentIn: {
+            /**
+             * Document
+             * @enum {string}
+             */
+            document: "TERMS" | "PRIVACY";
+            /** Version */
+            version: string;
+        };
+        /** ConsentStatus */
+        ConsentStatus: {
+            /** Accepted */
+            accepted: boolean;
+            /** Document */
+            document: string;
+            /** Version */
+            version: string;
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -223,6 +469,30 @@ export interface components {
              * @enum {string}
              */
             village_match: "BOUNDARY" | "NEAREST_POINT" | "NONE";
+        };
+        /** Mandate */
+        Mandate: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Role */
+            role: string;
+            /** Status */
+            status: string;
+        };
+        /** MandateDecisionIn */
+        MandateDecisionIn: {
+            /**
+             * Decision
+             * @enum {string}
+             */
+            decision: "VERIFY" | "REJECT" | "REVOKE";
+            /** Evidence Ref */
+            evidence_ref: string;
+            /** Reason */
+            reason: string;
         };
         /** Me */
         Me: {
@@ -251,6 +521,163 @@ export interface components {
              */
             preferred_language: "lo" | "en";
         };
+        /** Organization */
+        Organization: {
+            /** Enterprise Form */
+            enterprise_form: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Legal Name En */
+            legal_name_en: string | null;
+            /** Legal Name Lo */
+            legal_name_lo: string;
+            my_mandate: components["schemas"]["Mandate"];
+            registered_address: components["schemas"]["Address"] | null;
+            /** Registration Date */
+            registration_date: string | null;
+            /** Registration Number */
+            registration_number: string;
+            /** Status */
+            status: string;
+            /** Tax Id */
+            tax_id: string | null;
+            /** Verification Level */
+            verification_level: string;
+        };
+        /** OrganizationIn */
+        OrganizationIn: {
+            /**
+             * Enterprise Form
+             * @enum {string}
+             */
+            enterprise_form: "INDIVIDUAL_ENTERPRISE" | "ORDINARY_PARTNERSHIP" | "LIMITED_PARTNERSHIP" | "LIMITED_COMPANY" | "SOLE_LIMITED_COMPANY" | "PUBLIC_COMPANY" | "STATE_ENTERPRISE" | "MIXED_ENTERPRISE" | "COOPERATIVE" | "OTHER_REGISTERED_ORGANIZATION";
+            /** Legal Name En */
+            legal_name_en?: string | null;
+            /** Legal Name Lo */
+            legal_name_lo: string;
+            /**
+             * My Role
+             * @default OWNER
+             * @enum {string}
+             */
+            my_role: "OWNER" | "DIRECTOR" | "AUTHORIZED_SIGNATORY" | "DELEGATE";
+            /** Registration Date */
+            registration_date?: string | null;
+            /** Registration Number */
+            registration_number: string;
+            /** Tax Id */
+            tax_id?: string | null;
+        };
+        /** OrganizationPatch */
+        OrganizationPatch: {
+            /** Enterprise Form */
+            enterprise_form?: ("INDIVIDUAL_ENTERPRISE" | "ORDINARY_PARTNERSHIP" | "LIMITED_PARTNERSHIP" | "LIMITED_COMPANY" | "SOLE_LIMITED_COMPANY" | "PUBLIC_COMPANY" | "STATE_ENTERPRISE" | "MIXED_ENTERPRISE" | "COOPERATIVE" | "OTHER_REGISTERED_ORGANIZATION") | null;
+            /** Legal Name En */
+            legal_name_en?: string | null;
+            /** Legal Name Lo */
+            legal_name_lo?: string | null;
+            /** Registration Date */
+            registration_date?: string | null;
+            /** Registration Number */
+            registration_number?: string | null;
+            /** Tax Id */
+            tax_id?: string | null;
+        };
+        /** OrganizationSummary */
+        OrganizationSummary: {
+            /** Enterprise Form */
+            enterprise_form: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Legal Name En */
+            legal_name_en: string | null;
+            /** Legal Name Lo */
+            legal_name_lo: string;
+            my_mandate: components["schemas"]["Mandate"];
+            /** Verification Level */
+            verification_level: string;
+        };
+        /** PendingMandate */
+        PendingMandate: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Organization Id
+             * Format: uuid
+             */
+            organization_id: string;
+            /** Organization Name Lo */
+            organization_name_lo: string;
+            /** Person Name Lo */
+            person_name_lo: string;
+            /** Registration Number */
+            registration_number: string;
+            /** Role */
+            role: string;
+            /** Status */
+            status: string;
+        };
+        /** Person */
+        Person: {
+            /** Date Of Birth */
+            date_of_birth?: string | null;
+            /** Email */
+            email?: string | null;
+            /** Id Document Ref */
+            id_document_ref?: string | null;
+            /** Id Document Type */
+            id_document_type?: ("LAO_ID_CARD" | "FAMILY_BOOK" | "PASSPORT" | "OTHER") | null;
+            /** Name En */
+            name_en?: string | null;
+            /** Name Lo */
+            name_lo: string;
+            /** Nationality */
+            nationality?: string | null;
+            /** Occupation */
+            occupation?: string | null;
+            /**
+             * Party Id
+             * Format: uuid
+             */
+            party_id: string;
+            /** Phone */
+            phone?: string | null;
+            /**
+             * Verification Level
+             * @enum {string}
+             */
+            verification_level: "BASIC" | "IDENTITY_VERIFIED" | "OWNERSHIP_VERIFIED" | "ENHANCED_DUE_DILIGENCE";
+        };
+        /** PersonIn */
+        PersonIn: {
+            /** Date Of Birth */
+            date_of_birth?: string | null;
+            /** Email */
+            email?: string | null;
+            /** Id Document Ref */
+            id_document_ref?: string | null;
+            /** Id Document Type */
+            id_document_type?: ("LAO_ID_CARD" | "FAMILY_BOOK" | "PASSPORT" | "OTHER") | null;
+            /** Name En */
+            name_en?: string | null;
+            /** Name Lo */
+            name_lo: string;
+            /** Nationality */
+            nationality?: string | null;
+            /** Occupation */
+            occupation?: string | null;
+            /** Phone */
+            phone?: string | null;
+        };
         /** PoiProximity */
         PoiProximity: {
             /** Level */
@@ -263,6 +690,31 @@ export interface components {
             };
             /** Ruleset Version */
             ruleset_version: string;
+        };
+        /** PointIn */
+        PointIn: {
+            /** Lat */
+            lat: number;
+            /** Lon */
+            lon: number;
+        };
+        /** Representative */
+        Representative: {
+            /** Is Me */
+            is_me: boolean;
+            /**
+             * Mandate Id
+             * Format: uuid
+             */
+            mandate_id: string;
+            /** Name En */
+            name_en: string | null;
+            /** Name Lo */
+            name_lo: string;
+            /** Role */
+            role: string;
+            /** Status */
+            status: string;
         };
         /** Subdistrict */
         Subdistrict: {
@@ -290,6 +742,18 @@ export interface components {
             msg: string;
             /** Error Type */
             type: string;
+        };
+        /** VerificationLevelIn */
+        VerificationLevelIn: {
+            /** Evidence Ref */
+            evidence_ref: string;
+            /**
+             * Level
+             * @enum {string}
+             */
+            level: "BASIC" | "IDENTITY_VERIFIED" | "OWNERSHIP_VERIFIED" | "ENHANCED_DUE_DILIGENCE";
+            /** Reason */
+            reason: string;
         };
         /** Village */
         Village: {
@@ -320,6 +784,180 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    admin_list_mandates_api_v1_admin_mandates_get: {
+        parameters: {
+            query?: {
+                status?: string;
+            };
+            header?: {
+                "x-correlation-id"?: string | null;
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PendingMandate"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    admin_decide_mandate_api_v1_admin_mandates__mandate_id__decision_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-correlation-id"?: string | null;
+                authorization?: string | null;
+            };
+            path: {
+                mandate_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MandateDecisionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Mandate"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    admin_set_verification_level_api_v1_admin_parties__party_id__verification_level_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-correlation-id"?: string | null;
+                authorization?: string | null;
+            };
+            path: {
+                party_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VerificationLevelIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    consents_api_v1_consents_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-correlation-id"?: string | null;
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConsentStatus"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    accept_consent_api_v1_consents_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-correlation-id"?: string | null;
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConsentIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_me_api_v1_me_get: {
         parameters: {
             query?: never;
@@ -376,6 +1014,350 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["Me"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_organizations_api_v1_organizations_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-correlation-id"?: string | null;
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrganizationSummary"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_organization_api_v1_organizations_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-correlation-id"?: string | null;
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrganizationIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Organization"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_organization_api_v1_organizations__org_id__get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-correlation-id"?: string | null;
+                authorization?: string | null;
+            };
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Organization"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    patch_organization_api_v1_organizations__org_id__patch: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-correlation-id"?: string | null;
+                authorization?: string | null;
+            };
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrganizationPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Organization"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_registered_address_api_v1_organizations__org_id__registered_address_put: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-correlation-id"?: string | null;
+                authorization?: string | null;
+            };
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddressIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_representatives_api_v1_organizations__org_id__representatives_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-correlation-id"?: string | null;
+                authorization?: string | null;
+            };
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Representative"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_profile_api_v1_profile_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-correlation-id"?: string | null;
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Person"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_profile_api_v1_profile_put: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-correlation-id"?: string | null;
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PersonIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Person"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_profile_address_api_v1_profile_address_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-correlation-id"?: string | null;
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Address"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_profile_address_api_v1_profile_address_put: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-correlation-id"?: string | null;
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddressIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
