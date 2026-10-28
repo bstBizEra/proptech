@@ -22,7 +22,10 @@ they are superseded with trace.
 | FR-AST-01..04 assets/portfolio | flow §Stage 4; DB design §23 | `asset` schema exists | — | DESIGNED |
 | FR-DOC-01..03 documents | TF-001 §10; DB design §18–19 | `evidence` schema + MinIO verified locally | — | DESIGNED |
 | FR-AUD-01 audit trail | DB design §36; TF-001 §15 | `audit` schema exists | — | DESIGNED |
-| FR-AUD-02 reference admin | DB design §30 | `bopen_reference` schema exists (rename pending C-2 ruling) | — | DESIGNED |
+| FR-AUD-02 reference admin | DB design §30; RN-0002 | schema renamed `reference` (migration 0002); effective-dated admin tables; admin write endpoints PLANNED (S-E3-03) | `test_reference_geo.py` history/uniqueness tests | PARTIAL-VERIFIED |
+| EC-03 renamed/merged units | DB design §4; RN-0002 | `valid_from/valid_to` + one-current-version unique indexes | `test_renamed_unit_keeps_history`, duplicate-current test | **VERIFIED** |
+| FR-PRO-01 address geo-FK (reference side) | RN-0002 §5 | cascading + locate API | `test_cascading_*`, `test_locate_*` | **VERIFIED** (reference side; profile PLANNED) |
+| FR-VAL-08 POI proximity from data | RN-0002 | `/reference/poi-proximity` → `poi_proximity_level` | `test_poi_proximity_feeds_criteria_level` | **VERIFIED** (OSM data load pending) |
 | NFR-REP-01 reproducibility | mandate inv. 11 | engine determinism | `test_determinism_same_inputs_same_digests` | **VERIFIED** |
 | NFR-SEC-02 authz model | TF-001 §9 | — | adversarial tests at Stage 6 plan | PLANNED |
 | NFR-I18-01 Lao rendering | DB design §31 | — | shaping verification at Stage 5/9 | PLANNED |

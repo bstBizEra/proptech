@@ -22,8 +22,9 @@
 
 | ID | Story | Trace | Test obligation |
 | --- | --- | --- | --- |
-| S-E3-01 | Geo tables + migration (provinces/districts/villages, effective-dated, name_lo/name_en) | EC-03, FR-PRO-01 | migration test; hierarchy FK test |
-| S-E3-02 | Seed Lao provinces/districts with provenance-tagged reference data (verification_status per row) | EC-03 | seed idempotency + provenance-fields test |
+| S-E3-01 | Geo tables + migration (provinces/districts/villages, effective-dated, name_lo/name_en) | EC-03, FR-PRO-01 | migration test; hierarchy FK test — **DONE (WP-0010)**: migration 0002 + optional sub-district tier |
+| S-E3-02 | Seed Lao provinces/districts with provenance-tagged reference data (verification_status per row) | EC-03 | seed idempotency + provenance-fields test — **DONE (WP-0010)**: 18/148 NGD; villages/POIs via tested importers (data load pending EF-12/network) |
+| S-E3-04 | Location-selection API: cascading lists, boundary GeoJSON, map-pick locate, POI proximity | FR-PRO-01, FR-VAL-08 | **DONE (WP-0010)** — 18 DB tests |
 | S-E3-03 | Reference-data admin endpoints, role-gated + audited | FR-AUD-02 | non-admin 403 test; version-history test |
 | S-E1-01 | Account entity + state machine (5 states, audited transitions) | FR-REG-01/03 | illegal-transition tests |
 | S-E1-02 | Registration endpoint + consent record + Lao/English preference | FR-REG-01 | E2E create; consent persisted |

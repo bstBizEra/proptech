@@ -1,0 +1,30 @@
+{
+  "dataset": "lao-provinces",
+  "version": "1.0.0",
+  "provenance": {
+    "iso_3166_2": "VERIFIED — geoBoundaries LAO-ADM1 shapeISO (ISO 3166-2:LA)",
+    "name_en": "VERIFIED — geoBoundaries LAO-ADM1 shapeName",
+    "name_lo": "UNVERIFIED — supplied by the engineering runtime; requires Lao-speaker or NGD/LSB list confirmation (EF-12)",
+    "province_code": "UNVERIFIED — conventional 01..18 coding (COD-AB pcode LA01..LA18 order); confirm against NGD/HDX COD-AB before use in title-ID parsing (EF-12)"
+  },
+  "provinces": [
+    {"iso_3166_2": "LA-VT", "province_code": "01", "name_en": "Vientiane Capital", "name_lo": "ນະຄອນຫຼວງວຽງຈັນ"},
+    {"iso_3166_2": "LA-PH", "province_code": "02", "name_en": "Phongsaly", "name_lo": "ຜົ້ງສາລີ"},
+    {"iso_3166_2": "LA-LM", "province_code": "03", "name_en": "Luang Namtha", "name_lo": "ຫຼວງນ້ຳທາ"},
+    {"iso_3166_2": "LA-OU", "province_code": "04", "name_en": "Oudomxay", "name_lo": "ອຸດົມໄຊ"},
+    {"iso_3166_2": "LA-BK", "province_code": "05", "name_en": "Bokeo", "name_lo": "ບໍ່ແກ້ວ"},
+    {"iso_3166_2": "LA-LP", "province_code": "06", "name_en": "Luang Prabang", "name_lo": "ຫຼວງພະບາງ"},
+    {"iso_3166_2": "LA-HO", "province_code": "07", "name_en": "Houaphan", "name_lo": "ຫົວພັນ"},
+    {"iso_3166_2": "LA-XA", "province_code": "08", "name_en": "Xaignabouli", "name_lo": "ໄຊຍະບູລີ"},
+    {"iso_3166_2": "LA-XI", "province_code": "09", "name_en": "Xiangkhouang", "name_lo": "ຊຽງຂວາງ"},
+    {"iso_3166_2": "LA-VI", "province_code": "10", "name_en": "Vientiane", "name_lo": "ວຽງຈັນ"},
+    {"iso_3166_2": "LA-BL", "province_code": "11", "name_en": "Bolikhamsai", "name_lo": "ບໍລິຄຳໄຊ"},
+    {"iso_3166_2": "LA-KH", "province_code": "12", "name_en": "Khammouane", "name_lo": "ຄຳມ່ວນ"},
+    {"iso_3166_2": "LA-SV", "province_code": "13", "name_en": "Savannakhet", "name_lo": "ສະຫວັນນະເຂດ"},
+    {"iso_3166_2": "LA-SL", "province_code": "14", "name_en": "Salavan", "name_lo": "ສາລະວັນ"},
+    {"iso_3166_2": "LA-XE", "province_code": "15", "name_en": "Xekong", "name_lo": "ເຊກອງ"},
+    {"iso_3166_2": "LA-CH", "province_code": "16", "name_en": "Champasak", "name_lo": "ຈຳປາສັກ"},
+    {"iso_3166_2": "LA-AT", "province_code": "17", "name_en": "Attapeu", "name_lo": "ອັດຕະປື"},
+    {"iso_3166_2": "LA-XN", "province_code": "18", "name_en": "Xaisomboun", "name_lo": "ໄຊສົມບູນ"}
+  ]
+}

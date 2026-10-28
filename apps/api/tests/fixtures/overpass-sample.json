@@ -1,0 +1,14 @@
+{
+  "_note": "Synthetic Overpass-format fixture around That Luang, Vientiane — not real OSM ids.",
+  "elements": [
+    {"type": "node", "id": 1, "lat": 17.9790, "lon": 102.6331, "tags": {"amenity": "marketplace", "name": "Test Market"}},
+    {"type": "node", "id": 2, "lat": 17.9757, "lon": 102.6431, "tags": {"amenity": "school"}},
+    {"type": "way", "id": 3, "center": {"lat": 17.9600, "lon": 102.6331}, "tags": {"amenity": "hospital"}},
+    {"type": "node", "id": 4, "lat": 17.9757, "lon": 102.7500, "tags": {"amenity": "bank"}},
+    {"type": "node", "id": 5, "lat": 17.9757, "lon": 102.6340, "tags": {"amenity": "cafe"}},
+    {"type": "way", "id": 6, "tags": {"highway": "primary", "name": "Test Road"},
+     "geometry": [{"lat": 17.9770, "lon": 102.6200}, {"lat": 17.9770, "lon": 102.6500}]},
+    {"type": "way", "id": 7, "tags": {"highway": "residential"},
+     "geometry": [{"lat": 17.9750, "lon": 102.6300}, {"lat": 17.9760, "lon": 102.6310}]}
+  ]
+}

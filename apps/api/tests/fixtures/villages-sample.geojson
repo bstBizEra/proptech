@@ -1,0 +1,14 @@
+{
+  "type": "FeatureCollection",
+  "_note": "Synthetic test fixture — names and ids are not real reference data.",
+  "features": [
+    {"type": "Feature", "properties": {"vid": "T-001", "name_lo": "ບ້ານທົດສອບ ໜຶ່ງ", "name_en": "Test Village One", "code": "0001"},
+     "geometry": {"type": "Point", "coordinates": [102.6331, 17.9757]}},
+    {"type": "Feature", "properties": {"vid": "T-002", "name_en": "Test Village Two"},
+     "geometry": {"type": "Polygon", "coordinates": [[[102.555, 17.980], [102.575, 17.980], [102.575, 17.995], [102.555, 17.995], [102.555, 17.980]]]}},
+    {"type": "Feature", "properties": {"vid": "T-003", "name_en": "Test Village Pakse"},
+     "geometry": {"type": "Point", "coordinates": [105.7990, 15.1202]}},
+    {"type": "Feature", "properties": {"vid": "T-004", "name_en": "Outside Laos"},
+     "geometry": {"type": "Point", "coordinates": [102.79, 17.41]}}
+  ]
+}
