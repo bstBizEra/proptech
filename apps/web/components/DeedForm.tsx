@@ -1,80 +1,12 @@
 "use client";
 
-import type { Title, TitleIn } from "@proptech/api-client";
+import { ACQUISITION_METHODS, RIGHT_TYPES, type DeedDraft, type PersonDraft } from "@proptech/api-client";
 import { t, type Lang, type MessageKey } from "@proptech/i18n";
 import type { ReactNode } from "react";
 
 import { Field, inputClass } from "./Field";
 
-export const RIGHT_TYPES = ["SOLE", "JOINT", "CO_OWNERSHIP", "HOUSEHOLD", "COMPANY", "STATE", "COLLECTIVE", "CUSTOMARY",
-  "LEASEHOLD", "OTHER"] as const;
-export const ACQUISITION_METHODS = ["PURCHASE", "INHERITANCE", "GIFT", "STATE_ALLOCATION", "LAND_CONVERSION", "EXCHANGE",
-  "COURT_DECISION", "MARRIAGE_PROPERTY", "CUSTOMARY_RECOGNITION", "OTHER"] as const;
-
-interface PersonDraft { role: "TITLEHOLDER" | "CO_OWNER" | "SPOUSE"; name_lo: string; name_en: string; share_pct: string; is_registrant: boolean }
-
-/** Everything as strings while editing; `toPayload` turns blanks into null (never into zero or a guess). */
-export interface DeedDraft {
-  ltd_number: string; barcode: string; cadastral_ref: string;
-  issue_number: string; issue_revision: string; issue_date: string; issue_place_lo: string;
-  authority_name_lo: string; department_name_lo: string; office_name_lo: string;
-  people: PersonDraft[];
-  right_type: string; acquisition_method: string; acquired_on: string; term_end: string;
-  registration_book_no: string; sheet_no: string; land_map_no: string; plot_no: string; land_type_printed_lo: string;
-  deed_area_sqm: string; survey_area_sqm: string; map_scale_denominator: string; boundary_description_lo: string;
-  certification_date: string; certifying_officer_name_lo: string;
-}
-
-export const emptyDeed = (): DeedDraft => ({
-  ltd_number: "", barcode: "", cadastral_ref: "", issue_number: "", issue_revision: "", issue_date: "", issue_place_lo: "",
-  authority_name_lo: "", department_name_lo: "", office_name_lo: "",
-  people: [{ role: "TITLEHOLDER", name_lo: "", name_en: "", share_pct: "", is_registrant: true }],
-  right_type: "SOLE", acquisition_method: "", acquired_on: "", term_end: "",
-  registration_book_no: "", sheet_no: "", land_map_no: "", plot_no: "", land_type_printed_lo: "",
-  deed_area_sqm: "", survey_area_sqm: "", map_scale_denominator: "", boundary_description_lo: "",
-  certification_date: "", certifying_officer_name_lo: "",
-});
-
-const s = (v: unknown) => (v === null || v === undefined ? "" : String(v));
-
-export function fromTitle(ti: Title): DeedDraft {
-  const d = emptyDeed();
-  for (const k of Object.keys(d) as (keyof DeedDraft)[]) {
-    if (k !== "people") (d as unknown as Record<string, string>)[k] = s((ti as unknown as Record<string, unknown>)[k]);
-  }
-  d.ltd_number = ti.ltd_display;
-  d.people = ti.parties.map((p) => ({ role: p.role as PersonDraft["role"], name_lo: p.name_lo, name_en: s(p.name_en),
-    share_pct: s(p.share_pct), is_registrant: p.is_registrant }));
-  return d;
-}
-
-export function toPayload(d: DeedDraft): TitleIn {
-  const opt = (v: string) => (v.trim() === "" ? null : v.trim());
-  const num = (v: string) => (v.trim() === "" ? null : Number(v));
-  const [holder, ...rest] = d.people;
-  const person = (p: PersonDraft) => ({ name_lo: p.name_lo.trim(), name_en: opt(p.name_en), share_pct: opt(p.share_pct),
-    is_registrant: p.is_registrant });
-  return {
-    ltd_number: d.ltd_number, barcode: opt(d.barcode), cadastral_ref: opt(d.cadastral_ref),
-    issue_number: opt(d.issue_number), issue_revision: num(d.issue_revision), issue_date: opt(d.issue_date),
-    issue_place_lo: opt(d.issue_place_lo), authority_name_lo: opt(d.authority_name_lo),
-    department_name_lo: opt(d.department_name_lo), office_name_lo: opt(d.office_name_lo),
-    titleholder: person(holder!),
-    others: rest.map((p) => ({ ...person(p), role: p.role as "CO_OWNER" | "SPOUSE", share_pct: p.role === "SPOUSE" ? null : opt(p.share_pct) })),
-    right_type: d.right_type as TitleIn["right_type"], acquisition_method: (opt(d.acquisition_method) as TitleIn["acquisition_method"]) ?? null,
-    acquired_on: opt(d.acquired_on), term_end: opt(d.term_end),
-    registration_book_no: opt(d.registration_book_no), sheet_no: opt(d.sheet_no), land_map_no: opt(d.land_map_no),
-    plot_no: opt(d.plot_no), land_type_printed_lo: opt(d.land_type_printed_lo), deed_area_sqm: d.deed_area_sqm.trim(),
-    survey_area_sqm: opt(d.survey_area_sqm), map_scale_denominator: num(d.map_scale_denominator),
-    boundary_description_lo: opt(d.boundary_description_lo), certification_date: opt(d.certification_date),
-    certifying_officer_name_lo: opt(d.certifying_officer_name_lo),
-  } as unknown as TitleIn;
-}
-
-/** Ready to submit: the fields the API requires, in a shape it accepts. */
-export const deedReady = (d: DeedDraft) =>
-  d.ltd_number.replace(/[\s\-./]/g, "").length === 15 && !!d.people[0]?.name_lo.trim() && Number(d.deed_area_sqm) > 0
-  && (d.right_type !== "LEASEHOLD" || !!d.term_end);
+export { deedReady, emptyDeed, fromTitle, toPayload, type DeedDraft } from "@proptech/api-client";
 
 function Section({ title, children, testId }: { title: string; children: ReactNode; testId: string }) {
   return (

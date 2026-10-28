@@ -2,19 +2,16 @@ import {
   errorKeyOf, INVITE_EXPIRY_HOURS, INVITE_ROLES,
   type Invitation, type InvitationCreated, type Organization, type Representative,
 } from "@proptech/api-client";
-import { displayName, type Lang, type MessageKey } from "@proptech/i18n";
+import { displayName, type MessageKey } from "@proptech/i18n";
 import { useCallback, useEffect, useState } from "react";
 import { ScrollView, Share, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import { Button, Card, Choice, Notice, styles } from "./ui";
+import { Button, Card, Choice, Notice, styles, when } from "./ui";
 import { useCustomer } from "./useCustomer";
 
 type InviteRole = (typeof INVITE_ROLES)[number];
 type Hours = (typeof INVITE_EXPIRY_HOURS)[number];
-
-const when = (iso: string, lang: Lang) =>
-  new Date(iso).toLocaleString(lang === "lo" ? "lo-LA" : "en-GB", { dateStyle: "medium", timeStyle: "short" });
 
 export function OrganizationScreen({ id }: { id: string }) {
   const { api, status, lang, m } = useCustomer();

@@ -1,0 +1,128 @@
+import { DEED_DOMAINS, deedReady, emptyDeed, errorKeyOf, fromTitle, toPayload, type AssetDetail, type DeedDraft } from "@proptech/api-client";
+import { displayName, type MessageKey } from "@proptech/i18n";
+import { useCallback, useEffect, useState } from "react";
+import { ScrollView, Text, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+
+import { DeedFields } from "./DeedFields";
+import { DocumentsList } from "./DocumentsList";
+import { Button, Card, colors, Notice, styles } from "./ui";
+import { useCustomer } from "./useCustomer";
+
+/** One asset: parties, the deed as captured with its review status, deed images and site photos. */
+export function AssetScreen({ id }: { id: string }) {
+  const { api, status, lang, m } = useCustomer();
+  const [asset, setAsset] = useState<AssetDetail | null>(null);
+  const [notFound, setNotFound] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState<DeedDraft>(emptyDeed);
+  const [message, setMessage] = useState<{ kind: "error" | "ok"; key: MessageKey } | null>(null);
+
+  const load = useCallback(async () => {
+    try { setAsset(await api.asset(id)); } catch { setNotFound(true); } // not mine → 404, same as missing
+  }, [api, id]);
+  useEffect(() => { if (status === "signedIn") void load(); }, [status, load]);
+
+  const save = async () => {
+    setMessage(null);
+    try { setAsset(await api.saveTitle(id, toPayload(draft))); setEditing(false); setMessage({ kind: "ok", key: "saved" }); }
+    catch (e) { setMessage({ kind: "error", key: errorKeyOf(e) }); }
+  };
+
+  if (status === "signedOut") {
+    return <SafeAreaView style={[styles.screen, styles.content]}><Notice kind="error" testID="signed-out">{m("signInRequired")}</Notice></SafeAreaView>;
+  }
+  if (notFound) return <SafeAreaView style={[styles.screen, styles.content]}><Notice kind="error" testID="asset-not-found">404</Notice></SafeAreaView>;
+  if (!asset) return <SafeAreaView style={[styles.screen, styles.content]}><Text>{m("loading")}</Text></SafeAreaView>;
+
+  const ti = asset.title;
+  const locked = !!ti && Object.values(ti.verification).includes("VERIFIED");   // reviewed deeds are corrected by a reviewer
+  const row = (label: MessageKey, value: unknown, testID?: string) => (
+    <View style={{ flexDirection: "row", gap: 8 }}>
+      <Text style={[styles.small, { width: 140 }]}>{m(label)}</Text>
+      <Text testID={testID} style={{ flex: 1, lineHeight: 22 }}>{value === null || value === undefined || value === "" ? "—" : String(value)}</Text>
+    </View>
+  );
+
+  return (
+    <SafeAreaView style={styles.screen} edges={["bottom", "left", "right"]}>
+      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+        <View>
+          <Text testID="asset-name" style={styles.title} accessibilityRole="header">{asset.nickname || asset.asset_code}</Text>
+          <Text style={styles.small}>
+            {m("assetCode")} <Text testID="asset-code">{asset.asset_code}</Text> · {m(`atype_${asset.asset_type}` as MessageKey)}
+          </Text>
+          <Text style={styles.small}>
+            {asset.village ? `${displayName(asset.village, lang).text}, ` : ""}{displayName(asset.district, lang).text}, {displayName(asset.province, lang).text}
+          </Text>
+          <Text style={[styles.small, { marginTop: 4 }]}>{m("registryDisclaimer")}</Text>
+        </View>
+        {message && <Notice kind={message.kind} testID="asset-message">{m(message.key)}</Notice>}
+
+        <Card testID="relationships">
+          <Text style={styles.h2}>{m("parties")}</Text>
+          {asset.relationships.map((r) => (
+            <Text key={r.id} style={{ lineHeight: 22 }}>
+              {r.party_name_lo} — {m(`arole_${r.role}` as MessageKey)}, {m(`claim_${r.status}` as MessageKey)}
+            </Text>
+          ))}
+        </Card>
+
+        {!ti && !editing && (
+          <Card>
+            <Text style={styles.small}>{m("noDeedYet")}</Text>
+            <Button testID="add-deed" kind="secondary" title={m("addDeed")} onPress={() => { setDraft(emptyDeed()); setEditing(true); }} />
+          </Card>
+        )}
+
+        {ti && !editing && (
+          <>
+            <Card testID="deed">
+              {ti.consistency_warnings.map((w) => <Notice key={w} kind="error" testID="deed-warning">{m(`warn_${w}` as MessageKey)}</Notice>)}
+              {row("ltdNumber", ti.ltd_display, "deed-ltd")}
+              {row("barcode", ti.barcode)}
+              {row("issueNumber", ti.issue_number)}
+              {row("issueDate", ti.issue_date)}
+              {row("authorityName", ti.authority_name_lo)}
+              {row("rightType", m(`right_${ti.right_type}` as MessageKey))}
+              {row("acquisitionMethod", ti.acquisition_method ? m(`acq_${ti.acquisition_method}` as MessageKey) : null)}
+              {row("plotNo", ti.plot_no)}
+              {row("deedArea", ti.deed_area_sqm ? `${Number(ti.deed_area_sqm).toLocaleString()} m²` : null, "deed-area")}
+              {row("surveyArea", ti.survey_area_sqm)}
+              <View testID="deed-parties">
+                {ti.parties.map((p, i) => (
+                  <Text key={i} style={{ lineHeight: 22 }}>
+                    {m(`tprole_${p.role}` as MessageKey)}: {p.name_lo}{p.share_pct ? ` (${Number(p.share_pct)}%)` : ""}
+                  </Text>
+                ))}
+              </View>
+              {!locked && <Button testID="edit-deed" kind="secondary" title={m("editDeed")} onPress={() => { setDraft(fromTitle(ti)); setEditing(true); }} />}
+            </Card>
+            <Card testID="verification">
+              <Text style={styles.h2}>{m("verificationTitle")}</Text>
+              {DEED_DOMAINS.map((d) => (
+                <View key={d} testID={`vs-${d}`} style={{ flexDirection: "row", justifyContent: "space-between", gap: 8 }}>
+                  <Text style={{ flex: 1, lineHeight: 22 }}>{m(`dom_${d}` as MessageKey)}</Text>
+                  <Text style={ti.verification[d] === "VERIFIED" ? { fontWeight: "600", color: colors.brand } : undefined}>
+                    {m(`vs_${ti.verification[d] ?? "UNVERIFIED"}` as MessageKey)}
+                  </Text>
+                </View>
+              ))}
+            </Card>
+          </>
+        )}
+
+        {editing && (
+          <>
+            <DeedFields value={draft} onChange={setDraft} lang={lang} />
+            <Button testID="save-deed" title={m("saveDeed")} disabled={!deedReady(draft)} onPress={() => void save()} />
+            <Button testID="cancel-deed" kind="secondary" title={m("cancel")} onPress={() => setEditing(false)} />
+          </>
+        )}
+
+        {ti && <DocumentsList subjectType="TITLE" subjectId={ti.id} lang={lang} testID="deed-docs" title="deedDocuments" hint="deedDocumentsHint" />}
+        <DocumentsList subjectType="ASSET" subjectId={asset.id} lang={lang} testID="asset-docs" title="sitePhotos" hint="sitePhotosHint" />
+      </ScrollView>
+    </SafeAreaView>
+  );
+}

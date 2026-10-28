@@ -14,6 +14,7 @@ import {
   initialPickerState,
   pickerReducer,
   type AdminUnit,
+  type ConfirmedLocation,
   type GeoJsonFeatureCollection,
   type Point,
 } from "@proptech/api-client";
@@ -82,8 +83,14 @@ function UnitPicker({ testID, label, units, value, onChange, lang, placeholder, 
   );
 }
 
-export function LocationPickerScreen({ headerRight }: { headerRight?: ReactNode } = {}) {
-  const [lang, setLang] = useState<Lang>("lo");
+/**
+ * Standalone (home screen) or embedded in a flow: with `onConfirm`, the confirmed location is
+ * handed to the caller instead of being shown, and the caller's language and title are used.
+ */
+export function LocationPickerScreen({ headerRight, onConfirm, initialLang = "lo", title }: {
+  headerRight?: ReactNode; onConfirm?: (location: ConfirmedLocation, label: string) => void; initialLang?: Lang; title?: string;
+} = {}) {
+  const [lang, setLang] = useState<Lang>(initialLang);
   const [state, dispatch] = useReducer(pickerReducer, initialPickerState);
   const [provinces, setProvinces] = useState<AdminUnit[]>([]);
   const [districts, setDistricts] = useState<AdminUnit[]>([]);
@@ -142,12 +149,17 @@ export function LocationPickerScreen({ headerRight }: { headerRight?: ReactNode 
         geometry: { type: "Point", coordinates: [state.point.lon, state.point.lat] } }] }
     : EMPTY as unknown as GeoJSON.FeatureCollection;
   const suggestion = state.suggestion?.result;
-  const confirmed = confirmedLocation(state);
+  const confirmed = useMemo(() => confirmedLocation(state), [state]);
+  useEffect(() => {
+    if (!confirmed || !onConfirm) return;
+    const names = [state.village, state.district, state.province].filter(Boolean).map((u) => displayName(u!, lang).text);
+    onConfirm(confirmed, names.join(", "));
+  }, [confirmed]); // eslint-disable-line react-hooks/exhaustive-deps -- report each confirmation once
 
   return (
     <SafeAreaView style={styles.screen} edges={["top", "left", "right"]}>
       <View style={styles.header}>
-        <Text style={styles.title} accessibilityRole="header">{m("title")}</Text>
+        <Text style={styles.title} accessibilityRole="header">{title ?? m("title")}</Text>
         {headerRight}
         <Pressable accessibilityRole="button" accessibilityLabel="Switch language"
           onPress={() => setLang(lang === "lo" ? "en" : "lo")} style={styles.langButton}>
@@ -246,7 +258,7 @@ export function LocationPickerScreen({ headerRight }: { headerRight?: ReactNode 
         >
           <Text style={styles.primaryText}>{m("confirm")}</Text>
         </Pressable>
-        {confirmed && (
+        {confirmed && !onConfirm && (
           <View testID="confirmed" style={styles.ok}>
             <Text style={styles.bold}>✓ {m("confirmed")}</Text>
             <Text style={styles.small}>{JSON.stringify(confirmed)}</Text>

@@ -7,12 +7,13 @@ import { styles } from "../src/ui";
 
 function Links({ lang }: { lang: Lang }) {
   const router = useRouter();
-  const go = (path: "/profile" | "/organizations" | "/invitations/accept", key: "navProfile" | "navOrganizations" | "haveCode") => (
+  const go = (path: "/profile" | "/organizations" | "/assets" | "/invitations/accept",
+    key: "navProfile" | "navOrganizations" | "navAssets" | "haveCode") => (
     <Pressable testID={`nav-${key}`} accessibilityRole="link" onPress={() => router.push(path)}>
       <Text style={styles.link}>{t(lang, key)}</Text>
     </Pressable>
   );
-  return <>{go("/profile", "navProfile")}{go("/organizations", "navOrganizations")}{go("/invitations/accept", "haveCode")}</>;
+  return <>{go("/profile", "navProfile")}{go("/organizations", "navOrganizations")}{go("/assets", "navAssets")}{go("/invitations/accept", "haveCode")}</>;
 }
 
 export default function Account() {

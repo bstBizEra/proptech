@@ -354,6 +354,9 @@ const en = {
   errAlreadyLinked: "You already have a request or a link for this deed.",
   queueAssetRequests: "Requests to join a registered asset",
   originRequest: "Request on an existing asset",
+  next: "Next",
+  back: "Back",
+  uploadOnWeb: "To add deed images or photos, use PropTech on the web for now. You can open documents here.",
 } as const;
 
 export type MessageKey = keyof typeof en;
@@ -707,6 +710,9 @@ const lo: Record<MessageKey, string> = {
   errAlreadyLinked: "ທ່ານມີຄຳຂໍ ຫຼື ການເຊື່ອມໂຍງກັບໃບຕາດິນນີ້ແລ້ວ.",
   queueAssetRequests: "ຄຳຂໍເຂົ້າຮ່ວມຊັບສິນທີ່ລົງທະບຽນແລ້ວ",
   originRequest: "ຄຳຂໍຕໍ່ຊັບສິນທີ່ມີຢູ່ແລ້ວ",
+  next: "ຕໍ່ໄປ",
+  back: "ກັບຄືນ",
+  uploadOnWeb: "ເພື່ອເພີ່ມຮູບໃບຕາດິນ ຫຼື ຮູບສະຖານທີ່, ກະລຸນາໃຊ້ PropTech ໃນເວັບໄປກ່ອນ. ທ່ານສາມາດເປີດເອກະສານໄດ້ທີ່ນີ້.",
 };
 
 const catalogs: Record<Lang, Record<MessageKey, string>> = { en, lo };

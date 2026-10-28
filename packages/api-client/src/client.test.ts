@@ -90,6 +90,24 @@ describe("customer client", () => {
     expect(seen[0]!.url).toBe("http://api.test/api/v1/organizations/org-1/invitations/inv-9/revoke");
   });
 
+  it("addresses assets, link requests and documents by path and query", async () => {
+    const { seen, api } = capture(200, []);
+    await api.asset("a-1");
+    await api.documents("TITLE", "t-1");
+    await api.requestLink({ ltd_number: "123456 16 001 0021", holder_party_id: "p-1", my_role: "CO_OWNER" });
+    expect(seen.map((s) => `${s.method} ${s.url}`)).toEqual([
+      "GET http://api.test/api/v1/assets/a-1",
+      "GET http://api.test/api/v1/documents?subject_type=TITLE&subject_id=t-1",
+      "POST http://api.test/api/v1/asset-claims",
+    ]);
+  });
+
+  it("withdraws a request with a 204", async () => {
+    const { seen, api } = capture(204, null);
+    await expect(api.withdrawRequest("r-1")).resolves.toBeUndefined();
+    expect(seen[0]!.url).toBe("http://api.test/api/v1/asset-claims/r-1/withdraw");
+  });
+
   it("returns null for a missing profile instead of failing", async () => {
     const { api } = capture(404, { detail: "no profile yet" });
     await expect(api.profile()).resolves.toBeNull();

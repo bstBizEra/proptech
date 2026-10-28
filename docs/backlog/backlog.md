@@ -61,6 +61,7 @@
 | S-E2-04 | Admin review console (web) for mandates and verification levels | FR-PRO-03 | E2E: admin verifies, owner sees VERIFIED — **DONE (WP-0014)** queues, evidence + reason, decision history |
 | S-E2-05 | Invite a representative (privacy-safe: invitation code, no person search) | FR-PRO-02 | E2E: invitee accepts; non-invitee cannot — **DONE (WP-0014)** one-time codes, throttled, inviter provenance |
 | S-E2-06 | Mobile profile + company screens | FR-PRO-01/02 | jest screen tests — **DONE (WP-0015)** incl. invitations and accept; registered address web-only |
+| S-E4-05 | Mobile asset screens: portfolio, detail with deed + review status, 3-step registration (map picker + Sections 01–08), link requests | FR-AST-01..04, FR-TTL-01/02 | jest screen tests + live smoke — **DONE (WP-0020)**; document upload (camera/files) next |
 | S-E7-04 | Market-evidence aggregation domain module (MKT-R1-1.0) | FR-MKT-03..05 | **DONE (WP-0008)** — hand-derived vector, poisoning, insufficiency tests |
 | S-E7-05 | Criteria catalog, POI level and building depreciation (RS-MVP-1.0) | FR-VAL-07..09 | **DONE (WP-0008)** — catalog, guard-band, POI, depreciation tests |
 | S-E7-06 | Price-observation persistence + submission API (URL + screenshot evidence, redaction status), market-dataset versioning | FR-MKT-01/02/05 | evidence-required test; dataset-digest recompute test |

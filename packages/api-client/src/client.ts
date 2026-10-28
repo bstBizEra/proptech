@@ -29,6 +29,9 @@ export type Title = components["schemas"]["Title"];
 export type AdminTitle = components["schemas"]["AdminTitle"];
 export type AssetClaim = components["schemas"]["AssetClaim"];
 export type ClaimRequest = components["schemas"]["ClaimRequest"];
+export type ClaimRequestIn = components["schemas"]["ClaimRequestIn"];
+export type StoredDocument = components["schemas"]["Document"];
+export type DocumentSubject = "PARTY" | "MANDATE" | "TITLE" | "ASSET" | "ASSET_RELATIONSHIP";
 
 export interface GeoJsonFeatureCollection {
   type: "FeatureCollection";
@@ -218,6 +221,22 @@ export function createCustomerApi(
       runVoid(client.POST("/api/v1/organizations/{org_id}/invitations/{invitation_id}/revoke",
         { params: { path: { org_id: id, invitation_id: invitationId } } })),
     acceptInvitation: (code: string) => run(client.POST("/api/v1/invitations/accept", { body: { code } })),
+    // Assets and land title deeds (FR-AST, FR-TTL)
+    assets: () => run(client.GET("/api/v1/assets")),
+    asset: (id: string) => run(client.GET("/api/v1/assets/{asset_id}", { params: { path: { asset_id: id } } })),
+    createAsset: (body: AssetIn) => run(client.POST("/api/v1/assets", { body })),
+    saveTitle: (id: string, body: TitleIn) =>
+      run(client.PUT("/api/v1/assets/{asset_id}/title", { params: { path: { asset_id: id } }, body })),
+    // Requests to be linked to an already-registered deed (FR-AST-02 claim path)
+    assetRequests: () => run(client.GET("/api/v1/asset-claims")),
+    requestLink: (body: ClaimRequestIn) => run(client.POST("/api/v1/asset-claims", { body })),
+    withdrawRequest: (id: string) =>
+      runVoid(client.POST("/api/v1/asset-claims/{request_id}/withdraw", { params: { path: { request_id: id } } })),
+    // Evidence: list what I may see on a subject; open one through a short-lived signed URL
+    documents: (subject_type: DocumentSubject, subject_id: string) =>
+      run(client.GET("/api/v1/documents", { params: { query: { subject_type, subject_id } } })),
+    documentUrl: (id: string) =>
+      run(client.POST("/api/v1/documents/{document_id}/url", { params: { path: { document_id: id } } })),
   };
 }
 

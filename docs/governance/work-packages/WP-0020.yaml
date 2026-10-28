@@ -1,0 +1,55 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0020
+stage: 8
+objective: "Mobile asset screens: portfolio, asset detail with the deed and its review status, three-step registration (who/what → map location → deed Sections 01–08) and requests to be linked to an already-registered deed — on the APIs delivered in WP-0017 and WP-0019."
+outcome: "A customer on Android or iOS sees their assets and relationship status, registers an asset with the land title deed, corrects an unreviewed deed, opens stored deed images, and — when the deed is already registered — asks to be linked instead; same rules and payload as the web."
+problem: "Assets and deeds were web-only; most Lao users are mobile-first. Operator directive 2026-10-28: 'start the mobile asset screens'."
+scope:
+  in:
+    - "packages/api-client: deed.ts (draft, toPayload, fromTitle, deedReady, ltdDigits, roles/types/domains) moved from the web form and shared; asset, request and document methods on the native client; unit tests"
+    - "apps/mobile: AssetsScreen, AssetScreen, NewAssetScreen (embedded LocationPickerScreen), AssetRequestsScreen, DeedFields, DocumentsList, useHolders; routes under app/assets; account navigation"
+    - "apps/mobile/__tests__/assets.test.tsx (11); packages/i18n: next, back, uploadOnWeb"
+  out:
+    - "Document upload on mobile (camera / file picker needs new native modules and a capture-privacy design) — documents are view-only on mobile in this WP"
+    - "Native date pickers (dates are typed as YYYY-MM-DD and validated by the API)"
+    - "Admin review on mobile (reviewers work on web)"
+requirements: ["FR-AST-01", "FR-AST-02", "FR-AST-03", "FR-AST-04", "FR-TTL-01", "FR-TTL-02", "FR-DOC-01", "NFR-I18-01", "NFR-SEC-02"]
+risks:
+  - "RISK: client gates (locked deed, company only when VERIFIED, deed readiness) are conveniences — the API rules (WP-0017/0019, mutation-tested) are the controls"
+  - "RISK: payload drift between web and mobile — mitigated: one shared toPayload, tested in the client package and used by both apps"
+authority:
+  risk_class: R1
+  grant: "Operator directive 2026-10-28; client-only change on existing, tested APIs; no schema, contract or authorization change"
+  protected_surfaces_touched: ["web deed form (logic moved to the shared package — web E2E regression)", "mobile location picker (embedded mode added — existing picker tests)"]
+roles:
+  proposer: "Product Strategist + UX and Service Designer (this runtime)"
+  implementer: "Implementation Agents — mobile, shared client (this runtime)"
+  reviewer: "Deterministic gates: typecheck, unit/screen tests, 8/8 mutants killed, live smoke, web E2E regression"
+  verifier: "CI clients (typecheck, unit tests, contract drift, web build, mobile bundles) and web-e2e on the pushed revision"
+  conflict_analysis: "Single runtime; no new control is introduced — every rule shown on mobile is enforced by the API and was mutation-tested in earlier WPs."
+dependencies:
+  - ref: "WP-0017 asset + title API"
+    status: MET
+  - ref: "WP-0019 claim-existing request API"
+    status: MET
+  - ref: "WP-0015 mobile customer client"
+    status: MET
+budget:
+  timebox: "one advancement round"
+  retry_limit: 3
+  circuit_breaker: "Any web regression from the shared deed module aborts merge"
+acceptance_criteria:
+  - "Portfolio lists my assets with deed number, area, location and my role/status, and links to detail, registration and requests"
+  - "Detail shows parties, the deed, warnings and the nine review states; an unreviewed deed can be corrected; any VERIFIED section locks it"
+  - "Documents are listed per subject; only scan-clean files open, through a signed URL; upload is pointed to the web"
+  - "Registration: holder (myself + VERIFIED companies only), role, type → embedded map picker → deed; submit only when the deed's required fields are valid; spouse has no share; same payload as web"
+  - "A duplicate deed shows the reason and turns into a link request; requests can be sent, withdrawn and opened once linked; nothing about the asset is shown while pending"
+  - "Web E2E unchanged; Android and iOS bundles build"
+evidence_obligations:
+  - "ROUND-0017 totals; mutation results; live smoke; CI run ids"
+rollback: "git revert (client-only)"
+completion_conditions:
+  - "Acceptance criteria pass on pushed revision with all CI jobs green"
+invalidation_conditions:
+  - "Change to the asset, title, request or documents API contract without updating the shared client"
+status: DONE

@@ -1,9 +1,27 @@
 /** Small shared building blocks for the signed-in screens (same look as AccountScreen). */
 
+import type { Lang } from "@proptech/i18n";
 import type { ReactNode } from "react";
 import { Pressable, StyleSheet, Text, TextInput, View, type TextInputProps } from "react-native";
 
 export const colors = { brand: "#0f5c8c", line: "#d8dee6", muted: "#5b6672", warn: "#fff6e0", ok: "#e7f6ec", bg: "#f7f8fa" };
+
+export const when = (iso: string, lang: Lang) =>
+  new Date(iso).toLocaleString(lang === "lo" ? "lo-LA" : "en-GB", { dateStyle: "medium", timeStyle: "short" });
+
+/** A checkbox row (accessible). */
+export function Check({ label, checked, onChange, testID }: { label: string; checked: boolean; onChange: (v: boolean) => void; testID: string }) {
+  return (
+    <Pressable testID={testID} accessibilityRole="checkbox" accessibilityState={{ checked }} onPress={() => onChange(!checked)}
+      style={{ flexDirection: "row", gap: 10, alignItems: "center", paddingVertical: 6 }}>
+      <View style={{ width: 22, height: 22, borderRadius: 4, borderWidth: 2, borderColor: colors.brand,
+        backgroundColor: checked ? colors.brand : "#fff", alignItems: "center", justifyContent: "center" }}>
+        {checked && <Text style={{ color: "#fff", fontWeight: "700" }}>✓</Text>}
+      </View>
+      <Text style={{ flex: 1, lineHeight: 22 }}>{label}</Text>
+    </Pressable>
+  );
+}
 
 export function Card({ children, testID }: { children: ReactNode; testID?: string }) {
   return <View testID={testID} style={styles.card}>{children}</View>;
