@@ -82,7 +82,8 @@ export function AssetRequestsScreen() {
               </Card>
               {q.status === "REQUESTED" && (
                 <DocumentsList subjectType="ASSET_RELATIONSHIP" subjectId={q.id} lang={lang} testID={`req-docs-${ltdDigits(q.ltd_display)}`}
-                  title="requestEvidence" hint="requestEvidenceHint" />
+                  title="requestEvidence" hint="requestEvidenceHint"
+                  types={["LAND_TITLE_DEED", "PERSONAL_ID", "AUTHORIZATION_LETTER", "OTHER"]} />
               )}
             </View>
           ))}

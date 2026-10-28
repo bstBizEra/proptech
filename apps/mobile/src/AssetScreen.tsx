@@ -122,8 +122,10 @@ export function AssetScreen({ id }: { id: string }) {
         )}
 
         {ti && !editing && <ValuationPanel assetId={asset.id} lang={lang} />}
-        {ti && <DocumentsList subjectType="TITLE" subjectId={ti.id} lang={lang} testID="deed-docs" title="deedDocuments" hint="deedDocumentsHint" />}
-        <DocumentsList subjectType="ASSET" subjectId={asset.id} lang={lang} testID="asset-docs" title="sitePhotos" hint="sitePhotosHint" />
+        {ti && <DocumentsList subjectType="TITLE" subjectId={ti.id} lang={lang} testID="deed-docs" title="deedDocuments" hint="deedDocumentsHint"
+          types={["LAND_TITLE_DEED", "OTHER"]} />}
+        <DocumentsList subjectType="ASSET" subjectId={asset.id} lang={lang} testID="asset-docs" title="sitePhotos" hint="sitePhotosHint"
+          types={["SITE_PHOTO", "OTHER"]} />
       </ScrollView>
     </SafeAreaView>
   );

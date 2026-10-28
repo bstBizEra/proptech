@@ -1,8 +1,9 @@
 """Evidence documents API (WP-0016; FR-DOC-01..03).
 
 Upload is a raw request body (no multipart parser), at most MAX_BYTES, with the subject
-and type in the query string. The API decides the media type from the bytes, scans the
-file, stores it under a key that carries no personal data, and links it to the subject.
+and type in the query string. The API decides the media type from the bytes, removes
+location metadata from images (evidence/metadata.py), scans the file, stores it under a key
+that carries no personal data, and links it to the subject.
 
 Who may see a document:
 - a person's own documents and documents on their own mandate: that person;
@@ -31,6 +32,7 @@ from sqlalchemy import Connection, text
 from proptech_api.customer.router import Caller, _person_party_id, _require_admin, caller, transaction
 from proptech_api.evidence.citations import scoped_documents
 from proptech_api.evidence.content import EXTENSIONS, MAX_BYTES, Rejected, safe_filename, sniff
+from proptech_api.evidence.metadata import strip_location
 from proptech_api.evidence.scanner import Scanner, ScannerUnavailable, get_scanner
 from proptech_api.evidence.storage import URL_TTL_SECONDS, ObjectStore, get_store
 from proptech_api.reference.db import get_connection
@@ -186,6 +188,7 @@ def _store_document(data: bytes, subject_type: str, subject_id: uuid.UUID, docum
         media_type = sniff(data)
     except Rejected as r:
         raise HTTPException(status_code=415, detail={"code": r.code, "detail": r.detail}) from None
+    data, metadata_removed = strip_location(data, media_type)   # before hashing: the digest is of what is kept
 
     digest = hashlib.sha256(data).hexdigest()
     verdict = None
@@ -221,7 +224,7 @@ def _store_document(data: bytes, subject_type: str, subject_id: uuid.UUID, docum
                                   {"h": digest, "a": c.account.id}).first()
             audit = {"document_id": str(doc_id), "document_type": document_type, "sha256": digest,
                      "size_bytes": len(data), "media_type": media_type, "subject_type": subject_type,
-                     "subject_id": str(subject_id), "scan_status": row["status"]}
+                     "subject_id": str(subject_id), "scan_status": row["status"], "metadata_removed": metadata_removed}
             if infected:
                 c.audit(conn, "DOCUMENT_REJECTED_MALWARE", "document", doc_id,
                         after={**audit, "signature": verdict.signature})

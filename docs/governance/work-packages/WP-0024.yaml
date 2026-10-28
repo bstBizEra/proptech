@@ -1,0 +1,63 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0024
+stage: 8
+objective: "Mobile deed capture: take or choose a photo, or choose a PDF/image file, and attach it to a deed, an asset (site photo) or a link request from the phone — with photo location metadata removed on the server for every client, and no temporary copies left on the device."
+outcome: "A customer on Android or iOS photographs every page of the land title deed and the site and attaches them where reviewers need them, without leaking where or when the photo was taken; the stored evidence is exactly what is hashed, scanned and served."
+problem: "Uploads were web-only (Round 17 open item) while most Lao users are mobile-first; phone photos carry EXIF GPS (the person's position, often their home) that the evidence pipeline stored unchanged from any client. Operator directive 2026-10-28: 'start the mobile deed capture'."
+scope:
+  in:
+    - "apps/api: evidence/metadata.py — strip EXIF GPS (pointer removed, directory and values zeroed, orientation kept), XMP and IPTC from JPEG; GPS and XMP from PNG (CRC recomputed); unparseable EXIF dropped whole (fail closed); applied in upload before hashing, scanning and storage; audited as metadata_removed"
+    - "apps/api/tests: test_evidence_metadata.py (12) with fixtures produced by an independent tool (Pillow 11.3.0); CI db-tests list"
+    - "packages/api-client: uploadDocument (raw octet-stream body), DocumentType; tests"
+    - "apps/mobile: capture.ts (camera, photo library, document picker; JPEG re-encode without metadata, 2400 px long-edge cap, cache-only cleanup); DocumentsList upload controls on deed, site and link-request documents; app.json permission texts (no microphone)"
+    - "apps/mobile/__tests__/documents.test.tsx (11); packages/i18n: takePhoto, choosePhoto, photoPrivacy, cameraDenied (uploadOnWeb retired)"
+    - "Dependencies (Expo SDK 57 recommended, pinned exactly, all ≥ 22 days old): expo-image-picker 57.0.20, expo-document-picker 57.0.3, expo-image-manipulator 57.0.21, expo-file-system 57.0.7"
+  out:
+    - "PDF metadata rewriting (scanned deeds are images inside the PDF; recorded limitation)"
+    - "Multi-page capture flow / document edge detection / OCR of Sections 01–08"
+    - "Offline upload queue"
+    - "Running on a physical device or emulator (TCP-C1)"
+requirements: ["FR-DOC-01", "FR-DOC-03", "FR-TTL-01", "FR-AST-02", "NFR-SEC-02", "NFR-I18-01"]
+risks:
+  - "RISK: stored evidence bytes now differ from the uploaded bytes for images with metadata — mitigated: the digest, size, scan and storage all bind the cleaned bytes; the removal is audited per document; pixel data is never touched (verified independently with Pillow)"
+  - "RISK: a malformed EXIF parse could leak or corrupt — mitigated: bounds-checked parser, any doubt drops the whole EXIF block (fail closed); 13/13 server mutants killed"
+  - "RISK: deleting user files on the device — mitigated: only URIs inside the app cache are ever deleted; a gallery URI is pinned by a test"
+  - "RISK: new native modules — Expo SDK 57 recommended versions, exactly pinned; Android/iOS bundles build; device run still open (TCP-C1)"
+authority:
+  risk_class: R2
+  grant: "Operator directive 2026-10-28; Mandate invariant 10 (data minimization). Shared evidence path changes what is stored for images — impact analysis, compatibility (no API contract change; web uploads unchanged in shape), independent verification, rollback by revert"
+  protected_surfaces_touched: ["evidence upload path (stored bytes, digest, audit)", "mobile documents list", "mobile native dependency set"]
+roles:
+  proposer: "Security and Privacy Agent + Product Strategist (this runtime)"
+  implementer: "Implementation Agents — API, shared client, mobile (this runtime)"
+  reviewer: "Deterministic gates: independent fixture producer and re-reader (Pillow), 28/28 mutants killed across server and client, live smoke through real S3 + ClamAV, web E2E regression"
+  verifier: "CI api, db-tests (incl. test_evidence_metadata.py), clients (typecheck, unit tests, contract drift, bundles) and web-e2e on the pushed revision"
+  conflict_analysis: "Single runtime; the control's correctness is checked by an independent producer/reader (Pillow) rather than by the parser's own output, and by mutants that remove each guard."
+dependencies:
+  - ref: "WP-0016 evidence pipeline"
+    status: MET
+  - ref: "WP-0020 mobile asset screens"
+    status: MET
+  - ref: "WP-0019 link-request evidence subject"
+    status: MET
+budget:
+  timebox: "one advancement round"
+  retry_limit: 3
+  circuit_breaker: "Any change to image pixel data, any surviving GPS byte, or any web upload regression aborts merge"
+acceptance_criteria:
+  - "JPEG: GPS pointer removed and every GPS directory and value byte zeroed; XMP and IPTC removed; orientation and other EXIF kept; pixel data identical; idempotent"
+  - "PNG: GPS removed from eXIf with a valid CRC; XMP iTXt removed"
+  - "Unparseable or unknown-typed EXIF is dropped whole, never passed through"
+  - "Upload hashes, scans, stores and serves only the cleaned bytes and audits what was removed"
+  - "Mobile: take photo (permission asked; refusal explained), choose photo, choose PDF/JPEG/PNG; photos re-encoded as JPEG without metadata, long edge ≤ 2400 px; device file names never sent for photos; files over 10 MB refused on the phone"
+  - "Every temporary copy in the app cache is deleted after reading — also on failure; nothing outside the cache is ever deleted"
+  - "Document type chosen per subject (deed: deed/other; site: site photo/other; request: deed, ID, authorization, other); list refreshes with scan status"
+  - "Web E2E unchanged; Android and iOS bundles build"
+evidence_obligations:
+  - "ROUND-0021 totals; mutation results; live smoke; CI run ids"
+rollback: "git revert (no schema change; already-stored cleaned images remain valid evidence)"
+completion_conditions:
+  - "Acceptance criteria pass on pushed revision with all CI jobs green"
+invalidation_conditions:
+  - "Change to the documents upload contract, the allowed media types, or a new image format admitted without a metadata rule"
+status: DONE

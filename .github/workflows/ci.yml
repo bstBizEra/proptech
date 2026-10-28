@@ -110,7 +110,7 @@ jobs:
           uv run pytest tests/test_reference_geo.py tests/test_identity_db.py tests/test_profiles_db.py tests/test_invitations_db.py \
             tests/test_evidence_db.py tests/test_evidence_integration.py tests/test_assets_db.py \
             tests/test_asset_requests_db.py tests/test_valuation_db.py \
-            tests/test_valuation_review_db.py
+            tests/test_valuation_review_db.py tests/test_evidence_metadata.py
 
   clients:
     name: Clients (typecheck, unit tests, contract drift, web build, mobile bundles)

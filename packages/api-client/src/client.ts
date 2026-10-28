@@ -39,6 +39,7 @@ export type ZoneMarket = components["schemas"]["ZoneMarket"];
 export type ReviewCase = components["schemas"]["ReviewCase"];
 export type ReviewProposal = components["schemas"]["Proposal"];
 export type ValuationRequest = Omit<components["schemas"]["EvaluationIn"], "currency"> & { currency?: "LAK" | "USD" | "THB" };
+export type DocumentType = paths["/api/v1/documents"]["post"]["parameters"]["query"]["document_type"];
 export type DocumentSubject = "PARTY" | "MANDATE" | "TITLE" | "ASSET" | "ASSET_RELATIONSHIP" | "PRICE_OBSERVATION" | "EVALUATION";
 
 export interface GeoJsonFeatureCollection {
@@ -254,6 +255,14 @@ export function createCustomerApi(
       run(client.GET("/api/v1/documents", { params: { query: { subject_type, subject_id } } })),
     documentUrl: (id: string) =>
       run(client.POST("/api/v1/documents/{document_id}/url", { params: { path: { document_id: id } } })),
+    /** Raw bytes, no multipart; the API decides the media type from the bytes and strips image location metadata. */
+    uploadDocument: (subject_type: DocumentSubject, subject_id: string, document_type: DocumentType, filename: string,
+      bytes: Uint8Array) =>
+      run(client.POST("/api/v1/documents", {
+        params: { query: { subject_type, subject_id, document_type, filename } },
+        body: bytes as unknown as string, bodySerializer: (b: unknown) => b as BodyInit,
+        headers: { "Content-Type": "application/octet-stream" },
+      })),
     // Indicative valuation on a verified asset (VS-2, FR-VAL); results are never overwritten
     valuationEligibility: (assetId: string) =>
       run(client.GET("/api/v1/assets/{asset_id}/valuation-eligibility", { params: { path: { asset_id: assetId } } })),

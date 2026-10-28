@@ -502,7 +502,10 @@ const en = {
   decision_RETURN: "Returned",
   caseClosed: "This case is closed.",
   openResult: "Open the issued result",
-  uploadOnWeb: "To add deed images or photos, use PropTech on the web for now. You can open documents here.",
+  takePhoto: "Take photo",
+  choosePhoto: "Choose photo",
+  photoPrivacy: "Location data is removed from photos before they are stored.",
+  cameraDenied: "Camera access is off. Allow it in your phone's settings, or choose a photo instead.",
 } as const;
 
 export type MessageKey = keyof typeof en;
@@ -1004,7 +1007,10 @@ const lo: Record<MessageKey, string> = {
   decision_RETURN: "ສົ່ງຄືນແລ້ວ",
   caseClosed: "ກໍລະນີນີ້ປິດແລ້ວ.",
   openResult: "ເປີດຜົນທີ່ອອກແລ້ວ",
-  uploadOnWeb: "ເພື່ອເພີ່ມຮູບໃບຕາດິນ ຫຼື ຮູບສະຖານທີ່, ກະລຸນາໃຊ້ PropTech ໃນເວັບໄປກ່ອນ. ທ່ານສາມາດເປີດເອກະສານໄດ້ທີ່ນີ້.",
+  takePhoto: "ຖ່າຍຮູບ",
+  choosePhoto: "ເລືອກຮູບ",
+  photoPrivacy: "ຂໍ້ມູນສະຖານທີ່ຖ່າຍຮູບ ຈະຖືກລຶບອອກຈາກຮູບກ່ອນບັນທຶກ.",
+  cameraDenied: "ບໍ່ໄດ້ອະນຸຍາດໃຫ້ໃຊ້ກ້ອງ. ກະລຸນາອະນຸຍາດໃນການຕັ້ງຄ່າໂທລະສັບ ຫຼື ເລືອກຮູບແທນ.",
 };
 
 const catalogs: Record<Lang, Record<MessageKey, string>> = { en, lo };

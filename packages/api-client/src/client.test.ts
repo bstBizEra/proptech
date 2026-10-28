@@ -103,6 +103,25 @@ describe("customer client", () => {
     expect(JSON.parse(seen[3]!.body).currency).toBe("USD");
   });
 
+  it("uploads raw bytes with subject, type and name in the query", async () => {
+    const seen: { url: string; type: string | null; body: Uint8Array }[] = [];
+    const fetchImpl = (async (req: Request) => {
+      seen.push({ url: req.url, type: req.headers.get("Content-Type"), body: new Uint8Array(await req.arrayBuffer()) });
+      return new Response(JSON.stringify({ id: "d1" }), { status: 201, headers: { "Content-Type": "application/json" } });
+    }) as unknown as typeof fetch;
+    const api = createCustomerApi("http://api.test", async () => "t", fetchImpl);
+    await api.uploadDocument("TITLE", "t-1", "LAND_TITLE_DEED", "ໃບຕາດິນ 1.jpg", new Uint8Array([0xff, 0xd8, 0xff, 0x00]));
+    expect(seen[0]!.url).toBe("http://api.test/api/v1/documents?subject_type=TITLE&subject_id=t-1&document_type=LAND_TITLE_DEED"
+      + `&filename=${encodeURIComponent("ໃບຕາດິນ 1.jpg")}`);
+    expect(seen[0]!.type).toBe("application/octet-stream");
+    expect([...seen[0]!.body]).toEqual([0xff, 0xd8, 0xff, 0x00]);       // bytes as-is, not JSON
+  });
+
+  it("maps upload refusals", () => {
+    expect(errorKey(413, { detail: "too big" })).toBe("errFileTooLarge");
+    expect(errorKey(415, { detail: { code: "UNSUPPORTED_TYPE" } })).toBe("errUnsupportedFile");
+  });
+
   it("formats money in whole kip and cents otherwise", () => {
     expect(money("1089000000.0000", "LAK")).toBe("1,089,000,000 LAK");
     expect(money(12.5, "USD")).toBe("12.50 USD");

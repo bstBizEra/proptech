@@ -157,7 +157,7 @@ test("documents open through a signed URL; rejected files cannot be opened; uplo
   await waitFor(() => expect(open).toHaveBeenCalledWith("https://s3.test/signed"));
   expect(calls.filter((c) => c.path.startsWith("/documents?")).map((c) => c.path))
     .toEqual(["/documents?subject_type=TITLE&subject_id=t1", "/documents?subject_type=ASSET&subject_id=" + ASSET]);
-  expect(within(deedDocs).getByTestId("upload-on-web")).toHaveTextContent(part(lo("uploadOnWeb")));
+  expect(within(deedDocs).getByTestId("deed-docs-privacy")).toHaveTextContent(part(lo("photoPrivacy")));   // capture: documents.test
 });
 
 test("an asset that is not mine looks the same as a missing one", async () => {
