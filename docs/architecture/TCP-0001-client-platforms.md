@@ -72,6 +72,28 @@ display server results, with the indicative-only disclaimer, and only collect in
 
 ## Conditions
 
+**Status (2026-10-28, ROUND-0008):**
+
+| Condition | Status | Evidence |
+| --- | --- | --- |
+| TCP-C1 | **PARTIAL.** Web PoC is done. Mobile is proven up to production JS bundles and screen tests | Playwright 8/8 against the real API + PostGIS (desktop and Pixel 7 viewports). Expo screen tests 4/4. Android and iOS Hermes bundles build. **Open:** physical Android device and iOS simulator run (needs a device or macOS runner) |
+| TCP-C2 | OPEN | Needs a low-end Android device |
+| TCP-C3 | **PARTIAL.** Web is done | Lao UI renders and shapes correctly in Chromium (`docs/design/screens/`). Native rendering is open, and so is a native-speaker review of the UI strings |
+| TCP-C4 | OPEN (external credential) | Operator's store accounts |
+
+**Version note:** the PoC pins **Expo SDK 57.0.29 (React Native 0.86.3, React 19.2.3)**.
+SDK 58 was rejected for now because its bundled module map pins `react-native 0.88.0-rc.4`,
+a release candidate. The web app uses the same React version, so the monorepo has one React.
+Pinned exact versions: Next.js 16.4.1, MapLibre GL JS 6.14.0, MapLibre RN 11.5.0,
+TypeScript 5.9.3. All were published at least two weeks before adoption.
+
+**Integration findings (PoC value):**
+- MapLibre GL JS 6 loads its web worker by URL, and the Next.js bundler does not emit it. A build step copies the worker into `public/`, and `setWorkerUrl` points at it. Without this, maps never render in production builds.
+- pnpm's default `auto-install-peers` pulled React Native 0.88-era packages next to RN 0.86. It is now disabled, and the needed peers are pinned explicitly.
+
+### Original conditions
+
+
 - **TCP-C1:** proof-of-concept screen. Map pick → `/reference/locate` → confirmation, on a physical Android device and an iOS simulator.
 - **TCP-C2:** cold start ≤ 3 s and first map render ≤ 2 s on a low-end Android device (2 GB RAM class).
 - **TCP-C3:** Lao text renders correctly (shaping and line-break) in UI text and map labels on both platforms.

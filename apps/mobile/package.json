@@ -1,0 +1,48 @@
+{
+  "name": "@proptech/mobile",
+  "version": "0.1.0",
+  "private": true,
+  "main": "expo-router/entry",
+  "scripts": {
+    "start": "expo start",
+    "android": "expo run:android",
+    "ios": "expo run:ios",
+    "typecheck": "tsc --noEmit",
+    "test": "jest",
+    "bundle": "expo export --platform android --platform ios --output-dir dist"
+  },
+  "dependencies": {
+    "@maplibre/maplibre-react-native": "11.5.0",
+    "@proptech/api-client": "workspace:*",
+    "@proptech/i18n": "workspace:*",
+    "@react-native-picker/picker": "2.11.4",
+    "expo": "57.0.29",
+    "expo-constants": "57.0.22",
+    "expo-linking": "57.0.13",
+    "expo-location": "57.0.21",
+    "expo-router": "57.0.27",
+    "expo-status-bar": "57.0.1",
+    "react": "19.2.3",
+    "react-native": "0.86.3",
+    "react-native-safe-area-context": "5.7.0",
+    "react-native-screens": "4.26.2"
+  },
+  "devDependencies": {
+    "@react-native/jest-preset": "0.86.3",
+    "@react-native/metro-config": "0.86.3",
+    "@testing-library/react-native": "14.1.0",
+    "@types/geojson": "7946.0.16",
+    "@types/jest": "29.5.14",
+    "@types/react": "19.2.18",
+    "jest": "29.7.0",
+    "jest-expo": "57.0.6",
+    "test-renderer": "1.2.0",
+    "typescript": "5.9.3"
+  },
+  "jest": {
+    "preset": "jest-expo",
+    "transformIgnorePatterns": [
+      "node_modules/(?!((jest-)?react-native|@react-native(-community)?|expo(nent)?|@expo(nent)?/.*|expo-router|expo-modules-core|@maplibre|@proptech|openapi-fetch)/)"
+    ]
+  }
+}

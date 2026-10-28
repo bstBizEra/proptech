@@ -1,0 +1,36 @@
+@import "tailwindcss";
+
+:root {
+  --pt-bg: #f7f8fa;
+  --pt-surface: #ffffff;
+  --pt-ink: #16202c;
+  --pt-muted: #5b6878;
+  --pt-line: #d8dee6;
+  --pt-brand: #0f5c8c;
+  --pt-brand-ink: #ffffff;
+  --pt-accent: #c8102e;
+  --pt-warn-bg: #fff6e0;
+  --pt-ok-bg: #e7f6ec;
+  --pt-font: "Noto Sans Lao", "Noto Sans Lao UI", "Phetsarath OT", "Saysettha OT", system-ui, sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --pt-bg: #0f151c;
+    --pt-surface: #17202a;
+    --pt-ink: #e6edf3;
+    --pt-muted: #9aa8b6;
+    --pt-line: #2a3644;
+    --pt-brand: #4ea3d8;
+    --pt-brand-ink: #0b1218;
+    --pt-warn-bg: #3a2f12;
+    --pt-ok-bg: #12301d;
+  }
+}
+
+body {
+  background: var(--pt-bg);
+  color: var(--pt-ink);
+  font-family: var(--pt-font);
+  line-height: 1.6; /* Lao stacked vowels and tone marks need vertical room */
+}

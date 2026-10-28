@@ -18,3 +18,14 @@ node_modules/
 # OS / editor
 .DS_Store
 Thumbs.db
+# JS clients
+node_modules/
+.next/
+.expo/
+dist/
+apps/web/test-results/
+apps/web/playwright-report/
+*.tsbuildinfo
+next-env.d.ts
+apps/web/public/maplibre/
+expo-env.d.ts

@@ -1,0 +1,28 @@
+{
+  "expo": {
+    "name": "PropTech",
+    "slug": "proptech",
+    "scheme": "proptech",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "bundleIdentifier": "la.bst.proptech.dev",
+      "supportsTablet": false
+    },
+    "android": {
+      "package": "la.bst.proptech.dev"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "PropTech uses your location only when you tap “Use my location” to suggest the property's province, district and village."
+        }
+      ],
+      "@maplibre/maplibre-react-native"
+    ],
+    "experiments": { "typedRoutes": false }
+  }
+}

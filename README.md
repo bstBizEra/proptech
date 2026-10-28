@@ -24,7 +24,10 @@ evidence ([schema](contracts/schemas/evidence-receipt.schema.json)).
 
 | Path | Contents |
 | --- | --- |
-| `apps/api` | FastAPI domain API — includes the R1 deterministic valuation engine |
+| `apps/api` | FastAPI domain API — includes the R1 deterministic valuation engine and reference geography |
+| `apps/web` | Next.js customer/admin web app (MapLibre) — [TCP-0001](docs/architecture/TCP-0001-client-platforms.md) |
+| `apps/mobile` | Expo (React Native) app for Android + iOS (MapLibre RN) |
+| `packages/` | Shared TypeScript: generated API client + picker state (`api-client`), Lao/English catalogs (`i18n`) |
 | `contracts/` | Machine-readable contracts: governance schemas, valuation golden vectors |
 | `database/` | Alembic migrations (11 logical schemas, PostGIS) |
 | `infrastructure/compose` | Local stack (Podman): PostGIS 17/3.6, Redis, MinIO, OTel |
@@ -44,6 +47,27 @@ DATABASE_URL="postgresql+psycopg://proptech:<pw>@localhost:5433/proptech" \
 
 # tests (golden valuation vectors + guards + governance contracts)
 cd ../apps/api && uv sync --frozen --group dev && uv run pytest
+```
+
+### Clients (Node 22, pnpm 10)
+
+```bash
+pnpm install --frozen-lockfile
+pnpm gen:api                       # regenerate TS types from contracts/openapi/openapi.json
+pnpm -r typecheck && pnpm -r test
+
+# web — proxies /api/v1 to the API (default http://localhost:8000)
+cd apps/web && API_ORIGIN=http://localhost:8000 pnpm dev        # http://localhost:3000
+
+# mobile — needs Android Studio / Xcode (MapLibre is a native module, not Expo Go)
+cd apps/mobile && EXPO_PUBLIC_API_URL=http://10.0.2.2:8000 pnpm android   # or: pnpm ios
+```
+
+Load reference data once (provinces + districts; see `docs/research/lao-admin-boundaries-and-osm.md`):
+
+```bash
+cd apps/api && DATABASE_URL=... uv run python -m proptech_api.reference.load admin \
+  ../../database/seed/geo/lao-provinces.json ../../database/seed/geo/lao-districts-ngd-2019.geojson
 ```
 
 ## Status

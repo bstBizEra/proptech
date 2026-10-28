@@ -1,0 +1,217 @@
+"use client";
+
+import {
+  ApiError,
+  canConfirm,
+  confirmedLocation,
+  createReferenceApi,
+  initialPickerState,
+  pickerReducer,
+  type AdminUnit,
+  type GeoJsonFeatureCollection,
+  type Point,
+  type ReferenceApi,
+} from "@proptech/api-client";
+import { displayName, t, type Lang, type MessageKey } from "@proptech/i18n";
+import dynamic from "next/dynamic";
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
+
+// MapLibre touches `window`; render it on the client only.
+const LocationMap = dynamic(() => import("./LocationMap").then((m) => m.LocationMap), { ssr: false });
+
+const FAILURE_MESSAGE: Record<ApiError["failure"], MessageKey> = {
+  OUTSIDE_LAOS: "outsideLaos",
+  NOT_FOUND: "noDistrict",
+  NETWORK: "networkError",
+};
+
+function UnitSelect({ id, label, units, value, onChange, lang, placeholder, disabled, hideLabel }: {
+  id: string; label: string; units: AdminUnit[]; value: AdminUnit | null;
+  onChange: (u: AdminUnit | null) => void; lang: Lang; placeholder: string; disabled?: boolean; hideLabel?: boolean;
+}) {
+  return (
+    <div className="flex flex-col gap-1">
+      <label htmlFor={id} className={hideLabel ? "sr-only" : "text-sm font-medium"}>{label}</label>
+      <select
+        id={id}
+        className="rounded-md border border-[var(--pt-line)] bg-[var(--pt-surface)] px-3 py-2 disabled:opacity-50"
+        value={value?.id ?? ""}
+        disabled={disabled}
+        onChange={(e) => onChange(units.find((u) => u.id === e.target.value) ?? null)}
+      >
+        <option value="">{placeholder}</option>
+        {units.map((u) => {
+          const name = displayName(u, lang);
+          return <option key={u.id} value={u.id}>{name.text}{name.fallback ? " (EN)" : ""}</option>;
+        })}
+      </select>
+    </div>
+  );
+}
+
+export function LocationPicker() {
+  const [lang, setLang] = useState<Lang>("lo");
+  const [state, dispatch] = useReducer(pickerReducer, initialPickerState);
+  const [provinces, setProvinces] = useState<AdminUnit[]>([]);
+  const [districts, setDistricts] = useState<AdminUnit[]>([]);
+  const [villages, setVillages] = useState<AdminUnit[]>([]);
+  const [villageQuery, setVillageQuery] = useState("");
+  const [provinceShapes, setProvinceShapes] = useState<GeoJsonFeatureCollection | null>(null);
+  const [districtShapes, setDistrictShapes] = useState<GeoJsonFeatureCollection | null>(null);
+  const api: ReferenceApi = useMemo(() => createReferenceApi(typeof window === "undefined" ? "" : window.location.origin), []);
+  const m = (key: MessageKey) => t(lang, key);
+
+  useEffect(() => {
+    api.provinces().then(setProvinces).catch(() => undefined);
+    api.boundaries("provinces").then(setProvinceShapes).catch(() => undefined);
+  }, [api]);
+
+  const provinceId = state.province?.id ?? null;
+  const districtId = state.district?.id ?? null;
+
+  useEffect(() => {
+    setDistricts([]); setDistrictShapes(null);
+    if (!provinceId) return;
+    api.districts(provinceId).then(setDistricts).catch(() => undefined);
+    api.boundaries("districts", provinceId).then(setDistrictShapes).catch(() => undefined);
+  }, [api, provinceId]);
+
+  useEffect(() => {
+    setVillages([]);
+    if (!districtId) return;
+    const handle = setTimeout(() => {
+      api.villages(districtId, villageQuery || undefined).then((vs) => {
+        setVillages(vs);
+        if (!villageQuery) dispatch({ type: "VILLAGES_LOADED", count: vs.length });
+      }).catch(() => undefined);
+    }, villageQuery ? 250 : 0);
+    return () => clearTimeout(handle);
+  }, [api, districtId, villageQuery]);
+
+  const pick = useCallback((point: Point, source: "MAP" | "GPS") => {
+    dispatch({ type: "PICK_POINT", point, source });
+    api.locate(point.lat, point.lon)
+      .then((result) => dispatch({ type: "LOCATE_SUCCEEDED", point, result }))
+      .catch((e: unknown) => dispatch({ type: "LOCATE_FAILED", point,
+        error: e instanceof ApiError ? e.failure : "NETWORK" }));
+  }, [api]);
+
+  const useGps = () => navigator.geolocation?.getCurrentPosition(
+    (pos) => pick({ lat: Number(pos.coords.latitude.toFixed(6)), lon: Number(pos.coords.longitude.toFixed(6)) }, "GPS"),
+    () => dispatch({ type: "LOCATE_FAILED", point: state.point ?? { lat: 0, lon: 0 }, error: "NETWORK" }),
+  );
+
+  const suggestion = state.suggestion?.result;
+  const suggestionRef = useRef<HTMLDivElement>(null);
+  // On phones the map sits above the form; bring the suggestion into view after a tap.
+  useEffect(() => {
+    if (suggestion) suggestionRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }, [suggestion]);
+  const result = confirmedLocation(state);
+
+  return (
+    <div className="flex flex-col gap-4">
+      <header className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-semibold">{m("title")}</h1>
+          <p className="text-[var(--pt-muted)]">{m("subtitle")}</p>
+        </div>
+        <button
+          type="button"
+          onClick={() => setLang(lang === "lo" ? "en" : "lo")}
+          className="rounded-md border border-[var(--pt-line)] px-3 py-1.5 text-sm"
+          aria-label="Switch language"
+        >
+          {m("language")}
+        </button>
+      </header>
+
+      <div className="grid gap-4 md:grid-cols-[340px_1fr]">
+        <section className="flex flex-col gap-3 rounded-lg border border-[var(--pt-line)] bg-[var(--pt-surface)] p-4" aria-label={m("title")}>
+          <UnitSelect id="province" label={m("province")} units={provinces} value={state.province} lang={lang}
+            placeholder={m("choose")} onChange={(unit) => dispatch({ type: "SELECT_PROVINCE", unit })} />
+          <UnitSelect id="district" label={m("district")} units={districts} value={state.district} lang={lang}
+            placeholder={m("choose")} disabled={!state.province}
+            onChange={(unit) => dispatch({ type: "SELECT_DISTRICT", unit })} />
+          <div className="flex flex-col gap-1">
+            <label htmlFor="village-search" className="text-sm font-medium">{m("village")}</label>
+            <input
+              id="village-search"
+              type="search"
+              placeholder={m("villageSearch")}
+              value={villageQuery}
+              disabled={!state.district}
+              onChange={(e) => setVillageQuery(e.target.value)}
+              className="rounded-md border border-[var(--pt-line)] bg-[var(--pt-surface)] px-3 py-2 disabled:opacity-50"
+            />
+            <UnitSelect id="village" label={m("village")} hideLabel units={villages} value={state.village} lang={lang}
+              placeholder={m("choose")} disabled={!state.district || villages.length === 0}
+              onChange={(unit) => dispatch({ type: "SELECT_VILLAGE", unit })} />
+            {state.villagesAvailable === false && (
+              <p className="text-sm text-[var(--pt-muted)]" data-testid="no-villages">{m("noVillages")}</p>
+            )}
+          </div>
+
+          <button type="button" onClick={useGps}
+            className="rounded-md border border-[var(--pt-brand)] px-3 py-2 text-[var(--pt-brand)]">
+            {m("useGps")}
+          </button>
+
+          <div aria-live="polite" className="flex flex-col gap-2">
+            {state.locating && <p className="text-sm">{m("locating")}</p>}
+            {state.error && (
+              <p role="alert" data-testid="locate-error" className="rounded-md bg-[var(--pt-warn-bg)] p-2 text-sm">{m(FAILURE_MESSAGE[state.error])}</p>
+            )}
+            {suggestion && (
+              <div ref={suggestionRef} data-testid="suggestion" className="rounded-md border border-[var(--pt-brand)] bg-[var(--pt-warn-bg)] p-3">
+                <p className="font-semibold">{m("suggestionTitle")}</p>
+                <p>{displayName(suggestion.province, lang).text} › {displayName(suggestion.district, lang).text}
+                  {suggestion.village && <> › {displayName(suggestion.village, lang).text}{" "}
+                    <span className="text-sm text-[var(--pt-muted)]">
+                      ({suggestion.village_match === "BOUNDARY" ? m("insideVillage")
+                        : `${m("nearestVillage")} ${Math.round(suggestion.village_distance_m ?? 0)} m`})
+                    </span></>}
+                </p>
+                <p className="mt-1 text-xs text-[var(--pt-muted)]">{m("suggestionNote")}</p>
+                <div className="mt-2 flex gap-2">
+                  <button type="button" onClick={() => dispatch({ type: "ACCEPT_SUGGESTION" })}
+                    className="rounded-md bg-[var(--pt-brand)] px-3 py-1.5 text-[var(--pt-brand-ink)]">{m("accept")}</button>
+                  <button type="button" onClick={() => dispatch({ type: "REJECT_SUGGESTION" })}
+                    className="rounded-md border border-[var(--pt-line)] px-3 py-1.5">{m("reject")}</button>
+                </div>
+              </div>
+            )}
+          </div>
+
+          <button
+            type="button"
+            disabled={!canConfirm(state)}
+            onClick={() => dispatch({ type: "CONFIRM" })}
+            className="rounded-md bg-[var(--pt-brand)] px-3 py-2 font-semibold text-[var(--pt-brand-ink)] disabled:opacity-40"
+          >
+            {m("confirm")}
+          </button>
+          {result && (
+            <div data-testid="confirmed" className="rounded-md bg-[var(--pt-ok-bg)] p-3 text-sm">
+              <p className="font-semibold">✓ {m("confirmed")}</p>
+              <pre className="mt-1 overflow-x-auto text-xs">{JSON.stringify(result, null, 2)}</pre>
+            </div>
+          )}
+        </section>
+
+        <section className="order-first flex flex-col gap-1 md:order-none">
+          <LocationMap
+            provinces={provinceShapes}
+            districts={districtShapes}
+            selectedProvinceId={provinceId}
+            selectedDistrictId={districtId}
+            point={state.point}
+            onPick={(p) => pick(p, "MAP")}
+            label={m("mapHint")}
+          />
+          <p className="text-xs text-[var(--pt-muted)]">{m("mapHint")} · {m("attribution")}</p>
+        </section>
+      </div>
+    </div>
+  );
+}
