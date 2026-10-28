@@ -66,6 +66,7 @@
 | S-E7-05 | Criteria catalog, POI level and building depreciation (RS-MVP-1.0) | FR-VAL-07..09 | **DONE (WP-0008)** — catalog, guard-band, POI, depreciation tests |
 | S-E7-06 | Price-observation persistence + submission API (URL + screenshot evidence, redaction status), market-dataset versioning | FR-MKT-01/02/05 | evidence-required test; dataset-digest recompute test — **DONE (WP-0021)** analyst entry, maker-checker, redaction gate |
 | S-E7-07 | Valuation result carries range + confidence; INSUFFICIENT routes to review | FR-VAL-10 | end-to-end range test (engine DONE) + API contract test — **DONE (WP-0021)** |
+| S-E7-08 | Professional review of REVIEW_REQUIRED valuations: propose issue/decline, maker-checker approval, reviewer worksheets, building value until EF-11 | FR-VAL-07/09/10 | maker-checker + supersession + reproducibility tests — **DONE (WP-0022)** |
 
 S-E7-06 joins VS-2. S-E2-03 joins VS-3. S-E7-04/05 ran ahead as pure domain code (no persistence or user surface), like the original engine.
 

@@ -25,9 +25,11 @@ export async function openDocument(id: string): Promise<MessageKey | null> {
 }
 
 /** Evidence on one subject (a company or my mandate): list, open, upload (FR-DOC-01). */
-export function DocumentsPanel({ subjectType, subjectId, types, title, hint, lang, testId }: {
-  subjectType: "PARTY" | "MANDATE" | "TITLE" | "ASSET" | "ASSET_RELATIONSHIP" | "PRICE_OBSERVATION"; subjectId: string; types: readonly string[]; title: MessageKey; hint: MessageKey;
-  lang: Lang; testId: string;
+export function DocumentsPanel({ subjectType, subjectId, types, title, hint, lang, testId, onUploaded }: {
+  subjectType: "PARTY" | "MANDATE" | "TITLE" | "ASSET" | "ASSET_RELATIONSHIP" | "PRICE_OBSERVATION" | "EVALUATION"; subjectId: string;
+  types: readonly string[]; title: MessageKey; hint: MessageKey; lang: Lang; testId: string;
+  /** Called after a stored upload, e.g. so a reviewer's case file can offer the new document for citing. */
+  onUploaded?: () => void;
 }) {
   const m = (k: MessageKey) => t(lang, k);
   const [docs, setDocs] = useState<StoredDocument[]>([]);
@@ -52,6 +54,7 @@ export function DocumentsPanel({ subjectType, subjectId, types, title, hint, lan
     if (r.ok) {
       setMessage({ kind: "ok", key: "uploaded" }); setFile(null);
       if (input.current) input.current.value = "";
+      onUploaded?.();
     } else setMessage({ kind: "error", key: errorKey(r.status, r.data) });
     await load();
   };

@@ -37,8 +37,8 @@ from proptech_api.reference.db import get_connection
 
 router = APIRouter(prefix="/api/v1", tags=["documents"])
 
-SubjectType = Literal["PARTY", "MANDATE", "TITLE", "ASSET", "ASSET_RELATIONSHIP", "PRICE_OBSERVATION"]
-CaseSubject = Literal["PARTY", "MANDATE", "TITLE", "ASSET_RELATIONSHIP", "PRICE_OBSERVATION"]
+SubjectType = Literal["PARTY", "MANDATE", "TITLE", "ASSET", "ASSET_RELATIONSHIP", "PRICE_OBSERVATION", "EVALUATION"]
+CaseSubject = Literal["PARTY", "MANDATE", "TITLE", "ASSET_RELATIONSHIP", "PRICE_OBSERVATION", "EVALUATION"]
 DocumentType = Literal["ENTERPRISE_REGISTRATION_CERTIFICATE", "TAX_REGISTRATION_CERTIFICATE",
                        "AUTHORIZATION_LETTER", "PERSONAL_ID", "LAND_TITLE_DEED", "SITE_PHOTO", "MARKET_EVIDENCE", "OTHER"]
 ALLOWED_TYPES = {
@@ -49,6 +49,7 @@ ALLOWED_TYPES = {
     "ASSET": {"SITE_PHOTO", "OTHER"},
     "REQUEST": {"LAND_TITLE_DEED", "PERSONAL_ID", "AUTHORIZATION_LETTER", "OTHER"},
     "PRICE": {"MARKET_EVIDENCE", "OTHER"},
+    "REVIEW": {"MARKET_EVIDENCE", "SITE_PHOTO", "OTHER"},
 }
 UPLOADS_PER_HOUR = 30
 
@@ -95,6 +96,10 @@ def _subject_kind(conn: Connection, c: Caller, subject_type: str, subject_id: uu
         # Market evidence behind a price (report, contract, redacted listing screenshot): analysts only (WP-0021).
         exists = conn.execute(text("SELECT 1 FROM valuation.price_observation WHERE id = :o"), {"o": subject_id}).first()
         return "PRICE" if exists and "platform_admin" in c.principal.roles else None
+    if subject_type == "EVALUATION":
+        # A reviewer's worksheet, comparables or site photos for a valuation in professional review (WP-0022).
+        exists = conn.execute(text("SELECT 1 FROM valuation.evaluation WHERE id = :e"), {"e": subject_id}).first()
+        return "REVIEW" if exists and "platform_admin" in c.principal.roles else None
     me = _person_party_id(conn, c.account.id)
     if me is None:
         return None

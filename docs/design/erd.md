@@ -238,7 +238,7 @@ erDiagram
     }
 ```
 
-## 3. Market evidence and valuation (IMPLEMENTED — migration 0009, WP-0021; domain logic WP-0008)
+## 3. Market evidence and valuation (IMPLEMENTED — migrations 0009–0010, WP-0021/0022; domain logic WP-0008)
 
 ```mermaid
 erDiagram
@@ -252,6 +252,9 @@ erDiagram
     customer_party ||--o{ valuation_evaluation : "requested by"
     valuation_evaluation }o--o| valuation_market_dataset : "binds digest"
     valuation_evaluation |o--o| valuation_evaluation : supersedes
+    valuation_evaluation ||--o{ valuation_review_proposal : "review case (REVIEW_REQUIRED)"
+    valuation_review_proposal ||--o| valuation_review_decision : "decided once by another reviewer"
+    valuation_review_decision |o--o| valuation_evaluation : "approval issues (PROFESSIONAL_REVIEW)"
 
     valuation_price_observation {
         uuid id PK
@@ -299,8 +302,32 @@ erDiagram
         numeric range_high_value
         char64 input_digest
         char64 result_digest
+        uuid review_proposal_id UK "PROFESSIONAL_REVIEW only"
+    }
+    valuation_review_proposal {
+        uuid id PK
+        uuid evaluation_id FK
+        text kind "ISSUE DECLINE"
+        jsonb criteria "confirmed levels"
+        numeric reference_unit_price
+        numeric range_low_unit_price
+        numeric range_high_unit_price
+        numeric building_value "until EF-11"
+        text confidence
+        text decline_reason
+        uuid_array cited_document_ids
+        uuid proposed_by_account
+    }
+    valuation_review_decision {
+        uuid proposal_id PK "FK with proposed_by_account"
+        uuid proposed_by_account
+        uuid decided_by_account "≠ proposed_by_account"
+        text decision "APPROVE RETURN"
+        uuid resulting_evaluation_id UK
     }
 ```
+
+Professional review (migration 0010, WP-0022) adds the proposal and decision tables, append-only. An approval creates a new evaluation; nothing is updated.
 
 Deviations from the earlier design, decided in WP-0021:
 

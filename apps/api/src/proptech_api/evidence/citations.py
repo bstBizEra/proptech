@@ -6,6 +6,8 @@ Scope of a decision subject:
 - TITLE:   documents on the deed and on the assets built on its parcel.
 - ASSET_RELATIONSHIP (an asset claim): documents on the asset, on its current deed(s), and on the
            claiming party.
+- EVALUATION (a valuation in professional review): the reviewers' worksheets on the evaluation, and
+           the documents on the asset and on the deed it was valued on.
 A citation must be in scope and CLEAN; it is stored append-only next to the decision.
 """
 
@@ -37,6 +39,10 @@ SCOPE_SQL = """
               JOIN asset.asset_parcel ap ON ap.asset_id = r.asset_id AND ap.effective_to IS NULL
               JOIN registry.land_title t ON t.parcel_id = ap.parcel_id AND t.record_status = 'CURRENT', subject
               WHERE subject.t = 'ASSET_RELATIONSHIP' AND r.id = subject.id
+        UNION SELECT 'ASSET', e.asset_id FROM valuation.evaluation e, subject
+              WHERE subject.t = 'EVALUATION' AND e.id = subject.id
+        UNION SELECT 'TITLE', CAST(e.snapshot->'deed'->>'title_id' AS uuid) FROM valuation.evaluation e, subject
+              WHERE subject.t = 'EVALUATION' AND e.id = subject.id
     )
 """
 

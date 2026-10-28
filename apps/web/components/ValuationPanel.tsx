@@ -98,7 +98,8 @@ export function ValuationPanel({ assetId, lang }: { assetId: string; lang: Lang 
                 <a className="text-[var(--pt-brand)] underline" href={`/valuations/${v.id}`}>{v.evaluation_no}</a>
                 {" "}· {when(v.created_at, lang)} ·{" "}
                 {v.outcome === "ISSUED" ? `${money(v.indicative_value, v.currency)} (${m(`conf_${v.confidence}` as MessageKey)})`
-                  : m("outcome_REVIEW_REQUIRED")}
+                  : m(`outcome_${v.outcome}` as MessageKey)}
+                {v.evaluation_type === "PROFESSIONAL_REVIEW" && ` · ${m("type_PROFESSIONAL_REVIEW")}`}
                 {v.superseded && <span className="text-[var(--pt-muted)]"> · {m("superseded")}</span>}
               </li>
             ))}

@@ -2,7 +2,7 @@
 
 import type { Evaluation } from "@proptech/api-client";
 import { t, type MessageKey } from "@proptech/i18n";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 import { bff } from "./bff";
 import { when } from "./DocumentsPanel";
@@ -14,7 +14,7 @@ import { useLang } from "./useLang";
  * One valuation, as issued (FR-VAL-04): the figure or why there is none, how it was calculated,
  * its limitations, every version and fingerprint, and the indicative-only notice in Lao and English.
  */
-export function ValuationView({ path }: { path: string }) {
+export function ValuationView({ path, children }: { path: string; children?: (v: Evaluation, lang: "lo" | "en") => ReactNode }) {
   const [lang] = useLang();
   const m = (k: MessageKey) => t(lang, k);
   const [v, setV] = useState<Evaluation | null>(null);
@@ -34,6 +34,7 @@ export function ValuationView({ path }: { path: string }) {
           <a className="underline" href={`/assets/${v.asset_id}`}>{v.asset_code}</a> · {when(v.created_at, lang)}
           {v.superseded && <> · <strong>{m("superseded")}</strong></>}</p>
         <h1 className="text-2xl font-semibold">{m("valuationTitle")}</h1>
+        <p className="text-sm" data-testid="valuation-type">{m(`type_${v.evaluation_type}` as MessageKey)}</p>
       </header>
 
       {/* Binding notice (Mandate §4.2): both languages, on every result. */}
@@ -51,7 +52,7 @@ export function ValuationView({ path }: { path: string }) {
         </section>
       ) : (
         <Notice kind="error" testId="valuation-review">
-          <strong>{m("outcome_REVIEW_REQUIRED")}.</strong> {m(`review_${v.review_reason}` as MessageKey)}
+          <strong>{m(`outcome_${v.outcome}` as MessageKey)}.</strong> {m(`review_${v.review_reason}` as MessageKey)}
         </Notice>
       )}
 
@@ -96,6 +97,7 @@ export function ValuationView({ path }: { path: string }) {
           {Object.entries(v.versions).map(([k, val]) => <div key={k} className="contents"><dt>{k}</dt><dd>{val ?? "—"}</dd></div>)}
         </dl>
       </section>
+      {children?.(v, lang)}
     </main>
   );
 }

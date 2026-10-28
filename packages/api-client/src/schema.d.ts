@@ -226,6 +226,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/valuation-proposals/{proposal_id}/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Decide */
+        post: operations["decide_api_v1_admin_valuation_proposals__proposal_id__decision_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/valuations": {
         parameters: {
             query?: never;
@@ -233,7 +250,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Admin Valuations */
+        /**
+         * Admin Valuations
+         * @description Review cases still waiting (not yet superseded by a reviewed result or a newer request) by default.
+         */
         get: operations["admin_valuations_api_v1_admin_valuations_get"];
         put?: never;
         post?: never;
@@ -252,6 +272,40 @@ export interface paths {
         };
         /** Admin Valuation */
         get: operations["admin_valuation_api_v1_admin_valuations__evaluation_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/valuations/{evaluation_id}/proposals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Propose */
+        post: operations["propose_api_v1_admin_valuations__evaluation_id__proposals_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/valuations/{evaluation_id}/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Review Case */
+        get: operations["review_case_api_v1_admin_valuations__evaluation_id__review_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1254,6 +1308,16 @@ export interface components {
             /** To Value */
             to_value: string;
         };
+        /** DecisionIn */
+        DecisionIn: {
+            /**
+             * Decision
+             * @enum {string}
+             */
+            decision: "APPROVE" | "RETURN";
+            /** Reason */
+            reason: string;
+        };
         /** Document */
         Document: {
             /** Document Type */
@@ -1432,6 +1496,8 @@ export interface components {
             currency: string;
             /** Evaluation No */
             evaluation_no: string;
+            /** Evaluation Type */
+            evaluation_type: string;
             /**
              * Id
              * Format: uuid
@@ -1871,6 +1937,19 @@ export interface components {
             /** Lon */
             lon: number;
         };
+        /** Preview */
+        Preview: {
+            /** Combined Factor */
+            combined_factor: string;
+            /** Guard Band Overridden */
+            guard_band_overridden: boolean;
+            /** Indicative Value */
+            indicative_value: string;
+            /** Range High Value */
+            range_high_value: string;
+            /** Range Low Value */
+            range_low_value: string;
+        };
         /** PriceDecisionIn */
         PriceDecisionIn: {
             /**
@@ -1976,6 +2055,80 @@ export interface components {
             /** Village Id */
             village_id?: string | null;
         };
+        /** Proposal */
+        Proposal: {
+            /** Building Value */
+            building_value: string | null;
+            /** Cited Document Ids */
+            cited_document_ids: string[];
+            /** Confidence */
+            confidence: string | null;
+            /** Criteria */
+            criteria: {
+                [key: string]: string;
+            } | null;
+            /** Decided At */
+            decided_at: string | null;
+            /** Decision */
+            decision: string | null;
+            /** Decision Reason */
+            decision_reason: string | null;
+            /** Decline Reason */
+            decline_reason: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Kind */
+            kind: string;
+            preview: components["schemas"]["Preview"] | null;
+            /**
+             * Proposed At
+             * Format: date-time
+             */
+            proposed_at: string;
+            /** Proposed By Me */
+            proposed_by_me: boolean;
+            /** Range High Unit Price */
+            range_high_unit_price: string | null;
+            /** Range Low Unit Price */
+            range_low_unit_price: string | null;
+            /** Reason */
+            reason: string;
+            /** Reference Unit Price */
+            reference_unit_price: string | null;
+            /** Resulting Evaluation Id */
+            resulting_evaluation_id: string | null;
+        };
+        /** ProposalIn */
+        ProposalIn: {
+            /** Building Value */
+            building_value?: number | string | null;
+            /** Confidence */
+            confidence?: ("HIGH" | "MEDIUM" | "LOW") | null;
+            /** Criteria */
+            criteria?: {
+                [key: string]: string;
+            } | null;
+            /** Decline Reason */
+            decline_reason?: ("SITE_INSPECTION_NEEDED" | "INSUFFICIENT_INFORMATION" | "OUTSIDE_SCOPE" | "TITLE_CONCERN") | null;
+            /** Evidence Document Ids */
+            evidence_document_ids?: string[];
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "ISSUE" | "DECLINE";
+            /** Range High Unit Price */
+            range_high_unit_price?: number | string | null;
+            /** Range Low Unit Price */
+            range_low_unit_price?: number | string | null;
+            /** Reason */
+            reason: string;
+            /** Reference Unit Price */
+            reference_unit_price?: number | string | null;
+        };
         /** Relationship */
         Relationship: {
             /**
@@ -2012,6 +2165,26 @@ export interface components {
             role: string;
             /** Status */
             status: string;
+        };
+        /** ReviewCase */
+        ReviewCase: {
+            /** Asset Type */
+            asset_type: string;
+            /** Criteria */
+            criteria: {
+                [key: string]: string[];
+            };
+            /**
+             * Evaluation Id
+             * Format: uuid
+             */
+            evaluation_id: string;
+            /** Open */
+            open: boolean;
+            /** Pending Proposal Id */
+            pending_proposal_id: string | null;
+            /** Proposals */
+            proposals: components["schemas"]["Proposal"][];
         };
         /** Subdistrict */
         Subdistrict: {
@@ -2399,7 +2572,7 @@ export interface operations {
     admin_documents_api_v1_admin_documents_get: {
         parameters: {
             query: {
-                subject_type: "PARTY" | "MANDATE" | "TITLE" | "ASSET_RELATIONSHIP" | "PRICE_OBSERVATION";
+                subject_type: "PARTY" | "MANDATE" | "TITLE" | "ASSET_RELATIONSHIP" | "PRICE_OBSERVATION" | "EVALUATION";
                 subject_id: string;
             };
             header?: {
@@ -2788,10 +2961,49 @@ export interface operations {
             };
         };
     };
+    decide_api_v1_admin_valuation_proposals__proposal_id__decision_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-correlation-id"?: string | null;
+                authorization?: string | null;
+            };
+            path: {
+                proposal_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DecisionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewCase"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     admin_valuations_api_v1_admin_valuations_get: {
         parameters: {
             query?: {
-                outcome?: "ISSUED" | "REVIEW_REQUIRED";
+                outcome?: "ISSUED" | "REVIEW_REQUIRED" | "DECLINED";
+                open_only?: boolean;
             };
             header?: {
                 "x-correlation-id"?: string | null;
@@ -2843,6 +3055,78 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Evaluation"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    propose_api_v1_admin_valuations__evaluation_id__proposals_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-correlation-id"?: string | null;
+                authorization?: string | null;
+            };
+            path: {
+                evaluation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProposalIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewCase"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    review_case_api_v1_admin_valuations__evaluation_id__review_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-correlation-id"?: string | null;
+                authorization?: string | null;
+            };
+            path: {
+                evaluation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewCase"];
                 };
             };
             /** @description Validation Error */
@@ -3271,7 +3555,7 @@ export interface operations {
     list_documents_api_v1_documents_get: {
         parameters: {
             query: {
-                subject_type: "PARTY" | "MANDATE" | "TITLE" | "ASSET" | "ASSET_RELATIONSHIP" | "PRICE_OBSERVATION";
+                subject_type: "PARTY" | "MANDATE" | "TITLE" | "ASSET" | "ASSET_RELATIONSHIP" | "PRICE_OBSERVATION" | "EVALUATION";
                 subject_id: string;
             };
             header?: {
@@ -3306,7 +3590,7 @@ export interface operations {
     upload_document_api_v1_documents_post: {
         parameters: {
             query: {
-                subject_type: "PARTY" | "MANDATE" | "TITLE" | "ASSET" | "ASSET_RELATIONSHIP" | "PRICE_OBSERVATION";
+                subject_type: "PARTY" | "MANDATE" | "TITLE" | "ASSET" | "ASSET_RELATIONSHIP" | "PRICE_OBSERVATION" | "EVALUATION";
                 subject_id: string;
                 document_type: "ENTERPRISE_REGISTRATION_CERTIFICATE" | "TAX_REGISTRATION_CERTIFICATE" | "AUTHORIZATION_LETTER" | "PERSONAL_ID" | "LAND_TITLE_DEED" | "SITE_PHOTO" | "MARKET_EVIDENCE" | "OTHER";
                 filename?: string;

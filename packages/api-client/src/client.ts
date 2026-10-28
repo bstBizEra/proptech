@@ -36,7 +36,9 @@ export type EvaluationSummary = components["schemas"]["EvaluationSummary"];
 export type ValuationEligibility = components["schemas"]["Eligibility"];
 export type PriceObservation = components["schemas"]["PriceObservation"];
 export type ZoneMarket = components["schemas"]["ZoneMarket"];
-export type DocumentSubject = "PARTY" | "MANDATE" | "TITLE" | "ASSET" | "ASSET_RELATIONSHIP" | "PRICE_OBSERVATION";
+export type ReviewCase = components["schemas"]["ReviewCase"];
+export type ReviewProposal = components["schemas"]["Proposal"];
+export type DocumentSubject = "PARTY" | "MANDATE" | "TITLE" | "ASSET" | "ASSET_RELATIONSHIP" | "PRICE_OBSERVATION" | "EVALUATION";
 
 export interface GeoJsonFeatureCollection {
   type: "FeatureCollection";
@@ -96,7 +98,8 @@ export type ErrorKey =
   | "invitationOnlyVerified" | "networkError" | "signInRequired"
   | "errUnsupportedFile" | "errFileTooLarge" | "errMalware" | "errNotScanned" | "errNotCitable" | "errStorage"
   | "errTitleTaken" | "errInvalidLtd" | "errTitleLocked" | "errOwnershipNeedsDocument" | "errNoSuchTitle"
-  | "errAlreadyLinked" | "errNotEligible" | "errMakerChecker" | "errPriceNeedsDocument" | "errListingNotRedacted";
+  | "errAlreadyLinked" | "errNotEligible" | "errMakerChecker" | "errPriceNeedsDocument" | "errListingNotRedacted"
+  | "errProposalPending" | "errReviewNeedsDocument" | "errBuildingValueMismatch" | "errCaseClosed";
 
 /** Map an API refusal (status + parsed body) to the message the user should see. */
 export function errorKey(status: number | undefined, data: unknown): ErrorKey {
@@ -120,6 +123,10 @@ export function errorKey(status: number | undefined, data: unknown): ErrorKey {
   if (code === "MAKER_CHECKER") return "errMakerChecker";
   if (code === "PRICE_NEEDS_DOCUMENT") return "errPriceNeedsDocument";
   if (code === "LISTING_NOT_REDACTED") return "errListingNotRedacted";
+  if (code === "PROPOSAL_PENDING") return "errProposalPending";
+  if (code === "REVIEW_NEEDS_DOCUMENT") return "errReviewNeedsDocument";
+  if (code === "BUILDING_VALUE_MISMATCH") return "errBuildingValueMismatch";
+  if (code === "CASE_CLOSED") return "errCaseClosed";
   if (status === 428) return "errNeedConsent";
   if (status === 429) return "errTooMany";
   if (status === 404 && code === "INVALID_INVITATION") return "errInvalidCode";

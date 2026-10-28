@@ -99,6 +99,7 @@ class MarketUsed(BaseModel):
 class EvaluationSummary(BaseModel):
     id: uuid.UUID
     evaluation_no: str
+    evaluation_type: str
     asset_id: uuid.UUID
     party_name_lo: str
     outcome: str
@@ -113,7 +114,6 @@ class EvaluationSummary(BaseModel):
 
 
 class Evaluation(EvaluationSummary):
-    evaluation_type: str
     asset_code: str
     supersedes_id: uuid.UUID | None
     eligible_area_sqm: Decimal
@@ -224,9 +224,9 @@ def _new_evaluation_no(conn: Connection) -> str:
 
 
 def _engine_input(area: Decimal, unit_price: Decimal, currency: str, adjustments: tuple[engine.Adjustment, ...],
-                  dataset_version: str) -> engine.ValuationInput:
+                  dataset_version: str, building_value: Decimal = Decimal("0")) -> engine.ValuationInput:
     return engine.ValuationInput(eligible_area_sqm=area, reference_unit_price=unit_price, currency=currency,
-                                 adjustments=adjustments, depreciated_building_value=Decimal("0"),
+                                 adjustments=adjustments, depreciated_building_value=building_value,
                                  ruleset_version=crit.CRITERIA_RULESET_VERSION, market_dataset_version=dataset_version)
 
 
@@ -358,9 +358,14 @@ def _reproduces(r) -> bool:
         return True
     adjustments = tuple(engine.Adjustment(a["criterion_code"], a["criterion_version"], Decimal(a["rate"]))
                         for a in r.adjustments)
+    # A reviewed figure rests on the reviewer's price (bound to their proposal, not a market dataset) and on the
+    # building value they entered; an automated figure is land only and was computed with a building value of 0.
+    if r.evaluation_type == "PROFESSIONAL_REVIEW":
+        basis, building = f"REVIEW:{r.review_proposal_id}", r.building_value
+    else:
+        basis, building = r.market_digest, Decimal("0")
     again = engine.evaluate(_engine_input(r.eligible_area_sqm, r.reference_unit_price, r.currency, adjustments,
-                                          r.market_digest),
-                            r.calculated_at)
+                                          basis, building), r.calculated_at)
     return again.input_digest == r.input_digest and again.result_digest == r.result_digest
 
 
@@ -390,13 +395,14 @@ def _load(conn: Connection, evaluation_id: uuid.UUID) -> Evaluation:
         as_of=r.as_of.isoformat(), reference_unit_price=r.reference_unit_price, range_low=r.m_low,
         range_high=r.m_high, eligible_count=r.eligible_count, source_mix=r.source_mix)
     return Evaluation(
-        **_summary(r).model_dump(), evaluation_type=r.evaluation_type, asset_code=r.asset_code,
+        **_summary(r).model_dump(), asset_code=r.asset_code,
         supersedes_id=r.supersedes_id, eligible_area_sqm=r.eligible_area_sqm,
         reference_unit_price=r.reference_unit_price, criteria=r.criteria, adjustments=adjustments,
         land_baseline=r.land_baseline, adjusted_land_value=r.adjusted_land_value, building_value=r.building_value,
         market=market, limitations=list(r.limitations),
         versions={"model": r.model_version, "criteria_ruleset": r.ruleset_version,
                   "market_ruleset": r.market_ruleset_version, "market_dataset": r.market_digest,
+                  "review_proposal": str(r.review_proposal_id) if r.review_proposal_id else None,
                   "snapshot_digest": r.snapshot_digest, "input_digest": r.input_digest, "result_digest": r.result_digest,
                   "calculated_at": r.calculated_at},
         snapshot=r.snapshot, reproducible=_reproduces(r), disclaimer=DISCLAIMER)
@@ -425,10 +431,13 @@ def get_valuation(evaluation_id: uuid.UUID, c: Caller = Depends(caller), conn: C
 
 
 @admin_router.get("/valuations", response_model=list[EvaluationSummary])
-def admin_valuations(outcome: Literal["ISSUED", "REVIEW_REQUIRED"] = "REVIEW_REQUIRED", c: Caller = Depends(caller),
-                     conn: Connection = Depends(get_connection)):
+def admin_valuations(outcome: Literal["ISSUED", "REVIEW_REQUIRED", "DECLINED"] = "REVIEW_REQUIRED",
+                     open_only: bool = True, c: Caller = Depends(caller), conn: Connection = Depends(get_connection)):
+    """Review cases still waiting (not yet superseded by a reviewed result or a newer request) by default."""
     _require_admin(c)
-    return [_summary(r) for r in _rows(conn, "e.outcome = :o", {"o": outcome})]
+    where = "e.outcome = :o" + (" AND NOT EXISTS (SELECT 1 FROM valuation.evaluation n WHERE n.supersedes_id = e.id)"
+                                if open_only else "")
+    return [_summary(r) for r in _rows(conn, where, {"o": outcome})]
 
 
 @admin_router.get("/valuations/{evaluation_id}", response_model=Evaluation)

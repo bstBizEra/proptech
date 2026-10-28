@@ -149,6 +149,10 @@ describe("errorKey", () => {
     [403, { detail: { code: "MAKER_CHECKER" } }, "errMakerChecker"],
     [422, { detail: { code: "PRICE_NEEDS_DOCUMENT" } }, "errPriceNeedsDocument"],
     [422, { detail: { code: "LISTING_NOT_REDACTED" } }, "errListingNotRedacted"],
+    [409, { detail: { code: "PROPOSAL_PENDING" } }, "errProposalPending"],
+    [422, { detail: { code: "REVIEW_NEEDS_DOCUMENT" } }, "errReviewNeedsDocument"],
+    [422, { detail: { code: "BUILDING_VALUE_MISMATCH" } }, "errBuildingValueMismatch"],
+    [409, { detail: { code: "CASE_CLOSED" } }, "errCaseClosed"],
     [500, null, "networkError"],
   ])("maps %i %j to %s", (status, body, key) => {
     expect(errorKey(status, body)).toBe(key);
