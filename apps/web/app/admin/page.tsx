@@ -1,5 +1,6 @@
 "use client";
 
+import type { EvaluationSummary } from "@proptech/api-client";
 import { t, type MessageKey } from "@proptech/i18n";
 import { useCallback, useEffect, useState } from "react";
 
@@ -24,12 +25,15 @@ export default function AdminPage() {
   const [open, setOpen] = useState<string | null>(null);
   const [level, setLevel] = useState<string>("IDENTITY_VERIFIED");
   const [message, setMessage] = useState<Message>(null);
+  const [reviews, setReviews] = useState<EvaluationSummary[] | null>(null);
 
   const load = useCallback(async () => {
     const [ms, os] = await Promise.all([bff<PendingMandate[]>("admin/mandates?status=CLAIMED"),
       bff<OrganizationReviewItem[]>("admin/organizations?level=BASIC")]);
     setMandates(ms.ok ? ms.data : []);
     setOrgs(os.ok ? os.data : []);
+    const vs = await bff<EvaluationSummary[]>("admin/valuations?outcome=REVIEW_REQUIRED");
+    setReviews(vs.ok ? vs.data : []);
   }, []);
   useEffect(() => { if (isAdmin) void load(); }, [isAdmin, load]);
 
@@ -122,6 +126,22 @@ export default function AdminPage() {
                   </>)}
                 </ReviewPanel>
               )}
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section aria-labelledby="q-valuations" className="flex flex-col gap-3">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 id="q-valuations" className="text-lg font-semibold">{m("queueValuationReview")} {reviews && `(${reviews.length})`}</h2>
+          <a href="/admin/market" data-testid="market-link" className="text-sm text-[var(--pt-brand)] underline">{m("queueMarket")}</a>
+        </div>
+        {reviews?.length === 0 && <p className="text-[var(--pt-muted)]">{m("queueEmpty")}</p>}
+        <ul className="flex flex-col gap-2 text-sm" data-testid="queue-valuations">
+          {reviews?.map((v) => (
+            <li key={v.id} className={card}>
+              <a className="font-semibold text-[var(--pt-brand)] underline" href={`/admin/valuations/${v.id}`}>{v.evaluation_no}</a>
+              {" "}· {v.party_name_lo} · {when(v.created_at, lang)} · {m(`review_${v.review_reason}` as MessageKey)}
             </li>
           ))}
         </ul>

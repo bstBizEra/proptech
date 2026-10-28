@@ -106,6 +106,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/market/zone": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Zone Preview */
+        get: operations["zone_preview_api_v1_admin_market_zone_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/organizations": {
         parameters: {
             query?: never;
@@ -140,6 +157,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/price-observations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Observations */
+        get: operations["list_observations_api_v1_admin_price_observations_get"];
+        put?: never;
+        /** Record Observation */
+        post: operations["record_observation_api_v1_admin_price_observations_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/price-observations/{observation_id}/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Decide Observation */
+        post: operations["decide_observation_api_v1_admin_price_observations__observation_id__decision_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/titles/{title_id}": {
         parameters: {
             query?: never;
@@ -168,6 +220,40 @@ export interface paths {
         put?: never;
         /** Verify Field */
         post: operations["verify_field_api_v1_admin_titles__title_id__verification_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/valuations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Admin Valuations */
+        get: operations["admin_valuations_api_v1_admin_valuations_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/valuations/{evaluation_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Admin Valuation */
+        get: operations["admin_valuation_api_v1_admin_valuations__evaluation_id__get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -255,6 +341,41 @@ export interface paths {
         /** Put Title */
         put: operations["put_title_api_v1_assets__asset_id__title_put"];
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/assets/{asset_id}/valuation-eligibility": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Valuation Eligibility */
+        get: operations["valuation_eligibility_api_v1_assets__asset_id__valuation_eligibility_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/assets/{asset_id}/valuations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Valuations */
+        get: operations["list_valuations_api_v1_assets__asset_id__valuations_get"];
+        put?: never;
+        /** Request Valuation */
+        post: operations["request_valuation_api_v1_assets__asset_id__valuations_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -637,6 +758,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/valuations/{evaluation_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Valuation */
+        get: operations["get_valuation_api_v1_valuations__evaluation_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/health": {
         parameters: {
             query?: never;
@@ -840,6 +978,17 @@ export interface components {
             name_lo: string | null;
             /** Verification Status */
             verification_status: string;
+        };
+        /** AppliedAdjustment */
+        AppliedAdjustment: {
+            /** Criterion */
+            criterion: string;
+            /** Level */
+            level: string;
+            /** Rate */
+            rate: string;
+            /** Version */
+            version: string;
         };
         /** AssetClaim */
         AssetClaim: {
@@ -1155,6 +1304,154 @@ export interface components {
              */
             matched_title_id: string;
         };
+        /** Eligibility */
+        Eligibility: {
+            /** Blocked Parties */
+            blocked_parties: components["schemas"]["PartyEligibility"][];
+            /** Criteria */
+            criteria: {
+                [key: string]: string[];
+            };
+            /** Disclaimer */
+            disclaimer: {
+                [key: string]: string;
+            };
+            /** Eligible Parties */
+            eligible_parties: components["schemas"]["PartyEligibility"][];
+        };
+        /** Evaluation */
+        Evaluation: {
+            /** Adjusted Land Value */
+            adjusted_land_value: string | null;
+            /** Adjustments */
+            adjustments: components["schemas"]["AppliedAdjustment"][];
+            /** Asset Code */
+            asset_code: string;
+            /**
+             * Asset Id
+             * Format: uuid
+             */
+            asset_id: string;
+            /** Building Value */
+            building_value: string | null;
+            /** Confidence */
+            confidence: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Criteria */
+            criteria: {
+                [key: string]: string;
+            };
+            /** Currency */
+            currency: string;
+            /** Disclaimer */
+            disclaimer: {
+                [key: string]: string;
+            };
+            /** Eligible Area Sqm */
+            eligible_area_sqm: string;
+            /** Evaluation No */
+            evaluation_no: string;
+            /** Evaluation Type */
+            evaluation_type: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Indicative Value */
+            indicative_value: string | null;
+            /** Land Baseline */
+            land_baseline: string | null;
+            /** Limitations */
+            limitations: string[];
+            market: components["schemas"]["MarketUsed"] | null;
+            /** Outcome */
+            outcome: string;
+            /** Party Name Lo */
+            party_name_lo: string;
+            /** Range High Value */
+            range_high_value: string | null;
+            /** Range Low Value */
+            range_low_value: string | null;
+            /** Reference Unit Price */
+            reference_unit_price: string | null;
+            /** Reproducible */
+            reproducible: boolean;
+            /** Review Reason */
+            review_reason: string | null;
+            /** Snapshot */
+            snapshot: {
+                [key: string]: unknown;
+            };
+            /** Superseded */
+            superseded: boolean;
+            /** Supersedes Id */
+            supersedes_id: string | null;
+            /** Versions */
+            versions: {
+                [key: string]: string | null;
+            };
+        };
+        /** EvaluationIn */
+        EvaluationIn: {
+            /** Criteria */
+            criteria: {
+                [key: string]: string;
+            };
+            /**
+             * Currency
+             * @default LAK
+             * @enum {string}
+             */
+            currency: "LAK" | "USD" | "THB";
+            /**
+             * Party Id
+             * Format: uuid
+             */
+            party_id: string;
+        };
+        /** EvaluationSummary */
+        EvaluationSummary: {
+            /**
+             * Asset Id
+             * Format: uuid
+             */
+            asset_id: string;
+            /** Confidence */
+            confidence: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Currency */
+            currency: string;
+            /** Evaluation No */
+            evaluation_no: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Indicative Value */
+            indicative_value: string | null;
+            /** Outcome */
+            outcome: string;
+            /** Party Name Lo */
+            party_name_lo: string;
+            /** Range High Value */
+            range_high_value: string | null;
+            /** Range Low Value */
+            range_low_value: string | null;
+            /** Review Reason */
+            review_reason: string | null;
+            /** Superseded */
+            superseded: boolean;
+        };
         /** FieldVerificationIn */
         FieldVerificationIn: {
             /**
@@ -1275,6 +1572,29 @@ export interface components {
             evidence_ref?: string | null;
             /** Reason */
             reason: string;
+        };
+        /** MarketUsed */
+        MarketUsed: {
+            /** As Of */
+            as_of: string;
+            /** Confidence */
+            confidence: string;
+            /** Eligible Count */
+            eligible_count: number;
+            /** Range High */
+            range_high: string | null;
+            /** Range Low */
+            range_low: string | null;
+            /** Reference Unit Price */
+            reference_unit_price: string | null;
+            /** Source Mix */
+            source_mix: {
+                [key: string]: number;
+            };
+            /** Zone Level */
+            zone_level: string;
+            /** Zone Name Lo */
+            zone_name_lo: string;
         };
         /** Me */
         Me: {
@@ -1433,6 +1753,20 @@ export interface components {
             /** Share Pct */
             share_pct?: number | string | null;
         };
+        /** PartyEligibility */
+        PartyEligibility: {
+            /** Missing */
+            missing: string[];
+            /**
+             * Party Id
+             * Format: uuid
+             */
+            party_id: string;
+            /** Party Name Lo */
+            party_name_lo: string;
+            /** Role */
+            role: string;
+        };
         /** PendingMandate */
         PendingMandate: {
             /**
@@ -1536,6 +1870,111 @@ export interface components {
             lat: number;
             /** Lon */
             lon: number;
+        };
+        /** PriceDecisionIn */
+        PriceDecisionIn: {
+            /**
+             * Decision
+             * @enum {string}
+             */
+            decision: "VERIFY" | "REJECT";
+            /** Evidence Document Ids */
+            evidence_document_ids?: string[];
+            /** Reason */
+            reason: string;
+            /**
+             * Redaction Confirmed
+             * @default false
+             */
+            redaction_confirmed: boolean;
+        };
+        /** PriceObservation */
+        PriceObservation: {
+            /** Cited Document Ids */
+            cited_document_ids: string[];
+            /** Contributor */
+            contributor: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Created By Me */
+            created_by_me: boolean;
+            /** Currency */
+            currency: string;
+            /** Decided At */
+            decided_at: string | null;
+            /** Decision Reason */
+            decision_reason: string | null;
+            /**
+             * District Id
+             * Format: uuid
+             */
+            district_id: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Observed On
+             * Format: date
+             */
+            observed_on: string;
+            /** Price Basis */
+            price_basis: string;
+            /** Redaction Confirmed */
+            redaction_confirmed: boolean;
+            /** Source Class */
+            source_class: string;
+            /** Source Reference */
+            source_reference: string;
+            /** Unit Price */
+            unit_price: string;
+            /** Verification */
+            verification: string;
+            /** Village Id */
+            village_id: string | null;
+            /** Zone Name Lo */
+            zone_name_lo: string;
+        };
+        /** PriceObservationIn */
+        PriceObservationIn: {
+            /** Contributor */
+            contributor: string;
+            /**
+             * Currency
+             * @default LAK
+             * @enum {string}
+             */
+            currency: "LAK" | "USD" | "THB";
+            /**
+             * District Id
+             * Format: uuid
+             */
+            district_id: string;
+            /**
+             * Observed On
+             * Format: date
+             */
+            observed_on: string;
+            /**
+             * Price Basis
+             * @enum {string}
+             */
+            price_basis: "APPRAISED" | "TRANSACTION" | "ASKING";
+            /**
+             * Source Class
+             * @enum {string}
+             */
+            source_class: "APPRAISER_FIRM" | "RECORDED_TRANSACTION" | "PORTAL_LISTING" | "SOCIAL_LISTING" | "USER_REPORTED";
+            /** Source Reference */
+            source_reference: string;
+            /** Unit Price */
+            unit_price: number | string;
+            /** Village Id */
+            village_id?: string | null;
         };
         /** Relationship */
         Relationship: {
@@ -1794,6 +2233,54 @@ export interface components {
             /** Verification Status */
             verification_status: string;
         };
+        /**
+         * ZoneMarket
+         * @description A zone's reference price as MKT-R1-1.0 computes it now (preview; valuations store their own dataset).
+         */
+        ZoneMarket: {
+            /**
+             * As Of
+             * Format: date
+             */
+            as_of: string;
+            /** Confidence */
+            confidence: string;
+            /** Currency */
+            currency: string;
+            /** Dataset Digest */
+            dataset_digest: string;
+            /** Dispersion */
+            dispersion: string | null;
+            /**
+             * District Id
+             * Format: uuid
+             */
+            district_id: string;
+            /** Effective N */
+            effective_n: string;
+            /** Eligible Count */
+            eligible_count: number;
+            /** Excluded */
+            excluded: {
+                [key: string]: string;
+            }[];
+            /** Range High */
+            range_high: string | null;
+            /** Range Low */
+            range_low: string | null;
+            /** Reference Unit Price */
+            reference_unit_price: string | null;
+            /** Ruleset Version */
+            ruleset_version: string;
+            /** Source Mix */
+            source_mix: {
+                [key: string]: number;
+            };
+            /** Village Id */
+            village_id: string | null;
+            /** Zone Level */
+            zone_level: string;
+        };
     };
     responses: never;
     parameters: never;
@@ -1912,7 +2399,7 @@ export interface operations {
     admin_documents_api_v1_admin_documents_get: {
         parameters: {
             query: {
-                subject_type: "PARTY" | "MANDATE" | "TITLE" | "ASSET_RELATIONSHIP";
+                subject_type: "PARTY" | "MANDATE" | "TITLE" | "ASSET_RELATIONSHIP" | "PRICE_OBSERVATION";
                 subject_id: string;
             };
             header?: {
@@ -2016,6 +2503,42 @@ export interface operations {
             };
         };
     };
+    zone_preview_api_v1_admin_market_zone_get: {
+        parameters: {
+            query: {
+                district_id: string;
+                village_id?: string | null;
+                currency?: "LAK" | "USD" | "THB";
+            };
+            header?: {
+                "x-correlation-id"?: string | null;
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ZoneMarket"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     admin_list_organizations_api_v1_admin_organizations_get: {
         parameters: {
             query?: {
@@ -2086,6 +2609,115 @@ export interface operations {
             };
         };
     };
+    list_observations_api_v1_admin_price_observations_get: {
+        parameters: {
+            query?: {
+                district_id?: string | null;
+                verification?: ("UNVERIFIED" | "VERIFIED" | "REJECTED") | null;
+            };
+            header?: {
+                "x-correlation-id"?: string | null;
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PriceObservation"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    record_observation_api_v1_admin_price_observations_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-correlation-id"?: string | null;
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PriceObservationIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PriceObservation"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    decide_observation_api_v1_admin_price_observations__observation_id__decision_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-correlation-id"?: string | null;
+                authorization?: string | null;
+            };
+            path: {
+                observation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PriceDecisionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PriceObservation"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     admin_title_api_v1_admin_titles__title_id__get: {
         parameters: {
             query?: never;
@@ -2144,6 +2776,74 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    admin_valuations_api_v1_admin_valuations_get: {
+        parameters: {
+            query?: {
+                outcome?: "ISSUED" | "REVIEW_REQUIRED";
+            };
+            header?: {
+                "x-correlation-id"?: string | null;
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EvaluationSummary"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    admin_valuation_api_v1_admin_valuations__evaluation_id__get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-correlation-id"?: string | null;
+                authorization?: string | null;
+            };
+            path: {
+                evaluation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Evaluation"];
+                };
             };
             /** @description Validation Error */
             422: {
@@ -2396,6 +3096,112 @@ export interface operations {
             };
         };
     };
+    valuation_eligibility_api_v1_assets__asset_id__valuation_eligibility_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-correlation-id"?: string | null;
+                authorization?: string | null;
+            };
+            path: {
+                asset_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Eligibility"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_valuations_api_v1_assets__asset_id__valuations_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-correlation-id"?: string | null;
+                authorization?: string | null;
+            };
+            path: {
+                asset_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EvaluationSummary"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    request_valuation_api_v1_assets__asset_id__valuations_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-correlation-id"?: string | null;
+                authorization?: string | null;
+            };
+            path: {
+                asset_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EvaluationIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Evaluation"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     consents_api_v1_consents_get: {
         parameters: {
             query?: never;
@@ -2465,7 +3271,7 @@ export interface operations {
     list_documents_api_v1_documents_get: {
         parameters: {
             query: {
-                subject_type: "PARTY" | "MANDATE" | "TITLE" | "ASSET" | "ASSET_RELATIONSHIP";
+                subject_type: "PARTY" | "MANDATE" | "TITLE" | "ASSET" | "ASSET_RELATIONSHIP" | "PRICE_OBSERVATION";
                 subject_id: string;
             };
             header?: {
@@ -2500,9 +3306,9 @@ export interface operations {
     upload_document_api_v1_documents_post: {
         parameters: {
             query: {
-                subject_type: "PARTY" | "MANDATE" | "TITLE" | "ASSET" | "ASSET_RELATIONSHIP";
+                subject_type: "PARTY" | "MANDATE" | "TITLE" | "ASSET" | "ASSET_RELATIONSHIP" | "PRICE_OBSERVATION";
                 subject_id: string;
-                document_type: "ENTERPRISE_REGISTRATION_CERTIFICATE" | "TAX_REGISTRATION_CERTIFICATE" | "AUTHORIZATION_LETTER" | "PERSONAL_ID" | "LAND_TITLE_DEED" | "SITE_PHOTO" | "OTHER";
+                document_type: "ENTERPRISE_REGISTRATION_CERTIFICATE" | "TAX_REGISTRATION_CERTIFICATE" | "AUTHORIZATION_LETTER" | "PERSONAL_ID" | "LAND_TITLE_DEED" | "SITE_PHOTO" | "MARKET_EVIDENCE" | "OTHER";
                 filename?: string;
             };
             header?: {
@@ -3365,6 +4171,40 @@ export interface operations {
                     "application/json": {
                         [key: string]: unknown;
                     };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_valuation_api_v1_valuations__evaluation_id__get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-correlation-id"?: string | null;
+                authorization?: string | null;
+            };
+            path: {
+                evaluation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Evaluation"];
                 };
             };
             /** @description Validation Error */

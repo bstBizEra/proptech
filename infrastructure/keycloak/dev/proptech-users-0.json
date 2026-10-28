@@ -91,6 +91,25 @@
         "default-roles-proptech",
         "platform_admin"
       ]
+    },
+    {
+      "username": "analyst.test",
+      "enabled": true,
+      "email": "analyst.test@example.invalid",
+      "emailVerified": true,
+      "firstName": "Analyst",
+      "lastName": "Test",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${PROPTECH_DEV_USER_PASSWORD}",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "default-roles-proptech",
+        "platform_admin"
+      ]
     }
   ]
 }

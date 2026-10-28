@@ -1,0 +1,214 @@
+"use client";
+
+import { createReferenceApi, type AdminUnit, type PriceObservation, type ZoneMarket } from "@proptech/api-client";
+import { displayName, t, type MessageKey } from "@proptech/i18n";
+import { useCallback, useEffect, useMemo, useState } from "react";
+
+import { bff, errorKey } from "@/components/bff";
+import { DocumentsPanel, openDocument } from "@/components/DocumentsPanel";
+import { Field, inputClass, Notice } from "@/components/Field";
+import { money } from "@/components/money";
+import type { CaseDocument } from "@/components/orgTypes";
+import { useLang } from "@/components/useLang";
+import { useMe } from "@/components/useMe";
+
+const SOURCES = ["APPRAISER_FIRM", "RECORDED_TRANSACTION", "PORTAL_LISTING", "SOCIAL_LISTING", "USER_REPORTED"] as const;
+const BASES = ["APPRAISED", "TRANSACTION", "ASKING"] as const;
+const LISTINGS = new Set(["PORTAL_LISTING", "SOCIAL_LISTING"]);
+type Message = { kind: "error" | "ok"; key: MessageKey } | null;
+
+/** The checker's side of one price: cite the maker's evidence, confirm redaction for listings, decide. */
+function Decide({ obs, lang, onDone }: { obs: PriceObservation; lang: "lo" | "en"; onDone: (m: Message) => void }) {
+  const m = (k: MessageKey) => t(lang, k);
+  const [docs, setDocs] = useState<CaseDocument[]>([]);
+  const [cited, setCited] = useState<string[]>([]);
+  const [reason, setReason] = useState("");
+  const [redacted, setRedacted] = useState(false);
+  useEffect(() => {
+    void bff<CaseDocument[]>(`admin/documents?subject_type=PRICE_OBSERVATION&subject_id=${obs.id}`).then((r) => setDocs(r.ok ? r.data : []));
+  }, [obs.id]);
+  const decide = async (decision: "VERIFY" | "REJECT") => {
+    const r = await bff(`admin/price-observations/${obs.id}/decision`, { method: "POST",
+      body: { decision, reason: reason.trim(), evidence_document_ids: cited, redaction_confirmed: redacted } });
+    onDone(r.ok ? { kind: "ok", key: "decided" } : { kind: "error", key: errorKey(r.status, r.data) });
+  };
+  const listing = LISTINGS.has(obs.source_class);
+  return (
+    <div className="mt-2 flex flex-col gap-2 border-t border-[var(--pt-line)] pt-2" data-testid={`decide-${obs.contributor}`}>
+      <ul className="text-sm">
+        {docs.length === 0 && <li className="text-[var(--pt-muted)]">{m("noDocuments")}</li>}
+        {docs.map((d) => (
+          <li key={d.id} className="flex items-center gap-2" data-testid={`case-doc-${d.original_filename}`}>
+            <label className="flex items-center gap-2">
+              <input type="checkbox" disabled={d.scan_status !== "CLEAN"} checked={cited.includes(d.id)}
+                onChange={() => setCited((c) => (c.includes(d.id) ? c.filter((x) => x !== d.id) : [...c, d.id]))} />
+              {d.original_filename} · {m(`scan_${d.scan_status}` as MessageKey)}
+            </label>
+            {d.scan_status === "CLEAN" && <button type="button" className="rounded-md border border-[var(--pt-line)] px-2"
+              onClick={() => void openDocument(d.id)}>{m("view")}</button>}
+          </li>
+        ))}
+      </ul>
+      {listing && (
+        <label className="flex items-center gap-2 text-sm">
+          <input type="checkbox" checked={redacted} onChange={(e) => setRedacted(e.target.checked)} data-testid="redaction" />
+          {m("redactionConfirmed")}
+        </label>
+      )}
+      <Field id={`why-${obs.id}`} label={`${m("decisionReason")} *`}>
+        <input id={`why-${obs.id}`} className={inputClass} value={reason} maxLength={1000} onChange={(e) => setReason(e.target.value)} />
+      </Field>
+      <div className="flex gap-2">
+        <button type="button" disabled={reason.trim().length < 3 || cited.length === 0 || (listing && !redacted)}
+          onClick={() => void decide("VERIFY")}
+          className="rounded-md bg-[var(--pt-brand)] px-3 py-1.5 font-semibold text-[var(--pt-brand-ink)] disabled:opacity-40">{m("verify")}</button>
+        <button type="button" disabled={reason.trim().length < 3} onClick={() => void decide("REJECT")}
+          className="rounded-md border border-[var(--pt-line)] px-3 py-1.5 disabled:opacity-40">{m("rejectDecision")}</button>
+      </div>
+    </div>
+  );
+}
+
+/** Market price evidence (FR-MKT-01..05): record, attach evidence, decide (maker ≠ checker), see the zone price. */
+export default function MarketPage() {
+  const [lang] = useLang();
+  const m = (k: MessageKey) => t(lang, k);
+  const { me } = useMe();
+  const isAdmin = me?.roles.includes("platform_admin") ?? false;
+  const ref = useMemo(() => createReferenceApi(typeof window === "undefined" ? "" : window.location.origin), []);
+  const [provinces, setProvinces] = useState<AdminUnit[]>([]);
+  const [districts, setDistricts] = useState<AdminUnit[]>([]);
+  const [villages, setVillages] = useState<AdminUnit[]>([]);
+  const [province, setProvince] = useState("");
+  const [district, setDistrict] = useState("");
+  const [village, setVillage] = useState("");
+  const [form, setForm] = useState({ source_class: "APPRAISER_FIRM", price_basis: "APPRAISED", unit_price: "", currency: "LAK",
+    observed_on: "", contributor: "", source_reference: "" });
+  const [list, setList] = useState<PriceObservation[]>([]);
+  const [zone, setZone] = useState<ZoneMarket | null>(null);
+  const [open, setOpen] = useState<string | null>(null);
+  const [message, setMessage] = useState<Message>(null);
+
+  useEffect(() => { if (isAdmin) void ref.provinces().then(setProvinces); }, [isAdmin, ref]);
+  useEffect(() => { setDistricts([]); setDistrict(""); if (province) void ref.districts(province).then(setDistricts); }, [province, ref]);
+  useEffect(() => { setVillages([]); setVillage(""); if (district) void ref.villages(district).then(setVillages).catch(() => setVillages([])); }, [district, ref]);
+  const load = useCallback(async () => {
+    if (!district) { setList([]); setZone(null); return; }
+    const [l, z] = await Promise.all([bff<PriceObservation[]>(`admin/price-observations?district_id=${district}`),
+      bff<ZoneMarket>(`admin/market/zone?district_id=${district}${village ? `&village_id=${village}` : ""}&currency=${form.currency}`)]);
+    setList(l.ok ? l.data : []); setZone(z.ok ? z.data : null);
+  }, [district, village, form.currency]);
+  useEffect(() => { void load(); }, [load]);
+
+  const record = async () => {
+    setMessage(null);
+    const r = await bff("admin/price-observations", { method: "POST", body: { ...form, district_id: district, village_id: village || null } });
+    if (r.ok) { setMessage({ kind: "ok", key: "saved" }); setForm({ ...form, unit_price: "", contributor: "", source_reference: "" }); await load(); }
+    else setMessage({ kind: "error", key: errorKey(r.status, r.data) });
+  };
+
+  if (me === undefined) return <main className="mx-auto max-w-5xl px-4 py-6">{m("loading")}</main>;
+  if (!isAdmin) return <main className="mx-auto max-w-5xl px-4 py-6"><Notice kind="error" testId="admin-only">{m("adminOnly")}</Notice></main>;
+  const card = "flex flex-col gap-3 rounded-lg border border-[var(--pt-line)] bg-[var(--pt-surface)] p-4";
+  const set = (k: keyof typeof form) => (e: { target: { value: string } }) => setForm({ ...form, [k]: e.target.value });
+  const name = (u: AdminUnit) => displayName(u, lang).text;
+
+  return (
+    <main className="mx-auto flex max-w-5xl flex-col gap-4 px-4 py-6">
+      <h1 className="text-2xl font-semibold">{m("queueMarket")}</h1>
+      <p className="text-sm text-[var(--pt-muted)]">{m("lim_PROPOSED_METHOD_PARAMETERS")}</p>
+      {message && <Notice kind={message.kind} testId="market-message">{m(message.key)}</Notice>}
+
+      <section className={card}>
+        <div className="grid gap-3 md:grid-cols-3">
+          <Field id="mk-province" label={m("province")}>
+            <select id="mk-province" className={inputClass} value={province} onChange={(e) => setProvince(e.target.value)}>
+              <option value="">—</option>{provinces.map((p) => <option key={p.id} value={p.id}>{name(p)}</option>)}
+            </select>
+          </Field>
+          <Field id="mk-district" label={m("district")}>
+            <select id="mk-district" className={inputClass} value={district} onChange={(e) => setDistrict(e.target.value)} disabled={!province}>
+              <option value="">—</option>{districts.map((d) => <option key={d.id} value={d.id}>{name(d)}</option>)}
+            </select>
+          </Field>
+          <Field id="mk-village" label={m("village")}>
+            <select id="mk-village" className={inputClass} value={village} onChange={(e) => setVillage(e.target.value)} disabled={!district}>
+              <option value="">{m("allDistrict")}</option>{villages.map((v) => <option key={v.id} value={v.id}>{name(v)}</option>)}
+            </select>
+          </Field>
+        </div>
+        {zone && (
+          <p className="rounded-md bg-[var(--pt-ok-bg)] p-2 text-sm" data-testid="zone-now">
+            {m("zoneNow")}: <strong>{money(zone.reference_unit_price, zone.currency)}</strong>
+            {zone.range_low && ` (${money(zone.range_low, zone.currency)} – ${money(zone.range_high, zone.currency)})`} ·{" "}
+            {m(`conf_${zone.confidence}` as MessageKey)} · {zone.eligible_count} {m("evidenceCount")} · {zone.excluded.length} {m("excludedLabel")}
+          </p>
+        )}
+      </section>
+
+      {district && (
+        <form className={card} onSubmit={(e) => { e.preventDefault(); void record(); }} data-testid="record-price">
+          <h2 className="font-semibold">{m("recordPrice")}</h2>
+          <div className="grid gap-3 md:grid-cols-3">
+            <Field id="mk-source" label={m("sourceClass")}>
+              <select id="mk-source" className={inputClass} value={form.source_class} onChange={set("source_class")}>
+                {SOURCES.map((x) => <option key={x} value={x}>{m(`src_${x}` as MessageKey)}</option>)}
+              </select>
+            </Field>
+            <Field id="mk-basis" label={m("priceBasis")}>
+              <select id="mk-basis" className={inputClass} value={form.price_basis} onChange={set("price_basis")}>
+                {BASES.map((x) => <option key={x} value={x}>{m(`basis_${x}` as MessageKey)}</option>)}
+              </select>
+            </Field>
+            <Field id="mk-price" label={`${m("unitPrice")} *`}>
+              <input id="mk-price" className={inputClass} inputMode="decimal" value={form.unit_price} onChange={set("unit_price")} />
+            </Field>
+            <Field id="mk-currency" label={m("currencyLabel")}>
+              <select id="mk-currency" className={inputClass} value={form.currency} onChange={set("currency")}>
+                {["LAK", "USD", "THB"].map((c) => <option key={c}>{c}</option>)}
+              </select>
+            </Field>
+            <Field id="mk-date" label={`${m("observedOn")} *`}>
+              <input id="mk-date" type="date" className={inputClass} value={form.observed_on} onChange={set("observed_on")} />
+            </Field>
+            <Field id="mk-contrib" label={`${m("contributor")} *`}>
+              <input id="mk-contrib" className={inputClass} value={form.contributor} onChange={set("contributor")} />
+            </Field>
+          </div>
+          <Field id="mk-ref" label={`${m("sourceReference")} *`}>
+            <input id="mk-ref" className={inputClass} value={form.source_reference} onChange={set("source_reference")} />
+          </Field>
+          <button type="submit" disabled={!(Number(form.unit_price) > 0 && form.observed_on && form.contributor.trim().length >= 2
+            && form.source_reference.trim().length >= 3)}
+            className="self-start rounded-md bg-[var(--pt-brand)] px-3 py-2 font-semibold text-[var(--pt-brand-ink)] disabled:opacity-40">{m("recordPrice")}</button>
+        </form>
+      )}
+
+      <ul className="flex flex-col gap-3" data-testid="price-list">
+        {list.map((o) => (
+          <li key={o.id} className={card} data-testid={`price-${o.contributor}`}>
+            <div className="flex flex-wrap items-start justify-between gap-2 text-sm">
+              <div>
+                <p className="font-semibold">{money(o.unit_price, o.currency)} / m² · {o.zone_name_lo}</p>
+                <p>{m(`src_${o.source_class}` as MessageKey)} · {m(`basis_${o.price_basis}` as MessageKey)} · {o.observed_on} · {o.contributor}</p>
+                <p className="break-all text-[var(--pt-muted)]">{o.source_reference}</p>
+                <p><strong data-testid="price-status">{m(`pv_${o.verification}` as MessageKey)}</strong>
+                  {o.decision_reason && ` · ${o.decision_reason}`}</p>
+              </div>
+              {o.verification === "UNVERIFIED" && !o.created_by_me && (
+                <button type="button" className="rounded-md border border-[var(--pt-line)] px-3 py-1.5"
+                  onClick={() => setOpen(open === o.id ? null : o.id)}>{m("review")}</button>
+              )}
+            </div>
+            {o.verification === "UNVERIFIED" && o.created_by_me && (<>
+              <p className="text-xs text-[var(--pt-muted)]" data-testid="maker-note">{m("recordedByYou")}</p>
+              <DocumentsPanel subjectType="PRICE_OBSERVATION" subjectId={o.id} lang={lang} testId={`price-docs-${o.contributor}`}
+                types={["MARKET_EVIDENCE", "OTHER"]} title="documents" hint="errPriceNeedsDocument" />
+            </>)}
+            {open === o.id && <Decide obs={o} lang={lang} onDone={(msg) => { setMessage(msg); setOpen(null); void load(); }} />}
+          </li>
+        ))}
+      </ul>
+    </main>
+  );
+}

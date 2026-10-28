@@ -667,6 +667,34 @@
         "title": "AdminUnit",
         "type": "object"
       },
+      "AppliedAdjustment": {
+        "properties": {
+          "criterion": {
+            "title": "Criterion",
+            "type": "string"
+          },
+          "level": {
+            "title": "Level",
+            "type": "string"
+          },
+          "rate": {
+            "title": "Rate",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "criterion",
+          "level",
+          "version",
+          "rate"
+        ],
+        "title": "AppliedAdjustment",
+        "type": "object"
+      },
       "AssetClaim": {
         "properties": {
           "asset_code": {
@@ -1484,6 +1512,449 @@
         "title": "DuplicateFlag",
         "type": "object"
       },
+      "Eligibility": {
+        "properties": {
+          "blocked_parties": {
+            "items": {
+              "$ref": "#/components/schemas/PartyEligibility"
+            },
+            "title": "Blocked Parties",
+            "type": "array"
+          },
+          "criteria": {
+            "additionalProperties": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "title": "Criteria",
+            "type": "object"
+          },
+          "disclaimer": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Disclaimer",
+            "type": "object"
+          },
+          "eligible_parties": {
+            "items": {
+              "$ref": "#/components/schemas/PartyEligibility"
+            },
+            "title": "Eligible Parties",
+            "type": "array"
+          }
+        },
+        "required": [
+          "eligible_parties",
+          "blocked_parties",
+          "criteria",
+          "disclaimer"
+        ],
+        "title": "Eligibility",
+        "type": "object"
+      },
+      "Evaluation": {
+        "properties": {
+          "adjusted_land_value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Adjusted Land Value"
+          },
+          "adjustments": {
+            "items": {
+              "$ref": "#/components/schemas/AppliedAdjustment"
+            },
+            "title": "Adjustments",
+            "type": "array"
+          },
+          "asset_code": {
+            "title": "Asset Code",
+            "type": "string"
+          },
+          "asset_id": {
+            "format": "uuid",
+            "title": "Asset Id",
+            "type": "string"
+          },
+          "building_value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Building Value"
+          },
+          "confidence": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confidence"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "criteria": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Criteria",
+            "type": "object"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "disclaimer": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Disclaimer",
+            "type": "object"
+          },
+          "eligible_area_sqm": {
+            "title": "Eligible Area Sqm",
+            "type": "string"
+          },
+          "evaluation_no": {
+            "title": "Evaluation No",
+            "type": "string"
+          },
+          "evaluation_type": {
+            "title": "Evaluation Type",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "indicative_value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Indicative Value"
+          },
+          "land_baseline": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Land Baseline"
+          },
+          "limitations": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Limitations",
+            "type": "array"
+          },
+          "market": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MarketUsed"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "outcome": {
+            "title": "Outcome",
+            "type": "string"
+          },
+          "party_name_lo": {
+            "title": "Party Name Lo",
+            "type": "string"
+          },
+          "range_high_value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Range High Value"
+          },
+          "range_low_value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Range Low Value"
+          },
+          "reference_unit_price": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reference Unit Price"
+          },
+          "reproducible": {
+            "title": "Reproducible",
+            "type": "boolean"
+          },
+          "review_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Review Reason"
+          },
+          "snapshot": {
+            "additionalProperties": true,
+            "title": "Snapshot",
+            "type": "object"
+          },
+          "superseded": {
+            "title": "Superseded",
+            "type": "boolean"
+          },
+          "supersedes_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Supersedes Id"
+          },
+          "versions": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": "Versions",
+            "type": "object"
+          }
+        },
+        "required": [
+          "id",
+          "evaluation_no",
+          "asset_id",
+          "party_name_lo",
+          "outcome",
+          "review_reason",
+          "currency",
+          "indicative_value",
+          "range_low_value",
+          "range_high_value",
+          "confidence",
+          "created_at",
+          "superseded",
+          "evaluation_type",
+          "asset_code",
+          "supersedes_id",
+          "eligible_area_sqm",
+          "reference_unit_price",
+          "criteria",
+          "adjustments",
+          "land_baseline",
+          "adjusted_land_value",
+          "building_value",
+          "market",
+          "limitations",
+          "versions",
+          "snapshot",
+          "reproducible",
+          "disclaimer"
+        ],
+        "title": "Evaluation",
+        "type": "object"
+      },
+      "EvaluationIn": {
+        "additionalProperties": false,
+        "properties": {
+          "criteria": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Criteria",
+            "type": "object"
+          },
+          "currency": {
+            "default": "LAK",
+            "enum": [
+              "LAK",
+              "USD",
+              "THB"
+            ],
+            "title": "Currency",
+            "type": "string"
+          },
+          "party_id": {
+            "format": "uuid",
+            "title": "Party Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "party_id",
+          "criteria"
+        ],
+        "title": "EvaluationIn",
+        "type": "object"
+      },
+      "EvaluationSummary": {
+        "properties": {
+          "asset_id": {
+            "format": "uuid",
+            "title": "Asset Id",
+            "type": "string"
+          },
+          "confidence": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confidence"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "evaluation_no": {
+            "title": "Evaluation No",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "indicative_value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Indicative Value"
+          },
+          "outcome": {
+            "title": "Outcome",
+            "type": "string"
+          },
+          "party_name_lo": {
+            "title": "Party Name Lo",
+            "type": "string"
+          },
+          "range_high_value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Range High Value"
+          },
+          "range_low_value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Range Low Value"
+          },
+          "review_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Review Reason"
+          },
+          "superseded": {
+            "title": "Superseded",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "evaluation_no",
+          "asset_id",
+          "party_name_lo",
+          "outcome",
+          "review_reason",
+          "currency",
+          "indicative_value",
+          "range_low_value",
+          "range_high_value",
+          "confidence",
+          "created_at",
+          "superseded"
+        ],
+        "title": "EvaluationSummary",
+        "type": "object"
+      },
       "FieldVerificationIn": {
         "additionalProperties": false,
         "properties": {
@@ -1787,6 +2258,83 @@
           "decision"
         ],
         "title": "MandateDecisionIn",
+        "type": "object"
+      },
+      "MarketUsed": {
+        "properties": {
+          "as_of": {
+            "title": "As Of",
+            "type": "string"
+          },
+          "confidence": {
+            "title": "Confidence",
+            "type": "string"
+          },
+          "eligible_count": {
+            "title": "Eligible Count",
+            "type": "integer"
+          },
+          "range_high": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Range High"
+          },
+          "range_low": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Range Low"
+          },
+          "reference_unit_price": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reference Unit Price"
+          },
+          "source_mix": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Source Mix",
+            "type": "object"
+          },
+          "zone_level": {
+            "title": "Zone Level",
+            "type": "string"
+          },
+          "zone_name_lo": {
+            "title": "Zone Name Lo",
+            "type": "string"
+          }
+        },
+        "required": [
+          "zone_level",
+          "zone_name_lo",
+          "confidence",
+          "as_of",
+          "reference_unit_price",
+          "range_low",
+          "range_high",
+          "eligible_count",
+          "source_mix"
+        ],
+        "title": "MarketUsed",
         "type": "object"
       },
       "Me": {
@@ -2292,6 +2840,38 @@
         "title": "OtherPartyIn",
         "type": "object"
       },
+      "PartyEligibility": {
+        "properties": {
+          "missing": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Missing",
+            "type": "array"
+          },
+          "party_id": {
+            "format": "uuid",
+            "title": "Party Id",
+            "type": "string"
+          },
+          "party_name_lo": {
+            "title": "Party Name Lo",
+            "type": "string"
+          },
+          "role": {
+            "title": "Role",
+            "type": "string"
+          }
+        },
+        "required": [
+          "party_id",
+          "party_name_lo",
+          "role",
+          "missing"
+        ],
+        "title": "PartyEligibility",
+        "type": "object"
+      },
       "PendingMandate": {
         "properties": {
           "granted_at": {
@@ -2662,6 +3242,267 @@
           "lon"
         ],
         "title": "PointIn",
+        "type": "object"
+      },
+      "PriceDecisionIn": {
+        "additionalProperties": false,
+        "properties": {
+          "decision": {
+            "enum": [
+              "VERIFY",
+              "REJECT"
+            ],
+            "title": "Decision",
+            "type": "string"
+          },
+          "evidence_document_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 10,
+            "title": "Evidence Document Ids",
+            "type": "array"
+          },
+          "reason": {
+            "maxLength": 1000,
+            "minLength": 3,
+            "title": "Reason",
+            "type": "string"
+          },
+          "redaction_confirmed": {
+            "default": false,
+            "title": "Redaction Confirmed",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "decision",
+          "reason"
+        ],
+        "title": "PriceDecisionIn",
+        "type": "object"
+      },
+      "PriceObservation": {
+        "properties": {
+          "cited_document_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Cited Document Ids",
+            "type": "array"
+          },
+          "contributor": {
+            "title": "Contributor",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "created_by_me": {
+            "title": "Created By Me",
+            "type": "boolean"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "decided_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided At"
+          },
+          "decision_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decision Reason"
+          },
+          "district_id": {
+            "format": "uuid",
+            "title": "District Id",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "observed_on": {
+            "format": "date",
+            "title": "Observed On",
+            "type": "string"
+          },
+          "price_basis": {
+            "title": "Price Basis",
+            "type": "string"
+          },
+          "redaction_confirmed": {
+            "title": "Redaction Confirmed",
+            "type": "boolean"
+          },
+          "source_class": {
+            "title": "Source Class",
+            "type": "string"
+          },
+          "source_reference": {
+            "title": "Source Reference",
+            "type": "string"
+          },
+          "unit_price": {
+            "title": "Unit Price",
+            "type": "string"
+          },
+          "verification": {
+            "title": "Verification",
+            "type": "string"
+          },
+          "village_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Village Id"
+          },
+          "zone_name_lo": {
+            "title": "Zone Name Lo",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "district_id",
+          "village_id",
+          "zone_name_lo",
+          "source_class",
+          "price_basis",
+          "unit_price",
+          "currency",
+          "observed_on",
+          "contributor",
+          "source_reference",
+          "verification",
+          "redaction_confirmed",
+          "created_at",
+          "created_by_me",
+          "decided_at",
+          "decision_reason",
+          "cited_document_ids"
+        ],
+        "title": "PriceObservation",
+        "type": "object"
+      },
+      "PriceObservationIn": {
+        "additionalProperties": false,
+        "properties": {
+          "contributor": {
+            "maxLength": 200,
+            "minLength": 2,
+            "title": "Contributor",
+            "type": "string"
+          },
+          "currency": {
+            "default": "LAK",
+            "enum": [
+              "LAK",
+              "USD",
+              "THB"
+            ],
+            "title": "Currency",
+            "type": "string"
+          },
+          "district_id": {
+            "format": "uuid",
+            "title": "District Id",
+            "type": "string"
+          },
+          "observed_on": {
+            "format": "date",
+            "title": "Observed On",
+            "type": "string"
+          },
+          "price_basis": {
+            "enum": [
+              "APPRAISED",
+              "TRANSACTION",
+              "ASKING"
+            ],
+            "title": "Price Basis",
+            "type": "string"
+          },
+          "source_class": {
+            "enum": [
+              "APPRAISER_FIRM",
+              "RECORDED_TRANSACTION",
+              "PORTAL_LISTING",
+              "SOCIAL_LISTING",
+              "USER_REPORTED"
+            ],
+            "title": "Source Class",
+            "type": "string"
+          },
+          "source_reference": {
+            "maxLength": 500,
+            "minLength": 3,
+            "title": "Source Reference",
+            "type": "string"
+          },
+          "unit_price": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 1000000000000.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Unit Price"
+          },
+          "village_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Village Id"
+          }
+        },
+        "required": [
+          "district_id",
+          "source_class",
+          "price_basis",
+          "unit_price",
+          "observed_on",
+          "contributor",
+          "source_reference"
+        ],
+        "title": "PriceObservationIn",
         "type": "object"
       },
       "Relationship": {
@@ -3734,12 +4575,148 @@
         ],
         "title": "Village",
         "type": "object"
+      },
+      "ZoneMarket": {
+        "description": "A zone's reference price as MKT-R1-1.0 computes it now (preview; valuations store their own dataset).",
+        "properties": {
+          "as_of": {
+            "format": "date",
+            "title": "As Of",
+            "type": "string"
+          },
+          "confidence": {
+            "title": "Confidence",
+            "type": "string"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "dataset_digest": {
+            "title": "Dataset Digest",
+            "type": "string"
+          },
+          "dispersion": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dispersion"
+          },
+          "district_id": {
+            "format": "uuid",
+            "title": "District Id",
+            "type": "string"
+          },
+          "effective_n": {
+            "title": "Effective N",
+            "type": "string"
+          },
+          "eligible_count": {
+            "title": "Eligible Count",
+            "type": "integer"
+          },
+          "excluded": {
+            "items": {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "type": "object"
+            },
+            "title": "Excluded",
+            "type": "array"
+          },
+          "range_high": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Range High"
+          },
+          "range_low": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Range Low"
+          },
+          "reference_unit_price": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reference Unit Price"
+          },
+          "ruleset_version": {
+            "title": "Ruleset Version",
+            "type": "string"
+          },
+          "source_mix": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Source Mix",
+            "type": "object"
+          },
+          "village_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Village Id"
+          },
+          "zone_level": {
+            "title": "Zone Level",
+            "type": "string"
+          }
+        },
+        "required": [
+          "zone_level",
+          "district_id",
+          "village_id",
+          "currency",
+          "as_of",
+          "ruleset_version",
+          "confidence",
+          "reference_unit_price",
+          "range_low",
+          "range_high",
+          "eligible_count",
+          "effective_n",
+          "dispersion",
+          "source_mix",
+          "excluded",
+          "dataset_digest"
+        ],
+        "title": "ZoneMarket",
+        "type": "object"
       }
     }
   },
   "info": {
     "title": "PropTech Asset Evaluation API",
-    "version": "0.8.0"
+    "version": "0.9.0"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -4006,7 +4983,8 @@
                 "PARTY",
                 "MANDATE",
                 "TITLE",
-                "ASSET_RELATIONSHIP"
+                "ASSET_RELATIONSHIP",
+                "PRICE_OBSERVATION"
               ],
               "title": "Subject Type",
               "type": "string"
@@ -4257,6 +5235,113 @@
         ]
       }
     },
+    "/api/v1/admin/market/zone": {
+      "get": {
+        "operationId": "zone_preview_api_v1_admin_market_zone_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "district_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "District Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "village_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Village Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "currency",
+            "required": false,
+            "schema": {
+              "default": "LAK",
+              "enum": [
+                "LAK",
+                "USD",
+                "THB"
+              ],
+              "title": "Currency",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-correlation-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Correlation-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ZoneMarket"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Zone Preview",
+        "tags": [
+          "admin-valuation"
+        ]
+      }
+    },
     "/api/v1/admin/organizations": {
       "get": {
         "operationId": "admin_list_organizations_api_v1_admin_organizations_get",
@@ -4420,6 +5505,271 @@
         ]
       }
     },
+    "/api/v1/admin/price-observations": {
+      "get": {
+        "operationId": "list_observations_api_v1_admin_price_observations_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "district_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "District Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "verification",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "UNVERIFIED",
+                    "VERIFIED",
+                    "REJECTED"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Verification"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-correlation-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Correlation-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PriceObservation"
+                  },
+                  "title": "Response List Observations Api V1 Admin Price Observations Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Observations",
+        "tags": [
+          "admin-valuation"
+        ]
+      },
+      "post": {
+        "operationId": "record_observation_api_v1_admin_price_observations_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-correlation-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Correlation-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PriceObservationIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PriceObservation"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Record Observation",
+        "tags": [
+          "admin-valuation"
+        ]
+      }
+    },
+    "/api/v1/admin/price-observations/{observation_id}/decision": {
+      "post": {
+        "operationId": "decide_observation_api_v1_admin_price_observations__observation_id__decision_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "observation_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Observation Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-correlation-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Correlation-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PriceDecisionIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PriceObservation"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Decide Observation",
+        "tags": [
+          "admin-valuation"
+        ]
+      }
+    },
     "/api/v1/admin/titles/{title_id}": {
       "get": {
         "operationId": "admin_title_api_v1_admin_titles__title_id__get",
@@ -4570,6 +5920,164 @@
         "summary": "Verify Field",
         "tags": [
           "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/valuations": {
+      "get": {
+        "operationId": "admin_valuations_api_v1_admin_valuations_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "outcome",
+            "required": false,
+            "schema": {
+              "default": "REVIEW_REQUIRED",
+              "enum": [
+                "ISSUED",
+                "REVIEW_REQUIRED"
+              ],
+              "title": "Outcome",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-correlation-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Correlation-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/EvaluationSummary"
+                  },
+                  "title": "Response Admin Valuations Api V1 Admin Valuations Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Admin Valuations",
+        "tags": [
+          "admin-valuation"
+        ]
+      }
+    },
+    "/api/v1/admin/valuations/{evaluation_id}": {
+      "get": {
+        "operationId": "admin_valuation_api_v1_admin_valuations__evaluation_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "evaluation_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Evaluation Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-correlation-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Correlation-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Evaluation"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Admin Valuation",
+        "tags": [
+          "admin-valuation"
         ]
       }
     },
@@ -5085,6 +6593,243 @@
         ]
       }
     },
+    "/api/v1/assets/{asset_id}/valuation-eligibility": {
+      "get": {
+        "operationId": "valuation_eligibility_api_v1_assets__asset_id__valuation_eligibility_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "asset_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Asset Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-correlation-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Correlation-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Eligibility"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Valuation Eligibility",
+        "tags": [
+          "valuation"
+        ]
+      }
+    },
+    "/api/v1/assets/{asset_id}/valuations": {
+      "get": {
+        "operationId": "list_valuations_api_v1_assets__asset_id__valuations_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "asset_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Asset Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-correlation-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Correlation-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/EvaluationSummary"
+                  },
+                  "title": "Response List Valuations Api V1 Assets  Asset Id  Valuations Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Valuations",
+        "tags": [
+          "valuation"
+        ]
+      },
+      "post": {
+        "operationId": "request_valuation_api_v1_assets__asset_id__valuations_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "asset_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Asset Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-correlation-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Correlation-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EvaluationIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Evaluation"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Request Valuation",
+        "tags": [
+          "valuation"
+        ]
+      }
+    },
     "/api/v1/consents": {
       "get": {
         "operationId": "consents_api_v1_consents_get",
@@ -5234,7 +6979,8 @@
                 "MANDATE",
                 "TITLE",
                 "ASSET",
-                "ASSET_RELATIONSHIP"
+                "ASSET_RELATIONSHIP",
+                "PRICE_OBSERVATION"
               ],
               "title": "Subject Type",
               "type": "string"
@@ -5327,7 +7073,8 @@
                 "MANDATE",
                 "TITLE",
                 "ASSET",
-                "ASSET_RELATIONSHIP"
+                "ASSET_RELATIONSHIP",
+                "PRICE_OBSERVATION"
               ],
               "title": "Subject Type",
               "type": "string"
@@ -5355,6 +7102,7 @@
                 "PERSONAL_ID",
                 "LAND_TITLE_DEED",
                 "SITE_PHOTO",
+                "MARKET_EVIDENCE",
                 "OTHER"
               ],
               "title": "Document Type",
@@ -7153,6 +8901,81 @@
         "summary": "Boundary",
         "tags": [
           "reference"
+        ]
+      }
+    },
+    "/api/v1/valuations/{evaluation_id}": {
+      "get": {
+        "operationId": "get_valuation_api_v1_valuations__evaluation_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "evaluation_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Evaluation Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-correlation-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Correlation-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Evaluation"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Valuation",
+        "tags": [
+          "valuation"
         ]
       }
     },

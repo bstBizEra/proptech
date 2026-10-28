@@ -26,7 +26,7 @@ export async function openDocument(id: string): Promise<MessageKey | null> {
 
 /** Evidence on one subject (a company or my mandate): list, open, upload (FR-DOC-01). */
 export function DocumentsPanel({ subjectType, subjectId, types, title, hint, lang, testId }: {
-  subjectType: "PARTY" | "MANDATE" | "TITLE" | "ASSET" | "ASSET_RELATIONSHIP"; subjectId: string; types: readonly string[]; title: MessageKey; hint: MessageKey;
+  subjectType: "PARTY" | "MANDATE" | "TITLE" | "ASSET" | "ASSET_RELATIONSHIP" | "PRICE_OBSERVATION"; subjectId: string; types: readonly string[]; title: MessageKey; hint: MessageKey;
   lang: Lang; testId: string;
 }) {
   const m = (k: MessageKey) => t(lang, k);

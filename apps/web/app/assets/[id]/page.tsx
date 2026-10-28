@@ -10,6 +10,7 @@ import { DeedForm, deedReady, emptyDeed, fromTitle, toPayload, type DeedDraft } 
 import { DocumentsPanel } from "@/components/DocumentsPanel";
 import { Notice } from "@/components/Field";
 import { useLang } from "@/components/useLang";
+import { ValuationPanel } from "@/components/ValuationPanel";
 
 const DOMAINS = ["TITLE_IDENTITY", "LOCATION", "ISSUE_AUTHORITY", "TITLEHOLDER", "SPOUSE_CO_OWNERS", "RIGHTS",
   "PARCEL_REGISTRY", "SURVEY", "CERTIFICATION"] as const;
@@ -127,6 +128,8 @@ export default function AssetPage() {
           </div>
         </section>
       )}
+
+      <ValuationPanel assetId={asset.id} lang={lang} />
 
       <section className="grid gap-4 md:grid-cols-2">
         {ti && (

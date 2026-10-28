@@ -238,107 +238,76 @@ erDiagram
     }
 ```
 
-## 3. Market evidence and valuation (DESIGNED — VS-2; domain logic VERIFIED in WP-0008)
+## 3. Market evidence and valuation (IMPLEMENTED — migration 0009, WP-0021; domain logic WP-0008)
 
 ```mermaid
 erDiagram
-    market_price_zone ||--o{ market_price_observation : groups
-    reference_admin_village }o--o{ market_price_zone : "zone covers"
-    market_price_observation }o--o| evidence_document : "URL screenshot report"
-    market_price_zone ||--o{ market_dataset : "aggregated into"
-    market_dataset ||--o{ market_dataset_member : includes
-    market_price_observation ||--o{ market_dataset_member : "eligible in"
+    reference_admin_district ||--o{ valuation_price_observation : "priced in"
+    reference_admin_village |o--o{ valuation_price_observation : "priced in (optional)"
+    valuation_price_observation ||--o{ evidence_document_link : "report / contract / redacted screenshot"
+    valuation_price_observation }o--|| identity_account : "maker"
+    valuation_price_observation }o--o| identity_account : "checker (≠ maker)"
+    valuation_market_dataset }o--o{ valuation_price_observation : "observation_ids (eligible)"
+    asset_asset ||--o{ valuation_evaluation : "valued"
+    customer_party ||--o{ valuation_evaluation : "requested by"
+    valuation_evaluation }o--o| valuation_market_dataset : "binds digest"
+    valuation_evaluation |o--o| valuation_evaluation : supersedes
 
-    asset_asset ||--o{ valuation_evaluation_request : "requested for"
-    valuation_evaluation_request ||--|| valuation_asset_snapshot : freezes
-    valuation_evaluation_request ||--o| valuation_result : produces
-    valuation_result }o--|| market_dataset : "binds digest"
-    valuation_result }o--|| valuation_ruleset : "binds version"
-    valuation_result ||--o{ valuation_applied_adjustment : lists
-    valuation_result |o--o| valuation_result : supersedes
-    valuation_building_cost_table ||--o{ valuation_result : "cost version"
-
-    market_price_zone {
+    valuation_price_observation {
         uuid id PK
-        text zone_code UK
-        multipolygon area
-    }
-    market_price_observation {
-        uuid id PK
-        uuid zone_id FK
+        uuid district_id FK
+        uuid village_id FK "null = district-wide"
         text source_class "APPRAISER_FIRM RECORDED_TRANSACTION PORTAL_LISTING SOCIAL_LISTING USER_REPORTED"
         text price_basis "APPRAISED TRANSACTION ASKING"
         numeric unit_price
-        char3 currency
+        text currency "LAK USD THB"
         date observed_on
-        text verification "VERIFIED UNVERIFIED REJECTED"
-        uuid contributor_party_id FK
-        text source_reference "URL or report no"
-        text redaction_status
+        text contributor "one vote per normalised name"
+        text source_reference "report no, contract no or post URL"
+        text verification "UNVERIFIED VERIFIED REJECTED (decided once)"
+        bool redaction_confirmed "listings: required to verify"
+        uuid_array cited_document_ids
     }
-    market_dataset {
+    valuation_market_dataset {
         uuid id PK
-        uuid zone_id FK
+        char64 dataset_digest UK
         text ruleset_version "MKT-R1-1.0"
+        text zone_level "VILLAGE DISTRICT"
         date as_of
+        text confidence "HIGH MEDIUM LOW INSUFFICIENT"
         numeric reference_unit_price
         numeric range_low
         numeric range_high
-        text confidence "HIGH MEDIUM LOW INSUFFICIENT"
-        char64 dataset_digest UK
+        jsonb excluded "id + reason"
+        uuid_array observation_ids
     }
-    market_dataset_member {
-        uuid dataset_id FK
-        uuid observation_id FK
-        numeric weight
-    }
-    valuation_evaluation_request {
+    valuation_evaluation {
         uuid id PK
-        uuid asset_id FK
-        uuid requester_party_id FK
-        text status "DRAFT SUBMITTED ... EVALUATED ACCEPTED DISPUTED"
-    }
-    valuation_asset_snapshot {
-        uuid id PK
-        uuid request_id FK
-        jsonb frozen_inputs "immutable"
-        char64 input_digest
-    }
-    valuation_result {
-        uuid id PK
-        uuid request_id FK
+        text evaluation_no UK "EV-XXXXXXXX"
+        text outcome "ISSUED REVIEW_REQUIRED"
+        text review_reason
+        uuid supersedes_id UK
+        jsonb snapshot "frozen asset + deed facts"
+        char64 snapshot_digest
+        jsonb criteria "six declared + POI derived"
+        text_array limitations
         text model_version "R1-DETERMINISTIC-1.0"
-        numeric land_baseline
-        numeric adjusted_land_value
-        numeric building_value
+        text ruleset_version "RS-MVP-1.0"
+        numeric eligible_area_sqm
         numeric indicative_value
-        numeric value_range_low
-        numeric value_range_high
-        text confidence
-        char64 result_digest UK
-        uuid superseded_by FK
-    }
-    valuation_applied_adjustment {
-        uuid id PK
-        uuid result_id FK
-        text criterion_code "e.g. ROAD_ACCESS:PAVED_MAIN_ROAD"
-        text criterion_version
-        numeric rate
-    }
-    valuation_ruleset {
-        text version PK "RS-MVP-1.0"
-        text status "PROPOSED RATIFIED RETIRED"
-        jsonb parameters
-    }
-    valuation_building_cost_table {
-        uuid id PK
-        text version
-        text province_iso
-        text building_type
-        numeric replacement_cost_per_sqm
-        text source "EF-11"
+        numeric range_low_value
+        numeric range_high_value
+        char64 input_digest
+        char64 result_digest
     }
 ```
+
+Deviations from the earlier design, decided in WP-0021:
+
+- **Zones are reference units** (a village, else the whole district), not a separate zone table. Polygons can come later without changing evaluations, because each evaluation binds its dataset digest.
+- **Request, snapshot and result are one immutable row.** The R1 lifecycle has no intermediate states worth storing; a professional-review workflow (REVIEW_REQUIRED → decided) is the next step.
+- **Rulesets are versioned in code** (RS-MVP-1.0, MKT-R1-1.0) and bound by name on every evaluation. A ruleset table follows C-6 ratification.
+- **No building cost table yet (EF-11).** Assets with buildings go to review.
 
 ## 4. Cross-cutting: evidence and audit (IMPLEMENTED — VS-0 audit spine; VS-4 documents in migration 0006, WP-0016)
 

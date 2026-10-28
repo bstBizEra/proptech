@@ -145,6 +145,10 @@ describe("errorKey", () => {
     [422, { detail: { code: "OWNERSHIP_NEEDS_DOCUMENTS" } }, "errOwnershipNeedsDocument"],
     [404, { detail: { code: "NO_SUCH_TITLE" } }, "errNoSuchTitle"],
     [409, { detail: { code: "ALREADY_LINKED" } }, "errAlreadyLinked"],
+    [409, { detail: { code: "NOT_ELIGIBLE", missing: ["NO_DEED"] } }, "errNotEligible"],
+    [403, { detail: { code: "MAKER_CHECKER" } }, "errMakerChecker"],
+    [422, { detail: { code: "PRICE_NEEDS_DOCUMENT" } }, "errPriceNeedsDocument"],
+    [422, { detail: { code: "LISTING_NOT_REDACTED" } }, "errListingNotRedacted"],
     [500, null, "networkError"],
   ])("maps %i %j to %s", (status, body, key) => {
     expect(errorKey(status, body)).toBe(key);

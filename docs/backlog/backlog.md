@@ -48,9 +48,9 @@
 | S-E6-02 | Signed-URL issuance bound to relationships, short expiry | FR-DOC-02 | expiry + foreign-user tests — **DONE (WP-0016)** 60 s URLs, mandate evidence private to its holder |
 | S-E6-03 | Malware scan status gate (ClamAV), rescan worker; admin decisions cite stored documents | FR-DOC-03, FR-PRO-03 | infected-never-stored + unscanned-not-served tests — **DONE (WP-0016)** |
 | S-E6-04 | Mobile document upload (camera / files) | FR-DOC-01 | jest screen tests | 
-| S-E7-01 | Reference-price versioned records with provenance | FR-VAL-05 | version-binding test |
-| S-E7-02 | Evaluation request + immutable snapshot + result persistence binding the engine's digests | FR-VAL-02/03 | supersession-chain test; recompute-equals-stored test |
-| S-E7-03 | Result presentation contract: inputs, adjustments, versions, bilingual §4.2 disclaimer | FR-VAL-04 | disclaimer-presence test |
+| S-E7-01 | Reference-price versioned records with provenance | FR-VAL-05 | version-binding test — **DONE (WP-0021)** as stored market datasets bound by digest |
+| S-E7-02 | Evaluation request + immutable snapshot + result persistence binding the engine's digests | FR-VAL-02/03 | supersession-chain test; recompute-equals-stored test — **DONE (WP-0021)** |
+| S-E7-03 | Result presentation contract: inputs, adjustments, versions, bilingual §4.2 disclaimer | FR-VAL-04 | disclaimer-presence test — **DONE (WP-0021, web)** |
 | S-E8-01 | Audit-event table + write-path helper; wired into every E1–E7 mutation | FR-AUD-01 | append-only test; coverage checklist test — **table + helper DONE (WP-0012)**; wiring continues per slice |
 
 **A-1 stories (PRD v1.1, operator MVP directive 2026-10-28):**
@@ -64,8 +64,8 @@
 | S-E4-05 | Mobile asset screens: portfolio, detail with deed + review status, 3-step registration (map picker + Sections 01–08), link requests | FR-AST-01..04, FR-TTL-01/02 | jest screen tests + live smoke — **DONE (WP-0020)**; document upload (camera/files) next |
 | S-E7-04 | Market-evidence aggregation domain module (MKT-R1-1.0) | FR-MKT-03..05 | **DONE (WP-0008)** — hand-derived vector, poisoning, insufficiency tests |
 | S-E7-05 | Criteria catalog, POI level and building depreciation (RS-MVP-1.0) | FR-VAL-07..09 | **DONE (WP-0008)** — catalog, guard-band, POI, depreciation tests |
-| S-E7-06 | Price-observation persistence + submission API (URL + screenshot evidence, redaction status), market-dataset versioning | FR-MKT-01/02/05 | evidence-required test; dataset-digest recompute test |
-| S-E7-07 | Valuation result carries range + confidence; INSUFFICIENT routes to review | FR-VAL-10 | end-to-end range test (engine DONE) + API contract test |
+| S-E7-06 | Price-observation persistence + submission API (URL + screenshot evidence, redaction status), market-dataset versioning | FR-MKT-01/02/05 | evidence-required test; dataset-digest recompute test — **DONE (WP-0021)** analyst entry, maker-checker, redaction gate |
+| S-E7-07 | Valuation result carries range + confidence; INSUFFICIENT routes to review | FR-VAL-10 | end-to-end range test (engine DONE) + API contract test — **DONE (WP-0021)** |
 
 S-E7-06 joins VS-2. S-E2-03 joins VS-3. S-E7-04/05 ran ahead as pure domain code (no persistence or user surface), like the original engine.
 

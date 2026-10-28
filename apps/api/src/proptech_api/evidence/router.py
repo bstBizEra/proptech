@@ -37,10 +37,10 @@ from proptech_api.reference.db import get_connection
 
 router = APIRouter(prefix="/api/v1", tags=["documents"])
 
-SubjectType = Literal["PARTY", "MANDATE", "TITLE", "ASSET", "ASSET_RELATIONSHIP"]
-CaseSubject = Literal["PARTY", "MANDATE", "TITLE", "ASSET_RELATIONSHIP"]
+SubjectType = Literal["PARTY", "MANDATE", "TITLE", "ASSET", "ASSET_RELATIONSHIP", "PRICE_OBSERVATION"]
+CaseSubject = Literal["PARTY", "MANDATE", "TITLE", "ASSET_RELATIONSHIP", "PRICE_OBSERVATION"]
 DocumentType = Literal["ENTERPRISE_REGISTRATION_CERTIFICATE", "TAX_REGISTRATION_CERTIFICATE",
-                       "AUTHORIZATION_LETTER", "PERSONAL_ID", "LAND_TITLE_DEED", "SITE_PHOTO", "OTHER"]
+                       "AUTHORIZATION_LETTER", "PERSONAL_ID", "LAND_TITLE_DEED", "SITE_PHOTO", "MARKET_EVIDENCE", "OTHER"]
 ALLOWED_TYPES = {
     "PERSON": {"PERSONAL_ID", "OTHER"},
     "ORGANIZATION": {"ENTERPRISE_REGISTRATION_CERTIFICATE", "TAX_REGISTRATION_CERTIFICATE", "OTHER"},
@@ -48,6 +48,7 @@ ALLOWED_TYPES = {
     "TITLE": {"LAND_TITLE_DEED", "OTHER"},
     "ASSET": {"SITE_PHOTO", "OTHER"},
     "REQUEST": {"LAND_TITLE_DEED", "PERSONAL_ID", "AUTHORIZATION_LETTER", "OTHER"},
+    "PRICE": {"MARKET_EVIDENCE", "OTHER"},
 }
 UPLOADS_PER_HOUR = 30
 
@@ -89,7 +90,11 @@ class DocumentUrl(BaseModel):
 
 
 def _subject_kind(conn: Connection, c: Caller, subject_type: str, subject_id: uuid.UUID) -> str | None:
-    """PERSON / ORGANIZATION / MANDATE / TITLE / ASSET when the caller may read and upload for this subject."""
+    """PERSON / ORGANIZATION / MANDATE / TITLE / ASSET / REQUEST / PRICE when the caller may read and upload for this subject."""
+    if subject_type == "PRICE_OBSERVATION":
+        # Market evidence behind a price (report, contract, redacted listing screenshot): analysts only (WP-0021).
+        exists = conn.execute(text("SELECT 1 FROM valuation.price_observation WHERE id = :o"), {"o": subject_id}).first()
+        return "PRICE" if exists and "platform_admin" in c.principal.roles else None
     me = _person_party_id(conn, c.account.id)
     if me is None:
         return None

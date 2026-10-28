@@ -8,7 +8,7 @@ production IdP (the code is provider-neutral: issuer, audience and client ids ar
 | Path | Loaded where | Contents |
 | --- | --- | --- |
 | `realm/proptech-realm.json` | every environment | realm `proptech`: clients `proptech-web` (confidential BFF, PKCE S256) and `proptech-mobile` (public, PKCE S256), audience `proptech-api`, flat `roles` claim, brute-force lockout 5 failures / 15 min (FR-REG-04), password policy, 5-min access tokens, refresh-token rotation |
-| `dev/proptech-users-0.json` | **dev and CI only — never production** | test users: `noy.test` and `somchai.test` (verified customers), `unverified.test` (unverified), `lockout.test` (brute-force test), `admin.test` (`platform_admin`) |
+| `dev/proptech-users-0.json` | **dev and CI only — never production** | test users: `noy.test` and `somchai.test` (verified customers), `unverified.test` (unverified), `lockout.test` (brute-force test), `admin.test` and `analyst.test` (`platform_admin`; two, so maker-checker can be exercised) |
 
 Secrets are **never** in these files: Keycloak substitutes `${ENV}` placeholders at
 import time. Required variables: `PROPTECH_WEB_CLIENT_SECRET`, `PROPTECH_WEB_ORIGIN`
