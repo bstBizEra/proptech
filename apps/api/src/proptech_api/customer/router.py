@@ -14,7 +14,7 @@ from __future__ import annotations
 import json
 import uuid
 from contextlib import contextmanager
-from typing import Iterator
+from typing import Iterator, Literal
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Response
 from fastapi.responses import JSONResponse
@@ -431,18 +431,52 @@ def _require_admin(c: Caller) -> None:
 
 
 @router.get("/admin/mandates", response_model=list[s.PendingMandate])
-def admin_list_mandates(status: str = "CLAIMED", c: Caller = Depends(caller),
-                        conn: Connection = Depends(get_connection)):
+def admin_list_mandates(status: Literal["CLAIMED", "VERIFIED", "REJECTED", "REVOKED"] = "CLAIMED",
+                        c: Caller = Depends(caller), conn: Connection = Depends(get_connection)):
     _require_admin(c)
     rows = conn.execute(text("""
         SELECT m.id, m.organization_party_id AS organization_id, o.legal_name_lo AS organization_name_lo,
-               o.registration_number, p.name_lo AS person_name_lo, m.role, m.status
+               o.registration_number, pa.verification_level AS organization_verification_level,
+               p.name_lo AS person_name_lo, m.role, m.status, m.granted_at,
+               ip.name_lo AS invited_by_name_lo
         FROM customer.representative_mandate m
         JOIN customer.organization o ON o.party_id = m.organization_party_id
+        JOIN customer.party pa ON pa.id = o.party_id
         JOIN customer.person p ON p.party_id = m.person_party_id
+        LEFT JOIN customer.representative_mandate im ON im.id = m.invited_by_mandate_id
+        LEFT JOIN customer.person ip ON ip.party_id = im.person_party_id
         WHERE m.status = :s ORDER BY m.granted_at LIMIT 200
     """), {"s": status})
     return [s.PendingMandate(**r._mapping) for r in rows]
+
+
+@router.get("/admin/organizations", response_model=list[s.OrganizationReviewItem])
+def admin_list_organizations(level: s.VerificationLevel = "BASIC", c: Caller = Depends(caller),
+                             conn: Connection = Depends(get_connection)):
+    _require_admin(c)
+    rows = conn.execute(text("""
+        SELECT o.party_id AS id, o.legal_name_lo, o.legal_name_en, o.enterprise_form, o.registration_number,
+               o.tax_id, pa.verification_level, pa.created_at,
+               count(m.id) FILTER (WHERE m.status IN ('CLAIMED', 'VERIFIED')) AS live_mandates,
+               count(m.id) FILTER (WHERE m.status = 'VERIFIED') AS verified_mandates
+        FROM customer.organization o
+        JOIN customer.party pa ON pa.id = o.party_id
+        LEFT JOIN customer.representative_mandate m ON m.organization_party_id = o.party_id
+        WHERE pa.verification_level = :l AND pa.status = 'ACTIVE'
+        GROUP BY o.party_id, pa.id ORDER BY pa.created_at LIMIT 200
+    """), {"l": level})
+    return [s.OrganizationReviewItem(**r._mapping) for r in rows]
+
+
+@router.get("/admin/decisions", response_model=list[s.Decision])
+def admin_list_decisions(subject_id: uuid.UUID, c: Caller = Depends(caller),
+                         conn: Connection = Depends(get_connection)):
+    _require_admin(c)
+    rows = conn.execute(text("""
+        SELECT id, subject_type, subject_id, from_value, to_value, evidence_ref, reason, decided_at
+        FROM customer.verification_decision WHERE subject_id = :s ORDER BY decided_at
+    """), {"s": subject_id})
+    return [s.Decision(**r._mapping) for r in rows]
 
 
 TRANSITIONS = {("CLAIMED", "VERIFY"): "VERIFIED", ("CLAIMED", "REJECT"): "REJECTED",

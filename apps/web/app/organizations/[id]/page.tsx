@@ -7,6 +7,7 @@ import { useCallback, useEffect, useState } from "react";
 
 import { bff, errorKey } from "@/components/bff";
 import { Field, inputClass, Notice } from "@/components/Field";
+import { InvitationsPanel } from "@/components/InvitationsPanel";
 import { LocationPicker } from "@/components/LocationPicker";
 import type { Organization, Representative } from "@/components/orgTypes";
 import { useLang } from "@/components/useLang";
@@ -127,6 +128,8 @@ export default function OrganizationPage() {
           </>
         )}
       </section>
+
+      <InvitationsPanel orgId={org.id} canManage={org.my_mandate.status === "VERIFIED"} lang={lang} />
     </main>
   );
 }

@@ -20,3 +20,28 @@ export interface Organization extends OrganizationSummary {
   registered_address: Address | null;
 }
 export interface Representative { mandate_id: string; name_lo: string; name_en: string | null; role: string; status: string; is_me: boolean }
+export const INVITE_ROLES = ["DIRECTOR", "AUTHORIZED_SIGNATORY", "DELEGATE"] as const;
+export const INVITE_EXPIRY_HOURS = [24, 72, 168, 336] as const;
+export const VERIFICATION_LEVELS = ["BASIC", "IDENTITY_VERIFIED", "OWNERSHIP_VERIFIED", "ENHANCED_DUE_DILIGENCE"] as const;
+
+export interface Invitation {
+  id: string; role: string; status: string; code_hint: string; expires_at: string; created_at: string;
+  invited_by_name_lo: string; expired: boolean;
+}
+export interface InvitationCreated { id: string; code: string; role: string; expires_at: string }
+
+// Admin review queues (platform_admin only).
+export interface PendingMandate {
+  id: string; organization_id: string; organization_name_lo: string; registration_number: string;
+  organization_verification_level: string; person_name_lo: string; role: string; status: string;
+  granted_at: string; invited_by_name_lo: string | null;
+}
+export interface OrganizationReviewItem {
+  id: string; legal_name_lo: string; legal_name_en: string | null; enterprise_form: string;
+  registration_number: string; tax_id: string | null; verification_level: string; created_at: string;
+  live_mandates: number; verified_mandates: number;
+}
+export interface Decision {
+  id: string; subject_type: string; subject_id: string; from_value: string; to_value: string;
+  evidence_ref: string; reason: string; decided_at: string;
+}

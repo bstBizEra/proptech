@@ -37,7 +37,10 @@ export default function OrganizationsPage() {
   return (
     <main className="mx-auto grid max-w-5xl gap-6 px-4 py-6 md:grid-cols-[1fr_380px]">
       <section aria-labelledby="orgs-h" className="flex flex-col gap-3">
-        <h1 id="orgs-h" className="text-2xl font-semibold">{m("navOrganizations")}</h1>
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h1 id="orgs-h" className="text-2xl font-semibold">{m("navOrganizations")}</h1>
+          <a href="/invitations/accept" data-testid="have-code" className="text-sm text-[var(--pt-brand)] underline">{m("haveCode")}</a>
+        </div>
         {orgs?.length === 0 && <p className="text-[var(--pt-muted)]" data-testid="no-orgs">{m("noOrganizations")}</p>}
         <ul className="flex flex-col gap-2" data-testid="org-list">
           {orgs?.map((o) => (

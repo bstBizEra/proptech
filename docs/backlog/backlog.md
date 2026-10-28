@@ -55,9 +55,9 @@
 
 | ID | Story | Trace | Test obligation |
 | --- | --- | --- | --- |
-| S-E2-03 | Organization profile + authorized representatives with evidence-linked mandates | FR-PRO-02 | round-trip; no-mandate-cannot-act test — **DONE (WP-0013)** creator mandate + admin decisions; invite-a-representative next |
-| S-E2-04 | Admin review console (web) for mandates and verification levels | FR-PRO-03 | E2E: admin verifies, owner sees VERIFIED |
-| S-E2-05 | Invite a representative (privacy-safe: invitation code, no person search) | FR-PRO-02 | E2E: invitee accepts; non-invitee cannot |
+| S-E2-03 | Organization profile + authorized representatives with evidence-linked mandates | FR-PRO-02 | round-trip; no-mandate-cannot-act test — **DONE (WP-0013)** creator mandate + admin decisions; invitations in WP-0014 |
+| S-E2-04 | Admin review console (web) for mandates and verification levels | FR-PRO-03 | E2E: admin verifies, owner sees VERIFIED — **DONE (WP-0014)** queues, evidence + reason, decision history |
+| S-E2-05 | Invite a representative (privacy-safe: invitation code, no person search) | FR-PRO-02 | E2E: invitee accepts; non-invitee cannot — **DONE (WP-0014)** one-time codes, throttled, inviter provenance |
 | S-E2-06 | Mobile profile + company screens | FR-PRO-01/02 | jest screen tests |
 | S-E7-04 | Market-evidence aggregation domain module (MKT-R1-1.0) | FR-MKT-03..05 | **DONE (WP-0008)** — hand-derived vector, poisoning, insufficiency tests |
 | S-E7-05 | Criteria catalog, POI level and building depreciation (RS-MVP-1.0) | FR-VAL-07..09 | **DONE (WP-0008)** — catalog, guard-band, POI, depreciation tests |

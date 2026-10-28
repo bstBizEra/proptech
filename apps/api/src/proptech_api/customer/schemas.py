@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import re
 import uuid
-from datetime import date
+from datetime import date, datetime
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
@@ -168,9 +168,36 @@ class PendingMandate(BaseModel):
     organization_id: uuid.UUID
     organization_name_lo: str
     registration_number: str
+    organization_verification_level: str
     person_name_lo: str
     role: str
     status: str
+    granted_at: datetime
+    invited_by_name_lo: str | None
+
+
+class OrganizationReviewItem(BaseModel):
+    id: uuid.UUID
+    legal_name_lo: str
+    legal_name_en: str | None
+    enterprise_form: str
+    registration_number: str
+    tax_id: str | None
+    verification_level: str
+    created_at: datetime
+    live_mandates: int
+    verified_mandates: int
+
+
+class Decision(BaseModel):
+    id: uuid.UUID
+    subject_type: str
+    subject_id: uuid.UUID
+    from_value: str
+    to_value: str
+    evidence_ref: str
+    reason: str
+    decided_at: datetime
 
 
 class VerificationLevelIn(Strict):

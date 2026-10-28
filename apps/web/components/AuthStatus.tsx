@@ -19,6 +19,9 @@ export function AuthStatus() {
       </button>
       {me === undefined ? null : me ? (
         <>
+          {me.roles.includes("platform_admin") && (
+            <a href="/admin" data-testid="admin-link" className="rounded-md px-3 py-1.5 underline">{t(lang, "navAdmin")}</a>
+          )}
           <a href="/organizations" className="rounded-md px-3 py-1.5 underline">{t(lang, "navOrganizations")}</a>
           <a href="/profile" className="rounded-md px-3 py-1.5 underline">{t(lang, "navProfile")}</a>
           <a href="/account" data-testid="account-link" className="rounded-md px-3 py-1.5 underline">{t(lang, "account")}</a>
