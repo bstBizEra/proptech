@@ -1,0 +1,47 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0009
+stage: 4
+objective: "Answer the operator's 2026-10-28 design questions with governed artifacts: RN-0002 (Lao admin hierarchy incl. sub-district, boundary/POI sources and licences, OSM usage, selection UX), TCP-0001 (web + Android/iOS client technology, lifting the TF-001 §16 native-mobile deferral), and a logical ER diagram for the MVP."
+outcome: "Client platforms decided with conditions; ER model covering geography, parties, assets, titles, market evidence, valuation and audit is reviewable and render-verified; boundary-data licensing is safe by construction."
+problem: "Operator asked for OSM + Lao boundaries, an ERD, and the web/mobile technology; TF-001 defers native mobile and the DB design and TF-001 disagree on schema naming and key types (recorded contradiction R-02)."
+scope:
+  in:
+    - "docs/research/lao-admin-boundaries-and-osm.md (RN-0002)"
+    - "docs/architecture/TCP-0001-client-platforms.md"
+    - "docs/design/erd.md + rendered PNGs"
+    - "BALLOT-0008 (TCP-0001) recorded in ROUND-0007"
+  out:
+    - "Scaffolding apps/web or apps/mobile (next slice, after TCP-C1 PoC)"
+    - "Identity mechanism (C-2 identity leg, WP-0006)"
+requirements: ["Operator directive 2026-10-28", "TF-001 §18 change control", "Mandate §10 Stage 4/5 outputs"]
+risks: ["RISK: sub-district tier status uncertain — mitigated by optional, FK-safe tier", "RISK: store accounts are external credentials (TCP-C4)"]
+authority:
+  risk_class: R2
+  grant: "TF-001 §18: minor/major client change by architecture ballot; operator supplied the business driver"
+  protected_surfaces_touched: ["docs/technology-freeze.md (amended by reference via TCP-0001, not edited)"]
+roles:
+  proposer: "Solution Architect + Research Agent (this runtime)"
+  implementer: "Data Architect + Solution Architect (this runtime)"
+  reviewer: "Deterministic: mermaid-cli render of all ERD blocks; ballot with independence limitation"
+  verifier: "CI on pushed revision; operator post-hoc"
+  conflict_analysis: "Single runtime; R2 ballot recorded with limitation; conditions TCP-C1..C4 keep irreversible steps (store release) behind evidence and operator credentials."
+dependencies:
+  - ref: "PRD v1.1 A-1 (WP-0007)"
+    status: MET
+budget:
+  timebox: "one advancement round"
+  retry_limit: 2
+  circuit_breaker: "If a source licence is unclear, record UNVERIFIED and do not load the data"
+acceptance_criteria:
+  - "Every hierarchy level has a stated status and model treatment"
+  - "Every data source has a licence and use decision"
+  - "TCP-0001 contains every TF-001 §18 field and rejected alternatives"
+  - "All ERD mermaid blocks render without error"
+evidence_obligations:
+  - "ROUND-0007 gate table; rendered PNGs; sources list in RN-0002"
+rollback: "git revert; TCP-0001 is additive (web remains complete)"
+completion_conditions:
+  - "Acceptance criteria met on pushed revision with CI green"
+invalidation_conditions:
+  - "Operator rejects cross-platform mobile or names a different stack"
+status: DONE
