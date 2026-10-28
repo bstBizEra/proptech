@@ -16,6 +16,7 @@ export default function RootLayout() {
         <Stack.Screen name="assets/index" options={{ headerShown: true, title: "" }} />
         <Stack.Screen name="assets/requests" options={{ headerShown: true, title: "" }} />
         <Stack.Screen name="assets/[id]" options={{ headerShown: true, title: "" }} />
+        <Stack.Screen name="valuations/[id]" options={{ headerShown: true, title: "" }} />
       </Stack>
     </AuthProvider>
   );

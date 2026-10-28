@@ -38,6 +38,7 @@ export type PriceObservation = components["schemas"]["PriceObservation"];
 export type ZoneMarket = components["schemas"]["ZoneMarket"];
 export type ReviewCase = components["schemas"]["ReviewCase"];
 export type ReviewProposal = components["schemas"]["Proposal"];
+export type ValuationRequest = Omit<components["schemas"]["EvaluationIn"], "currency"> & { currency?: "LAK" | "USD" | "THB" };
 export type DocumentSubject = "PARTY" | "MANDATE" | "TITLE" | "ASSET" | "ASSET_RELATIONSHIP" | "PRICE_OBSERVATION" | "EVALUATION";
 
 export interface GeoJsonFeatureCollection {
@@ -253,6 +254,16 @@ export function createCustomerApi(
       run(client.GET("/api/v1/documents", { params: { query: { subject_type, subject_id } } })),
     documentUrl: (id: string) =>
       run(client.POST("/api/v1/documents/{document_id}/url", { params: { path: { document_id: id } } })),
+    // Indicative valuation on a verified asset (VS-2, FR-VAL); results are never overwritten
+    valuationEligibility: (assetId: string) =>
+      run(client.GET("/api/v1/assets/{asset_id}/valuation-eligibility", { params: { path: { asset_id: assetId } } })),
+    valuations: (assetId: string) =>
+      run(client.GET("/api/v1/assets/{asset_id}/valuations", { params: { path: { asset_id: assetId } } })),
+    requestValuation: (assetId: string, body: ValuationRequest) =>
+      run(client.POST("/api/v1/assets/{asset_id}/valuations",
+        { params: { path: { asset_id: assetId } }, body: { currency: "LAK", ...body } })),
+    valuation: (id: string) =>
+      run(client.GET("/api/v1/valuations/{evaluation_id}", { params: { path: { evaluation_id: id } } })),
   };
 }
 

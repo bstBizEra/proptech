@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { ApiError, createAccountApi, createCustomerApi, createReferenceApi, errorKey, errorKeyOf } from "./client";
+import { money } from "./money";
 
 const respond = (status: number, body: unknown) =>
   (async () => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } })) as typeof fetch;
@@ -82,6 +83,31 @@ describe("customer client", () => {
     await api.createInvitation("org-1", "DELEGATE", 72);
     expect(seen[0]).toMatchObject({ method: "POST", url: "http://api.test/api/v1/organizations/org-1/invitations" });
     expect(JSON.parse(seen[0]!.body)).toEqual({ role: "DELEGATE", expires_in_hours: 72 });
+  });
+
+  it("addresses valuations and defaults the currency to kip", async () => {
+    const { seen, api } = capture(200, []);
+    await api.valuationEligibility("a-1");
+    await api.valuations("a-1");
+    await api.requestValuation("a-1", { party_id: "p-1", criteria: { ROAD_ACCESS: "PAVED" } });
+    await api.requestValuation("a-1", { party_id: "p-1", criteria: {}, currency: "USD" });
+    await api.valuation("e-1");
+    expect(seen.map((s) => `${s.method} ${s.url}`)).toEqual([
+      "GET http://api.test/api/v1/assets/a-1/valuation-eligibility",
+      "GET http://api.test/api/v1/assets/a-1/valuations",
+      "POST http://api.test/api/v1/assets/a-1/valuations",
+      "POST http://api.test/api/v1/assets/a-1/valuations",
+      "GET http://api.test/api/v1/valuations/e-1",
+    ]);
+    expect(JSON.parse(seen[2]!.body)).toEqual({ currency: "LAK", party_id: "p-1", criteria: { ROAD_ACCESS: "PAVED" } });
+    expect(JSON.parse(seen[3]!.body).currency).toBe("USD");
+  });
+
+  it("formats money in whole kip and cents otherwise", () => {
+    expect(money("1089000000.0000", "LAK")).toBe("1,089,000,000 LAK");
+    expect(money(12.5, "USD")).toBe("12.50 USD");
+    expect(money(null, "LAK")).toBe("—");
+    expect(money("", "LAK")).toBe("—");
   });
 
   it("accepts 204 responses", async () => {

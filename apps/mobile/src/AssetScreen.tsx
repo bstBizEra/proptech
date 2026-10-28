@@ -7,9 +7,10 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { DeedFields } from "./DeedFields";
 import { DocumentsList } from "./DocumentsList";
 import { Button, Card, colors, Notice, styles } from "./ui";
+import { ValuationPanel } from "./ValuationPanel";
 import { useCustomer } from "./useCustomer";
 
-/** One asset: parties, the deed as captured with its review status, deed images and site photos. */
+/** One asset: parties, the deed as captured with its review status, valuation, deed images and site photos. */
 export function AssetScreen({ id }: { id: string }) {
   const { api, status, lang, m } = useCustomer();
   const [asset, setAsset] = useState<AssetDetail | null>(null);
@@ -120,6 +121,7 @@ export function AssetScreen({ id }: { id: string }) {
           </>
         )}
 
+        {ti && !editing && <ValuationPanel assetId={asset.id} lang={lang} />}
         {ti && <DocumentsList subjectType="TITLE" subjectId={ti.id} lang={lang} testID="deed-docs" title="deedDocuments" hint="deedDocumentsHint" />}
         <DocumentsList subjectType="ASSET" subjectId={asset.id} lang={lang} testID="asset-docs" title="sitePhotos" hint="sitePhotosHint" />
       </ScrollView>
