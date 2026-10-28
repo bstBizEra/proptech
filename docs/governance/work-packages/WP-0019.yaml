@@ -1,0 +1,55 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0019
+stage: 8
+objective: "Claim-an-existing-asset path (FR-AST-02 third path): a person or verified company representative whose deed number is already registered asks to be linked to that asset, attaches their own evidence, and a reviewer decides from the admin queue."
+outcome: "A co-owner, spouse, heir or lender refused with 'already registered' sends a request instead; the request reveals nothing about the asset or its owner, grants no access until verified, and once verified links the requester with the typed role."
+problem: "WP-0017 refused duplicate deed numbers and pointed users to support; co-owners and lenders on an already-registered deed had no path. Operator directive 2026-10-28: 'start the claim-an-existing-asset path'."
+scope:
+  in:
+    - "database/migrations/versions/0008_asset_claim_requests.py (REQUESTED status, origin REGISTRATION|CLAIM_EXISTING, REQUESTED only for CLAIM_EXISTING, live-once index covers REQUESTED, ASSET_RELATIONSHIP document subject)"
+    - "apps/api/src/proptech_api/asset/requests.py (POST/GET /api/v1/asset-claims, withdraw); admin.py REQUESTED transitions + SoD on the admin's own parties; evidence REQUEST subject kind"
+    - "apps/api/tests/test_asset_requests_db.py (12); contract + api-client + i18n"
+    - "apps/web: request button on the duplicate refusal, /assets/requests (new request, list, withdraw, evidence, open asset), admin requests queue"
+    - "apps/web/e2e/asset-requests.spec.ts (5)"
+  out:
+    - "Notifying the existing owner of a verified link (notifications not yet built)"
+    - "Mobile request screens; barcode/QR and registry search (R2/R3)"
+requirements: ["FR-AST-02", "FR-AST-03", "FR-DOC-01", "FR-AUD-01", "NFR-SEC-02", "NFR-I18-01", "AB-01", "AB-04"]
+risks:
+  - "RISK: deed-number probing — mitigated: every attempt (hit or miss) is audited and counts toward 5/hour; the answer reveals only existence, never asset, owner or code"
+  - "RISK: a pending request exposes the requester to the owner — mitigated: owner does not see REQUESTED rows"
+  - "RISK: an admin approving their own request — mitigated: decide_claim refuses the admin's own person and companies they represent (mutation-tested)"
+authority:
+  risk_class: R2
+  grant: "Operator directive 2026-10-28; schema change is additive and reversible (downgrade tested)"
+  protected_surfaces_touched: ["asset.party_relationship status/origin constraints", "evidence subject authorization", "admin claim decision"]
+roles:
+  proposer: "Product Strategist + Security and Privacy Agent (this runtime)"
+  implementer: "Implementation Agents — API, web (this runtime)"
+  reviewer: "Deterministic gates: 9/9 mutants killed, full API + E2E regression"
+  verifier: "CI db-tests, clients and web-e2e on the pushed revision"
+  conflict_analysis: "Single runtime; R2 independence is supplied by mutation testing of each new control and CI on the exact pushed revision; no authority is created or enlarged."
+dependencies:
+  - ref: "WP-0017 asset + title API"
+    status: MET
+  - ref: "WP-0018 admin asset-claims queue"
+    status: MET
+budget:
+  timebox: "one advancement round"
+  retry_limit: 3
+  circuit_breaker: "Any leak of asset/owner data to a requester aborts merge"
+acceptance_criteria:
+  - "A request on a registered number returns 201 with number, role and status only; an unknown number returns 404 NO_SUCH_TITLE; malformed returns 422"
+  - "REQUESTED grants no asset or document access; the owner does not see the request"
+  - "Every attempt counts toward the hourly limit; one live request per party and asset; companies need a VERIFIED representative"
+  - "Requester evidence is visible only to the requester and reviewers; reviewers see both the requester's and the owner's documents"
+  - "VERIFY on an ownership role needs a cited document; a verified request links the requester; a rejected one grants nothing and may be retried; the requester can withdraw"
+  - "An admin cannot decide their own request; the DB refuses REQUESTED on REGISTRATION rows"
+evidence_obligations:
+  - "ROUND-0016 totals; mutation results; CI run ids"
+rollback: "alembic downgrade 0007 (tested) + git revert"
+completion_conditions:
+  - "Acceptance criteria pass on pushed revision with all CI jobs green"
+invalidation_conditions:
+  - "Any change to party_relationship status semantics or evidence subject authorization"
+status: DONE

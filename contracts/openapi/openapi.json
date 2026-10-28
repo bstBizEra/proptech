@@ -710,6 +710,10 @@
             ],
             "title": "Ltd Display"
           },
+          "origin": {
+            "title": "Origin",
+            "type": "string"
+          },
           "party_id": {
             "format": "uuid",
             "title": "Party Id",
@@ -767,6 +771,7 @@
           "asset_id",
           "asset_code",
           "asset_type",
+          "origin",
           "party_id",
           "party_name_lo",
           "role",
@@ -1155,6 +1160,107 @@
           "decision"
         ],
         "title": "ClaimDecisionIn",
+        "type": "object"
+      },
+      "ClaimRequest": {
+        "properties": {
+          "asset_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Asset Id"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "decided_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided At"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "ltd_display": {
+            "title": "Ltd Display",
+            "type": "string"
+          },
+          "party_name_lo": {
+            "title": "Party Name Lo",
+            "type": "string"
+          },
+          "role": {
+            "title": "Role",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "ltd_display",
+          "party_name_lo",
+          "role",
+          "status",
+          "created_at",
+          "decided_at",
+          "asset_id"
+        ],
+        "title": "ClaimRequest",
+        "type": "object"
+      },
+      "ClaimRequestIn": {
+        "additionalProperties": false,
+        "properties": {
+          "holder_party_id": {
+            "format": "uuid",
+            "title": "Holder Party Id",
+            "type": "string"
+          },
+          "ltd_number": {
+            "title": "Ltd Number",
+            "type": "string"
+          },
+          "my_role": {
+            "enum": [
+              "OWNER",
+              "CO_OWNER",
+              "SPOUSE",
+              "AUTHORIZED_REPRESENTATIVE",
+              "BENEFICIAL_OWNER",
+              "BORROWER",
+              "VALUATION_REQUESTER",
+              "PROPERTY_MANAGER"
+            ],
+            "title": "My Role",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ltd_number",
+          "holder_party_id",
+          "my_role"
+        ],
+        "title": "ClaimRequestIn",
         "type": "object"
       },
       "ConsentIn": {
@@ -3633,7 +3739,7 @@
   },
   "info": {
     "title": "PropTech Asset Evaluation API",
-    "version": "0.7.0"
+    "version": "0.8.0"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -3648,6 +3754,7 @@
             "schema": {
               "default": "CLAIMED",
               "enum": [
+                "REQUESTED",
                 "CLAIMED",
                 "VERIFIED",
                 "REJECTED",
@@ -4466,6 +4573,216 @@
         ]
       }
     },
+    "/api/v1/asset-claims": {
+      "get": {
+        "operationId": "list_my_requests_api_v1_asset_claims_get",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-correlation-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Correlation-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ClaimRequest"
+                  },
+                  "title": "Response List My Requests Api V1 Asset Claims Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List My Requests",
+        "tags": [
+          "asset-requests"
+        ]
+      },
+      "post": {
+        "operationId": "request_link_api_v1_asset_claims_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-correlation-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Correlation-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClaimRequestIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClaimRequest"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Request Link",
+        "tags": [
+          "asset-requests"
+        ]
+      }
+    },
+    "/api/v1/asset-claims/{request_id}/withdraw": {
+      "post": {
+        "operationId": "withdraw_request_api_v1_asset_claims__request_id__withdraw_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "request_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Request Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-correlation-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Correlation-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Withdraw Request",
+        "tags": [
+          "asset-requests"
+        ]
+      }
+    },
     "/api/v1/assets": {
       "get": {
         "operationId": "list_assets_api_v1_assets_get",
@@ -4916,7 +5233,8 @@
                 "PARTY",
                 "MANDATE",
                 "TITLE",
-                "ASSET"
+                "ASSET",
+                "ASSET_RELATIONSHIP"
               ],
               "title": "Subject Type",
               "type": "string"
@@ -5008,7 +5326,8 @@
                 "PARTY",
                 "MANDATE",
                 "TITLE",
-                "ASSET"
+                "ASSET",
+                "ASSET_RELATIONSHIP"
               ],
               "title": "Subject Type",
               "type": "string"

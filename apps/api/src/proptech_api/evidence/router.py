@@ -7,6 +7,7 @@ file, stores it under a key that carries no personal data, and links it to the s
 Who may see a document:
 - a person's own documents and documents on their own mandate: that person;
 - an organization's documents: its live representatives (CLAIMED or VERIFIED);
+- evidence attached to a request to join an existing asset: the requesting party only;
 - deed and asset documents: parties with a live relationship to the asset (for a deed: to an asset
   on the deed's parcel), counting companies only where my mandate is VERIFIED;
 - platform admins: any document (audited).
@@ -36,7 +37,7 @@ from proptech_api.reference.db import get_connection
 
 router = APIRouter(prefix="/api/v1", tags=["documents"])
 
-SubjectType = Literal["PARTY", "MANDATE", "TITLE", "ASSET"]
+SubjectType = Literal["PARTY", "MANDATE", "TITLE", "ASSET", "ASSET_RELATIONSHIP"]
 CaseSubject = Literal["PARTY", "MANDATE", "TITLE", "ASSET_RELATIONSHIP"]
 DocumentType = Literal["ENTERPRISE_REGISTRATION_CERTIFICATE", "TAX_REGISTRATION_CERTIFICATE",
                        "AUTHORIZATION_LETTER", "PERSONAL_ID", "LAND_TITLE_DEED", "SITE_PHOTO", "OTHER"]
@@ -46,6 +47,7 @@ ALLOWED_TYPES = {
     "MANDATE": {"AUTHORIZATION_LETTER", "PERSONAL_ID", "OTHER"},
     "TITLE": {"LAND_TITLE_DEED", "OTHER"},
     "ASSET": {"SITE_PHOTO", "OTHER"},
+    "REQUEST": {"LAND_TITLE_DEED", "PERSONAL_ID", "AUTHORIZATION_LETTER", "OTHER"},
 }
 UPLOADS_PER_HOUR = 30
 
@@ -91,6 +93,14 @@ def _subject_kind(conn: Connection, c: Caller, subject_type: str, subject_id: uu
     me = _person_party_id(conn, c.account.id)
     if me is None:
         return None
+    if subject_type == "ASSET_RELATIONSHIP":
+        # The requester's own evidence for a request to join an existing asset (WP-0019): only the party
+        # making the request (me, or a company where my mandate is VERIFIED) — never the asset's owner.
+        from proptech_api.asset.router import my_parties
+        mine = conn.execute(text("""SELECT 1 FROM asset.party_relationship WHERE id = :r AND origin = 'CLAIM_EXISTING'
+                                    AND party_id = ANY(:p) AND status IN ('REQUESTED', 'CLAIMED', 'VERIFIED')"""),
+                            {"r": subject_id, "p": my_parties(conn, c.account.id)}).first()
+        return "REQUEST" if mine else None
     if subject_type in ("TITLE", "ASSET"):
         from proptech_api.asset.router import related_asset_ids  # late import: asset builds on evidence
         mine = related_asset_ids(conn, c.account.id)

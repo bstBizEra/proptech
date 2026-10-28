@@ -125,6 +125,8 @@ describe("errorKey", () => {
     [422, { detail: { code: "INVALID_LTD" } }, "errInvalidLtd"],
     [409, { detail: { code: "TITLE_LOCKED" } }, "errTitleLocked"],
     [422, { detail: { code: "OWNERSHIP_NEEDS_DOCUMENTS" } }, "errOwnershipNeedsDocument"],
+    [404, { detail: { code: "NO_SUCH_TITLE" } }, "errNoSuchTitle"],
+    [409, { detail: { code: "ALREADY_LINKED" } }, "errAlreadyLinked"],
     [500, null, "networkError"],
   ])("maps %i %j to %s", (status, body, key) => {
     expect(errorKey(status, body)).toBe(key);

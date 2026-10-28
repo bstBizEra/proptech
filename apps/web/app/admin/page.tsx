@@ -128,6 +128,7 @@ export default function AdminPage() {
       </section>
 
       <AdminAssetClaims lang={lang} onMessage={setMessage} />
+      <AdminAssetClaims lang={lang} onMessage={setMessage} status="REQUESTED" />
     </main>
   );
 }

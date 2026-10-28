@@ -9,7 +9,7 @@ import { bff, errorKey } from "@/components/bff";
 import { DeedForm, deedReady, emptyDeed, toPayload } from "@/components/DeedForm";
 import { Field, inputClass, Notice } from "@/components/Field";
 import { LocationPicker } from "@/components/LocationPicker";
-import type { OrganizationSummary } from "@/components/orgTypes";
+import { useHolders } from "@/components/useHolders";
 import { useLang } from "@/components/useLang";
 
 const ROLES = ["OWNER", "CO_OWNER", "SPOUSE", "AUTHORIZED_REPRESENTATIVE", "BENEFICIAL_OWNER", "BORROWER",
@@ -21,7 +21,7 @@ export default function NewAssetPage() {
   const [lang] = useLang();
   const m = (k: MessageKey) => t(lang, k);
   const router = useRouter();
-  const [holders, setHolders] = useState<{ id: string; label: string }[]>([]);
+  const holders = useHolders(m("myself"));
   const [holder, setHolder] = useState("");
   const [role, setRole] = useState<string>("OWNER");
   const [assetType, setAssetType] = useState<string>("LAND");
@@ -33,17 +33,9 @@ export default function NewAssetPage() {
   const [error, setError] = useState<MessageKey | null>(null);
 
   useEffect(() => {
-    void (async () => {
-      const [me, orgs] = await Promise.all([bff<{ party_id: string; name_lo: string }>("profile"), bff<OrganizationSummary[]>("organizations")]);
-      if (!me.ok) { setError(errorKey(409, { detail: "create your personal profile first" })); return; }
-      // Company assets need a VERIFIED mandate; claimants are not offered the company.
-      const verified = (orgs.ok ? orgs.data : []).filter((o) => o.my_mandate.status === "VERIFIED");
-      setHolders([{ id: me.data.party_id, label: `${m("myself")} — ${me.data.name_lo}` },
-        ...verified.map((o) => ({ id: o.id, label: o.legal_name_lo }))]);
-      setHolder(me.data.party_id);
-    })();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    if (holders?.length === 0) setError("errNeedProfile");
+    else if (holders && !holder) setHolder(holders[0]!.id);
+  }, [holders, holder]);
 
   const ready = !!holder && !!location && (!withDeed || deedReady(deed));
   const submit = async () => {
@@ -59,6 +51,12 @@ export default function NewAssetPage() {
     if (r.ok) router.push(`/assets/${r.data.id}`); else setError(errorKey(r.status, r.data));
   };
 
+  // The deed is already registered: ask to be linked to it instead (FR-AST-02 claim path, WP-0019).
+  const requestLink = async () => {
+    const r = await bff("asset-claims", { method: "POST", body: { ltd_number: deed.ltd_number, holder_party_id: holder, my_role: role } });
+    if (r.ok) router.push("/assets/requests"); else setError(errorKey(r.status, r.data));
+  };
+
   const card = "flex flex-col gap-3 rounded-lg border border-[var(--pt-line)] bg-[var(--pt-surface)] p-4";
   return (
     <main className="mx-auto flex max-w-5xl flex-col gap-4 px-4 py-6">
@@ -70,7 +68,7 @@ export default function NewAssetPage() {
         <div className="grid gap-3 md:grid-cols-2">
           <Field id="holder" label={m("holder")}>
             <select id="holder" className={inputClass} value={holder} onChange={(e) => setHolder(e.target.value)}>
-              {holders.map((h) => <option key={h.id} value={h.id}>{h.label}</option>)}
+              {holders?.map((h) => <option key={h.id} value={h.id}>{h.label}</option>)}
             </select>
           </Field>
           <Field id="my-role" label={m("myRoleOnAsset")}>
@@ -112,6 +110,10 @@ export default function NewAssetPage() {
       </section>
 
       {error && <Notice kind="error" testId="asset-error">{m(error)}</Notice>}
+      {error === "errTitleTaken" && (
+        <button type="button" data-testid="request-link" onClick={() => void requestLink()}
+          className="self-start rounded-md border border-[var(--pt-brand)] px-3 py-2 text-[var(--pt-brand)]">{m("requestLink")}</button>
+      )}
       <button type="button" disabled={!ready || busy} onClick={() => void submit()} data-testid="submit-asset"
         className="self-start rounded-md bg-[var(--pt-brand)] px-4 py-2 font-semibold text-[var(--pt-brand-ink)] disabled:opacity-40">
         {m("submitAsset")}

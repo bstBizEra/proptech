@@ -117,14 +117,16 @@ function DeedReview({ titleId, lang, onMessage }: { titleId: string; lang: Lang;
 }
 
 /** Asset claims queue (FR-AST-03): review the deed field by field, then decide the claim on evidence. */
-export function AdminAssetClaims({ lang, onMessage }: { lang: Lang; onMessage: (m: Message) => void }) {
+export function AdminAssetClaims({ lang, onMessage, status = "CLAIMED" }: {
+  lang: Lang; onMessage: (m: Message) => void; status?: "CLAIMED" | "REQUESTED";
+}) {
   const m = (k: MessageKey) => t(lang, k);
   const [claims, setClaims] = useState<AssetClaim[] | null>(null);
   const [open, setOpen] = useState<string | null>(null);
   const load = useCallback(async () => {
-    const r = await bff<AssetClaim[]>("admin/asset-claims?status=CLAIMED");
+    const r = await bff<AssetClaim[]>(`admin/asset-claims?status=${status}`);
     setClaims(r.ok ? r.data : []);
-  }, []);
+  }, [status]);
   useEffect(() => { void load(); }, [load]);
 
   const decide = (id: string) => async (decision: string, evidence: Evidence, reason: string) => {
@@ -137,14 +139,15 @@ export function AdminAssetClaims({ lang, onMessage }: { lang: Lang; onMessage: (
 
   const card = "rounded-lg border border-[var(--pt-line)] bg-[var(--pt-surface)] p-4";
   return (
-    <section aria-labelledby="q-assets" className="flex flex-col gap-3">
-      <h2 id="q-assets" className="text-lg font-semibold">{m("queueAssetClaims")} {claims && `(${claims.length})`}</h2>
+    <section aria-labelledby={`q-assets-${status}`} className="flex flex-col gap-3">
+      <h2 id={`q-assets-${status}`} className="text-lg font-semibold">
+        {m(status === "REQUESTED" ? "queueAssetRequests" : "queueAssetClaims")} {claims && `(${claims.length})`}</h2>
       {claims?.length === 0 && <p className="text-[var(--pt-muted)]">{m("queueEmpty")}</p>}
-      <ul className="flex flex-col gap-3" data-testid="queue-asset-claims">
+      <ul className="flex flex-col gap-3" data-testid={status === "REQUESTED" ? "queue-asset-requests" : "queue-asset-claims"}>
         {claims?.map((c) => {
           const ownership = OWNERSHIP_ROLES.has(c.role);
           return (
-            <li key={c.id} className={card} data-testid={`claim-${c.asset_code}`}>
+            <li key={c.id} className={card} data-testid={status === "REQUESTED" ? `request-${c.asset_code}` : `claim-${c.asset_code}`}>
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>
                   <p className="font-semibold">{c.asset_code} · {m(`atype_${c.asset_type}` as MessageKey)}</p>
@@ -152,6 +155,9 @@ export function AdminAssetClaims({ lang, onMessage }: { lang: Lang; onMessage: (
                   <p className="text-sm">{c.ltd_display ? `${m("ltdNumber")} ${c.ltd_display} · ${m("tprole_TITLEHOLDER")}: ${c.titleholder_name_lo ?? "—"}` : m("noDeedOnClaim")}</p>
                   <p className="text-xs text-[var(--pt-muted)]">{when(c.created_at, lang)}</p>
                   <div className="mt-1 flex flex-wrap gap-1 text-xs">
+                    {c.origin === "CLAIM_EXISTING" && (
+                      <span className="rounded bg-[var(--pt-ok-bg)] px-1.5" data-testid="claim-origin">{m("originRequest")}</span>
+                    )}
                     {c.worst_duplicate && (
                       <span className="rounded bg-[var(--pt-warn-bg)] px-1.5" data-testid="claim-duplicate">⚠ {m(`dup_${c.worst_duplicate}` as MessageKey)}</span>
                     )}

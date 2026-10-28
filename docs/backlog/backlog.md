@@ -36,7 +36,7 @@
 | S-E2-01 | Individual profile CRUD, Lao-text byte-exact, geo-FK address | FR-PRO-01 | round-trip + Lao preservation test — **DONE (WP-0013)** |
 | S-E2-02 | Verification levels + evidence-linked level decisions | FR-PRO-03 | self-escalation-rejected test — **DONE (WP-0013)**, API; admin console next |
 | S-E4-01 | Asset entity + typed party relationships (8 roles, effective-dated); no owner column on asset | FR-AST-01 | schema + relationship tests — **DONE (WP-0017)** |
-| S-E4-02 | Asset creation paths (manual, LTD-id, claim) with source recorded | FR-AST-02 | per-path creation tests — **DONE (WP-0017)** manual + LTD-id; claim-existing path next |
+| S-E4-02 | Asset creation paths (manual, LTD-id, claim) with source recorded | FR-AST-02 | per-path creation tests — **DONE (WP-0017 manual + LTD-id; WP-0019 claim-existing request path)** |
 | S-E4-03 | Ownership claims PENDING + evidence-linked verification decisions | FR-AST-03 | claim-without-evidence-stays-PENDING test — **DONE (WP-0017 API, WP-0018 admin web queue)** |
 | S-E4-04 | Portfolio query via active relationships only | FR-AST-04, NFR-SEC-02 | asset-id-enumeration 403 test — **DONE (WP-0017)** |
 | S-E5-01 | Parcel + title + party tables per DB design; LTD canonical/display; surrogate PKs | FR-TTL-01..03 | uniqueness, PK, INV-LTD-03 tests — **DONE (WP-0017)** |

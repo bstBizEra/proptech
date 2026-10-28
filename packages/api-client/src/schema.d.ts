@@ -174,6 +174,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/asset-claims": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List My Requests */
+        get: operations["list_my_requests_api_v1_asset_claims_get"];
+        put?: never;
+        /** Request Link */
+        post: operations["request_link_api_v1_asset_claims_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/asset-claims/{request_id}/withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Withdraw Request */
+        post: operations["withdraw_request_api_v1_asset_claims__request_id__withdraw_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/assets": {
         parameters: {
             query?: never;
@@ -831,6 +866,8 @@ export interface components {
             id: string;
             /** Ltd Display */
             ltd_display: string | null;
+            /** Origin */
+            origin: string;
             /**
              * Party Id
              * Format: uuid
@@ -975,6 +1012,46 @@ export interface components {
             evidence_ref?: string | null;
             /** Reason */
             reason: string;
+        };
+        /** ClaimRequest */
+        ClaimRequest: {
+            /** Asset Id */
+            asset_id: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Decided At */
+            decided_at: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Ltd Display */
+            ltd_display: string;
+            /** Party Name Lo */
+            party_name_lo: string;
+            /** Role */
+            role: string;
+            /** Status */
+            status: string;
+        };
+        /** ClaimRequestIn */
+        ClaimRequestIn: {
+            /**
+             * Holder Party Id
+             * Format: uuid
+             */
+            holder_party_id: string;
+            /** Ltd Number */
+            ltd_number: string;
+            /**
+             * My Role
+             * @enum {string}
+             */
+            my_role: "OWNER" | "CO_OWNER" | "SPOUSE" | "AUTHORIZED_REPRESENTATIVE" | "BENEFICIAL_OWNER" | "BORROWER" | "VALUATION_REQUESTER" | "PROPERTY_MANAGER";
         };
         /** ConsentIn */
         ConsentIn: {
@@ -1729,7 +1806,7 @@ export interface operations {
     list_claims_api_v1_admin_asset_claims_get: {
         parameters: {
             query?: {
-                status?: "CLAIMED" | "VERIFIED" | "REJECTED" | "ENDED";
+                status?: "REQUESTED" | "CLAIMED" | "VERIFIED" | "REJECTED" | "ENDED";
             };
             header?: {
                 "x-correlation-id"?: string | null;
@@ -2079,6 +2156,106 @@ export interface operations {
             };
         };
     };
+    list_my_requests_api_v1_asset_claims_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-correlation-id"?: string | null;
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClaimRequest"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    request_link_api_v1_asset_claims_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-correlation-id"?: string | null;
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClaimRequestIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClaimRequest"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    withdraw_request_api_v1_asset_claims__request_id__withdraw_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-correlation-id"?: string | null;
+                authorization?: string | null;
+            };
+            path: {
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_assets_api_v1_assets_get: {
         parameters: {
             query?: never;
@@ -2288,7 +2465,7 @@ export interface operations {
     list_documents_api_v1_documents_get: {
         parameters: {
             query: {
-                subject_type: "PARTY" | "MANDATE" | "TITLE" | "ASSET";
+                subject_type: "PARTY" | "MANDATE" | "TITLE" | "ASSET" | "ASSET_RELATIONSHIP";
                 subject_id: string;
             };
             header?: {
@@ -2323,7 +2500,7 @@ export interface operations {
     upload_document_api_v1_documents_post: {
         parameters: {
             query: {
-                subject_type: "PARTY" | "MANDATE" | "TITLE" | "ASSET";
+                subject_type: "PARTY" | "MANDATE" | "TITLE" | "ASSET" | "ASSET_RELATIONSHIP";
                 subject_id: string;
                 document_type: "ENTERPRISE_REGISTRATION_CERTIFICATE" | "TAX_REGISTRATION_CERTIFICATE" | "AUTHORIZATION_LETTER" | "PERSONAL_ID" | "LAND_TITLE_DEED" | "SITE_PHOTO" | "OTHER";
                 filename?: string;

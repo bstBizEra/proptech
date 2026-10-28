@@ -4,6 +4,7 @@
   Ownership roles (OWNER, CO_OWNER, BENEFICIAL_OWNER) must cite at least one stored document:
   a typed reference alone cannot make someone an owner.
 - Deed fields are verified per domain (Section 01–08 groups), never as one Boolean.
+- Requests to join an existing asset (status REQUESTED) are decided the same way.
 - Separation of duties: an admin cannot decide on an asset that they, or a company they
   represent, are related to.
 """
@@ -26,12 +27,23 @@ from proptech_api.reference.db import get_connection
 
 router = APIRouter(prefix="/api/v1/admin", tags=["admin"])
 
-TRANSITIONS = {("CLAIMED", "VERIFY"): "VERIFIED", ("CLAIMED", "REJECT"): "REJECTED",
+TRANSITIONS = {("REQUESTED", "VERIFY"): "VERIFIED", ("REQUESTED", "REJECT"): "REJECTED",
+               ("CLAIMED", "VERIFY"): "VERIFIED", ("CLAIMED", "REJECT"): "REJECTED",
                ("CLAIMED", "END"): "ENDED", ("VERIFIED", "END"): "ENDED"}
 
 
 class ClaimDecisionIn(s.Evidenced):
     decision: Literal["VERIFY", "REJECT", "END"]
+
+
+def _admin_parties(conn: Connection, c: Caller) -> set[uuid.UUID]:
+    """The admin's own person party and every company they represent (CLAIMED or VERIFIED mandate)."""
+    me = _person_party_id(conn, c.account.id)
+    if me is None:
+        return set()
+    orgs = conn.execute(text("""SELECT organization_party_id FROM customer.representative_mandate
+                                WHERE person_party_id = :me AND status IN ('CLAIMED', 'VERIFIED')"""), {"me": me}).scalars()
+    return {me, *orgs}
 
 
 def _conflicted_assets(conn: Connection, c: Caller) -> set[uuid.UUID]:
@@ -48,11 +60,11 @@ def _conflicted_assets(conn: Connection, c: Caller) -> set[uuid.UUID]:
 
 
 @router.get("/asset-claims", response_model=list[a.AssetClaim])
-def list_claims(status: Literal["CLAIMED", "VERIFIED", "REJECTED", "ENDED"] = "CLAIMED", c: Caller = Depends(caller),
+def list_claims(status: Literal["REQUESTED", "CLAIMED", "VERIFIED", "REJECTED", "ENDED"] = "CLAIMED", c: Caller = Depends(caller),
                 conn: Connection = Depends(get_connection)):
     _require_admin(c)
     rows = conn.execute(text("""
-        SELECT r.id, r.asset_id, x.asset_code, x.asset_type, r.party_id,
+        SELECT r.id, r.asset_id, x.asset_code, x.asset_type, r.party_id, r.origin,
                COALESCE(pe.name_lo, o.legal_name_lo) AS party_name_lo, r.role, r.status, r.created_at,
                t.id AS title_id, t.ltd_number, t.consistency_warnings,
                (SELECT name_lo FROM registry.title_party tp WHERE tp.title_id = t.id AND tp.role = 'TITLEHOLDER')
@@ -82,7 +94,8 @@ def decide_claim(claim_id: uuid.UUID, body: ClaimDecisionIn, c: Caller = Depends
                                    WHERE id = :r FOR UPDATE"""), {"r": claim_id}).first()
         if row is None:
             raise HTTPException(status_code=404, detail="claim not found")
-        if row.asset_id in _conflicted_assets(conn, c):
+        # Own claim or request (any status, incl. REQUESTED), or any asset the admin is related to.
+        if row.party_id in _admin_parties(conn, c) or row.asset_id in _conflicted_assets(conn, c):
             raise HTTPException(status_code=403, detail="you cannot decide on an asset you or your company are related to")
         new_status = TRANSITIONS.get((row.status, body.decision))
         if new_status is None:

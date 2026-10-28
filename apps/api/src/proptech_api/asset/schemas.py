@@ -201,6 +201,7 @@ class AssetClaim(BaseModel):
     asset_id: uuid.UUID
     asset_code: str
     asset_type: str
+    origin: str
     party_id: uuid.UUID
     party_name_lo: str
     role: str
