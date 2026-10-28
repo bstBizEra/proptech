@@ -342,7 +342,7 @@ def _rows(conn: Connection, where: str, params: dict):
         JOIN asset.asset x ON x.id = e.asset_id
         LEFT JOIN customer.person pe ON pe.party_id = e.requesting_party_id
         LEFT JOIN customer.organization o ON o.party_id = e.requesting_party_id
-        WHERE {where} ORDER BY e.created_at DESC LIMIT 100
+        WHERE {where} ORDER BY e.created_at DESC, e.id LIMIT 100
     """), params).all()
 
 

@@ -302,7 +302,7 @@ def test_unconfirmed_listings_never_count_and_one_source_is_one_vote(admin, anal
     reasons = sorted(e["reason"] for e in zone["excluded"])
     assert reasons == ["EVIDENCE_NOT_CONFIRMED"] * 3 + ["SUPERSEDED_BY_SAME_CONTRIBUTOR"] * 2
     assert (zone["eligible_count"], zone["confidence"], zone["reference_unit_price"]) == (1, "INSUFFICIENT", None)
-    assert analyst.get("/api/v1/admin/price-observations").json()[0]["created_by_me"] is False
+    assert not any(o["created_by_me"] for o in analyst.get("/api/v1/admin/price-observations").json())
 
 
 def test_only_analysts_touch_market_evidence(noy, admin, conn, store, scanner) -> None:
@@ -340,4 +340,5 @@ def test_a_price_is_verified_only_on_its_own_scan_clean_evidence(admin, analyst,
     r = analyst.post(f"/api/v1/admin/price-observations/{second['id']}/decision",
                      json={"decision": "VERIFY", "reason": "borrowed report", "evidence_document_ids": [elsewhere["id"]]})
     assert r.status_code == 422 and r.json()["detail"]["code"] == "DOCUMENT_NOT_CITABLE"
-    assert analyst.get("/api/v1/admin/price-observations", params={"verification": "UNVERIFIED"}).json()[0]["id"] == second["id"]
+    pending = analyst.get("/api/v1/admin/price-observations", params={"verification": "UNVERIFIED"}).json()
+    assert {o["id"] for o in pending} == {first["id"], second["id"]}                     # nothing was decided

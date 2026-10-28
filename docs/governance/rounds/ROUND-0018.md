@@ -34,6 +34,20 @@
 | Playwright | **48/48**, 6 new: missing list → reviewer verifies → maker records, uploads and cannot decide → checker verifies on the cited report → zone 1.10M (1.00–1.20M) → owner gets **1,089,000,000 LAK** (990M–1,188M, MEDIUM) with the notice in both languages → poor site answers go to review with no figure → the first value is unchanged and marked superseded → stranger gets 404 → reviewers see the case. **Two consecutive runs** give identical figures |
 | Clients | Typecheck clean; api-client 65, i18n 3, web 14, mobile 32 |
 
+## CI correction (same round)
+
+The first CI run on `e8df289` failed **1 of 182** database tests. `test_a_price_is_verified_only_on_its_own_scan_clean_evidence` read the first row of a list ordered by `created_at`. Inside one test transaction, `now()` gives both rows the same timestamp, so the order was arbitrary; it passed locally and failed in CI.
+
+Root cause and fix:
+
+- `price_observation.created_at` now defaults to `clock_timestamp()` (true insertion order), as `evaluation.created_at` already did.
+- Both list queries add `id` as a deterministic tie-break.
+- The test asserts on the set of IDs, not on list position.
+
+API suite: 307 passed locally after the fix.
+
+Also observed: on the long-lived dev database, `downgrade 0009` is **refused** while MARKET_EVIDENCE documents exist. The document-type constraint cannot be narrowed under data that uses it. This is the intended data-preserving behaviour; the rollback proof stays the CI empty-database round-trip.
+
 ## Open items
 
 | Item | Type | Release condition |

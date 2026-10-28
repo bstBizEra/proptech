@@ -183,7 +183,7 @@ def _load(conn: Connection, c: Caller, only: uuid.UUID | None = None, district_i
         LEFT JOIN reference.admin_village v ON v.id = o.village_id
         WHERE (CAST(:only AS uuid) IS NULL OR o.id = :only) AND (CAST(:d AS uuid) IS NULL OR o.district_id = :d)
           AND (CAST(:ver AS text) IS NULL OR o.verification = :ver)
-        ORDER BY o.created_at DESC LIMIT 200
+        ORDER BY o.created_at DESC, o.id LIMIT 200
     """), {"me": c.account.id, "only": only, "d": district_id, "ver": verification})
     return [PriceObservation(**{k: v for k, v in r._mapping.items() if k in PriceObservation.model_fields}) for r in rows]
 

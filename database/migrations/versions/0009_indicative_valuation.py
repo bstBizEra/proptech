@@ -54,7 +54,7 @@ def upgrade() -> None:
             verification        TEXT NOT NULL DEFAULT 'UNVERIFIED' CHECK (verification IN ('UNVERIFIED', 'VERIFIED', 'REJECTED')),
             redaction_confirmed BOOLEAN NOT NULL DEFAULT false,
             created_by_account  UUID NOT NULL REFERENCES identity_projection.account (id),
-            created_at          TIMESTAMPTZ NOT NULL DEFAULT now(),
+            created_at          TIMESTAMPTZ NOT NULL DEFAULT clock_timestamp(),
             decided_by_account  UUID REFERENCES identity_projection.account (id),
             decided_at          TIMESTAMPTZ,
             decision_reason     TEXT,
