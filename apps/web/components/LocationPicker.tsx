@@ -4,6 +4,7 @@ import {
   ApiError,
   canConfirm,
   confirmedLocation,
+  type ConfirmedLocation,
   createReferenceApi,
   initialPickerState,
   pickerReducer,
@@ -53,7 +54,14 @@ function UnitSelect({ id, label, units, value, onChange, lang, placeholder, disa
   );
 }
 
-export function LocationPicker() {
+interface LocationPickerProps {
+  /** Embedded use (e.g. a registered-address form): called once each time the user confirms. */
+  onConfirm?: (location: ConfirmedLocation) => void;
+  /** Hide the page heading when embedded in another page. */
+  embedded?: boolean;
+}
+
+export function LocationPicker({ onConfirm, embedded = false }: LocationPickerProps = {}) {
   const [lang] = useLang();
   const [state, dispatch] = useReducer(pickerReducer, initialPickerState);
   const [provinces, setProvinces] = useState<AdminUnit[]>([]);
@@ -112,12 +120,23 @@ export function LocationPicker() {
     if (suggestion) suggestionRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }, [suggestion]);
   const result = confirmedLocation(state);
+  const onConfirmRef = useRef(onConfirm);
+  onConfirmRef.current = onConfirm;
+  useEffect(() => {
+    if (state.confirmed) {
+      const confirmed = confirmedLocation(state);
+      if (confirmed) onConfirmRef.current?.(confirmed);
+    }
+    // Fire on the transition to confirmed only.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state.confirmed]);
 
   return (
     <div className="flex flex-col gap-4">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold">{m("title")}</h1>
+          {embedded ? <h2 className="text-lg font-semibold">{m("title")}</h2>
+            : <h1 className="text-2xl font-semibold">{m("title")}</h1>}
           <p className="text-[var(--pt-muted)]">{m("subtitle")}</p>
         </div>
       </header>

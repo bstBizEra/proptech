@@ -60,7 +60,7 @@ jobs:
         run: uv run alembic -c migrations/alembic.ini upgrade head --sql > /dev/null
 
   db-tests:
-    name: Database tests (migrations round-trip, reference geography, identity + audit)
+    name: Database tests (migrations round-trip, reference geography, identity, audit, profiles)
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -101,7 +101,7 @@ jobs:
         working-directory: apps/api
         run: |
           uv sync --frozen --group dev
-          uv run pytest tests/test_reference_geo.py tests/test_identity_db.py
+          uv run pytest tests/test_reference_geo.py tests/test_identity_db.py tests/test_profiles_db.py
 
   clients:
     name: Clients (typecheck, unit tests, contract drift, web build, mobile bundles)

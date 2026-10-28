@@ -19,6 +19,8 @@ export function AuthStatus() {
       </button>
       {me === undefined ? null : me ? (
         <>
+          <a href="/organizations" className="rounded-md px-3 py-1.5 underline">{t(lang, "navOrganizations")}</a>
+          <a href="/profile" className="rounded-md px-3 py-1.5 underline">{t(lang, "navProfile")}</a>
           <a href="/account" data-testid="account-link" className="rounded-md px-3 py-1.5 underline">{t(lang, "account")}</a>
           <form method="post" action="/auth/logout">
             <button type="submit" className="rounded-md border border-[var(--pt-line)] px-3 py-1.5">{t(lang, "signOut")}</button>
