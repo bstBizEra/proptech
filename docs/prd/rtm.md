@@ -17,17 +17,18 @@ they are superseded with trace.
 | FR-VAL-10 range + confidence (A-1) | PRD v1.1 | market range × engine | `test_end_to_end_indicative_value_and_range` | **VERIFIED** (engine level; UI PLANNED VS-5) |
 | FR-PRO-02 organization profile (A-1 → P1) | flow §Stage 2 | — | — | PLANNED (S-E2-03) |
 | FR-TTL-01..07 title capture + invariants | DB design §5, §7, §12, §32–35 | schemas `registry` created (migration 0001); tables pending | migration verified live 2026-08-19 (11 schemas, PostGIS 3.6) | DESIGNED |
-| FR-REG-01..04 registration | flow §Stage 1 | — | — | PLANNED (identity decision C-2 shapes implementation) |
+| FR-REG-01..04 registration/auth | flow §Stage 1; ADR-0001 | Keycloak realm (registration, lockout 5/15, password policy); API `/me` + `identity_projection.account`; web BFF; mobile PKCE | token + identity-DB tests; Playwright identity journeys incl. lockout; IdP admin readout | **PARTIAL-VERIFIED**: FR-REG-02 (PENDING→ACTIVE on IdP-verified contact) and FR-REG-04 VERIFIED; FR-REG-01 fields/consent and FR-REG-03 SUSPENDED/LOCKED admin transitions PLANNED (C-8, VS-3) |
+| FR-AUD-01 audit spine | DB design §36; ADR-0001 §3 | `audit.audit_event` append-only (trigger), `write_audit()` | append-only test (UPDATE/DELETE/TRUNCATE rejected); account events audited | **PARTIAL-VERIFIED**: wired for account events; every later mutation must call it |
 | FR-PRO-01..03 profiles | flow §Stage 2 | `customer` schema exists | — | DESIGNED |
 | FR-AST-01..04 assets/portfolio | flow §Stage 4; DB design §23 | `asset` schema exists | — | DESIGNED |
 | FR-DOC-01..03 documents | TF-001 §10; DB design §18–19 | `evidence` schema + MinIO verified locally | — | DESIGNED |
-| FR-AUD-01 audit trail | DB design §36; TF-001 §15 | `audit` schema exists | — | DESIGNED |
+| FR-AUD-01 audit trail | DB design §36; TF-001 §15 | `audit` schema exists | — | SUPERSEDED by the "FR-AUD-01 audit spine" row (Round 9) |
 | FR-AUD-02 reference admin | DB design §30; RN-0002 | schema renamed `reference` (migration 0002); effective-dated admin tables; admin write endpoints PLANNED (S-E3-03) | `test_reference_geo.py` history/uniqueness tests | PARTIAL-VERIFIED |
 | EC-03 renamed/merged units | DB design §4; RN-0002 | `valid_from/valid_to` + one-current-version unique indexes | `test_renamed_unit_keeps_history`, duplicate-current test | **VERIFIED** |
 | FR-PRO-01 address geo-FK (reference side) | RN-0002 §5 | cascading + locate API | `test_cascading_*`, `test_locate_*` | **VERIFIED** (reference side; profile PLANNED) |
 | FR-VAL-08 POI proximity from data | RN-0002 | `/reference/poi-proximity` → `poi_proximity_level` | `test_poi_proximity_feeds_criteria_level` | **VERIFIED** (OSM data load pending) |
 | NFR-REP-01 reproducibility | mandate inv. 11 | engine determinism | `test_determinism_same_inputs_same_digests` | **VERIFIED** |
-| NFR-SEC-02 authz model | TF-001 §9 | — | adversarial tests at Stage 6 plan | PLANNED |
+| NFR-SEC-02 authz model | TF-001 §9; ADR-0001 | authentication layer done (bearer validation, BFF); resource-level authorization arrives with assets | adversarial token tests | PARTIAL (authn VERIFIED; authz PLANNED with E4) |
 | NFR-I18-01 Lao rendering | DB design §31 | — | shaping verification at Stage 5/9 | PLANNED |
 | Remaining NFRs | PRD §4 | — | measured at Stages 9/11/13 | PLANNED |
 | Governance: no-ticket-no-work | mandate inv. 2 | CI admission gate | negative tests + live CI verdicts | **VERIFIED** |

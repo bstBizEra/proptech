@@ -63,6 +63,16 @@ cd apps/web && API_ORIGIN=http://localhost:8000 pnpm dev        # http://localho
 cd apps/mobile && EXPO_PUBLIC_API_URL=http://10.0.2.2:8000 pnpm android   # or: pnpm ios
 ```
 
+Sign-in (OIDC, [ADR-0001](docs/adr/ADR-0001-identity-oidc.md)) — local Keycloak with the dev realm:
+
+```bash
+cd infrastructure/compose && podman-compose up -d keycloak     # http://localhost:8080 (realm: proptech)
+# API:   OIDC_ISSUER=http://localhost:8080/realms/proptech OIDC_AUDIENCE=proptech-api
+# web:   OIDC_ISSUER=… OIDC_CLIENT_ID=proptech-web OIDC_CLIENT_SECRET=$PROPTECH_WEB_CLIENT_SECRET \
+#        APP_BASE_URL=http://localhost:3000 SESSION_SECRET=$(openssl rand -base64 32)
+# mobile: defaults to localhost; on Android emulator: adb reverse tcp:8000 tcp:8000 && adb reverse tcp:8080 tcp:8080
+```
+
 Load reference data once (provinces + districts; see `docs/research/lao-admin-boundaries-and-osm.md`):
 
 ```bash

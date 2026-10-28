@@ -9,14 +9,16 @@
     "build": "next build",
     "start": "next start --port 3000",
     "typecheck": "tsc --noEmit",
-    "test": "echo 'unit tests live in packages/*; run test:e2e for the browser journey'",
+    "test": "vitest run",
     "test:e2e": "playwright test"
   },
   "dependencies": {
     "@proptech/api-client": "workspace:*",
     "@proptech/i18n": "workspace:*",
+    "jose": "6.2.12",
     "maplibre-gl": "6.14.0",
     "next": "16.4.1",
+    "openid-client": "6.8.8",
     "react": "19.2.3",
     "react-dom": "19.2.3"
   },
@@ -27,6 +29,8 @@
     "@types/react": "19.2.18",
     "@types/react-dom": "19.2.7",
     "tailwindcss": "4.3.3",
-    "typescript": "5.9.3"
+    "typescript": "5.9.3",
+    "vite": "7.3.7",
+    "vitest": "5.0.4"
   }
 }

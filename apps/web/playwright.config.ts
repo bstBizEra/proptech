@@ -17,6 +17,7 @@ export default defineConfig({
   },
   projects: [
     { name: "desktop", use: { ...devices["Desktop Chrome"] } },
-    { name: "mobile-web", use: { ...devices["Pixel 7"] } },
+    // Identity journeys share IdP state (lockout), so they run once, on desktop.
+    { name: "mobile-web", use: { ...devices["Pixel 7"] }, testIgnore: /auth\.spec\.ts/ },
   ],
 });

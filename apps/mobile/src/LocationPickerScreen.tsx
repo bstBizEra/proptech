@@ -20,7 +20,7 @@ import {
 import { displayName, t, type Lang, type MessageKey } from "@proptech/i18n";
 import { Picker } from "@react-native-picker/picker";
 import * as Location from "expo-location";
-import { useCallback, useEffect, useMemo, useReducer, useState } from "react";
+import { useCallback, useEffect, useMemo, useReducer, useState, type ReactNode } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -37,6 +37,8 @@ const OWN_STYLE: StyleSpecification = {
 const FAILURE_MESSAGE: Record<ApiError["failure"], MessageKey> = {
   OUTSIDE_LAOS: "outsideLaos",
   NOT_FOUND: "noDistrict",
+  UNAUTHORIZED: "signInRequired",
+  FORBIDDEN: "signInRequired",
   NETWORK: "networkError",
 };
 
@@ -80,7 +82,7 @@ function UnitPicker({ testID, label, units, value, onChange, lang, placeholder, 
   );
 }
 
-export function LocationPickerScreen() {
+export function LocationPickerScreen({ headerRight }: { headerRight?: ReactNode } = {}) {
   const [lang, setLang] = useState<Lang>("lo");
   const [state, dispatch] = useReducer(pickerReducer, initialPickerState);
   const [provinces, setProvinces] = useState<AdminUnit[]>([]);
@@ -146,6 +148,7 @@ export function LocationPickerScreen() {
     <SafeAreaView style={styles.screen} edges={["top", "left", "right"]}>
       <View style={styles.header}>
         <Text style={styles.title} accessibilityRole="header">{m("title")}</Text>
+        {headerRight}
         <Pressable accessibilityRole="button" accessibilityLabel="Switch language"
           onPress={() => setLang(lang === "lo" ? "en" : "lo")} style={styles.langButton}>
           <Text>{m("language")}</Text>

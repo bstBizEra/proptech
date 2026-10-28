@@ -18,11 +18,15 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "PropTech uses your location only when you tap “Use my location” to suggest the property's province, district and village."
+          "locationWhenInUsePermission": "PropTech uses your location only when you tap \u201cUse my location\u201d to suggest the property's province, district and village."
         }
       ],
-      "@maplibre/maplibre-react-native"
+      "@maplibre/maplibre-react-native",
+      "expo-secure-store",
+      "expo-web-browser"
     ],
-    "experiments": { "typedRoutes": false }
+    "experiments": {
+      "typedRoutes": false
+    }
   }
 }

@@ -32,6 +32,19 @@ const en = {
   englishOnly: "English name only",
   language: "ລາວ",
   attribution: "Boundaries: NGD / OCHA COD-AB (CC BY 3.0 IGO)",
+  signIn: "Sign in",
+  signOut: "Sign out",
+  account: "My account",
+  accountStatus: "Account status",
+  statusActive: "Active",
+  statusPending: "Waiting for contact verification",
+  statusSuspended: "Suspended",
+  pendingHelp: "Please verify your email or phone number before registering assets.",
+  roles: "Roles",
+  preferredLanguage: "Preferred language",
+  signInRequired: "Please sign in to see your account.",
+  authError: "Sign-in did not complete. Please try again.",
+  loading: "Loading…",
 } as const;
 
 export type MessageKey = keyof typeof en;
@@ -63,6 +76,19 @@ const lo: Record<MessageKey, string> = {
   englishOnly: "ມີແຕ່ຊື່ພາສາອັງກິດ",
   language: "English",
   attribution: "ເຂດແດນ: NGD / OCHA COD-AB (CC BY 3.0 IGO)",
+  signIn: "ເຂົ້າສູ່ລະບົບ",
+  signOut: "ອອກຈາກລະບົບ",
+  account: "ບັນຊີຂອງຂ້ອຍ",
+  accountStatus: "ສະຖານະບັນຊີ",
+  statusActive: "ໃຊ້ງານໄດ້",
+  statusPending: "ລໍຖ້າການຢືນຢັນຂໍ້ມູນຕິດຕໍ່",
+  statusSuspended: "ຖືກລະງັບ",
+  pendingHelp: "ກະລຸນາຢືນຢັນອີເມວ ຫຼື ເບີໂທລະສັບ ກ່ອນລົງທະບຽນຊັບສິນ.",
+  roles: "ບົດບາດ",
+  preferredLanguage: "ພາສາທີ່ເລືອກ",
+  signInRequired: "ກະລຸນາເຂົ້າສູ່ລະບົບເພື່ອເບິ່ງບັນຊີຂອງທ່ານ.",
+  authError: "ການເຂົ້າສູ່ລະບົບບໍ່ສຳເລັດ. ກະລຸນາລອງໃໝ່.",
+  loading: "ກຳລັງໂຫຼດ…",
 };
 
 const catalogs: Record<Lang, Record<MessageKey, string>> = { en, lo };

@@ -60,7 +60,7 @@ jobs:
         run: uv run alembic -c migrations/alembic.ini upgrade head --sql > /dev/null
 
   db-tests:
-    name: Database tests (migrations round-trip, reference geography)
+    name: Database tests (migrations round-trip, reference geography, identity + audit)
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -101,7 +101,7 @@ jobs:
         working-directory: apps/api
         run: |
           uv sync --frozen --group dev
-          uv run pytest tests/test_reference_geo.py
+          uv run pytest tests/test_reference_geo.py tests/test_identity_db.py
 
   clients:
     name: Clients (typecheck, unit tests, contract drift, web build, mobile bundles)
@@ -139,7 +139,7 @@ jobs:
         run: pnpm bundle
 
   web-e2e:
-    name: Web E2E (Playwright against API + PostGIS)
+    name: Web E2E (Playwright against API + PostGIS + Keycloak)
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -156,6 +156,11 @@ jobs:
       API_ORIGIN: http://localhost:8000
       NEXT_PUBLIC_E2E: "1"
       NEXT_TELEMETRY_DISABLED: "1"
+      OIDC_ISSUER: http://localhost:8080/realms/proptech
+      OIDC_AUDIENCE: proptech-api
+      OIDC_CLIENT_ID: proptech-web
+      APP_BASE_URL: http://localhost:3000
+      PROPTECH_WEB_ORIGIN: http://localhost:3000
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -173,6 +178,24 @@ jobs:
         with:
           node-version: 22.22.0
           cache: pnpm
+      - name: Generate per-run secrets (never stored; masked in logs)
+        run: |
+          for v in PROPTECH_WEB_CLIENT_SECRET PROPTECH_DEV_USER_PASSWORD KC_BOOTSTRAP_ADMIN_PASSWORD; do
+            s="Ci-$(openssl rand -hex 16)"; echo "::add-mask::$s"; echo "$v=$s" >> "$GITHUB_ENV"
+          done
+          s="$(openssl rand -base64 32)"; echo "::add-mask::$s"; echo "SESSION_SECRET=$s" >> "$GITHUB_ENV"
+      - name: Start Keycloak (reference IdP, realm + dev users imported)
+        run: |
+          mkdir -p /tmp/kc-import
+          cp infrastructure/keycloak/realm/proptech-realm.json infrastructure/keycloak/dev/proptech-users-0.json /tmp/kc-import/
+          docker run -d --name keycloak -p 8080:8080 \
+            -e KC_BOOTSTRAP_ADMIN_USERNAME=admin -e KC_BOOTSTRAP_ADMIN_PASSWORD \
+            -e PROPTECH_WEB_CLIENT_SECRET -e PROPTECH_DEV_USER_PASSWORD -e PROPTECH_WEB_ORIGIN \
+            -v /tmp/kc-import:/opt/keycloak/data/import:ro \
+            docker.io/keycloak/keycloak:26.8.1@sha256:a78d6b79572168cb25886b80a8b5b8d4ed4390743e3eecb810538683e209dd6b \
+            start-dev --import-realm --hostname=http://localhost:8080
+          for i in $(seq 1 90); do curl -fsS -o /dev/null "$OIDC_ISSUER/.well-known/openid-configuration" && exit 0; sleep 2; done
+          docker logs keycloak | tail -50; exit 1
       - name: Migrate and load reference data (+ synthetic test villages/POIs)
         run: |
           (cd database && uv sync --frozen && uv run alembic -c migrations/alembic.ini upgrade head)
@@ -188,8 +211,8 @@ jobs:
       - name: Build and start web
         run: |
           pnpm install --frozen-lockfile
-          cd apps/web && pnpm build
-          nohup pnpm start > /tmp/web.log 2>&1 &
+          cd apps/web && OIDC_CLIENT_SECRET="$PROPTECH_WEB_CLIENT_SECRET" pnpm build
+          OIDC_CLIENT_SECRET="$PROPTECH_WEB_CLIENT_SECRET" nohup pnpm start > /tmp/web.log 2>&1 &
           for i in $(seq 1 30); do curl -fsS -o /dev/null localhost:3000/ && break; sleep 1; done
       - name: Install Chromium for Playwright
         working-directory: apps/web
@@ -199,4 +222,6 @@ jobs:
         run: pnpm test:e2e
       - name: Server logs on failure
         if: failure()
-        run: tail -100 /tmp/api.log /tmp/web.log
+        run: |
+          tail -100 /tmp/api.log /tmp/web.log
+          docker logs keycloak 2>&1 | tail -50

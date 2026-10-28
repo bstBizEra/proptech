@@ -16,12 +16,16 @@ import { displayName, t, type Lang, type MessageKey } from "@proptech/i18n";
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
 
+import { useLang } from "./useLang";
+
 // MapLibre touches `window`; render it on the client only.
 const LocationMap = dynamic(() => import("./LocationMap").then((m) => m.LocationMap), { ssr: false });
 
 const FAILURE_MESSAGE: Record<ApiError["failure"], MessageKey> = {
   OUTSIDE_LAOS: "outsideLaos",
   NOT_FOUND: "noDistrict",
+  UNAUTHORIZED: "signInRequired",
+  FORBIDDEN: "signInRequired",
   NETWORK: "networkError",
 };
 
@@ -50,7 +54,7 @@ function UnitSelect({ id, label, units, value, onChange, lang, placeholder, disa
 }
 
 export function LocationPicker() {
-  const [lang, setLang] = useState<Lang>("lo");
+  const [lang] = useLang();
   const [state, dispatch] = useReducer(pickerReducer, initialPickerState);
   const [provinces, setProvinces] = useState<AdminUnit[]>([]);
   const [districts, setDistricts] = useState<AdminUnit[]>([]);
@@ -116,14 +120,6 @@ export function LocationPicker() {
           <h1 className="text-2xl font-semibold">{m("title")}</h1>
           <p className="text-[var(--pt-muted)]">{m("subtitle")}</p>
         </div>
-        <button
-          type="button"
-          onClick={() => setLang(lang === "lo" ? "en" : "lo")}
-          className="rounded-md border border-[var(--pt-line)] px-3 py-1.5 text-sm"
-          aria-label="Switch language"
-        >
-          {m("language")}
-        </button>
       </header>
 
       <div className="grid gap-4 md:grid-cols-[340px_1fr]">

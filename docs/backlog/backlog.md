@@ -30,7 +30,9 @@
 | S-E1-01 | Account entity + state machine (5 states, audited transitions) | FR-REG-01/03 | illegal-transition tests |
 | S-E1-02 | Registration endpoint + consent record + Lao/English preference | FR-REG-01 | E2E create; consent persisted |
 | S-E1-03 | Contact verification flow (dev-mode channel until EF-08) | FR-REG-02 | unverified-cannot-act test |
-| S-E1-04 | Login, sessions/tokens per C-2 ruling, lockout 5/15min | FR-REG-04 | 6th-attempt-locked test |
+| S-E1-04 | Login, sessions/tokens per C-2 ruling, lockout 5/15min | FR-REG-04 | 6th-attempt-locked test — **DONE (WP-0012)**: OIDC web BFF + mobile PKCE; lockout verified at IdP |
+| S-E1-05 | Lao login theme for the IdP (messages + fonts) | NFR-I18-01, C-8 | Lao rendering on login/registration pages |
+| S-E1-06 | Registration fields per FR-REG-01 (username + mobile number, optional email) in the IdP user profile; SMS OTP when EF-08 resolves | FR-REG-01/02, C-8 | registration E2E; unverified-cannot-create-asset test |
 | S-E2-01 | Individual profile CRUD, Lao-text byte-exact, geo-FK address | FR-PRO-01 | round-trip + Lao preservation test |
 | S-E2-02 | Verification levels + evidence-linked level decisions | FR-PRO-03 | self-escalation-rejected test |
 | S-E4-01 | Asset entity + typed party relationships (8 roles, effective-dated); no owner column on asset | FR-AST-01 | schema + relationship tests |
@@ -47,7 +49,7 @@
 | S-E7-01 | Reference-price versioned records with provenance | FR-VAL-05 | version-binding test |
 | S-E7-02 | Evaluation request + immutable snapshot + result persistence binding the engine's digests | FR-VAL-02/03 | supersession-chain test; recompute-equals-stored test |
 | S-E7-03 | Result presentation contract: inputs, adjustments, versions, bilingual §4.2 disclaimer | FR-VAL-04 | disclaimer-presence test |
-| S-E8-01 | Audit-event table + write-path helper; wired into every E1–E7 mutation | FR-AUD-01 | append-only test; coverage checklist test |
+| S-E8-01 | Audit-event table + write-path helper; wired into every E1–E7 mutation | FR-AUD-01 | append-only test; coverage checklist test — **table + helper DONE (WP-0012)**; wiring continues per slice |
 
 **A-1 stories (PRD v1.1, operator MVP directive 2026-10-28):**
 

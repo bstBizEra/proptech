@@ -1,0 +1,33 @@
+import { cookies } from "next/headers";
+import { NextResponse, type NextRequest } from "next/server";
+
+import { configOr503 } from "@/lib/auth/http";
+import { client, oidcConfiguration } from "@/lib/auth/oidc";
+import { safeReturnTo } from "@/lib/auth/returnTo";
+import { seal } from "@/lib/auth/seal";
+import { TX_COOKIE } from "@/lib/auth/session";
+
+// Starts Authorization Code + PKCE (S256) with state and nonce (ADR-0001 §4).
+export async function GET(request: NextRequest) {
+  const cfg = configOr503();
+  if (cfg instanceof NextResponse) return cfg;
+  const verifier = client.randomPKCECodeVerifier();
+  const state = client.randomState();
+  const nonce = client.randomNonce();
+  const returnTo = safeReturnTo(request.nextUrl.searchParams.get("returnTo"));
+  const lang = request.nextUrl.searchParams.get("lang") === "en" ? "en" : "lo";
+
+  const url = client.buildAuthorizationUrl(await oidcConfiguration(cfg), {
+    redirect_uri: `${cfg.appBaseUrl}/auth/callback`,
+    scope: "openid",
+    code_challenge: await client.calculatePKCECodeChallenge(verifier),
+    code_challenge_method: "S256",
+    state,
+    nonce,
+    ui_locales: `${lang} en`,
+  });
+  (await cookies()).set(TX_COOKIE, await seal({ verifier, state, nonce, returnTo }, cfg.sessionKey, 600), {
+    httpOnly: true, sameSite: "lax", secure: cfg.appBaseUrl.startsWith("https://"), path: "/auth", maxAge: 600,
+  });
+  return NextResponse.redirect(url);
+}
