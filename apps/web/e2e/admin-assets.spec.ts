@@ -60,6 +60,12 @@ test("two customers register deeds that share a barcode", async ({ browser }) =>
 
 test("the reviewer sees the duplicate, verifies a deed section on the deed image, and verifies ownership", async ({ page, context }) => {
   await signIn(page, "admin.test", "/admin");
+  // Seen once in CI: the queue rendered empty. Separate an API miss from a rendering miss.
+  const queue = await page.evaluate(async () => {
+    const r = await fetch("/bff/admin/asset-claims?status=CLAIMED", { cache: "no-store" });
+    return { status: r.status, codes: r.ok ? (await r.json() as { asset_code: string; status: string }[]).map((c) => c.asset_code) : await r.text() };
+  });
+  expect(queue.codes, `claims queue from the API: ${JSON.stringify(queue)}`).toContain(assets["noy.test"]!.code);
   const item = page.getByTestId(`claim-${assets["noy.test"]!.code}`);
   await expect(item).toContainText("ນາງ ນ້ອຍ ທົດສອບ — ເຈົ້າຂອງ");
   await expect(item.getByTestId("claim-duplicate")).toHaveText("⚠ ກົງກັນທຸກຢ່າງ");          // EXACT_MATCH on barcode

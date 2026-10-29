@@ -303,7 +303,7 @@ jobs:
           ls -la app/build/outputs/apk/release/
       - name: Wait for the emulator and install
         run: |
-          for i in $(seq 1 120); do grep -q "emulator ready" /tmp/emulator-boot.log && break; sleep 5; done
+          for i in $(seq 1 120); do grep -qE "emulator ready|emulator exited|did not boot|not visible" /tmp/emulator-boot.log && break; sleep 5; done
           cat /tmp/emulator-boot.log
           grep -q "emulator ready" /tmp/emulator-boot.log
           adb install -r apps/mobile/android/app/build/outputs/apk/release/app-release.apk
