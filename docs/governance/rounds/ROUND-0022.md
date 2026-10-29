@@ -46,6 +46,24 @@ This round adds **FR-NTF-01** to the RTM as **PROPOSED**. The authority is the o
 | Live smoke (native client → real API) | **4/4**: the E2E decision is in the inbox; shared href and key resolve; another person marking it → 404; read all → 0 unread |
 | Native bundles | Android and iOS build |
 
+## CI on `de6f9ff` (Web E2E red) and follow-up
+
+CI E2E on `de6f9ff` failed two admin-queue assertions:
+- `admin-assets`: noy's claim missing from the queue;
+- `valuation`: the review case missing from `queue-valuations`.
+
+Both queue requests answered 200.
+
+**Locally:**
+- A clean CI-like database with 2 workers passed **54/54**.
+- Under 4 workers I reproduced a **real race in this round's own test**: the inbox test took the *newest* notification, but parallel specs decide for the same accounts. It is fixed:
+  - each notice carries `data-href`;
+  - the test selects the one leading to this run's asset;
+  - the global "mark all read → no count" assertion was dropped (covered by the API and screen tests).
+- Re-runs at 4 workers then passed the inbox tests. The only failures left were accumulated rate limits on a reused database: AB-03 and the invitation-accept throttle.
+
+**Not reproduced:** the two admin-queue misses. The same `admin-assets` miss happened on `23432cc`, before notifications existed. The CI failure step now prints 600 lines of the API log, so a recurrence shows what each queue request returned.
+
 ## Reusable learning
 
 - **Enforce a privacy rule in two layers, and give each layer a mutant.** Here the link-on-refusal rule lives in both `notify()` and a DB CHECK. Each mutant killed shows its own layer is live, but because the layers overlap a killed mutant does not prove the other layer is needed. Candidate pattern for later outbox producers.

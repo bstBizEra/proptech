@@ -46,7 +46,7 @@ export default function NotificationsPage() {
       <ul className="flex flex-col gap-2" data-testid="notifications">
         {box?.items.map((n) => (
           <li key={n.id}>
-            <button type="button" data-testid={`notification-${n.kind}-${n.outcome}`} data-read={n.read} onClick={() => void open(n)}
+            <button type="button" data-testid={`notification-${n.kind}-${n.outcome}`} data-read={n.read} data-href={notificationHref(n)} onClick={() => void open(n)}
               className={`w-full rounded-lg border p-3 text-left ${n.read ? "border-[var(--pt-line)] bg-[var(--pt-surface)]"
                 : "border-[var(--pt-brand)] bg-[var(--pt-warn-bg)] font-medium"}`}>
               <span className="block">{m(notificationKey(n))}</span>

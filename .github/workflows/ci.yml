@@ -239,6 +239,6 @@ jobs:
         run: |
           # Page snapshot at each failure (Playwright error context): what the user would have seen.
           find apps/web/test-results -name error-context.md -exec sh -c 'echo "== $1"; sed -n "1,120p" "$1"' _ {} \; || true
-          tail -n 100 /tmp/api.log /tmp/web.log
+          tail -n 600 /tmp/api.log; tail -n 100 /tmp/web.log
           docker logs keycloak 2>&1 | tail -n 50
           docker logs s3 2>&1 | tail -n 20; docker logs clamd 2>&1 | tail -n 20
