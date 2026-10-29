@@ -151,3 +151,18 @@ test("an IdP error response is surfaced, not swallowed", async () => {
   await view.rerender(ui());
   expect(await screen.findByTestId("auth-error")).toBeOnTheScreen();
 });
+
+test("sign out first runs the before-sign-out hook with a still-valid session (WP-0026: forget this phone)", async () => {
+  mockKeychain.set("pt.refresh_token", "rt-live");
+  AuthSession.refreshAsync.mockResolvedValueOnce({ ...tokens(3), refreshToken: "rt-live" });
+  const order: string[] = [];
+  const hook = jest.fn(async (getAccessToken: () => Promise<string | null>) => {
+    order.push(`hook:${(await getAccessToken()) ? "token" : "none"}`);
+  });
+  AuthSession.revokeAsync.mockImplementationOnce(async () => { order.push("revoke"); return true; });
+  await render(<AuthProvider beforeSignOut={hook}><AccountScreen /></AuthProvider>);
+  await screen.findByTestId("account");
+  await fireEvent.press(screen.getByTestId("sign-out"));
+  await waitFor(() => expect(screen.getByTestId("signed-out")).toBeOnTheScreen());
+  expect(order).toEqual(["hook:token", "revoke"]);
+});

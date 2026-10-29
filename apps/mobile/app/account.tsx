@@ -4,6 +4,7 @@ import { Pressable, Text } from "react-native";
 
 import { AccountScreen } from "../src/AccountScreen";
 import { NotificationsLink } from "../src/NotificationsScreen";
+import { PushToggle } from "../src/PushToggle";
 import { styles } from "../src/ui";
 
 function Links({ lang }: { lang: Lang }) {
@@ -14,7 +15,7 @@ function Links({ lang }: { lang: Lang }) {
       <Text style={styles.link}>{t(lang, key)}</Text>
     </Pressable>
   );
-  return <><NotificationsLink />{go("/profile", "navProfile")}{go("/organizations", "navOrganizations")}{go("/assets", "navAssets")}{go("/invitations/accept", "haveCode")}</>;
+  return <><NotificationsLink /><PushToggle />{go("/profile", "navProfile")}{go("/organizations", "navOrganizations")}{go("/assets", "navAssets")}{go("/invitations/accept", "haveCode")}</>;
 }
 
 export default function Account() {

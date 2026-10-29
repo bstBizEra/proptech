@@ -213,7 +213,7 @@ def test_the_database_refuses_links_on_refusals_and_edits_other_than_reading(own
     nid = _row(conn, owned, acct)
     for sql in ("UPDATE outbox.notification SET outcome = 'REJECTED', link_type = NULL, link_id = NULL WHERE id = :i",
                 "UPDATE outbox.notification SET read_at = now(), recipient_account = gen_random_uuid() WHERE id = :i",
-                "DELETE FROM outbox.notification WHERE id = :i", "TRUNCATE outbox.notification"):
+                "DELETE FROM outbox.notification WHERE id = :i", "TRUNCATE outbox.notification CASCADE"):
         with pytest.raises(DBAPIError, match="can only be marked read"), conn.begin_nested():
             conn.execute(text(sql), {"i": nid})
     conn.execute(text("UPDATE outbox.notification SET read_at = now() WHERE id = :i"), {"i": nid})

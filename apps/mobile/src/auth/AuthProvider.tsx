@@ -31,7 +31,10 @@ const SKEW_SECONDS = 30;
 
 interface Access { token: string; expiresAt: number }
 
-export function AuthProvider({ children }: { children: ReactNode }) {
+/** `beforeSignOut` runs while the session is still valid (e.g. unregister this phone from push). */
+export function AuthProvider({ children, beforeSignOut }: {
+  children: ReactNode; beforeSignOut?: (getAccessToken: () => Promise<string | null>) => Promise<void>;
+}) {
   const discovery = AuthSession.useAutoDiscovery(OIDC_ISSUER);
   const [status, setStatus] = useState<AuthStatus>("loading");
   const [error, setError] = useState<string | null>(null);
@@ -126,6 +129,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [promptAsync]);
 
   const signOut = useCallback(async () => {
+    await beforeSignOut?.(getAccessToken).catch(() => undefined);
     const refreshToken = await tokenStore.load();
     if (refreshToken && discovery?.revocationEndpoint) {
       await AuthSession.revokeAsync({ clientId: OIDC_CLIENT_ID, token: refreshToken,
@@ -137,7 +141,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         `&post_logout_redirect_uri=${encodeURIComponent(LOGOUT_REDIRECT_URI)}`;
       await WebBrowser.openAuthSessionAsync(url, LOGOUT_REDIRECT_URI).catch(() => undefined);
     }
-  }, [discovery, signOutLocal]);
+  }, [beforeSignOut, discovery, getAccessToken, signOutLocal]);
 
   const value = useMemo(() => ({ status, error, signIn, signOut, getAccessToken }),
     [status, error, signIn, signOut, getAccessToken]);

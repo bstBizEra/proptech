@@ -80,6 +80,16 @@ cd apps/api && DATABASE_URL=... uv run python -m proptech_api.reference.load adm
   ../../database/seed/geo/lao-provinces.json ../../database/seed/geo/lao-districts-ngd-2019.geojson
 ```
 
+Phone notifications (WP-0026) are **switched off** until a push credential exists:
+
+```bash
+# mobile build: the EAS project id makes the "Notify me on this phone" toggle appear
+EXPO_PUBLIC_EAS_PROJECT_ID=<eas project id> pnpm android
+# worker: delivers outbox notifications; without both variables it exits and touches nothing
+cd apps/api && PUSH_PROVIDER=expo EXPO_ACCESS_TOKEN=<secret> DATABASE_URL=... \
+  uv run python -m proptech_api.notifications.dispatch          # --once for a single pass
+```
+
 ## Status
 
 Stage 0 (bootstrap) in progress under the mandate; a ratified technology freeze

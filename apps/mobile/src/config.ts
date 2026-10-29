@@ -14,3 +14,6 @@ export const OIDC_CLIENT_ID = process.env.EXPO_PUBLIC_OIDC_CLIENT_ID ?? "proptec
 
 /** Optional licensed vector-tile style; default draws only PropTech boundary layers. */
 export const MAP_STYLE_URL = process.env.EXPO_PUBLIC_MAP_STYLE_URL;
+
+/** EAS project id for Expo push tokens (WP-0026). Unset = this build has no push: the toggle says so. */
+export const EAS_PROJECT_ID = process.env.EXPO_PUBLIC_EAS_PROJECT_ID;

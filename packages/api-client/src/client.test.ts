@@ -117,6 +117,16 @@ describe("customer client", () => {
     expect([...seen[0]!.body]).toEqual([0xff, 0xd8, 0xff, 0x00]);       // bytes as-is, not JSON
   });
 
+  it("registers and unregisters a phone for push with JSON bodies", async () => {
+    const { seen, api } = capture(204, null);
+    await api.registerPushDevice("android", "ExponentPushToken[abcdefghij0123]");
+    await api.unregisterPushDevice("ExponentPushToken[abcdefghij0123]");
+    expect(seen.map((s) => `${s.method} ${s.url}`)).toEqual([
+      "POST http://api.test/api/v1/push-devices", "POST http://api.test/api/v1/push-devices/unregister"]);
+    expect(JSON.parse(seen[0]!.body)).toEqual({ platform: "android", token: "ExponentPushToken[abcdefghij0123]" });
+    expect(JSON.parse(seen[1]!.body)).toEqual({ token: "ExponentPushToken[abcdefghij0123]" });
+  });
+
   it("maps upload refusals", () => {
     expect(errorKey(413, { detail: "too big" })).toBe("errFileTooLarge");
     expect(errorKey(415, { detail: { code: "UNSUPPORTED_TYPE" } })).toBe("errUnsupportedFile");

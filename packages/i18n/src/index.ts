@@ -524,6 +524,10 @@ const en = {
   ntf_VALUATION_REVIEWED_ISSUED: "A reviewer completed your valuation. The reviewed figure is ready.",
   ntf_VALUATION_REVIEWED_DECLINED: "A reviewer could not complete your valuation. The reason is on the result.",
   ntf_OTHER: "A decision was made on your case.",
+  pushOnThisPhone: "Notify me on this phone",
+  pushPrivacy: "The phone only shows \u201cYou have an update\u201d; details stay inside PropTech after you sign in.",
+  pushDenied: "Notifications are turned off for PropTech in your phone's settings.",
+  pushUnavailable: "Phone notifications are not available in this version of the app yet. Check the notifications list here.",
 } as const;
 
 export type MessageKey = keyof typeof en;
@@ -1047,6 +1051,10 @@ const lo: Record<MessageKey, string> = {
   ntf_VALUATION_REVIEWED_ISSUED: "ຜູ້ກວດສອບໄດ້ສຳເລັດການປະເມີນມູນຄ່າຂອງທ່ານ. ຕົວເລກທີ່ກວດສອບແລ້ວພ້ອມແລ້ວ.",
   ntf_VALUATION_REVIEWED_DECLINED: "ຜູ້ກວດສອບບໍ່ສາມາດສຳເລັດການປະເມີນມູນຄ່າຂອງທ່ານໄດ້. ເຫດຜົນຢູ່ໃນຜົນການປະເມີນ.",
   ntf_OTHER: "ມີການຕັດສິນກ່ຽວກັບເລື່ອງຂອງທ່ານ.",
+  pushOnThisPhone: "ແຈ້ງເຕືອນຂ້ອຍໃນໂທລະສັບນີ້",
+  pushPrivacy: "ໂທລະສັບຈະສະແດງພຽງ \u201cທ່ານມີການແຈ້ງເຕືອນໃໝ່\u201d; ລາຍລະອຽດຢູ່ໃນ PropTech ຫຼັງຈາກເຂົ້າສູ່ລະບົບ.",
+  pushDenied: "ການແຈ້ງເຕືອນຂອງ PropTech ຖືກປິດໃນການຕັ້ງຄ່າໂທລະສັບຂອງທ່ານ.",
+  pushUnavailable: "ການແຈ້ງເຕືອນໃນໂທລະສັບຍັງບໍ່ມີໃນແອັບລຸ້ນນີ້. ກະລຸນາເບິ່ງລາຍການແຈ້ງເຕືອນຢູ່ທີ່ນີ້.",
 };
 
 const catalogs: Record<Lang, Record<MessageKey, string>> = { en, lo };

@@ -394,6 +394,11 @@ erDiagram
     }
 ```
 
+Push (migration 0012, WP-0026): `outbox_push_device` (account, platform, Expo token — one live owner
+per token, revoked SIGNED_OUT / NOT_REGISTERED / MOVED / LIMIT) and `outbox_push_dispatch`
+(one row per notification: PENDING → SENT / FAILED / NO_DEVICE / READ / STALE; terminal states final,
+no TRUNCATE). Delivery is off until a provider credential exists.
+
 Written in the decision's own transaction. Codes only — no reviewer text. A link only on an
 openable outcome (CHECK), so a refused link request never names its asset. Append-only except
 `read_at`, once (trigger). UNIQUE (recipient, kind, subject, outcome) makes producers idempotent.

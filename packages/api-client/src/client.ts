@@ -278,6 +278,10 @@ export function createCustomerApi(
     markNotificationRead: (id: string) =>
       runVoid(client.POST("/api/v1/notifications/{notification_id}/read", { params: { path: { notification_id: id } } })),
     markAllNotificationsRead: () => runVoid(client.POST("/api/v1/notifications/read-all")),
+    // Phones that asked for push (WP-0026)
+    registerPushDevice: (platform: "ios" | "android", token: string) =>
+      runVoid(client.POST("/api/v1/push-devices", { body: { platform, token } })),
+    unregisterPushDevice: (token: string) => runVoid(client.POST("/api/v1/push-devices/unregister", { body: { token } })),
   };
 }
 

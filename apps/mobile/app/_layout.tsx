@@ -1,11 +1,19 @@
+import { createCustomerApi } from "@proptech/api-client";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 
 import { AuthProvider } from "../src/auth/AuthProvider";
+import { API_BASE_URL } from "../src/config";
+import { forgetPushOnSignOut } from "../src/push";
+import { PushOpener } from "../src/PushOpener";
+
+const forgetPush = (getAccessToken: () => Promise<string | null>) =>
+  forgetPushOnSignOut(createCustomerApi(API_BASE_URL, getAccessToken));
 
 export default function RootLayout() {
   return (
-    <AuthProvider>
+    <AuthProvider beforeSignOut={forgetPush}>
+      <PushOpener />
       <StatusBar style="auto" />
       <Stack screenOptions={{ headerShown: false }}>
         <Stack.Screen name="account" options={{ headerShown: true, title: "" }} />
