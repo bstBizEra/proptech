@@ -88,7 +88,7 @@ test("a reviewer verifies the claim and the deed's identity, location and area",
 
 test("one analyst records market prices; a second analyst verifies them on the evidence", async ({ browser }) => {
   const maker = await (await browser.newContext()).newPage();
-  await signIn(maker, "valuer.test", "/admin/market");
+  await signIn(maker, "valuer.test", "/valuer/market");
   await maker.getByLabel("ແຂວງ").selectOption(zone.province);
   await maker.getByLabel("ເມືອງ").selectOption(zone.district);
   const form = maker.getByTestId("record-price");
@@ -114,7 +114,7 @@ test("one analyst records market prices; a second analyst verifies them on the e
   }
 
   const checker = await (await browser.newContext()).newPage();
-  await signIn(checker, "analyst.test", "/admin/market");
+  await signIn(checker, "analyst.test", "/valuer/market");
   await checker.getByLabel("ແຂວງ").selectOption(zone.province);
   await checker.getByLabel("ເມືອງ").selectOption(zone.district);
   const item = checker.getByTestId(`price-${FIRMS[0][0]}`).filter({ hasText: `VR-${RUN}-A` });
@@ -186,11 +186,19 @@ test("a stranger cannot open the valuation; reviewers see the case that needs a 
   await signIn(som, "somchai.test", `/valuations/${first}`);
   await expect(som.getByTestId("valuation-not-found")).toBeVisible();
   const adm = await (await browser.newContext()).newPage();
-  await signIn(adm, "valuer.test", "/admin");
+  await signIn(adm, "valuer.test", "/valuer");
   await expect(adm.getByTestId("queue-valuations")).toContainText("ນາງ ນ້ອຍ ທົດສອບ");
   await expect(adm.getByTestId("queue-valuations")).toContainText("ສະພາບສະຖານທີ່ເຮັດໃຫ້ມູນຄ່າປ່ຽນແປງຫຼາຍເກີນໄປ");
-  await expect(adm.getByTestId("queue-mandates")).toHaveCount(0);                         // a valuer has no administration desk
+  await expect(adm.getByTestId("valuer-link")).toBeVisible();                             // the header leads each role to its own desk
+  await expect(adm.getByTestId("admin-link")).toHaveCount(0);
+  await adm.goto("/admin");                                                                // a valuer has no administration desk
+  await adm.waitForURL("**/valuer");
+  await adm.goto("/admin/market");                                                         // old links still land on the desk
+  await adm.waitForURL("**/valuer/market");
   const platform = await (await browser.newContext()).newPage();
-  await signIn(platform, "admin.test", "/admin/market");
+  await signIn(platform, "admin.test", "/valuer/market");
   await expect(platform.getByTestId("admin-only")).toHaveText("ໜ້ານີ້ສຳລັບເຈົ້າໜ້າທີ່ປະເມີນມູນຄ່າເທົ່ານັ້ນ.");
+  await platform.goto("/valuer");
+  await expect(platform.getByTestId("valuer-only")).toBeVisible();
+  await expect(platform.getByTestId("valuer-link")).toHaveCount(0);
 });

@@ -100,7 +100,7 @@ export function ReviewDesk({ evaluation, lang }: { evaluation: Evaluation; lang:
               {p.decision && (
                 <p data-testid="proposal-decision"><strong>{m(`decision_${p.decision}` as MessageKey)}</strong> · {p.decision_reason}
                   {p.resulting_evaluation_id && <> · <a className="text-[var(--pt-brand)] underline" data-testid="open-result"
-                    href={`/admin/valuations/${p.resulting_evaluation_id}`}>{m("openResult")}</a></>}</p>
+                    href={`/valuer/cases/${p.resulting_evaluation_id}`}>{m("openResult")}</a></>}</p>
               )}
             </li>
           ))}

@@ -46,9 +46,9 @@ async function requestValuation(page: Page) {
 }
 
 async function openCase(page: Page, user: string) {
-  await signIn(page, user, "/admin");
+  await signIn(page, user, "/valuer");
   await page.getByTestId("queue-valuations").getByRole("link").filter({ hasText: "EV-" }).first().waitFor();
-  await page.goto(`/admin/valuations/${firstCase}`);
+  await page.goto(`/valuer/cases/${firstCase}`);
   return page.getByTestId("review-desk");
 }
 
@@ -94,7 +94,9 @@ test("a customer's land with no price evidence goes to professional review", asy
   await adm.goto("/admin");                                                            // a platform admin has no valuation desk
   await expect(adm.locator("#q-mandates")).toBeVisible();
   await expect(adm.getByTestId("queue-valuations")).toHaveCount(0);
-  await adm.goto(`/admin/valuations/${firstCase}`);
+  await expect(adm.getByTestId("valuer-link")).toHaveCount(0);
+  await adm.goto(`/admin/valuations/${firstCase}`);                                     // the old URL redirects to the desk
+  await adm.waitForURL(`**/valuer/cases/${firstCase}`);
   await expect(adm.getByTestId("valuation-not-found")).toBeVisible();                   // the API refuses: no case file
   await expect(adm.getByTestId("review-desk")).toHaveCount(0);
 });

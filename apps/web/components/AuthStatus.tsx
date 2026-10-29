@@ -20,8 +20,11 @@ export function AuthStatus() {
       </button>
       {me === undefined ? null : me ? (
         <>
-          {(isPlatformAdmin(me) || isValuationOfficer(me)) && (
+          {isPlatformAdmin(me) && (
             <a href="/admin" data-testid="admin-link" className="rounded-md px-3 py-1.5 underline">{t(lang, "navAdmin")}</a>
+          )}
+          {isValuationOfficer(me) && (
+            <a href="/valuer" data-testid="valuer-link" className="rounded-md px-3 py-1.5 underline">{t(lang, "navValuer")}</a>
           )}
           <NotificationsBell lang={lang} />
           <a href="/assets" data-testid="assets-link" className="rounded-md px-3 py-1.5 underline">{t(lang, "navAssets")}</a>

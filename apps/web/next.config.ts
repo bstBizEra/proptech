@@ -7,6 +7,13 @@ const apiOrigin = process.env.API_ORIGIN ?? "http://localhost:8000";
 const config: NextConfig = {
   transpilePackages: ["@proptech/api-client", "@proptech/i18n"],
   poweredByHeader: false,
+  // The valuation desk moved from /admin to /valuer (WP-0030); old links and bookmarks still land.
+  async redirects() {
+    return [
+      { source: "/admin/market", destination: "/valuer/market", permanent: false },
+      { source: "/admin/valuations/:id", destination: "/valuer/cases/:id", permanent: false },
+    ];
+  },
   async rewrites() {
     return [{ source: "/api/v1/:path*", destination: `${apiOrigin}/api/v1/:path*` }];
   },
