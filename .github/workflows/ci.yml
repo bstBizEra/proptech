@@ -287,6 +287,7 @@ jobs:
         run: |
           sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL /usr/local/share/powershell
           df -h /
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"    # adb for the install step and the smoke driver
       - name: Boot the emulator (in the background of the build)
         run: nohup .github/scripts/android_emulator.sh > /tmp/emulator-boot.log 2>&1 &
       - name: Migrate and load reference data
