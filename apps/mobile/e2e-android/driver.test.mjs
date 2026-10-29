@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { matches, parse, textWithin } from "./driver.mjs";
+import { adb, matches, parse, textWithin } from "./driver.mjs";
 
 const XML = `<?xml version='1.0' encoding='UTF-8' standalone='yes' ?><hierarchy rotation="0">
 <node index="0" text="" resource-id="" class="android.widget.FrameLayout" content-desc="" bounds="[0,0][1080,2400]">
@@ -34,4 +34,17 @@ test("collects the text drawn inside a view", () => {
   const box = nodes.find((n) => n.id === "suggestion");
   assert.match(textWithin(nodes, box), /ນະຄອນຫຼວງວຽງຈັນ/);
   assert.doesNotMatch(textWithin(nodes, box), /Switch language/);
+});
+
+test("a device call that never answers is killed, not waited on", async () => {
+  process.env.ADB_BIN = "sleep";                        // `sleep 30` stands in for a hung uiautomator dump
+  process.env.ADB_TIMEOUT_MS = "300";
+  const t0 = Date.now();
+  try {
+    await assert.rejects(adb("30"), /did not answer within 0.3s/);
+    assert.ok(Date.now() - t0 < 5000);
+  } finally {
+    delete process.env.ADB_BIN;
+    delete process.env.ADB_TIMEOUT_MS;
+  }
 });

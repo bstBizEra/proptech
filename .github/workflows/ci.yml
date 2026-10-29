@@ -246,7 +246,7 @@ jobs:
   android-e2e:
     name: Android emulator (release APK on API 34 against API + PostGIS)
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 75     # build ~18 min + boot overlap + bounded install (15) + smoke (12) + evidence (5)
     services:
       postgres:
         image: docker.io/postgis/postgis:17-3.6-alpine@sha256:92774d862d74a7f06ea5d7d10bd2ad1532cc270520ab290948f6fef9026ea0fa
@@ -307,16 +307,19 @@ jobs:
           cd android && JAVA_HOME="$JAVA_HOME_17_X64" ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=x86_64
           ls -la app/build/outputs/apk/release/
       - name: Wait for the emulator and install
+        timeout-minutes: 15
         run: |
           for i in $(seq 1 120); do grep -qE "emulator ready|emulator exited|did not boot|not visible" /tmp/emulator-boot.log && break; sleep 5; done
           cat /tmp/emulator-boot.log
           grep -q "emulator ready" /tmp/emulator-boot.log
-          adb install -r apps/mobile/android/app/build/outputs/apk/release/app-release.apk
+          timeout 300 adb install -r apps/mobile/android/app/build/outputs/apk/release/app-release.apk
       - name: Device smoke (adb + uiautomator)
+        timeout-minutes: 12
         working-directory: apps/mobile
         run: node e2e-android/smoke.mjs
       - name: Device evidence on failure
-        if: failure()
+        if: failure() || cancelled()
+        timeout-minutes: 5
         run: |
           for f in apps/mobile/e2e-android/out/*.xml; do [ -f "$f" ] && { echo "== $f"; head -c 6000 "$f"; echo; }; done
           for f in apps/mobile/e2e-android/out/*.logcat.txt; do [ -f "$f" ] && { echo "== $f"; grep -iE "ReactNative|ReactNativeJS|AndroidRuntime|FATAL|expo" "$f" | tail -n 80; }; done

@@ -12,9 +12,19 @@ export const PKG = process.env.APP_ID ?? "la.bst.proptech.dev";
 export const OUT = process.env.E2E_OUT ?? "e2e-android/out";
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+// Every device call is bounded: a uiautomator dump or `am start -W` on a struggling emulator can block
+// forever, and an unbounded call outlives the job (CI run 40841899230 timed out with no evidence).
+const bound = () => ({ timeout: Number(process.env.ADB_TIMEOUT_MS ?? 45_000), killSignal: "SIGKILL" });
+const bin = () => process.env.ADB_BIN ?? "adb";
+
 export async function adb(...args) {
-  const { stdout } = await run("adb", args, { maxBuffer: 32 * 1024 * 1024, encoding: "utf8" });
-  return stdout;
+  try {
+    const { stdout } = await run(bin(), args, { maxBuffer: 32 * 1024 * 1024, encoding: "utf8", ...bound() });
+    return stdout;
+  } catch (e) {
+    if (e.killed) throw new Error(`adb ${args.join(" ")} did not answer within ${bound().timeout / 1000}s`);
+    throw e;
+  }
 }
 
 const decode = (s) => s.replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
@@ -69,7 +79,7 @@ export async function tap(sel, timeoutMs) {
 /** Evidence on failure: screenshot, view hierarchy and the app's log, for the job log and artifacts. */
 export async function evidence(name, xml) {
   mkdirSync(OUT, { recursive: true });
-  try { writeFileSync(`${OUT}/${name}.png`, (await run("adb", ["exec-out", "screencap", "-p"], { encoding: "buffer", maxBuffer: 64 * 1024 * 1024 })).stdout); } catch { /* best effort */ }
+  try { writeFileSync(`${OUT}/${name}.png`, (await run(bin(), ["exec-out", "screencap", "-p"], { encoding: "buffer", maxBuffer: 64 * 1024 * 1024, ...bound() })).stdout); } catch { /* best effort */ }
   if (xml) writeFileSync(`${OUT}/${name}.xml`, xml);
   try { writeFileSync(`${OUT}/${name}.logcat.txt`, await adb("logcat", "-d", "-t", "400")); } catch { /* best effort */ }
 }
