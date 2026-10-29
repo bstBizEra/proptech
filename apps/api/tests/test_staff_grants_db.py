@@ -1,0 +1,210 @@
+"""Staff role management (WP-0031): PropTech is the record for the valuation officer role.
+
+Proposed by one platform admin, approved by another, never by or for oneself; revocable at once;
+the identity provider's claim for the role is ignored; history is permanent."""
+
+import os
+
+import pytest
+from sqlalchemy import text
+from sqlalchemy.exc import DBAPIError
+
+DB_URL = os.environ.get("TEST_DATABASE_URL")
+if not DB_URL:
+    if os.environ.get("REQUIRE_DB") == "1":
+        raise RuntimeError("REQUIRE_DB=1 but TEST_DATABASE_URL is not set")
+    pytest.skip("TEST_DATABASE_URL not set", allow_module_level=True)
+
+from tests.profiles_support import (  # noqa: E402,F401  (pytest fixtures)
+    User, admin, audit, client, conn, engine, idp, noy, other,
+)
+
+URL = "/api/v1/admin/staff-roles"
+DESK = "/api/v1/admin/valuations"
+
+
+@pytest.fixture
+def admin2(client, idp):
+    return User(client, idp, "admin-2", roles=("customer", "platform_admin"))
+
+
+@pytest.fixture
+def candidate(client, idp):
+    """A person who will be made a valuation officer: an active account with a profile."""
+    u = User(client, idp, "candidate-1")
+    u.onboard("ທ້າວ ຜູ້ປະເມີນ ໃໝ່")
+    return u
+
+
+def account(user) -> str:
+    return user.get("/api/v1/me").json()["account_id"]
+
+
+def propose(by, who, reason="appointed to the valuation desk"):
+    return by.post(URL, json={"account_id": account(who), "role": "valuation_officer", "reason": reason})
+
+
+def decide(by, grant_id, decision="APPROVE", reason="appointment letter seen"):
+    return by.post(f"{URL}/{grant_id}/decision", json={"decision": decision, "reason": reason})
+
+
+def roles(user) -> list[str]:
+    return user.get("/api/v1/me").json()["roles"]
+
+
+# --- the identity provider's claim is not enough ------------------------------------------------
+
+def test_a_token_claim_alone_grants_nothing(client, idp) -> None:
+    claimed = User(client, idp, "claims-valuer", roles=("customer", "valuation_officer"))
+    assert claimed.get(DESK).status_code == 403
+    assert "valuation_officer" not in roles(claimed)
+
+
+# --- propose, approve by another admin, revoke ---------------------------------------------------
+
+def test_one_admin_proposes_another_approves_and_any_admin_revokes(admin, admin2, candidate, conn) -> None:
+    r = propose(admin, candidate)
+    assert r.status_code == 201, r.text
+    grant = r.json()
+    assert grant["status"] == "PROPOSED" and grant["person_name_lo"] == "ທ້າວ ຜູ້ປະເມີນ ໃໝ່" and grant["proposed_by_me"]
+    assert candidate.get(DESK).status_code == 403                              # a proposal grants nothing
+    r = decide(admin, grant["id"])
+    assert r.status_code == 403 and r.json()["detail"]["code"] == "MAKER_CHECKER"
+    r = decide(admin2, grant["id"])
+    assert r.status_code == 200 and r.json()["status"] == "ACTIVE"
+    assert candidate.get(DESK).status_code == 200 and "valuation_officer" in roles(candidate)
+    assert decide(admin2, grant["id"]).status_code == 409                      # decided once
+    listed = admin.get(URL).json()
+    assert [g["id"] for g in listed] == [grant["id"]] and listed[0]["proposed_by_me"]
+    r = admin.post(f"{URL}/{grant['id']}/revoke", json={"reason": "left the valuation team"})
+    assert r.status_code == 200 and r.json()["status"] == "REVOKED"
+    assert candidate.get(DESK).status_code == 403 and "valuation_officer" not in roles(candidate)   # at once
+    assert admin.post(f"{URL}/{grant['id']}/revoke", json={"reason": "again"}).status_code == 409
+    assert admin.get(URL).json() == []                                          # history is listed by status
+    assert [g["status"] for g in admin.get(URL, params={"status": "REVOKED"}).json()] == ["REVOKED"]
+    for action in ("STAFF_ROLE_PROPOSED", "STAFF_ROLE_APPROVED", "STAFF_ROLE_REVOKED"):
+        assert audit(conn, action) == 1
+    assert propose(admin2, candidate).status_code == 201                        # a revoked person can be proposed again
+
+
+def test_a_rejected_proposal_grants_nothing(admin, admin2, candidate, conn) -> None:
+    grant = propose(admin, candidate).json()
+    r = decide(admin2, grant["id"], "REJECT", "no appointment letter on file")
+    assert r.status_code == 200 and r.json()["status"] == "REJECTED"
+    assert candidate.get(DESK).status_code == 403
+    assert admin.post(f"{URL}/{grant['id']}/revoke", json={"reason": "not active"}).status_code == 409
+    assert audit(conn, "STAFF_ROLE_REJECTED") == 1
+
+
+def test_proposals_are_checked(admin, admin2, candidate, noy, client, idp) -> None:
+    r = admin.post(URL, json={"account_id": account(admin), "role": "valuation_officer", "reason": "myself please"})
+    assert r.status_code == 403 and r.json()["detail"]["code"] == "SELF_GRANT"
+    r = admin.post(URL, json={"account_id": "00000000-0000-0000-0000-000000000000", "role": "valuation_officer",
+                              "reason": "nobody"})
+    assert r.status_code == 404
+    stranger = User(client, idp, "no-profile")                                 # signed in, never onboarded
+    r = propose(admin, stranger)
+    assert r.status_code == 422 and r.json()["detail"]["code"] == "ACCOUNT_NOT_READY"
+    r = admin.post(URL, json={"account_id": account(candidate), "role": "platform_admin", "reason": "promote"})
+    assert r.status_code == 422                                                 # admins never create admins
+    assert propose(admin, candidate).status_code == 201
+    r = propose(admin2, candidate)
+    assert r.status_code == 409 and r.json()["detail"]["code"] == "GRANT_OPEN"  # one open grant per person
+
+
+def test_only_platform_admins_manage_staff_roles(admin, candidate, noy) -> None:
+    grant = propose(admin, candidate).json()
+    for user in (noy, candidate):
+        assert user.get(URL).status_code == 403
+        assert propose(user, admin).status_code == 403
+        assert decide(user, grant["id"]).status_code == 403
+
+
+def test_the_person_granted_cannot_approve_their_own_grant(admin, client, idp, conn) -> None:
+    # An administrator who is also being made a valuation officer cannot be the one who approves it.
+    other_admin = User(client, idp, "admin-candidate", roles=("customer", "platform_admin"))
+    other_admin.onboard("ທ້າວ ຜູ້ດູແລ ສອງ")
+    grant = propose(admin, other_admin).json()
+    r = decide(other_admin, grant["id"])
+    assert r.status_code == 403 and r.json()["detail"]["code"] == "MAKER_CHECKER"
+
+
+# --- the database enforces the same rules -------------------------------------------------------
+
+def _accounts(conn, n):
+    ids = []
+    for i in range(n):
+        ids.append(conn.execute(text("""INSERT INTO identity_projection.account (issuer, subject, status)
+                                        VALUES ('test', :s, 'ACTIVE') RETURNING id"""), {"s": f"db-staff-{i}"}).scalar())
+    return ids
+
+
+def _proposed(conn, who, maker):
+    return conn.execute(text("""INSERT INTO identity_projection.staff_role_grant (account_id, role, proposed_by_account, proposal_reason)
+                                VALUES (:a, 'valuation_officer', :m, 'db test') RETURNING id"""), {"a": who, "m": maker}).scalar()
+
+
+def _rejected(conn, sql, params, match):
+    with pytest.raises(DBAPIError, match=match):
+        with conn.begin_nested():
+            conn.execute(text(sql), params)
+
+
+def test_the_database_enforces_the_grant_rules(conn) -> None:
+    who, maker, checker = _accounts(conn, 3)
+    _rejected(conn, """INSERT INTO identity_projection.staff_role_grant
+                           (account_id, role, status, proposed_by_account, proposal_reason, decided_by_account, decided_at, decision_reason)
+                       VALUES (:a, 'valuation_officer', 'ACTIVE', :m, 'skip', :c, now(), 'skip')""",
+              {"a": who, "m": maker, "c": checker}, "must start as PROPOSED")
+    _rejected(conn, """INSERT INTO identity_projection.staff_role_grant (account_id, role, proposed_by_account, proposal_reason)
+                       VALUES (:a, 'valuation_officer', :a, 'myself')""", {"a": who}, "staff_grant_not_self_proposed")
+    _rejected(conn, """INSERT INTO identity_projection.staff_role_grant (account_id, role, proposed_by_account, proposal_reason)
+                       VALUES (:a, 'platform_admin', :m, 'promote')""", {"a": who, "m": maker}, "role_check")
+    grant = _proposed(conn, who, maker)
+    approve = """UPDATE identity_projection.staff_role_grant SET status = 'ACTIVE', decided_by_account = :d,
+                 decided_at = now(), decision_reason = 'approved' WHERE id = :g"""
+    _rejected(conn, approve, {"d": maker, "g": grant}, "staff_grant_maker_checker")
+    _rejected(conn, approve, {"d": who, "g": grant}, "staff_grant_maker_checker")
+    _rejected(conn, """INSERT INTO identity_projection.staff_role_grant (account_id, role, proposed_by_account, proposal_reason)
+                       VALUES (:a, 'valuation_officer', :c, 'second open')""", {"a": who, "c": checker}, "staff_grant_one_open")
+    conn.execute(text(approve), {"d": checker, "g": grant})
+    _rejected(conn, "UPDATE identity_projection.staff_role_grant SET status = 'PROPOSED', decided_by_account = NULL, "
+                    "decided_at = NULL, decision_reason = NULL WHERE id = :g", {"g": grant}, "not allowed")
+    _rejected(conn, """UPDATE identity_projection.staff_role_grant SET status = 'REVOKED', revoked_by_account = :m,
+                       revoked_at = now(), revocation_reason = 'bye', decision_reason = 'rewritten' WHERE id = :g""",
+              {"m": maker, "g": grant}, "not allowed")                         # a revocation cannot rewrite the approval
+    _rejected(conn, "UPDATE identity_projection.staff_role_grant SET proposal_reason = 'rewritten' WHERE id = :g",
+              {"g": grant}, "not allowed")
+    _rejected(conn, "DELETE FROM identity_projection.staff_role_grant WHERE id = :g", {"g": grant}, "not allowed")
+    _rejected(conn, "TRUNCATE identity_projection.staff_role_grant", {}, "permanent record")
+    conn.execute(text("""UPDATE identity_projection.staff_role_grant SET status = 'REVOKED', revoked_by_account = :m,
+                         revoked_at = now(), revocation_reason = 'left' WHERE id = :g"""), {"m": maker, "g": grant})
+    _rejected(conn, "UPDATE identity_projection.staff_role_grant SET status = 'ACTIVE', revoked_by_account = NULL, "
+                    "revoked_at = NULL, revocation_reason = NULL WHERE id = :g", {"g": grant}, "not allowed")
+
+
+def test_reading_staff_roles_leaves_no_open_transaction(engine) -> None:
+    """Regression (found by the web E2E): a role read outside caller()'s transaction left the connection in an open
+    transaction, so every endpoint's own transaction() became a savepoint that was never committed — a consent was
+    answered 204 and silently lost. The shared test connection hides this; a real connection shows it."""
+    import uuid
+
+    from proptech_api.customer.router import caller
+    from proptech_api.identity.tokens import Principal
+
+    sub = f"tx-{uuid.uuid4().hex[:8]}"
+    principal = Principal(issuer="test", subject=sub, roles=frozenset({"customer"}), contact_verified=True,
+                          preferred_language="lo")
+    try:
+        with engine.connect() as conn:
+            c = caller(principal, conn, None)
+            assert not conn.in_transaction(), "caller() must not leave an open transaction behind"
+            assert c.principal.roles == frozenset({"customer"})
+    finally:
+        with engine.begin() as cleanup:                       # test-only: lift the append-only guard to remove fixtures
+            acct = cleanup.execute(text("SELECT id FROM identity_projection.account WHERE subject = :s"), {"s": sub}).scalar()
+            cleanup.execute(text("ALTER TABLE audit.audit_event DISABLE TRIGGER USER"))
+            cleanup.execute(text("DELETE FROM audit.audit_event WHERE actor_account_id = :a OR resource_id = :r"),
+                            {"a": acct, "r": str(acct)})
+            cleanup.execute(text("ALTER TABLE audit.audit_event ENABLE TRIGGER USER"))
+            cleanup.execute(text("DELETE FROM identity_projection.account WHERE id = :a"), {"a": acct})

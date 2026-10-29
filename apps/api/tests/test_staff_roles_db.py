@@ -14,7 +14,7 @@ if not DB_URL:
 
 from tests.evidence_support import PDF, scanner, store, upload  # noqa: E402,F401  (pytest fixtures)
 from tests.profiles_support import (  # noqa: E402,F401  (pytest fixtures)
-    User, admin, audit, client, conn, engine, idp, noy, other, unit_ids, valuer,
+    User, admin, audit, client, conn, engine, grant_valuer, idp, noy, other, unit_ids, valuer,
 )
 from tests.test_assets_db import deed, onboarded, register  # noqa: E402
 from tests.test_valuation_db import analyst, district, land, price  # noqa: E402,F401
@@ -106,8 +106,8 @@ def test_case_files_are_listed_per_role(land, noy, admin, valuer) -> None:
     assert admin.get("/api/v1/admin/documents", params={"subject_type": "TITLE", "subject_id": land["title"]["id"]}).status_code == 200
 
 
-def test_holding_both_roles_is_holding_both_desks(client, idp) -> None:
-    both = User(client, idp, "staff-both", roles=("customer", "platform_admin", "valuation_officer"))
+def test_holding_both_roles_is_holding_both_desks(client, idp, conn) -> None:
+    both = grant_valuer(conn, User(client, idp, "staff-both", roles=("customer", "platform_admin")))
     assert all(both.get(p).status_code == 200 for p in ADMIN_DESK + VALUER_DESK)
 
 

@@ -208,6 +208,11 @@ describe("errorKey", () => {
     [422, { detail: { code: "REVIEW_NEEDS_DOCUMENT" } }, "errReviewNeedsDocument"],
     [422, { detail: { code: "BUILDING_VALUE_MISMATCH" } }, "errBuildingValueMismatch"],
     [409, { detail: { code: "CASE_CLOSED" } }, "errCaseClosed"],
+    [403, { detail: { code: "SELF_GRANT" } }, "errSelfGrant"],
+    [409, { detail: { code: "GRANT_OPEN" } }, "errGrantOpen"],
+    [422, { detail: { code: "ACCOUNT_NOT_READY" } }, "errAccountNotReady"],
+    [409, { detail: { code: "ALREADY_DECIDED" } }, "errStale"],
+    [409, { detail: { code: "NOT_ACTIVE" } }, "errStale"],
     [500, null, "networkError"],
   ])("maps %i %j to %s", (status, body, key) => {
     expect(errorKey(status, body)).toBe(key);

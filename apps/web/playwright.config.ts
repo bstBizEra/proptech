@@ -4,6 +4,7 @@ import { defineConfig, devices } from "@playwright/test";
 // CHROMIUM_PATH lets sandboxes reuse a preinstalled browser; CI installs its own.
 export default defineConfig({
   testDir: "./e2e",
+  globalSetup: "./e2e/global-setup.ts",          // grants the dev valuers their role in PropTech (WP-0031)
   timeout: 60_000,
   retries: 0,
   reporter: [["list"]],
@@ -18,6 +19,6 @@ export default defineConfig({
   projects: [
     { name: "desktop", use: { ...devices["Desktop Chrome"] } },
     // Journeys that share IdP/database state (lockout, unique registration numbers) run once, on desktop.
-    { name: "mobile-web", use: { ...devices["Pixel 7"] }, testIgnore: /(auth|organizations|admin-invitations|documents|assets|admin-assets|asset-requests|valuation|valuation-review)\.spec\.ts/ },
+    { name: "mobile-web", use: { ...devices["Pixel 7"] }, testIgnore: /(auth|organizations|admin-invitations|documents|assets|admin-assets|asset-requests|valuation|valuation-review|staff-roles)\.spec\.ts/ },
   ],
 });

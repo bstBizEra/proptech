@@ -6,6 +6,7 @@ import { useCallback, useEffect, useState } from "react";
 
 import { bff, errorKey } from "@/components/bff";
 import { AdminAssetClaims } from "@/components/AdminAssetClaims";
+import { AdminStaffRoles } from "@/components/AdminStaffRoles";
 import { when } from "@/components/DocumentsPanel";
 import { Field, inputClass, Notice } from "@/components/Field";
 import { VERIFICATION_LEVELS, type OrganizationReviewItem, type PendingMandate } from "@/components/orgTypes";
@@ -135,6 +136,7 @@ export default function AdminPage() {
 
       <AdminAssetClaims lang={lang} onMessage={setMessage} />
       <AdminAssetClaims lang={lang} onMessage={setMessage} status="REQUESTED" />
+      <AdminStaffRoles lang={lang} onMessage={setMessage} />
     </main>
   );
 }

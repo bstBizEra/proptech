@@ -18,6 +18,7 @@ from proptech_api.valuation.market import router as market_admin_router
 from proptech_api.valuation.review import router as review_admin_router
 from proptech_api.valuation.router import admin_router as valuation_admin_router, router as valuation_router
 from proptech_api.notifications.router import router as notifications_router
+from proptech_api.staff.router import router as staff_router
 
 app = FastAPI(title="PropTech Asset Evaluation API", version="0.11.0")
 app.include_router(reference_router)
@@ -33,6 +34,7 @@ app.include_router(valuation_admin_router)
 app.include_router(market_admin_router)
 app.include_router(review_admin_router)
 app.include_router(notifications_router)
+app.include_router(staff_router)
 
 
 @app.get("/health")

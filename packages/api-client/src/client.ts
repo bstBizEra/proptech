@@ -38,6 +38,7 @@ export type PriceObservation = components["schemas"]["PriceObservation"];
 export type ZoneMarket = components["schemas"]["ZoneMarket"];
 export type ReviewCase = components["schemas"]["ReviewCase"];
 export type ReviewProposal = components["schemas"]["Proposal"];
+export type StaffGrant = components["schemas"]["StaffGrant"];
 export type ValuationRequest = Omit<components["schemas"]["EvaluationIn"], "currency"> & { currency?: "LAK" | "USD" | "THB" };
 export type DocumentType = paths["/api/v1/documents"]["post"]["parameters"]["query"]["document_type"];
 export type DocumentSubject = "PARTY" | "MANDATE" | "TITLE" | "ASSET" | "ASSET_RELATIONSHIP" | "PRICE_OBSERVATION" | "EVALUATION";
@@ -101,7 +102,8 @@ export type ErrorKey =
   | "errUnsupportedFile" | "errFileTooLarge" | "errMalware" | "errNotScanned" | "errNotCitable" | "errStorage"
   | "errTitleTaken" | "errInvalidLtd" | "errTitleLocked" | "errOwnershipNeedsDocument" | "errNoSuchTitle"
   | "errAlreadyLinked" | "errNotEligible" | "errMakerChecker" | "errPriceNeedsDocument" | "errListingNotRedacted"
-  | "errProposalPending" | "errReviewNeedsDocument" | "errBuildingValueMismatch" | "errCaseClosed";
+  | "errProposalPending" | "errReviewNeedsDocument" | "errBuildingValueMismatch" | "errCaseClosed"
+  | "errSelfGrant" | "errGrantOpen" | "errAccountNotReady";
 
 /** Map an API refusal (status + parsed body) to the message the user should see. */
 export function errorKey(status: number | undefined, data: unknown): ErrorKey {
@@ -129,6 +131,10 @@ export function errorKey(status: number | undefined, data: unknown): ErrorKey {
   if (code === "REVIEW_NEEDS_DOCUMENT") return "errReviewNeedsDocument";
   if (code === "BUILDING_VALUE_MISMATCH") return "errBuildingValueMismatch";
   if (code === "CASE_CLOSED") return "errCaseClosed";
+  if (code === "SELF_GRANT") return "errSelfGrant";
+  if (code === "GRANT_OPEN") return "errGrantOpen";
+  if (code === "ACCOUNT_NOT_READY") return "errAccountNotReady";
+  if (code === "ALREADY_DECIDED" || code === "NOT_ACTIVE") return "errStale";
   if (status === 428) return "errNeedConsent";
   if (status === 429) return "errTooMany";
   if (status === 404 && code === "INVALID_INVITATION") return "errInvalidCode";

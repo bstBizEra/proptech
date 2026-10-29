@@ -104,10 +104,29 @@ def admin(client, idp):
     return User(client, idp, "admin-1", roles=("customer", "platform_admin"))
 
 
+def grant_valuer(conn, user):
+    """Give `user` the valuation officer role the only way it exists (WP-0031): an ACTIVE grant in PropTech,
+    proposed and approved by two other accounts. A token claim for the role is ignored."""
+    account = user.get("/api/v1/me").json()["account_id"]
+    staff = []
+    for sub in ("grant-maker", "grant-checker"):
+        conn.execute(text("""INSERT INTO identity_projection.account (issuer, subject, status) VALUES ('test', :s, 'ACTIVE')
+                             ON CONFLICT (issuer, subject) DO NOTHING"""), {"s": sub})
+        staff.append(conn.execute(text("SELECT id FROM identity_projection.account WHERE issuer = 'test' AND subject = :s"),
+                                  {"s": sub}).scalar())
+    grant = conn.execute(text("""INSERT INTO identity_projection.staff_role_grant
+                                     (account_id, role, proposed_by_account, proposal_reason)
+                                 VALUES (:a, 'valuation_officer', :m, 'test fixture') RETURNING id"""),
+                         {"a": account, "m": staff[0]}).scalar()
+    conn.execute(text("""UPDATE identity_projection.staff_role_grant SET status = 'ACTIVE', decided_by_account = :c,
+                             decided_at = now(), decision_reason = 'test fixture' WHERE id = :g"""), {"c": staff[1], "g": grant})
+    return user
+
+
 @pytest.fixture
-def valuer(client, idp):
-    """Market prices and valuation review (WP-0028): a valuer, not a platform admin."""
-    return User(client, idp, "valuer-1", roles=("customer", "valuation_officer"))
+def valuer(client, idp, conn):
+    """Market prices and valuation review (WP-0028): a valuer, not a platform admin; role granted in PropTech (WP-0031)."""
+    return grant_valuer(conn, User(client, idp, "valuer-1"))
 
 
 def audit(conn, action):

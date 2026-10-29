@@ -381,6 +381,19 @@ mutation in diagrams 1–3, including reference-data admin changes (FR-AUD-01/02
 ```mermaid
 erDiagram
     identity_projection_account ||--o{ outbox_notification : "recipient (only they can list or mark)"
+    identity_projection_account ||--o{ staff_role_grant : "granted (never by or to oneself)"
+    staff_role_grant {
+        uuid id PK
+        uuid account_id FK "the person granted"
+        text role "valuation_officer only (platform_admin stays IdP-only)"
+        text status "PROPOSED ACTIVE REJECTED REVOKED (trigger: forward only)"
+        uuid proposed_by_account FK "≠ account_id"
+        uuid decided_by_account FK "≠ proposer, ≠ account_id"
+        uuid revoked_by_account FK
+        text proposal_reason
+        text decision_reason
+        text revocation_reason
+    }
     outbox_notification {
         uuid id PK
         uuid recipient_account FK

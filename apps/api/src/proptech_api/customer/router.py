@@ -26,6 +26,7 @@ from proptech_api.evidence.citations import cite, evidence_reference
 from proptech_api.notifications.outbox import notify
 from proptech_api.identity.accounts import Account, sync_account, write_audit
 from proptech_api.identity.router import require_principal
+from proptech_api.identity.staff import effective_principal
 from proptech_api.identity.tokens import Principal
 from proptech_api.reference.db import get_connection
 
@@ -61,8 +62,11 @@ def caller(
     conn: Connection = Depends(get_connection),
     x_correlation_id: str | None = Header(default=None),
 ) -> Caller:
+    # Staff roles are read in the same committed transaction: a read outside it would leave the connection
+    # inside an open transaction, and every endpoint's own transaction() would become an uncommitted savepoint.
     with transaction(conn):
         account = sync_account(conn, principal, x_correlation_id)
+        principal = effective_principal(conn, principal, account.id)
     if account.status in ("SUSPENDED", "LOCKED", "CLOSED"):
         raise HTTPException(status_code=403, detail=f"account {account.status.lower()}")
     return Caller(principal, account, x_correlation_id)

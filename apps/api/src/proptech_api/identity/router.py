@@ -10,6 +10,7 @@ from pydantic import BaseModel
 from sqlalchemy import Connection
 
 from proptech_api.identity.accounts import Account, set_preferred_language, sync_account
+from proptech_api.identity.staff import effective_principal
 from proptech_api.identity.tokens import (
     IdentityNotConfigured,
     InvalidToken,
@@ -71,6 +72,7 @@ def get_me(
 ) -> Me:
     with conn.begin_nested() if conn.in_transaction() else conn.begin():
         account = sync_account(conn, principal, x_correlation_id)
+        principal = effective_principal(conn, principal, account.id)        # staff roles granted in PropTech (WP-0031)
     return _me(account, principal)
 
 
@@ -86,4 +88,5 @@ def patch_me(
         if account.status in ("SUSPENDED", "LOCKED", "CLOSED"):
             raise HTTPException(status_code=403, detail=f"account {account.status.lower()}")
         account = set_preferred_language(conn, principal, account, body.preferred_language, x_correlation_id)
+        principal = effective_principal(conn, principal, account.id)
     return _me(account, principal)

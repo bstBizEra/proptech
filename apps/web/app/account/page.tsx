@@ -43,6 +43,8 @@ export default function AccountPage() {
         <dl data-testid="account" className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 rounded-lg border border-[var(--pt-line)] bg-[var(--pt-surface)] p-4">
           <dt className="font-medium">{m("accountStatus")}</dt>
           <dd data-testid="account-status" data-status={me.status}>{m(STATUS[me.status] ?? "statusSuspended")}</dd>
+          <dt className="font-medium">{m("accountRef")}</dt>
+          <dd><code data-testid="account-ref" className="select-all break-all text-sm">{me.account_id}</code></dd>
           <dt className="font-medium">{m("roles")}</dt>
           <dd>{me.roles.filter((r) => ["customer", "valuation_officer", "platform_admin"].includes(r)).join(", ")}</dd>
           <dt className="font-medium">{m("preferredLanguage")}</dt>

@@ -16,7 +16,7 @@ if not DB_URL:
 from proptech_api.valuation import router as val  # noqa: E402
 from tests.evidence_support import PDF, PNG, scanner, store, upload  # noqa: E402,F401  (pytest fixtures)
 from tests.profiles_support import (  # noqa: E402,F401  (pytest fixtures)
-    User, admin, audit, client, conn, engine, idp, noy, other, unit_ids, valuer,
+    User, admin, audit, client, conn, engine, grant_valuer, idp, noy, other, unit_ids, valuer,
 )
 from tests.test_assets_db import deed, location, onboarded, register  # noqa: E402
 
@@ -27,9 +27,9 @@ POOR = {"ROAD_ACCESS": "NO_LEGAL_ACCESS", "CORNER_PLOT": "NO", "LAND_LEVEL": "BE
 
 
 @pytest.fixture
-def analyst(client, idp, valuer):
+def analyst(client, idp, valuer, conn):
     """A second valuer: a price recorded by one is decided by another."""
-    return User(client, idp, "valuer-2", roles=("customer", "valuation_officer"))
+    return grant_valuer(conn, User(client, idp, "valuer-2"))
 
 
 def district(conn):

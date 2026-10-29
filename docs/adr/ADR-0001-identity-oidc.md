@@ -71,3 +71,27 @@ TF-001 §17 still prohibits a PropTech-local identity authority, and that stays 
 - **FR-REG-02 contact verification:** email verification needs SMTP, and SMS OTP for Lao numbers needs EF-08 (provider + credentials). Until then the projection stays `PENDING_VERIFICATION` for unverified users. Asset creation will require `ACTIVE`.
 - **FR-REG-01 consent:** the terms/privacy acceptance record belongs with the profile slice (VS-3). This ADR does not claim it.
 - The web session cookie holds the tokens (encrypted). If cookie size becomes a problem, move to a Redis-backed session id (Redis is in the frozen stack).
+
+## Amendment 1 — PropTech is the record for staff roles (2026-10-29, WP-0031)
+
+**Decision (operator choice, 2026-10-29):** `valuation_officer` is no longer read from the identity provider. It counts only while an ACTIVE grant exists in `identity_projection.staff_role_grant` (migration 0013). Point 6 above still holds for `customer` and `platform_admin`.
+
+| Rule | Enforced by |
+| --- | --- |
+| A grant is proposed by one platform admin and approved or rejected by a different one | API (`MAKER_CHECKER`) and a DB CHECK |
+| Nobody proposes or approves a role for themselves | API (`SELF_GRANT`, `MAKER_CHECKER`) and DB CHECKs |
+| Every grant starts as a proposal; only PROPOSED → ACTIVE/REJECTED and ACTIVE → REVOKED are possible; nothing is deleted | DB trigger |
+| Any platform admin can revoke at once (removing access never waits for a second person) | API |
+| The IdP claim for `valuation_officer` is ignored, so no grant bypasses the audited flow | `identity/staff.py` (`effective_principal`) |
+| Only `valuation_officer` is grantable in PropTech; `platform_admin` stays IdP-only, so administrators never create administrators | DB CHECK on `role`; API schema |
+
+**Why:** every valuation officer must be traceable to two named administrators and a reason, inside the audited system. An IdP claim can be added outside it.
+
+**Rejected alternatives:**
+- **IdP + PropTech union:** two places could grant the role, and the audit trail would only be complete for one of them.
+- **PropTech calling the Keycloak Admin API:** this needs a new high-privilege service credential.
+
+**Consequences:**
+- Production go-live needs two named platform admins to grant the first valuation officers.
+- Dev and CI grant `valuer.test` / `analyst.test` through the real API in the Playwright global setup (`admin.test` proposes, `admin2.test` approves).
+- The realm's `valuation_officer` role is kept, but it is documented as not used for authorization.
