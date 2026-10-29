@@ -21,9 +21,12 @@ sudo udevadm trigger --name-match=kvm
 yes | "$TOOLS/sdkmanager" --licenses >/dev/null || true
 "$TOOLS/sdkmanager" --install "platform-tools" "emulator" "$IMAGE" >/dev/null
 echo no | "$TOOLS/avdmanager" create avd --force -n ci -k "$IMAGE" -d pixel_6 -p "$ANDROID_AVD_HOME/ci.avd" >/dev/null
+# The default 6 GB data partition plus overhead does not fit beside a Gradle build on a hosted runner;
+# the smoke installs one ~50 MB APK, so 2 GB is ample.
+printf 'disk.dataPartition.size=2048M\nhw.cpu.ncore=2\n' >> "$ANDROID_AVD_HOME/ci.avd/config.ini"
 "$SDK/emulator/emulator" -list-avds | grep -qx ci || { echo "AVD ci not visible to the emulator in $ANDROID_AVD_HOME"; ls -la "$ANDROID_AVD_HOME"; exit 1; }
 
-nohup "$SDK/emulator/emulator" -avd ci -no-window -no-audio -no-boot-anim -no-snapshot \
+nohup "$SDK/emulator/emulator" -avd ci -no-metrics -partition-size 2048 -no-window -no-audio -no-boot-anim -no-snapshot \
   -gpu swiftshader_indirect -camera-back none -camera-front none -memory 4096 > /tmp/emulator.log 2>&1 &
 EMU=$!
 

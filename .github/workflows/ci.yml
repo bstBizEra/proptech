@@ -283,6 +283,10 @@ jobs:
       - name: Driver unit tests (no device)
         working-directory: apps/mobile
         run: node --test e2e-android/driver.test.mjs
+      - name: Free runner disk (toolchains this job never uses)
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL /usr/local/share/powershell
+          df -h /
       - name: Boot the emulator (in the background of the build)
         run: nohup .github/scripts/android_emulator.sh > /tmp/emulator-boot.log 2>&1 &
       - name: Migrate and load reference data
