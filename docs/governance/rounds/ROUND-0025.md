@@ -33,7 +33,7 @@ No migration, no new dependency, no OpenAPI change (the contract test passes unc
 | Existing suites | Valuation and review suites now run as valuation officers. Two tests were rewritten to match the new split: <ul><li>the self-decision check now uses the officer who recorded the price;</li><li>the conflict test uses an officer who owns the asset, verified by an admin.</li></ul> |
 | API suite | **392** pass (379 before this round + 13 role tests) |
 | Web E2E (real Keycloak, BFF, API, PostGIS, S3, ClamAV) | **32/32** on the affected specs: `valuation`, `valuation-review`, `admin-assets`, `documents`, `admin-invitations`, `asset-requests`. New assertions: an admin has no valuation desk and gets "not found" on a case; a valuer has no mandates desk; an admin on `/admin/market` sees the officer-only notice |
-| Clients | web typecheck, lint and 14 unit tests pass; i18n tests pass |
+| Clients | web typecheck and 14 unit tests pass; i18n tests pass (the web package has no lint script) |
 
 ## Reusable learning
 
