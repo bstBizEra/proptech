@@ -29,3 +29,7 @@ apps/web/playwright-report/
 next-env.d.ts
 apps/web/public/maplibre/
 expo-env.d.ts
+
+# Expo prebuild output (Continuous Native Generation; regenerated in CI, never committed)
+apps/mobile/android/
+apps/mobile/ios/

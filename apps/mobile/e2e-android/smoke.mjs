@@ -1,0 +1,74 @@
+/**
+ * Device leg of TCP-C1 (WP-0027): the release APK on an Android emulator against the real API.
+ * Exercises what jest cannot: the native build, the JS bundle, MapLibre, GPS via expo-location,
+ * the network path to the API, expo-router deep links, and secure storage on the signed-out path.
+ *
+ *   node e2e-android/smoke.mjs        (emulator booted, APK installed, API reachable at 10.0.2.2:8000)
+ */
+import { adb, evidence, PKG, screen, tap, textWithin, waitFor } from "./driver.mjs";
+
+const VIENTIANE = { lat: "17.9757", lon: "102.6331" };
+const steps = [];
+let failed = 0;
+
+async function step(name, fn) {
+  const t0 = Date.now();
+  try {
+    await fn();
+    steps.push(`PASS ${name} (${((Date.now() - t0) / 1000).toFixed(1)}s)`);
+  } catch (e) {
+    failed++;
+    steps.push(`FAIL ${name}: ${e.message}`);
+    await evidence(name.replace(/\W+/g, "-").toLowerCase(), e.xml ?? (await screen().catch(() => ({}))).xml);
+    throw e;
+  } finally {
+    console.log(steps.at(-1));
+  }
+}
+
+try {
+  await step("launch: the home screen shows the location picker", async () => {
+    await adb("shell", "pm", "grant", PKG, "android.permission.ACCESS_FINE_LOCATION");
+    await adb("shell", "pm", "grant", PKG, "android.permission.ACCESS_COARSE_LOCATION");
+    await adb("shell", "am", "start", "-W", "-n", `${PKG}/.MainActivity`);
+    await waitFor({ id: "use-gps" }, 120_000);                     // first start loads the bundle
+  });
+
+  await step("GPS → API: the phone's position is suggested as Vientiane Capital", async () => {
+    await adb("emu", "geo", "fix", VIENTIANE.lon, VIENTIANE.lat);
+    await tap({ id: "use-gps" });
+    const deadline = Date.now() + 60_000;
+    for (;;) {                                                      // a fresh fix can take a few seconds
+      const s = await screen();
+      if (s.nodes.some((n) => n.id === "locate-error")) throw new Error("the app reported a location error");
+      const box = s.nodes.find((n) => n.id === "suggestion");
+      if (box) {
+        const text = textWithin(s.nodes, box);
+        if (!/ນະຄອນຫຼວງວຽງຈັນ|Vientiane Capital/.test(text)) throw new Error(`unexpected suggestion: ${text}`);
+        break;
+      }
+      if (Date.now() > deadline) throw Object.assign(new Error("no suggestion within 60s"), { xml: s.xml });
+      await adb("emu", "geo", "fix", VIENTIANE.lon, VIENTIANE.lat);
+      await new Promise((r) => setTimeout(r, 2000));
+    }
+  });
+
+  await step("accepting the suggestion confirms the location", async () => {
+    await tap({ id: "accept" });
+    await waitFor({ id: "confirmed" });
+  });
+
+  await step("account screen, signed out, offers sign-in", async () => {
+    await tap({ id: "open-account" });
+    await waitFor({ id: "sign-in" });
+  });
+
+  await step("deep link proptech://notifications opens the inbox route behind sign-in", async () => {
+    await adb("shell", "am", "start", "-W", "-a", "android.intent.action.VIEW", "-d", "proptech://notifications", PKG);
+    await waitFor({ id: "signed-out" });
+  });
+} catch {
+  /* reported below */
+}
+console.log(`\n${steps.length - failed}/${steps.length} steps passed${failed ? " — evidence in e2e-android/out" : ""}`);
+process.exit(failed ? 1 : 0);

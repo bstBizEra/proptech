@@ -242,3 +242,78 @@ jobs:
           tail -n 600 /tmp/api.log; tail -n 100 /tmp/web.log
           docker logs keycloak 2>&1 | tail -n 50
           docker logs s3 2>&1 | tail -n 20; docker logs clamd 2>&1 | tail -n 20
+
+  android-e2e:
+    name: Android emulator (release APK on API 34 against API + PostGIS)
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    services:
+      postgres:
+        image: docker.io/postgis/postgis:17-3.6-alpine@sha256:92774d862d74a7f06ea5d7d10bd2ad1532cc270520ab290948f6fef9026ea0fa
+        env:
+          POSTGRES_USER: ci
+          POSTGRES_PASSWORD: ci
+          POSTGRES_DB: ci
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U ci" --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      DATABASE_URL: postgresql+psycopg://ci:ci@localhost:5432/ci
+      # The emulator reaches the runner's localhost as 10.0.2.2; cleartext is allowed only in this CI build.
+      EXPO_PUBLIC_API_URL: http://10.0.2.2:8000
+      PROPTECH_CI_CLEARTEXT: "1"
+      CI: "1"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Set up uv
+        uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d # v10.0.1
+        with:
+          enable-cache: true
+          cache-dependency-glob: |
+            apps/api/uv.lock
+            database/uv.lock
+      - name: Set up pnpm
+        uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+      - name: Set up Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22.22.0
+          cache: pnpm
+      - name: Driver unit tests (no device)
+        working-directory: apps/mobile
+        run: node --test e2e-android/driver.test.mjs
+      - name: Boot the emulator (in the background of the build)
+        run: nohup .github/scripts/android_emulator.sh > /tmp/emulator-boot.log 2>&1 &
+      - name: Migrate and load reference data
+        run: |
+          (cd database && uv sync --frozen && uv run alembic -c migrations/alembic.ini upgrade head)
+          cd apps/api && uv sync --frozen
+          uv run python -m proptech_api.reference.load admin ../../database/seed/geo/lao-provinces.json ../../database/seed/geo/lao-districts-ngd-2019.geojson
+      - name: Start API
+        working-directory: apps/api
+        run: |
+          nohup uv run uvicorn proptech_api.main:app --host 0.0.0.0 --port 8000 > /tmp/api.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS localhost:8000/health && break; sleep 1; done
+      - name: Build the release APK (Expo prebuild, x86_64 only)
+        run: |
+          pnpm install --frozen-lockfile
+          cd apps/mobile && npx expo prebuild --platform android --no-install
+          cd android && JAVA_HOME="$JAVA_HOME_17_X64" ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=x86_64
+          ls -la app/build/outputs/apk/release/
+      - name: Wait for the emulator and install
+        run: |
+          for i in $(seq 1 120); do grep -q "emulator ready" /tmp/emulator-boot.log && break; sleep 5; done
+          cat /tmp/emulator-boot.log
+          grep -q "emulator ready" /tmp/emulator-boot.log
+          adb install -r apps/mobile/android/app/build/outputs/apk/release/app-release.apk
+      - name: Device smoke (adb + uiautomator)
+        working-directory: apps/mobile
+        run: node e2e-android/smoke.mjs
+      - name: Device evidence on failure
+        if: failure()
+        run: |
+          for f in apps/mobile/e2e-android/out/*.xml; do [ -f "$f" ] && { echo "== $f"; head -c 6000 "$f"; echo; }; done
+          for f in apps/mobile/e2e-android/out/*.logcat.txt; do [ -f "$f" ] && { echo "== $f"; grep -iE "ReactNative|ReactNativeJS|AndroidRuntime|FATAL|expo" "$f" | tail -n 80; }; done
+          tail -n 80 /tmp/emulator.log /tmp/emulator-boot.log 2>/dev/null || true
+          tail -n 100 /tmp/api.log

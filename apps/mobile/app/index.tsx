@@ -9,7 +9,7 @@ function AccountButton() {
   const router = useRouter();
   const { status } = useAuth();
   return (
-    <Pressable accessibilityRole="button" onPress={() => router.push("/account")}
+    <Pressable testID="open-account" accessibilityRole="button" onPress={() => router.push("/account")}
       style={{ paddingHorizontal: 12, paddingVertical: 6 }}>
       <Text style={{ color: "#0f5c8c" }}>{t("lo", status === "signedIn" ? "account" : "signIn")}</Text>
     </Pressable>

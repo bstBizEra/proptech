@@ -245,7 +245,7 @@ export function LocationPickerScreen({ headerRight, onConfirm, initialLang = "lo
           onChange={(unit) => dispatch({ type: "SELECT_VILLAGE", unit })} />
         {state.villagesAvailable === false && <Text testID="no-villages" style={styles.small}>{m("noVillages")}</Text>}
 
-        <Pressable accessibilityRole="button" style={styles.secondary} onPress={useGps}>
+        <Pressable testID="use-gps" accessibilityRole="button" style={styles.secondary} onPress={useGps}>
           <Text style={styles.link}>{m("useGps")}</Text>
         </Pressable>
         <Pressable
