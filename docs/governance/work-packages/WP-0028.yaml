@@ -1,0 +1,61 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0028
+stage: 8
+objective: "Separate the valuation officer role from platform administration: market prices and professional valuation review belong to valuation_officer, while identity, asset claims, deeds, mandates and companies stay with platform_admin. Each role reads only the documents of its own work."
+outcome: "A valuation officer can work market evidence and review cases, and read the deed and site documents of assets that were valued, without access to identity, ownership, company or mandate decisions. A platform administrator verifies ownership and deeds without being able to set prices, review valuations or read valuation evidence."
+problem: "Until now one role, platform_admin, gated both desks. A platform administrator could verify a claim and also set the market price and approve the valuation of the same asset. ADR-0001 and PRD §2 already define a separate valuation officer (R2+); the realm defined the role, but no endpoint used it. Operator request 2026-10-29: 'start the valuer role separate from platform admin'."
+scope:
+  in:
+    - "apps/api: _require_valuer (role valuation_officer, the name fixed by ADR-0001) on every price-observation, market-zone, review-case, proposal, decision and admin-valuation endpoint; platform_admin no longer passes them"
+    - "apps/api evidence: PRICE_OBSERVATION / EVALUATION upload and listing need valuation_officer. A platform admin reads every document except valuation-only ones. A valuation officer reads valuation evidence plus documents of assets and deeds that have an evaluation (the case file); company, person, mandate and unvalued-asset documents stay out of reach. admin/documents is gated per subject type"
+    - "apps/api/tests: valuer fixture; valuation and review suites moved to valuation officers (maker-checker kept with two officers; the conflict-of-interest test uses an officer who owns the asset); new test_staff_roles_db.py (13) added to CI db-tests"
+    - "infrastructure/keycloak: valuation_officer description; dev users admin.test (platform_admin), valuer.test + analyst.test (valuation_officer, two for maker-checker); README"
+    - "apps/web: the /admin link shows for either staff role; /admin loads and shows each desk only for its role; /admin/market needs valuation_officer; i18n adminOnly / valuerOnly"
+    - "apps/web/e2e: valuation.spec.ts and valuation-review.spec.ts use valuer.test + analyst.test for market and review and admin.test for claims and deeds; new assertions that each role lacks the other's desk"
+  out:
+    - "Who may sign a valuation in Lao PDR (valuer licensing criteria and register) — external legal fact; the role is a system permission, not a professional licence"
+    - "Reference-data administration roles (S-E3-03)"
+    - "A staff-role management UI (roles are granted in the identity provider)"
+    - "Mobile staff screens (mobile has none)"
+requirements: ["NFR-SEC-02", "PRD §2 Valuation officer (R2+)", "ADR-0001 §6 roles", "FR-MKT-02", "FR-VAL-07/09/10 review path", "FR-DOC-02"]
+risks:
+  - "RISK: one person verifies ownership and values the same asset — mitigated: the two desks are disjoint roles; a person holding both is still blocked by the existing conflict-of-interest and maker-checker rules"
+  - "RISK: valuation officers reading personal or company documents — mitigated: document reads limited to valuation evidence and the assets/deeds that were valued; tested with company certificates and an unvalued deed"
+  - "RISK: platform admins lose the market and review desks before officers exist in production — accepted: the production identity provider must grant valuation_officer to named staff before go-live; recorded as an operational condition"
+  - "RISK: a second, duplicate role name — avoided: the existing ADR-0001 role valuation_officer is used, not a new 'valuer'"
+authority:
+  risk_class: R2
+  grant: "Operator request 2026-10-29. Authorization change on shared API surfaces with no schema or data change. Independent verification by mutants and E2E against real Keycloak. Rollback is a git revert (roles are claims; no migration)"
+  protected_surfaces_touched: ["authorization gates (customer/router.py, valuation/*, evidence/router.py)", "Keycloak dev realm users", "web admin console"]
+roles:
+  proposer: "Security and Privacy Agent + Product Strategist (this runtime)"
+  implementer: "Implementation Agents — API, identity config, web (this runtime)"
+  reviewer: "Deterministic gates: 12/12 role-gate mutants killed; API suite; affected web E2E against real Keycloak, BFF, API, PostGIS, S3 and ClamAV"
+  verifier: "CI api, db-tests (incl. test_staff_roles_db.py), clients and web-e2e on the pushed revision"
+  conflict_analysis: "Single runtime. The change only narrows access; no role gains a permission it did not have, apart from valuation_officer gaining the valuation desk that platform_admin held."
+dependencies:
+  - ref: "WP-0021 market evidence, WP-0022 professional review"
+    status: MET
+  - ref: "ADR-0001 role catalogue (valuation_officer)"
+    status: MET
+  - ref: "Lao valuer licensing criteria (who may sign a valuation)"
+    status: BLOCKED
+budget:
+  timebox: "one advancement round"
+  retry_limit: 3
+  circuit_breaker: "Any endpoint that lets platform_admin decide a price or a review, or lets a valuation officer decide a claim, deed, mandate or company level, aborts merge"
+acceptance_criteria:
+  - "platform_admin gets 403 on every price-observation, market, review-case, proposal, decision and admin-valuation endpoint"
+  - "valuation_officer gets 403 on asset-claims, titles, mandates, organizations, decisions and verification levels"
+  - "Maker-checker still holds between two valuation officers; an officer related to an asset cannot propose or decide its review"
+  - "Document reads: admin reads deeds and company documents but not price or review evidence; an officer reads price and review evidence and the deed and site documents of valued assets only"
+  - "admin/documents: EVALUATION and PRICE_OBSERVATION lists need valuation_officer, every other subject type needs platform_admin"
+  - "Web: each staff role sees only its own desk; /admin/market shows the officer-only notice to an admin"
+evidence_obligations:
+  - "ROUND-0025 totals; mutation results; E2E results; CI run ids"
+rollback: "git revert (no migration; Keycloak dev users revert with the file)"
+completion_conditions:
+  - "Acceptance criteria pass on the pushed revision with all CI jobs green (licensing remains BLOCKED_BY_EXTERNAL_AUTHORITY)"
+invalidation_conditions:
+  - "A new valuation or market endpoint that is not gated by _require_valuer, or a document-read rule that bypasses _readable"
+status: IN_PROGRESS

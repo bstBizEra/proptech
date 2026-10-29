@@ -104,6 +104,12 @@ def admin(client, idp):
     return User(client, idp, "admin-1", roles=("customer", "platform_admin"))
 
 
+@pytest.fixture
+def valuer(client, idp):
+    """Market prices and valuation review (WP-0028): a valuer, not a platform admin."""
+    return User(client, idp, "valuer-1", roles=("customer", "valuation_officer"))
+
+
 def audit(conn, action):
     return conn.execute(text("SELECT count(*) FROM audit.audit_event WHERE action = :a"), {"a": action}).scalar()
 

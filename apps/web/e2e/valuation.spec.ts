@@ -88,7 +88,7 @@ test("a reviewer verifies the claim and the deed's identity, location and area",
 
 test("one analyst records market prices; a second analyst verifies them on the evidence", async ({ browser }) => {
   const maker = await (await browser.newContext()).newPage();
-  await signIn(maker, "admin.test", "/admin/market");
+  await signIn(maker, "valuer.test", "/admin/market");
   await maker.getByLabel("ແຂວງ").selectOption(zone.province);
   await maker.getByLabel("ເມືອງ").selectOption(zone.district);
   const form = maker.getByTestId("record-price");
@@ -186,7 +186,11 @@ test("a stranger cannot open the valuation; reviewers see the case that needs a 
   await signIn(som, "somchai.test", `/valuations/${first}`);
   await expect(som.getByTestId("valuation-not-found")).toBeVisible();
   const adm = await (await browser.newContext()).newPage();
-  await signIn(adm, "admin.test", "/admin");
+  await signIn(adm, "valuer.test", "/admin");
   await expect(adm.getByTestId("queue-valuations")).toContainText("ນາງ ນ້ອຍ ທົດສອບ");
   await expect(adm.getByTestId("queue-valuations")).toContainText("ສະພາບສະຖານທີ່ເຮັດໃຫ້ມູນຄ່າປ່ຽນແປງຫຼາຍເກີນໄປ");
+  await expect(adm.getByTestId("queue-mandates")).toHaveCount(0);                         // a valuer has no administration desk
+  const platform = await (await browser.newContext()).newPage();
+  await signIn(platform, "admin.test", "/admin/market");
+  await expect(platform.getByTestId("admin-only")).toHaveText("ໜ້ານີ້ສຳລັບເຈົ້າໜ້າທີ່ປະເມີນມູນຄ່າເທົ່ານັ້ນ.");
 });

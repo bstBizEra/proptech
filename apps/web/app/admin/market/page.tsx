@@ -10,7 +10,7 @@ import { Field, inputClass, Notice } from "@/components/Field";
 import { money } from "@/components/money";
 import type { CaseDocument } from "@/components/orgTypes";
 import { useLang } from "@/components/useLang";
-import { useMe } from "@/components/useMe";
+import { isValuationOfficer, useMe } from "@/components/useMe";
 
 const SOURCES = ["APPRAISER_FIRM", "RECORDED_TRANSACTION", "PORTAL_LISTING", "SOCIAL_LISTING", "USER_REPORTED"] as const;
 const BASES = ["APPRAISED", "TRANSACTION", "ASKING"] as const;
@@ -74,7 +74,7 @@ export default function MarketPage() {
   const [lang] = useLang();
   const m = (k: MessageKey) => t(lang, k);
   const { me } = useMe();
-  const isAdmin = me?.roles.includes("platform_admin") ?? false;
+  const isValuer = isValuationOfficer(me);
   const ref = useMemo(() => createReferenceApi(typeof window === "undefined" ? "" : window.location.origin), []);
   const [provinces, setProvinces] = useState<AdminUnit[]>([]);
   const [districts, setDistricts] = useState<AdminUnit[]>([]);
@@ -89,7 +89,7 @@ export default function MarketPage() {
   const [open, setOpen] = useState<string | null>(null);
   const [message, setMessage] = useState<Message>(null);
 
-  useEffect(() => { if (isAdmin) void ref.provinces().then(setProvinces); }, [isAdmin, ref]);
+  useEffect(() => { if (isValuer) void ref.provinces().then(setProvinces); }, [isValuer, ref]);
   useEffect(() => { setDistricts([]); setDistrict(""); if (province) void ref.districts(province).then(setDistricts); }, [province, ref]);
   useEffect(() => { setVillages([]); setVillage(""); if (district) void ref.villages(district).then(setVillages).catch(() => setVillages([])); }, [district, ref]);
   const load = useCallback(async () => {
@@ -108,7 +108,7 @@ export default function MarketPage() {
   };
 
   if (me === undefined) return <main className="mx-auto max-w-5xl px-4 py-6">{m("loading")}</main>;
-  if (!isAdmin) return <main className="mx-auto max-w-5xl px-4 py-6"><Notice kind="error" testId="admin-only">{m("adminOnly")}</Notice></main>;
+  if (!isValuer) return <main className="mx-auto max-w-5xl px-4 py-6"><Notice kind="error" testId="admin-only">{m("valuerOnly")}</Notice></main>;
   const card = "flex flex-col gap-3 rounded-lg border border-[var(--pt-line)] bg-[var(--pt-surface)] p-4";
   const set = (k: keyof typeof form) => (e: { target: { value: string } }) => setForm({ ...form, [k]: e.target.value });
   const name = (u: AdminUnit) => displayName(u, lang).text;

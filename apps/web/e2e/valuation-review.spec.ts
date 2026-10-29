@@ -2,8 +2,9 @@ import { expect, test, type Page } from "@playwright/test";
 
 // WP-0022: professional review of a valuation the system could not issue — real Keycloak, BFF, API,
 // PostGIS, S3 and ClamAV. The land is in Phouvong (Attapeu), where no price evidence is ever recorded,
-// so the automated request always ends in review. Maker-checker: admin.test proposes, analyst.test
-// approves; then the roles swap for a decline. Desktop only; run in order.
+// so the automated request always ends in review. Maker-checker: valuer.test proposes, analyst.test
+// approves; then the roles swap for a decline. admin.test (platform_admin) verifies the claim and deed only
+// and has no valuation desk (WP-0028). Desktop only; run in order.
 const PASSWORD = process.env.PROPTECH_DEV_USER_PASSWORD;
 test.skip(!PASSWORD, "PROPTECH_DEV_USER_PASSWORD not set: no identity provider for this run");
 test.describe.configure({ mode: "serial" });
@@ -89,10 +90,17 @@ test("a customer's land with no price evidence goes to professional review", asy
 
   firstCase = await requestValuation(page);
   await expect(page.getByTestId("indicative-value")).toHaveCount(0);
+
+  await adm.goto("/admin");                                                            // a platform admin has no valuation desk
+  await expect(adm.locator("#q-mandates")).toBeVisible();
+  await expect(adm.getByTestId("queue-valuations")).toHaveCount(0);
+  await adm.goto(`/admin/valuations/${firstCase}`);
+  await expect(adm.getByTestId("valuation-not-found")).toBeVisible();                   // the API refuses: no case file
+  await expect(adm.getByTestId("review-desk")).toHaveCount(0);
 });
 
 test("one reviewer proposes a figure on a cited worksheet and cannot approve it", async ({ page }) => {
-  const desk = await openCase(page, "admin.test");
+  const desk = await openCase(page, "valuer.test");
   const files = desk.getByTestId("review-docs");
   await files.getByLabel("ໄຟລ໌ (PDF, JPEG ຫຼື PNG, ບໍ່ເກີນ 10 MB)").setInputFiles({ name: `worksheet-${RUN}.pdf`, mimeType: "application/pdf", buffer: Buffer.from(PDF) });
   await files.getByRole("button", { name: "ອັບໂຫຼດ" }).click();
@@ -152,7 +160,7 @@ test("roles swap for a decline: the customer is told why and gets no figure", as
   await expect(desk.getByTestId("waiting-other")).toBeVisible();
 
   const checker = await (await browser.newContext()).newPage();
-  const desk2 = await openCase(checker, "admin.test");
+  const desk2 = await openCase(checker, "valuer.test");
   await desk2.getByTestId("decide-proposal").getByLabel("ເຫດຜົນ *").fill("Agreed, inspection first");
   await desk2.getByRole("button", { name: "ອະນຸມັດ ແລະ ອອກຜົນ" }).click();
   await desk2.getByTestId("open-result").click();

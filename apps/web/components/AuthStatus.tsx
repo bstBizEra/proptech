@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 
 import { NotificationsBell } from "./NotificationsBell";
 import { useLang } from "./useLang";
-import { useMe } from "./useMe";
+import { isPlatformAdmin, isValuationOfficer, useMe } from "./useMe";
 
 export function AuthStatus() {
   const [lang, setLang] = useLang();
@@ -20,7 +20,7 @@ export function AuthStatus() {
       </button>
       {me === undefined ? null : me ? (
         <>
-          {me.roles.includes("platform_admin") && (
+          {(isPlatformAdmin(me) || isValuationOfficer(me)) && (
             <a href="/admin" data-testid="admin-link" className="rounded-md px-3 py-1.5 underline">{t(lang, "navAdmin")}</a>
           )}
           <NotificationsBell lang={lang} />

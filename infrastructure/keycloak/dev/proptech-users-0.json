@@ -93,6 +93,25 @@
       ]
     },
     {
+      "username": "valuer.test",
+      "enabled": true,
+      "email": "valuer.test@example.invalid",
+      "emailVerified": true,
+      "firstName": "Valuer",
+      "lastName": "Test",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${PROPTECH_DEV_USER_PASSWORD}",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "default-roles-proptech",
+        "valuation_officer"
+      ]
+    },
+    {
       "username": "analyst.test",
       "enabled": true,
       "email": "analyst.test@example.invalid",
@@ -108,7 +127,7 @@
       ],
       "realmRoles": [
         "default-roles-proptech",
-        "platform_admin"
+        "valuation_officer"
       ]
     }
   ]

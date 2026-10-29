@@ -1,4 +1,4 @@
-"""Market price evidence for indicative valuation (WP-0021; FR-MKT-01..05, AB-08, AB-09; analysts = platform_admin).
+"""Market price evidence for indicative valuation (WP-0021; FR-MKT-01..05, AB-08, AB-09; analysts hold the valuation_officer role, WP-0028).
 
 - An analyst records a price with where it came from (report number, contract, listing URL).
   It starts UNVERIFIED and counts at half weight (MKT-R1-1.0).
@@ -22,7 +22,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field, field_validator, model_validator
 from sqlalchemy import Connection, text
 
-from proptech_api.customer.router import Caller, _require_admin, caller, transaction
+from proptech_api.customer.router import Caller, _require_valuer, caller, transaction
 from proptech_api.customer.schemas import Strict
 from proptech_api.evidence.citations import scoped_documents
 from proptech_api.reference.db import get_connection
@@ -190,7 +190,7 @@ def _load(conn: Connection, c: Caller, only: uuid.UUID | None = None, district_i
 
 @router.post("/price-observations", response_model=PriceObservation, status_code=201)
 def record_observation(body: PriceObservationIn, c: Caller = Depends(caller), conn: Connection = Depends(get_connection)):
-    _require_admin(c)
+    _require_valuer(c)
     with transaction(conn):
         recent = conn.execute(text("""SELECT count(*) FROM valuation.price_observation WHERE created_by_account = :a
                                       AND created_at > now() - interval '1 hour'"""), {"a": c.account.id}).scalar()
@@ -217,14 +217,14 @@ def record_observation(body: PriceObservationIn, c: Caller = Depends(caller), co
 def list_observations(district_id: uuid.UUID | None = None,
                       verification: Literal["UNVERIFIED", "VERIFIED", "REJECTED"] | None = None,
                       c: Caller = Depends(caller), conn: Connection = Depends(get_connection)):
-    _require_admin(c)
+    _require_valuer(c)
     return _load(conn, c, district_id=district_id, verification=verification)
 
 
 @router.post("/price-observations/{observation_id}/decision", response_model=PriceObservation)
 def decide_observation(observation_id: uuid.UUID, body: PriceDecisionIn, c: Caller = Depends(caller),
                        conn: Connection = Depends(get_connection)):
-    _require_admin(c)
+    _require_valuer(c)
     with transaction(conn):
         row = conn.execute(text("""SELECT source_class, verification, created_by_account FROM valuation.price_observation
                                    WHERE id = :o FOR UPDATE"""), {"o": observation_id}).first()
@@ -263,6 +263,6 @@ def decide_observation(observation_id: uuid.UUID, body: PriceDecisionIn, c: Call
 @router.get("/market/zone", response_model=ZoneMarket)
 def zone_preview(district_id: uuid.UUID, village_id: uuid.UUID | None = None, currency: Currency = "LAK",
                  c: Caller = Depends(caller), conn: Connection = Depends(get_connection)):
-    _require_admin(c)
+    _require_valuer(c)
     result, _, excluded = zone_market(conn, district_id, village_id, currency, date.today())
     return _zone(result, district_id, village_id, excluded)

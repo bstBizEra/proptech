@@ -31,7 +31,7 @@ from sqlalchemy.exc import IntegrityError
 
 from proptech_api.asset.router import current_title_id, my_parties, related_asset_ids
 from proptech_api.customer.invitations import ALPHABET
-from proptech_api.customer.router import Caller, _require_admin, _require_consents, caller, transaction
+from proptech_api.customer.router import Caller, _require_consents, _require_valuer, caller, transaction
 from proptech_api.customer.schemas import Strict
 from proptech_api.reference.db import get_connection
 from proptech_api.reference.router import poi_proximity
@@ -434,7 +434,7 @@ def get_valuation(evaluation_id: uuid.UUID, c: Caller = Depends(caller), conn: C
 def admin_valuations(outcome: Literal["ISSUED", "REVIEW_REQUIRED", "DECLINED"] = "REVIEW_REQUIRED",
                      open_only: bool = True, c: Caller = Depends(caller), conn: Connection = Depends(get_connection)):
     """Review cases still waiting (not yet superseded by a reviewed result or a newer request) by default."""
-    _require_admin(c)
+    _require_valuer(c)
     where = "e.outcome = :o" + (" AND NOT EXISTS (SELECT 1 FROM valuation.evaluation n WHERE n.supersedes_id = e.id)"
                                 if open_only else "")
     return [_summary(r) for r in _rows(conn, where, {"o": outcome})]
@@ -442,7 +442,7 @@ def admin_valuations(outcome: Literal["ISSUED", "REVIEW_REQUIRED", "DECLINED"] =
 
 @admin_router.get("/valuations/{evaluation_id}", response_model=Evaluation)
 def admin_valuation(evaluation_id: uuid.UUID, c: Caller = Depends(caller), conn: Connection = Depends(get_connection)):
-    _require_admin(c)
+    _require_valuer(c)
     if not conn.execute(text("SELECT 1 FROM valuation.evaluation WHERE id = :e"), {"e": evaluation_id}).first():
         raise HTTPException(status_code=404, detail="valuation not found")
     return _load(conn, evaluation_id)

@@ -1,4 +1,4 @@
-"""Professional review of valuations that need a person (WP-0022; reviewers = platform_admin).
+"""Professional review of valuations that need a person (WP-0022; reviewers hold the valuation_officer role, WP-0028).
 
 A REVIEW_REQUIRED evaluation (no automated figure: too little evidence, adjustments outside the
 guard band, or buildings without the EF-11 cost table) is worked maker-checker:
@@ -28,7 +28,7 @@ from sqlalchemy import Connection, text
 from sqlalchemy.exc import IntegrityError
 
 from proptech_api.asset.admin import _admin_parties, _conflicted_assets
-from proptech_api.customer.router import Caller, _require_admin, caller, transaction
+from proptech_api.customer.router import Caller, _require_valuer, caller, transaction
 from proptech_api.customer.schemas import Strict
 from proptech_api.evidence.citations import scoped_documents
 from proptech_api.notifications.outbox import notify
@@ -175,7 +175,7 @@ def _pending(conn: Connection, evaluation_id: uuid.UUID):
 
 @router.get("/valuations/{evaluation_id}/review", response_model=ReviewCase)
 def review_case(evaluation_id: uuid.UUID, c: Caller = Depends(caller), conn: Connection = Depends(get_connection)):
-    _require_admin(c)
+    _require_valuer(c)
     case = _case(conn, evaluation_id)
     rows = conn.execute(text("""
         SELECT p.*, d.decision, d.reason AS decision_reason, d.decided_at, d.resulting_evaluation_id
@@ -200,7 +200,7 @@ def review_case(evaluation_id: uuid.UUID, c: Caller = Depends(caller), conn: Con
 
 @router.post("/valuations/{evaluation_id}/proposals", response_model=ReviewCase, status_code=201)
 def propose(evaluation_id: uuid.UUID, body: ProposalIn, c: Caller = Depends(caller), conn: Connection = Depends(get_connection)):
-    _require_admin(c)
+    _require_valuer(c)
     with transaction(conn):
         case = _case(conn, evaluation_id, lock=True)            # one proposal at a time per case
         if not _is_open(case):
@@ -238,7 +238,7 @@ def propose(evaluation_id: uuid.UUID, body: ProposalIn, c: Caller = Depends(call
 
 @router.post("/valuation-proposals/{proposal_id}/decision", response_model=ReviewCase)
 def decide(proposal_id: uuid.UUID, body: DecisionIn, c: Caller = Depends(caller), conn: Connection = Depends(get_connection)):
-    _require_admin(c)
+    _require_valuer(c)
     with transaction(conn):
         p = conn.execute(text("SELECT * FROM valuation.review_proposal WHERE id = :p"), {"p": proposal_id}).first()
         if p is None:

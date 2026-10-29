@@ -44,7 +44,7 @@
       },
       {
         "name": "valuation_officer",
-        "description": "Reviews and dispositions evaluations (R2+)"
+        "description": "Market price evidence and professional valuation review, separate from platform administration (WP-0028)"
       },
       {
         "name": "platform_admin",

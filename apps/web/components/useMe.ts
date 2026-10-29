@@ -10,6 +10,10 @@ export interface Me {
   contact_verified: boolean;
 }
 
+/** Staff roles (WP-0028): platform administration and valuation are separate desks. */
+export const isPlatformAdmin = (me: Me | null | undefined) => me?.roles.includes("platform_admin") ?? false;
+export const isValuationOfficer = (me: Me | null | undefined) => me?.roles.includes("valuation_officer") ?? false;
+
 /** Current account via the BFF; `null` = signed out, `undefined` = loading. */
 export function useMe() {
   const [me, setMe] = useState<Me | null | undefined>(undefined);

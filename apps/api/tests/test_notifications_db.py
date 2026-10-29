@@ -22,7 +22,7 @@ from proptech_api.asset import admin as asset_admin  # noqa: E402
 from proptech_api.notifications.outbox import notify  # noqa: E402
 from tests.evidence_support import PNG, scanner, store, upload  # noqa: E402,F401  (pytest fixtures)
 from tests.profiles_support import (  # noqa: E402,F401  (pytest fixtures)
-    User, admin, audit, client, conn, engine, idp, noy, other,
+    User, admin, audit, client, conn, engine, idp, noy, other, valuer,
 )
 from tests.test_asset_requests_db import ask, owned  # noqa: E402,F401
 from tests.test_assets_db import DECIDE_MANDATE, onboarded  # noqa: E402
@@ -142,13 +142,13 @@ def test_a_decided_mandate_links_to_the_company(noy, admin) -> None:
     assert (n["kind"], n["outcome"], n["link_type"], n["link_id"]) == ("MANDATE_DECIDED", "VERIFIED", "ORGANIZATION", org["id"])
 
 
-def test_a_completed_review_is_announced_and_a_returned_proposal_is_not(land, noy, admin, analyst, store, scanner) -> None:
+def test_a_completed_review_is_announced_and_a_returned_proposal_is_not(land, noy, admin, analyst, store, scanner, valuer) -> None:
     review = case(noy, land)
-    doc = worksheet(admin, review["id"])
-    first = propose(admin, review["id"], evidence_document_ids=[doc]).json()["proposals"][0]
+    doc = worksheet(valuer, review["id"])
+    first = propose(valuer, review["id"], evidence_document_ids=[doc]).json()["proposals"][0]
     assert decide(analyst, first["id"], "RETURN", "price needs a second comparable").status_code == 200
     assert reviews(noy) == []                                                         # internal back-and-forth stays internal
-    r = propose(admin, review["id"], evidence_document_ids=[doc], reference_unit_price="950000")
+    r = propose(valuer, review["id"], evidence_document_ids=[doc], reference_unit_price="950000")
     assert r.status_code == 201, r.text
     second = r.json()["proposals"][1]
     after = decide(analyst, second["id"]).json()
@@ -158,9 +158,9 @@ def test_a_completed_review_is_announced_and_a_returned_proposal_is_not(land, no
     assert noy.get(f"/api/v1/valuations/{issued}").status_code == 200
 
 
-def test_a_declined_review_links_to_the_reason(land, noy, admin, analyst) -> None:
+def test_a_declined_review_links_to_the_reason(land, noy, admin, analyst, valuer) -> None:
     review = case(noy, land)
-    p = propose(admin, review["id"], {"kind": "DECLINE", "decline_reason": "SITE_INSPECTION_NEEDED",
+    p = propose(valuer, review["id"], {"kind": "DECLINE", "decline_reason": "SITE_INSPECTION_NEEDED",
                                       "reason": "the site must be visited"}).json()["proposals"][0]
     declined = decide(analyst, p["id"]).json()["proposals"][0]["resulting_evaluation_id"]
     (n,) = reviews(noy)

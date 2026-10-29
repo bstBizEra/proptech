@@ -432,6 +432,12 @@ def _require_admin(c: Caller) -> None:
         raise HTTPException(status_code=403, detail="platform_admin role required")
 
 
+def _require_valuer(c: Caller) -> None:
+    """Market prices and valuation review are a valuer's work, separate from platform administration (WP-0028)."""
+    if "valuation_officer" not in c.principal.roles:
+        raise HTTPException(status_code=403, detail="valuation_officer role required")
+
+
 @router.get("/admin/mandates", response_model=list[s.PendingMandate])
 def admin_list_mandates(status: Literal["CLAIMED", "VERIFIED", "REJECTED", "REVOKED"] = "CLAIMED",
                         c: Caller = Depends(caller), conn: Connection = Depends(get_connection)):

@@ -11,7 +11,7 @@ import { Field, inputClass, Notice } from "@/components/Field";
 import { VERIFICATION_LEVELS, type OrganizationReviewItem, type PendingMandate } from "@/components/orgTypes";
 import { ReviewPanel, type Evidence } from "@/components/ReviewPanel";
 import { useLang } from "@/components/useLang";
-import { useMe } from "@/components/useMe";
+import { isPlatformAdmin, isValuationOfficer, useMe } from "@/components/useMe";
 
 type Message = { kind: "error" | "ok"; key: MessageKey } | null;
 
@@ -19,7 +19,8 @@ export default function AdminPage() {
   const [lang] = useLang();
   const m = (k: MessageKey) => t(lang, k);
   const { me } = useMe();
-  const isAdmin = me?.roles.includes("platform_admin") ?? false;
+  const isAdmin = isPlatformAdmin(me);
+  const isValuer = isValuationOfficer(me);
   const [mandates, setMandates] = useState<PendingMandate[] | null>(null);
   const [orgs, setOrgs] = useState<OrganizationReviewItem[] | null>(null);
   const [open, setOpen] = useState<string | null>(null);
@@ -27,15 +28,20 @@ export default function AdminPage() {
   const [message, setMessage] = useState<Message>(null);
   const [reviews, setReviews] = useState<EvaluationSummary[] | null>(null);
 
+  // Each desk loads only for the role that works it (WP-0028): the API refuses the other anyway.
   const load = useCallback(async () => {
-    const [ms, os] = await Promise.all([bff<PendingMandate[]>("admin/mandates?status=CLAIMED"),
-      bff<OrganizationReviewItem[]>("admin/organizations?level=BASIC")]);
-    setMandates(ms.ok ? ms.data : []);
-    setOrgs(os.ok ? os.data : []);
-    const vs = await bff<EvaluationSummary[]>("admin/valuations?outcome=REVIEW_REQUIRED");
-    setReviews(vs.ok ? vs.data : []);
-  }, []);
-  useEffect(() => { if (isAdmin) void load(); }, [isAdmin, load]);
+    if (isAdmin) {
+      const [ms, os] = await Promise.all([bff<PendingMandate[]>("admin/mandates?status=CLAIMED"),
+        bff<OrganizationReviewItem[]>("admin/organizations?level=BASIC")]);
+      setMandates(ms.ok ? ms.data : []);
+      setOrgs(os.ok ? os.data : []);
+    }
+    if (isValuer) {
+      const vs = await bff<EvaluationSummary[]>("admin/valuations?outcome=REVIEW_REQUIRED");
+      setReviews(vs.ok ? vs.data : []);
+    }
+  }, [isAdmin, isValuer]);
+  useEffect(() => { if (isAdmin || isValuer) void load(); }, [isAdmin, isValuer, load]);
 
   const after = async (r: { ok: boolean; status: number; data: unknown }) => {
     if (r.ok) { setOpen(null); setMessage({ kind: "ok", key: "decided" }); }
@@ -51,7 +57,7 @@ export default function AdminPage() {
 
   if (me === undefined) return <main className="mx-auto max-w-5xl px-4 py-6">{m("loading")}</main>;
   if (!me) return <main className="mx-auto max-w-5xl px-4 py-6"><Notice kind="error">{m("signInRequired")}</Notice></main>;
-  if (!isAdmin) return <main className="mx-auto max-w-5xl px-4 py-6"><Notice kind="error" testId="admin-only">{m("adminOnly")}</Notice></main>;
+  if (!isAdmin && !isValuer) return <main className="mx-auto max-w-5xl px-4 py-6"><Notice kind="error" testId="admin-only">{m("adminOnly")}</Notice></main>;
 
   const card = "rounded-lg border border-[var(--pt-line)] bg-[var(--pt-surface)] p-4";
   const primary = "rounded-md bg-[var(--pt-brand)] px-3 py-1.5 font-semibold text-[var(--pt-brand-ink)] disabled:opacity-40";
@@ -65,6 +71,7 @@ export default function AdminPage() {
       </header>
       {message && <Notice kind={message.kind} testId="admin-message">{m(message.key)}</Notice>}
 
+      {isAdmin && (<>
       <section aria-labelledby="q-mandates" className="flex flex-col gap-3">
         <h2 id="q-mandates" className="text-lg font-semibold">{m("queueMandates")} {mandates && `(${mandates.length})`}</h2>
         {mandates?.length === 0 && <p className="text-[var(--pt-muted)]">{m("queueEmpty")}</p>}
@@ -131,6 +138,9 @@ export default function AdminPage() {
         </ul>
       </section>
 
+      </>)}
+
+      {isValuer && (
       <section aria-labelledby="q-valuations" className="flex flex-col gap-3">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h2 id="q-valuations" className="text-lg font-semibold">{m("queueValuationReview")} {reviews && `(${reviews.length})`}</h2>
@@ -146,9 +156,12 @@ export default function AdminPage() {
           ))}
         </ul>
       </section>
+      )}
 
-      <AdminAssetClaims lang={lang} onMessage={setMessage} />
-      <AdminAssetClaims lang={lang} onMessage={setMessage} status="REQUESTED" />
+      {isAdmin && (<>
+        <AdminAssetClaims lang={lang} onMessage={setMessage} />
+        <AdminAssetClaims lang={lang} onMessage={setMessage} status="REQUESTED" />
+      </>)}
     </main>
   );
 }

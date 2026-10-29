@@ -11,7 +11,8 @@ Who may see a document:
 - evidence attached to a request to join an existing asset: the requesting party only;
 - deed and asset documents: parties with a live relationship to the asset (for a deed: to an asset
   on the deed's parcel), counting companies only where my mandate is VERIFIED;
-- platform admins: any document (audited).
+- platform admins: any document outside valuation (audited); valuation officers: price and review evidence and
+  the documents of assets / deeds that were valued (the review case file, WP-0028).
 Only CLEAN documents are served, except that an uploader may open their own PENDING
 file. INFECTED bytes are never stored. Everything else is a 404 (no existence oracle).
 """
@@ -29,7 +30,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 from sqlalchemy import Connection, text
 
-from proptech_api.customer.router import Caller, _person_party_id, _require_admin, caller, transaction
+from proptech_api.customer.router import Caller, _person_party_id, _require_admin, _require_valuer, caller, transaction
 from proptech_api.evidence.citations import scoped_documents
 from proptech_api.evidence.content import EXTENSIONS, MAX_BYTES, Rejected, safe_filename, sniff
 from proptech_api.evidence.metadata import strip_location
@@ -54,6 +55,7 @@ ALLOWED_TYPES = {
     "REVIEW": {"MARKET_EVIDENCE", "SITE_PHOTO", "OTHER"},
 }
 UPLOADS_PER_HOUR = 30
+VALUATION_SUBJECTS = {"PRICE_OBSERVATION", "EVALUATION"}
 
 
 class StorageUnavailable(Exception):
@@ -97,11 +99,11 @@ def _subject_kind(conn: Connection, c: Caller, subject_type: str, subject_id: uu
     if subject_type == "PRICE_OBSERVATION":
         # Market evidence behind a price (report, contract, redacted listing screenshot): analysts only (WP-0021).
         exists = conn.execute(text("SELECT 1 FROM valuation.price_observation WHERE id = :o"), {"o": subject_id}).first()
-        return "PRICE" if exists and "platform_admin" in c.principal.roles else None
+        return "PRICE" if exists and "valuation_officer" in c.principal.roles else None
     if subject_type == "EVALUATION":
         # A reviewer's worksheet, comparables or site photos for a valuation in professional review (WP-0022).
         exists = conn.execute(text("SELECT 1 FROM valuation.evaluation WHERE id = :e"), {"e": subject_id}).first()
-        return "REVIEW" if exists and "platform_admin" in c.principal.roles else None
+        return "REVIEW" if exists and "valuation_officer" in c.principal.roles else None
     me = _person_party_id(conn, c.account.id)
     if me is None:
         return None
@@ -271,10 +273,13 @@ def _readable(conn: Connection, c: Caller, document_id: uuid.UUID):
                                FROM evidence.document WHERE id = :d"""), {"d": document_id}).first()
     if doc is None:
         return None
-    if "platform_admin" in c.principal.roles:
-        return doc
     links = conn.execute(text("SELECT subject_type, subject_id FROM evidence.document_link WHERE document_id = :d"),
                          {"d": document_id}).all()
+    # Each staff role reads its own domain (WP-0028): valuation evidence is a valuer's, the rest a platform admin's.
+    if "platform_admin" in c.principal.roles and any(link.subject_type not in VALUATION_SUBJECTS for link in links):
+        return doc
+    if "valuation_officer" in c.principal.roles and _in_valuation_scope(conn, document_id):
+        return doc
     return doc if any(_subject_kind(conn, c, link.subject_type, link.subject_id) for link in links) else None
 
 
@@ -295,8 +300,22 @@ def document_url(document_id: uuid.UUID, c: Caller = Depends(caller), conn: Conn
     return DocumentUrl(url=store.presign_get(doc.object_key, doc.media_type, name), expires_in=URL_TTL_SECONDS)
 
 
+def _in_valuation_scope(conn: Connection, document_id: uuid.UUID) -> bool:
+    """Valuation evidence, or a document on an asset / deed that some valuation was made on (the review case file)."""
+    return conn.execute(text("""
+        SELECT 1 FROM evidence.document_link l WHERE l.document_id = :d AND (
+            l.subject_type IN ('PRICE_OBSERVATION', 'EVALUATION')
+            OR (l.subject_type = 'ASSET' AND EXISTS (SELECT 1 FROM valuation.evaluation e WHERE e.asset_id = l.subject_id))
+            OR (l.subject_type = 'TITLE' AND EXISTS (SELECT 1 FROM valuation.evaluation e
+                    WHERE CAST(e.snapshot->'deed'->>'title_id' AS uuid) = l.subject_id)))
+        LIMIT 1"""), {"d": document_id}).first() is not None
+
+
 @router.get("/admin/documents", response_model=list[AdminDocument])
 def admin_documents(subject_type: CaseSubject, subject_id: uuid.UUID, c: Caller = Depends(caller),
                     conn: Connection = Depends(get_connection)) -> list[AdminDocument]:
-    _require_admin(c)
+    if subject_type in VALUATION_SUBJECTS:
+        _require_valuer(c)                 # a valuation case file is a valuer's
+    else:
+        _require_admin(c)
     return [AdminDocument(**r._mapping) for r in scoped_documents(conn, subject_type, subject_id)]

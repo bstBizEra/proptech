@@ -16,7 +16,7 @@ if not DB_URL:
 from proptech_api.valuation import router as val  # noqa: E402
 from tests.evidence_support import PDF, PNG, scanner, store, upload  # noqa: E402,F401  (pytest fixtures)
 from tests.profiles_support import (  # noqa: E402,F401  (pytest fixtures)
-    User, admin, audit, client, conn, engine, idp, noy, other, unit_ids,
+    User, admin, audit, client, conn, engine, idp, noy, other, unit_ids, valuer,
 )
 from tests.test_assets_db import deed, location, onboarded, register  # noqa: E402
 
@@ -27,9 +27,9 @@ POOR = {"ROAD_ACCESS": "NO_LEGAL_ACCESS", "CORNER_PLOT": "NO", "LAND_LEVEL": "BE
 
 
 @pytest.fixture
-def analyst(client, idp):
-    """A second reviewer: a price recorded by one analyst is decided by another."""
-    return User(client, idp, "admin-2", roles=("customer", "platform_admin"))
+def analyst(client, idp, valuer):
+    """A second valuer: a price recorded by one is decided by another."""
+    return User(client, idp, "valuer-2", roles=("customer", "valuation_officer"))
 
 
 def district(conn):
@@ -74,9 +74,9 @@ def verified_price(maker, checker, conn, unit, contributor, **kw):
     return obs
 
 
-def three_prices(admin, analyst, conn):
+def three_prices(valuer, analyst, conn):
     for unit, who in (("1000000", "Lao Valuers Co"), ("1100000", "Mekong Appraisal"), ("1200000", "Vientiane Survey")):
-        verified_price(admin, analyst, conn, unit, who)
+        verified_price(valuer, analyst, conn, unit, who)
 
 
 def me(user):
@@ -112,8 +112,8 @@ def test_strangers_and_unknown_assets_get_404(land, other, conn) -> None:
     assert value(other, land).status_code == 404
 
 
-def test_criteria_must_be_complete_and_known(land, noy, admin, analyst, conn) -> None:
-    three_prices(admin, analyst, conn)
+def test_criteria_must_be_complete_and_known(land, noy, admin, analyst, conn, valuer) -> None:
+    three_prices(valuer, analyst, conn)
     assert value(noy, land, {k: v for k, v in NEUTRAL.items() if k != "UTILITIES"}).status_code == 422
     assert value(noy, land, {**NEUTRAL, "UTILITIES": "SOLAR"}).status_code == 422
     assert value(noy, land, {**NEUTRAL, "POI_PROXIMITY": "HIGH"}).status_code == 422   # derived, never declared
@@ -121,8 +121,8 @@ def test_criteria_must_be_complete_and_known(land, noy, admin, analyst, conn) ->
 
 # --- an issued valuation ---------------------------------------------------------------------
 
-def test_an_issued_valuation_binds_every_input_and_reproduces(land, noy, admin, analyst, conn) -> None:
-    three_prices(admin, analyst, conn)
+def test_an_issued_valuation_binds_every_input_and_reproduces(land, noy, admin, analyst, conn, valuer) -> None:
+    three_prices(valuer, analyst, conn)
     r = value(noy, land)
     assert r.status_code == 201, r.text
     v = r.json()
@@ -150,10 +150,10 @@ def test_an_issued_valuation_binds_every_input_and_reproduces(land, noy, admin, 
     assert audit(conn, "VALUATION_REQUESTED") == 1
 
 
-def test_a_later_edit_never_changes_an_issued_valuation(land, noy, admin, analyst, conn) -> None:
-    three_prices(admin, analyst, conn)
+def test_a_later_edit_never_changes_an_issued_valuation(land, noy, admin, analyst, conn, valuer) -> None:
+    three_prices(valuer, analyst, conn)
     first = value(noy, land).json()
-    verified_price(admin, analyst, conn, "5000000", "Outlier Estates")       # the market moves…
+    verified_price(valuer, analyst, conn, "5000000", "Outlier Estates")       # the market moves…
     again = noy.get(f"/api/v1/valuations/{first['id']}").json()
     assert again["indicative_value"] == first["indicative_value"] and again["reproducible"] is True
     second = value(noy, land).json()                                          # …a new valuation sees it
@@ -162,8 +162,8 @@ def test_a_later_edit_never_changes_an_issued_valuation(land, noy, admin, analys
     assert [(h["id"], h["superseded"]) for h in history] == [(second["id"], False), (first["id"], True)]
 
 
-def test_valuation_records_are_immutable(land, noy, admin, analyst, conn) -> None:
-    three_prices(admin, analyst, conn)
+def test_valuation_records_are_immutable(land, noy, admin, analyst, conn, valuer) -> None:
+    three_prices(valuer, analyst, conn)
     v = value(noy, land).json()
     for sql in ("UPDATE valuation.evaluation SET indicative_value = 1 WHERE id = :i",
                 "DELETE FROM valuation.evaluation WHERE id = :i",
@@ -174,8 +174,8 @@ def test_valuation_records_are_immutable(land, noy, admin, analyst, conn) -> Non
                 conn.execute(text(sql), {"i": v["id"]})
 
 
-def test_tampering_with_a_stored_input_is_detected(land, noy, admin, analyst, conn) -> None:
-    three_prices(admin, analyst, conn)
+def test_tampering_with_a_stored_input_is_detected(land, noy, admin, analyst, conn, valuer) -> None:
+    three_prices(valuer, analyst, conn)
     v = value(noy, land).json()
     conn.execute(text("ALTER TABLE valuation.evaluation DISABLE TRIGGER evaluation_immutable"))
     conn.execute(text("UPDATE valuation.evaluation SET eligible_area_sqm = 700 WHERE id = :i"), {"i": v["id"]})
@@ -185,33 +185,33 @@ def test_tampering_with_a_stored_input_is_detected(land, noy, admin, analyst, co
 
 # --- no automated figure where it would be a guess --------------------------------------------
 
-def test_too_little_evidence_goes_to_review_without_a_value(land, noy, admin, analyst, conn) -> None:
-    verified_price(admin, analyst, conn, "1000000", "Lao Valuers Co")
-    verified_price(admin, analyst, conn, "1100000", "Mekong Appraisal")
+def test_too_little_evidence_goes_to_review_without_a_value(land, noy, admin, analyst, conn, valuer) -> None:
+    verified_price(valuer, analyst, conn, "1000000", "Lao Valuers Co")
+    verified_price(valuer, analyst, conn, "1100000", "Mekong Appraisal")
     v = value(noy, land).json()
     assert (v["outcome"], v["review_reason"], v["indicative_value"], v["range_low_value"]) == (
         "REVIEW_REQUIRED", "INSUFFICIENT_MARKET_EVIDENCE", None, None)
-    assert [x["id"] for x in admin.get("/api/v1/admin/valuations").json()] == [v["id"]]
+    assert [x["id"] for x in valuer.get("/api/v1/admin/valuations").json()] == [v["id"]]
     assert noy.get("/api/v1/admin/valuations").status_code == 403
 
 
-def test_stacked_adjustments_outside_the_guard_band_go_to_review(land, noy, admin, analyst, conn) -> None:
-    three_prices(admin, analyst, conn)
+def test_stacked_adjustments_outside_the_guard_band_go_to_review(land, noy, admin, analyst, conn, valuer) -> None:
+    three_prices(valuer, analyst, conn)
     v = value(noy, land, POOR).json()
     assert (v["outcome"], v["review_reason"], v["indicative_value"]) == ("REVIEW_REQUIRED", "ADJUSTMENTS_OUTSIDE_GUARD_BAND", None)
 
 
-def test_buildings_go_to_review_until_a_cost_table_exists(noy, admin, analyst, conn, store, scanner) -> None:
+def test_buildings_go_to_review_until_a_cost_table_exists(noy, admin, analyst, conn, store, scanner, valuer) -> None:
     onboarded(noy)
     asset = register(noy, conn, title=deed(), asset_type="LAND_AND_BUILDING").json()
     verify_asset(noy, admin, conn, asset)
-    three_prices(admin, analyst, conn)
+    three_prices(valuer, analyst, conn)
     v = value(noy, asset).json()
     assert (v["outcome"], v["review_reason"]) == ("REVIEW_REQUIRED", "BUILDING_VALUE_UNAVAILABLE")
 
 
-def test_the_database_refuses_a_review_with_a_value(land, noy, admin, analyst, conn) -> None:
-    verified_price(admin, analyst, conn, "1000000", "Lao Valuers Co")
+def test_the_database_refuses_a_review_with_a_value(land, noy, admin, analyst, conn, valuer) -> None:
+    verified_price(valuer, analyst, conn, "1000000", "Lao Valuers Co")
     v = value(noy, land).json()
     row = dict(conn.execute(text("SELECT * FROM valuation.evaluation WHERE id = :i"), {"i": v["id"]}).one()._mapping)
     row.update(id=None, evaluation_no="EV-ZZZZZZZZ", supersedes_id=None, indicative_value=Decimal("1"))
@@ -227,7 +227,7 @@ def test_the_database_refuses_a_review_with_a_value(land, noy, admin, analyst, c
 
 # --- zones ------------------------------------------------------------------------------------
 
-def test_village_evidence_first_then_the_district(noy, admin, analyst, conn, store, scanner) -> None:
+def test_village_evidence_first_then_the_district(noy, admin, analyst, conn, store, scanner, valuer) -> None:
     village = conn.execute(text("""
         INSERT INTO reference.admin_village (district_id, name_en, name_lo, village_code, valid_from, source_id, source_version)
         VALUES (:d, 'Test Village', 'ບ້ານທົດສອບ', '0001', '2019-01-01', 'TEST', 't') RETURNING id
@@ -237,11 +237,11 @@ def test_village_evidence_first_then_the_district(noy, admin, analyst, conn, sto
     asset = register(noy, conn, title=deed(), location=loc)
     asset = asset.json() if asset.status_code == 201 else pytest.fail(asset.text)
     verify_asset(noy, admin, conn, asset)
-    three_prices(admin, analyst, conn)                                         # district-wide evidence only
+    three_prices(valuer, analyst, conn)                                         # district-wide evidence only
     v = value(noy, asset).json()
     assert v["market"]["zone_level"] == "DISTRICT" and "ZONE_DISTRICT_FALLBACK" in v["limitations"]
     for unit, who in (("2000000", "Village Firm A"), ("2100000", "Village Firm B"), ("2200000", "Village Firm C")):
-        verified_price(admin, analyst, conn, unit, who, village=str(village))
+        verified_price(valuer, analyst, conn, unit, who, village=str(village))
     v = value(noy, asset).json()
     assert v["market"]["zone_level"] == "VILLAGE" and Decimal(v["reference_unit_price"]) == Decimal("2100000")
     assert not {"ZONE_DISTRICT_FALLBACK", "ZONE_DISTRICT_NO_VILLAGE"} & set(v["limitations"])
@@ -249,12 +249,13 @@ def test_village_evidence_first_then_the_district(noy, admin, analyst, conn, sto
 
 # --- market evidence: maker-checker, evidence, poisoning ----------------------------------------
 
-def test_prices_are_decided_once_by_another_analyst_on_cited_evidence(admin, analyst, conn, store, scanner) -> None:
-    obs = price(admin, conn, "1000000", "Lao Valuers Co")
+def test_prices_are_decided_once_by_another_analyst_on_cited_evidence(admin, analyst, conn, store, scanner, valuer) -> None:
+    obs = price(valuer, conn, "1000000", "Lao Valuers Co")
     url = f"/api/v1/admin/price-observations/{obs['id']}/decision"
-    doc = upload(admin, "PRICE_OBSERVATION", obs["id"], "MARKET_EVIDENCE", PDF, "report.pdf").json()
-    r = admin.post(url, json={"decision": "VERIFY", "reason": "mine", "evidence_document_ids": [doc["id"]]})
+    doc = upload(valuer, "PRICE_OBSERVATION", obs["id"], "MARKET_EVIDENCE", PDF, "report.pdf").json()
+    r = valuer.post(url, json={"decision": "VERIFY", "reason": "mine", "evidence_document_ids": [doc["id"]]})
     assert r.status_code == 403 and r.json()["detail"]["code"] == "MAKER_CHECKER"
+    assert admin.post(url, json={"decision": "VERIFY", "reason": "admin", "evidence_document_ids": [doc["id"]]}).status_code == 403
     r = analyst.post(url, json={"decision": "VERIFY", "reason": "no report attached"})
     assert r.status_code == 422 and r.json()["detail"]["code"] == "PRICE_NEEDS_DOCUMENT"
     assert analyst.post(url, json={"decision": "VERIFY", "reason": "report matches", "evidence_document_ids": [doc["id"]]}).status_code == 200
@@ -268,8 +269,8 @@ def test_prices_are_decided_once_by_another_analyst_on_cited_evidence(admin, ana
     assert audit(conn, "PRICE_OBSERVATION_DECIDED") == 1
 
 
-def test_the_database_enforces_maker_checker(admin, conn) -> None:
-    obs = price(admin, conn, "1000000", "Lao Valuers Co")
+def test_the_database_enforces_maker_checker(admin, conn, valuer) -> None:
+    obs = price(valuer, conn, "1000000", "Lao Valuers Co")
     maker = conn.execute(text("SELECT created_by_account FROM valuation.price_observation WHERE id = :o"), {"o": obs["id"]}).scalar()
     with pytest.raises(DBAPIError, match="price_observation_maker_checker"):
         with conn.begin_nested():
@@ -277,13 +278,13 @@ def test_the_database_enforces_maker_checker(admin, conn) -> None:
                                  decided_at = now(), decision_reason = 'self' WHERE id = :o"""), {"m": maker, "o": obs["id"]})
 
 
-def test_listings_need_a_url_and_a_redacted_screenshot(admin, analyst, conn, store, scanner) -> None:
+def test_listings_need_a_url_and_a_redacted_screenshot(admin, analyst, conn, store, scanner, valuer) -> None:
     bad = {"district_id": district(conn), "source_class": "SOCIAL_LISTING", "price_basis": "ASKING", "unit_price": "900000",
            "currency": "LAK", "observed_on": "2026-06-01", "contributor": "fb seller", "source_reference": "a post"}
-    assert admin.post("/api/v1/admin/price-observations", json=bad).status_code == 422
-    obs = price(admin, conn, "900000", "fb seller", source="SOCIAL_LISTING", basis="ASKING",
+    assert valuer.post("/api/v1/admin/price-observations", json=bad).status_code == 422
+    obs = price(valuer, conn, "900000", "fb seller", source="SOCIAL_LISTING", basis="ASKING",
                 ref="https://www.facebook.com/marketplace/item/123")
-    shot = upload(admin, "PRICE_OBSERVATION", obs["id"], "MARKET_EVIDENCE", PNG, "post.png").json()
+    shot = upload(valuer, "PRICE_OBSERVATION", obs["id"], "MARKET_EVIDENCE", PNG, "post.png").json()
     url = f"/api/v1/admin/price-observations/{obs['id']}/decision"
     r = analyst.post(url, json={"decision": "VERIFY", "reason": "post exists", "evidence_document_ids": [shot["id"]]})
     assert r.status_code == 422 and r.json()["detail"]["code"] == "LISTING_NOT_REDACTED"
@@ -292,51 +293,51 @@ def test_listings_need_a_url_and_a_redacted_screenshot(admin, analyst, conn, sto
     assert r.status_code == 200 and r.json()["redaction_confirmed"] is True
 
 
-def test_unconfirmed_listings_never_count_and_one_source_is_one_vote(admin, analyst, conn) -> None:
+def test_unconfirmed_listings_never_count_and_one_source_is_one_vote(admin, analyst, conn, valuer) -> None:
     for i in range(3):
-        price(admin, conn, "5000000", f"seller {i}", source="SOCIAL_LISTING", basis="ASKING",
+        price(valuer, conn, "5000000", f"seller {i}", source="SOCIAL_LISTING", basis="ASKING",
               ref=f"https://www.tiktok.com/@s/video/{i}")
     for name in ("Lao Valuers Co", "  LAO valuers  co ", "lao valuers co"):         # one firm, typed three ways
-        price(admin, conn, "1000000", name)
-    zone = admin.get("/api/v1/admin/market/zone", params={"district_id": district(conn)}).json()
+        price(valuer, conn, "1000000", name)
+    zone = valuer.get("/api/v1/admin/market/zone", params={"district_id": district(conn)}).json()
     reasons = sorted(e["reason"] for e in zone["excluded"])
     assert reasons == ["EVIDENCE_NOT_CONFIRMED"] * 3 + ["SUPERSEDED_BY_SAME_CONTRIBUTOR"] * 2
     assert (zone["eligible_count"], zone["confidence"], zone["reference_unit_price"]) == (1, "INSUFFICIENT", None)
     assert not any(o["created_by_me"] for o in analyst.get("/api/v1/admin/price-observations").json())
 
 
-def test_only_analysts_touch_market_evidence(noy, admin, conn, store, scanner) -> None:
+def test_only_analysts_touch_market_evidence(noy, admin, conn, store, scanner, valuer) -> None:
     onboarded(noy)
     body = {"district_id": district(conn), "source_class": "USER_REPORTED", "price_basis": "TRANSACTION",
             "unit_price": "1", "observed_on": "2026-06-01", "contributor": "me", "source_reference": "my sale"}
     assert noy.post("/api/v1/admin/price-observations", json=body).status_code == 403
-    obs = price(admin, conn, "1000000", "Lao Valuers Co")
+    obs = price(valuer, conn, "1000000", "Lao Valuers Co")
     assert upload(noy, "PRICE_OBSERVATION", obs["id"], "MARKET_EVIDENCE").status_code == 404
     assert noy.get("/api/v1/admin/market/zone", params={"district_id": district(conn)}).status_code == 403
 
 
 # --- privacy and pacing -----------------------------------------------------------------------
 
-def test_a_valuation_is_private_to_the_requesting_party(land, noy, other, admin, analyst, conn) -> None:
-    three_prices(admin, analyst, conn)
+def test_a_valuation_is_private_to_the_requesting_party(land, noy, other, admin, analyst, conn, valuer) -> None:
+    three_prices(valuer, analyst, conn)
     v = value(noy, land).json()
     onboarded(other, "ທ້າວ ສົມໃຈ")
     assert other.get(f"/api/v1/valuations/{v['id']}").status_code == 404
-    assert admin.get(f"/api/v1/admin/valuations/{v['id']}").json()["indicative_value"] == v["indicative_value"]
+    assert valuer.get(f"/api/v1/admin/valuations/{v['id']}").json()["indicative_value"] == v["indicative_value"]
 
 
-def test_repeated_requests_are_bounded(land, noy, admin, analyst, conn, monkeypatch) -> None:
-    three_prices(admin, analyst, conn)
+def test_repeated_requests_are_bounded(land, noy, admin, analyst, conn, monkeypatch, valuer) -> None:
+    three_prices(valuer, analyst, conn)
     monkeypatch.setattr(val, "EVALUATIONS_PER_DAY", 2)
     assert value(noy, land).status_code == 201
     assert value(noy, land, POOR).status_code == 201                                   # review outcomes count too
     assert value(noy, land).status_code == 429
 
 
-def test_a_price_is_verified_only_on_its_own_scan_clean_evidence(admin, analyst, conn, store, scanner) -> None:
-    first = price(admin, conn, "1000000", "Lao Valuers Co")
-    second = price(admin, conn, "1100000", "Mekong Appraisal")
-    elsewhere = upload(admin, "PRICE_OBSERVATION", first["id"], "MARKET_EVIDENCE", PDF, "first.pdf").json()
+def test_a_price_is_verified_only_on_its_own_scan_clean_evidence(admin, analyst, conn, store, scanner, valuer) -> None:
+    first = price(valuer, conn, "1000000", "Lao Valuers Co")
+    second = price(valuer, conn, "1100000", "Mekong Appraisal")
+    elsewhere = upload(valuer, "PRICE_OBSERVATION", first["id"], "MARKET_EVIDENCE", PDF, "first.pdf").json()
     r = analyst.post(f"/api/v1/admin/price-observations/{second['id']}/decision",
                      json={"decision": "VERIFY", "reason": "borrowed report", "evidence_document_ids": [elsewhere["id"]]})
     assert r.status_code == 422 and r.json()["detail"]["code"] == "DOCUMENT_NOT_CITABLE"
