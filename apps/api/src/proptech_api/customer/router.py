@@ -23,6 +23,7 @@ from sqlalchemy.exc import IntegrityError
 
 from proptech_api.customer import schemas as s
 from proptech_api.evidence.citations import cite, evidence_reference
+from proptech_api.notifications.outbox import notify
 from proptech_api.identity.accounts import Account, sync_account, write_audit
 from proptech_api.identity.router import require_principal
 from proptech_api.identity.tokens import Principal
@@ -494,7 +495,7 @@ def admin_decide_mandate(mandate_id: uuid.UUID, body: s.MandateDecisionIn, c: Ca
     _require_admin(c)
     with transaction(conn):
         row = conn.execute(text("""
-            SELECT m.id, m.status, m.role, p.account_id AS person_account
+            SELECT m.id, m.status, m.role, m.organization_party_id, p.account_id AS person_account
             FROM customer.representative_mandate m JOIN customer.person p ON p.party_id = m.person_party_id
             WHERE m.id = :m FOR UPDATE OF m
         """), {"m": mandate_id}).first()
@@ -522,6 +523,7 @@ def admin_decide_mandate(mandate_id: uuid.UUID, body: s.MandateDecisionIn, c: Ca
         c.audit(conn, "MANDATE_DECIDED", "mandate", mandate_id, before={"status": row.status},
                 after={"status": new_status, "evidence_ref": ev,
                        "evidence_document_ids": [str(d) for d in body.evidence_document_ids]}, reason=body.reason)
+        notify(conn, row.person_account, "MANDATE_DECIDED", new_status, mandate_id, "ORGANIZATION", row.organization_party_id)
     return s.Mandate(id=mandate_id, role=row.role, status=new_status)
 
 

@@ -376,6 +376,28 @@ erDiagram
 `audit_audit_event` is append-only (no UPDATE/DELETE grants) and is written for every
 mutation in diagrams 1–3, including reference-data admin changes (FR-AUD-01/02).
 
+## 5. Notifications (IMPLEMENTED — migration 0011, WP-0025)
+
+```mermaid
+erDiagram
+    identity_projection_account ||--o{ outbox_notification : "recipient (only they can list or mark)"
+    outbox_notification {
+        uuid id PK
+        uuid recipient_account FK
+        text kind "ASSET_CLAIM_DECIDED | ASSET_REQUEST_DECIDED | ASSET_PARTY_ADDED | MANDATE_DECIDED | VALUATION_REVIEWED"
+        text outcome "VERIFIED | REJECTED | ENDED | REVOKED | ISSUED | DECLINED"
+        uuid subject_id "relationship, mandate or review case"
+        text link_type "ASSET | EVALUATION | ORGANIZATION, null on refusals"
+        uuid link_id
+        timestamptz created_at
+        timestamptz read_at "set once"
+    }
+```
+
+Written in the decision's own transaction. Codes only — no reviewer text. A link only on an
+openable outcome (CHECK), so a refused link request never names its asset. Append-only except
+`read_at`, once (trigger). UNIQUE (recipient, kind, subject, outcome) makes producers idempotent.
+
 ## Key invariants this model enforces
 
 | Invariant | Where |
@@ -386,4 +408,5 @@ mutation in diagrams 1–3, including reference-data admin changes (FR-AUD-01/02
 | Village must be in its district's sub-district | Composite FK (implemented) |
 | Valuations immutable, reproducible (Inv. 11) | Snapshot + digests + `superseded_by`; result binds dataset digest and ruleset version |
 | One contributor per zone counts once (AB-09) | Enforced in aggregation (`market_dataset_member`) |
+| Notifications carry codes only; links only where openable | `outbox_notification` CHECKs + append-only trigger (WP-0025) |
 | OSM licence separation | `reference_poi`/`reference_main_road` isolated, `license` column |

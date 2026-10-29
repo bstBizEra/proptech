@@ -48,6 +48,7 @@
 | S-E6-02 | Signed-URL issuance bound to relationships, short expiry | FR-DOC-02 | expiry + foreign-user tests — **DONE (WP-0016)** 60 s URLs, mandate evidence private to its holder |
 | S-E6-03 | Malware scan status gate (ClamAV), rescan worker; admin decisions cite stored documents | FR-DOC-03, FR-PRO-03 | infected-never-stored + unscanned-not-served tests — **DONE (WP-0016)** |
 | S-E6-04 | Mobile document upload (camera / files) | FR-DOC-01 | jest screen tests — **DONE (WP-0024)** deed, site and request evidence; server-side image location-metadata removal for all clients |
+| S-E8-02 | In-app notifications of decisions (claims, link requests, new party on my asset, mandates, reviews) on web + mobile | FR-NTF-01 (proposed) | DB + screen tests, E2E inbox — **DONE (WP-0025)**; push/SMS blocked on credentials / C-8 |
 | S-E7-01 | Reference-price versioned records with provenance | FR-VAL-05 | version-binding test — **DONE (WP-0021)** as stored market datasets bound by digest |
 | S-E7-02 | Evaluation request + immutable snapshot + result persistence binding the engine's digests | FR-VAL-02/03 | supersession-chain test; recompute-equals-stored test — **DONE (WP-0021)** |
 | S-E7-03 | Result presentation contract: inputs, adjustments, versions, bilingual §4.2 disclaimer | FR-VAL-04 | disclaimer-presence test — **DONE (WP-0021, web)** |

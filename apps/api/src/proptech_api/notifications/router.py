@@ -1,0 +1,70 @@
+"""In-app notifications (WP-0025): the inbox of decisions a person was waiting on.
+
+Rows are written by `outbox.notify()` inside the transaction that records a decision. They
+carry codes only (kind, outcome, link); clients render the words in Lao or English. A link is attached only when the recipient can open what it points to — the database
+refuses a link on a REJECTED / ENDED / REVOKED outcome (migration 0011).
+"""
+
+from __future__ import annotations
+
+import uuid
+from datetime import datetime
+
+from fastapi import APIRouter, Depends, HTTPException, Response
+from pydantic import BaseModel
+from sqlalchemy import Connection, text
+
+from proptech_api.customer.router import Caller, caller, transaction
+from proptech_api.notifications.outbox import Kind, LinkType
+from proptech_api.reference.db import get_connection
+
+router = APIRouter(prefix="/api/v1", tags=["notifications"])
+PAGE = 50
+
+
+class Notification(BaseModel):
+    id: uuid.UUID
+    kind: Kind
+    outcome: str
+    link_type: LinkType | None
+    link_id: uuid.UUID | None
+    created_at: datetime
+    read: bool
+
+
+class Inbox(BaseModel):
+    unread: int
+    items: list[Notification]
+
+
+@router.get("/notifications", response_model=Inbox)
+def inbox(c: Caller = Depends(caller), conn: Connection = Depends(get_connection)) -> Inbox:
+    rows = conn.execute(text("""
+        SELECT id, kind, outcome, link_type, link_id, created_at, read_at IS NOT NULL AS read
+        FROM outbox.notification WHERE recipient_account = :a ORDER BY created_at DESC, id DESC LIMIT :n
+    """), {"a": c.account.id, "n": PAGE})
+    unread = conn.execute(text("""SELECT count(*) FROM outbox.notification
+                                  WHERE recipient_account = :a AND read_at IS NULL"""), {"a": c.account.id}).scalar()
+    return Inbox(unread=unread, items=[Notification(**r._mapping) for r in rows])
+
+
+@router.post("/notifications/{notification_id}/read", status_code=204)
+def mark_read(notification_id: uuid.UUID, c: Caller = Depends(caller), conn: Connection = Depends(get_connection)) -> Response:
+    with transaction(conn):
+        found = conn.execute(text("""SELECT read_at FROM outbox.notification
+                                     WHERE id = :i AND recipient_account = :a FOR UPDATE"""),
+                             {"i": notification_id, "a": c.account.id}).first()
+        if found is None:
+            raise HTTPException(status_code=404, detail="notification not found")   # someone else's looks missing
+        if found.read_at is None:
+            conn.execute(text("UPDATE outbox.notification SET read_at = clock_timestamp() WHERE id = :i"),
+                         {"i": notification_id})
+    return Response(status_code=204)
+
+
+@router.post("/notifications/read-all", status_code=204)
+def mark_all_read(c: Caller = Depends(caller), conn: Connection = Depends(get_connection)) -> Response:
+    with transaction(conn):
+        conn.execute(text("""UPDATE outbox.notification SET read_at = clock_timestamp()
+                             WHERE recipient_account = :a AND read_at IS NULL"""), {"a": c.account.id})
+    return Response(status_code=204)

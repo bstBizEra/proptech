@@ -3,6 +3,7 @@
 import { t } from "@proptech/i18n";
 import { usePathname } from "next/navigation";
 
+import { NotificationsBell } from "./NotificationsBell";
 import { useLang } from "./useLang";
 import { useMe } from "./useMe";
 
@@ -22,6 +23,7 @@ export function AuthStatus() {
           {me.roles.includes("platform_admin") && (
             <a href="/admin" data-testid="admin-link" className="rounded-md px-3 py-1.5 underline">{t(lang, "navAdmin")}</a>
           )}
+          <NotificationsBell lang={lang} />
           <a href="/assets" data-testid="assets-link" className="rounded-md px-3 py-1.5 underline">{t(lang, "navAssets")}</a>
           <a href="/organizations" className="rounded-md px-3 py-1.5 underline">{t(lang, "navOrganizations")}</a>
           <a href="/profile" className="rounded-md px-3 py-1.5 underline">{t(lang, "navProfile")}</a>

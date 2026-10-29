@@ -31,6 +31,7 @@ from proptech_api.asset.admin import _admin_parties, _conflicted_assets
 from proptech_api.customer.router import Caller, _require_admin, caller, transaction
 from proptech_api.customer.schemas import Strict
 from proptech_api.evidence.citations import scoped_documents
+from proptech_api.notifications.outbox import notify
 from proptech_api.reference.db import get_connection
 from proptech_api.valuation.router import (
     USER_CRITERIA, _engine_input, _new_evaluation_no,
@@ -261,6 +262,9 @@ def decide(proposal_id: uuid.UUID, body: DecisionIn, c: Caller = Depends(caller)
             VALUES (:p, :maker, :d, :r, :a, :res)
         """), {"p": proposal_id, "maker": p.proposed_by_account, "d": body.decision, "r": body.reason, "a": c.account.id,
                "res": resulting})
+        if resulting is not None:          # a RETURN goes back to reviewers; the customer hears only the result
+            outcome = "DECLINED" if p.kind == "DECLINE" else "ISSUED"
+            notify(conn, case.requested_by_account, "VALUATION_REVIEWED", outcome, case.id, "EVALUATION", resulting)
         c.audit(conn, "VALUATION_REVIEW_DECIDED", "review_proposal", proposal_id,
                 after={"decision": body.decision, "resulting_evaluation_id": str(resulting) if resulting else None},
                 reason=body.reason)

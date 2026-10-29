@@ -108,6 +108,34 @@ test("the reviewer compares both parties' documents and links the co-owner", asy
   await expect(item).toHaveCount(0);
 });
 
+test("the co-owner is told in the inbox, and the notice opens the asset (WP-0025)", async ({ page }) => {
+  await signIn(page, "somchai.test", "/notifications");
+  await expect(page.getByTestId("unread-count")).toBeVisible();
+  const newest = page.getByTestId("notifications").locator("li").first().getByRole("button");
+  await expect(newest).toHaveAttribute("data-testid", "notification-ASSET_REQUEST_DECIDED-VERIFIED");
+  await expect(newest).toHaveAttribute("data-read", "false");
+  await expect(newest).toContainText("ຄຳຂໍເຊື່ອມໂຍງກັບໃບຕາດິນຂອງທ່ານໄດ້ຮັບການຍອມຮັບແລ້ວ.");
+  await newest.click();
+  await page.waitForURL(`**/assets/${asset.id}`);                                      // a granted request opens its asset
+  await page.goto("/notifications");
+  await expect(newest).toHaveAttribute("data-read", "true");
+  if (await page.getByTestId("mark-all-read").isVisible()) await page.getByTestId("mark-all-read").click();
+  await expect(page.getByTestId("mark-all-read")).toHaveCount(0);
+  await page.goto("/assets");
+  await expect(page.getByTestId("notifications-link")).toBeVisible();
+  await expect(page.getByTestId("unread-count")).toHaveCount(0);
+});
+
+test("the owner is told someone was linked to their asset, never about the request itself", async ({ page }) => {
+  await signIn(page, "noy.test", "/notifications");
+  const newest = page.getByTestId("notifications").locator("li").first().getByRole("button");
+  await expect(newest).toHaveAttribute("data-testid", "notification-ASSET_PARTY_ADDED-VERIFIED");
+  await expect(newest).toContainText("ມີຜູ້ກ່ຽວຂ້ອງໃໝ່ໄດ້ຮັບການກວດສອບໃນຊັບສິນໜຶ່ງຂອງທ່ານ.");
+  await expect(page.getByTestId("notifications")).not.toContainText("ຄຳຂໍເຊື່ອມໂຍງ");
+  await newest.click();
+  await page.waitForURL(`**/assets/${asset.id}`);
+});
+
 test("the co-owner is now linked and both parties see each other", async ({ browser }) => {
   const som = await (await browser.newContext()).newPage();
   await signIn(som, "somchai.test", "/assets/requests");

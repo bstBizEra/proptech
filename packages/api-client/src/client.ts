@@ -273,6 +273,11 @@ export function createCustomerApi(
         { params: { path: { asset_id: assetId } }, body: { currency: "LAK", ...body } })),
     valuation: (id: string) =>
       run(client.GET("/api/v1/valuations/{evaluation_id}", { params: { path: { evaluation_id: id } } })),
+    // In-app notifications of decisions (WP-0025)
+    notifications: () => run(client.GET("/api/v1/notifications")),
+    markNotificationRead: (id: string) =>
+      runVoid(client.POST("/api/v1/notifications/{notification_id}/read", { params: { path: { notification_id: id } } })),
+    markAllNotificationsRead: () => runVoid(client.POST("/api/v1/notifications/read-all")),
   };
 }
 

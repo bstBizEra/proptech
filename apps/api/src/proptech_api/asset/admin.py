@@ -23,6 +23,7 @@ from proptech_api.asset.router import load_title
 from proptech_api.customer import schemas as s
 from proptech_api.customer.router import Caller, _person_party_id, _require_admin, caller, transaction
 from proptech_api.evidence.citations import cite, evidence_reference
+from proptech_api.notifications.outbox import notify
 from proptech_api.reference.db import get_connection
 
 router = APIRouter(prefix="/api/v1/admin", tags=["admin"])
@@ -90,7 +91,7 @@ def decide_claim(claim_id: uuid.UUID, body: ClaimDecisionIn, c: Caller = Depends
                  conn: Connection = Depends(get_connection)):
     _require_admin(c)
     with transaction(conn):
-        row = conn.execute(text("""SELECT id, asset_id, party_id, role, status FROM asset.party_relationship
+        row = conn.execute(text("""SELECT id, asset_id, party_id, role, status, created_by_account FROM asset.party_relationship
                                    WHERE id = :r FOR UPDATE"""), {"r": claim_id}).first()
         if row is None:
             raise HTTPException(status_code=404, detail="claim not found")
@@ -118,6 +119,16 @@ def decide_claim(claim_id: uuid.UUID, body: ClaimDecisionIn, c: Caller = Depends
         c.audit(conn, "ASSET_CLAIM_DECIDED", "asset_relationship", claim_id, before={"status": row.status},
                 after={"status": new_status, "role": row.role, "evidence_ref": ev,
                        "evidence_document_ids": [str(d) for d in body.evidence_document_ids]}, reason=body.reason)
+        # A request on an existing asset is told apart: refused, it must not reveal which asset it was.
+        notify(conn, row.created_by_account, "ASSET_REQUEST_DECIDED" if row.status == "REQUESTED" else "ASSET_CLAIM_DECIDED",
+               new_status, claim_id, "ASSET", row.asset_id)
+        if row.status == "REQUESTED" and new_status == "VERIFIED":
+            # Everyone already linked learns that someone joined their asset (AB-01: a wrongful link is seen at once).
+            for (acct,) in conn.execute(text("""SELECT DISTINCT created_by_account FROM asset.party_relationship
+                                                WHERE asset_id = :a AND status IN ('CLAIMED', 'VERIFIED') AND id <> :r
+                                                AND created_by_account <> :req"""),
+                                        {"a": row.asset_id, "r": claim_id, "req": row.created_by_account}):
+                notify(conn, acct, "ASSET_PARTY_ADDED", "VERIFIED", claim_id, "ASSET", row.asset_id)
     name = conn.execute(text("""SELECT COALESCE(pe.name_lo, o.legal_name_lo) FROM customer.party p
                                 LEFT JOIN customer.person pe ON pe.party_id = p.id
                                 LEFT JOIN customer.organization o ON o.party_id = p.id WHERE p.id = :p"""),

@@ -1,0 +1,29 @@
+/** In-app notifications (WP-0025): where each one leads and which catalog message it shows — shared by web and mobile. */
+import type { components } from "./schema";
+
+export type AppNotification = components["schemas"]["Notification"];
+export type NotificationInbox = components["schemas"]["Inbox"];
+
+/** Kinds × outcomes the API can produce; anything else falls back to a generic line. */
+export const NOTIFICATION_MESSAGES = [
+  "ASSET_CLAIM_DECIDED_VERIFIED", "ASSET_CLAIM_DECIDED_REJECTED", "ASSET_CLAIM_DECIDED_ENDED",
+  "ASSET_REQUEST_DECIDED_VERIFIED", "ASSET_REQUEST_DECIDED_REJECTED", "ASSET_PARTY_ADDED_VERIFIED",
+  "MANDATE_DECIDED_VERIFIED", "MANDATE_DECIDED_REJECTED", "MANDATE_DECIDED_REVOKED",
+  "VALUATION_REVIEWED_ISSUED", "VALUATION_REVIEWED_DECLINED",
+] as const;
+export type NotificationMessageKey = `ntf_${(typeof NOTIFICATION_MESSAGES)[number]}` | "ntf_OTHER";
+
+export function notificationKey(n: Pick<AppNotification, "kind" | "outcome">): NotificationMessageKey {
+  const code = `${n.kind}_${n.outcome}`;
+  return (NOTIFICATION_MESSAGES as readonly string[]).includes(code) ? (`ntf_${code}` as NotificationMessageKey) : "ntf_OTHER";
+}
+
+/** Same paths on web and mobile. Without a link (a refusal), go to the list the person can still see. */
+export function notificationHref(n: Pick<AppNotification, "kind" | "link_type" | "link_id">): string {
+  if (n.link_id && n.link_type === "ASSET") return `/assets/${n.link_id}`;
+  if (n.link_id && n.link_type === "EVALUATION") return `/valuations/${n.link_id}`;
+  if (n.link_id && n.link_type === "ORGANIZATION") return `/organizations/${n.link_id}`;
+  if (n.kind === "ASSET_REQUEST_DECIDED") return "/assets/requests";
+  if (n.kind === "MANDATE_DECIDED") return "/organizations";
+  return "/assets";
+}

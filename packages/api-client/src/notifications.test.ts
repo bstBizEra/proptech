@@ -1,0 +1,22 @@
+import { describe, expect, it } from "vitest";
+
+import { notificationHref, notificationKey } from "./notifications";
+
+const n = (kind: string, outcome: string, link_type: string | null = null, link_id: string | null = null) =>
+  ({ kind, outcome, link_type, link_id }) as never;
+
+describe("notifications", () => {
+  it("links only to what the person can open, and refusals to the list they still see", () => {
+    expect(notificationHref(n("ASSET_REQUEST_DECIDED", "VERIFIED", "ASSET", "a1"))).toBe("/assets/a1");
+    expect(notificationHref(n("ASSET_REQUEST_DECIDED", "REJECTED"))).toBe("/assets/requests");
+    expect(notificationHref(n("ASSET_CLAIM_DECIDED", "REJECTED"))).toBe("/assets");
+    expect(notificationHref(n("VALUATION_REVIEWED", "DECLINED", "EVALUATION", "e1"))).toBe("/valuations/e1");
+    expect(notificationHref(n("MANDATE_DECIDED", "VERIFIED", "ORGANIZATION", "o1"))).toBe("/organizations/o1");
+    expect(notificationHref(n("MANDATE_DECIDED", "REVOKED"))).toBe("/organizations");
+  });
+
+  it("maps kind × outcome to a catalog key, unknown pairs to a generic one", () => {
+    expect(notificationKey(n("VALUATION_REVIEWED", "ISSUED"))).toBe("ntf_VALUATION_REVIEWED_ISSUED");
+    expect(notificationKey(n("ASSET_REQUEST_DECIDED", "ENDED"))).toBe("ntf_OTHER");
+  });
+});

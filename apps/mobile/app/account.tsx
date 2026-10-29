@@ -3,6 +3,7 @@ import { useRouter } from "expo-router";
 import { Pressable, Text } from "react-native";
 
 import { AccountScreen } from "../src/AccountScreen";
+import { NotificationsLink } from "../src/NotificationsScreen";
 import { styles } from "../src/ui";
 
 function Links({ lang }: { lang: Lang }) {
@@ -13,7 +14,7 @@ function Links({ lang }: { lang: Lang }) {
       <Text style={styles.link}>{t(lang, key)}</Text>
     </Pressable>
   );
-  return <>{go("/profile", "navProfile")}{go("/organizations", "navOrganizations")}{go("/assets", "navAssets")}{go("/invitations/accept", "haveCode")}</>;
+  return <><NotificationsLink />{go("/profile", "navProfile")}{go("/organizations", "navOrganizations")}{go("/assets", "navAssets")}{go("/invitations/accept", "haveCode")}</>;
 }
 
 export default function Account() {

@@ -1,0 +1,28 @@
+"use client";
+
+import type { NotificationInbox } from "@proptech/api-client";
+import { t, type Lang } from "@proptech/i18n";
+import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
+
+import { bff } from "./bff";
+
+/** Header link to the inbox with the unread count; refreshed on every navigation (no polling loop). */
+export function NotificationsBell({ lang }: { lang: Lang }) {
+  const pathname = usePathname();
+  const [unread, setUnread] = useState(0);
+  useEffect(() => {
+    void bff<NotificationInbox>("notifications").then((r) => setUnread(r.ok ? r.data.unread : 0));
+  }, [pathname]);
+  return (
+    <a href="/notifications" data-testid="notifications-link" className="rounded-md px-3 py-1.5 underline">
+      {t(lang, "navNotifications")}
+      {unread > 0 && (
+        <span data-testid="unread-count" aria-label={`${unread} ${t(lang, "unreadNotifications")}`}
+          className="ml-1 rounded-full bg-[var(--pt-brand)] px-2 py-0.5 text-xs font-semibold text-[var(--pt-brand-ink)] no-underline">
+          {unread}
+        </span>
+      )}
+    </a>
+  );
+}
