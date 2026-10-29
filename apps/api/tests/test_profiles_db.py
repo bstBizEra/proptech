@@ -214,3 +214,68 @@ def test_concurrent_duplicate_registration_is_a_clean_409(noy, other, monkeypatc
     org2 = other.create_org(reg="RACE-2").json()
     r = other.patch(f"/api/v1/organizations/{org2['id']}", json={"registration_number": "race-1"})
     assert r.status_code == 409
+
+
+def test_two_first_profile_saves_at_once_make_one_profile(engine) -> None:
+    """Committed data, two real sessions (WP-0029): a phone and a laptop onboarding the same account at the
+    same moment. The second save waits for the first, then updates it; never a 500, a second person or an
+    orphan party."""
+    import threading
+    import time
+    import uuid
+
+    from proptech_api.customer import schemas as s
+    from proptech_api.customer.router import Caller, put_profile
+    from proptech_api.identity.accounts import Account
+    from proptech_api.identity.tokens import Principal
+
+    sub = f"race-{uuid.uuid4().hex[:8]}"
+    with engine.begin() as setup:
+        acct = setup.execute(text("""INSERT INTO identity_projection.account (issuer, subject, status, preferred_language)
+                                     VALUES ('test', :s, 'ACTIVE', 'lo') RETURNING id"""), {"s": sub}).scalar()
+        for doc, ver in CURRENT_DOCUMENTS.items():
+            setup.execute(text("INSERT INTO customer.consent (account_id, document, document_version) VALUES (:a, :d, :v)"),
+                          {"a": acct, "d": doc, "v": ver})
+    c = Caller(Principal(issuer="test", subject=sub, roles=frozenset({"customer"}), contact_verified=True,
+                         preferred_language="lo"), Account(id=acct, status="ACTIVE", preferred_language="lo"), None)
+    second: dict = {}
+    try:
+        with engine.connect() as phone, engine.connect() as laptop:
+            laptop.execute(text("SET lock_timeout = '10s'"))
+            laptop.commit()
+            first = phone.begin()
+            put_profile(s.PersonIn(name_lo="ນາງ ນ້ອຍ ທົດສອບ"), c, phone)           # created, not yet committed
+
+            def save_on_laptop() -> None:
+                try:
+                    second["result"] = put_profile(s.PersonIn(name_lo="ນາງ ນ້ອຍ ສອງ"), c, laptop)
+                    laptop.commit()
+                except Exception as e:  # noqa: BLE001 — the test reports whatever the race produced
+                    second["error"] = e
+
+            t = threading.Thread(target=save_on_laptop)
+            t.start()
+            time.sleep(0.5)                                                       # the laptop is now racing the phone
+            first.commit()
+            t.join(15)
+            assert not t.is_alive(), "the second save never finished"
+        assert "error" not in second, f"second first-time save failed: {second.get('error')!r}"
+        with engine.connect() as check:
+            people = check.execute(text("SELECT party_id, name_lo FROM customer.person WHERE account_id = :a"),
+                                   {"a": acct}).all()
+            parties = check.execute(text("SELECT count(*) FROM customer.party WHERE created_by_account = :a"),
+                                    {"a": acct}).scalar()
+            actions = check.execute(text("""SELECT action FROM audit.audit_event WHERE actor_account_id = :a
+                                            ORDER BY occurred_at"""), {"a": acct}).scalars().all()
+        assert len(people) == 1 and people[0].name_lo == "ນາງ ນ້ອຍ ສອງ"           # one person, the later save wins
+        assert parties == 1                                                         # no orphan party
+        assert [a for a in actions if a.startswith("PERSON_PROFILE")] == ["PERSON_PROFILE_CREATED", "PERSON_PROFILE_UPDATED"]
+    finally:
+        with engine.begin() as cleanup:                       # test-only: lift the append-only guard to remove fixtures
+            cleanup.execute(text("ALTER TABLE audit.audit_event DISABLE TRIGGER USER"))
+            cleanup.execute(text("DELETE FROM audit.audit_event WHERE actor_account_id = :a"), {"a": acct})
+            cleanup.execute(text("ALTER TABLE audit.audit_event ENABLE TRIGGER USER"))
+            cleanup.execute(text("DELETE FROM customer.person WHERE account_id = :a"), {"a": acct})
+            cleanup.execute(text("DELETE FROM customer.party WHERE created_by_account = :a"), {"a": acct})
+            cleanup.execute(text("DELETE FROM customer.consent WHERE account_id = :a"), {"a": acct})
+            cleanup.execute(text("DELETE FROM identity_projection.account WHERE id = :a"), {"a": acct})

@@ -136,6 +136,9 @@ def get_profile(c: Caller = Depends(caller), conn: Connection = Depends(get_conn
 def put_profile(body: s.PersonIn, c: Caller = Depends(caller),
                 conn: Connection = Depends(get_connection)) -> s.Person:
     with transaction(conn):
+        # One save per account at a time: two first-time saves (a phone and a laptop) would otherwise both
+        # see no person and both insert. The second now waits, then updates what the first created.
+        conn.execute(text("SELECT 1 FROM identity_projection.account WHERE id = :a FOR UPDATE"), {"a": c.account.id})
         _require_consents(conn, c)
         values = body.model_dump()
         existing = _load_person(conn, c.account.id)
