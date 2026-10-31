@@ -25,9 +25,10 @@
   "refreshTokenMaxReuse": 0,
   "internationalizationEnabled": true,
   "supportedLocales": [
+    "lo",
     "en"
   ],
-  "defaultLocale": "en",
+  "defaultLocale": "lo",
   "roles": {
     "realm": [
       {
@@ -188,5 +189,6 @@
         "post.logout.redirect.uris": "proptech://auth/logout"
       }
     }
-  ]
+  ],
+  "loginTheme": "proptech"
 }

@@ -204,6 +204,7 @@ jobs:
             -e KC_BOOTSTRAP_ADMIN_USERNAME=admin -e KC_BOOTSTRAP_ADMIN_PASSWORD \
             -e PROPTECH_WEB_CLIENT_SECRET -e PROPTECH_DEV_USER_PASSWORD -e PROPTECH_WEB_ORIGIN \
             -v /tmp/kc-import:/opt/keycloak/data/import:ro \
+            -v "$PWD/infrastructure/keycloak/themes/proptech:/opt/keycloak/themes/proptech:ro" \
             docker.io/keycloak/keycloak:26.8.1@sha256:a78d6b79572168cb25886b80a8b5b8d4ed4390743e3eecb810538683e209dd6b \
             start-dev --import-realm --hostname=http://localhost:8080
           for i in $(seq 1 90); do curl -fsS -o /dev/null "$OIDC_ISSUER/.well-known/openid-configuration" && exit 0; sleep 2; done

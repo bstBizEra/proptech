@@ -1,0 +1,23 @@
+/* PropTech login theme (WP-0032): Lao script first, then the PatternFly default stack. */
+@font-face {
+  font-family: "Noto Sans Lao";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../fonts/noto-sans-lao-lao-400-normal.woff2") format("woff2");
+  unicode-range: U+0E81-0EDF, U+200C-200D, U+25CC;
+}
+@font-face {
+  font-family: "Noto Sans Lao";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("../fonts/noto-sans-lao-lao-700-normal.woff2") format("woff2");
+  unicode-range: U+0E81-0EDF, U+200C-200D, U+25CC;
+}
+:root {
+  --pf-v5-global--FontFamily--text: "Noto Sans Lao", "RedHatText", "Overpass", overpass, helvetica, arial, sans-serif;
+  --pf-v5-global--FontFamily--heading: "Noto Sans Lao", "RedHatDisplay", "Overpass", overpass, helvetica, arial, sans-serif;
+}
+/* Lao has tall stacked vowels and tone marks: give lines room so they are not clipped. */
+html[lang="lo"] body { line-height: 1.7; }

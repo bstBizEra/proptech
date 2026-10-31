@@ -98,6 +98,7 @@ services:
     volumes:
       - ../keycloak/realm/proptech-realm.json:/opt/keycloak/data/import/proptech-realm.json:ro
       - ../keycloak/dev/proptech-users-0.json:/opt/keycloak/data/import/proptech-users-0.json:ro # dev only
+      - ../keycloak/themes/proptech:/opt/keycloak/themes/proptech:ro # Lao + English login pages (WP-0032)
 
 volumes:
   pgdata:

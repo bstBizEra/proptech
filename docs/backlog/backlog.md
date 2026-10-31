@@ -31,7 +31,7 @@
 | S-E1-02 | Registration endpoint + consent record + Lao/English preference | FR-REG-01 | E2E create; consent persisted |
 | S-E1-03 | Contact verification flow (dev-mode channel until EF-08) | FR-REG-02 | unverified-cannot-act test |
 | S-E1-04 | Login, sessions/tokens per C-2 ruling, lockout 5/15min | FR-REG-04 | 6th-attempt-locked test — **DONE (WP-0012)**: OIDC web BFF + mobile PKCE; lockout verified at IdP |
-| S-E1-05 | Lao login theme for the IdP (messages + fonts) | NFR-I18-01, C-8 | Lao rendering on login/registration pages |
+| S-E1-05 | Lao login theme for the IdP (messages + fonts) | NFR-I18-01, C-8 | Lao rendering on login/registration pages — **DONE (WP-0032)** sign-in journeys in Lao by default, English on request; registration pages follow with S-E1-06 |
 | S-E1-06 | Registration fields per FR-REG-01 (username + mobile number, optional email) in the IdP user profile; SMS OTP when EF-08 resolves | FR-REG-01/02, C-8 | registration E2E; unverified-cannot-create-asset test |
 | S-E2-01 | Individual profile CRUD, Lao-text byte-exact, geo-FK address | FR-PRO-01 | round-trip + Lao preservation test — **DONE (WP-0013)**; concurrent first save made safe (WP-0029) |
 | S-E2-02 | Verification levels + evidence-linked level decisions | FR-PRO-03 | self-escalation-rejected test — **DONE (WP-0013)**, API; admin console next |

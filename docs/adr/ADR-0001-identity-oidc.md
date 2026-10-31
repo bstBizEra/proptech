@@ -67,7 +67,7 @@ TF-001 §17 still prohibits a PropTech-local identity authority, and that stays 
 ## Consequences / open items
 
 - **Operator decision (R3/system-of-record):** confirm Keycloak or name another production IdP. This blocks *production activation* only.
-- **NFR-I18-01 gap:** Keycloak has no Lao message bundle, so the login pages are English for now. Follow-up: a Lao login theme (S-E1-05).
+- **NFR-I18-01:** Keycloak has no Lao message bundle. **Resolved for sign-in by WP-0032:** the `proptech` login theme (`infrastructure/keycloak/themes/proptech`) extends `keycloak.v2`, declares `lo`, translates the sign-in journeys (other keys fall back to English) and vendors Noto Sans Lao; the realm defaults to Lao. Native-speaker review of the wording is open (TCP-C3).
 - **FR-REG-02 contact verification:** email verification needs SMTP, and SMS OTP for Lao numbers needs EF-08 (provider + credentials). Until then the projection stays `PENDING_VERIFICATION` for unverified users. Asset creation will require `ACTIVE`.
 - **FR-REG-01 consent:** the terms/privacy acceptance record belongs with the profile slice (VS-3). This ADR does not claim it.
 - The web session cookie holds the tokens (encrypted). If cookie size becomes a problem, move to a Redis-backed session id (Redis is in the frozen stack).

@@ -14,5 +14,9 @@ Secrets are **never** in these files: Keycloak substitutes `${ENV}` placeholders
 import time. Required variables: `PROPTECH_WEB_CLIENT_SECRET`, `PROPTECH_WEB_ORIGIN`
 (e.g. `http://localhost:3000`), and for dev users `PROPTECH_DEV_USER_PASSWORD`.
 
-Production gaps tracked in ADR-0001: Lao login theme (NFR-I18-01), SMS OTP for Lao
+Login theme: `themes/proptech` (WP-0032) gives the sign-in pages in Lao (default) and English. Mount it at
+`/opt/keycloak/themes/proptech` (compose and CI do). Messages are in `themes/proptech/login/messages/`;
+`themes/reference/` holds the English originals the tests compare against — regenerate it when upgrading Keycloak.
+
+Production gaps tracked in ADR-0001: SMS OTP for Lao
 mobile numbers (EF-08), SMTP for email verification, Keycloak on PostgreSQL with HA.
