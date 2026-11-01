@@ -208,3 +208,50 @@ def test_reading_staff_roles_leaves_no_open_transaction(engine) -> None:
                             {"a": acct, "r": str(acct)})
             cleanup.execute(text("ALTER TABLE audit.audit_event ENABLE TRIGGER USER"))
             cleanup.execute(text("DELETE FROM identity_projection.account WHERE id = :a"), {"a": acct})
+
+
+# --- the person is told (WP-0034) ---------------------------------------------------------------
+
+def inbox(user) -> list[tuple]:
+    return [(n["kind"], n["outcome"], n["link_type"], n["link_id"])
+            for n in user.get("/api/v1/notifications").json()["items"]]
+
+
+def test_the_person_is_told_when_the_role_is_granted_and_when_it_is_removed(admin, admin2, candidate, conn) -> None:
+    grant = propose(admin, candidate).json()
+    assert inbox(candidate) == []                                          # a proposal alone tells no one
+    decide(admin2, grant["id"])
+    assert inbox(candidate) == [("STAFF_ROLE_DECIDED", "VERIFIED", None, None)]
+    assert admin.post(f"{URL}/{grant['id']}/revoke", json={"reason": "left the desk"}).status_code == 200
+    assert inbox(candidate) == [("STAFF_ROLE_DECIDED", "REVOKED", None, None), ("STAFF_ROLE_DECIDED", "VERIFIED", None, None)]
+    assert inbox(admin) == [] and inbox(admin2) == []                      # administrators are not notified
+    raw = candidate.get("/api/v1/notifications").text
+    assert "appointment letter" not in raw and "left the desk" not in raw   # codes only, never the reasons
+    subjects = conn.execute(text("SELECT DISTINCT subject_id FROM outbox.notification WHERE kind = 'STAFF_ROLE_DECIDED'")).scalars().all()
+    assert [str(s) for s in subjects] == [grant["id"]]
+
+
+def test_a_rejected_proposal_is_not_announced(admin, admin2, candidate) -> None:
+    grant = propose(admin, candidate).json()
+    decide(admin2, grant["id"], "REJECT", "not yet licensed")
+    assert inbox(candidate) == []
+
+
+def test_a_refused_decision_notifies_no_one(admin, candidate) -> None:
+    grant = propose(admin, candidate).json()
+    assert decide(admin, grant["id"]).status_code == 403                  # maker-checker refusal
+    assert inbox(candidate) == []
+
+
+def test_the_grant_and_its_notification_commit_together(admin, admin2, candidate, monkeypatch) -> None:
+    from proptech_api.staff import router as staff
+
+    def broken(*a, **kw):
+        raise RuntimeError("outbox unavailable")
+    grant = propose(admin, candidate).json()
+    monkeypatch.setattr(staff, "notify", broken)
+    with pytest.raises(RuntimeError):
+        decide(admin2, grant["id"])
+    monkeypatch.undo()
+    assert "valuation_officer" not in roles(candidate)                     # no role without its notification
+    assert admin.get(URL).json()[0]["status"] == "PROPOSED"

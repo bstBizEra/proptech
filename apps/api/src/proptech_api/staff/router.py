@@ -23,6 +23,7 @@ from sqlalchemy.exc import IntegrityError
 
 from proptech_api.customer.router import Caller, _require_admin, caller, transaction
 from proptech_api.customer.schemas import Strict
+from proptech_api.notifications.outbox import notify
 from proptech_api.reference.db import get_connection
 
 router = APIRouter(prefix="/api/v1/admin", tags=["admin-staff"])
@@ -145,6 +146,8 @@ def decide(grant_id: uuid.UUID, body: StaffGrantDecisionIn, c: Caller = Depends(
                              WHERE id = :g"""), {"s": status, "me": c.account.id, "why": body.reason, "g": grant_id})
         c.audit(conn, "STAFF_ROLE_APPROVED" if status == "ACTIVE" else "STAFF_ROLE_REJECTED", "staff_role_grant",
                 grant_id, before={"status": "PROPOSED"}, after={"status": status}, reason=body.reason)
+        if status == "ACTIVE":      # a rejected proposal is not notified: the person was never told of it (WP-0034)
+            notify(conn, row.account_id, "STAFF_ROLE_DECIDED", "VERIFIED", grant_id)
     return _grant(conn, c, grant_id)
 
 
@@ -162,4 +165,5 @@ def revoke(grant_id: uuid.UUID, body: StaffGrantRevokeIn, c: Caller = Depends(ca
                      {"me": c.account.id, "why": body.reason, "g": grant_id})
         c.audit(conn, "STAFF_ROLE_REVOKED", "staff_role_grant", grant_id,
                 before={"status": "ACTIVE"}, after={"status": "REVOKED"}, reason=body.reason)
+        notify(conn, row.account_id, "STAFF_ROLE_DECIDED", "REVOKED", grant_id)
     return _grant(conn, c, grant_id)

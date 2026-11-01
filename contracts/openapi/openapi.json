@@ -2503,7 +2503,8 @@
               "ASSET_REQUEST_DECIDED",
               "ASSET_PARTY_ADDED",
               "MANDATE_DECIDED",
-              "VALUATION_REVIEWED"
+              "VALUATION_REVIEWED",
+              "STAFF_ROLE_DECIDED"
             ],
             "title": "Kind",
             "type": "string"

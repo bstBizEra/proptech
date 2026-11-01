@@ -13,10 +13,14 @@ describe("notifications", () => {
     expect(notificationHref(n("VALUATION_REVIEWED", "DECLINED", "EVALUATION", "e1"))).toBe("/valuations/e1");
     expect(notificationHref(n("MANDATE_DECIDED", "VERIFIED", "ORGANIZATION", "o1"))).toBe("/organizations/o1");
     expect(notificationHref(n("MANDATE_DECIDED", "REVOKED"))).toBe("/organizations");
+    expect(notificationHref(n("STAFF_ROLE_DECIDED", "VERIFIED"))).toBe("/account");
+    expect(notificationHref(n("STAFF_ROLE_DECIDED", "REVOKED"))).toBe("/account");
   });
 
   it("maps kind × outcome to a catalog key, unknown pairs to a generic one", () => {
     expect(notificationKey(n("VALUATION_REVIEWED", "ISSUED"))).toBe("ntf_VALUATION_REVIEWED_ISSUED");
     expect(notificationKey(n("ASSET_REQUEST_DECIDED", "ENDED"))).toBe("ntf_OTHER");
+    expect(notificationKey(n("STAFF_ROLE_DECIDED", "VERIFIED"))).toBe("ntf_STAFF_ROLE_DECIDED_VERIFIED");
+    expect(notificationKey(n("STAFF_ROLE_DECIDED", "REJECTED"))).toBe("ntf_OTHER");
   });
 });

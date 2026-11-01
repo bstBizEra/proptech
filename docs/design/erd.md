@@ -397,9 +397,9 @@ erDiagram
     outbox_notification {
         uuid id PK
         uuid recipient_account FK
-        text kind "ASSET_CLAIM_DECIDED | ASSET_REQUEST_DECIDED | ASSET_PARTY_ADDED | MANDATE_DECIDED | VALUATION_REVIEWED"
+        text kind "ASSET_CLAIM_DECIDED | ASSET_REQUEST_DECIDED | ASSET_PARTY_ADDED | MANDATE_DECIDED | VALUATION_REVIEWED | STAFF_ROLE_DECIDED (0015)"
         text outcome "VERIFIED | REJECTED | ENDED | REVOKED | ISSUED | DECLINED"
-        uuid subject_id "relationship, mandate or review case"
+        uuid subject_id "relationship, mandate, review case or staff role grant"
         text link_type "ASSET | EVALUATION | ORGANIZATION, null on refusals"
         uuid link_id
         timestamptz created_at

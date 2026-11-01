@@ -1,0 +1,56 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0034
+stage: 8
+objective: "Tell a person, in their inbox and on their phone, when they are made a valuation officer and when that role is removed."
+outcome: "A person whose valuation officer role is approved or removed learns it at once in Lao or English on web and mobile, without seeing any administrator's reasons, and the notice leads to their account page."
+problem: "Staff role grants (WP-0031) take effect silently: a new officer did not know the valuation desk was open to them, and a removed officer only found out when the desk refused them. Operator directive 2026-11-01: 'start the staff role notifications' (candidate named in ROUND-0029/0030)."
+scope:
+  in:
+    - "database/migrations/versions/0015_staff_role_notifications.py: kind STAFF_ROLE_DECIDED in outbox.notification; downgrade refuses while such rows exist (notifications are permanent)"
+    - "staff/router.py: approval writes STAFF_ROLE_DECIDED/VERIFIED and removal STAFF_ROLE_DECIDED/REVOKED to the person granted, in the decision's transaction; no link; rejection writes nothing"
+    - "notifications/outbox.py Kind; OpenAPI enum (additive); api-client message keys and /account destination; Lao and English messages"
+    - "tests: test_staff_grants_db.py +4 (grant and removal told, codes only, administrators not told; rejection not announced; refused decision notifies no one; grant and notification commit together); api-client unit cases; staff-roles E2E checks both notifications in Lao"
+  out:
+    - "Notifying the proposer or other administrators (they act in the console)"
+    - "Notifying a person of a proposal or a rejected proposal (internal deliberation; see migration docstring)"
+    - "Push delivery activation (EAS credentials, WP-0026)"
+requirements: ["FR-NTF-01", "S-E8-02", "NFR-SEC-02"]
+risks:
+  - "RISK: the notice discloses administrators' reasons or names — mitigated: codes only (kind, outcome); test asserts reasons are absent"
+  - "RISK: a role granted without its notice or the reverse — mitigated: same transaction; failure-injection test shows the grant rolls back"
+  - "RISK: a downgrade breaks on permanent rows — mitigated: downgrade refuses with a clear message; checked on a scratch database"
+authority:
+  risk_class: R2
+  grant: "Operator directive 2026-11-01 ('start the staff role notifications'). Additive CHECK change on a shared table and two producer calls; no change to who can grant roles or what roles allow."
+  protected_surfaces_touched: ["outbox.notification kind constraint (migration 0015)", "staff role decision and revocation endpoints", "OpenAPI Notification.kind enum (additive)"]
+roles:
+  proposer: "Product Strategist (round 29/30 next-action list) (this runtime)"
+  implementer: "Implementation Agent — migration, producer, clients (this runtime)"
+  reviewer: "Deterministic gates: 4 DB tests with 5/5 mutants killed; downgrade refusal on a scratch database; full API, mobile and web E2E suites"
+  verifier: "CI db-tests, clients and web-e2e on the pushed revision — blocked while GitHub Actions does not start"
+  conflict_analysis: "Single runtime; independence from deterministic gates and the pending CI run."
+dependencies:
+  - ref: "WP-0025 notifications (outbox.notification, inbox, clients)"
+    status: MET
+  - ref: "WP-0031 staff role management"
+    status: MET
+  - ref: "GitHub Actions for CI verification"
+    status: BLOCKED
+budget:
+  timebox: "one advancement round"
+  retry_limit: 3
+  circuit_breaker: "Any notification carrying free text, or any grant committed without its notification, aborts merge"
+acceptance_criteria:
+  - "Approval of a grant gives the person exactly one STAFF_ROLE_DECIDED/VERIFIED notification; removal one REVOKED; no link"
+  - "A proposal, a rejection and a refused decision notify no one; administrators are not notified"
+  - "The notification text contains no administrator reason; web and mobile render it in Lao and English and lead to /account"
+  - "If the notification cannot be written, the grant is not recorded"
+  - "Full API, mobile and web E2E suites pass"
+evidence_obligations:
+  - "ROUND-0031 totals; mutation results; E2E results; CI run ids when Actions returns"
+rollback: "git revert; alembic downgrade 0014 only while no STAFF_ROLE_DECIDED rows exist (otherwise keep 0015 and revert the producer calls)"
+completion_conditions:
+  - "Acceptance criteria pass on the pushed revision with all CI jobs green"
+invalidation_conditions:
+  - "A new staff role or a new grant transition without a decided notification policy"
+status: IN_PROGRESS

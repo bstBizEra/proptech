@@ -60,6 +60,13 @@ test("a second administrator approves and the candidate gets the valuation desk"
   await signIn(candidate, "candidate.test", "/valuer");
   await expect(candidate.getByTestId("queue-valuations")).toBeAttached();
   await expect(candidate.getByTestId("valuer-link")).toBeVisible();
+
+  // WP-0034: the person is told, in Lao, without the administrators' reasons; the notification leads to their account.
+  await candidate.goto("/notifications");
+  const granted = candidate.getByTestId("notification-STAFF_ROLE_DECIDED-VERIFIED");
+  await expect(granted).toContainText("ທ່ານເປັນເຈົ້າໜ້າທີ່ປະເມີນມູນຄ່າແລ້ວ.");
+  await expect(granted).not.toContainText("Appointment letter seen");
+  await expect(granted).toHaveAttribute("data-href", "/account");
 });
 
 test("any administrator removes the role at once", async ({ browser }) => {
@@ -74,4 +81,9 @@ test("any administrator removes the role at once", async ({ browser }) => {
   await signIn(candidate, "candidate.test", "/valuer");
   await expect(candidate.getByTestId("valuer-only")).toBeVisible();
   await expect(candidate.getByTestId("valuer-link")).toHaveCount(0);
+
+  await candidate.goto("/notifications");
+  await expect(candidate.getByTestId("notification-STAFF_ROLE_DECIDED-REVOKED"))
+    .toContainText("ບົດບາດເຈົ້າໜ້າທີ່ປະເມີນມູນຄ່າຂອງທ່ານຖືກຖອນແລ້ວ.");
+  await expect(candidate.getByTestId("notification-STAFF_ROLE_DECIDED-VERIFIED")).toHaveCount(1);
 });

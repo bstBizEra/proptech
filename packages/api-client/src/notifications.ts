@@ -10,6 +10,7 @@ export const NOTIFICATION_MESSAGES = [
   "ASSET_REQUEST_DECIDED_VERIFIED", "ASSET_REQUEST_DECIDED_REJECTED", "ASSET_PARTY_ADDED_VERIFIED",
   "MANDATE_DECIDED_VERIFIED", "MANDATE_DECIDED_REJECTED", "MANDATE_DECIDED_REVOKED",
   "VALUATION_REVIEWED_ISSUED", "VALUATION_REVIEWED_DECLINED",
+  "STAFF_ROLE_DECIDED_VERIFIED", "STAFF_ROLE_DECIDED_REVOKED",
 ] as const;
 export type NotificationMessageKey = `ntf_${(typeof NOTIFICATION_MESSAGES)[number]}` | "ntf_OTHER";
 
@@ -25,5 +26,6 @@ export function notificationHref(n: Pick<AppNotification, "kind" | "link_type" |
   if (n.link_id && n.link_type === "ORGANIZATION") return `/organizations/${n.link_id}`;
   if (n.kind === "ASSET_REQUEST_DECIDED") return "/assets/requests";
   if (n.kind === "MANDATE_DECIDED") return "/organizations";
+  if (n.kind === "STAFF_ROLE_DECIDED") return "/account";       // shows the desks the person can now open (web and mobile)
   return "/assets";
 }
