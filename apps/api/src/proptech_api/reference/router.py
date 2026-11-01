@@ -7,7 +7,8 @@ Supports the two location-selection paths every asset form needs:
    (`/locate`), and POI distances + the criteria POI level (`/poi-proximity`).
 
 Reference data is public administrative information: these GET endpoints are
-unauthenticated, read-only and expose only current rows (valid_to IS NULL).
+unauthenticated, read-only and expose only current rows (valid_to IS NULL); villages a second
+administrator rejected are left out (WP-0033).
 """
 
 from __future__ import annotations
@@ -137,7 +138,7 @@ def list_villages(
         SELECT id, village_code AS code, name_lo, name_en, verification_status,
                subdistrict_id, boundary IS NOT NULL AS has_boundary
         FROM reference.admin_village
-        WHERE district_id = :id AND valid_to IS NULL
+        WHERE district_id = :id AND valid_to IS NULL AND verification_status <> 'REJECTED'
           AND (CAST(:sub AS uuid) IS NULL OR subdistrict_id = CAST(:sub AS uuid))
           AND (CAST(:q AS text) IS NULL
                OR name_en ILIKE '%' || CAST(:q AS text) || '%'
@@ -238,7 +239,7 @@ def locate(lat: float, lon: float, conn: Connection = Depends(get_connection)) -
                ST_Distance(location::geography,
                            ST_SetSRID(ST_MakePoint(:lon, :lat), 4326)::geography) AS dist
         FROM reference.admin_village
-        WHERE district_id = :d AND valid_to IS NULL AND location IS NOT NULL
+        WHERE district_id = :d AND valid_to IS NULL AND location IS NOT NULL AND verification_status <> 'REJECTED'
         ORDER BY inside DESC, dist, id LIMIT 1
     """), {**params, "d": hit.d_id}).first()
     if village is not None and village.inside:

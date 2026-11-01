@@ -407,6 +407,34 @@ erDiagram
     }
 ```
 
+Reference-data administration (migration 0014, WP-0033):
+
+```mermaid
+erDiagram
+    reference_admin_province ||--o{ reference_admin_unit_revision : "history (unit_level province)"
+    reference_admin_district ||--o{ reference_admin_unit_revision : "history (unit_level district)"
+    reference_admin_village ||--o{ reference_admin_unit_revision : "history (unit_level village)"
+    identity_projection_account ||--o{ reference_admin_unit_revision : "changed by"
+    reference_admin_unit_revision {
+        uuid id PK
+        text unit_level "province | district | village"
+        uuid unit_id "the unit keeps its id across corrections"
+        int record_version "UNIQUE with level + unit; +1 per governed change"
+        text action "CREATED CORRECTED RETIRED VERIFIED REJECTED"
+        jsonb before "governed fields (no boundary)"
+        jsonb after
+        text reason "≥ 3 characters"
+        uuid changed_by_account FK
+        timestamptz changed_at
+    }
+```
+
+A trigger on the three unit tables refuses any change to a governed field (names, code, village point,
+validity, verification status) unless `proptech.actor` and `proptech.reason` are set for the transaction
+and `record_version` rises by one, and writes the revision itself; boundary-only refreshes by the official
+loaders pass. DELETE and TRUNCATE are refused on the units and on the revision table, which is append-only.
+Rejected villages are excluded from the public list and map pick.
+
 Push (migration 0012, WP-0026): `outbox_push_device` (account, platform, Expo token — one live owner
 per token, revoked SIGNED_OUT / NOT_REGISTERED / MOVED / LIMIT) and `outbox_push_dispatch`
 (one row per notification: PENDING → SENT / FAILED / NO_DEVICE / READ / STALE; terminal states final,
@@ -427,4 +455,5 @@ openable outcome (CHECK), so a refused link request never names its asset. Appen
 | Valuations immutable, reproducible (Inv. 11) | Snapshot + digests + `superseded_by`; result binds dataset digest and ruleset version |
 | One contributor per zone counts once (AB-09) | Enforced in aggregation (`market_dataset_member`) |
 | Notifications carry codes only; links only where openable | `outbox_notification` CHECKs + append-only trigger (WP-0025) |
+| Reference units: no silent edit, no deletion, maker-checker on verification (FR-AUD-02) | Governed-change trigger + append-only `admin_unit_revision` (0014); API maker-checker (WP-0033) |
 | OSM licence separation | `reference_poi`/`reference_main_road` isolated, `license` column |

@@ -129,8 +129,16 @@ def test_second_current_version_of_a_province_is_rejected(conn) -> None:
 
 
 def test_renamed_unit_keeps_history(conn) -> None:
-    conn.execute(text("""UPDATE reference.admin_province SET valid_to = '2026-01-01'
+    # Closing a version is a governed change (WP-0033): it needs an actor and a reason, and leaves a revision.
+    actor = conn.execute(text("""INSERT INTO identity_projection.account (issuer, subject, status)
+                                 VALUES ('test', 'geo-history', 'ACTIVE') RETURNING id""")).scalar()
+    conn.execute(text("SELECT set_config('proptech.actor', :a, true), set_config('proptech.reason', 'province renamed', true), "
+                      "set_config('proptech.action', 'RETIRED', true)"), {"a": str(actor)})
+    conn.execute(text("""UPDATE reference.admin_province SET valid_to = '2026-01-01', record_version = record_version + 1
                          WHERE iso_3166_2 = 'LA-XN' AND valid_to IS NULL"""))
+    assert conn.execute(text("""SELECT action FROM reference.admin_unit_revision r
+                                JOIN reference.admin_province p ON p.id = r.unit_id
+                                WHERE p.iso_3166_2 = 'LA-XN'""")).scalar() == "RETIRED"
     conn.execute(text("""
         INSERT INTO reference.admin_province
             (iso_3166_2, name_lo, name_en, valid_from, source_id, source_version)
