@@ -56,6 +56,21 @@ const show = (sel) => (sel.id ? `#${sel.id}` : "") + (sel.text ? ` "${sel.text}"
 export const textWithin = (nodes, box) =>
   nodes.filter((n) => n.x1 >= box.x1 && n.y1 >= box.y1 && n.x2 <= box.x2 && n.y2 <= box.y2).map((n) => n.text || n.desc).join(" ");
 
+/**
+ * Android's "… isn't responding" dialog, if it is in front: its title and the "Wait" button. A cold, software-
+ * rendered CI emulator can starve System UI, and the dialog then covers the app (CI run 42055639379: the dump held
+ * only "System UI isn't responding"). "Wait" keeps every process alive; "Close app" would kill it.
+ */
+export function systemDialog(nodes) {
+  const wait = nodes.find((n) => n.id === "android:id/aerr_wait");
+  if (!wait) return null;
+  return { title: nodes.find((n) => n.id === "android:id/alertTitle")?.text ?? "", wait };
+}
+
+/** Every system dialog the driver had to wait out, so a hang is reported, never hidden. */
+export const notes = [];
+const MAX_DISMISSALS = 5;
+
 export async function waitFor(sel, timeoutMs = 30_000) {
   const until = Date.now() + timeoutMs;
   let last;
@@ -64,6 +79,12 @@ export async function waitFor(sel, timeoutMs = 30_000) {
       last = await screen();
       const hit = last.nodes.find((n) => matches(n, sel));
       if (hit) return { node: hit, nodes: last.nodes };
+      const dialog = systemDialog(last.nodes);
+      if (dialog && notes.length < MAX_DISMISSALS) {
+        notes.push(`waited out "${dialog.title}" while looking for ${show(sel)}`);
+        await adb("shell", "input", "tap", String(dialog.wait.cx), String(dialog.wait.cy));
+        continue;
+      }
     } catch { /* uiautomator can fail while the screen is changing; try again */ }
     await sleep(1000);
   }

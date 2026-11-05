@@ -5,7 +5,7 @@
  *
  *   node e2e-android/smoke.mjs        (emulator booted, APK installed, API reachable at 10.0.2.2:8000)
  */
-import { adb, evidence, PKG, screen, tap, textWithin, waitFor } from "./driver.mjs";
+import { adb, evidence, notes, PKG, screen, tap, textWithin, waitFor } from "./driver.mjs";
 
 const VIENTIANE = { lat: "17.9757", lon: "102.6331" };
 const steps = [];
@@ -30,6 +30,7 @@ try {
   await step("launch: the home screen shows the location picker", async () => {
     await adb("shell", "pm", "grant", PKG, "android.permission.ACCESS_FINE_LOCATION");
     await adb("shell", "pm", "grant", PKG, "android.permission.ACCESS_COARSE_LOCATION");
+    await adb("shell", "am", "broadcast", "-a", "android.intent.action.CLOSE_SYSTEM_DIALOGS");   // nothing in front of the app
     await adb("shell", "am", "start", "-W", "-n", `${PKG}/.MainActivity`);
     await waitFor({ id: "use-gps" }, 120_000);                     // first start loads the bundle
   });
@@ -70,5 +71,6 @@ try {
 } catch {
   /* reported below */
 }
+for (const n of notes) console.log(`NOTE ${n}`);                    // system dialogs waited out (a slow device, or a hang)
 console.log(`\n${steps.length - failed}/${steps.length} steps passed${failed ? " — evidence in e2e-android/out" : ""}`);
 process.exit(failed ? 1 : 0);

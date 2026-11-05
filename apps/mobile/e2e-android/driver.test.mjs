@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { adb, matches, parse, textWithin } from "./driver.mjs";
+import { adb, matches, notes, parse, systemDialog, textWithin, waitFor } from "./driver.mjs";
 
 const XML = `<?xml version='1.0' encoding='UTF-8' standalone='yes' ?><hierarchy rotation="0">
 <node index="0" text="" resource-id="" class="android.widget.FrameLayout" content-desc="" bounds="[0,0][1080,2400]">
@@ -46,5 +46,48 @@ test("a device call that never answers is killed, not waited on", async () => {
   } finally {
     delete process.env.ADB_BIN;
     delete process.env.ADB_TIMEOUT_MS;
+  }
+});
+
+// The dialog the CI emulator showed in run 42055639379 (structure and ids as dumped).
+const ANR = `<?xml version='1.0' encoding='UTF-8' standalone='yes' ?><hierarchy rotation="0">
+<node index="0" text="" resource-id="" class="android.widget.FrameLayout" package="android" content-desc="" bounds="[28,975][1052,1489]">
+<node index="0" text="" resource-id="android:id/content" class="android.widget.FrameLayout" package="android" bounds="[28,975][1052,1489]">
+<node index="0" text="System UI isn't responding" resource-id="android:id/alertTitle" class="android.widget.TextView" package="android" bounds="[94,1041][986,1110]" />
+<node index="1" text="Close app" resource-id="android:id/aerr_close" class="android.widget.Button" package="android" bounds="[94,1176][986,1308]" />
+<node index="2" text="Wait" resource-id="android:id/aerr_wait" class="android.widget.Button" package="android" bounds="[94,1308][986,1440]" />
+</node></node></hierarchy>`;
+
+test("recognises Android's not-responding dialog and its Wait button (never Close app)", () => {
+  const dialog = systemDialog(parse(ANR));
+  assert.equal(dialog.title, "System UI isn't responding");
+  assert.equal(dialog.wait.text, "Wait");
+  assert.deepEqual([dialog.wait.cx, dialog.wait.cy], [540, 1374]);
+  assert.equal(systemDialog(parse(XML)), null);                                         // the app's own screen
+});
+
+test("waitFor taps Wait on the dialog, records it, and then finds the app", async () => {
+  // A fake adb: the first dump shows the dialog, later dumps show the app; taps are recorded.
+  const { writeFileSync, mkdtempSync, chmodSync, readFileSync } = await import("node:fs");
+  const { tmpdir } = await import("node:os");
+  const dir = mkdtempSync(`${tmpdir()}/fake-adb-`);
+  writeFileSync(`${dir}/anr.xml`, ANR); writeFileSync(`${dir}/app.xml`, XML);
+  writeFileSync(`${dir}/adb`, `#!/bin/sh
+case "$*" in
+  *"uiautomator dump"*) n=$(cat "${dir}/n" 2>/dev/null || echo 0); echo $((n+1)) > "${dir}/n";
+                        if [ "$n" -eq 0 ]; then cat "${dir}/anr.xml"; else cat "${dir}/app.xml"; fi ;;
+  *"input tap"*) echo "$*" >> "${dir}/taps" ;;
+esac
+`);
+  chmodSync(`${dir}/adb`, 0o755);
+  process.env.ADB_BIN = `${dir}/adb`;
+  try {
+    const { node } = await waitFor({ id: "accept" }, 10_000);
+    assert.equal(node.text, "ຍອມຮັບ & ຢືນຢັນ");
+    assert.equal(readFileSync(`${dir}/taps`, "utf8").trim(), "shell input tap 540 1374");   // Wait, not Close app
+    assert.deepEqual(notes, [`waited out "System UI isn't responding" while looking for #accept`]);
+  } finally {
+    delete process.env.ADB_BIN;
+    notes.length = 0;
   }
 });

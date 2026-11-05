@@ -70,6 +70,18 @@ The build fills the root disk (about 20 of the 25 GB free). Iteration 7 puts the
 
 The WP budget (6) is exhausted, so iterations 7–8 run under the versioned exception **EXC-0001**, recorded in WP-0027 with its owner, scope, expiry and compensating control. Every iteration so far has cleared a distinct, evidenced stage. If iteration 8 fails, the WP stops and the platform constraint is reported. The operator may revoke the exception.
 
+### Smoke on the old layout (run 42055639379, `cf8ab6d`) → iteration 8
+
+On this commit the runner survived and the build passed (26 min, with the emulator booting alongside). The emulator booted in 141 s, the APK installed, and the app started: the API logged `GET /reference/provinces` and `boundaries` (200) from the emulator. The smoke then failed in step 1: `#use-gps` was not on screen within 120 s.
+
+The view dump held only Android's **"System UI isn't responding"** dialog (`android:id/aerr_wait`, "Wait" / "Close app"). The emulator was starved of CPU and the dialog covered the app.
+
+Iteration 8 (still under EXC-0001):
+- The driver recognises the dialog and taps **Wait** (never "Close app"), at most 5 times, and prints every such wait as a `NOTE`, so a real hang stays visible.
+- The smoke broadcasts `CLOSE_SYSTEM_DIALOGS` before launch.
+- The emulator gets 4 cores, since it no longer competes with the build.
+- The driver unit tests grow from 4 to 6, using a fake `adb` that replays the CI dialog; all 4 mutants are killed.
+
 ## Open items
 
 | Class | Item | Release condition |
