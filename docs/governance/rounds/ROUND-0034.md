@@ -82,6 +82,16 @@ Iteration 8 (still under EXC-0001):
 - The emulator gets 4 cores, since it no longer competes with the build.
 - The driver unit tests grow from 4 to 6, using a fake `adb` that replays the CI dialog; all 4 mutants are killed.
 
+### Web E2E on `672c360` (run 42060469359): one desktop failure, cause not yet provable
+
+- **Result:** `[desktop] location-picker.spec.ts:38` (map pick) failed; it passed on mobile-web in the same run, and 71/72 passed overall. The suggestion never appeared within 5 s.
+- **Page at failure:** "Finding location…", so the click was received and `pick()` started a `locate` request.
+- **Server side:** the API logged no `locate` for that test, even afterwards, and there were no proxy or 5xx errors.
+- **Hypothesis rejected:** connection-pool saturation by map tiles. The style has no tile server; only two GeoJSON requests go to the same origin.
+- **Bounded evidence step:** the map-pick test now records the browser's own view of reference-API traffic (sent, finished with status, or failed with the browser's error text, with timings) and puts it in the failure message. Verified locally by forcing a failure.
+
+No speculative fix and no timeout increase until the record shows where the request stalls. One more failure gives the evidence; a pass leaves the item open with the instrumentation in place.
+
 ## Open items
 
 | Class | Item | Release condition |

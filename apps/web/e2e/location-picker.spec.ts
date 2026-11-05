@@ -9,6 +9,30 @@ async function mapReady(page: Page) {
   });
 }
 
+/**
+ * The browser's own record of reference-API traffic (WP-0037 evidence): CI run 42060469359 showed "Finding
+ * location…" with no /reference/locate request reaching the API, and the server logs cannot say whether the
+ * browser sent it, the proxy dropped it, or it was still pending. On failure this record goes into the error.
+ */
+function recordReferenceTraffic(page: Page) {
+  const t0 = Date.now();
+  const log: string[] = [];
+  const at = () => `+${((Date.now() - t0) / 1000).toFixed(2)}s`;
+  const mine = (url: string) => url.includes("/api/v1/reference/");
+  page.on("request", (r) => { if (mine(r.url())) log.push(`${at()} → ${r.method()} ${new URL(r.url()).pathname}${new URL(r.url()).search}`); });
+  page.on("requestfinished", async (r) => {
+    if (mine(r.url())) log.push(`${at()} ← ${(await r.response())?.status() ?? "?"} ${new URL(r.url()).pathname}`);
+  });
+  page.on("requestfailed", (r) => { if (mine(r.url())) log.push(`${at()} ✗ ${r.failure()?.errorText ?? "failed"} ${new URL(r.url()).pathname}`); });
+  return async <T>(check: () => Promise<T>): Promise<T> => {
+    try {
+      return await check();
+    } catch (e) {
+      throw new Error(`${(e as Error).message}\n\nReference API traffic seen by the browser:\n${log.join("\n") || "(none)"}`);
+    }
+  };
+}
+
 async function clickMapAt(page: Page, lat: number, lon: number) {
   // Fire the same click MapLibre would emit for a tap at this coordinate.
   await page.evaluate(([la, lo]) => {
@@ -36,12 +60,13 @@ test("cascading selection in Lao, then confirm without village data", async ({ p
 });
 
 test("map pick suggests, user accepts, then confirms", async ({ page }) => {
+  const traced = recordReferenceTraffic(page);
   await page.goto("/");
   await page.getByRole("button", { name: "Switch language" }).click();
   await mapReady(page);
   await clickMapAt(page, 17.9757, 102.6331);
   const suggestion = page.getByTestId("suggestion");
-  await expect(suggestion).toContainText("Vientiane Capital › Xaysetha");
+  await traced(() => expect(suggestion).toContainText("Vientiane Capital › Xaysetha"));
   // Selection is untouched until the user accepts.
   await expect(page.getByLabel("Province")).toHaveValue("");
   await suggestion.getByRole("button", { name: "Use this location" }).click();

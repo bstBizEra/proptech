@@ -9,6 +9,7 @@ scope:
     - "packages/api-client: retryingFetch — GET only, at most 3 attempts (250 ms, 750 ms), on a rejected fetch or 500/502/503/504; 4xx and every non-GET returned at once; used by createReferenceApi (web and mobile pickers)"
     - ".github/workflows/ci.yml: both API starts with --timeout-keep-alive 75"
     - "apps/api/tests/test_api_start_settings.py: every uvicorn start of proptech_api.main:app sets --timeout-keep-alive ≥ 30"
+    - "e2e/location-picker.spec.ts: browser-side record of reference-API traffic in the map-pick failure message (evidence step after run 42060469359)"
     - "tests: client.test.ts +15 (retry and give-up, transient statuses, 4xx not retried, non-GET never repeated, the CI failure shape end to end)"
   out:
     - "Retrying authenticated or write calls (not idempotent by contract; out of scope)"
