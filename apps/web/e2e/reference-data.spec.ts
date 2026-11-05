@@ -22,8 +22,8 @@ async function signIn(page: Page, username: string, returnTo = "/") {
 
 async function openSangthong(page: Page, district: string) {
   const ref = page.getByTestId("reference-data");
-  await ref.getByLabel("ແຂວງ").selectOption({ label: CAPITAL });
-  await ref.getByLabel("ເມືອງ").selectOption({ label: district });
+  await ref.getByLabel("ແຂວງ", { exact: true }).selectOption({ label: CAPITAL });
+  await ref.getByLabel("ເມືອງ", { exact: true }).selectOption({ label: district });
   return ref;
 }
 
@@ -106,6 +106,28 @@ test("administrators still find the rejected and retired villages, and can send 
   await expect(ref.getByTestId("ref-tab-current")).toHaveText("ນຳໃຊ້ຢູ່ (1)");
   await ref.getByTestId("ref-tab-current").click();
   await expect(villages.getByText("ບ້ານ ທົດສອບ ໜຶ່ງ ແກ້ໄຂ · ຍັງບໍ່ໄດ້ຢືນຢັນ", { exact: true })).toBeVisible();
+});
+
+test("a second administrator finds villages from any district by search and verifies one there", async ({ page }) => {
+  await signIn(page, "admin2.test", "/admin");
+  const search = page.getByTestId("ref-search");
+  await search.getByLabel("ຊອກຫາບ້ານໃນທຸກເມືອງ").fill("  ທົດສອບ  ");
+  await search.getByRole("button", { name: "ຄົ້ນຫາ" }).click();
+  const hits = search.getByTestId("ref-search-hits").locator("> li");
+  await expect(hits).toHaveCount(3);                                             // two in Sangthong, one imported in Xaysetha
+  await expect(hits.filter({ hasText: "ບ້ານທົດສອບ ໜຶ່ງ" })).toContainText(`Xaysetha · ${CAPITAL}`);
+  const fixed = hits.filter({ hasText: "ບ້ານ ທົດສອບ ໜຶ່ງ ແກ້ໄຂ" });
+  await expect(fixed).toContainText(`${LAO_NAME} · ${CAPITAL} · ຍັງບໍ່ໄດ້ຢືນຢັນ`);    // where it is filed
+  await expect(hits.filter({ hasText: "ບ້ານ ທົດສອບ ສອງ" })).toHaveAttribute("data-state", "retired");
+
+  await fixed.getByRole("button", { name: "ເປີດ" }).click();
+  await fixed.getByLabel("ເຫດຜົນ *").fill("matches the district office list");
+  await fixed.getByRole("button", { name: "ຢືນຢັນ", exact: true }).click();
+  await expect(hits.filter({ hasText: "ບ້ານ ທົດສອບ ໜຶ່ງ ແກ້ໄຂ" })).toContainText("ຢືນຢັນແລ້ວ");
+
+  await search.getByLabel("ຊອກຫາບ້ານໃນທຸກເມືອງ").fill("100%");
+  await search.getByRole("button", { name: "ຄົ້ນຫາ" }).click();
+  await expect(search.getByTestId("ref-search-none")).toHaveText("ບໍ່ພົບບ້ານທີ່ກົງກັນ.");
 });
 
 test("customers see the verified Lao name in the location picker", async ({ page }) => {

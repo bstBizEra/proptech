@@ -236,3 +236,87 @@ def test_only_platform_admins_list_every_village(noy, valuer, client, district) 
     for user in (noy, valuer):
         assert user.get(f"{ADMIN}/districts/{district}/villages").status_code == 403
     assert client.get(f"{ADMIN}/districts/{district}/villages").status_code == 401
+
+
+# --- searching every district (WP-0036) ----------------------------------------------------------
+
+SEARCH = f"{ADMIN}/villages"
+
+
+def found(user, q, **params):
+    r = user.get(SEARCH, params={"q": q, **params})
+    assert r.status_code == 200, r.text
+    return [v["name_lo"] for v in r.json()]
+
+
+@pytest.fixture
+def two_districts(conn, district):
+    other = str(conn.execute(text("""SELECT d.id FROM reference.admin_district d
+                                     JOIN reference.admin_province p ON p.id = d.province_id
+                                     WHERE d.valid_to IS NULL AND p.iso_3166_2 = 'LA-CH' ORDER BY d.name_en LIMIT 1""")).scalar())
+    return district, other
+
+
+def test_a_village_is_found_in_any_district_with_where_it_is_filed(admin, admin2, two_districts, conn) -> None:
+    here, there = two_districts
+    a = add(admin, here, name="ບ້ານ ໂພນສະຫວັນ", name_en="Phonsavan").json()
+    b = add(admin, there, name="ບ້ານ ໂພນສະຫວັນເໜືອ", name_en="Phonsavan Neua").json()
+    add(admin, there, name="ບ້ານ ນາໄຊ", name_en="Naxai")
+    admin2.post(f"{ADMIN}/villages/{b['id']}/verification", json={"status": "REJECTED", "reason": "duplicate"})
+    hits = admin.get(SEARCH, params={"q": "ໂພນສະຫວັນ"}).json()
+    assert [h["id"] for h in hits] == [a["id"], b["id"]]                 # both districts; the rejected one too
+    first = hits[0]
+    assert first["district_id"] == here and first["province_id"] == _province(conn, here)
+    assert first["province_name_en"] == "Vientiane Capital" and first["district_name_en"]
+    assert hits[1]["verification_status"] == "REJECTED" and hits[1]["province_name_en"] == "Champasak"
+    assert found(admin, "phonsavan neua") == ["ບ້ານ ໂພນສະຫວັນເໜືອ"]      # English, any case
+    assert found(admin, "ໂພນສະຫວັນ", state="current") == ["ບ້ານ ໂພນສະຫວັນ"]
+    assert found(admin, "ໂພນສະຫວັນ", state="rejected") == ["ບ້ານ ໂພນສະຫວັນເໜືອ"]
+
+
+def test_exact_matches_come_first_then_prefixes_then_anywhere(admin, district) -> None:
+    # English names chosen so alphabetical order is the reverse of match order: ranking, not sorting, decides.
+    for name, en in (("ບ້ານ ນາໂພນ", "Alpha"), ("ບ້ານ ໂພນໃຕ້", "Mid"), ("ບ້ານ ໂພນ", "Zeta")):
+        add(admin, district, name=name, name_en=en)
+    assert found(admin, "ໂພນ") == ["ບ້ານ ໂພນ", "ບ້ານ ໂພນໃຕ້", "ບ້ານ ນາໂພນ"]   # "ບ້ານ" prefix ignored for ranking
+
+
+def test_the_customary_ban_prefix_is_ignored_in_english_too(admin, district) -> None:
+    for name, en in (("ບ້ານ ກ", "Aa Phon"), ("ບ້ານ ຂ", "Ban Phonxay"), ("ບ້ານ ຄ", "Ban Phon")):
+        add(admin, district, name=name, name_en=en)
+    assert found(admin, "phon") == ["ບ້ານ ຄ", "ບ້ານ ຂ", "ບ້ານ ກ"]       # exact, prefix, anywhere (alphabetical: ກ ຄ ຂ)
+
+
+def test_codes_match_exactly_and_retired_villages_are_found(admin, district) -> None:
+    v = add(admin, district, name="ບ້ານ ລະຫັດ", code="VT-0042").json()
+    admin.post(f"{ADMIN}/villages/{v['id']}/retire", json={"valid_to": "2099-01-01", "reason": "merged"})
+    hit = admin.get(SEARCH, params={"q": "VT-0042"}).json()
+    assert [(h["id"], h["valid_to"]) for h in hit] == [(v["id"], "2099-01-01")]
+    assert found(admin, "VT-004") == []                                   # codes are not substring-matched
+    assert found(admin, "VT-0042", state="current") == []
+
+
+def test_search_text_is_taken_literally(admin, district) -> None:
+    add(admin, district, name="ບ້ານ 100%", name_en="Ban 100%")
+    add(admin, district, name="ບ້ານ 1000", name_en="Ban 1000")
+    add(admin, district, name="ບ້ານ a_b", name_en="Ban a_b")
+    add(admin, district, name="ບ້ານ axb", name_en="Ban axb")
+    assert found(admin, "100%") == ["ບ້ານ 100%"]                          # % is not a wildcard
+    assert found(admin, "a_b") == ["ບ້ານ a_b"]                            # nor is _
+    assert found(admin, "ບ້ານ   axb") == ["ບ້ານ axb"]                      # extra spaces collapse
+
+
+def test_search_input_and_access_are_checked(admin, noy, valuer, client) -> None:
+    assert admin.get(SEARCH, params={"q": "x"}).status_code == 422
+    assert admin.get(SEARCH, params={"q": "  x "}).status_code == 422     # one character after trimming
+    assert admin.get(SEARCH).status_code == 422
+    assert admin.get(SEARCH, params={"q": "x" * 101}).status_code == 422
+    for user in (noy, valuer):
+        assert user.get(SEARCH, params={"q": "ບ້ານ"}).status_code == 403
+    assert client.get(SEARCH, params={"q": "ບ້ານ"}).status_code == 401
+
+
+def test_at_most_fifty_results(admin, district) -> None:
+    for i in range(52):
+        add(admin, district, name=f"ບ້ານ ຊຸດ {i:02d}")
+    assert len(found(admin, "ຊຸດ")) == 50

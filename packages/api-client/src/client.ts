@@ -41,6 +41,7 @@ export type ReviewProposal = components["schemas"]["Proposal"];
 export type StaffGrant = components["schemas"]["StaffGrant"];
 export type ReferenceUnitState = components["schemas"]["ReferenceUnitState"];
 export type ReferenceRevision = components["schemas"]["ReferenceRevision"];
+export type VillageSearchHit = components["schemas"]["VillageSearchHit"];
 export type ValuationRequest = Omit<components["schemas"]["EvaluationIn"], "currency"> & { currency?: "LAK" | "USD" | "THB" };
 export type DocumentType = paths["/api/v1/documents"]["post"]["parameters"]["query"]["document_type"];
 export type DocumentSubject = "PARTY" | "MANDATE" | "TITLE" | "ASSET" | "ASSET_RELATIONSHIP" | "PRICE_OBSERVATION" | "EVALUATION";

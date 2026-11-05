@@ -215,6 +215,29 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/reference/villages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Search Villages
+         * @description Find a village by name or code in every district (WP-0036), including rejected and retired ones, with
+         *     its district and province, so an administrator can act on it without knowing where it is filed.
+         *     Exact matches first, then prefix, then anywhere in the name (ranked without the "ບ້ານ"/"Ban" prefix);
+         *     at most 50.
+         */
+        get: operations["search_villages_api_v1_admin_reference_villages_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/reference/villages/{village_id}/retire": {
         parameters: {
             query?: never;
@@ -2879,6 +2902,58 @@ export interface components {
              */
             valid_to: string;
         };
+        /** VillageSearchHit */
+        VillageSearchHit: {
+            /** Code */
+            code: string | null;
+            /**
+             * District Id
+             * Format: uuid
+             */
+            district_id: string;
+            /** District Name En */
+            district_name_en: string | null;
+            /** District Name Lo */
+            district_name_lo: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Last Changed By Me */
+            last_changed_by_me: boolean;
+            /**
+             * Level
+             * @enum {string}
+             */
+            level: "provinces" | "districts" | "villages";
+            /** Name En */
+            name_en: string | null;
+            /** Name Lo */
+            name_lo: string | null;
+            /**
+             * Province Id
+             * Format: uuid
+             */
+            province_id: string;
+            /** Province Name En */
+            province_name_en: string | null;
+            /** Province Name Lo */
+            province_name_lo: string | null;
+            /** Record Version */
+            record_version: number;
+            /** Source Id */
+            source_id: string;
+            /**
+             * Valid From
+             * Format: date
+             */
+            valid_from: string;
+            /** Valid To */
+            valid_to: string | null;
+            /** Verification Status */
+            verification_status: string;
+        };
         /**
          * ZoneMarket
          * @description A zone's reference price as MKT-R1-1.0 computes it now (preview; valuations store their own dataset).
@@ -3425,6 +3500,42 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ReferenceUnitState"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    search_villages_api_v1_admin_reference_villages_get: {
+        parameters: {
+            query: {
+                /** @description Lao or English name, or code */
+                q: string;
+                state?: "all" | "current" | "rejected" | "retired";
+            };
+            header?: {
+                "x-correlation-id"?: string | null;
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VillageSearchHit"][];
                 };
             };
             /** @description Validation Error */

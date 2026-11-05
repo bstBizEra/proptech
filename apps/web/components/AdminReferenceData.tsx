@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReferenceRevision, ReferenceUnitState } from "@proptech/api-client";
+import type { ReferenceRevision, ReferenceUnitState, VillageSearchHit } from "@proptech/api-client";
 import { displayName, t, type Lang, type MessageKey } from "@proptech/i18n";
 import { useCallback, useEffect, useState } from "react";
 
@@ -68,6 +68,7 @@ export function AdminReferenceData({ lang, onMessage }: { lang: Lang; onMessage:
     <section aria-labelledby="q-reference" className="flex flex-col gap-3" data-testid="reference-data">
       <h2 id="q-reference" className="text-lg font-semibold">{m("refTitle")}</h2>
       <p className="text-sm text-[var(--pt-muted)]">{m("refNote")}</p>
+      <VillageSearch lang={lang} onMessage={onMessage} onChanged={changed} />
       <div className="flex flex-wrap gap-3">
         <Field id="ref-province" label={m("province")}>
           <select id="ref-province" className={inputClass} value={province} onChange={(e) => setProvince(e.target.value)}>
@@ -240,6 +241,66 @@ function UnitPanel({ level, id, lang, onMessage, onChanged, bare }: {
             </li>
           ))}
         </ol>
+      )}
+    </div>
+  );
+}
+
+/**
+ * Find a village by name or code in every district (WP-0036), including rejected and retired ones, with where it
+ * is filed. Each hit opens the same panel as the district lists, so it can be corrected, verified or retired here.
+ */
+function VillageSearch({ lang, onMessage, onChanged }: {
+  lang: Lang; onMessage: (m: Message) => void; onChanged: () => Promise<void>;
+}) {
+  const m = (k: MessageKey) => t(lang, k);
+  const [q, setQ] = useState("");
+  const [asked, setAsked] = useState("");
+  const [hits, setHits] = useState<VillageSearchHit[] | null>(null);
+  const [open, setOpen] = useState<string | null>(null);
+  const term = q.trim().split(/\s+/).join(" ");
+
+  const run = async (text: string) => {
+    const r = await bff<VillageSearchHit[]>(`admin/reference/villages?q=${encodeURIComponent(text)}`);
+    if (r.ok) setHits(r.data); else { setHits(null); onMessage({ kind: "error", key: errorKey(r.status, r.data) }); }
+  };
+  const search = async () => { onMessage(null); setOpen(null); setAsked(term); await run(term); };
+  const refreshed = async () => { if (asked) await run(asked); await onChanged(); };
+  const where = (h: VillageSearchHit) =>
+    `${displayName({ name_lo: h.district_name_lo, name_en: h.district_name_en }, lang).text} · ` +
+    displayName({ name_lo: h.province_name_lo, name_en: h.province_name_en }, lang).text;
+
+  return (
+    <div className={`${card} flex flex-col gap-3`} data-testid="ref-search">
+      <form className="flex flex-wrap items-end gap-2" role="search" onSubmit={(e) => { e.preventDefault(); void search(); }}>
+        <Field id="ref-search-q" label={m("refSearch")} hint={m("refSearchHint")}>
+          <input id="ref-search-q" type="search" className={inputClass} value={q} maxLength={100}
+            onChange={(e) => setQ(e.target.value)} />
+        </Field>
+        <button type="submit" className={primary} disabled={term.length < 2}>{m("refSearchButton")}</button>
+      </form>
+      {hits && hits.length === 0 && <p className="text-[var(--pt-muted)]" data-testid="ref-search-none">{m("refSearchNone")}</p>}
+      {hits && hits.length >= 50 && <p className="text-sm text-[var(--pt-muted)]">{m("refSearchMax")}</p>}
+      {hits && hits.length > 0 && (
+        <ul className="flex flex-col gap-2" data-testid="ref-search-hits" aria-live="polite">
+          {hits.map((h) => (
+            <li key={h.id} className="rounded-md border border-[var(--pt-line)] p-3" data-testid={`ref-hit-${h.id}`}
+              data-state={h.valid_to ? "retired" : h.verification_status === "REJECTED" ? "rejected" : "current"}>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <p className="font-semibold">{displayName(h, lang).text}{h.code ? ` · ${h.code}` : ""}</p>
+                  <p className="text-sm text-[var(--pt-muted)]">
+                    {where(h)} · {m(`refStatus_${h.verification_status}` as MessageKey)}
+                    {h.valid_to && <> · {m("refRetiredFrom")} {h.valid_to}</>}
+                  </p>
+                </div>
+                <button type="button" className={secondary} aria-expanded={open === h.id}
+                  onClick={() => setOpen(open === h.id ? null : h.id)}>{open === h.id ? m("refClose") : m("refOpen")}</button>
+              </div>
+              {open === h.id && <UnitPanel level="villages" id={h.id} lang={lang} onMessage={onMessage} onChanged={refreshed} bare />}
+            </li>
+          ))}
+        </ul>
       )}
     </div>
   );

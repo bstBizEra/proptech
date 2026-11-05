@@ -15,7 +15,7 @@ import uuid
 from datetime import date, datetime
 from typing import Literal
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field, model_validator
 from sqlalchemy import Connection, text
 
@@ -203,6 +203,61 @@ def list_district_villages(district_id: uuid.UUID, state: VillageState = "all", 
         LIMIT 1000
     """), {"d": district_id, "me": c.account.id})
     return [ReferenceUnitState(**r._mapping, level="villages") for r in rows]
+
+
+class VillageSearchHit(ReferenceUnitState):
+    district_id: uuid.UUID
+    district_name_lo: str | None
+    district_name_en: str | None
+    province_id: uuid.UUID
+    province_name_lo: str | None
+    province_name_en: str | None
+
+
+def _like(q: str) -> str:
+    """Escape LIKE wildcards so a search for '50%' or 'a_b' matches those characters literally."""
+    return q.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+
+
+@router.get("/villages", response_model=list[VillageSearchHit])
+def search_villages(q: str = Query(min_length=2, max_length=100, description="Lao or English name, or code"),
+                    state: VillageState = "all", c: Caller = Depends(caller),
+                    conn: Connection = Depends(get_connection)) -> list[VillageSearchHit]:
+    """Find a village by name or code in every district (WP-0036), including rejected and retired ones, with
+    its district and province, so an administrator can act on it without knowing where it is filed.
+    Exact matches first, then prefix, then anywhere in the name (ranked without the "ບ້ານ"/"Ban" prefix);
+    at most 50."""
+    _require_admin(c)
+    term = " ".join(q.split())                       # collapse runs of spaces typed between Lao words
+    if len(term) < 2:
+        raise HTTPException(status_code=422, detail="search needs at least two characters")
+    rows = conn.execute(text(f"""
+        SELECT v.id, v.village_code AS code, v.name_lo, v.name_en, v.verification_status, v.valid_from, v.valid_to,
+               v.source_id, v.record_version, coalesce(last.changed_by_account = :me, false) AS last_changed_by_me,
+               d.id AS district_id, d.name_lo AS district_name_lo, d.name_en AS district_name_en,
+               p.id AS province_id, p.name_lo AS province_name_lo, p.name_en AS province_name_en
+        FROM reference.admin_village v
+        JOIN reference.admin_district d ON d.id = v.district_id
+        JOIN reference.admin_province p ON p.id = d.province_id
+        LEFT JOIN LATERAL (
+            SELECT r.changed_by_account FROM reference.admin_unit_revision r
+            WHERE r.unit_level = 'village' AND r.unit_id = v.id AND r.action IN ('CREATED', 'CORRECTED')
+            ORDER BY r.record_version DESC LIMIT 1
+        ) last ON TRUE
+        -- Rank on the name without the customary "ບ້ານ" / "Ban" prefix, so "ໂພນສະຫວັນ" is an exact match
+        -- for "ບ້ານ ໂພນສະຫວັນ" (the stored name is unchanged).
+        CROSS JOIN LATERAL (SELECT regexp_replace(coalesce(v.name_lo, ''), '^ບ້ານ\\s*', '') AS lo,
+                                   regexp_replace(coalesce(v.name_en, ''), '^ban\\s+', '', 'i') AS en) core
+        WHERE ({_STATE_FILTER[state]})
+          AND (v.name_lo LIKE '%' || :like || '%' ESCAPE '\\' OR v.name_en ILIKE '%' || :like || '%' ESCAPE '\\'
+               OR v.village_code = :term)
+        ORDER BY CASE WHEN core.lo = :term OR lower(core.en) = lower(:term) OR v.village_code = :term THEN 0
+                      WHEN core.lo LIKE :like || '%' ESCAPE '\\' OR core.en ILIKE :like || '%' ESCAPE '\\' THEN 1
+                      ELSE 2 END,
+                 coalesce(v.name_en, v.name_lo), v.id
+        LIMIT 50
+    """), {"like": _like(term), "term": term, "me": c.account.id})
+    return [VillageSearchHit(**r._mapping, level="villages") for r in rows]
 
 
 @router.post("/districts/{district_id}/villages", response_model=ReferenceUnitState, status_code=201)

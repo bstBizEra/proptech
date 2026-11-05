@@ -5743,6 +5743,165 @@
         "title": "VillageRetireIn",
         "type": "object"
       },
+      "VillageSearchHit": {
+        "properties": {
+          "code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Code"
+          },
+          "district_id": {
+            "format": "uuid",
+            "title": "District Id",
+            "type": "string"
+          },
+          "district_name_en": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "District Name En"
+          },
+          "district_name_lo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "District Name Lo"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "last_changed_by_me": {
+            "title": "Last Changed By Me",
+            "type": "boolean"
+          },
+          "level": {
+            "enum": [
+              "provinces",
+              "districts",
+              "villages"
+            ],
+            "title": "Level",
+            "type": "string"
+          },
+          "name_en": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name En"
+          },
+          "name_lo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name Lo"
+          },
+          "province_id": {
+            "format": "uuid",
+            "title": "Province Id",
+            "type": "string"
+          },
+          "province_name_en": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Province Name En"
+          },
+          "province_name_lo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Province Name Lo"
+          },
+          "record_version": {
+            "title": "Record Version",
+            "type": "integer"
+          },
+          "source_id": {
+            "title": "Source Id",
+            "type": "string"
+          },
+          "valid_from": {
+            "format": "date",
+            "title": "Valid From",
+            "type": "string"
+          },
+          "valid_to": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valid To"
+          },
+          "verification_status": {
+            "title": "Verification Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "level",
+          "code",
+          "name_lo",
+          "name_en",
+          "verification_status",
+          "valid_from",
+          "valid_to",
+          "source_id",
+          "record_version",
+          "last_changed_by_me",
+          "district_id",
+          "district_name_lo",
+          "district_name_en",
+          "province_id",
+          "province_name_lo",
+          "province_name_en"
+        ],
+        "title": "VillageSearchHit",
+        "type": "object"
+      },
       "ZoneMarket": {
         "description": "A zone's reference price as MKT-R1-1.0 computes it now (preview; valuations store their own dataset).",
         "properties": {
@@ -7112,6 +7271,105 @@
           }
         },
         "summary": "Add Village",
+        "tags": [
+          "admin-reference"
+        ]
+      }
+    },
+    "/api/v1/admin/reference/villages": {
+      "get": {
+        "description": "Find a village by name or code in every district (WP-0036), including rejected and retired ones, with\nits district and province, so an administrator can act on it without knowing where it is filed.\nExact matches first, then prefix, then anywhere in the name (ranked without the \"ບ້ານ\"/\"Ban\" prefix);\nat most 50.",
+        "operationId": "search_villages_api_v1_admin_reference_villages_get",
+        "parameters": [
+          {
+            "description": "Lao or English name, or code",
+            "in": "query",
+            "name": "q",
+            "required": true,
+            "schema": {
+              "description": "Lao or English name, or code",
+              "maxLength": 100,
+              "minLength": 2,
+              "title": "Q",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "state",
+            "required": false,
+            "schema": {
+              "default": "all",
+              "enum": [
+                "all",
+                "current",
+                "rejected",
+                "retired"
+              ],
+              "title": "State",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-correlation-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Correlation-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/VillageSearchHit"
+                  },
+                  "title": "Response Search Villages Api V1 Admin Reference Villages Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Search Villages",
         "tags": [
           "admin-reference"
         ]
