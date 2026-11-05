@@ -6939,6 +6939,100 @@
       }
     },
     "/api/v1/admin/reference/districts/{district_id}/villages": {
+      "get": {
+        "description": "Every village of a district for administrators, including the rejected and retired ones customers no\nlonger see (WP-0035). A rejected village can be corrected (back to UNVERIFIED) or verified by another\nadministrator; a retired one is read-only and keeps its history.",
+        "operationId": "list_district_villages_api_v1_admin_reference_districts__district_id__villages_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "district_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "District Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "state",
+            "required": false,
+            "schema": {
+              "default": "all",
+              "enum": [
+                "all",
+                "current",
+                "rejected",
+                "retired"
+              ],
+              "title": "State",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-correlation-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Correlation-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ReferenceUnitState"
+                  },
+                  "title": "Response List District Villages Api V1 Admin Reference Districts  District Id  Villages Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List District Villages",
+        "tags": [
+          "admin-reference"
+        ]
+      },
       "post": {
         "operationId": "add_village_api_v1_admin_reference_districts__district_id__villages_post",
         "parameters": [

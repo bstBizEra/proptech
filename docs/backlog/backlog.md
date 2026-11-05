@@ -26,7 +26,7 @@
 | S-E3-02 | Seed Lao provinces/districts with provenance-tagged reference data (verification_status per row) | EC-03 | seed idempotency + provenance-fields test — **DONE (WP-0010)**: 18/148 NGD; villages/POIs via tested importers (data load pending EF-12/network) |
 | S-E3-04 | Location-selection API: cascading lists, boundary GeoJSON, map-pick locate, POI proximity | FR-PRO-01, FR-VAL-08 | **DONE (WP-0010)** — 18 DB tests |
 | S-VS5-01 | Location picker on web + mobile (shared state machine, MapLibre, GPS, suggest→confirm) | FR-PRO-01, NFR-I18-01, NFR-ACC-01 | **DONE as PoC (WP-0011)**: Playwright 8/8, Expo screen tests 4/4, Android+iOS bundles; device run open (TCP-C1) |
-| S-E3-03 | Reference-data admin endpoints, role-gated + audited | FR-AUD-02 | non-admin 403 test; version-history test — **DONE (WP-0033)**: migration 0014 trigger + revision history, admin API with maker-checker, /admin section; 8 DB tests, E2E 4 |
+| S-E3-03 | Reference-data admin endpoints, role-gated + audited | FR-AUD-02 | non-admin 403 test; version-history test — **DONE (WP-0033)**: migration 0014 trigger + revision history, admin API with maker-checker, /admin section; 8 DB tests, E2E 4; rejected / retired villages admin view (WP-0035) |
 | S-E1-01 | Account entity + state machine (5 states, audited transitions) | FR-REG-01/03 | illegal-transition tests |
 | S-E1-02 | Registration endpoint + consent record + Lao/English preference | FR-REG-01 | E2E create; consent persisted |
 | S-E1-03 | Contact verification flow (dev-mode channel until EF-08) | FR-REG-02 | unverified-cannot-act test |

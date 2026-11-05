@@ -178,3 +178,61 @@ def test_the_database_refuses_silent_edits_and_lost_history(admin, district, con
 
 def _province(conn, district):
     return str(conn.execute(text("SELECT province_id FROM reference.admin_district WHERE id = :d"), {"d": district}).scalar())
+
+
+# --- administrators still see rejected and retired villages (WP-0035) ------------------------------
+
+def admin_list(user, district, state=None):
+    r = user.get(f"{ADMIN}/districts/{district}/villages", params={"state": state} if state else None)
+    assert r.status_code == 200, r.text
+    return {v["name_lo"]: v for v in r.json()}
+
+
+def test_administrators_see_rejected_and_retired_villages_customers_do_not(admin, admin2, client, district) -> None:
+    kept, rejected, retired = (add(admin, district, name=n).json() for n in ("ບ້ານ ຄົງ", "ບ້ານ ປະຕິເສດ", "ບ້ານ ຍົກເລີກ"))
+    admin2.post(f"{ADMIN}/villages/{rejected['id']}/verification", json={"status": "REJECTED", "reason": "no such village"})
+    admin.post(f"{ADMIN}/villages/{retired['id']}/retire", json={"valid_to": "2099-01-01", "reason": "merged"})
+    assert {v["id"] for v in villages(client, district)} == {kept["id"]}                 # customers: current only
+    everything = admin_list(admin, district)
+    assert set(everything) == {"ບ້ານ ຄົງ", "ບ້ານ ປະຕິເສດ", "ບ້ານ ຍົກເລີກ"}
+    assert everything["ບ້ານ ປະຕິເສດ"]["verification_status"] == "REJECTED"
+    assert everything["ບ້ານ ຍົກເລີກ"]["valid_to"] == "2099-01-01"
+    assert set(admin_list(admin, district, "current")) == {"ບ້ານ ຄົງ"}
+    assert set(admin_list(admin, district, "rejected")) == {"ບ້ານ ປະຕິເສດ"}
+    assert set(admin_list(admin, district, "retired")) == {"ບ້ານ ຍົກເລີກ"}
+    assert admin.get(f"{ADMIN}/districts/{district}/villages", params={"state": "deleted"}).status_code == 422
+    assert admin.get(f"{ADMIN}/districts/00000000-0000-0000-0000-000000000000/villages").status_code == 404
+
+
+def test_the_list_says_whose_change_waits_for_whom(admin, admin2, district) -> None:
+    village = add(admin, district, name="ບ້ານ ໃໝ່").json()
+    assert admin_list(admin, district)["ບ້ານ ໃໝ່"]["last_changed_by_me"] is True        # admin cannot verify it
+    assert admin_list(admin2, district)["ບ້ານ ໃໝ່"]["last_changed_by_me"] is False      # admin2 can
+    admin2.post(f"{ADMIN}/villages/{village['id']}/verification", json={"status": "REJECTED", "reason": "unknown"})
+    assert admin_list(admin, district)["ບ້ານ ໃໝ່"]["last_changed_by_me"] is True        # a decision is not authorship
+    assert admin_list(admin2, district)["ບ້ານ ໃໝ່"]["last_changed_by_me"] is False
+
+
+def test_the_list_holds_only_the_district_asked_for(admin, district, conn) -> None:
+    elsewhere = str(conn.execute(text("SELECT id FROM reference.admin_district WHERE valid_to IS NULL AND id <> :d LIMIT 1"),
+                                 {"d": district}).scalar())
+    add(admin, elsewhere, name="ບ້ານ ເມືອງອື່ນ")
+    add(admin, district, name="ບ້ານ ເມືອງນີ້")
+    assert set(admin_list(admin, district)) == {"ບ້ານ ເມືອງນີ້"}
+
+
+def test_a_rejected_village_can_be_corrected_and_returns_for_customers(admin, admin2, client, district) -> None:
+    village = add(admin, district, name="ບ້ານ ສະກົດຜິດ").json()
+    admin2.post(f"{ADMIN}/villages/{village['id']}/verification", json={"status": "REJECTED", "reason": "misspelt"})
+    r = admin.patch(f"{ADMIN}/villages/{village['id']}", json={"name_lo": "ບ້ານ ສະກົດຖືກ", "reason": "spelling fixed"})
+    assert r.status_code == 200 and r.json()["verification_status"] == "UNVERIFIED"
+    assert village["id"] in {v["id"] for v in villages(client, district)}                  # back in customer lists
+    assert admin2.post(f"{ADMIN}/villages/{village['id']}/verification",
+                       json={"status": "VERIFIED", "reason": "checked"}).status_code == 200
+    assert history(admin, "villages", village["id"]) == ["CREATED", "REJECTED", "CORRECTED", "VERIFIED"]
+
+
+def test_only_platform_admins_list_every_village(noy, valuer, client, district) -> None:
+    for user in (noy, valuer):
+        assert user.get(f"{ADMIN}/districts/{district}/villages").status_code == 403
+    assert client.get(f"{ADMIN}/districts/{district}/villages").status_code == 401

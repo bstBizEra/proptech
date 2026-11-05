@@ -199,7 +199,13 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /**
+         * List District Villages
+         * @description Every village of a district for administrators, including the rejected and retired ones customers no
+         *     longer see (WP-0035). A rejected village can be corrected (back to UNVERIFIED) or verified by another
+         *     administrator; a retired one is read-only and keeps its history.
+         */
+        get: operations["list_district_villages_api_v1_admin_reference_districts__district_id__villages_get"];
         put?: never;
         /** Add Village */
         post: operations["add_village_api_v1_admin_reference_districts__district_id__villages_post"];
@@ -3345,6 +3351,42 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PriceObservation"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_district_villages_api_v1_admin_reference_districts__district_id__villages_get: {
+        parameters: {
+            query?: {
+                state?: "all" | "current" | "rejected" | "retired";
+            };
+            header?: {
+                "x-correlation-id"?: string | null;
+                authorization?: string | null;
+            };
+            path: {
+                district_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReferenceUnitState"][];
                 };
             };
             /** @description Validation Error */

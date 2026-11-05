@@ -2,8 +2,9 @@ import { expect, test, type Page } from "@playwright/test";
 
 // WP-0033 (FR-AUD-02): reference-data administration end to end — real Keycloak, BFF, API and PostGIS.
 // admin.test gives Sangthong district its Lao name and adds two villages; admin.test cannot verify its own
-// change; admin2.test verifies the district, rejects one village and retires the other; customers then see
-// the Lao name in the location picker. Sangthong is used by no other spec. Desktop only; run in order.
+// change; admin2.test verifies the district, rejects one village and retires the other; admin.test finds both
+// under their tabs (WP-0035) and corrects the rejected one back into the list; customers then see the Lao name
+// in the location picker. Sangthong is used by no other spec. Desktop only; run in order.
 const PASSWORD = process.env.PROPTECH_DEV_USER_PASSWORD;
 test.skip(!PASSWORD, "PROPTECH_DEV_USER_PASSWORD not set: no identity provider for this run");
 test.describe.configure({ mode: "serial" });
@@ -76,6 +77,35 @@ test("a second administrator verifies the district, rejects one village and reti
   await two.getByRole("button", { name: "ຍົກເລີກການນຳໃຊ້ບ້ານ" }).click();
   await expect(villages.getByText("ບ້ານ ທົດສອບ ສອງ")).toHaveCount(0);
   await expect(ref.getByText("ເມືອງນີ້ຍັງບໍ່ມີບ້ານທີ່ບັນທຶກໄວ້.")).toBeVisible();
+});
+
+test("administrators still find the rejected and retired villages, and can send a rejected one back", async ({ page }) => {
+  await signIn(page, "admin.test", "/admin");
+  const ref = await openSangthong(page, `${LAO_NAME} · ຢືນຢັນແລ້ວ`);
+  const villages = ref.getByTestId("ref-villages");
+  await expect(ref.getByTestId("ref-tab-current")).toHaveText("ນຳໃຊ້ຢູ່ (0)");
+  await expect(ref.getByTestId("ref-tab-rejected")).toHaveText("ຖືກປະຕິເສດ (1)");
+  await expect(ref.getByTestId("ref-tab-retired")).toHaveText("ຍົກເລີກການນຳໃຊ້ແລ້ວ (1)");
+
+  await ref.getByTestId("ref-tab-retired").click();
+  const retired = villages.locator("li", { hasText: "ບ້ານ ທົດສອບ ສອງ" });
+  await expect(retired).toContainText("ຍົກເລີກນັບແຕ່ 2099-01-01");
+  await retired.getByRole("button", { name: "ເປີດ" }).click();
+  await expect(retired.getByRole("button", { name: "ບັນທຶກການແກ້ໄຂ" })).toHaveCount(0);      // read-only
+  await retired.getByRole("button", { name: "ປະຫວັດ" }).click();
+  await expect(retired.getByTestId("ref-history").locator("li").last()).toContainText("merged with a neighbouring village");
+
+  await ref.getByTestId("ref-tab-rejected").click();
+  const rejected = villages.locator("li", { hasText: "ບ້ານ ທົດສອບ ໜຶ່ງ" });
+  await expect(rejected).toHaveAttribute("data-state", "rejected");
+  await rejected.getByRole("button", { name: "ເປີດ" }).click();
+  await rejected.getByLabel("ຊື່ພາສາລາວ", { exact: true }).fill("ບ້ານ ທົດສອບ ໜຶ່ງ ແກ້ໄຂ");
+  await rejected.getByLabel("ເຫດຜົນ *").fill("spelling from the district office");
+  await rejected.getByRole("button", { name: "ບັນທຶກການແກ້ໄຂ" }).click();
+  await expect(ref.getByTestId("ref-tab-rejected")).toHaveText("ຖືກປະຕິເສດ (0)");
+  await expect(ref.getByTestId("ref-tab-current")).toHaveText("ນຳໃຊ້ຢູ່ (1)");
+  await ref.getByTestId("ref-tab-current").click();
+  await expect(villages.getByText("ບ້ານ ທົດສອບ ໜຶ່ງ ແກ້ໄຂ · ຍັງບໍ່ໄດ້ຢືນຢັນ", { exact: true })).toBeVisible();
 });
 
 test("customers see the verified Lao name in the location picker", async ({ page }) => {

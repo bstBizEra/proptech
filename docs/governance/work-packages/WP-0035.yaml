@@ -1,0 +1,53 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0035
+stage: 8
+objective: "Let platform administrators find a district's rejected and retired villages, which customers no longer see, and act on them."
+outcome: "An administrator opens a district and sees its villages under Current, Rejected and Retired, with counts; a wrongly rejected village can be corrected back into the customer lists or verified by another administrator, and a retired village is shown read-only with its history."
+problem: "WP-0033 removed rejected and retired villages from the public lists, and the admin console used those lists, so such villages were reachable only by id: a mistaken rejection could not be found to undo, and a retirement could not be reviewed (ROUND-0030 open item). Operator directive 2026-11-05: 'start the rejected and retired villages admin view'."
+scope:
+  in:
+    - "apps/api reference/admin.py: GET /api/v1/admin/reference/districts/{id}/villages?state=all|current|rejected|retired (platform_admin; 404 unknown district; last_changed_by_me per row in one query, decisions not counted as authorship)"
+    - "apps/web AdminReferenceData: village list from the admin endpoint with Current / Rejected / Retired tabs and counts, explanatory notes, retired read-only (existing panel rule)"
+    - "Lao and English strings; OpenAPI additive (new GET on an existing path)"
+    - "tests: test_reference_admin_db.py +5 (states and filter, author flag incl. after a decision, rejected → corrected → verified, district scoping, admin-only); reference-data.spec.ts +1"
+  out:
+    - "Un-retiring a village (a retirement is final; a reinstatement is a new village)"
+    - "Province and district retirement (official loaders)"
+    - "Nationwide search across districts"
+requirements: ["FR-AUD-02", "S-E3-03"]
+risks:
+  - "RISK: the admin list leaks to non-admins — mitigated: platform_admin gate; customer, valuer and anonymous tests"
+  - "RISK: the author flag misleads checkers — mitigated: computed from CREATED/CORRECTED only, pinned by mutant"
+authority:
+  risk_class: R1
+  grant: "Operator directive 2026-11-05. Read-only admin endpoint and console change; no schema, permission or customer-path change."
+  protected_surfaces_touched: ["/admin web console", "OpenAPI contract (additive)"]
+roles:
+  proposer: "Product Strategist (ROUND-0030 next action) (this runtime)"
+  implementer: "Implementation Agent — API, web (this runtime)"
+  reviewer: "Deterministic gates: 5 DB tests, 9/9 mutants killed; full API, client and web E2E suites"
+  verifier: "CI db-tests, clients and web-e2e on the pushed revision — blocked while GitHub Actions does not start"
+  conflict_analysis: "Single runtime; independence from deterministic gates and the pending CI run."
+dependencies:
+  - ref: "WP-0033 reference-data administration"
+    status: MET
+  - ref: "GitHub Actions for CI verification"
+    status: BLOCKED
+budget:
+  timebox: "one advancement round"
+  retry_limit: 3
+  circuit_breaker: "Any rejected or retired village appearing to customers, or the list reaching a non-admin, aborts merge"
+acceptance_criteria:
+  - "Administrators list every village of a district, filtered by state; customers still see current villages only"
+  - "Only platform administrators reach the list (customer/valuer 403, anonymous 401); unknown district 404"
+  - "A rejected village corrected by an administrator returns to customer lists as UNVERIFIED and can then be verified by another administrator"
+  - "A retired village shows its retirement date and history and offers no correction"
+  - "Full API suite and web E2E pass"
+evidence_obligations:
+  - "ROUND-0032 totals; mutation results; E2E results; CI run ids when Actions returns"
+rollback: "git revert (no schema change)"
+completion_conditions:
+  - "Acceptance criteria pass on the pushed revision with all CI jobs green"
+invalidation_conditions:
+  - "A new village state not mapped to a tab"
+status: IN_PROGRESS

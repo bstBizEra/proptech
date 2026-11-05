@@ -172,6 +172,39 @@ def correct(level: Level, unit_id: uuid.UUID, body: ReferenceCorrection, c: Call
     return _state(conn, c, level, unit_id)
 
 
+VillageState = Literal["all", "current", "rejected", "retired"]
+_STATE_FILTER = {
+    "all": "TRUE",
+    "current": "v.valid_to IS NULL AND v.verification_status <> 'REJECTED'",   # what customers see
+    "rejected": "v.valid_to IS NULL AND v.verification_status = 'REJECTED'",
+    "retired": "v.valid_to IS NOT NULL",
+}
+
+
+@router.get("/districts/{district_id}/villages", response_model=list[ReferenceUnitState])
+def list_district_villages(district_id: uuid.UUID, state: VillageState = "all", c: Caller = Depends(caller),
+                           conn: Connection = Depends(get_connection)) -> list[ReferenceUnitState]:
+    """Every village of a district for administrators, including the rejected and retired ones customers no
+    longer see (WP-0035). A rejected village can be corrected (back to UNVERIFIED) or verified by another
+    administrator; a retired one is read-only and keeps its history."""
+    _require_admin(c)
+    _state(conn, c, "districts", district_id)
+    rows = conn.execute(text(f"""
+        SELECT v.id, v.village_code AS code, v.name_lo, v.name_en, v.verification_status, v.valid_from, v.valid_to,
+               v.source_id, v.record_version, coalesce(last.changed_by_account = :me, false) AS last_changed_by_me
+        FROM reference.admin_village v
+        LEFT JOIN LATERAL (
+            SELECT r.changed_by_account FROM reference.admin_unit_revision r
+            WHERE r.unit_level = 'village' AND r.unit_id = v.id AND r.action IN ('CREATED', 'CORRECTED')
+            ORDER BY r.record_version DESC LIMIT 1
+        ) last ON TRUE
+        WHERE v.district_id = :d AND {_STATE_FILTER[state]}
+        ORDER BY coalesce(v.name_en, v.name_lo), v.id
+        LIMIT 1000
+    """), {"d": district_id, "me": c.account.id})
+    return [ReferenceUnitState(**r._mapping, level="villages") for r in rows]
+
+
 @router.post("/districts/{district_id}/villages", response_model=ReferenceUnitState, status_code=201)
 def add_village(district_id: uuid.UUID, body: VillageIn, c: Caller = Depends(caller),
                 conn: Connection = Depends(get_connection)) -> ReferenceUnitState:

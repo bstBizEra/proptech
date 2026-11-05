@@ -11,6 +11,10 @@ import { Field, inputClass } from "./Field";
 type Message = { kind: "error" | "ok"; key: MessageKey } | null;
 type Unit = { id: string; name_lo?: string | null; name_en?: string | null; code?: string | null; verification_status?: string };
 type Level = "provinces" | "districts" | "villages";
+type VillageTab = "current" | "rejected" | "retired";
+const TABS: VillageTab[] = ["current", "rejected", "retired"];
+const tabOf = (v: ReferenceUnitState): VillageTab =>
+  v.valid_to ? "retired" : v.verification_status === "REJECTED" ? "rejected" : "current";
 
 const card = "rounded-lg border border-[var(--pt-line)] bg-[var(--pt-surface)] p-4";
 const primary = "rounded-md bg-[var(--pt-brand)] px-3 py-1.5 font-semibold text-[var(--pt-brand-ink)] disabled:opacity-40";
@@ -27,7 +31,8 @@ export function AdminReferenceData({ lang, onMessage }: { lang: Lang; onMessage:
   const [province, setProvince] = useState("");
   const [districts, setDistricts] = useState<Unit[]>([]);
   const [district, setDistrict] = useState("");
-  const [villages, setVillages] = useState<Unit[] | null>(null);
+  const [villages, setVillages] = useState<ReferenceUnitState[] | null>(null);
+  const [tab, setTab] = useState<VillageTab>("current");
   const [open, setOpen] = useState<string | null>(null);
   const [nameLo, setNameLo] = useState("");
   const [nameEn, setNameEn] = useState("");
@@ -39,11 +44,12 @@ export function AdminReferenceData({ lang, onMessage }: { lang: Lang; onMessage:
     setDistricts(r.ok ? r.data : []);
   }, []);
   const loadVillages = useCallback(async (d: string) => {
-    const r = await bff<Unit[]>(`reference/districts/${d}/villages`);
+    // Administrators see every village, including the rejected and retired ones customers no longer see (WP-0035).
+    const r = await bff<ReferenceUnitState[]>(`admin/reference/districts/${d}/villages`);
     setVillages(r.ok ? r.data : []);
   }, []);
   useEffect(() => { setDistrict(""); setDistricts([]); if (province) void loadDistricts(province); }, [province, loadDistricts]);
-  useEffect(() => { setVillages(null); setOpen(null); if (district) void loadVillages(district); }, [district, loadVillages]);
+  useEffect(() => { setVillages(null); setOpen(null); setTab("current"); if (district) void loadVillages(district); }, [district, loadVillages]);
 
   const changed = async () => {
     if (province) await loadDistricts(province);
@@ -54,7 +60,7 @@ export function AdminReferenceData({ lang, onMessage }: { lang: Lang; onMessage:
     const r = await bff<ReferenceUnitState>(`admin/reference/districts/${district}/villages`, {
       method: "POST", body: { name_lo: nameLo.trim(), name_en: nameEn.trim() || undefined, reason: reason.trim() } });
     onMessage(r.ok ? { kind: "ok", key: "saved" } : { kind: "error", key: errorKey(r.status, r.data) });
-    if (r.ok) { setNameLo(""); setNameEn(""); setReason(""); await loadVillages(district); setOpen(r.data.id); }
+    if (r.ok) { setNameLo(""); setNameEn(""); setReason(""); setTab("current"); await loadVillages(district); setOpen(r.data.id); }
   };
   const label = (u: Unit) => displayName(u, lang).text;
 
@@ -83,13 +89,25 @@ export function AdminReferenceData({ lang, onMessage }: { lang: Lang; onMessage:
 
       {district && villages && (
         <div className="flex flex-col gap-3" data-testid="ref-villages">
-          <h3 className="font-semibold">{m("refVillages")} ({villages.length})</h3>
-          {villages.length === 0 && <p className="text-[var(--pt-muted)]">{m("refNoVillages")}</p>}
-          <ul className="flex flex-col gap-2">
-            {villages.map((v) => (
-              <li key={v.id} className={card} data-testid={`ref-village-${v.id}`}>
+          <h3 className="font-semibold">{m("refVillages")}</h3>
+          <div role="tablist" aria-label={m("refVillages")} className="flex flex-wrap gap-2">
+            {TABS.map((x) => (
+              <button key={x} type="button" role="tab" aria-selected={tab === x} data-testid={`ref-tab-${x}`}
+                className={tab === x ? primary : secondary} onClick={() => { setTab(x); setOpen(null); }}>
+                {m(`refTab_${x}` as MessageKey)} ({villages.filter((v) => tabOf(v) === x).length})
+              </button>
+            ))}
+          </div>
+          {tab !== "current" && <p className="text-sm text-[var(--pt-muted)]">{m(`refTabNote_${tab}` as MessageKey)}</p>}
+          {villages.filter((v) => tabOf(v) === tab).length === 0 && (
+            <p className="text-[var(--pt-muted)]">{m(tab === "current" ? "refNoVillages" : "refNoneHere")}</p>
+          )}
+          <ul className="flex flex-col gap-2" role="tabpanel">
+            {villages.filter((v) => tabOf(v) === tab).map((v) => (
+              <li key={v.id} className={card} data-testid={`ref-village-${v.id}`} data-state={tabOf(v)}>
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p>{label(v)}{v.code ? ` · ${v.code}` : ""} · {m(`refStatus_${v.verification_status}` as MessageKey)}</p>
+                  <p>{label(v)}{v.code ? ` · ${v.code}` : ""} · {m(`refStatus_${v.verification_status}` as MessageKey)}
+                    {v.valid_to && <> · {m("refRetiredFrom")} {v.valid_to}</>}</p>
                   <button type="button" className={secondary} aria-expanded={open === v.id}
                     onClick={() => setOpen(open === v.id ? null : v.id)}>{open === v.id ? m("refClose") : m("refOpen")}</button>
                 </div>
