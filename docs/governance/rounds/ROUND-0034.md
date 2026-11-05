@@ -97,6 +97,30 @@ This is a correction of a defect I introduced, not a new experiment. Iteration 8
 
 **Learning:** check a runner's disk layout before relying on a second disk, and do not trade disk for memory on a disk the job later needs.
 
+### Effective iteration 8 (run 42063588416, `b40da77`): the circuit breaker is reached
+
+| Stage | Result |
+| --- | --- |
+| Release APK build | ✅ 18 min 32 s |
+| Emulator boot | ✅ 72 s (SwiftShader, KVM; qemu warns 4 requested CPUs exceed the 2 KVM recommends) |
+| Install | ✅ |
+| Smoke 1: launch to the location picker | ✅ **PASS** in 20 s. The API logged `GET /reference/provinces` and `/boundaries` from the emulator |
+| Smoke 2: GPS → suggestion | ❌ `no suggestion within 60s`. `use-gps` was tapped, no `locate` request reached the API, no `locate-error` showed and there was no crash. No ANR dialog appeared (no NOTE lines) |
+
+**Reading (inference):** the position never reached the app. Either location is off on the fresh AVD, or the fused provider never received the `adb emu geo fix`, so expo-location waits instead of failing. The available evidence cannot tell these apart:
+- logcat holds only the last 400 lines and has no app lines;
+- the view dump is cut at 6,000 characters;
+- the AVD's location mode is not recorded.
+
+The runner had **7.7 GiB** of RAM (not 16), which explains iteration 5.
+
+**Decision:** WP-0027 stops, as its circuit breaker requires, with status `BLOCKED_BY_EXTERNAL_AUTHORITY`. Resuming needs the operator to choose one of:
+1. a new bounded WP for the GPS step: enable location via `adb shell cmd location set-location-enabled true`, an app-filtered logcat, the full dump;
+2. make step 2 informational while step 1 gates;
+3. leave the leg red and non-required until then.
+
+I will not weaken or skip the test on my own authority.
+
 ### Web E2E on `672c360` (run 42060469359): one desktop failure, cause not yet provable
 
 - **Result:** `[desktop] location-picker.spec.ts:38` (map pick) failed; it passed on mobile-web in the same run, and 71/72 passed overall. The suggestion never appeared within 5 s.
