@@ -114,5 +114,9 @@ export async function evidence(name, xml) {
     const pid = (await adb("shell", "pidof", PKG)).trim();
     if (pid) writeFileSync(`${OUT}/${name}.app-logcat.txt`, await adb("logcat", "-d", `--pid=${pid}`));
   } catch { /* best effort */ }
-  try { writeFileSync(`${OUT}/${name}.location.txt`, await adb("shell", "dumpsys", "location")); } catch { /* best effort */ }
+  // Whether location is on, then the full service dump (run 42097502116's dump matched none of the CI filter's words).
+  let location = "";
+  try { location += `is-location-enabled: ${(await adb("shell", "cmd", "location", "is-location-enabled")).trim()}\n`; } catch (e) { location += `is-location-enabled: (failed: ${e.message})\n`; }
+  try { location += await adb("shell", "dumpsys", "location"); } catch (e) { location += `dumpsys location failed: ${e.message}\n`; }
+  writeFileSync(`${OUT}/${name}.location.txt`, location);
 }

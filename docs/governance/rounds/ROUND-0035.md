@@ -86,6 +86,32 @@ Operator decision (2026-11-05): "Fix test + 1 more run". Iteration 4:
 
 If any step fails, stop and report.
 
+## Android: iteration 4 (run 42097502116, `59cd7d4`)
+
+| Step | Result |
+| --- | --- |
+| 1 Launch | ✅ 22.7 s |
+| 2 GPS → suggestion | ❌ the app showed `NO_POSITION` ("cannot find your location") |
+| 3–5 | not run |
+
+What happened in step 2:
+- The app asked expo-location at 20:09:37.8 and reported `NO_POSITION` within about 20 s. That is its designed timeout, then a visible fail-closed message.
+- The emulator was starved: System UI ANR (waited out), frames averaging 4.5 s, and the app was in the background for about 3 s.
+- The injected `geo fix` never reached the app in time. No locate request reached the API.
+- The test threw on the first `locate-error`, so its 90 s budget and later fix re-injections could not help.
+- The location-service evidence matched none of the CI filter's words, so the provider state is **unknown**.
+- Classification: environment and test defect. The app behaved as designed. GPS passed on iterations 2 and 3.
+
+All other jobs on this run passed: API, DB, Clients and **Web E2E**.
+
+Operator decision (2026-11-05): "A retry is how a real user recovers from a failed fix: they tap the button again." Iteration 5:
+- On `locate-error`, re-inject the fix and tap `#use-gps` again, as a person would. Then wait for the old message to clear (`POSITION_REQUESTED` clears it). Do this at most 3 times, inside the same 90 s deadline. The step still fails if no Vientiane suggestion appears.
+- Every retry is printed as a `NOTE` line, so a pass that needed retries is visible.
+- Evidence records `cmd location is-location-enabled` and the full `dumpsys location`. CI prints its size and first 120 lines instead of a word filter.
+- No check is loosened: the suggestion must still name Vientiane Capital, and steps 3–5 are unchanged.
+
+If any step fails, stop and report.
+
 ## Admission control judged history by today's status (fixed)
 
 CI run 42068281583 (API tests) failed: the C-1 admission check refused six earlier `[WP-0027]` commits because WP-0027 is now `BLOCKED_BY_EXTERNAL_AUTHORITY`. The script read today's WP file, not the one each commit was made under.

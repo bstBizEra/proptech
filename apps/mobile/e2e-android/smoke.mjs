@@ -8,6 +8,7 @@
 import { adb, dismissSystemDialog, evidence, notes, PKG, screen, tap, textWithin, waitFor } from "./driver.mjs";
 
 const VIENTIANE = { lat: "17.9757", lon: "102.6331" };
+const MAX_GPS_RETRIES = 3;
 const steps = [];
 let failed = 0;
 
@@ -43,11 +44,27 @@ try {
     await adb("emu", "geo", "fix", VIENTIANE.lon, VIENTIANE.lat);
     await tap({ id: "use-gps" });
     const deadline = Date.now() + 90_000;                         // a starved emulator renders slowly
+    let retries = 0;
     for (;;) {                                                      // a fresh fix can take a few seconds
       const s = await screen();
       if (await dismissSystemDialog(s.nodes, "#suggestion")) continue;   // the dialog hides the app (run 42070011074)
       const err = s.nodes.find((n) => n.id === "locate-error");
-      if (err) throw Object.assign(new Error(`the app reported a location error: ${err.text}`), { xml: s.xml });
+      if (err) {
+        // The app gives up on a fix after 20 s and says so; a person taps the button again. A starved emulator can miss
+        // that window (run 42097502116), so do what the person does - at most 3 times - and fail only after that.
+        if (retries === MAX_GPS_RETRIES || Date.now() > deadline) {
+          throw Object.assign(new Error(`the app reported a location error after ${retries} retries: ${err.text}`), { xml: s.xml });
+        }
+        retries++;
+        notes.push(`tapped #use-gps again after the app reported: ${err.text}`);
+        await adb("emu", "geo", "fix", VIENTIANE.lon, VIENTIANE.lat);
+        await tap({ id: "use-gps" });
+        // The tap clears the old message (POSITION_REQUESTED); wait for that so it is not counted as a new failure.
+        for (const until = Date.now() + 15_000; Date.now() < until; await new Promise((r) => setTimeout(r, 1000))) {
+          if (!(await screen()).nodes.some((n) => n.id === "locate-error")) break;
+        }
+        continue;
+      }
       const box = s.nodes.find((n) => n.id === "suggestion");
       if (box) {
         const text = textWithin(s.nodes, box);
