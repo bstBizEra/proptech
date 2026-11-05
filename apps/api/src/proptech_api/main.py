@@ -3,6 +3,8 @@
 Domain routes are mounted per module under /api/v1/ (TF-001 §8).
 """
 
+import os
+
 from fastapi import FastAPI
 
 from proptech_api.asset.admin import router as asset_admin_router
@@ -20,8 +22,11 @@ from proptech_api.valuation.router import admin_router as valuation_admin_router
 from proptech_api.notifications.router import router as notifications_router
 from proptech_api.staff.router import router as staff_router
 from proptech_api.reference.admin import router as reference_admin_router
+from proptech_api.observability.request_log import RequestLog
 
 app = FastAPI(title="PropTech Asset Evaluation API", version="0.11.0")
+if os.environ.get("PROPTECH_REQUEST_LOG") == "1":       # CI evidence: which requests arrived and which never ended
+    app.add_middleware(RequestLog)
 app.include_router(reference_router)
 app.include_router(identity_router)
 app.include_router(customer_router)

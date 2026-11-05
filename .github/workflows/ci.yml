@@ -223,7 +223,7 @@ jobs:
         working-directory: apps/api
         run: |
           # keep-alive above the web proxy's ~5 s idle-socket reuse, so a pooled connection is never reused as the API closes it (WP-0037)
-          nohup uv run uvicorn proptech_api.main:app --port 8000 --timeout-keep-alive 75 > /tmp/api.log 2>&1 &
+          PROPTECH_REQUEST_LOG=1 nohup uv run uvicorn proptech_api.main:app --port 8000 --timeout-keep-alive 75 > /tmp/api.log 2>&1 &
           for i in $(seq 1 30); do curl -fsS localhost:8000/health && break; sleep 1; done
       - name: Build and start web
         run: |
@@ -242,6 +242,7 @@ jobs:
         run: |
           # Page snapshot at each failure (Playwright error context): what the user would have seen.
           find apps/web/test-results -name error-context.md -exec sh -c 'echo "== $1"; sed -n "1,120p" "$1"' _ {} \; || true
+          python3 .github/scripts/unfinished_requests.py /tmp/api.log 2000 || true   # did the stalled request reach the API?
           tail -n 600 /tmp/api.log; tail -n 100 /tmp/web.log
           docker logs keycloak 2>&1 | tail -n 50
           docker logs s3 2>&1 | tail -n 20; docker logs clamd 2>&1 | tail -n 20

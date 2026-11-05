@@ -49,6 +49,32 @@ Fix: `check_wp_admission.py` reads the WP file and the schema from **each commit
 
 It also covers a missing reference and a schema violation. 2/2 mutants killed (reading HEAD instead of the commit; dropping the status check). The whole PR range (62 commits) passes.
 
+## Intermittent "Loading…" stalls in web E2E: investigation and evidence step
+
+Two runs had a browser request through the Next.js server that never got an answer within 5 s, with no error anywhere and no API access line:
+- run 42060469359: map pick `locate`, via the rewrite proxy;
+- run 42068281583: admin claim review `admin/titles`, `decisions` and `documents`, via the BFF route.
+
+Different specs, so this is one systemic cause, not two flaky tests.
+
+| Hypothesis | Test | Result |
+| --- | --- | --- |
+| Map tiles saturate the browser's 6 connections per host | Map style has no tile server | Rejected |
+| DB connection-pool exhaustion (default 5 + 10, 30 s wait) | `pg_stat_activity` sampled every 0.5 s over the full E2E suite (296 samples) | Rejected locally: at most **7** connections, 2 idle-in-transaction |
+| An `async` endpoint blocking the event loop | Only `upload_document` is async; its work runs in the threadpool | Rejected |
+| The request never reached the API (stall in the Next.js layer), or reached it and never finished | uvicorn logs only finished requests | **Unknown**: no evidence either way |
+
+Evidence step:
+- `PROPTECH_REQUEST_LOG=1` (CI only) logs one line when each request starts and one when it ends, with status and duration. It logs the path only, never the query, headers or body.
+- On failure, CI prints `unfinished_requests.py`: every request that started and never finished, and every request over 2 s.
+- Locally, with it on: API 541 pass, web E2E 74/74; 969 requests logged, 0 unfinished, 0 over 2 s.
+
+Next occurrence:
+- no start line → the stall is in Next.js (proxy or BFF), next to instrument;
+- a start without an end → it is in the API.
+
+**Known gap, recorded:** the BFF's upstream fetch has no timeout, so a hung upstream hangs the page. A bounded upstream timeout answering 504 should follow, once the cause is known.
+
 ## Learning
 
 - **A device call needs a deadline and a visible failure.** "Balanced" accuracy and no timeout is a silent hang wherever network location is weak.
