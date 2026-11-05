@@ -69,7 +69,18 @@ export function systemDialog(nodes) {
 
 /** Every system dialog the driver had to wait out, so a hang is reported, never hidden. */
 export const notes = [];
-const MAX_DISMISSALS = 5;
+// A starved CI emulator raises "System UI / Process system isn't responding" repeatedly (CI run 42070011074:
+// three in one step, one more after the GPS tap). Bounded; each one is reported.
+const MAX_DISMISSALS = 12;
+
+/** If Android's not-responding dialog is in front, tap Wait (never Close app) and say so. True if it tapped. */
+export async function dismissSystemDialog(nodes, lookingFor) {
+  const dialog = systemDialog(nodes);
+  if (!dialog || notes.length >= MAX_DISMISSALS) return false;
+  notes.push(`waited out "${dialog.title}" while looking for ${lookingFor}`);
+  await adb("shell", "input", "tap", String(dialog.wait.cx), String(dialog.wait.cy));
+  return true;
+}
 
 export async function waitFor(sel, timeoutMs = 30_000) {
   const until = Date.now() + timeoutMs;
@@ -79,12 +90,7 @@ export async function waitFor(sel, timeoutMs = 30_000) {
       last = await screen();
       const hit = last.nodes.find((n) => matches(n, sel));
       if (hit) return { node: hit, nodes: last.nodes };
-      const dialog = systemDialog(last.nodes);
-      if (dialog && notes.length < MAX_DISMISSALS) {
-        notes.push(`waited out "${dialog.title}" while looking for ${show(sel)}`);
-        await adb("shell", "input", "tap", String(dialog.wait.cx), String(dialog.wait.cy));
-        continue;
-      }
+      if (await dismissSystemDialog(last.nodes, show(sel))) continue;
     } catch { /* uiautomator can fail while the screen is changing; try again */ }
     await sleep(1000);
   }

@@ -5,7 +5,7 @@
  *
  *   node e2e-android/smoke.mjs        (emulator booted, APK installed, API reachable at 10.0.2.2:8000)
  */
-import { adb, evidence, notes, PKG, screen, tap, textWithin, waitFor } from "./driver.mjs";
+import { adb, dismissSystemDialog, evidence, notes, PKG, screen, tap, textWithin, waitFor } from "./driver.mjs";
 
 const VIENTIANE = { lat: "17.9757", lon: "102.6331" };
 const steps = [];
@@ -42,9 +42,10 @@ try {
     await new Promise((r) => setTimeout(r, 3000));                 // let the providers take the fix
     await adb("emu", "geo", "fix", VIENTIANE.lon, VIENTIANE.lat);
     await tap({ id: "use-gps" });
-    const deadline = Date.now() + 60_000;
+    const deadline = Date.now() + 90_000;                         // a starved emulator renders slowly
     for (;;) {                                                      // a fresh fix can take a few seconds
       const s = await screen();
+      if (await dismissSystemDialog(s.nodes, "#suggestion")) continue;   // the dialog hides the app (run 42070011074)
       const err = s.nodes.find((n) => n.id === "locate-error");
       if (err) throw Object.assign(new Error(`the app reported a location error: ${err.text}`), { xml: s.xml });
       const box = s.nodes.find((n) => n.id === "suggestion");
@@ -53,7 +54,7 @@ try {
         if (!/ນະຄອນຫຼວງວຽງຈັນ|Vientiane Capital/.test(text)) throw new Error(`unexpected suggestion: ${text}`);
         break;
       }
-      if (Date.now() > deadline) throw Object.assign(new Error("no suggestion within 60s"), { xml: s.xml });
+      if (Date.now() > deadline) throw Object.assign(new Error("no suggestion within 90s"), { xml: s.xml });
       await adb("emu", "geo", "fix", VIENTIANE.lon, VIENTIANE.lat);
       await new Promise((r) => setTimeout(r, 2000));
     }

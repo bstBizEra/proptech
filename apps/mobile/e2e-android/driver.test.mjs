@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { adb, matches, notes, parse, systemDialog, textWithin, waitFor } from "./driver.mjs";
+import { adb, dismissSystemDialog, matches, notes, parse, systemDialog, textWithin, waitFor } from "./driver.mjs";
 
 const XML = `<?xml version='1.0' encoding='UTF-8' standalone='yes' ?><hierarchy rotation="0">
 <node index="0" text="" resource-id="" class="android.widget.FrameLayout" content-desc="" bounds="[0,0][1080,2400]">
@@ -86,6 +86,22 @@ esac
     assert.equal(node.text, "ຍອມຮັບ & ຢືນຢັນ");
     assert.equal(readFileSync(`${dir}/taps`, "utf8").trim(), "shell input tap 540 1374");   // Wait, not Close app
     assert.deepEqual(notes, [`waited out "System UI isn't responding" while looking for #accept`]);
+  } finally {
+    delete process.env.ADB_BIN;
+    notes.length = 0;
+  }
+});
+
+test("dismissSystemDialog: no dialog means no tap; a dialog is waited out and noted; the cap holds", async () => {
+  process.env.ADB_BIN = "false";                                   // any adb call would fail loudly
+  try {
+    assert.equal(await dismissSystemDialog(parse(XML), "#suggestion"), false);
+    assert.deepEqual(notes, []);
+    process.env.ADB_BIN = "true";                                  // a tap that succeeds
+    assert.equal(await dismissSystemDialog(parse(ANR), "#suggestion"), true);
+    assert.deepEqual(notes, [`waited out "System UI isn't responding" while looking for #suggestion`]);
+    while (notes.length < 12) notes.push("earlier");
+    assert.equal(await dismissSystemDialog(parse(ANR), "#suggestion"), false);   // bounded: a real hang still fails
   } finally {
     delete process.env.ADB_BIN;
     notes.length = 0;

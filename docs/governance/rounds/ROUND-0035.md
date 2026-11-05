@@ -34,6 +34,22 @@ WP-0027 reached its circuit breaker on run 42063588416. The release app launched
 | Mutants | **8/8** killed across the reducer, `devicePosition` and the screen wiring |
 | Android CI | Pending: iteration 1 of 2 |
 
+## Android GPS: iteration 1 of 2 (run 42070011074, `fffd74a`)
+
+| Evidence | Reading |
+| --- | --- |
+| `dumpsys location`: location on; gps/fused/network/passive providers enabled; gps last location `17.975698,102.633098` | Enabling location and seeding the fix worked |
+| `gps provider +registration … HIGH_ACCURACY … WorkSource{la.bst.proptech.dev}` at 17:22:56; `delivered location[1]` at 17:23:02 | The app's high-accuracy request got the fix in about 6 s (16 s after the tap, inside the 20 s limit) |
+| API: `GET /reference/locate?lat=17.975698&lon=102.633098 200` | **The app fix works end to end on a real Android runtime** |
+| Smoke: `no suggestion within 60s`; view dump at failure is only "Process system isn't responding"; app frames 6–32 s | The test could not see the result: a not-responding dialog covered the app, and step 2's polling loop (raw `screen()`) never waits such dialogs out. Only `waitFor()` did (3 NOTEs, all before the tap) |
+
+Iteration 2 (the last):
+- `dismissSystemDialog()` is shared by `waitFor()` and the step-2 polling loop;
+- the dismissal cap goes from 5 to 12, each still reported as a NOTE;
+- the polling window goes from 60 s to 90 s;
+- the emulator goes back to **2 cores**, because qemu warned that 4 exceeds the 2 KVM recommends on this runner;
+- the driver tests go from 6 to 7.
+
 ## Admission control judged history by today's status (fixed)
 
 CI run 42068281583 (API tests) failed: the C-1 admission check refused six earlier `[WP-0027]` commits because WP-0027 is now `BLOCKED_BY_EXTERNAL_AUTHORITY`. The script read today's WP file, not the one each commit was made under.
