@@ -1,0 +1,51 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0037
+stage: 8
+objective: "Stop a single dropped connection between the web proxy and the API from leaving the location picker empty, in CI and for users."
+outcome: "Reference look-ups (provinces, districts, villages, boundaries, locate) survive a transient proxy or network failure on web and mobile, and the API no longer closes pooled connections at the moment the web proxy reuses them."
+problem: "The first CI run after Actions returned (run 42050768098, job 127325934005, dd79693) failed one of 71 E2E tests: [mobile-web] location-picker 'cascading selection in Lao' timed out because the province list never loaded. The Next.js log shows 'Failed to proxy http://localhost:8000/api/v1/reference/provinces Error: socket hang up (ECONNRESET)'; the API logged no request and no error. uvicorn closes idle keep-alive connections after 5 s (default) and Node's HTTP agent reuses idle pooled sockets for about the same time, so a request can be written to a socket the API is closing. The picker then swallowed the failure (.catch(() => undefined)) and showed an empty list with no retry. The same pattern exists in the mobile picker."
+scope:
+  in:
+    - "packages/api-client: retryingFetch — GET only, at most 3 attempts (250 ms, 750 ms), on a rejected fetch or 500/502/503/504; 4xx and every non-GET returned at once; used by createReferenceApi (web and mobile pickers)"
+    - ".github/workflows/ci.yml: both API starts with --timeout-keep-alive 75"
+    - "apps/api/tests/test_api_start_settings.py: every uvicorn start of proptech_api.main:app sets --timeout-keep-alive ≥ 30"
+    - "tests: client.test.ts +15 (retry and give-up, transient statuses, 4xx not retried, non-GET never repeated, the CI failure shape end to end)"
+  out:
+    - "Retrying authenticated or write calls (not idempotent by contract; out of scope)"
+    - "Visible load-error state with a retry button in the pickers (follow-up: after retries a failure is still silent)"
+    - "Production server entrypoint (none exists yet; the static test lists where the API is started and must be extended with it)"
+requirements: ["NFR-REL (reliability of reference look-ups)", "FR-PRO-01", "NFR-I18-01 (unchanged)"]
+risks:
+  - "RISK: retries hide a real server error — mitigated: only GET reference reads, at most two extra attempts; the error still surfaces after them and the API logs every attempt"
+  - "RISK: repeated writes — mitigated: non-GET is never retried (tested for POST, PUT, PATCH, DELETE)"
+  - "RISK: root-cause inference is wrong — the timing is inferred from request order, not timestamps; mitigated by fixing both the transport race and the client's fragility, so either cause is covered"
+authority:
+  risk_class: R1
+  grant: "Owned PR CI failure (drive-to-green); no API behaviour, schema, permission or data change."
+  protected_surfaces_touched: ["CI workflow (API start flags)", "shared api-client transport for reference reads"]
+roles:
+  proposer: "SRE / Operations Agent (CI failure diagnosis) (this runtime)"
+  implementer: "Implementation Agent (this runtime)"
+  reviewer: "Deterministic gates: 15 unit tests with 7/7 mutants killed; static start-settings test; full web E2E 72/72 locally with the CI start flags"
+  verifier: "CI web-e2e on the pushed revision"
+  conflict_analysis: "Single runtime; the failing CI job is the independent verifier."
+dependencies:
+  - ref: "WP-0011 location picker; WP-0012 web proxy"
+    status: MET
+budget:
+  timebox: "one remediation round"
+  retry_limit: 3
+  circuit_breaker: "The same E2E test failing again on CI with the fix in place reopens diagnosis with a new hypothesis (no blind re-runs)"
+acceptance_criteria:
+  - "A reference GET that fails in transit or with a proxy 5xx is retried and succeeds when the next attempt does"
+  - "4xx answers and non-GET requests are never retried"
+  - "Every CI start of the API sets a keep-alive of at least 30 s (static test)"
+  - "Web E2E passes on CI on the pushed revision"
+evidence_obligations:
+  - "ROUND-0034; CI run ids; mutation results"
+rollback: "git revert"
+completion_conditions:
+  - "CI Web E2E green on the pushed revision"
+invalidation_conditions:
+  - "A new place that starts the API, or a reference read moved off createReferenceApi"
+status: IN_PROGRESS

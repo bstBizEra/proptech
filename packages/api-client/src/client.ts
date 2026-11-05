@@ -163,8 +163,37 @@ export function errorKeyOf(e: unknown): ErrorKey {
   return e instanceof ApiError ? errorKey(e.status, e.body) : "networkError";
 }
 
+/** Statuses a proxy or a restarting API answers when the request may well succeed a moment later. */
+const TRANSIENT = new Set([500, 502, 503, 504]);
+
+/**
+ * Retry read-only requests that fail in transit (WP-0037). A pooled connection the API is just closing, or a
+ * dropped mobile connection, surfaces as a rejected fetch or a proxy 5xx; one bad moment must not leave a picker
+ * empty. Only GET is retried (safe to repeat), at most `attempts` times with growing pauses; any other answer,
+ * including 4xx refusals, is returned at once.
+ */
+export function retryingFetch(fetchImpl: typeof fetch, delaysMs: readonly number[] = [250, 750],
+                              sleep: (ms: number) => Promise<void> = (ms) => new Promise((r) => setTimeout(r, ms))): typeof fetch {
+  return async (input, init) => {
+    const method = (init?.method ?? (input instanceof Request ? input.method : "GET")).toUpperCase();
+    const again = () => fetchImpl(input instanceof Request ? input.clone() : input, init);
+    if (method !== "GET") return fetchImpl(input, init);
+    for (let attempt = 0; ; attempt++) {
+      const last = attempt >= delaysMs.length;
+      try {
+        const response = await again();
+        if (last || !TRANSIENT.has(response.status)) return response;
+      } catch (e) {
+        if (last) throw e;
+      }
+      await sleep(delaysMs[attempt] ?? 0);
+    }
+  };
+}
+
 export function createReferenceApi(baseUrl: string, fetchImpl: typeof fetch = globalThis.fetch) {
-  const client = createClient<paths>({ baseUrl, fetch: fetchImpl });
+  // Bind: some runtimes refuse a detached `fetch` called without its global as `this`.
+  const client = createClient<paths>({ baseUrl, fetch: retryingFetch((input, init) => fetchImpl(input, init)) });
 
   return {
     provinces: () => run(client.GET("/api/v1/reference/provinces")),

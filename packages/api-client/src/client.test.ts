@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { ApiError, createAccountApi, createCustomerApi, createReferenceApi, errorKey, errorKeyOf } from "./client";
+import { ApiError, createAccountApi, createCustomerApi, createReferenceApi, errorKey, errorKeyOf, retryingFetch } from "./client";
 import { money } from "./money";
 
 const respond = (status: number, body: unknown) =>
@@ -34,6 +34,71 @@ describe("reference client", () => {
     const err = await api.provinces().catch((e: unknown) => e);
     expect(err).toBeInstanceOf(ApiError);
     expect((err as ApiError).failure).toBe("NETWORK");
+  });
+});
+
+describe("retrying reads (WP-0037)", () => {
+  const ok = () => new Response("[]", { status: 200, headers: { "Content-Type": "application/json" } });
+  const status = (n: number) => () => new Response("{}", { status: n, headers: { "Content-Type": "application/json" } });
+  const offline = () => { throw new TypeError("socket hang up"); };
+  /** A fake fetch answering from a script, recording calls and pauses. */
+  function scripted(...steps: Array<() => Response>) {
+    const calls: string[] = []; const pauses: number[] = [];
+    const fetchImpl = (async (input: RequestInfo | URL, init?: RequestInit) => {
+      calls.push((init?.method ?? (input instanceof Request ? input.method : "GET")).toUpperCase());
+      return steps[Math.min(calls.length - 1, steps.length - 1)]!();
+    }) as typeof fetch;
+    return { calls, pauses, fetch: retryingFetch(fetchImpl, [250, 750], async (ms) => { pauses.push(ms); }) };
+  }
+
+  it("retries a GET that failed in transit, then succeeds", async () => {
+    const f = scripted(offline, ok);
+    expect((await f.fetch("http://api.test/x")).status).toBe(200);
+    expect(f.calls).toEqual(["GET", "GET"]);
+    expect(f.pauses).toEqual([250]);
+  });
+
+  it.each([500, 502, 503, 504])("retries a GET answered %i by a proxy", async (code) => {
+    const f = scripted(status(code), status(code), ok);
+    expect((await f.fetch("http://api.test/x")).status).toBe(200);
+    expect(f.pauses).toEqual([250, 750]);
+  });
+
+  it("gives up after three attempts and returns the last answer, or throws the last error", async () => {
+    const busy = scripted(status(503));
+    expect((await busy.fetch("http://api.test/x")).status).toBe(503);
+    expect(busy.calls).toHaveLength(3);
+    const down = scripted(offline);
+    await expect(down.fetch("http://api.test/x")).rejects.toThrow("socket hang up");
+    expect(down.calls).toHaveLength(3);
+  });
+
+  it.each([400, 401, 403, 404, 409, 422, 429])("does not retry a %i refusal", async (code) => {
+    const f = scripted(status(code), ok);
+    expect((await f.fetch("http://api.test/x")).status).toBe(code);
+    expect(f.calls).toHaveLength(1);
+  });
+
+  it("never repeats a request that is not a GET", async () => {
+    for (const method of ["POST", "PUT", "PATCH", "DELETE"]) {
+      const f = scripted(status(503), ok);
+      expect((await f.fetch("http://api.test/x", { method })).status).toBe(503);
+      expect(f.calls).toEqual([method]);
+      const g = scripted(offline, ok);
+      await expect(g.fetch(new Request("http://api.test/x", { method, body: method === "DELETE" ? null : "{}" }))).rejects.toThrow();
+      expect(g.calls).toEqual([method]);
+    }
+  });
+
+  it("the reference client recovers from a dropped connection on its own (the CI failure, run 42050768098)", async () => {
+    let n = 0;
+    const fetchImpl = (async () => {
+      n += 1;
+      if (n === 1) return new Response("Internal Server Error", { status: 500 });      // Next proxy: socket hang up
+      return new Response(JSON.stringify([{ id: "p1", name_lo: "ຈຳປາສັກ" }]), { status: 200, headers: { "Content-Type": "application/json" } });
+    }) as unknown as typeof fetch;
+    expect(await createReferenceApi("http://api.test", fetchImpl).provinces()).toEqual([{ id: "p1", name_lo: "ຈຳປາສັກ" }]);
+    expect(n).toBe(2);
   });
 });
 
