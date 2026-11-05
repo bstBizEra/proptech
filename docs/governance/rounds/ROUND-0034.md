@@ -82,6 +82,21 @@ Iteration 8 (still under EXC-0001):
 - The emulator gets 4 cores, since it no longer competes with the build.
 - The driver unit tests grow from 4 to 6, using a fake `adb` that replays the CI dialog; all 4 mutants are killed.
 
+### Iteration 7 result (run 42060469359, `672c360`): my own regression found
+
+The emulator failed again with `Available: 4624.29 MB at /mnt/avd/ci.avd, need 7372.80 MB`. That is exactly the same free space as on `/`. On this runner image `/mnt` is the root disk, so moving the AVD changed nothing.
+
+The **8 GB swap file added in iteration 6** sat on that same disk and is what consumed the space. Run 42055639379 (`cf8ab6d`), which had no swap file, booted the emulator normally.
+
+Correction:
+- the swap step is removed;
+- the AVD is back in its default directory;
+- `df -h /` is printed before boot.
+
+This is a correction of a defect I introduced, not a new experiment. Iteration 8 as pushed (`e294796`) carried the regression and cannot count as a valid test. The correction becomes the effective iteration 8 under EXC-0001 amendment 1, with **no further extension**.
+
+**Learning:** check a runner's disk layout before relying on a second disk, and do not trade disk for memory on a disk the job later needs.
+
 ### Web E2E on `672c360` (run 42060469359): one desktop failure, cause not yet provable
 
 - **Result:** `[desktop] location-picker.spec.ts:38` (map pick) failed; it passed on mobile-web in the same run, and 71/72 passed overall. The suggestion never appeared within 5 s.
