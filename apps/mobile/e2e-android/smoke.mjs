@@ -63,13 +63,20 @@ try {
   await step("accepting the suggestion, then confirming, records the GPS location", async () => {
     await tap({ id: "accept" });                                   // fills province / district / village (a suggestion)
     await tap({ id: "confirm" });                                  // the person confirms (two steps, as on the web)
-    // The confirmation renders below the button, off-screen on a phone: scroll until it is in view (at most 3 swipes).
-    let found;
-    for (let swipe = 0; swipe <= 3 && !found; swipe++) {
-      try { found = await waitFor({ id: "confirmed" }, 10_000); }
-      catch (e) { if (swipe === 3) throw e; await adb("shell", "input", "swipe", "540", "1800", "540", "700", "300"); }
+    // The confirmation renders below the button, at or past the bottom edge on a phone, and uiautomator reports only
+    // what is on screen (run 42093087033 saw the heading but not the record below it). Scroll until the record
+    // itself is visible - at most 4 swipes - then check it.
+    let text = "";
+    for (let swipe = 0; ; swipe++) {
+      const s = await screen();
+      if (await dismissSystemDialog(s.nodes, "#confirmed")) continue;
+      const box = s.nodes.find((n) => n.id === "confirmed");
+      text = box ? textWithin(s.nodes, box) : "";
+      if (text.includes("point_source")) break;
+      if (swipe === 4) throw Object.assign(new Error(`confirmation record not visible after 4 swipes: ${text || "(no #confirmed)"}`), { xml: s.xml });
+      await adb("shell", "input", "swipe", "540", "1800", "540", "900", "400");
+      await new Promise((r) => setTimeout(r, 1500));                 // let the scroll settle on a slow device
     }
-    const text = textWithin(found.nodes, found.node);
     if (!text.includes('"point_source":"GPS"')) throw new Error(`confirmed without the GPS point: ${text}`);
   });
 

@@ -65,6 +65,27 @@ Operator decision (2026-11-05): "Fix the test, 1 more run". Iteration 3:
 
 Steps 4 and 5 were checked against the app's testIDs: `open-account` (header), `sign-in` and `signed-out` (AccountScreen), and `signed-out` on the notifications route. If any step fails, stop and report; no further runs without the operator.
 
+## Android: iteration 3 (run 42093087033, `6934496`)
+
+| Step | Result |
+| --- | --- |
+| 1 Launch | ✅ 15.5 s |
+| 2 GPS → suggestion | ✅ 20.1 s (second consecutive pass) |
+| 3 Accept → Confirm → record | ❌ `confirmed without the GPS point: ✓ ຢືນຢັນທີ່ຕັ້ງແລ້ວ` |
+
+What happened in step 3:
+- `#confirmed` appeared with only its heading on screen (y 2344–2400). The JSON record sat below the edge, and uiautomator does not report off-screen nodes.
+- The loop scrolled only when `#confirmed` was absent, so it checked the half-visible box without scrolling.
+- This is a test defect; no app change was involved.
+
+All other jobs on this run passed: API, DB, Clients, **Web E2E** (no stall).
+
+Operator decision (2026-11-05): "Fix test + 1 more run". Iteration 4:
+- scroll until the record itself (`point_source`) is visible inside `#confirmed`, at most 4 swipes, waiting out system dialogs;
+- then check `"point_source":"GPS"`.
+
+If any step fails, stop and report.
+
 ## Admission control judged history by today's status (fixed)
 
 CI run 42068281583 (API tests) failed: the C-1 admission check refused six earlier `[WP-0027]` commits because WP-0027 is now `BLOCKED_BY_EXTERNAL_AUTHORITY`. The script read today's WP file, not the one each commit was made under.
