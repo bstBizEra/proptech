@@ -140,6 +140,16 @@ Fix, prepared locally and **not pushed** (a push starts CI, which needs the oper
 
 Web E2E on this run: `admin-assets.spec.ts:61` failed. The claim item appeared after the 5 s wait; the API had already answered and no request was unfinished. This is the open render stall above, now ruled out on the API side. It is unrelated to this commit, and it is commented on PR #1.
 
+Operator decision (2026-11-05): "Push it, one more run, include the /admin trace". Iteration 6:
+- includes the parser fix above;
+- adds `apps/web/e2e/trace.ts`, a browser timeline used on the admin claims-queue check (`admin-assets.spec.ts:61`). For each `/bff` and `/api` request it records sent (→), response headers (⇠), body done (←) or failed (✗), plus page load events and console errors. It logs paths only. It prints only when the check fails.
+- Reading the timeline:
+  - no ⇠ for a request that was sent → the server side did not answer (Next.js or the API);
+  - every response in time but the item still missing → the stall is in the page's own fetch or render code.
+- Checked locally: the spec passes 5/5. A deliberately wrong expectation prints the timeline (screens, all requests and their responses within about 1.5 s).
+
+If any step fails, stop and report.
+
 ## Admission control judged history by today's status (fixed)
 
 CI run 42068281583 (API tests) failed: the C-1 admission check refused six earlier `[WP-0027]` commits because WP-0027 is now `BLOCKED_BY_EXTERNAL_AUTHORITY`. The script read today's WP file, not the one each commit was made under.

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { traceBrowser } from "./trace";
 
 // WP-0018: admin review of asset claims (FR-AST-03, FR-TTL-06/07) end to end — real Keycloak, BFF, API,
 // PostGIS, S3 and ClamAV. Fixtures are created through the BFF from inside the page (same-origin, real
@@ -59,6 +60,7 @@ test("two customers register deeds that share a barcode", async ({ browser }) =>
 });
 
 test("the reviewer sees the duplicate, verifies a deed section on the deed image, and verifies ownership", async ({ page, context }) => {
+  const traced = traceBrowser(page);                  // run 42103714853: the item rendered only after the 5 s wait
   await signIn(page, "admin.test", "/admin");
   // Seen once in CI: the queue rendered empty. Separate an API miss from a rendering miss.
   const queue = await page.evaluate(async () => {
@@ -67,7 +69,7 @@ test("the reviewer sees the duplicate, verifies a deed section on the deed image
   });
   expect(queue.codes, `claims queue from the API: ${JSON.stringify(queue)}`).toContain(assets["noy.test"]!.code);
   const item = page.getByTestId(`claim-${assets["noy.test"]!.code}`);
-  await expect(item).toContainText("ນາງ ນ້ອຍ ທົດສອບ — ເຈົ້າຂອງ");
+  await traced(() => expect(item).toContainText("ນາງ ນ້ອຍ ທົດສອບ — ເຈົ້າຂອງ"));
   await expect(item.getByTestId("claim-duplicate")).toHaveText("⚠ ກົງກັນທຸກຢ່າງ");          // EXACT_MATCH on barcode
   await item.getByRole("button", { name: "ກວດສອບ" }).click();
 

@@ -37,8 +37,8 @@ dependencies:
     status: MET
 budget:
   timebox: "one advancement round"
-  retry_limit: 5
-  extension_note: "Operator decision 2026-11-05: after iteration 2 met the GPS goal (run 42074747027) and failed one step later on a test defect (smoke never tapped Confirm), one more run approved. Iteration 3 (run 42093087033) failed on a second test defect (record checked before it was scrolled into view); the operator approved one more run. Iteration 4 (run 42097502116) failed at GPS: the starved emulator gave no fix inside the app's 20 s timeout and the test did not retry; the operator approved a retry like a person's (tap again, at most 3) and one more run. No further run without the operator."
+  retry_limit: 6
+  extension_note: "Operator decision 2026-11-05: after iteration 2 met the GPS goal (run 42074747027) and failed one step later on a test defect (smoke never tapped Confirm), one more run approved. Iteration 3 (run 42093087033) failed on a second test defect (record checked before it was scrolled into view); the operator approved one more run. Iteration 4 (run 42097502116) failed at GPS: the starved emulator gave no fix inside the app's 20 s timeout and the test did not retry; the operator approved a retry like a person's (tap again, at most 3) and one more run. Iteration 5 (run 42103714853) passed launch and GPS (first try) and failed at the record check on a driver parsing defect (single-quoted uiautomator values); the operator approved one more run with the fix and an /admin browser timeline. No further run without the operator."
   circuit_breaker: "At most 2 CI iterations of android-e2e for the GPS step; if the second fails, stop and report with the captured location-service evidence. No skipping or weakening of the step."
 acceptance_criteria:
   - "Mobile: 'Use my location' ends in a suggestion, or within 20 s in a Lao/English message for location off/no fix, or immediately for a refused permission"
