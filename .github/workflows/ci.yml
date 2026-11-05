@@ -317,7 +317,12 @@ jobs:
           ls -la app/build/outputs/apk/release/
           free -h
       - name: Boot the emulator (after the build, so it never competes with the native compile for memory)
-        run: nohup .github/scripts/android_emulator.sh > /tmp/emulator-boot.log 2>&1 &
+        # The AVD lives on the runner's separate /mnt disk: after the Gradle build the root disk has ~4.6 GB left and
+        # the emulator refuses to create its data partition (run 42056505266: "need 7372.80 MB") (WP-0027 it. 7).
+        run: |
+          sudo mkdir -p /mnt/avd && sudo chown "$(id -u):$(id -g)" /mnt/avd
+          df -h / /mnt
+          ANDROID_AVD_HOME=/mnt/avd nohup .github/scripts/android_emulator.sh > /tmp/emulator-boot.log 2>&1 &
       - name: Wait for the emulator and install
         timeout-minutes: 15
         run: |

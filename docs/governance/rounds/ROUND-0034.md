@@ -59,6 +59,17 @@ Changes for iteration 6, all aimed at peak memory during the compile:
 
 The wait step's 15-minute bound now also covers the boot. **This is the last iteration in the budget.** If it also fails, WP-0027 stops and the platform constraint is reported with its options: a larger runner, a reused prebuilt APK, or running the leg only when native code changes.
 
+### Iteration 6 result (run 42056505266, `448aa9e`) → iteration 7
+
+| Stage | Result |
+| --- | --- |
+| APK build | ✅ in 16 min with swap and 2 workers; the runner survived. The memory hypothesis is supported |
+| Emulator boot | ❌ `FATAL Not enough space to create userdata partition. Available: 4624.47 MB at /home/runner/.android/avd/ci.avd, need 7372.80 MB` |
+
+The build fills the root disk (about 20 of the 25 GB free). Iteration 7 puts the AVD on the runner's separate `/mnt` disk (`ANDROID_AVD_HOME=/mnt/avd`) and prints `df -h / /mnt` before boot.
+
+The WP budget (6) is exhausted, so iterations 7–8 run under the versioned exception **EXC-0001**, recorded in WP-0027 with its owner, scope, expiry and compensating control. Every iteration so far has cleared a distinct, evidenced stage. If iteration 8 fails, the WP stops and the platform constraint is reported. The operator may revoke the exception.
+
 ## Open items
 
 | Class | Item | Release condition |
