@@ -16,6 +16,7 @@ import {
   type AdminUnit,
   type ConfirmedLocation,
   type GeoJsonFeatureCollection,
+  type PickerError,
   type Point,
 } from "@proptech/api-client";
 import { displayName, t, type Lang, type MessageKey } from "@proptech/i18n";
@@ -26,6 +27,7 @@ import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { API_BASE_URL, MAP_STYLE_URL } from "./config";
+import { devicePosition } from "./devicePosition";
 
 const LAOS: LngLatBounds = [100.0, 13.9, 107.7, 22.5];
 const EMPTY: GeoJsonFeatureCollection = { type: "FeatureCollection", features: [] };
@@ -35,12 +37,14 @@ const OWN_STYLE: StyleSpecification = {
   layers: [{ id: "background", type: "background", paint: { "background-color": "#e9eef2" } }],
 };
 
-const FAILURE_MESSAGE: Record<ApiError["failure"], MessageKey> = {
+const FAILURE_MESSAGE: Record<PickerError, MessageKey> = {
   OUTSIDE_LAOS: "outsideLaos",
   NOT_FOUND: "noDistrict",
   UNAUTHORIZED: "signInRequired",
   FORBIDDEN: "signInRequired",
   NETWORK: "networkError",
+  NO_POSITION: "noPosition",
+  LOCATION_DENIED: "locationDenied",
 };
 
 function boundsOf(fc: GeoJsonFeatureCollection | null, id: string | null): LngLatBounds | null {
@@ -137,10 +141,10 @@ export function LocationPickerScreen({ headerRight, onConfirm, initialLang = "lo
   }, [api]);
 
   const useGps = async () => {
-    const { status } = await Location.requestForegroundPermissionsAsync();
-    if (status !== "granted") return;
-    const pos = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
-    pick({ lat: Number(pos.coords.latitude.toFixed(6)), lon: Number(pos.coords.longitude.toFixed(6)) }, "GPS");
+    dispatch({ type: "POSITION_REQUESTED" });
+    const position = await devicePosition(Location);
+    if (typeof position === "string") dispatch({ type: "POSITION_FAILED", reason: position });
+    else pick(position, "GPS");
   };
 
   const cameraBounds = boundsOf(districtShapes, districtId) ?? boundsOf(provinceShapes, provinceId) ?? LAOS;

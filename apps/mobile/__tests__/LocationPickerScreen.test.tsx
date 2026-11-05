@@ -28,8 +28,9 @@ jest.mock("@react-native-picker/picker", () => {
 });
 
 jest.mock("expo-location", () => ({
-  Accuracy: { Balanced: 3 },
+  Accuracy: { Balanced: 3, High: 4 },
   requestForegroundPermissionsAsync: jest.fn(async () => ({ status: "granted" })),
+  getLastKnownPositionAsync: jest.fn(async () => null),
   getCurrentPositionAsync: jest.fn(async () => ({ coords: { latitude: 51.5, longitude: -0.12 } })),
 }));
 
@@ -88,6 +89,24 @@ test("GPS outside Laos shows the Lao error message", async () => {
   await screen.findByText("ຈຳປາສັກ");
   await fireEvent.press(screen.getByText("ໃຊ້ທີ່ຕັ້ງຂອງຂ້ອຍ"));
   expect(await screen.findByTestId("locate-error")).toHaveTextContent("ຈຸດນີ້ຢູ່ນອກ ສປປ ລາວ.");
+});
+
+test("location switched off shows a message instead of waiting (WP-0038)", async () => {
+  const Location = jest.requireMock("expo-location");
+  Location.getCurrentPositionAsync.mockImplementationOnce(async () => { throw new Error("Location services are disabled"); });
+  await render(<LocationPickerScreen />);
+  await screen.findByText("ຈຳປາສັກ");
+  await fireEvent.press(screen.getByText("ໃຊ້ທີ່ຕັ້ງຂອງຂ້ອຍ"));
+  expect(await screen.findByTestId("locate-error")).toHaveTextContent(/^ບໍ່ສາມາດຫາທີ່ຕັ້ງຂອງທ່ານໄດ້/);
+});
+
+test("a refused location permission is explained (WP-0038)", async () => {
+  const Location = jest.requireMock("expo-location");
+  Location.requestForegroundPermissionsAsync.mockImplementationOnce(async () => ({ status: "denied" }));
+  await render(<LocationPickerScreen />);
+  await screen.findByText("ຈຳປາສັກ");
+  await fireEvent.press(screen.getByText("ໃຊ້ທີ່ຕັ້ງຂອງຂ້ອຍ"));
+  expect(await screen.findByTestId("locate-error")).toHaveTextContent(/^PropTech ບໍ່ໄດ້ຮັບອະນຸຍາດ/);
 });
 
 test("changing province clears the district (cascade)", async () => {

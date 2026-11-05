@@ -78,6 +78,33 @@ describe("map pick is a suggestion, never a silent overwrite", () => {
   });
 });
 
+describe("asking the device for its position always ends visibly (WP-0038)", () => {
+  it("shows that it is locating, then the point once the device answers", () => {
+    const waiting = run({ type: "POSITION_REQUESTED" });
+    expect([waiting.locating, waiting.awaitingPosition, waiting.error]).toEqual([true, true, null]);
+    const s = run({ type: "POSITION_REQUESTED" }, { type: "PICK_POINT", point: THAT_LUANG, source: "GPS" });
+    expect([s.awaitingPosition, s.pointSource]).toEqual([false, "GPS"]);
+  });
+
+  it.each(["NO_POSITION", "LOCATION_DENIED"] as const)("reports %s instead of waiting forever", (reason) => {
+    const s = run({ type: "POSITION_REQUESTED" }, { type: "POSITION_FAILED", reason });
+    expect([s.error, s.locating, s.awaitingPosition]).toEqual([reason, false, false]);
+  });
+
+  it("a map tap made while waiting wins over a late device failure", () => {
+    const s = run({ type: "POSITION_REQUESTED" },
+                  { type: "PICK_POINT", point: THAT_LUANG, source: "MAP" },
+                  { type: "POSITION_FAILED", reason: "NO_POSITION" });
+    expect([s.error, s.locating, s.pointSource]).toEqual([null, true, "MAP"]);
+  });
+
+  it("a new request clears the previous failure", () => {
+    const s = run({ type: "POSITION_REQUESTED" }, { type: "POSITION_FAILED", reason: "NO_POSITION" },
+                  { type: "POSITION_REQUESTED" });
+    expect([s.error, s.locating]).toEqual([null, true]);
+  });
+});
+
 describe("confirm", () => {
   it("requires province + district + village, unless the district has no village data", () => {
     let s = run({ type: "SELECT_PROVINCE", unit: VT }, { type: "SELECT_DISTRICT", unit: XAYSETHA });

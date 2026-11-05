@@ -36,12 +36,17 @@ try {
   });
 
   await step("GPS → API: the phone's position is suggested as Vientiane Capital", async () => {
+    // A fresh AVD may have location switched off; with it off no fix reaches the app (CI run 42063588416).
+    await adb("shell", "cmd", "location", "set-location-enabled", "true");
+    await adb("emu", "geo", "fix", VIENTIANE.lon, VIENTIANE.lat);
+    await new Promise((r) => setTimeout(r, 3000));                 // let the providers take the fix
     await adb("emu", "geo", "fix", VIENTIANE.lon, VIENTIANE.lat);
     await tap({ id: "use-gps" });
     const deadline = Date.now() + 60_000;
     for (;;) {                                                      // a fresh fix can take a few seconds
       const s = await screen();
-      if (s.nodes.some((n) => n.id === "locate-error")) throw new Error("the app reported a location error");
+      const err = s.nodes.find((n) => n.id === "locate-error");
+      if (err) throw Object.assign(new Error(`the app reported a location error: ${err.text}`), { xml: s.xml });
       const box = s.nodes.find((n) => n.id === "suggestion");
       if (box) {
         const text = textWithin(s.nodes, box);

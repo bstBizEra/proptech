@@ -75,6 +75,13 @@ test("map pick suggests, user accepts, then confirms", async ({ page }) => {
   await expect(page.getByTestId("confirmed")).toContainText('"point_source": "MAP"');
 });
 
+test("a refused location permission is explained instead of doing nothing (WP-0038)", async ({ page }) => {
+  // No geolocation permission granted: the browser refuses, and the picker says so.
+  await page.goto("/");
+  await page.getByRole("button", { name: "ໃຊ້ທີ່ຕັ້ງຂອງຂ້ອຍ" }).click();
+  await expect(page.getByTestId("locate-error")).toHaveText(/^PropTech ບໍ່ໄດ້ຮັບອະນຸຍາດໃຫ້ໃຊ້ທີ່ຕັ້ງຂອງທ່ານ/);
+});
+
 test("GPS position outside Laos is rejected with a message", async ({ page, context }) => {
   await context.grantPermissions(["geolocation"]);
   await context.setGeolocation({ latitude: 51.5, longitude: -0.12 });

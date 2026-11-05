@@ -10,6 +10,7 @@ import {
   pickerReducer,
   type AdminUnit,
   type GeoJsonFeatureCollection,
+  type PickerError,
   type Point,
   type ReferenceApi,
 } from "@proptech/api-client";
@@ -22,12 +23,14 @@ import { useLang } from "./useLang";
 // MapLibre touches `window`; render it on the client only.
 const LocationMap = dynamic(() => import("./LocationMap").then((m) => m.LocationMap), { ssr: false });
 
-const FAILURE_MESSAGE: Record<ApiError["failure"], MessageKey> = {
+const FAILURE_MESSAGE: Record<PickerError, MessageKey> = {
   OUTSIDE_LAOS: "outsideLaos",
   NOT_FOUND: "noDistrict",
   UNAUTHORIZED: "signInRequired",
   FORBIDDEN: "signInRequired",
   NETWORK: "networkError",
+  NO_POSITION: "noPosition",
+  LOCATION_DENIED: "locationDenied",
 };
 
 function UnitSelect({ id, label, units, value, onChange, lang, placeholder, disabled, hideLabel }: {
@@ -108,10 +111,17 @@ export function LocationPicker({ onConfirm, embedded = false }: LocationPickerPr
         error: e instanceof ApiError ? e.failure : "NETWORK" }));
   }, [api]);
 
-  const useGps = () => navigator.geolocation?.getCurrentPosition(
-    (pos) => pick({ lat: Number(pos.coords.latitude.toFixed(6)), lon: Number(pos.coords.longitude.toFixed(6)) }, "GPS"),
-    () => dispatch({ type: "LOCATE_FAILED", point: state.point ?? { lat: 0, lon: 0 }, error: "NETWORK" }),
-  );
+  // Always ends visibly (WP-0038): a point, a refused permission, or no fix within 20 s. The old error path sent a
+  // LOCATE_FAILED for a point that did not exist, which the picker ignores, so a failure showed nothing.
+  const useGps = () => {
+    if (!navigator.geolocation) { dispatch({ type: "POSITION_FAILED", reason: "NO_POSITION" }); return; }
+    dispatch({ type: "POSITION_REQUESTED" });
+    navigator.geolocation.getCurrentPosition(
+      (pos) => pick({ lat: Number(pos.coords.latitude.toFixed(6)), lon: Number(pos.coords.longitude.toFixed(6)) }, "GPS"),
+      (err) => dispatch({ type: "POSITION_FAILED", reason: err.code === err.PERMISSION_DENIED ? "LOCATION_DENIED" : "NO_POSITION" }),
+      { enableHighAccuracy: true, timeout: 20_000, maximumAge: 120_000 },
+    );
+  };
 
   const suggestion = state.suggestion?.result;
   const suggestionRef = useRef<HTMLDivElement>(null);

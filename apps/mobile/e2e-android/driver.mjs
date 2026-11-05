@@ -103,4 +103,10 @@ export async function evidence(name, xml) {
   try { writeFileSync(`${OUT}/${name}.png`, (await run(bin(), ["exec-out", "screencap", "-p"], { encoding: "buffer", maxBuffer: 64 * 1024 * 1024, ...bound() })).stdout); } catch { /* best effort */ }
   if (xml) writeFileSync(`${OUT}/${name}.xml`, xml);
   try { writeFileSync(`${OUT}/${name}.logcat.txt`, await adb("logcat", "-d", "-t", "400")); } catch { /* best effort */ }
+  // The app's own log lines (the last 400 system lines rarely contain them) and the location service state.
+  try {
+    const pid = (await adb("shell", "pidof", PKG)).trim();
+    if (pid) writeFileSync(`${OUT}/${name}.app-logcat.txt`, await adb("logcat", "-d", `--pid=${pid}`));
+  } catch { /* best effort */ }
+  try { writeFileSync(`${OUT}/${name}.location.txt`, await adb("shell", "dumpsys", "location")); } catch { /* best effort */ }
 }

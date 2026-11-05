@@ -331,7 +331,9 @@ jobs:
         if: failure() || cancelled()
         timeout-minutes: 5
         run: |
-          for f in apps/mobile/e2e-android/out/*.xml; do [ -f "$f" ] && { echo "== $f"; head -c 6000 "$f"; echo; }; done
-          for f in apps/mobile/e2e-android/out/*.logcat.txt; do [ -f "$f" ] && { echo "== $f"; grep -iE "ReactNative|ReactNativeJS|AndroidRuntime|FATAL|expo" "$f" | tail -n 80; }; done
+          for f in apps/mobile/e2e-android/out/*.xml; do [ -f "$f" ] && { echo "== $f"; head -c 20000 "$f"; echo; }; done
+          for f in apps/mobile/e2e-android/out/*[^p].logcat.txt; do [ -f "$f" ] && { echo "== $f"; grep -iE "ReactNative|ReactNativeJS|AndroidRuntime|FATAL|expo" "$f" | tail -n 80; }; done
+          for f in apps/mobile/e2e-android/out/*.app-logcat.txt; do [ -f "$f" ] && { echo "== $f"; tail -n 150 "$f"; }; done
+          for f in apps/mobile/e2e-android/out/*.location.txt; do [ -f "$f" ] && { echo "== $f"; grep -iE "location \[|enabled|provider|last location|fused|gps" "$f" | head -n 60; }; done
           tail -n 80 /tmp/emulator.log /tmp/emulator-boot.log 2>/dev/null || true
           tail -n 100 /tmp/api.log

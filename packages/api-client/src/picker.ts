@@ -7,6 +7,8 @@
  *   that only an explicit ACCEPT applies (Invariant 12; boundaries are approximate).
  * - CONFIRM requires province and district; a missing village is allowed only
  *   when the district has no village data, and is reported as such.
+ * - Asking the device for its position always ends visibly: a position (PICK_POINT) or a
+ *   POSITION_FAILED the person can read (WP-0038). A map tap made meanwhile wins.
  */
 
 import type { AdminUnit, LocateResult } from "./client";
@@ -17,6 +19,10 @@ export interface Point {
   lon: number;
 }
 
+/** Why the device gave no position: permission refused, or no fix in time / location off. */
+export type PositionFailure = "LOCATION_DENIED" | "NO_POSITION";
+export type PickerError = ApiFailure | PositionFailure;
+
 export interface PickerState {
   province: AdminUnit | null;
   district: AdminUnit | null;
@@ -25,8 +31,10 @@ export interface PickerState {
   point: Point | null;
   pointSource: "MAP" | "GPS" | null;
   locating: boolean;
+  /** Waiting for the device's position (before any point exists). */
+  awaitingPosition: boolean;
   suggestion: { point: Point; result: LocateResult } | null;
-  error: ApiFailure | null;
+  error: PickerError | null;
   confirmed: boolean;
 }
 
@@ -35,6 +43,8 @@ export type PickerAction =
   | { type: "SELECT_DISTRICT"; unit: AdminUnit | null }
   | { type: "VILLAGES_LOADED"; count: number }
   | { type: "SELECT_VILLAGE"; unit: AdminUnit | null }
+  | { type: "POSITION_REQUESTED" }
+  | { type: "POSITION_FAILED"; reason: PositionFailure }
   | { type: "PICK_POINT"; point: Point; source: "MAP" | "GPS" }
   | { type: "LOCATE_SUCCEEDED"; point: Point; result: LocateResult }
   | { type: "LOCATE_FAILED"; point: Point; error: ApiFailure }
@@ -50,6 +60,7 @@ export const initialPickerState: PickerState = {
   point: null,
   pointSource: null,
   locating: false,
+  awaitingPosition: false,
   suggestion: null,
   error: null,
   confirmed: false,
@@ -71,8 +82,13 @@ export function pickerReducer(state: PickerState, action: PickerAction): PickerS
       return { ...state, villagesAvailable: action.count > 0 };
     case "SELECT_VILLAGE":
       return { ...state, village: action.unit, confirmed: false };
+    case "POSITION_REQUESTED":
+      return { ...state, awaitingPosition: true, locating: true, error: null };
+    case "POSITION_FAILED":
+      if (!state.awaitingPosition) return state;                    // a map tap or a fix came first
+      return { ...state, awaitingPosition: false, locating: false, error: action.reason };
     case "PICK_POINT":
-      return { ...state, point: action.point, pointSource: action.source, locating: true,
+      return { ...state, point: action.point, pointSource: action.source, locating: true, awaitingPosition: false,
                suggestion: null, error: null, confirmed: false };
     case "LOCATE_SUCCEEDED":
       // Ignore stale responses from an earlier tap.
