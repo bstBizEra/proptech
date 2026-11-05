@@ -38,7 +38,8 @@ export async function screen() {
 export function parse(xml) {
   const nodes = [];
   for (const m of xml.matchAll(/<node ([^>]*?)\/?>/g)) {
-    const attr = (k) => decode(m[1].match(new RegExp(`${k}="([^"]*)"`))?.[1] ?? "");
+    // uiautomator quotes a value with ' when it contains " (a JSON record: CI run 42103714853), so accept either.
+    const attr = (k) => { const v = m[1].match(new RegExp(`(?:^|\\s)${k}=(?:"([^"]*)"|'([^']*)')`)); return decode(v?.[1] ?? v?.[2] ?? ""); };
     const b = attr("bounds").match(/\[(\d+),(\d+)\]\[(\d+),(\d+)\]/);
     if (!b) continue;
     const [x1, y1, x2, y2] = b.slice(1).map(Number);

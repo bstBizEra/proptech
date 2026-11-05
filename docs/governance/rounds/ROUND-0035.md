@@ -112,6 +112,34 @@ Operator decision (2026-11-05): "A retry is how a real user recovers from a fail
 
 If any step fails, stop and report.
 
+## Android: iteration 5 (run 42103714853, `8e95b30`)
+
+| Step | Result |
+| --- | --- |
+| 1 Launch | ✅ 32.6 s |
+| 2 GPS → suggestion | ✅ 27.4 s, first try, no retry needed (third pass in four runs) |
+| 3 Accept → Confirm → record | ❌ `confirmation record not visible after 4 swipes:  ✓ ຢືນຢັນທີ່ຕັ້ງແລ້ວ ` |
+| 4–5 | not run |
+
+The app did everything right:
+- Locate reached the API: `GET /reference/locate?lat=17.975698&lon=102.633098` returned 200.
+- The view dump shows `#confirmed` fully on screen, holding `"point_source":"GPS"`.
+- The location evidence now works: `is-location-enabled: true`, a GPS last location at the Vientiane fix, and no mock providers.
+
+**Root cause: a defect in the test driver.**
+- uiautomator writes an attribute in single quotes when its value contains `"`. A JSON record is written as `text='{...}'`.
+- `parse()` read only double-quoted values, so the record's text came back empty.
+- `point_source` therefore could never be found, however far the test scrolled.
+
+**Correction to iteration 3.** Iteration 3 failed with the same symptom: the heading was present and the record was empty. I put that down to the record being off-screen. That diagnosis was most likely wrong. The scrolling added in iteration 4 is harmless, but it was not the fix.
+
+Fix, prepared locally and **not pushed** (a push starts CI, which needs the operator's go-ahead):
+- `parse()` accepts either quote style.
+- A unit test uses this run's real nodes and checks that `point_source` is read inside `#confirmed`.
+- Driver tests pass 8/8. With the old parser, that test fails (7/8).
+
+Web E2E on this run: `admin-assets.spec.ts:61` failed. The claim item appeared after the 5 s wait; the API had already answered and no request was unfinished. This is the open render stall above, now ruled out on the API side. It is unrelated to this commit, and it is commented on PR #1.
+
 ## Admission control judged history by today's status (fixed)
 
 CI run 42068281583 (API tests) failed: the C-1 admission check refused six earlier `[WP-0027]` commits because WP-0027 is now `BLOCKED_BY_EXTERNAL_AUTHORITY`. The script read today's WP file, not the one each commit was made under.

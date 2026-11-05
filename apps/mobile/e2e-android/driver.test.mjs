@@ -107,3 +107,14 @@ test("dismissSystemDialog: no dialog means no tap; a dialog is waited out and no
     notes.length = 0;
   }
 });
+
+test("reads a value uiautomator wrote in single quotes because it holds double quotes (CI run 42103714853)", () => {
+  const xml = `<node index="0" text="" resource-id="confirmed" bounds="[42,2032][1038,2358]">`
+    + `<node index="0" text="✓ ຢືນຢັນທີ່ຕັ້ງແລ້ວ" resource-id="" bounds="[68,2058][1012,2109]" />`
+    + `<node index="1" text='{"village_id":null,"point_source":"GPS"}' resource-id="" content-desc="" bounds="[68,2119][1012,2331]" /></node>`;
+  const nodes = parse(xml);
+  assert.equal(nodes[2].text, '{"village_id":null,"point_source":"GPS"}');
+  const box = nodes.find((n) => n.id === "confirmed");
+  assert.match(textWithin(nodes, box), /"point_source":"GPS"/);
+  assert.equal(parse(`<node text="a" content-desc="b" bounds="[0,0][1,1]" />`)[0].desc, "b");   // no cross-attribute match
+});
