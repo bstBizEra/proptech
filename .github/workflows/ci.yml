@@ -249,7 +249,7 @@ jobs:
   android-e2e:
     name: Android emulator (release APK on API 34 against API + PostGIS)
     runs-on: ubuntu-latest
-    timeout-minutes: 75     # build ~18 min + boot overlap + bounded install (15) + smoke (12) + evidence (5)
+    timeout-minutes: 75     # build ~18-22 min + boot after it (<=15, in the wait step) + smoke (12) + evidence (5)
     services:
       postgres:
         image: docker.io/postgis/postgis:17-3.6-alpine@sha256:92774d862d74a7f06ea5d7d10bd2ad1532cc270520ab290948f6fef9026ea0fa
@@ -291,8 +291,13 @@ jobs:
           sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL /usr/local/share/powershell
           df -h /
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"    # adb for the install step and the smoke driver
-      - name: Boot the emulator (in the background of the build)
-        run: nohup .github/scripts/android_emulator.sh > /tmp/emulator-boot.log 2>&1 &
+      - name: Add swap (headroom for the native build)
+        # Run 42050768098: the runner was lost (shutdown signal, no error) during the app's C++ build while the
+        # emulator, PostGIS, the API and Gradle ran together; memory exhaustion is the likely cause (WP-0027 it. 6).
+        run: |
+          sudo swapoff -a || true
+          sudo fallocate -l 8G /mnt/ci.swap && sudo chmod 600 /mnt/ci.swap && sudo mkswap /mnt/ci.swap >/dev/null && sudo swapon /mnt/ci.swap
+          free -h; df -h / /mnt
       - name: Migrate and load reference data
         run: |
           (cd database && uv sync --frozen && uv run alembic -c migrations/alembic.ini upgrade head)
@@ -307,8 +312,12 @@ jobs:
         run: |
           pnpm install --frozen-lockfile
           cd apps/mobile && npx expo prebuild --platform android --no-install
-          cd android && JAVA_HOME="$JAVA_HOME_17_X64" ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=x86_64
+          # At most two Gradle workers so heavy native and Kotlin tasks do not all run at once (memory).
+          cd android && JAVA_HOME="$JAVA_HOME_17_X64" ./gradlew assembleRelease --no-daemon --max-workers=2 -PreactNativeArchitectures=x86_64
           ls -la app/build/outputs/apk/release/
+          free -h
+      - name: Boot the emulator (after the build, so it never competes with the native compile for memory)
+        run: nohup .github/scripts/android_emulator.sh > /tmp/emulator-boot.log 2>&1 &
       - name: Wait for the emulator and install
         timeout-minutes: 15
         run: |

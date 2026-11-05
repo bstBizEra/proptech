@@ -12,7 +12,7 @@ Run 42050768098 on `dd79693` (WP-0035) was the first to start since 29 Oct. It e
 | Database tests (migrations round-trip 0001–0015, all DB suites) | ✅ |
 | Clients (contract drift, typecheck, unit, web build, mobile bundles) | ✅ |
 | Web E2E | ❌ **70/71**: `[mobile-web] location-picker.spec.ts:27` timed out after 60 s; the province select never received options. The same test passed on desktop |
-| Android emulator (WP-0027) | running at the time of writing |
+| Android emulator (WP-0027, iteration 5) | ❌ runner lost: `The runner has received a shutdown signal` at 15:24:34, 10.5 min into `:app:buildCMakeRelWithDebInfo[x86_64]`, with no Gradle or compiler error; the evidence step never ran |
 
 ## Root cause
 
@@ -42,6 +42,22 @@ The timing is inferred from request order in the logs (they have no per-line tim
 | Web E2E (local, CI start flags) | **72/72** |
 | Mobile | 69 |
 | CI | Pending on the pushed revision |
+
+## Android leg (WP-0027) — iteration 6 of 6
+
+| Evidence | Reading |
+| --- | --- |
+| Last Gradle task 15:13:58 (`:app:buildCMakeRelWithDebInfo`), then silence until the shutdown signal | The machine stopped responding during the native compile |
+| No "No space", "Killed", OOM or Gradle failure lines; 25 GB disk free | Not disk; not a build error |
+| The emulator (4 GB guest + overhead), PostGIS, the API, the Gradle daemon and parallel clang jobs ran together on a 16 GB runner | Memory exhaustion is the most likely cause (inferred: the log has no memory figures) |
+
+Changes for iteration 6, all aimed at peak memory during the compile:
+- the emulator boots **after** the build;
+- an 8 GB swapfile is added on `/mnt`;
+- Gradle runs with `--max-workers=2`;
+- `free -h` is printed before and after the build as evidence.
+
+The wait step's 15-minute bound now also covers the boot. **This is the last iteration in the budget.** If it also fails, WP-0027 stops and the platform constraint is reported with its options: a larger runner, a reused prebuilt APK, or running the leg only when native code changes.
 
 ## Open items
 
