@@ -50,6 +50,21 @@ Iteration 2 (the last):
 - the emulator goes back to **2 cores**, because qemu warned that 4 exceeds the 2 KVM recommends on this runner;
 - the driver tests go from 6 to 7.
 
+## Android GPS: iteration 2 (run 42074747027, `700dfb1`). **The GPS goal is met**
+
+| Step | Result |
+| --- | --- |
+| 1 Launch | ✅ 14.8 s |
+| **2 GPS → API suggestion** | ✅ **20.4 s**. `locate?lat=17.975698&lon=102.633098` 200; suggestion "Vientiane Capital"; no system dialog this time |
+| 3 Accept → confirmed | ❌ `not on screen within 30s: #confirmed`. The app applied the suggestion (province, district and no-villages state set; Confirm enabled), but the smoke **never tapped Confirm**. The app is two steps ("Use this location", then "Confirm location"), as the web E2E tests it. The smoke was written for an assumed one-tap flow |
+
+Operator decision (2026-11-05): "Fix the test, 1 more run". Iteration 3:
+- step 3 taps `accept`, then `confirm`;
+- it scrolls (at most 3 swipes) until `confirmed`, which renders below the button, is in view;
+- it asserts the confirmed record carries `"point_source":"GPS"`.
+
+Steps 4 and 5 were checked against the app's testIDs: `open-account` (header), `sign-in` and `signed-out` (AccountScreen), and `signed-out` on the notifications route. If any step fails, stop and report; no further runs without the operator.
+
 ## Admission control judged history by today's status (fixed)
 
 CI run 42068281583 (API tests) failed: the C-1 admission check refused six earlier `[WP-0027]` commits because WP-0027 is now `BLOCKED_BY_EXTERNAL_AUTHORITY`. The script read today's WP file, not the one each commit was made under.

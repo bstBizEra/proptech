@@ -37,7 +37,8 @@ dependencies:
     status: MET
 budget:
   timebox: "one advancement round"
-  retry_limit: 2
+  retry_limit: 3
+  extension_note: "Operator decision 2026-11-05: after iteration 2 met the GPS goal (run 42074747027) and failed one step later on a test defect (smoke never tapped Confirm), one more run approved. No further run without the operator."
   circuit_breaker: "At most 2 CI iterations of android-e2e for the GPS step; if the second fails, stop and report with the captured location-service evidence. No skipping or weakening of the step."
 acceptance_criteria:
   - "Mobile: 'Use my location' ends in a suggestion, or within 20 s in a Lao/English message for location off/no fix, or immediately for a refused permission"

@@ -60,9 +60,17 @@ try {
     }
   });
 
-  await step("accepting the suggestion confirms the location", async () => {
-    await tap({ id: "accept" });
-    await waitFor({ id: "confirmed" });
+  await step("accepting the suggestion, then confirming, records the GPS location", async () => {
+    await tap({ id: "accept" });                                   // fills province / district / village (a suggestion)
+    await tap({ id: "confirm" });                                  // the person confirms (two steps, as on the web)
+    // The confirmation renders below the button, off-screen on a phone: scroll until it is in view (at most 3 swipes).
+    let found;
+    for (let swipe = 0; swipe <= 3 && !found; swipe++) {
+      try { found = await waitFor({ id: "confirmed" }, 10_000); }
+      catch (e) { if (swipe === 3) throw e; await adb("shell", "input", "swipe", "540", "1800", "540", "700", "300"); }
+    }
+    const text = textWithin(found.nodes, found.node);
+    if (!text.includes('"point_source":"GPS"')) throw new Error(`confirmed without the GPS point: ${text}`);
   });
 
   await step("account screen, signed out, offers sign-in", async () => {
