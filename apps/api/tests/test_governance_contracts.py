@@ -91,28 +91,33 @@ def _admission_module():
     return module
 
 
+def _tree(module, monkeypatch, files: dict[str, str]) -> None:
+    """Stand in for the commit's own tree (the check reads files with `git show <sha>:<path>`)."""
+    schema = (ROOT / module.SCHEMA_PATH).read_text()
+    monkeypatch.setattr(module, "file_at", lambda sha, path, root=None: {module.SCHEMA_PATH: schema, **files}.get(path))
+
+
 def test_admission_rejects_commit_without_wp_reference(monkeypatch) -> None:
     module = _admission_module()
-    monkeypatch.setattr(module, "message_of", lambda sha: "feat: sneaky unticketed change")
+    monkeypatch.setattr(module, "message_of", lambda sha, root=None: "feat: sneaky unticketed change")
     errors = module.check_commit("0" * 40)
     assert errors and "no [WP-NNNN] reference" in errors[0]
 
 
-def test_admission_rejects_draft_work_package(monkeypatch, tmp_path) -> None:
+def test_admission_rejects_draft_work_package(monkeypatch) -> None:
     module = _admission_module()
     wp = yaml.safe_load(WORK_PACKAGES[0].read_text())
     wp["id"] = "WP-9999"
     wp["status"] = "DRAFT"
-    (tmp_path / "WP-9999.yaml").write_text(yaml.safe_dump(wp))
-    monkeypatch.setattr(module, "WP_DIR", tmp_path)
-    monkeypatch.setattr(module, "message_of", lambda sha: "feat: premature [WP-9999]")
+    _tree(module, monkeypatch, {f"{module.WP_DIR}/WP-9999.yaml": yaml.safe_dump(wp)})
+    monkeypatch.setattr(module, "message_of", lambda sha, root=None: "feat: premature [WP-9999]")
     errors = module.check_commit("0" * 40)
     assert errors and "not executable" in errors[0]
 
 
-def test_admission_rejects_missing_wp_file(monkeypatch, tmp_path) -> None:
+def test_admission_rejects_missing_wp_file(monkeypatch) -> None:
     module = _admission_module()
-    monkeypatch.setattr(module, "WP_DIR", tmp_path)
-    monkeypatch.setattr(module, "message_of", lambda sha: "feat: ghost ticket [WP-4242]")
+    _tree(module, monkeypatch, {})
+    monkeypatch.setattr(module, "message_of", lambda sha, root=None: "feat: ghost ticket [WP-4242]")
     errors = module.check_commit("0" * 40)
     assert errors and "no file" in errors[0]

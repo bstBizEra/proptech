@@ -34,6 +34,21 @@ WP-0027 reached its circuit breaker on run 42063588416. The release app launched
 | Mutants | **8/8** killed across the reducer, `devicePosition` and the screen wiring |
 | Android CI | Pending: iteration 1 of 2 |
 
+## Admission control judged history by today's status (fixed)
+
+CI run 42068281583 (API tests) failed: the C-1 admission check refused six earlier `[WP-0027]` commits because WP-0027 is now `BLOCKED_BY_EXTERNAL_AUTHORITY`. The script read today's WP file, not the one each commit was made under.
+
+That contradicts Invariant 5 (exact-revision binding): work done while WP-0027 was `IN_PROGRESS` was legitimately admitted.
+
+Fix: `check_wp_admission.py` reads the WP file and the schema from **each commit's own tree** (`git show <sha>:<path>`). A new commit on a blocked WP is still refused, because its own tree carries the blocked status. The control is more precise and no weaker.
+
+`test_wp_admission.py` (5, using a scratch git repository) pins three behaviours:
+- history stays admitted after the WP is blocked;
+- new work on a blocked WP is refused;
+- a commit whose WP file does not yet exist in its own tree is refused.
+
+It also covers a missing reference and a schema violation. 2/2 mutants killed (reading HEAD instead of the commit; dropping the status check). The whole PR range (62 commits) passes.
+
 ## Learning
 
 - **A device call needs a deadline and a visible failure.** "Balanced" accuracy and no timeout is a silent hang wherever network location is weak.

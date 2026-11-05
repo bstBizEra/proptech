@@ -2,8 +2,12 @@
 
 Every commit under review must carry a [WP-NNNN] reference in its message, and
 the referenced Work Package file must exist, validate against the schema, and be
-in an executable status. Fails closed: unparseable input, missing WP file, or
-schema violation exits non-zero.
+in an executable status - all read from that commit's own tree (Invariant 5,
+exact-revision binding). A commit is judged by the WP as it stood when the work was
+committed: work done while a WP was IN_PROGRESS stays admitted after the WP is
+later blocked, and a new commit on a blocked WP is refused (its tree carries the
+blocked status). Fails closed: unparseable input, a WP file or schema missing
+from the commit's tree, or a schema violation exits non-zero.
 
 Usage:
   python check_wp_admission.py --range <base>..<head>   # CI push/PR
@@ -21,49 +25,60 @@ import yaml
 from jsonschema import Draft202012Validator
 
 ROOT = Path(__file__).resolve().parents[2]
-SCHEMA = json.loads((ROOT / "contracts" / "schemas" / "work-package.schema.json").read_text())
-WP_DIR = ROOT / "docs" / "governance" / "work-packages"
+SCHEMA_PATH = "contracts/schemas/work-package.schema.json"
+WP_DIR = "docs/governance/work-packages"
 WP_REF = re.compile(r"\[(WP-[0-9]{4})\]")
 EXECUTABLE_STATUSES = {"READY", "IN_PROGRESS", "DONE"}
 # Bootstrap floor: commits before governance existed are exempt (immutable history).
 ADMISSION_FLOOR = "dc4e1bc"
 
 
-def commits_in(range_spec: str) -> list[str]:
+def commits_in(range_spec: str, root: Path = ROOT) -> list[str]:
     out = subprocess.run(
         ["git", "rev-list", "--no-merges", range_spec],
-        capture_output=True, text=True, check=True, cwd=ROOT,
+        capture_output=True, text=True, check=True, cwd=root,
     )
     return [line for line in out.stdout.splitlines() if line]
 
 
-def message_of(sha: str) -> str:
+def message_of(sha: str, root: Path = ROOT) -> str:
     return subprocess.run(
         ["git", "log", "-1", "--format=%B", sha],
-        capture_output=True, text=True, check=True, cwd=ROOT,
+        capture_output=True, text=True, check=True, cwd=root,
     ).stdout
 
 
-def is_exempt(sha: str) -> bool:
+def file_at(sha: str, path: str, root: Path = ROOT) -> str | None:
+    """A file's content in the commit's own tree, or None if the commit does not contain it."""
+    shown = subprocess.run(["git", "show", f"{sha}:{path}"], capture_output=True, text=True, cwd=root)
+    return shown.stdout if shown.returncode == 0 else None
+
+
+def is_exempt(sha: str, root: Path = ROOT, floor: str = ADMISSION_FLOOR) -> bool:
     probe = subprocess.run(
-        ["git", "merge-base", "--is-ancestor", sha, ADMISSION_FLOOR], cwd=ROOT
+        ["git", "merge-base", "--is-ancestor", sha, floor], cwd=root, capture_output=True
     )
     return probe.returncode == 0
 
 
-def check_commit(sha: str) -> list[str]:
+def check_commit(sha: str, root: Path = ROOT) -> list[str]:
     errors: list[str] = []
-    message = message_of(sha)
+    message = message_of(sha, root)
     refs = WP_REF.findall(message)
     if not refs:
         return [f"{sha[:7]}: no [WP-NNNN] reference in commit message"]
-    for ref in set(refs):
-        wp_path = WP_DIR / f"{ref}.yaml"
-        if not wp_path.exists():
-            errors.append(f"{sha[:7]}: {ref} has no file at {wp_path}")
+    schema_text = file_at(sha, SCHEMA_PATH, root)
+    if schema_text is None:
+        return [f"{sha[:7]}: no Work Package schema at {SCHEMA_PATH} in this commit"]
+    schema = json.loads(schema_text)
+    for ref in sorted(set(refs)):
+        wp_path = f"{WP_DIR}/{ref}.yaml"
+        wp_text = file_at(sha, wp_path, root)
+        if wp_text is None:
+            errors.append(f"{sha[:7]}: {ref} has no file at {wp_path} in this commit")
             continue
-        wp = yaml.safe_load(wp_path.read_text())
-        violations = list(Draft202012Validator(SCHEMA).iter_errors(wp))
+        wp = yaml.safe_load(wp_text)
+        violations = list(Draft202012Validator(schema).iter_errors(wp))
         if violations:
             errors.append(f"{sha[:7]}: {ref} fails schema: {violations[0].message}")
         elif wp.get("status") not in EXECUTABLE_STATUSES:
