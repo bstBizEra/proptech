@@ -49,3 +49,19 @@ This is the fifth CI occurrence of this family: runs 42060469359, 42068281583, 4
 | Web E2E locally, log on | **77/77**; 1,752 BFF lines; 0 unfinished; 0 slow |
 
 The one approved CI run is pending.
+
+## CI result (run 42269436197, `7a237c0`)
+
+| Job | Result | Notes |
+| --- | --- | --- |
+| API | ✅ | Work Package admission included |
+| Database | ✅ | Migration round trip; seed checksums (WP-0041 `name_lo`) |
+| Clients | ✅ | Request-log unit tests included |
+| Web E2E | ✅ | 77/77 with `PROPTECH_REQUEST_LOG=1` |
+| Android | ✅ | Smoke 5/5 |
+
+Android memory: available memory before the emulator boots was 2.3 GiB before the build's JVMs were stopped and 6.9 GiB after. One NOTE (a System UI ANR was waited out). No repeated tap was needed.
+
+The admin claims stall did not recur. **One green run says nothing about its cause.** The evidence stays in CI, and the next occurrence will show where the time goes. The stall is not declared fixed.
+
+**Closed: WP-0041, WP-0042 and WP-0043.**

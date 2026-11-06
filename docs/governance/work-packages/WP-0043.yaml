@@ -32,6 +32,7 @@ dependencies:
   - ref: "WP-0038 trace and API request log; WP-0039 BFF deadline; WP-0040 load errors"
     status: MET
 budget:
+  closure_note: "2026-11-06: closed: completion condition met by run 42269436197 on 7a237c0, all jobs green (BFF request log on in CI; logging and trace delivered, unit-tested and exercised locally). The stall did not recur in this run, so its cause is still unknown: the evidence stays in place, and the failure-path output is first exercised in CI by the next occurrence. Not a fix."
   timebox: "one round"
   retry_limit: 1
   circuit_breaker: "One CI run approved; the result is reported whatever it is; no further run without the operator"
@@ -46,4 +47,4 @@ completion_conditions:
   - "Acceptance criteria pass on the pushed revision with all CI jobs green, or the stall recurs and its evidence is recorded"
 invalidation_conditions:
   - "A change to the BFF route that bypasses the logged wrapper"
-status: IN_PROGRESS
+status: DONE

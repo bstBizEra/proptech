@@ -35,6 +35,7 @@ dependencies:
   - ref: "WP-0010 geo seed; WP-0033 reference-data administration"
     status: MET
 budget:
+  closure_note: "2026-11-06: closed: completion condition met by run 42269436197 on 7a237c0 (contains 6684f2b): API, DB (seed checksums incl. name_lo), Clients, Web E2E 77/77 and Android all green. The run on 6684f2b itself had every job green except Android, which failed on emulator starvation (environmental, fixed by WP-0042); the Lao district rendered on the device there (ໄຊເສດຖາ). Lao names stay UNVERIFIED until native-speaker / maker-checker review."
   timebox: "one round"
   retry_limit: 2
   circuit_breaker: "Any builder guard failure stops the round without writing names; two CI failures caused by this change stop the WP and report"
@@ -51,4 +52,4 @@ completion_conditions:
   - "Acceptance criteria pass on the pushed revision with all CI jobs green"
 invalidation_conditions:
   - "A new COD-AB release or a change to the district seed geometry (rerun add_codab_names.py)"
-status: IN_PROGRESS
+status: DONE

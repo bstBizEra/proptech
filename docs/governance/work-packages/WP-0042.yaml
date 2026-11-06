@@ -31,6 +31,7 @@ dependencies:
   - ref: "WP-0027 Android leg; WP-0038 driver"
     status: MET
 budget:
+  closure_note: "2026-11-06: closed: completion condition met by run 42269436197 on 7a237c0 (contains 6ee06fa) and by run 42177518968 on 6ee06fa (Android green both times). Memory available before the emulator: 2.3 GiB before freeing the build's JVMs, 6.9 GiB after. Smoke 5/5; one NOTE (a System UI ANR waited out); no repeated tap needed."
   timebox: "one round"
   retry_limit: 1
   circuit_breaker: "One CI run approved; if Android fails again, stop and report with the before/after memory and the smoke NOTE lines"
@@ -45,4 +46,4 @@ completion_conditions:
   - "Acceptance criteria pass on the pushed revision with all CI jobs green"
 invalidation_conditions:
   - "A runner image or emulator change that alters memory headroom"
-status: IN_PROGRESS
+status: DONE
