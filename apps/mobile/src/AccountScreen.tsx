@@ -44,7 +44,8 @@ export function AccountScreen({ signedInExtras }: { signedInExtras?: (lang: Lang
     <SafeAreaView style={styles.screen}>
       <Text style={styles.title} accessibilityRole="header">{m("account")}</Text>
       {status === "loading" && <ActivityIndicator accessibilityLabel={m("loading")} />}
-      {(error || loadError === "NETWORK") && <Text testID="auth-error" style={styles.warn}>{m("authError")}</Text>}
+      {error === "idp_unavailable" && <Text testID="auth-unavailable" style={styles.warn}>{m("authUnavailable")}</Text>}
+      {((error && error !== "idp_unavailable") || loadError === "NETWORK") && <Text testID="auth-error" style={styles.warn}>{m("authError")}</Text>}
 
       {status === "signedOut" && (
         <View style={styles.card}>

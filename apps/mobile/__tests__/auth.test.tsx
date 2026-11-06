@@ -5,7 +5,9 @@
  */
 import { fireEvent, render, screen, waitFor } from "@testing-library/react-native";
 
-import { AuthProvider } from "../src/auth/AuthProvider";
+import { act } from "react";
+
+import { AuthProvider, DISCOVERY_TIMEOUT_MS } from "../src/auth/AuthProvider";
 import { AccountScreen } from "../src/AccountScreen";
 
 const mockKeychain = new Map<string, string>();
@@ -33,7 +35,7 @@ jest.mock("expo-auth-session", () => ({
   ResponseType: { Code: "code" },
   TokenTypeHint: { RefreshToken: "refresh_token" },
   makeRedirectUri: ({ path }: { path: string }) => `proptech://${path}`,
-  useAutoDiscovery: () => mockDiscovery,
+  fetchDiscoveryAsync: jest.fn(async () => mockDiscovery),
   useAuthRequest: () => [mockFreshRequestEachRender ? { codeVerifier: "verifier-123" } : mockRequest,
     mockAuthResponse, mockPromptAsync],
   exchangeCodeAsync: jest.fn(),
@@ -53,6 +55,7 @@ let me = { account_id: "a1", status: "ACTIVE", preferred_language: "lo", roles: 
 
 beforeEach(() => {
   mockKeychain.clear();
+  AuthSession.fetchDiscoveryAsync.mockImplementation(async () => mockDiscovery);
   mockAuthResponse = null;
   mockFreshRequestEachRender = false;
   jest.clearAllMocks();
@@ -165,4 +168,51 @@ test("sign out first runs the before-sign-out hook with a still-valid session (W
   await fireEvent.press(screen.getByTestId("sign-out"));
   await waitFor(() => expect(screen.getByTestId("signed-out")).toBeOnTheScreen());
   expect(order).toEqual(["hook:token", "revoke"]);
+});
+
+
+// WP-0038, CI run 42109882640: with the identity provider unreachable the account screen spun forever.
+describe("identity provider unreachable", () => {
+  test("a failed discovery shows signed out with a clear message, and Sign in retries instead of doing nothing", async () => {
+    AuthSession.fetchDiscoveryAsync.mockRejectedValueOnce(new Error("Network request failed"));
+    await render(ui());
+    expect(await screen.findByTestId("signed-out")).toBeOnTheScreen();
+    expect(screen.getByTestId("auth-unavailable")).toHaveTextContent(/cannot be reached|ບໍ່ສາມາດເຊື່ອມຕໍ່/);
+    expect(screen.queryByTestId("auth-error")).toBeNull();
+    expect(screen.queryByLabelText(/Loading|ກຳລັງ/)).toBeNull();     // no endless spinner
+
+    await fireEvent.press(screen.getByTestId("sign-in"));             // now reachable: retried, browser not opened yet
+    await waitFor(() => expect(AuthSession.fetchDiscoveryAsync).toHaveBeenCalledTimes(2));
+    expect(mockPromptAsync).not.toHaveBeenCalled();
+    await waitFor(() => expect(screen.queryByTestId("auth-unavailable")).toBeNull());
+    await fireEvent.press(screen.getByTestId("sign-in"));
+    expect(mockPromptAsync).toHaveBeenCalledTimes(1);
+  });
+
+  test("discovery that never answers ends at the deadline, not in a spinner", async () => {
+    jest.useFakeTimers();
+    try {
+      AuthSession.fetchDiscoveryAsync.mockImplementationOnce(() => new Promise(() => undefined));
+      await render(ui());
+      expect(screen.queryByTestId("signed-out")).toBeNull();
+      await act(async () => { jest.advanceTimersByTime(DISCOVERY_TIMEOUT_MS); });
+      expect(await screen.findByTestId("auth-unavailable")).toBeOnTheScreen();
+      expect(screen.getByTestId("sign-in")).toBeOnTheScreen();
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  test("an outage does not sign a person out: the stored refresh token is kept and the session restored later", async () => {
+    mockKeychain.set("pt.refresh_token", "rt-0");
+    const stored = [...mockKeychain.entries()];
+    AuthSession.fetchDiscoveryAsync.mockRejectedValueOnce(new Error("offline"));
+    AuthSession.refreshAsync.mockResolvedValueOnce(tokens(2));
+    await render(ui());
+    await screen.findByTestId("auth-unavailable");
+    expect([...mockKeychain.entries()]).toEqual(stored);              // nothing cleared
+    await fireEvent.press(screen.getByTestId("sign-in"));             // discovery succeeds on retry
+    expect(await screen.findByTestId("account")).toBeOnTheScreen();
+    expect(AuthSession.refreshAsync).toHaveBeenCalledTimes(1);
+  });
 });

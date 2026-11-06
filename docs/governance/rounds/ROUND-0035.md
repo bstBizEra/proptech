@@ -150,6 +150,45 @@ Operator decision (2026-11-05): "Push it, one more run, include the /admin trace
 
 If any step fails, stop and report.
 
+## Android: iteration 6 (run 42109882640, `a155cd7`)
+
+| Step | Result |
+| --- | --- |
+| 1 Launch | ✅ 23.2 s |
+| 2 GPS → suggestion | ✅ 18.9 s, first try |
+| 3 Accept → Confirm → record | ✅ 12.9 s: **first pass**. The parser fix worked. |
+| 4 Account screen, signed out, offers sign-in | ❌ `not on screen within 30s: #sign-in` |
+| 5 Deep link | not run |
+
+All other jobs passed, **Web E2E** included. The `/admin` stall did not recur, so the new trace printed nothing.
+
+**Root cause: an app defect.**
+- `AuthProvider` used expo-auth-session's `useAutoDiscovery`. When the identity provider's discovery fetch fails, it stays `null` and is never retried.
+- Status stays `loading` until discovery arrives. So with Keycloak unreachable, the account screen showed a spinner forever, with no message and no way forward.
+- The CI Android job runs no Keycloak, so the app's default issuer, `localhost`, is the device itself.
+- This is the same class of defect WP-0038 fixed for GPS: a device call with no deadline and no visible failure.
+- The view dump was empty (`null root node`) because the emulator was starved by then. That explains the missing evidence, not the spinner.
+
+Operator decision (2026-11-06): "Option A, fix the app and run once more". Iteration 7 changes three things.
+
+**Discovery**
+- `AuthProvider` fetches discovery itself (`fetchDiscoveryAsync`), with a 10 s deadline.
+- On failure or timeout, the person is shown as signed out with "The sign-in service cannot be reached…" (`auth-unavailable`, Lao and English).
+- **Sign in** then retries discovery instead of doing nothing. Once it succeeds, the browser sign-in works as before.
+
+**A stored refresh token is kept through an outage**
+- The keychain is not cleared, so a passing outage signs no one out.
+- When discovery succeeds, the session is restored.
+
+**Tests (`apps/mobile/__tests__/auth.test.tsx`)**
+- Three new tests: failure → signed out with the message → retry; a discovery that never answers ends at the deadline; an outage keeps the token, then the session is restored.
+- Every one of 5 mutants is caught: failure stays loading; no deadline; Sign in does not retry; the outage clears the token; no message.
+- Workspace `pnpm -r typecheck` passes. `pnpm -r test` passes: mobile 80, api-client 105, web 14, i18n 3.
+
+The Lao wording of the new message is a draft. It should get native-speaker review, like the other new copy.
+
+If any step fails, stop and report.
+
 ## Admission control judged history by today's status (fixed)
 
 CI run 42068281583 (API tests) failed: the C-1 admission check refused six earlier `[WP-0027]` commits because WP-0027 is now `BLOCKED_BY_EXTERNAL_AUTHORITY`. The script read today's WP file, not the one each commit was made under.

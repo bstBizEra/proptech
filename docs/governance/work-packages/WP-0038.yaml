@@ -12,6 +12,7 @@ scope:
     - "i18n: noPosition, locationDenied (Lao + English)"
     - "Android smoke step 2: switch location on (cmd location set-location-enabled true), seed the fix before the tap, report the app's own error text; evidence: app-only logcat (--pid), dumpsys location, view dump up to 20 kB"
     - "tests: picker +5, devicePosition 6, mobile screen +2, web E2E +1 (desktop and mobile-web), driver unchanged 6"
+    - "apps/mobile AuthProvider (operator-approved 2026-11-06, iteration 7): identity-provider discovery with a 10 s deadline; on failure signed out with auth-unavailable (Lao + English), Sign in retries discovery, stored refresh token kept; auth tests +3"
   out:
     - "Background or continuous location"
     - "Other Android smoke steps beyond GPS (account, deep link) — they run after step 2 and are verified by the same leg"
@@ -37,8 +38,8 @@ dependencies:
     status: MET
 budget:
   timebox: "one advancement round"
-  retry_limit: 6
-  extension_note: "Operator decision 2026-11-05: after iteration 2 met the GPS goal (run 42074747027) and failed one step later on a test defect (smoke never tapped Confirm), one more run approved. Iteration 3 (run 42093087033) failed on a second test defect (record checked before it was scrolled into view); the operator approved one more run. Iteration 4 (run 42097502116) failed at GPS: the starved emulator gave no fix inside the app's 20 s timeout and the test did not retry; the operator approved a retry like a person's (tap again, at most 3) and one more run. Iteration 5 (run 42103714853) passed launch and GPS (first try) and failed at the record check on a driver parsing defect (single-quoted uiautomator values); the operator approved one more run with the fix and an /admin browser timeline. No further run without the operator."
+  retry_limit: 7
+  extension_note: "Operator decision 2026-11-05: after iteration 2 met the GPS goal (run 42074747027) and failed one step later on a test defect (smoke never tapped Confirm), one more run approved. Iteration 3 (run 42093087033) failed on a second test defect (record checked before it was scrolled into view); the operator approved one more run. Iteration 4 (run 42097502116) failed at GPS: the starved emulator gave no fix inside the app's 20 s timeout and the test did not retry; the operator approved a retry like a person's (tap again, at most 3) and one more run. Iteration 5 (run 42103714853) passed launch and GPS (first try) and failed at the record check on a driver parsing defect (single-quoted uiautomator values); the operator approved one more run with the fix and an /admin browser timeline. Iteration 6 (run 42109882640) passed steps 1-3 and Web E2E, and failed at the account screen on an app defect (identity-provider discovery without deadline or visible failure: endless spinner); the operator approved the app fix (discovery deadline, unavailable message, retry, refresh token kept) and one more run. No further run without the operator."
   circuit_breaker: "At most 2 CI iterations of android-e2e for the GPS step; if the second fails, stop and report with the captured location-service evidence. No skipping or weakening of the step."
 acceptance_criteria:
   - "Mobile: 'Use my location' ends in a suggestion, or within 20 s in a Lao/English message for location off/no fix, or immediately for a refused permission"

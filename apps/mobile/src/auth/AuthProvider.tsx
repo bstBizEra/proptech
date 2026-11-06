@@ -28,6 +28,8 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 export const REDIRECT_URI = AuthSession.makeRedirectUri({ scheme: "proptech", path: "auth/callback" });
 const LOGOUT_REDIRECT_URI = AuthSession.makeRedirectUri({ scheme: "proptech", path: "auth/logout" });
 const SKEW_SECONDS = 30;
+/** How long to wait for the identity provider's discovery document before saying it is unreachable. */
+export const DISCOVERY_TIMEOUT_MS = 10_000;
 
 interface Access { token: string; expiresAt: number }
 
@@ -35,9 +37,34 @@ interface Access { token: string; expiresAt: number }
 export function AuthProvider({ children, beforeSignOut }: {
   children: ReactNode; beforeSignOut?: (getAccessToken: () => Promise<string | null>) => Promise<void>;
 }) {
-  const discovery = AuthSession.useAutoDiscovery(OIDC_ISSUER);
   const [status, setStatus] = useState<AuthStatus>("loading");
   const [error, setError] = useState<string | null>(null);
+  // Discovery with a deadline (WP-0038): expo-auth-session's useAutoDiscovery swallows a failed fetch and stays null,
+  // which left the account screen spinning forever when the identity provider was unreachable (CI run 42109882640).
+  // On failure the person is shown as signed out with a clear message; Sign in retries. A stored refresh token is
+  // kept, so a passing outage does not sign anyone out: once discovery succeeds the session is restored.
+  const [discovery, setDiscovery] = useState<AuthSession.DiscoveryDocument | null>(null);
+  const [discoveryAttempt, setDiscoveryAttempt] = useState(0);
+  useEffect(() => {
+    let live = true;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const deadline = new Promise<never>((_, reject) => {
+      timer = setTimeout(() => reject(new Error("discovery timed out")), DISCOVERY_TIMEOUT_MS);
+    });
+    Promise.race([AuthSession.fetchDiscoveryAsync(OIDC_ISSUER), deadline])
+      .then((doc) => {
+        if (!live) return;
+        setDiscovery(doc);
+        setError((e) => (e === "idp_unavailable" ? null : e));
+      })
+      .catch(() => {
+        if (!live) return;
+        setError("idp_unavailable");
+        setStatus((s) => (s === "loading" ? "signedOut" : s));
+      })
+      .finally(() => clearTimeout(timer));
+    return () => { live = false; clearTimeout(timer); };
+  }, [discoveryAttempt]);
   const access = useRef<Access | null>(null);
   const refreshing = useRef<Promise<string | null> | null>(null);
   // Authorization codes are single-use: handle each browser response exactly once,
@@ -124,9 +151,13 @@ export function AuthProvider({ children, beforeSignOut }: {
   }, [refresh]);
 
   const signIn = useCallback(async () => {
+    if (!discovery) {                       // the identity provider was unreachable: try again rather than do nothing
+      setDiscoveryAttempt((n) => n + 1);
+      return;
+    }
     setError(null);
     await promptAsync();
-  }, [promptAsync]);
+  }, [discovery, promptAsync]);
 
   const signOut = useCallback(async () => {
     await beforeSignOut?.(getAccessToken).catch(() => undefined);
