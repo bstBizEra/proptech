@@ -4,9 +4,10 @@ import type { ReferenceRevision, ReferenceUnitState, VillageSearchHit } from "@p
 import { displayName, t, type Lang, type MessageKey } from "@proptech/i18n";
 import { useCallback, useEffect, useState } from "react";
 
-import { bff, errorKey } from "./bff";
+import { bff, errorKey, type ErrorKey } from "./bff";
 import { when } from "./DocumentsPanel";
 import { Field, inputClass } from "./Field";
+import { LoadFailed } from "./LoadFailed";
 
 type Message = { kind: "error" | "ok"; key: MessageKey } | null;
 type Unit = { id: string; name_lo?: string | null; name_en?: string | null; code?: string | null; verification_status?: string };
@@ -38,15 +39,24 @@ export function AdminReferenceData({ lang, onMessage }: { lang: Lang; onMessage:
   const [nameEn, setNameEn] = useState("");
   const [reason, setReason] = useState("");
 
-  useEffect(() => { void bff<Unit[]>("reference/provinces").then((r) => setProvinces(r.ok ? r.data : [])); }, []);
+  // A failed load is shown with Try again, never as an empty list (WP-0040).
+  const [failed, setFailed] = useState<{ key: ErrorKey; retry: () => void } | null>(null);
+  const loadProvinces = useCallback(async () => {
+    const r = await bff<Unit[]>("reference/provinces");
+    setFailed(r.ok ? null : { key: errorKey(r.status, r.data), retry: () => void loadProvinces() });
+    if (r.ok) setProvinces(r.data);
+  }, []);
+  useEffect(() => { void loadProvinces(); }, [loadProvinces]);
   const loadDistricts = useCallback(async (p: string) => {
     const r = await bff<Unit[]>(`reference/provinces/${p}/districts`);
-    setDistricts(r.ok ? r.data : []);
+    setFailed(r.ok ? null : { key: errorKey(r.status, r.data), retry: () => void loadDistricts(p) });
+    if (r.ok) setDistricts(r.data);
   }, []);
   const loadVillages = useCallback(async (d: string) => {
     // Administrators see every village, including the rejected and retired ones customers no longer see (WP-0035).
     const r = await bff<ReferenceUnitState[]>(`admin/reference/districts/${d}/villages`);
-    setVillages(r.ok ? r.data : []);
+    setFailed(r.ok ? null : { key: errorKey(r.status, r.data), retry: () => void loadVillages(d) });
+    if (r.ok) setVillages(r.data);
   }, []);
   useEffect(() => { setDistrict(""); setDistricts([]); if (province) void loadDistricts(province); }, [province, loadDistricts]);
   useEffect(() => { setVillages(null); setOpen(null); setTab("current"); if (district) void loadVillages(district); }, [district, loadVillages]);
@@ -85,6 +95,7 @@ export function AdminReferenceData({ lang, onMessage }: { lang: Lang; onMessage:
         </Field>
       </div>
 
+      {failed && <LoadFailed lang={lang} error={failed.key} onRetry={failed.retry} testId="ref-load-error" />}
       {province && <UnitPanel key={`p-${province}`} level="provinces" id={province} lang={lang} onMessage={onMessage} onChanged={changed} />}
       {district && <UnitPanel key={`d-${district}`} level="districts" id={district} lang={lang} onMessage={onMessage} onChanged={changed} />}
 
@@ -151,15 +162,19 @@ function UnitPanel({ level, id, lang, onMessage, onChanged, bare }: {
   const [nameEn, setNameEn] = useState("");
   const [reason, setReason] = useState("");
   const [retireOn, setRetireOn] = useState("");
+  const [unitFailed, setUnitFailed] = useState<ErrorKey | null>(null);
+  const [historyFailed, setHistoryFailed] = useState<ErrorKey | null>(null);
 
   const load = useCallback(async () => {
     const r = await bff<ReferenceUnitState>(`admin/reference/${level}/${id}`);
+    setUnitFailed(r.ok ? null : errorKey(r.status, r.data));
     if (r.ok) { setUnit(r.data); setNameLo(r.data.name_lo ?? ""); setNameEn(r.data.name_en ?? ""); }
   }, [level, id]);
   useEffect(() => { void load(); }, [load]);
   const loadHistory = async () => {
     const r = await bff<ReferenceRevision[]>(`admin/reference/${level}/${id}/revisions`);
-    setHistory(r.ok ? r.data : []);
+    setHistoryFailed(r.ok ? null : errorKey(r.status, r.data));
+    if (r.ok) setHistory(r.data);
   };
 
   const act = async (path: string, method: string, body: unknown) => {
@@ -169,7 +184,9 @@ function UnitPanel({ level, id, lang, onMessage, onChanged, bare }: {
     if (r.ok) { setReason(""); setRetireOn(""); }
     if (r.ok || r.status === 409) { await load(); if (history) await loadHistory(); await onChanged(); }
   };
-  if (!unit) return null;
+  if (!unit) return unitFailed
+    ? <LoadFailed lang={lang} error={unitFailed} onRetry={() => void load()} testId={`ref-unit-load-error-${level}`} />
+    : null;
 
   const why = reason.trim();
   const edits: Record<string, string> = {};
@@ -231,6 +248,7 @@ function UnitPanel({ level, id, lang, onMessage, onChanged, bare }: {
         <button type="button" className={secondary} aria-expanded={history !== null}
           onClick={() => (history ? setHistory(null) : void loadHistory())}>{history ? m("refHideHistory") : m("refHistory")}</button>
       </div>
+      {historyFailed && !history && <LoadFailed lang={lang} error={historyFailed} onRetry={() => void loadHistory()} testId="ref-history-load-error" />}
       {history && (
         <ol className="flex flex-col gap-1 text-sm" data-testid="ref-history">
           {history.length === 0 && <li className="text-[var(--pt-muted)]">{m("refNoHistory")}</li>}

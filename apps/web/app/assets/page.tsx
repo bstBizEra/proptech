@@ -4,8 +4,9 @@ import type { AssetSummary } from "@proptech/api-client";
 import { displayName, t, type MessageKey } from "@proptech/i18n";
 import { useEffect, useState } from "react";
 
-import { bff } from "@/components/bff";
+import { bff, errorKey, type ErrorKey } from "@/components/bff";
 import { Notice } from "@/components/Field";
+import { LoadFailed } from "@/components/LoadFailed";
 import { useLang } from "@/components/useLang";
 
 /** Portfolio (FR-AST-04): only assets reached through my live relationships. */
@@ -14,8 +15,15 @@ export default function AssetsPage() {
   const m = (k: MessageKey) => t(lang, k);
   const [assets, setAssets] = useState<AssetSummary[] | null>(null);
   const [signedOut, setSignedOut] = useState(false);
+  const [failed, setFailed] = useState<ErrorKey | null>(null);
+  const load = async () => {
+    const r = await bff<AssetSummary[]>("assets");
+    if (r.status === 401) { setSignedOut(true); return; }
+    setFailed(r.ok ? null : errorKey(r.status, r.data));
+    if (r.ok) setAssets(r.data);              // a failed load is not "no assets"
+  };
   useEffect(() => {
-    bff<AssetSummary[]>("assets").then((r) => (r.status === 401 ? setSignedOut(true) : setAssets(r.ok ? r.data : [])));
+    void load();
   }, []);
   if (signedOut) return <main className="mx-auto max-w-3xl px-4 py-6"><Notice kind="error">{m("signInRequired")}</Notice></main>;
 
@@ -28,6 +36,7 @@ export default function AssetsPage() {
           className="rounded-md bg-[var(--pt-brand)] px-3 py-2 font-semibold text-[var(--pt-brand-ink)]">{m("registerAsset")}</a>
       </div>
       <p className="text-sm text-[var(--pt-muted)]">{m("registryDisclaimer")}</p>
+      {failed && <LoadFailed lang={lang} error={failed} onRetry={() => void load()} testId="assets-load-error" />}
       {assets?.length === 0 && <p className="text-[var(--pt-muted)]" data-testid="no-assets">{m("noAssets")}</p>}
       <ul className="flex flex-col gap-2" data-testid="asset-list">
         {assets?.map((a) => (

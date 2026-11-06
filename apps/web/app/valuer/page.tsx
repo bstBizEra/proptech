@@ -4,9 +4,10 @@ import type { EvaluationSummary } from "@proptech/api-client";
 import { t, type MessageKey } from "@proptech/i18n";
 import { useEffect, useState } from "react";
 
-import { bff } from "@/components/bff";
+import { bff, errorKey, type ErrorKey } from "@/components/bff";
 import { when } from "@/components/DocumentsPanel";
 import { Notice } from "@/components/Field";
+import { LoadFailed } from "@/components/LoadFailed";
 import { useLang } from "@/components/useLang";
 import { isValuationOfficer, useMe } from "@/components/useMe";
 
@@ -17,9 +18,15 @@ export default function ValuerPage() {
   const { me } = useMe();
   const isValuer = isValuationOfficer(me);
   const [reviews, setReviews] = useState<EvaluationSummary[] | null>(null);
+  const [failed, setFailed] = useState<ErrorKey | null>(null);
+  const loadReviews = async () => {
+    const r = await bff<EvaluationSummary[]>("admin/valuations?outcome=REVIEW_REQUIRED");
+    setFailed(r.ok ? null : errorKey(r.status, r.data));
+    if (r.ok) setReviews(r.data);             // a failed load is not an empty queue
+  };
 
   useEffect(() => {
-    if (isValuer) void bff<EvaluationSummary[]>("admin/valuations?outcome=REVIEW_REQUIRED").then((r) => setReviews(r.ok ? r.data : []));
+    if (isValuer) void loadReviews();
   }, [isValuer]);
 
   if (me === undefined) return <main className="mx-auto max-w-5xl px-4 py-6">{m("loading")}</main>;
@@ -39,6 +46,7 @@ export default function ValuerPage() {
           <h2 id="q-valuations" className="text-lg font-semibold">{m("queueValuationReview")} {reviews && `(${reviews.length})`}</h2>
           <a href="/valuer/market" data-testid="market-link" className="text-sm text-[var(--pt-brand)] underline">{m("queueMarket")}</a>
         </div>
+        {failed && <LoadFailed lang={lang} error={failed} onRetry={() => void loadReviews()} testId="valuer-load-error" />}
         {reviews?.length === 0 && <p className="text-[var(--pt-muted)]">{m("queueEmpty")}</p>}
         <ul className="flex flex-col gap-2 text-sm" data-testid="queue-valuations">
           {reviews?.map((v) => (

@@ -5,10 +5,11 @@ import { displayName, t, type MessageKey } from "@proptech/i18n";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 
-import { bff, errorKey } from "@/components/bff";
+import { bff, errorKey, type ErrorKey } from "@/components/bff";
 import { DeedForm, deedReady, emptyDeed, fromTitle, toPayload, type DeedDraft } from "@/components/DeedForm";
 import { DocumentsPanel } from "@/components/DocumentsPanel";
 import { Notice } from "@/components/Field";
+import { LoadFailed } from "@/components/LoadFailed";
 import { useLang } from "@/components/useLang";
 import { ValuationPanel } from "@/components/ValuationPanel";
 
@@ -21,13 +22,16 @@ export default function AssetPage() {
   const m = (k: MessageKey) => t(lang, k);
   const [asset, setAsset] = useState<AssetDetail | null>(null);
   const [notFound, setNotFound] = useState(false);
+  const [failed, setFailed] = useState<ErrorKey | null>(null);
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState<DeedDraft>(emptyDeed);
   const [message, setMessage] = useState<{ kind: "error" | "ok"; key: MessageKey } | null>(null);
 
   const load = useCallback(async () => {
     const r = await bff<AssetDetail>(`assets/${id}`);
-    if (r.ok) setAsset(r.data); else setNotFound(true);
+    // Not found (or not yours) is a 404/403; anything else is a failed load the person can retry (WP-0040).
+    setFailed(r.ok || r.status === 404 || r.status === 403 ? null : errorKey(r.status, r.data));
+    if (r.ok) setAsset(r.data); else if (r.status === 404 || r.status === 403) setNotFound(true);
   }, [id]);
   useEffect(() => { void load(); }, [load]);
 
@@ -38,7 +42,8 @@ export default function AssetPage() {
   };
 
   if (notFound) return <main className="mx-auto max-w-3xl px-4 py-6"><Notice kind="error" testId="asset-not-found">404</Notice></main>;
-  if (!asset) return <main className="mx-auto max-w-3xl px-4 py-6">{m("loading")}</main>;
+  if (!asset) return <main className="mx-auto max-w-3xl px-4 py-6">
+    {failed ? <LoadFailed lang={lang} error={failed} onRetry={() => void load()} testId="asset-load-error" /> : m("loading")}</main>;
   const ti = asset.title;
   const locked = !!ti && Object.values(ti.verification).includes("VERIFIED");
   const row = (label: MessageKey, value: unknown, testId?: string) => (

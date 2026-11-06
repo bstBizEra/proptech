@@ -4,9 +4,10 @@ import type { Evaluation, ReviewCase } from "@proptech/api-client";
 import { t, type Lang, type MessageKey } from "@proptech/i18n";
 import { useCallback, useEffect, useState } from "react";
 
-import { bff, errorKey } from "./bff";
+import { bff, errorKey, type ErrorKey } from "./bff";
 import { DocumentsPanel, openDocument, when } from "./DocumentsPanel";
 import { Field, inputClass, Notice } from "./Field";
+import { LoadFailed } from "./LoadFailed";
 import { money } from "./money";
 import type { CaseDocument } from "./orgTypes";
 
@@ -34,15 +35,18 @@ export function ReviewDesk({ evaluation, lang }: { evaluation: Evaluation; lang:
   const [reason, setReason] = useState("");
   const [decisionReason, setDecisionReason] = useState("");
   const [message, setMessage] = useState<Message>(null);
+  const [failed, setFailed] = useState<ErrorKey | null>(null);
 
   const load = useCallback(async () => {
     const [r, d] = await Promise.all([bff<ReviewCase>(`admin/valuations/${id}/review`),
       bff<CaseDocument[]>(`admin/documents?subject_type=EVALUATION&subject_id=${id}`)]);
+    const bad = !r.ok ? r : !d.ok ? d : null;
+    setFailed(bad ? errorKey(bad.status, bad.data) : null);
     if (r.ok) setRc(r.data);
-    setDocs(d.ok ? d.data : []);
+    if (d.ok) setDocs(d.data);
   }, [id]);
   useEffect(() => { void load(); }, [load]);
-  if (!rc) return null;
+  if (!rc) return failed ? <LoadFailed lang={lang} error={failed} onRetry={() => void load()} testId="review-load-error" /> : null;
 
   const hasBuilding = rc.asset_type !== "LAND";
   const pending = rc.proposals.find((p) => p.id === rc.pending_proposal_id);
@@ -163,7 +167,8 @@ export function ReviewDesk({ evaluation, lang }: { evaluation: Evaluation; lang:
           <div>
             <h3 className="text-sm font-semibold">{m("caseFile")}</h3>
             <ul className="text-sm" data-testid="review-case-file">
-              {docs.length === 0 && <li className="text-[var(--pt-muted)]">{m("noDocuments")}</li>}
+              {failed && <li><LoadFailed lang={lang} error={failed} onRetry={() => void load()} testId="review-load-error" /></li>}
+              {!failed && docs.length === 0 && <li className="text-[var(--pt-muted)]">{m("noDocuments")}</li>}
               {docs.map((d) => (
                 <li key={d.id} className="flex items-center gap-2" data-testid={`case-doc-${d.original_filename}`}>
                   <label className="flex items-center gap-2">

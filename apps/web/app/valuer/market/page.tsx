@@ -4,9 +4,10 @@ import { createReferenceApi, type AdminUnit, type PriceObservation, type ZoneMar
 import { displayName, t, type MessageKey } from "@proptech/i18n";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
-import { bff, errorKey } from "@/components/bff";
+import { bff, errorKey, type ErrorKey } from "@/components/bff";
 import { DocumentsPanel, openDocument } from "@/components/DocumentsPanel";
 import { Field, inputClass, Notice } from "@/components/Field";
+import { LoadFailed } from "@/components/LoadFailed";
 import { money } from "@/components/money";
 import type { CaseDocument } from "@/components/orgTypes";
 import { useLang } from "@/components/useLang";
@@ -21,12 +22,16 @@ type Message = { kind: "error" | "ok"; key: MessageKey } | null;
 function Decide({ obs, lang, onDone }: { obs: PriceObservation; lang: "lo" | "en"; onDone: (m: Message) => void }) {
   const m = (k: MessageKey) => t(lang, k);
   const [docs, setDocs] = useState<CaseDocument[]>([]);
+  const [docsFailed, setDocsFailed] = useState<ErrorKey | null>(null);
   const [cited, setCited] = useState<string[]>([]);
   const [reason, setReason] = useState("");
   const [redacted, setRedacted] = useState(false);
-  useEffect(() => {
-    void bff<CaseDocument[]>(`admin/documents?subject_type=PRICE_OBSERVATION&subject_id=${obs.id}`).then((r) => setDocs(r.ok ? r.data : []));
+  const loadDocs = useCallback(async () => {
+    const r = await bff<CaseDocument[]>(`admin/documents?subject_type=PRICE_OBSERVATION&subject_id=${obs.id}`);
+    setDocsFailed(r.ok ? null : errorKey(r.status, r.data));
+    if (r.ok) setDocs(r.data);
   }, [obs.id]);
+  useEffect(() => { void loadDocs(); }, [loadDocs]);
   const decide = async (decision: "VERIFY" | "REJECT") => {
     const r = await bff(`admin/price-observations/${obs.id}/decision`, { method: "POST",
       body: { decision, reason: reason.trim(), evidence_document_ids: cited, redaction_confirmed: redacted } });
@@ -36,7 +41,8 @@ function Decide({ obs, lang, onDone }: { obs: PriceObservation; lang: "lo" | "en
   return (
     <div className="mt-2 flex flex-col gap-2 border-t border-[var(--pt-line)] pt-2" data-testid={`decide-${obs.contributor}`}>
       <ul className="text-sm">
-        {docs.length === 0 && <li className="text-[var(--pt-muted)]">{m("noDocuments")}</li>}
+        {docsFailed && <li><LoadFailed lang={lang} error={docsFailed} onRetry={() => void loadDocs()} testId={`price-docs-load-error-${obs.contributor}`} /></li>}
+        {!docsFailed && docs.length === 0 && <li className="text-[var(--pt-muted)]">{m("noDocuments")}</li>}
         {docs.map((d) => (
           <li key={d.id} className="flex items-center gap-2" data-testid={`case-doc-${d.original_filename}`}>
             <label className="flex items-center gap-2">
@@ -88,15 +94,19 @@ export default function MarketPage() {
   const [zone, setZone] = useState<ZoneMarket | null>(null);
   const [open, setOpen] = useState<string | null>(null);
   const [message, setMessage] = useState<Message>(null);
+  const [failed, setFailed] = useState<ErrorKey | null>(null);
 
   useEffect(() => { if (isValuer) void ref.provinces().then(setProvinces); }, [isValuer, ref]);
   useEffect(() => { setDistricts([]); setDistrict(""); if (province) void ref.districts(province).then(setDistricts); }, [province, ref]);
   useEffect(() => { setVillages([]); setVillage(""); if (district) void ref.villages(district).then(setVillages).catch(() => setVillages([])); }, [district, ref]);
   const load = useCallback(async () => {
-    if (!district) { setList([]); setZone(null); return; }
+    if (!district) { setList([]); setZone(null); setFailed(null); return; }
     const [l, z] = await Promise.all([bff<PriceObservation[]>(`admin/price-observations?district_id=${district}`),
       bff<ZoneMarket>(`admin/market/zone?district_id=${district}${village ? `&village_id=${village}` : ""}&currency=${form.currency}`)]);
-    setList(l.ok ? l.data : []); setZone(z.ok ? z.data : null);
+    const bad = !l.ok ? l : !z.ok ? z : null;
+    setFailed(bad ? errorKey(bad.status, bad.data) : null);   // a failed load is not "no prices"
+    if (l.ok) setList(l.data);
+    if (z.ok) setZone(z.data);
   }, [district, village, form.currency]);
   useEffect(() => { void load(); }, [load]);
 
@@ -184,6 +194,7 @@ export default function MarketPage() {
         </form>
       )}
 
+      {failed && <LoadFailed lang={lang} error={failed} onRetry={() => void load()} testId="market-load-error" />}
       <ul className="flex flex-col gap-3" data-testid="price-list">
         {list.map((o) => (
           <li key={o.id} className={card} data-testid={`price-${o.contributor}`}>

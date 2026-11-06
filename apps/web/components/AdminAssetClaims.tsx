@@ -4,9 +4,10 @@ import type { AdminTitle, AssetClaim } from "@proptech/api-client";
 import { t, type Lang, type MessageKey } from "@proptech/i18n";
 import { useCallback, useEffect, useState } from "react";
 
-import { bff, errorKey } from "./bff";
+import { bff, errorKey, type ErrorKey } from "./bff";
 import { when } from "./DocumentsPanel";
 import { Field, inputClass } from "./Field";
+import { LoadFailed } from "./LoadFailed";
 import { ReviewPanel, type Evidence } from "./ReviewPanel";
 
 const DOMAINS = ["TITLE_IDENTITY", "LOCATION", "ISSUE_AUTHORITY", "TITLEHOLDER", "SPOUSE_CO_OWNERS", "RIGHTS",
@@ -27,8 +28,10 @@ function DeedReview({ titleId, lang, onMessage }: { titleId: string; lang: Lang;
   const [title, setTitle] = useState<AdminTitle | null>(null);
   const [domain, setDomain] = useState<string>("TITLEHOLDER");
   const [status, setStatus] = useState<string>("VERIFIED");
+  const [failed, setFailed] = useState<ErrorKey | null>(null);
   const load = useCallback(async () => {
     const r = await bff<AdminTitle>(`admin/titles/${titleId}`);
+    setFailed(r.ok ? null : errorKey(r.status, r.data));
     if (r.ok) setTitle(r.data);
   }, [titleId]);
   useEffect(() => { void load(); }, [load]);
@@ -40,7 +43,9 @@ function DeedReview({ titleId, lang, onMessage }: { titleId: string; lang: Lang;
     return r.ok;
   };
 
-  if (!title) return <p className="text-sm">{m("loading")}</p>;
+  if (!title) return failed
+    ? <LoadFailed lang={lang} error={failed} onRetry={() => void load()} testId="deed-load-error" />
+    : <p className="text-sm">{m("loading")}</p>;
   const row = (label: MessageKey, value: unknown) => (
     <><dt className="font-medium">{m(label)}</dt><dd>{value === null || value === undefined || value === "" ? "—" : String(value)}</dd></>
   );
@@ -123,9 +128,11 @@ export function AdminAssetClaims({ lang, onMessage, status = "CLAIMED" }: {
   const m = (k: MessageKey) => t(lang, k);
   const [claims, setClaims] = useState<AssetClaim[] | null>(null);
   const [open, setOpen] = useState<string | null>(null);
+  const [failed, setFailed] = useState<ErrorKey | null>(null);
   const load = useCallback(async () => {
     const r = await bff<AssetClaim[]>(`admin/asset-claims?status=${status}`);
-    setClaims(r.ok ? r.data : []);
+    setFailed(r.ok ? null : errorKey(r.status, r.data));
+    if (r.ok) setClaims(r.data);              // a failed load is not an empty queue
   }, [status]);
   useEffect(() => { void load(); }, [load]);
 
@@ -142,6 +149,8 @@ export function AdminAssetClaims({ lang, onMessage, status = "CLAIMED" }: {
     <section aria-labelledby={`q-assets-${status}`} className="flex flex-col gap-3">
       <h2 id={`q-assets-${status}`} className="text-lg font-semibold">
         {m(status === "REQUESTED" ? "queueAssetRequests" : "queueAssetClaims")} {claims && `(${claims.length})`}</h2>
+      {failed && <LoadFailed lang={lang} error={failed} onRetry={() => void load()}
+        testId={status === "REQUESTED" ? "requests-load-error" : "claims-load-error"} />}
       {claims?.length === 0 && <p className="text-[var(--pt-muted)]">{m("queueEmpty")}</p>}
       <ul className="flex flex-col gap-3" data-testid={status === "REQUESTED" ? "queue-asset-requests" : "queue-asset-claims"}>
         {claims?.map((c) => {

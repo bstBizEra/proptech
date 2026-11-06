@@ -4,9 +4,10 @@ import type { ClaimRequest } from "@proptech/api-client";
 import { t, type MessageKey } from "@proptech/i18n";
 import { useCallback, useEffect, useState } from "react";
 
-import { bff, errorKey } from "@/components/bff";
+import { bff, errorKey, type ErrorKey } from "@/components/bff";
 import { DocumentsPanel, when } from "@/components/DocumentsPanel";
 import { Field, inputClass, Notice } from "@/components/Field";
+import { LoadFailed } from "@/components/LoadFailed";
 import { useHolders } from "@/components/useHolders";
 import { useLang } from "@/components/useLang";
 
@@ -22,6 +23,7 @@ export default function AssetRequestsPage() {
   const m = (k: MessageKey) => t(lang, k);
   const holders = useHolders(m("myself"));
   const [requests, setRequests] = useState<ClaimRequest[] | null>(null);
+  const [failed, setFailed] = useState<ErrorKey | null>(null);
   const [holder, setHolder] = useState("");
   const [role, setRole] = useState<string>("CO_OWNER");
   const [ltd, setLtd] = useState("");
@@ -29,7 +31,8 @@ export default function AssetRequestsPage() {
 
   const load = useCallback(async () => {
     const r = await bff<ClaimRequest[]>("asset-claims");
-    setRequests(r.ok ? r.data : []);
+    setFailed(r.ok ? null : errorKey(r.status, r.data));
+    if (r.ok) setRequests(r.data);
   }, []);
   useEffect(() => { void load(); }, [load]);
   useEffect(() => { if (holders?.length && !holder) setHolder(holders[0]!.id); }, [holders, holder]);
@@ -76,6 +79,7 @@ export default function AssetRequestsPage() {
         </button>
       </form>
 
+      {failed && <LoadFailed lang={lang} error={failed} onRetry={() => void load()} testId="requests-load-error" />}
       {requests?.length === 0 && <p className="text-[var(--pt-muted)]" data-testid="no-requests">{m("noRequests")}</p>}
       <ul className="flex flex-col gap-3" data-testid="request-list">
         {requests?.map((q) => (

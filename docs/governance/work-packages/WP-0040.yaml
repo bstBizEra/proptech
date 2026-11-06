@@ -1,0 +1,52 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0040
+stage: 8
+objective: "Make every web page say when a load from the server failed, with a Try again button, instead of showing 'Loading…' forever or an empty list."
+outcome: "A reviewer can tell an outage from an empty queue: each web load that can fail shows 'This could not be loaded.' with the reason (e.g. the BFF's WP-0039 timeout) and Try again; forms do not save over data that failed to load."
+problem: "An audit of the web app's BFF loads (ROUND-0036 finding) showed most turned a failed response into an empty list (r.ok ? r.data : []) or ignored it (if (r.ok) set...). DeedReview stayed on 'Loading…' forever; the claims, mandates, companies, staff-role, valuation-review and requests queues showed 'nothing waiting'; the inbox showed no notifications; the asset list showed 'no assets'; asset, company and valuation pages showed 404 for any failure; and the profile form loaded empty and could be saved over an existing profile."
+scope:
+  in:
+    - "apps/web/components/LoadFailed.tsx: shared alert with the failure reason (errorKey catalog) and Try again; i18n loadFailed, retry (Lao + English)"
+    - "Load paths fixed (failure state, data left unset, LoadFailed rendered): AdminAssetClaims (deed review, claims and requests queues), admin page (mandates, companies), AdminStaffRoles, AdminReferenceData (provinces, districts, villages, unit, history), ReviewPanel (history, case file), DocumentsPanel, InvitationsPanel, ValuationPanel, ReviewDesk, ValuationView, /valuer queue, /valuer/market (prices, zone, price evidence), /assets, /assets/[id], /assets/requests, /organizations/[id], /notifications, /profile"
+    - "Not-found vs failure: asset, company and valuation pages show not-found only for 404/403; any other failure can be retried"
+    - "/profile: Save is disabled while the profile or consents failed to load (saving the empty form would erase the profile); a 404 profile is a first visit, not a failure"
+    - "e2e/load-errors.spec.ts (desktop): claims queue 504 → message + no 'queue empty' → Try again loads the real queue; asset list 502 → message, not 'no assets' → recovers; profile 504 → Save disabled → Try again loads the real profile"
+  out:
+    - "The notifications bell's unread badge (a poll; 0 on failure is acceptable for a badge)"
+    - "Mobile screens (they use the shared api-client and show errors through errorKeyOf already)"
+    - "Write actions (they already report errors through the page message)"
+requirements: ["NFR-REL-01", "NFR-I18-01", "FR-AUD-02 (admin queues)"]
+risks:
+  - "RISK: a failure banner replaces data the person was looking at - mitigated: data already loaded stays; only the failure is added, and Try again clears it on success"
+  - "RISK: a page that used 404 for 'not yours' now shows a retryable error for other statuses - mitigated: 403 and 404 still show not-found; other statuses were genuinely failures"
+authority:
+  risk_class: R1
+  grant: "Operator directive 2026-11-06 'start WP-0040'; reversible web UI change; no API, schema, permission or data change."
+  protected_surfaces_touched: ["web UI load handling", "shared i18n catalog"]
+roles:
+  proposer: "Implementation Agent (finding in ROUND-0036) (this runtime)"
+  implementer: "Implementation Agent (this runtime)"
+  reviewer: "Deterministic gates: typecheck; workspace unit tests; full web E2E 77/77; 3 E2E mutants killed (claims failure shown as empty, asset list failure shown as 'no assets', save allowed over a failed profile load)"
+  verifier: "CI on the pushed revision"
+  conflict_analysis: "Single runtime; CI is the independent verifier."
+dependencies:
+  - ref: "WP-0039 BFF upstream timeout (504/502 answers to show)"
+    status: MET
+budget:
+  timebox: "one round"
+  retry_limit: 2
+  circuit_breaker: "A CI failure caused by this change is diagnosed with a new hypothesis before any re-run; two failures stop the WP and report"
+acceptance_criteria:
+  - "A failed load on any listed page shows 'This could not be loaded.' with the reason and Try again, never an empty list or endless 'Loading…'"
+  - "Try again repeats the load and the message disappears on success"
+  - "The profile cannot be saved while its load failed"
+  - "Not-found pages appear only for 404/403"
+  - "All CI jobs green on the pushed revision"
+evidence_obligations:
+  - "ROUND-0037 audit list and totals; E2E mutation results; CI run id"
+rollback: "git revert"
+completion_conditions:
+  - "Acceptance criteria pass on the pushed revision with all CI jobs green"
+invalidation_conditions:
+  - "A new web load that maps a failed response to an empty value"
+status: IN_PROGRESS

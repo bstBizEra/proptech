@@ -5,9 +5,10 @@ import { t, type Lang, type MessageKey } from "@proptech/i18n";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 
-import { bff, errorKey } from "./bff";
+import { bff, errorKey, type ErrorKey } from "./bff";
 import { when } from "./DocumentsPanel";
 import { Field, inputClass, Notice } from "./Field";
+import { LoadFailed } from "./LoadFailed";
 import { money } from "./money";
 
 /**
@@ -23,16 +24,19 @@ export function ValuationPanel({ assetId, lang }: { assetId: string; lang: Lang 
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<MessageKey | null>(null);
+  const [failed, setFailed] = useState<ErrorKey | null>(null);
 
   const load = useCallback(async () => {
     const [e, h] = await Promise.all([bff<ValuationEligibility>(`assets/${assetId}/valuation-eligibility`),
       bff<EvaluationSummary[]>(`assets/${assetId}/valuations`)]);
+    const bad = !e.ok ? e : !h.ok ? h : null;
+    setFailed(bad ? errorKey(bad.status, bad.data) : null);
     if (e.ok) { setElig(e.data); setParty((p) => p || e.data.eligible_parties[0]?.party_id || ""); }
-    setHistory(h.ok ? h.data : []);
+    if (h.ok) setHistory(h.data);
   }, [assetId]);
   useEffect(() => { void load(); }, [load]);
 
-  if (!elig) return null;
+  if (!elig) return failed ? <LoadFailed lang={lang} error={failed} onRetry={() => void load()} testId="valuation-load-error" /> : null;
   const codes = Object.keys(elig.criteria);
   const complete = codes.every((c) => answers[c]);
   const submit = async () => {
@@ -89,6 +93,7 @@ export function ValuationPanel({ assetId, lang }: { assetId: string; lang: Lang 
         </form>
       )}
 
+      {failed && <LoadFailed lang={lang} error={failed} onRetry={() => void load()} testId="valuation-load-error" />}
       {history.length > 0 && (
         <div>
           <h3 className="font-semibold">{m("valuationHistory")}</h3>

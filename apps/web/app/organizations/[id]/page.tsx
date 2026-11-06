@@ -5,10 +5,11 @@ import { displayName, t, type MessageKey } from "@proptech/i18n";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 
-import { bff, errorKey } from "@/components/bff";
+import { bff, errorKey, type ErrorKey } from "@/components/bff";
 import { Field, inputClass, Notice } from "@/components/Field";
 import { DocumentsPanel } from "@/components/DocumentsPanel";
 import { InvitationsPanel } from "@/components/InvitationsPanel";
+import { LoadFailed } from "@/components/LoadFailed";
 import { LocationPicker } from "@/components/LocationPicker";
 import type { Organization, Representative } from "@/components/orgTypes";
 import { useLang } from "@/components/useLang";
@@ -19,6 +20,7 @@ export default function OrganizationPage() {
   const m = (k: MessageKey) => t(lang, k);
   const [org, setOrg] = useState<Organization | null>(null);
   const [notFound, setNotFound] = useState(false);
+  const [failed, setFailed] = useState<ErrorKey | null>(null);
   const [reps, setReps] = useState<Representative[]>([]);
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState({ legal_name_en: "", tax_id: "" });
@@ -28,11 +30,15 @@ export default function OrganizationPage() {
 
   const load = useCallback(async () => {
     const r = await bff<Organization>(`organizations/${id}`);
-    if (!r.ok) { setNotFound(true); return; }
+    if (!r.ok) {                               // 404/403: not found; anything else can be retried (WP-0040)
+      if (r.status === 404 || r.status === 403) setNotFound(true); else setFailed(errorKey(r.status, r.data));
+      return;
+    }
     setOrg(r.data);
     setDraft({ legal_name_en: r.data.legal_name_en ?? "", tax_id: r.data.tax_id ?? "" });
     setAddressLine(r.data.registered_address?.address_line ?? "");
     const reps = await bff<Representative[]>(`organizations/${id}/representatives`);
+    setFailed(reps.ok ? null : errorKey(reps.status, reps.data));
     if (reps.ok) setReps(reps.data);
   }, [id]);
   useEffect(() => { void load(); }, [load]);
@@ -55,7 +61,8 @@ export default function OrganizationPage() {
   }, [id, addressLine, load]);
 
   if (notFound) return <main className="mx-auto max-w-3xl px-4 py-6"><Notice kind="error" testId="org-not-found">404</Notice></main>;
-  if (!org) return <main className="mx-auto max-w-3xl px-4 py-6">{m("loading")}</main>;
+  if (!org) return <main className="mx-auto max-w-3xl px-4 py-6">
+    {failed ? <LoadFailed lang={lang} error={failed} onRetry={() => void load()} testId="org-load-error" /> : m("loading")}</main>;
   const addr = org.registered_address;
   const name = (u: { name_lo: string | null; name_en: string | null }) => displayName(u, lang).text;
 
@@ -100,6 +107,7 @@ export default function OrganizationPage() {
             </form>
           )}
           <h2 className="font-semibold">{m("representatives")}</h2>
+          {failed && <LoadFailed lang={lang} error={failed} onRetry={() => void load()} testId="org-load-error" />}
           <ul data-testid="reps">
             {reps.map((r) => (
               <li key={r.mandate_id}>{r.name_lo}{r.is_me ? ` (${m("you")})` : ""} — {m(`role_${r.role}` as MessageKey)}, {m(`mandate_${r.status}` as MessageKey)}</li>

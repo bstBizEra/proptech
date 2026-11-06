@@ -2,11 +2,12 @@
 
 import type { Evaluation } from "@proptech/api-client";
 import { t, type MessageKey } from "@proptech/i18n";
-import { useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 
-import { bff } from "./bff";
+import { bff, errorKey, type ErrorKey } from "./bff";
 import { when } from "./DocumentsPanel";
 import { Notice } from "./Field";
+import { LoadFailed } from "./LoadFailed";
 import { money } from "./money";
 import { useLang } from "./useLang";
 
@@ -19,10 +20,18 @@ export function ValuationView({ path, children }: { path: string; children?: (v:
   const m = (k: MessageKey) => t(lang, k);
   const [v, setV] = useState<Evaluation | null>(null);
   const [missing, setMissing] = useState(false);
-  useEffect(() => { void bff<Evaluation>(path).then((r) => (r.ok ? setV(r.data) : setMissing(true))); }, [path]);
+  const [failed, setFailed] = useState<ErrorKey | null>(null);
+  const load = useCallback(async () => {
+    const r = await bff<Evaluation>(path);
+    // 404/403 is "not found"; anything else is a failed load the person can retry (WP-0040).
+    setFailed(r.ok || r.status === 404 || r.status === 403 ? null : errorKey(r.status, r.data));
+    if (r.ok) setV(r.data); else if (r.status === 404 || r.status === 403) setMissing(true);
+  }, [path]);
+  useEffect(() => { void load(); }, [load]);
 
   if (missing) return <main className="mx-auto max-w-3xl px-4 py-6"><Notice kind="error" testId="valuation-not-found">404</Notice></main>;
-  if (!v) return <main className="mx-auto max-w-3xl px-4 py-6">{m("loading")}</main>;
+  if (!v) return <main className="mx-auto max-w-3xl px-4 py-6">
+    {failed ? <LoadFailed lang={lang} error={failed} onRetry={() => void load()} testId="valuation-view-load-error" /> : m("loading")}</main>;
   const card = "rounded-lg border border-[var(--pt-line)] bg-[var(--pt-surface)] p-4";
   const dl = "grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm";
   const pct = (r: string) => `${Number(r) > 0 ? "+" : ""}${(Number(r) * 100).toFixed(0)}%`;

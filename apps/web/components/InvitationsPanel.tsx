@@ -3,9 +3,10 @@
 import { t, type Lang, type MessageKey } from "@proptech/i18n";
 import { useCallback, useEffect, useState } from "react";
 
-import { bff, errorKey } from "./bff";
+import { bff, errorKey, type ErrorKey } from "./bff";
 import { when } from "./DocumentsPanel";
 import { Field, inputClass, Notice } from "./Field";
+import { LoadFailed } from "./LoadFailed";
 import { INVITE_EXPIRY_HOURS, INVITE_ROLES, type Invitation, type InvitationCreated } from "./orgTypes";
 
 /**
@@ -20,9 +21,11 @@ export function InvitationsPanel({ orgId, canManage, lang }: { orgId: string; ca
   const [created, setCreated] = useState<InvitationCreated | null>(null);
   const [copied, setCopied] = useState(false);
   const [message, setMessage] = useState<{ kind: "error" | "ok"; key: MessageKey } | null>(null);
+  const [failed, setFailed] = useState<ErrorKey | null>(null);
 
   const load = useCallback(async () => {
     const r = await bff<Invitation[]>(`organizations/${orgId}/invitations`);
+    setFailed(r.ok ? null : errorKey(r.status, r.data));
     if (r.ok) setItems(r.data);
   }, [orgId]);
   useEffect(() => { void load(); }, [load]);
@@ -87,6 +90,7 @@ export function InvitationsPanel({ orgId, canManage, lang }: { orgId: string; ca
       )}
       {message && <Notice kind={message.kind} testId="invite-message">{m(message.key)}</Notice>}
 
+      {failed && <LoadFailed lang={lang} error={failed} onRetry={() => void load()} testId="invite-load-error" />}
       {items.length > 0 && (
         <ul className="flex flex-col divide-y divide-[var(--pt-line)] text-sm" data-testid="invite-list">
           {items.map((i) => (

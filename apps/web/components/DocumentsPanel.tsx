@@ -3,8 +3,9 @@
 import { t, type Lang, type MessageKey } from "@proptech/i18n";
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { bff, bffUpload, errorKey } from "./bff";
+import { bff, bffUpload, errorKey, type ErrorKey } from "./bff";
 import { Field, inputClass, Notice } from "./Field";
+import { LoadFailed } from "./LoadFailed";
 import type { StoredDocument } from "./orgTypes";
 
 export const when = (iso: string, lang: Lang) =>
@@ -39,9 +40,11 @@ export function DocumentsPanel({ subjectType, subjectId, types, title, hint, lan
   const [message, setMessage] = useState<{ kind: "error" | "ok"; key: MessageKey } | null>(null);
   const input = useRef<HTMLInputElement>(null);
   const query = `subject_type=${subjectType}&subject_id=${subjectId}`;
+  const [failed, setFailed] = useState<ErrorKey | null>(null);
 
   const load = useCallback(async () => {
     const r = await bff<StoredDocument[]>(`documents?${query}`);
+    setFailed(r.ok ? null : errorKey(r.status, r.data));
     if (r.ok) setDocs(r.data);
   }, [query]);
   useEffect(() => { void load(); }, [load]);
@@ -70,7 +73,8 @@ export function DocumentsPanel({ subjectType, subjectId, types, title, hint, lan
       <h2 id={`${testId}-h`} className="font-semibold">{m(title)}</h2>
       <p className="text-sm text-[var(--pt-muted)]">{m(hint)}</p>
 
-      {docs.length === 0 ? <p className="text-sm text-[var(--pt-muted)]">{m("noDocuments")}</p> : (
+      {failed ? <LoadFailed lang={lang} error={failed} onRetry={() => void load()} testId={`${testId}-load-error`} />
+        : docs.length === 0 ? <p className="text-sm text-[var(--pt-muted)]">{m("noDocuments")}</p> : (
         <ul className="flex flex-col divide-y divide-[var(--pt-line)] text-sm">
           {docs.map((d) => (
             <li key={d.id} className="flex flex-wrap items-center justify-between gap-2 py-2" data-testid={`doc-${d.original_filename}`}>

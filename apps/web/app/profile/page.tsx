@@ -3,8 +3,9 @@
 import { t, type MessageKey } from "@proptech/i18n";
 import { useEffect, useState } from "react";
 
-import { bff, errorKey } from "@/components/bff";
+import { bff, errorKey, type ErrorKey } from "@/components/bff";
 import { Field, inputClass, Notice } from "@/components/Field";
+import { LoadFailed } from "@/components/LoadFailed";
 import { useLang } from "@/components/useLang";
 
 interface Consent { document: "TERMS" | "PRIVACY"; version: string; accepted: boolean }
@@ -22,11 +23,19 @@ export default function ProfilePage() {
   const [person, setPerson] = useState<Person>({ name_lo: "", name_en: "", phone: "", occupation: "" });
   const [signedOut, setSignedOut] = useState(false);
   const [message, setMessage] = useState<{ kind: "error" | "ok"; key: MessageKey } | null>(null);
+  const [failed, setFailed] = useState<ErrorKey | null>(null);
 
-  useEffect(() => {
-    bff<Consent[]>("consents").then((r) => (r.status === 401 ? setSignedOut(true) : setConsents(r.data)));
-    bff<Record<string, unknown>>("profile").then((r) => { if (r.ok) setPerson(pick(r.data)); });
-  }, []);
+  // A failed load is shown and blocks saving: saving an empty form over an unloaded profile would erase it (WP-0040).
+  // 404 on profile means "no profile yet" (first visit), not a failure.
+  const load = async () => {
+    const [c, p] = await Promise.all([bff<Consent[]>("consents"), bff<Record<string, unknown>>("profile")]);
+    if (c.status === 401) { setSignedOut(true); return; }
+    const bad = !c.ok ? c : !p.ok && p.status !== 404 ? p : null;
+    setFailed(bad ? errorKey(bad.status, bad.data) : null);
+    if (c.ok) setConsents(c.data);
+    if (p.ok) setPerson(pick(p.data));
+  };
+  useEffect(() => { void load(); }, []);
 
   const accept = async (c: Consent) => {
     const mark = (accepted: boolean) =>
@@ -48,6 +57,7 @@ export default function ProfilePage() {
   return (
     <main className="mx-auto flex max-w-xl flex-col gap-5 px-4 py-6">
       <h1 className="text-2xl font-semibold">{m("navProfile")}</h1>
+      {failed && <LoadFailed lang={lang} error={failed} onRetry={() => void load()} testId="profile-load-error" />}
 
       <section aria-labelledby="consent-h" className="flex flex-col gap-2 rounded-lg border border-[var(--pt-line)] bg-[var(--pt-surface)] p-4">
         <h2 id="consent-h" className="font-semibold">{m("consentTitle")}</h2>
@@ -79,7 +89,7 @@ export default function ProfilePage() {
           <input id="occupation" className={inputClass} value={person.occupation ?? ""} disabled={!allAccepted}
             onChange={(e) => setPerson({ ...person, occupation: e.target.value })} />
         </Field>
-        <button type="submit" disabled={!allAccepted}
+        <button type="submit" disabled={!allAccepted || !!failed}
           className="rounded-md bg-[var(--pt-brand)] px-3 py-2 font-semibold text-[var(--pt-brand-ink)] disabled:opacity-40">
           {m("save")}
         </button>

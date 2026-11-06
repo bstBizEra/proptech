@@ -4,12 +4,13 @@ import { t, type MessageKey } from "@proptech/i18n";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 
-import { bff, errorKey } from "@/components/bff";
+import { bff, errorKey, type ErrorKey } from "@/components/bff";
 import { AdminAssetClaims } from "@/components/AdminAssetClaims";
 import { AdminReferenceData } from "@/components/AdminReferenceData";
 import { AdminStaffRoles } from "@/components/AdminStaffRoles";
 import { when } from "@/components/DocumentsPanel";
 import { Field, inputClass, Notice } from "@/components/Field";
+import { LoadFailed } from "@/components/LoadFailed";
 import { VERIFICATION_LEVELS, type OrganizationReviewItem, type PendingMandate } from "@/components/orgTypes";
 import { ReviewPanel, type Evidence } from "@/components/ReviewPanel";
 import { useLang } from "@/components/useLang";
@@ -28,6 +29,8 @@ export default function AdminPage() {
   const [open, setOpen] = useState<string | null>(null);
   const [level, setLevel] = useState<string>("IDENTITY_VERIFIED");
   const [message, setMessage] = useState<Message>(null);
+  const [mandatesFailed, setMandatesFailed] = useState<ErrorKey | null>(null);
+  const [orgsFailed, setOrgsFailed] = useState<ErrorKey | null>(null);
 
   const router = useRouter();
 
@@ -35,8 +38,10 @@ export default function AdminPage() {
   const load = useCallback(async () => {
     const [ms, os] = await Promise.all([bff<PendingMandate[]>("admin/mandates?status=CLAIMED"),
       bff<OrganizationReviewItem[]>("admin/organizations?level=BASIC")]);
-    setMandates(ms.ok ? ms.data : []);
-    setOrgs(os.ok ? os.data : []);
+    setMandatesFailed(ms.ok ? null : errorKey(ms.status, ms.data));
+    setOrgsFailed(os.ok ? null : errorKey(os.status, os.data));
+    if (ms.ok) setMandates(ms.data);          // a failed load is not an empty queue
+    if (os.ok) setOrgs(os.data);
   }, []);
   useEffect(() => { if (isAdmin) void load(); }, [isAdmin, load]);
   useEffect(() => { if (!isAdmin && isValuer) router.replace("/valuer"); }, [isAdmin, isValuer, router]);
@@ -71,6 +76,7 @@ export default function AdminPage() {
 
       <section aria-labelledby="q-mandates" className="flex flex-col gap-3">
         <h2 id="q-mandates" className="text-lg font-semibold">{m("queueMandates")} {mandates && `(${mandates.length})`}</h2>
+        {mandatesFailed && <LoadFailed lang={lang} error={mandatesFailed} onRetry={() => void load()} testId="mandates-load-error" />}
         {mandates?.length === 0 && <p className="text-[var(--pt-muted)]">{m("queueEmpty")}</p>}
         <ul className="flex flex-col gap-3" data-testid="queue-mandates">
           {mandates?.map((x) => (
@@ -101,6 +107,7 @@ export default function AdminPage() {
 
       <section aria-labelledby="q-orgs" className="flex flex-col gap-3">
         <h2 id="q-orgs" className="text-lg font-semibold">{m("queueOrganizations")} {orgs && `(${orgs.length})`}</h2>
+        {orgsFailed && <LoadFailed lang={lang} error={orgsFailed} onRetry={() => void load()} testId="orgs-load-error" />}
         {orgs?.length === 0 && <p className="text-[var(--pt-muted)]">{m("queueEmpty")}</p>}
         <ul className="flex flex-col gap-3" data-testid="queue-organizations">
           {orgs?.map((o) => (

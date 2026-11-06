@@ -4,9 +4,10 @@ import type { StaffGrant } from "@proptech/api-client";
 import { t, type Lang, type MessageKey } from "@proptech/i18n";
 import { useCallback, useEffect, useState } from "react";
 
-import { bff, errorKey } from "./bff";
+import { bff, errorKey, type ErrorKey } from "./bff";
 import { when } from "./DocumentsPanel";
 import { Field, inputClass } from "./Field";
+import { LoadFailed } from "./LoadFailed";
 
 type Message = { kind: "error" | "ok"; key: MessageKey } | null;
 
@@ -21,10 +22,12 @@ export function AdminStaffRoles({ lang, onMessage }: { lang: Lang; onMessage: (m
   const [account, setAccount] = useState("");
   const [reason, setReason] = useState("");
   const [why, setWhy] = useState<Record<string, string>>({});
+  const [failed, setFailed] = useState<ErrorKey | null>(null);
 
   const load = useCallback(async () => {
     const r = await bff<StaffGrant[]>("admin/staff-roles");
-    setGrants(r.ok ? r.data : []);
+    setFailed(r.ok ? null : errorKey(r.status, r.data));
+    if (r.ok) setGrants(r.data);
   }, []);
   useEffect(() => { void load(); }, [load]);
 
@@ -66,6 +69,7 @@ export function AdminStaffRoles({ lang, onMessage }: { lang: Lang; onMessage: (m
         </div>
       </div>
 
+      {failed && <LoadFailed lang={lang} error={failed} onRetry={() => void load()} testId="staff-load-error" />}
       {grants?.length === 0 && <p className="text-[var(--pt-muted)]">{m("queueEmpty")}</p>}
       <ul className="flex flex-col gap-3" data-testid="staff-grants">
         {grants?.map((g) => (

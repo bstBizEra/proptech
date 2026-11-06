@@ -5,8 +5,9 @@ import { t, type MessageKey } from "@proptech/i18n";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 
-import { bff } from "@/components/bff";
+import { bff, errorKey, type ErrorKey } from "@/components/bff";
 import { when } from "@/components/DocumentsPanel";
+import { LoadFailed } from "@/components/LoadFailed";
 import { useLang } from "@/components/useLang";
 
 /**
@@ -18,9 +19,11 @@ export default function NotificationsPage() {
   const m = (k: MessageKey) => t(lang, k);
   const router = useRouter();
   const [box, setBox] = useState<NotificationInbox | null>(null);
+  const [failed, setFailed] = useState<ErrorKey | null>(null);
   const load = useCallback(async () => {
     const r = await bff<NotificationInbox>("notifications");
-    setBox(r.ok ? r.data : { unread: 0, items: [] });
+    setFailed(r.ok ? null : errorKey(r.status, r.data));
+    if (r.ok) setBox(r.data);                 // a failed load is not an empty inbox
   }, []);
   useEffect(() => { void load(); }, [load]);
 
@@ -42,6 +45,7 @@ export default function NotificationsPage() {
             className="rounded-md border border-[var(--pt-line)] px-3 py-1.5 text-sm">{m("markAllRead")}</button>
         )}
       </header>
+      {failed && <LoadFailed lang={lang} error={failed} onRetry={() => void load()} testId="notifications-load-error" />}
       {box?.items.length === 0 && <p data-testid="no-notifications" className="text-sm">{m("noNotifications")}</p>}
       <ul className="flex flex-col gap-2" data-testid="notifications">
         {box?.items.map((n) => (

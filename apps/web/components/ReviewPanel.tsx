@@ -3,9 +3,10 @@
 import { t, type Lang, type MessageKey } from "@proptech/i18n";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 
-import { bff } from "./bff";
+import { bff, errorKey, type ErrorKey } from "./bff";
 import { kb, openDocument, when } from "./DocumentsPanel";
 import { Field, inputClass } from "./Field";
+import { LoadFailed } from "./LoadFailed";
 import type { CaseDocument, Decision } from "./orgTypes";
 
 export type Evidence = { evidence_ref?: string; evidence_document_ids: string[] };
@@ -26,14 +27,21 @@ export function ReviewPanel({ subjectType, subjectId, lang, children, onSubmit, 
   const [cited, setCited] = useState<string[]>([]);
   const [evidence, setEvidence] = useState("");
   const [reason, setReason] = useState("");
+  const [historyFailed, setHistoryFailed] = useState<ErrorKey | null>(null);
+  const [docsFailed, setDocsFailed] = useState<ErrorKey | null>(null);
   const loadHistory = useCallback(() => {
-    void bff<Decision[]>(`admin/decisions?subject_id=${subjectId}`).then((r) => setHistory(r.ok ? r.data : []));
+    void bff<Decision[]>(`admin/decisions?subject_id=${subjectId}`).then((r) => {
+      setHistoryFailed(r.ok ? null : errorKey(r.status, r.data));
+      if (r.ok) setHistory(r.data);
+    });
   }, [subjectId]);
-  useEffect(() => {
-    loadHistory();
-    bff<CaseDocument[]>(`admin/documents?subject_type=${subjectType}&subject_id=${subjectId}`)
-      .then((r) => setDocs(r.ok ? r.data : []));
-  }, [subjectType, subjectId, loadHistory]);
+  const loadDocs = useCallback(() => {
+    void bff<CaseDocument[]>(`admin/documents?subject_type=${subjectType}&subject_id=${subjectId}`).then((r) => {
+      setDocsFailed(r.ok ? null : errorKey(r.status, r.data));
+      if (r.ok) setDocs(r.data);
+    });
+  }, [subjectType, subjectId]);
+  useEffect(() => { loadHistory(); loadDocs(); }, [loadHistory, loadDocs]);
   const submit = async (action: string) => {
     const done = await onSubmit(action, { ...(evidence.trim() ? { evidence_ref: evidence.trim() } : {}), evidence_document_ids: cited },
       reason.trim());
@@ -46,7 +54,8 @@ export function ReviewPanel({ subjectType, subjectId, lang, children, onSubmit, 
     <div className={`flex flex-col gap-3 ${compact ? "" : "mt-3 border-t border-[var(--pt-line)] pt-3"}`}>
       <div>
         <h4 className="text-sm font-semibold">{m("history")}</h4>
-        {history === null ? <p className="text-sm">{m("loading")}</p> : history.length === 0 ? (
+        {historyFailed && history === null ? <LoadFailed lang={lang} error={historyFailed} onRetry={loadHistory} testId={`history-load-error-${subjectId}`} />
+          : history === null ? <p className="text-sm">{m("loading")}</p> : history.length === 0 ? (
           <p className="text-sm text-[var(--pt-muted)]">{m("noHistory")}</p>
         ) : (
           <ol className="text-sm" data-testid={`history-${subjectId}`}>
@@ -59,7 +68,8 @@ export function ReviewPanel({ subjectType, subjectId, lang, children, onSubmit, 
       </div>
       <div>
         <h4 className="text-sm font-semibold">{m("caseFile")}</h4>
-        {docs === null ? <p className="text-sm">{m("loading")}</p> : docs.length === 0 ? (
+        {docsFailed && docs === null ? <LoadFailed lang={lang} error={docsFailed} onRetry={loadDocs} testId={`case-load-error-${subjectId}`} />
+          : docs === null ? <p className="text-sm">{m("loading")}</p> : docs.length === 0 ? (
           <p className="text-sm text-[var(--pt-muted)]">{m("noDocuments")}</p>
         ) : (
           <ul className="flex flex-col gap-1 text-sm" data-testid={`case-${subjectId}`}>
