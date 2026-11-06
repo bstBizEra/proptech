@@ -189,6 +189,31 @@ The Lao wording of the new message is a draft. It should get native-speaker revi
 
 If any step fails, stop and report.
 
+## Android: iteration 7 (run 42147234451, `a2fd035`): **all green**
+
+| Step | Result |
+| --- | --- |
+| 1 Launch | ✅ 22.4 s |
+| 2 GPS → suggestion | ✅ 17.5 s, first try |
+| 3 Accept → Confirm → record `"point_source":"GPS"` | ✅ 14.1 s |
+| 4 Account screen, signed out, offers sign-in | ✅ 6.3 s. The discovery fix: the identity provider is unreachable in this job, so the screen now ends signed out with a Sign in button. |
+| 5 Deep link `proptech://notifications` → inbox route behind sign-in | ✅ 3.2 s |
+
+`5/5 steps passed`, with no system-dialog notes and no GPS retries. Timings: build 17 m 13 s, emulator ready 02:18:27, install 02:19:01, smoke 64 s.
+
+Every job on this head passed: API, DB, Clients, Web E2E and Android emulator. Web E2E passed on this run and the one before; the `/admin` timeline stays in place for the next occurrence.
+
+**Closed on this evidence**
+- WP-0038 and WP-0027 (the Android leg of TCP-C1).
+- WP-0028 to WP-0037, whose completion condition is "all CI green on the pushed revision".
+- WP-0028's valuer licensing criteria remain an open external fact.
+
+**Still open**
+- The intermittent web render stall: cause unknown, now instrumented on both sides.
+- The BFF upstream timeout.
+- Native-speaker review of new Lao copy.
+- Lao district names in the CI seed.
+
 ## Admission control judged history by today's status (fixed)
 
 CI run 42068281583 (API tests) failed: the C-1 admission check refused six earlier `[WP-0027]` commits because WP-0027 is now `BLOCKED_BY_EXTERNAL_AUTHORITY`. The script read today's WP file, not the one each commit was made under.

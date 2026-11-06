@@ -41,6 +41,7 @@ dependencies:
   - ref: "Lao valuer licensing criteria (who may sign a valuation)"
     status: BLOCKED
 budget:
+  closure_note: "2026-11-06: closed: completion condition met by run 42147234451 on a2fd035 (2026-11-06): API, DB, Clients, Web E2E and Android emulator all green (the pushed head containing this WP). Valuer licensing criteria remain an open external fact (BLOCKED_BY_EXTERNAL_AUTHORITY), as the completion condition states."
   timebox: "one advancement round"
   retry_limit: 3
   circuit_breaker: "Any endpoint that lets platform_admin decide a price or a review, or lets a valuation officer decide a claim, deed, mandate or company level, aborts merge"
@@ -58,4 +59,4 @@ completion_conditions:
   - "Acceptance criteria pass on the pushed revision with all CI jobs green (licensing remains BLOCKED_BY_EXTERNAL_AUTHORITY)"
 invalidation_conditions:
   - "A new valuation or market endpoint that is not gated by _require_valuer, or a document-read rule that bypasses _readable"
-status: IN_PROGRESS
+status: DONE

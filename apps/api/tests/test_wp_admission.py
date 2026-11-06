@@ -5,6 +5,7 @@ BLOCKED_BY_EXTERNAL_AUTHORITY: the check read today's WP file, not the one each 
 under. Work done while a WP was IN_PROGRESS must stay admitted; new work on a blocked WP must not."""
 
 import importlib.util
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -41,7 +42,9 @@ def repo(tmp_path):
     def commit(message, wp_status=None, wp_id="WP-0900"):
         if wp_status is not None:
             text = TEMPLATE.read_text(encoding="utf-8").replace("id: WP-0038", f"id: {wp_id}")
-            text = text.replace("status: IN_PROGRESS", f"status: {wp_status}")
+            # Whatever the template's own status is today (it was IN_PROGRESS, now DONE): set the one under test.
+            text, n = re.subn(r"(?m)^status: \S+$", f"status: {wp_status}", text, count=1)
+            assert n == 1, "template has no top-level status line"
             (tmp_path / "docs" / "governance" / "work-packages" / f"{wp_id}.yaml").write_text(text, encoding="utf-8")
         (tmp_path / "work.txt").write_text(message, encoding="utf-8")
         git("add", "-A")

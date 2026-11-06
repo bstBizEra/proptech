@@ -35,6 +35,7 @@ dependencies:
   - ref: "GitHub Actions for CI verification"
     status: BLOCKED
 budget:
+  closure_note: "2026-11-06: closed: completion condition met by run 42147234451 on a2fd035 (2026-11-06): API, DB, Clients, Web E2E and Android emulator all green (the pushed head containing this WP)."
   timebox: "one advancement round"
   retry_limit: 3
   circuit_breaker: "Any search result reaching a non-admin, or a wildcard matching unrelated villages, aborts merge"
@@ -52,4 +53,4 @@ completion_conditions:
   - "Acceptance criteria pass on the pushed revision with all CI jobs green"
 invalidation_conditions:
   - "Village counts or latency beyond the recorded assumption, or a new naming convention prefix"
-status: IN_PROGRESS
+status: DONE

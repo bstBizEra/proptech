@@ -34,6 +34,7 @@ dependencies:
   - ref: "WP-0011 location picker; WP-0012 web proxy"
     status: MET
 budget:
+  closure_note: "2026-11-06: closed: completion condition met by run 42147234451 on a2fd035 (2026-11-06): API, DB, Clients, Web E2E and Android emulator all green (the pushed head containing this WP)."
   timebox: "one remediation round"
   retry_limit: 3
   circuit_breaker: "The same E2E test failing again on CI with the fix in place reopens diagnosis with a new hypothesis (no blind re-runs)"
@@ -49,4 +50,4 @@ completion_conditions:
   - "CI Web E2E green on the pushed revision"
 invalidation_conditions:
   - "A new place that starts the API, or a reference read moved off createReferenceApi"
-status: IN_PROGRESS
+status: DONE

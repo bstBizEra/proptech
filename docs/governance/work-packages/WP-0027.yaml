@@ -36,6 +36,7 @@ dependencies:
   - ref: "WP-0020/0023/0024/0026 mobile screens"
     status: MET
 budget:
+  closure_note: "2026-11-06: closed. Resumed through WP-0038 (operator decisions 2026-11-05/06). run 42147234451 on a2fd035 (2026-11-06): API, DB, Clients, Web E2E and Android emulator all green; Android smoke 5/5: launch 22.4 s, GPS -> Vientiane Capital 17.5 s, GPS confirmation record 14.1 s, account screen signed out offers sign-in 6.3 s, deep link proptech://notifications 3.2 s. Status moves from BLOCKED_BY_EXTERNAL_AUTHORITY (the stop under EXC-0001) to DONE on that evidence."
   timebox: "one advancement round; up to 6 CI iterations (+2 under EXC-0001)"
   retry_limit: 8
   exception_note: "EXC-0001 (2026-11-05, owner: SRE / Operations Agent; scope: iterations 7-8 of android-e2e only; expires at iteration 8 or 2026-11-12, whichever first). Justification: each iteration cleared a distinct, evidenced stage — it. 5 runner lost during the native build (memory); it. 6 build passed in 16 min, emulator refused to start for lack of root-disk space ('need 7372.80 MB', available 4624 MB; run 42056505266); it. 7 moves the AVD to /mnt; it. 8 waits out Android's not-responding dialog (seen covering the app in run 42055639379) and gives the emulator 4 cores. Compensating control: if iteration 8 fails, the WP stops and reports the hosted-runner constraint with options; no other job is affected. Amendment 1 (2026-11-05): runs 42056505266 and 42060469359 show the iteration-6 swap file (8 GB on /mnt, which is the root disk on this runner image) caused the emulator's disk failure; iteration 8 as pushed (e294796) carried that regression and could not be a valid test. The correction (swap removed, AVD back in the default directory) is the effective iteration 8. No further extension: if it fails, the WP stops. The operator may revoke this exception at any time."
@@ -54,4 +55,4 @@ completion_conditions:
   - "android-e2e green on the pushed revision with every other job green"
 invalidation_conditions:
   - "A mobile change that removes a testID the smoke depends on without updating the smoke"
-status: BLOCKED_BY_EXTERNAL_AUTHORITY
+status: DONE

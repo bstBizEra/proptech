@@ -37,6 +37,7 @@ dependencies:
   - ref: "Operator decision on the GPS step"
     status: MET
 budget:
+  closure_note: "2026-11-06: closed. run 42147234451 on a2fd035 (2026-11-06): API, DB, Clients, Web E2E and Android emulator all green; Android smoke 5/5. The objective said two CI iterations; it took seven, each beyond the second approved by the operator and recorded in ROUND-0035 (two test-driver defects, one starved-emulator miss handled by a person-like retry, one app defect fixed: identity-provider discovery without deadline)."
   timebox: "one advancement round"
   retry_limit: 7
   extension_note: "Operator decision 2026-11-05: after iteration 2 met the GPS goal (run 42074747027) and failed one step later on a test defect (smoke never tapped Confirm), one more run approved. Iteration 3 (run 42093087033) failed on a second test defect (record checked before it was scrolled into view); the operator approved one more run. Iteration 4 (run 42097502116) failed at GPS: the starved emulator gave no fix inside the app's 20 s timeout and the test did not retry; the operator approved a retry like a person's (tap again, at most 3) and one more run. Iteration 5 (run 42103714853) passed launch and GPS (first try) and failed at the record check on a driver parsing defect (single-quoted uiautomator values); the operator approved one more run with the fix and an /admin browser timeline. Iteration 6 (run 42109882640) passed steps 1-3 and Web E2E, and failed at the account screen on an app defect (identity-provider discovery without deadline or visible failure: endless spinner); the operator approved the app fix (discovery deadline, unavailable message, retry, refresh token kept) and one more run. No further run without the operator."
@@ -53,4 +54,4 @@ completion_conditions:
   - "android-e2e green on the pushed revision with every other job green; then WP-0027 can close"
 invalidation_conditions:
   - "A change to how either client obtains the device position"
-status: IN_PROGRESS
+status: DONE
