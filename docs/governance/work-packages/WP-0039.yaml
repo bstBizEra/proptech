@@ -1,0 +1,54 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0039
+stage: 8
+objective: "Make the web BFF answer within a bounded time when the API does not, so a hung API connection can no longer hang a signed-in page."
+outcome: "Every authenticated web call to the API ends: the API's own answer, or 504 'upstream timeout' after 20 s (reads) or 60 s (writes), or 502 'upstream unavailable' when the connection fails; each failure is logged once with method, path and correlation id; the person sees a message that says a timed-out save may already be saved."
+problem: "app/bff/[...path]/route.ts called fetch() with no deadline (known gap recorded in ROUND-0035). A hung API connection hung the page: the request never ended, the page stayed on 'Loading…', and nothing was logged. A refused connection threw, and Next answered a bare 500. The unauthenticated /api/v1 rewrite proxy is already bounded by Next's proxyTimeout (default 30 s, node_modules/next/dist/server/lib/router-utils/proxy-request.js); the BFF route was the only unbounded path."
+scope:
+  in:
+    - "apps/web/lib/bff/upstream.ts: fetchUpstream — the deadline covers the wait for response headers (20 s for GET/HEAD, 60 s otherwise, because an upload waits for ClamAV, up to 30 s, and S3, 30 s read timeout); the body then streams unbounded; 504 or 502 JSON with no-store and X-Correlation-Id; one server log line per failure (method, path without query, elapsed ms, correlation id; never token, headers or body); no retry in the BFF"
+    - "apps/web/app/bff/[...path]/route.ts: uses fetchUpstream; returns its 504 or 502 as is"
+    - "packages/api-client errorKey: 504 → errTimeout (502 stays networkError); i18n errTimeout (Lao + English)"
+    - "tests: upstream.test.ts 6 against a real local HTTP server (never answers → 504 within the deadline; write 504 message; refused → 502; API answers passed through; a body streaming past the deadline arrives whole; the deadline values); route-guard.test.ts 1 (the route has no bare fetch); errorKey +2"
+  out:
+    - "Pages that stay on 'Loading…' or show an empty list when a BFF call fails (e.g. DeedReview, AdminAssetClaims); a separate follow-up that reaches many components"
+    - "A deadline on the response body after the headers (large document downloads must not be cut short)"
+    - "Retrying in the BFF (a timed-out write may have completed; the browser client already retries transient GETs where used)"
+    - "The cause of the intermittent CI render stall (ROUND-0035), which stays open; this change bounds its worst case"
+requirements: ["NFR-REL-01", "NFR-SEC-02 (unchanged: token handling)", "NFR-I18-01"]
+risks:
+  - "RISK: a legitimately slow write (large upload, slow scan) is cut off at 60 s and reported as a timeout although it completes - mitigated: 60 s is double the slowest scanner/storage step; the message says the change may already be saved and asks for a reload, not a retry"
+  - "RISK: a timed-out request keeps running in the API - accepted: the API's own work is unchanged; the BFF only stops waiting"
+  - "RISK: log lines leak data - mitigated: path only (no query), no token, headers or body; tested"
+authority:
+  risk_class: R1
+  grant: "Operator directive 2026-11-06 'start the BFF upstream timeout'; reversible web change; no API, schema, permission or data change."
+  protected_surfaces_touched: ["web BFF proxy (authenticated path to the API)", "shared api-client error mapping"]
+roles:
+  proposer: "SRE / Operations Agent (recorded known gap, ROUND-0035) (this runtime)"
+  implementer: "Implementation Agent (this runtime)"
+  reviewer: "Deterministic gates: 7 unit tests against a real socket, 7/7 mutants killed; route guard; workspace typecheck and tests; full web E2E 74/74; live check against the running stack with the API frozen (504 after 20.0 s, then 200 once resumed)"
+  verifier: "CI on the pushed revision"
+  conflict_analysis: "Single runtime; CI and the live frozen-API check are the independent verifiers."
+dependencies:
+  - ref: "WP-0012 web BFF; WP-0037 transient-read retry"
+    status: MET
+budget:
+  timebox: "one round"
+  retry_limit: 2
+  circuit_breaker: "A CI failure caused by this change is diagnosed with a new hypothesis before any re-run; two failures stop the WP and report"
+acceptance_criteria:
+  - "A BFF call to an API that never answers ends with 504 within the deadline (20 s read, 60 s write)"
+  - "A refused API connection ends with 502, not an unhandled 500"
+  - "The API's own answers, errors included, pass through unchanged, and a body streaming past the deadline arrives whole"
+  - "Each failure logs one line with method, path and correlation id, and never the query, token, headers or body"
+  - "A 504 shows a message saying a save may already be saved (Lao and English)"
+  - "All CI jobs green on the pushed revision"
+evidence_obligations:
+  - "ROUND-0036 totals; mutation results; live frozen-API check; CI run id"
+rollback: "git revert (the BFF returns to an unbounded fetch)"
+completion_conditions:
+  - "Acceptance criteria pass on the pushed revision with all CI jobs green"
+invalidation_conditions:
+  - "A new server-side call from the web app to the API that does not go through fetchUpstream"
+status: IN_PROGRESS

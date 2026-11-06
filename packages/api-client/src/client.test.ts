@@ -194,6 +194,8 @@ describe("customer client", () => {
 
   it("maps upload refusals", () => {
     expect(errorKey(413, { detail: "too big" })).toBe("errFileTooLarge");
+    expect(errorKey(504, { detail: "upstream timeout" })).toBe("errTimeout");          // WP-0039: not "try again"
+    expect(errorKey(502, { detail: "upstream unavailable" })).toBe("networkError");
     expect(errorKey(415, { detail: { code: "UNSUPPORTED_TYPE" } })).toBe("errUnsupportedFile");
   });
 

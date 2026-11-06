@@ -5,6 +5,7 @@ import { NextResponse } from "next/server";
 
 import { configOr503, sameOrigin } from "@/lib/auth/http";
 import { accessToken, clearSession } from "@/lib/auth/session";
+import { fetchUpstream } from "@/lib/bff/upstream";
 
 const MAX_BODY_BYTES = 10 * 1024 * 1024 + 64 * 1024;
 
@@ -62,16 +63,19 @@ async function forward(request: Request, { params }: { params: Promise<{ path: s
     if (e instanceof TooLarge) return NextResponse.json({ detail: "request body too large" }, { status: 413 });
     throw e;
   }
-  const upstream = await fetch(target, {
+  const correlationId = randomUUID();
+  const upstream = await fetchUpstream(target, {          // bounded: a hung API answers 504, not a hung page
     method: request.method,
+    correlationId,
     headers: {
       Authorization: `Bearer ${token}`,
       "Content-Type": request.headers.get("content-type") ?? "application/json",
-      "X-Correlation-Id": randomUUID(),
+      "X-Correlation-Id": correlationId,
     },
     body,
     cache: "no-store",
   });
+  if (upstream instanceof NextResponse) return upstream;   // 504 / 502 produced here, not by the API
   if (upstream.status === 401) clearSession(store); // token revoked upstream: drop the stale session
   return new NextResponse(upstream.body, {
     status: upstream.status,

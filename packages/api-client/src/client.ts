@@ -102,7 +102,7 @@ export type ErrorKey =
   | "errDuplicate" | "errNeedProfile" | "errNeedConsent" | "errNeedVerified" | "errLocked" | "errInvalid"
   | "errTooMany" | "errInvalidCode" | "errAlreadyMember" | "errConflictOfInterest" | "errStale"
   | "invitationOnlyVerified" | "networkError" | "signInRequired"
-  | "errUnsupportedFile" | "errFileTooLarge" | "errMalware" | "errNotScanned" | "errNotCitable" | "errStorage"
+  | "errUnsupportedFile" | "errFileTooLarge" | "errMalware" | "errNotScanned" | "errNotCitable" | "errStorage" | "errTimeout"
   | "errTitleTaken" | "errInvalidLtd" | "errTitleLocked" | "errOwnershipNeedsDocument" | "errNoSuchTitle"
   | "errAlreadyLinked" | "errNotEligible" | "errMakerChecker" | "errPriceNeedsDocument" | "errListingNotRedacted"
   | "errProposalPending" | "errReviewNeedsDocument" | "errBuildingValueMismatch" | "errCaseClosed"
@@ -118,6 +118,7 @@ export function errorKey(status: number | undefined, data: unknown): ErrorKey {
   if (status === 413) return "errFileTooLarge";
   if (status === 415) return "errUnsupportedFile";
   if (status === 503) return "errStorage";
+  if (status === 504) return "errTimeout";      // WP-0039: the BFF gave up waiting; a write may still have been saved
   if (code === "MALWARE_DETECTED") return "errMalware";
   if (code === "NOT_SCANNED") return "errNotScanned";
   if (code === "DOCUMENT_NOT_CITABLE") return "errNotCitable";
