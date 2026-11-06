@@ -5,6 +5,7 @@ import { NextResponse } from "next/server";
 
 import { configOr503, sameOrigin } from "@/lib/auth/http";
 import { accessToken, clearSession } from "@/lib/auth/session";
+import { logged, type BffTiming } from "@/lib/bff/requestLog";
 import { fetchUpstream } from "@/lib/bff/upstream";
 
 const MAX_BODY_BYTES = 10 * 1024 * 1024 + 64 * 1024;
@@ -34,7 +35,11 @@ async function readCapped(request: Request): Promise<ArrayBuffer> {
  * Authenticated proxy: browser → /bff/<path> → API /api/v1/<path> with the session's
  * bearer token. Tokens never reach the browser (ADR-0001 §4).
  */
-async function forward(request: Request, { params }: { params: Promise<{ path: string[] }> }) {
+async function forward(request: Request, ctx: { params: Promise<{ path: string[] }> }) {
+  return logged(request.method, new URL(request.url).pathname, (timing) => handle(request, ctx, timing));
+}
+
+async function handle(request: Request, { params }: { params: Promise<{ path: string[] }> }, timing: BffTiming) {
   const cfg = configOr503();
   if (cfg instanceof NextResponse) return cfg;
   if (request.method !== "GET" && !sameOrigin(request, cfg)) {
@@ -51,7 +56,9 @@ async function forward(request: Request, { params }: { params: Promise<{ path: s
     return NextResponse.json({ detail: "request body too large" }, { status: 413 });
   }
   const store = await cookies();
-  const token = await accessToken(store, cfg);
+  const authStart = Date.now();
+  const token = await accessToken(store, cfg);            // may refresh the token against Keycloak
+  timing.authMs = Date.now() - authStart;
   if (!token) return NextResponse.json({ detail: "not signed in" }, { status: 401 });
 
   const target = new URL(`${cfg.apiOrigin}/api/v1/${path.map(encodeURIComponent).join("/")}`);

@@ -61,7 +61,7 @@ test("two customers register deeds that share a barcode", async ({ browser }) =>
 
 test("the reviewer sees the duplicate, verifies a deed section on the deed image, and verifies ownership", async ({ page, context }) => {
   // Runs 42103714853 and 42153813362: every request answered in ~1 s, yet the item was missing for 5 s.
-  const traced = traceBrowser(page, { watch: ["claim-PT-", "queue-asset-claims"] });
+  const traced = traceBrowser(page, { watch: ["claim-PT-", "queue-asset-claims", "deed-review-", "case-", "load-error"] });
   await signIn(page, "admin.test", "/admin");
   // Seen once in CI: the queue rendered empty. Separate an API miss from a rendering miss.
   const queue = await page.evaluate(async () => {
@@ -74,8 +74,9 @@ test("the reviewer sees the duplicate, verifies a deed section on the deed image
   await expect(item.getByTestId("claim-duplicate")).toHaveText("⚠ ກົງກັນທຸກຢ່າງ");          // EXACT_MATCH on barcode
   await item.getByRole("button", { name: "ກວດສອບ" }).click();
 
+  // Run 42177518968: after this click the deed review and case file stayed on "Loading…" for 5 s (WP-0043).
   const deed = item.locator('[data-testid^="deed-review-"]');
-  await expect(deed).toContainText(`${RUN} 16 001 0011`);
+  await traced(() => expect(deed).toContainText(`${RUN} 16 001 0011`));
   await expect(deed.getByTestId("review-duplicates")).toContainText(assets["somchai.test"]!.code);
   await expect(deed.getByTestId("review-duplicates")).toContainText("ບາໂຄດ");                     // matched on barcode
 

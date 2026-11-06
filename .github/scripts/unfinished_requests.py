@@ -1,6 +1,7 @@
 """Summarise the API request log (WP-0038): requests that started but never finished, and slow ones.
 
-Usage: python unfinished_requests.py /tmp/api.log [slow_ms]"""
+Usage: python unfinished_requests.py /tmp/api.log [slow_ms] [label]
+The web BFF writes the same format to /tmp/web.log since WP-0043 (label "BFF")."""
 
 import re
 import sys
@@ -26,9 +27,10 @@ def summarise(lines, slow_ms=2000):
 if __name__ == "__main__":
     path = sys.argv[1]
     threshold = int(sys.argv[2]) if len(sys.argv) > 2 else 2000
+    label = sys.argv[3] if len(sys.argv) > 3 else "API"
     with open(path, encoding="utf-8", errors="replace") as f:
         unfinished, slow = summarise(f)
-    print(f"== API requests that never finished: {len(unfinished)}")
+    print(f"== {label} requests that never finished: {len(unfinished)}")
     print("\n".join(unfinished) or "(none)")
-    print(f"== API requests slower than {threshold} ms: {len(slow)}")
+    print(f"== {label} requests slower than {threshold} ms: {len(slow)}")
     print("\n".join(slow) or "(none)")

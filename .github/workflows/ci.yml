@@ -229,7 +229,8 @@ jobs:
         run: |
           pnpm install --frozen-lockfile
           cd apps/web && OIDC_CLIENT_SECRET="$PROPTECH_WEB_CLIENT_SECRET" pnpm build
-          OIDC_CLIENT_SECRET="$PROPTECH_WEB_CLIENT_SECRET" nohup pnpm start > /tmp/web.log 2>&1 &
+          # PROPTECH_REQUEST_LOG: BFF start/end lines with the token step's time, for the intermittent stall (WP-0043)
+          PROPTECH_REQUEST_LOG=1 OIDC_CLIENT_SECRET="$PROPTECH_WEB_CLIENT_SECRET" nohup pnpm start > /tmp/web.log 2>&1 &
           for i in $(seq 1 30); do curl -fsS -o /dev/null localhost:3000/ && break; sleep 1; done
       - name: Install Chromium for Playwright
         working-directory: apps/web
@@ -243,7 +244,9 @@ jobs:
           # Page snapshot at each failure (Playwright error context): what the user would have seen.
           find apps/web/test-results -name error-context.md -exec sh -c 'echo "== $1"; sed -n "1,120p" "$1"' _ {} \; || true
           python3 .github/scripts/unfinished_requests.py /tmp/api.log 2000 || true   # did the stalled request reach the API?
-          tail -n 600 /tmp/api.log; tail -n 100 /tmp/web.log
+          python3 .github/scripts/unfinished_requests.py /tmp/web.log 2000 BFF || true   # ... or stop in the BFF (WP-0043)?
+          echo "== admin claim-review requests (BFF and API)"; grep -hE "admin/(titles|documents|asset-claims)" /tmp/web.log /tmp/api.log | tail -n 60 || true
+          tail -n 600 /tmp/api.log; grep -v "^bff req" /tmp/web.log | tail -n 100
           docker logs keycloak 2>&1 | tail -n 50
           docker logs s3 2>&1 | tail -n 20; docker logs clamd 2>&1 | tail -n 20
 

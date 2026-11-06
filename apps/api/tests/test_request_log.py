@@ -61,3 +61,16 @@ def test_the_summary_names_requests_that_never_finished_and_slow_ones() -> None:
     unfinished, slow = summary.summarise(log, slow_ms=2000)
     assert unfinished == ["req 2 GET /api/v1/admin/titles/abc"]
     assert slow == ["3100ms 200 GET /api/v1/reference/locate (req 3)"]
+
+
+def test_the_summary_reads_the_bff_log_lines_too() -> None:
+    # WP-0043: the web BFF writes the same format (plus the token step's time) to /tmp/web.log.
+    log = [
+        "bff req 1 start GET /bff/admin/titles/t1",
+        "bff req 2 start GET /bff/admin/documents",
+        "bff req 2 end 200 GET /bff/admin/documents 2600ms auth=2550ms",
+        "   ▲ Next.js 16.4.1",
+    ]
+    unfinished, slow = summary.summarise(log, slow_ms=2000)
+    assert unfinished == ["req 1 GET /bff/admin/titles/t1"]
+    assert slow == ["2600ms 200 GET /bff/admin/documents (req 2)"]
