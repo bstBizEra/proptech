@@ -53,11 +53,11 @@ test("owner onboards, registers a company, sets its registered address", async (
   await page.getByRole("button", { name: "ກຳນົດທີ່ຢູ່" }).click();
   await page.getByLabel("ເຮືອນເລກທີ, ຖະໜົນ").fill("ບ້ານ ທົດສອບ, ເຮືອນເລກທີ 12");
   await page.getByLabel("ແຂວງ").selectOption({ label: "ຈຳປາສັກ" });
-  await page.getByLabel("ເມືອງ").selectOption({ label: "Khong (EN)" });
+  await page.getByLabel("ເມືອງ").selectOption({ label: "ໂຂງ" });            // COD-AB Lao name (WP-0041), was "Khong (EN)"
   await expect(page.getByTestId("no-villages")).toBeVisible();
   await page.getByRole("button", { name: "ຢືນຢັນທີ່ຕັ້ງ" }).click();
   await expect(page.getByTestId("org-message")).toHaveText("ບັນທຶກແລ້ວ");
-  await expect(page.getByTestId("org-address")).toHaveText("ບ້ານ ທົດສອບ, ເຮືອນເລກທີ 12, Khong, ຈຳປາສັກ");
+  await expect(page.getByTestId("org-address")).toHaveText("ບ້ານ ທົດສອບ, ເຮືອນເລກທີ 12, ໂຂງ, ຈຳປາສັກ");
 
   await page.goto("/organizations");
   await expect(page.getByTestId("org-list")).toContainText("ບໍລິສັດ ທົດສອບ ອີທູອີ ຈຳກັດ");

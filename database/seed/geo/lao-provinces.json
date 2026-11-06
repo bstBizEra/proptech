@@ -4,8 +4,8 @@
   "provenance": {
     "iso_3166_2": "VERIFIED — geoBoundaries LAO-ADM1 shapeISO (ISO 3166-2:LA)",
     "name_en": "VERIFIED — geoBoundaries LAO-ADM1 shapeName",
-    "name_lo": "UNVERIFIED — supplied by the engineering runtime; requires Lao-speaker or NGD/LSB list confirmation (EF-12)",
-    "province_code": "UNVERIFIED — conventional 01..18 coding (COD-AB pcode LA01..LA18 order); confirm against NGD/HDX COD-AB before use in title-ID parsing (EF-12)"
+    "name_lo": "CORROBORATED — all 18 equal OCHA COD-AB cod-ab-lao v01 (NGD) lao_admin1 adm1_name1 (WP-0041, 2026-11-06); native-speaker review still open (TCP-C3)",
+    "province_code": "CORROBORATED — all 18 equal OCHA COD-AB cod-ab-lao v01 (NGD) adm1_pcode LA01..LA18 (WP-0041, 2026-11-06); reconcile with the title-ID scheme before use in title-ID parsing (EF-12)"
   },
   "provinces": [
     {"iso_3166_2": "LA-VT", "province_code": "01", "name_en": "Vientiane Capital", "name_lo": "ນະຄອນຫຼວງວຽງຈັນ"},

@@ -51,7 +51,7 @@ address (Invariant 12).
 
 | Gap | Impact | Resolution |
 | --- | --- | --- |
-| District **Lao names** absent from the mirror | Lao UI falls back to English for districts | Import the COD-AB full release (it has Lao-script fields) or the LSB list (EF-12) |
+| ~~District **Lao names** absent from the mirror~~ **Resolved (WP-0041, 2026-11-06)** | Lao UI fell back to English for districts | Seeded from OCHA COD-AB cod-ab-lao v01 (`adm2_name1`), matched spatially 148/148; rows UNVERIFIED pending maker-checker review |
 | District **codes** absent; province numeric codes UNVERIFIED | Title-ID ("xxxxxx xx xxx xxxx") cannot yet be validated against reference codes | Same source as above. All rows stay UNVERIFIED until reconciled |
 | **Villages** not loaded | Village dropdown is empty until import | `load villages` CLI is ready and tested. Run it once a licensed source is chosen |
 | **POIs / roads** not loaded | POI proximity returns LOW everywhere | `load osm` CLI is ready and tested (Overpass JSON). Run it where OSM is reachable; this sandbox's network policy blocks it |

@@ -53,7 +53,7 @@ test("cascading selection in Lao, then confirm without village data", async ({ p
   await expect(page.getByRole("heading", { name: "ເລືອກທີ່ຕັ້ງຊັບສິນ" })).toBeVisible();
   await page.getByLabel("ແຂວງ").selectOption({ label: "ຈຳປາສັກ" });
   await expect(page.getByLabel("ເມືອງ").locator("option")).toHaveCount(11); // placeholder + 10 districts
-  await page.getByLabel("ເມືອງ").selectOption({ label: "Khong (EN)" });
+  await page.getByLabel("ເມືອງ").selectOption({ label: "ໂຂງ" });            // COD-AB Lao name (WP-0041), was "Khong (EN)"
   await expect(page.getByTestId("no-villages")).toBeVisible();
   await page.getByRole("button", { name: "ຢືນຢັນທີ່ຕັ້ງ" }).click();
   await expect(page.getByTestId("confirmed")).toContainText('"village_missing_reason": "NO_VILLAGE_DATA"');

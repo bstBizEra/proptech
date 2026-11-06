@@ -35,7 +35,7 @@ async function onboard(page: Page, nameLo: string) {
 
 async function pickChampasakKhong(page: Page) {
   await page.getByLabel("ແຂວງ").selectOption({ label: "ຈຳປາສັກ" });
-  await page.getByLabel("ເມືອງ").selectOption({ label: "Khong (EN)" });
+  await page.getByLabel("ເມືອງ").selectOption({ label: "ໂຂງ" });            // COD-AB Lao name (WP-0041), was "Khong (EN)"
   await expect(page.getByTestId("no-villages")).toBeVisible();
   await page.getByRole("button", { name: "ຢືນຢັນທີ່ຕັ້ງ" }).click();
   await expect(page.getByTestId("location-ready")).toBeVisible();

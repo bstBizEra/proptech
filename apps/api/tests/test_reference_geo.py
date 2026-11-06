@@ -117,6 +117,30 @@ def test_lao_names_round_trip_byte_exact(client) -> None:
     assert capital["name_lo"] == "ນະຄອນຫຼວງວຽງຈັນ"
 
 
+LAO_SCRIPT = __import__("re").compile(r"^[\u0E80-\u0EFF][\u0E80-\u0EFF ]*$")
+
+
+def test_every_seeded_district_has_its_official_lao_name(conn) -> None:
+    # WP-0041: the seed carries OCHA COD-AB (NGD) Lao names for all 148 districts, loaded as name_lo, unverified.
+    rows = conn.execute(text("""SELECT d.name_en, d.name_lo, p.iso_3166_2 FROM reference.admin_district d
+                                JOIN reference.admin_province p ON p.id = d.province_id
+                                WHERE d.valid_to IS NULL""")).all()
+    assert len(rows) == 148
+    missing = [r.name_en for r in rows if not r.name_lo]
+    assert missing == []
+    not_lao = [(r.name_en, r.name_lo) for r in rows if not LAO_SCRIPT.match(r.name_lo)]
+    assert not_lao == []                                              # Lao script only; the "ມ. " prefix is removed
+    assert len({(r.iso_3166_2, r.name_lo) for r in rows}) == 148      # distinct within each province
+    named = {(r.iso_3166_2, r.name_en): r.name_lo for r in rows}
+    assert named[("LA-VT", "Xaysetha")] == "ໄຊເສດຖາ" and named[("LA-CH", "Khong")] == "ໂຂງ"
+
+
+def test_the_district_seed_states_where_its_lao_names_come_from() -> None:
+    seed = json.loads((SEED / "lao-districts-ngd-2019.geojson").read_text(encoding="utf-8"))
+    assert "OCHA COD-AB cod-ab-lao v01" in seed["name_lo_source"] and "148/148" in seed["name_lo_source"]
+    assert all(f["properties"]["codab_pcode"].startswith("LA") for f in seed["features"])
+
+
 # --- history / integrity ---------------------------------------------------
 
 def test_second_current_version_of_a_province_is_rejected(conn) -> None:

@@ -57,7 +57,7 @@ test("the co-owner finds the deed already registered and asks to be linked inste
   await page.reload();
   await page.getByLabel("ບົດບາດຂອງຂ້ອຍ").selectOption({ label: "ເຈົ້າຂອງຮ່ວມ" });
   await page.getByLabel("ແຂວງ").selectOption({ label: "ຈຳປາສັກ" });
-  await page.getByLabel("ເມືອງ").selectOption({ label: "Khong (EN)" });
+  await page.getByLabel("ເມືອງ").selectOption({ label: "ໂຂງ" });            // COD-AB Lao name (WP-0041), was "Khong (EN)"
   await expect(page.getByTestId("no-villages")).toBeVisible();
   await page.getByRole("button", { name: "ຢືນຢັນທີ່ຕັ້ງ" }).click();
   await page.getByLabel("ເລກທີໃບຕາດິນ *").fill(LTD);

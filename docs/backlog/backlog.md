@@ -23,7 +23,7 @@
 | ID | Story | Trace | Test obligation |
 | --- | --- | --- | --- |
 | S-E3-01 | Geo tables + migration (provinces/districts/villages, effective-dated, name_lo/name_en) | EC-03, FR-PRO-01 | migration test; hierarchy FK test — **DONE (WP-0010)**: migration 0002 + optional sub-district tier |
-| S-E3-02 | Seed Lao provinces/districts with provenance-tagged reference data (verification_status per row) | EC-03 | seed idempotency + provenance-fields test — **DONE (WP-0010)**: 18/148 NGD; villages/POIs via tested importers (data load pending EF-12/network) |
+| S-E3-02 | Seed Lao provinces/districts with provenance-tagged reference data (verification_status per row) | EC-03 | seed idempotency + provenance-fields test — **DONE (WP-0010)**: 18/148 NGD; district Lao names from OCHA COD-AB 148/148 (WP-0041); villages/POIs via tested importers (data load pending EF-12/network) |
 | S-E3-04 | Location-selection API: cascading lists, boundary GeoJSON, map-pick locate, POI proximity | FR-PRO-01, FR-VAL-08 | **DONE (WP-0010)** — 18 DB tests |
 | S-VS5-01 | Location picker on web + mobile (shared state machine, MapLibre, GPS, suggest→confirm) | FR-PRO-01, NFR-I18-01, NFR-ACC-01 | **DONE as PoC (WP-0011)**: Playwright 8/8, Expo screen tests 4/4, Android+iOS bundles; device run open (TCP-C1) |
 | S-E3-03 | Reference-data admin endpoints, role-gated + audited | FR-AUD-02 | non-admin 403 test; version-history test — **DONE (WP-0033)**: migration 0014 trigger + revision history, admin API with maker-checker, /admin section; 8 DB tests, E2E 4; rejected / retired villages admin view (WP-0035); village search across districts (WP-0036) |

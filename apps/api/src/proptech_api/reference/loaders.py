@@ -65,9 +65,9 @@ def load_admin_seed(
         result = conn.execute(
             text("""
                 INSERT INTO reference.admin_district
-                    (province_id, name_en, boundary, valid_from,
+                    (province_id, name_lo, name_en, boundary, valid_from,
                      source_id, source_version, source_feature_id, verification_status)
-                SELECT p.id, :en,
+                SELECT p.id, :lo, :en,
                        ST_Multi(ST_CollectionExtract(ST_MakeValid(
                            ST_SetSRID(ST_GeomFromGeoJSON(:geom), 4326)), 3)),
                        :vf, 'NGD-COD-AB', :sv, :fid, 'UNVERIFIED'
@@ -75,7 +75,9 @@ def load_admin_seed(
                 WHERE p.iso_3166_2 = :iso AND p.valid_to IS NULL
                 ON CONFLICT (source_id, source_feature_id) WHERE valid_to IS NULL DO NOTHING
             """),
-            {"en": props["name_en"], "geom": json.dumps(f["geometry"]), "vf": valid_from,
+            # name_lo: the official Lao name from OCHA COD-AB when the seed carries it (WP-0041); still UNVERIFIED
+            # until a second administrator verifies it through the reference-data workflow (WP-0033).
+            {"en": props["name_en"], "lo": props.get("name_lo"), "geom": json.dumps(f["geometry"]), "vf": valid_from,
              "sv": source_version, "fid": props["source_feature_id"], "iso": props["province_iso"]},
         )
         if result.rowcount == 0 and not _district_exists(conn, props["source_feature_id"]):

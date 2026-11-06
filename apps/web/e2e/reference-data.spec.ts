@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
 // WP-0033 (FR-AUD-02): reference-data administration end to end — real Keycloak, BFF, API and PostGIS.
-// admin.test gives Sangthong district its Lao name and adds two villages; admin.test cannot verify its own
+// admin.test corrects Sangthong district's seeded Lao name (COD-AB, WP-0041) and adds two villages; admin.test cannot verify its own
 // change; admin2.test verifies the district, rejects one village and retires the other; admin.test finds both
 // under their tabs (WP-0035) and corrects the rejected one back into the list; customers then see the Lao name
 // in the location picker. Sangthong is used by no other spec. Desktop only; run in order.
@@ -10,7 +10,8 @@ test.skip(!PASSWORD, "PROPTECH_DEV_USER_PASSWORD not set: no identity provider f
 test.describe.configure({ mode: "serial" });
 
 const CAPITAL = "ນະຄອນຫຼວງວຽງຈັນ";
-const LAO_NAME = "ສັງທອງ";
+const SEEDED_NAME = "ສັງທອງ";              // Sangthong's Lao name in the seed (OCHA COD-AB, WP-0041)
+const LAO_NAME = "ສັງທອງ ທົດສອບ";          // the test correction
 
 async function signIn(page: Page, username: string, returnTo = "/") {
   await page.goto(`/auth/login?returnTo=${encodeURIComponent(returnTo)}`);
@@ -29,7 +30,7 @@ async function openSangthong(page: Page, district: string) {
 
 test("an administrator corrects a district and adds villages, and cannot verify their own change", async ({ page }) => {
   await signIn(page, "admin.test", "/admin");
-  const ref = await openSangthong(page, "Sangthong · ຍັງບໍ່ໄດ້ຢືນຢັນ");
+  const ref = await openSangthong(page, `${SEEDED_NAME} · ຍັງບໍ່ໄດ້ຢືນຢັນ`);
   const unit = ref.getByTestId("ref-unit-districts");
   await expect(unit).toHaveAttribute("data-version", "1");
   await unit.getByLabel("ຊື່ພາສາລາວ").fill(LAO_NAME);
@@ -115,7 +116,7 @@ test("a second administrator finds villages from any district by search and veri
   await search.getByRole("button", { name: "ຄົ້ນຫາ" }).click();
   const hits = search.getByTestId("ref-search-hits").locator("> li");
   await expect(hits).toHaveCount(3);                                             // two in Sangthong, one imported in Xaysetha
-  await expect(hits.filter({ hasText: "ບ້ານທົດສອບ ໜຶ່ງ" })).toContainText(`Xaysetha · ${CAPITAL}`);
+  await expect(hits.filter({ hasText: "ບ້ານທົດສອບ ໜຶ່ງ" })).toContainText(`ໄຊເສດຖາ · ${CAPITAL}`);
   const fixed = hits.filter({ hasText: "ບ້ານ ທົດສອບ ໜຶ່ງ ແກ້ໄຂ" });
   await expect(fixed).toContainText(`${LAO_NAME} · ${CAPITAL} · ຍັງບໍ່ໄດ້ຢືນຢັນ`);    // where it is filed
   await expect(hits.filter({ hasText: "ບ້ານ ທົດສອບ ສອງ" })).toHaveAttribute("data-state", "retired");

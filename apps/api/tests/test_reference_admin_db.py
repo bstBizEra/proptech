@@ -1,7 +1,7 @@
 """Reference-data administration (WP-0033, FR-AUD-02): role-gated, effective-dated, audited, history kept.
 
-Platform admins correct units (e.g. add the Lao names the NGD seed lacks), add and retire villages, and a
-second admin verifies or rejects. The database refuses silent edits, deletions and history rewrites."""
+Platform admins correct units (e.g. a Lao spelling; since WP-0041 the seed carries the COD-AB Lao district names,
+still UNVERIFIED), add and retire villages, and a second admin verifies or rejects. The database refuses silent edits, deletions and history rewrites."""
 
 import os
 
@@ -22,6 +22,8 @@ from tests.profiles_support import (  # noqa: E402,F401  (pytest fixtures)
 ADMIN = "/api/v1/admin/reference"
 PUBLIC = "/api/v1/reference"
 VIENTIANE = {"lon": 102.6331, "lat": 17.9757}
+SEEDED_LO = "ຈັນທະບູລີ"            # Chanthabuly's Lao name in the seed (OCHA COD-AB, WP-0041)
+CORRECTED_LO = "ຈັນທະບູລີ ທົດສອບ"   # a test correction that differs from the seed
 
 
 @pytest.fixture
@@ -53,13 +55,15 @@ def history(user, level, unit_id):
 # --- corrections keep the unit and its history ---------------------------------------------------
 
 def test_a_district_gets_its_lao_name_and_a_second_admin_verifies_it(admin, admin2, client, district, conn) -> None:
-    r = admin.patch(f"{ADMIN}/districts/{district}", json={"name_lo": "ຈັນທະບູລີ", "reason": "Lao name from the gazetteer"})
+    seeded = {d["id"]: d for d in client.get(f"{PUBLIC}/provinces/{_province(conn, district)}/districts").json()}
+    assert seeded[district]["name_lo"] == SEEDED_LO                            # the seed already names it (WP-0041)
+    r = admin.patch(f"{ADMIN}/districts/{district}", json={"name_lo": CORRECTED_LO, "reason": "Lao name from the gazetteer"})
     assert r.status_code == 200, r.text
     unit = r.json()
-    assert (unit["id"], unit["name_lo"], unit["verification_status"]) == (district, "ຈັນທະບູລີ", "UNVERIFIED")
+    assert (unit["id"], unit["name_lo"], unit["verification_status"]) == (district, CORRECTED_LO, "UNVERIFIED")
     assert unit["record_version"] == 2 and unit["last_changed_by_me"]
     listed = {d["id"]: d for d in client.get(f"{PUBLIC}/provinces/{_province(conn, district)}/districts").json()}
-    assert listed[district]["name_lo"] == "ຈັນທະບູລີ"                          # customers see it at once, same id
+    assert listed[district]["name_lo"] == CORRECTED_LO                         # customers see it at once, same id
     r = admin.post(f"{ADMIN}/districts/{district}/verification", json={"status": "VERIFIED", "reason": "checked"})
     assert r.status_code == 403 and r.json()["detail"]["code"] == "MAKER_CHECKER"
     r = admin2.post(f"{ADMIN}/districts/{district}/verification", json={"status": "VERIFIED", "reason": "matches gazetteer"})
@@ -68,13 +72,13 @@ def test_a_district_gets_its_lao_name_and_a_second_admin_verifies_it(admin, admi
                        json={"status": "VERIFIED", "reason": "again"}).status_code == 409
     revs = admin.get(f"{ADMIN}/districts/{district}/revisions").json()
     assert [(x["action"], x["record_version"]) for x in revs] == [("CORRECTED", 2), ("VERIFIED", 3)]
-    assert revs[0]["before"]["name_lo"] is None and revs[0]["after"]["name_lo"] == "ຈັນທະບູລີ"
+    assert revs[0]["before"]["name_lo"] == SEEDED_LO and revs[0]["after"]["name_lo"] == CORRECTED_LO
     assert revs[0]["reason"] == "Lao name from the gazetteer" and revs[0]["changed_by_me"]
     assert audit(conn, "REFERENCE_UNIT_CORRECTED") == 1 and audit(conn, "REFERENCE_UNIT_VERIFIED") == 1
 
 
 def test_a_verified_unit_corrected_again_needs_verifying_again(admin, admin2, district) -> None:
-    admin.patch(f"{ADMIN}/districts/{district}", json={"name_lo": "ຈັນທະບູລີ", "reason": "first"})
+    admin.patch(f"{ADMIN}/districts/{district}", json={"name_lo": CORRECTED_LO, "reason": "first"})
     admin2.post(f"{ADMIN}/districts/{district}/verification", json={"status": "VERIFIED", "reason": "checked"})
     r = admin2.patch(f"{ADMIN}/districts/{district}", json={"name_en": "Chanthabouly", "reason": "spelling per MoHA"})
     assert r.json()["verification_status"] == "UNVERIFIED"
@@ -171,7 +175,7 @@ def test_the_database_refuses_silent_edits_and_lost_history(admin, district, con
     conn.execute(text("UPDATE reference.admin_district SET boundary = boundary WHERE id = :d"), {"d": district})   # loaders' refresh
     _rejected(conn, "DELETE FROM reference.admin_district WHERE id = :d", {"d": district}, "never deleted")
     _rejected(conn, "TRUNCATE reference.admin_village CASCADE", {}, "permanent record")
-    admin.patch(f"{ADMIN}/districts/{district}", json={"name_lo": "ຈັນທະບູລີ", "reason": "for the history test"})
+    admin.patch(f"{ADMIN}/districts/{district}", json={"name_lo": CORRECTED_LO, "reason": "for the history test"})
     _rejected(conn, "UPDATE reference.admin_unit_revision SET reason = 'rewritten'", {}, "permanent record")
     _rejected(conn, "DELETE FROM reference.admin_unit_revision", {}, "permanent record")
 
