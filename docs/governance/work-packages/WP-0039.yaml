@@ -35,6 +35,7 @@ dependencies:
   - ref: "WP-0012 web BFF; WP-0037 transient-read retry"
     status: MET
 budget:
+  closure_note: "2026-11-06: closed: completion condition met by run 42157951954 on b940d28 (2026-11-06): API, DB, Clients, Web E2E and Android emulator all green. The live frozen-API check (504 in 20.0 s) and CI cover the deadline. The intermittent claims-queue render stall (not caused by this WP) stays open with page-side evidence in place; it did not recur on this run."
   timebox: "one round"
   retry_limit: 2
   circuit_breaker: "A CI failure caused by this change is diagnosed with a new hypothesis before any re-run; two failures stop the WP and report"
@@ -52,4 +53,4 @@ completion_conditions:
   - "Acceptance criteria pass on the pushed revision with all CI jobs green"
 invalidation_conditions:
   - "A new server-side call from the web app to the API that does not go through fetchUpstream"
-status: IN_PROGRESS
+status: DONE

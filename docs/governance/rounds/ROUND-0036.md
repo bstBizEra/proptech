@@ -94,6 +94,14 @@ If the stall recurs, this places it:
 - late render → **first seen** is late;
 - wrong document → the item is held by a **non-main frame**, or the **main frame navigated** during the wait.
 
+## CI on `b940d28` (run 42157951954): **all green**
+
+API, DB, Clients, Web E2E and Android emulator all passed. **WP-0039 closed.**
+
+The claims-queue stall did not recur, so the new page-side evidence printed nothing. That is inconclusive, not a fix:
+- the stall has failed 4 of 21 executed runs;
+- the evidence stays in place for the next occurrence.
+
 ## Learning
 
 - **An unbounded server-to-server call turns any downstream hang into a user-facing hang that leaves no trace.** Bound the wait for the response headers, not the whole body, and log the correlation id on failure.
