@@ -49,6 +49,51 @@ Some pages ignore a failed BFF call:
 
 With the deadline, the call now ends, but these pages still do not say so. This is a separate follow-up across many components.
 
+## CI on `e4522fe` (run 42153813362)
+
+| Job | Result |
+| --- | --- |
+| API, DB, Clients | ✅ |
+| Web E2E | ❌ 70 passed, 1 failed (`admin-assets.spec.ts:62`), 3 skipped behind it |
+| Android | see PR |
+
+**The new BFF deadline did not cause this.** No `bff upstream` line was logged, and no 502 or 504 was returned.
+
+The browser timeline added in WP-0038 settles the server-side question:
+- all 17 `/bff` requests answered 200 within 1.11 s;
+- the API shows 0 unfinished requests and 0 slower than 2 s;
+- the page snapshot taken after the 5 s timeout shows the item.
+
+**The stall is in the page, not the server.** This is the fourth CI occurrence of the intermittent stall: runs 42060469359, 42068281583, 42103714853 and 42153813362.
+
+### Local reproduction, CPU throttled (not reproduced)
+
+| CPU throttle | Item appeared after | Long tasks |
+| --- | --- | --- |
+| 1× | 178 ms | none |
+| 6× | 598 ms | 2 (max 250 ms) |
+| 12× | 1679 ms | 6 (max 657 ms) |
+
+The spec passed every time. A starved CPU alone does not explain a 5 s miss. One lead, not verified: the failure snapshot's refs are `f1e…`, as if the content sat in another frame.
+
+### Evidence step (operator decision 2026-11-06: "Option A, add the evidence and run once")
+
+`e2e/trace.ts` now also records the following. The frame state is printed only on failure.
+- **Long tasks:** a PerformanceObserver in every document records when the main thread was blocked for ≥ 50 ms.
+- **First appearance:** for each watched `data-testid` prefix, the time it first entered the DOM (MutationObserver).
+- **Main-frame navigations.**
+- **Per frame:** URL, readyState, how many watched elements it holds now, and which frame is main.
+
+Verified locally: the spec passes 5/5. A deliberately wrong expectation prints:
+- `frame 0 (main) /admin: readyState=complete now={"claim-PT-":2,…}`
+- `first [data-testid^="claim-PT-"] at +0.93s`
+- `long tasks since start: 0`
+
+If the stall recurs, this places it:
+- busy main thread → **long tasks** cover the wait;
+- late render → **first seen** is late;
+- wrong document → the item is held by a **non-main frame**, or the **main frame navigated** during the wait.
+
 ## Learning
 
 - **An unbounded server-to-server call turns any downstream hang into a user-facing hang that leaves no trace.** Bound the wait for the response headers, not the whole body, and log the correlation id on failure.

@@ -60,7 +60,8 @@ test("two customers register deeds that share a barcode", async ({ browser }) =>
 });
 
 test("the reviewer sees the duplicate, verifies a deed section on the deed image, and verifies ownership", async ({ page, context }) => {
-  const traced = traceBrowser(page);                  // run 42103714853: the item rendered only after the 5 s wait
+  // Runs 42103714853 and 42153813362: every request answered in ~1 s, yet the item was missing for 5 s.
+  const traced = traceBrowser(page, { watch: ["claim-PT-", "queue-asset-claims"] });
   await signIn(page, "admin.test", "/admin");
   // Seen once in CI: the queue rendered empty. Separate an API miss from a rendering miss.
   const queue = await page.evaluate(async () => {

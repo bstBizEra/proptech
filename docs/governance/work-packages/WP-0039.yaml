@@ -9,6 +9,7 @@ scope:
     - "apps/web/lib/bff/upstream.ts: fetchUpstream — the deadline covers the wait for response headers (20 s for GET/HEAD, 60 s otherwise, because an upload waits for ClamAV, up to 30 s, and S3, 30 s read timeout); the body then streams unbounded; 504 or 502 JSON with no-store and X-Correlation-Id; one server log line per failure (method, path without query, elapsed ms, correlation id; never token, headers or body); no retry in the BFF"
     - "apps/web/app/bff/[...path]/route.ts: uses fetchUpstream; returns its 504 or 502 as is"
     - "packages/api-client errorKey: 504 → errTimeout (502 stays networkError); i18n errTimeout (Lao + English)"
+    - "evidence step (operator-approved 2026-11-06 after run 42153813362 failed on the pre-existing render stall, not on this change): e2e/trace.ts records long tasks, first appearance of watched data-testids, main-frame navigations and per-frame state on failure; admin-assets.spec.ts:62 watches claim-PT- and queue-asset-claims"
     - "tests: upstream.test.ts 6 against a real local HTTP server (never answers → 504 within the deadline; write 504 message; refused → 502; API answers passed through; a body streaming past the deadline arrives whole; the deadline values); route-guard.test.ts 1 (the route has no bare fetch); errorKey +2"
   out:
     - "Pages that stay on 'Loading…' or show an empty list when a BFF call fails (e.g. DeedReview, AdminAssetClaims); a separate follow-up that reaches many components"
