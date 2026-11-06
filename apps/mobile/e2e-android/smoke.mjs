@@ -5,7 +5,7 @@
  *
  *   node e2e-android/smoke.mjs        (emulator booted, APK installed, API reachable at 10.0.2.2:8000)
  */
-import { adb, dismissSystemDialog, evidence, notes, PKG, screen, tap, textWithin, waitFor } from "./driver.mjs";
+import { adb, dismissSystemDialog, evidence, notes, PKG, screen, tap, tapUntil, textWithin, waitFor } from "./driver.mjs";
 
 const VIENTIANE = { lat: "17.9757", lon: "102.6331" };
 const MAX_GPS_RETRIES = 3;
@@ -98,8 +98,7 @@ try {
   });
 
   await step("account screen, signed out, offers sign-in", async () => {
-    await tap({ id: "open-account" });
-    await waitFor({ id: "sign-in" });
+    await tapUntil({ id: "open-account" }, { id: "sign-in" });      // a tap lost behind an ANR dialog is repeated once
   });
 
   await step("deep link proptech://notifications opens the inbox route behind sign-in", async () => {

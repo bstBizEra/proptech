@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { adb, dismissSystemDialog, matches, notes, parse, systemDialog, textWithin, waitFor } from "./driver.mjs";
+import { adb, dismissSystemDialog, matches, notes, parse, systemDialog, tapUntil, textWithin, waitFor } from "./driver.mjs";
 
 const XML = `<?xml version='1.0' encoding='UTF-8' standalone='yes' ?><hierarchy rotation="0">
 <node index="0" text="" resource-id="" class="android.widget.FrameLayout" content-desc="" bounds="[0,0][1080,2400]">
@@ -117,4 +117,51 @@ test("reads a value uiautomator wrote in single quotes because it holds double q
   const box = nodes.find((n) => n.id === "confirmed");
   assert.match(textWithin(nodes, box), /"point_source":"GPS"/);
   assert.equal(parse(`<node text="a" content-desc="b" bounds="[0,0][1,1]" />`)[0].desc, "b");   // no cross-attribute match
+});
+
+// WP-0042, run 42173897172: a tap lost behind an ANR dialog left the home screen up; tapUntil repeats it once.
+async function fakeAdb(screens) {
+  const { writeFileSync, mkdtempSync, chmodSync } = await import("node:fs");
+  const { tmpdir } = await import("node:os");
+  const dir = mkdtempSync(`${tmpdir()}/fake-adb-`);
+  const home = `<hierarchy><node resource-id="open-account" text="Account" bounds="[500,100][700,200]" /></hierarchy>`;
+  const account = `<hierarchy><node resource-id="sign-in" text="Sign in" bounds="[100,500][900,600]" /></hierarchy>`;
+  const blank = `<hierarchy><node resource-id="other" text="" bounds="[0,0][10,10]" /></hierarchy>`;
+  writeFileSync(`${dir}/home.xml`, home); writeFileSync(`${dir}/account.xml`, account); writeFileSync(`${dir}/blank.xml`, blank);
+  // screens(taps) -> which screen a dump shows after that many taps
+  writeFileSync(`${dir}/adb`, `#!/bin/sh
+taps=$(wc -l < "${dir}/taps" 2>/dev/null || echo 0)
+case "$*" in
+  *"uiautomator dump"*) case "$taps" in ${screens} esac ;;
+  *"input tap"*) echo "$*" >> "${dir}/taps" ;;
+esac
+`);
+  chmodSync(`${dir}/adb`, 0o755);
+  process.env.ADB_BIN = `${dir}/adb`;
+  return dir;
+}
+
+test("tapUntil repeats a lost tap once when the target is still on screen, and notes it", async () => {
+  const dir = await fakeAdb(`0|1) cat "$(dirname "$0")/home.xml" ;; *) cat "$(dirname "$0")/account.xml" ;;`);
+  try {
+    const { node } = await tapUntil({ id: "open-account" }, { id: "sign-in" }, 2_000);
+    assert.equal(node.id, "sign-in");
+    const { readFileSync } = await import("node:fs");
+    assert.equal(readFileSync(`${dir}/taps`, "utf8").trim().split("\n").length, 2);       // tapped twice, not more
+    assert.deepEqual(notes, ["tapped #open-account again: #sign-in did not appear after the first tap"]);
+  } finally { delete process.env.ADB_BIN; notes.length = 0; }
+});
+
+test("tapUntil does not retry when the screen moved on, and fails after a second miss", async () => {
+  await fakeAdb(`0) cat "$(dirname "$0")/home.xml" ;; *) cat "$(dirname "$0")/blank.xml" ;;`);   // moved, but not to sign-in
+  try {
+    await assert.rejects(tapUntil({ id: "open-account" }, { id: "sign-in" }, 1_500), /not on screen within 1.5s: #sign-in/);
+    assert.deepEqual(notes, []);                                                          // no blind re-tap
+  } finally { delete process.env.ADB_BIN; notes.length = 0; }
+  const dir = await fakeAdb(`*) cat "$(dirname "$0")/home.xml" ;;`);                            // the tap never works
+  try {
+    await assert.rejects(tapUntil({ id: "open-account" }, { id: "sign-in" }, 1_500), /#sign-in/);
+    const { readFileSync } = await import("node:fs");
+    assert.equal(readFileSync(`${dir}/taps`, "utf8").trim().split("\n").length, 2);       // one retry only
+  } finally { delete process.env.ADB_BIN; notes.length = 0; }
 });

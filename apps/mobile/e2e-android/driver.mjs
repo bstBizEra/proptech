@@ -104,6 +104,25 @@ export async function tap(sel, timeoutMs) {
   return node;
 }
 
+/**
+ * Tap `sel` and wait for `expected` to appear. On a starved emulator a tap can land while Android's "not
+ * responding" dialog has focus and be lost (run 42173897172: #open-account tapped, the screen never changed).
+ * If `expected` does not appear and `sel` is still on screen, tap once more - as a person would - and wait again.
+ * A second miss fails; the retry is noted so a pass that needed it is visible.
+ */
+export async function tapUntil(sel, expected, timeoutMs = 30_000) {
+  await tap(sel, timeoutMs);
+  try {
+    return await waitFor(expected, timeoutMs);
+  } catch (first) {
+    const still = (await screen().catch(() => null))?.nodes.find((n) => matches(n, sel));
+    if (!still) throw first;
+    notes.push(`tapped ${show(sel)} again: ${show(expected)} did not appear after the first tap`);
+    await adb("shell", "input", "tap", String(still.cx), String(still.cy));
+    return waitFor(expected, timeoutMs);
+  }
+}
+
 /** Evidence on failure: screenshot, view hierarchy and the app's log, for the job log and artifacts. */
 export async function evidence(name, xml) {
   mkdirSync(OUT, { recursive: true });

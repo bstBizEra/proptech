@@ -310,6 +310,19 @@ jobs:
           cd android && JAVA_HOME="$JAVA_HOME_17_X64" ./gradlew assembleRelease --no-daemon --max-workers=2 -PreactNativeArchitectures=x86_64
           ls -la app/build/outputs/apk/release/
           free -h
+      - name: Free the build's memory before the emulator boots
+        # Runs 42162936052 and 42173897172 lost the emulator to starvation (System UI not responding, frames 2.5-25 s,
+        # ~2.4 GiB available after the build). --no-daemon still leaves the Kotlin compile daemon and Gradle workers
+        # alive; stop them so their heap goes to the emulator (WP-0042). Memory is printed before and after.
+        run: |
+          free -h
+          ps -eo pid,rss,args --sort=-rss | grep -E "[K]otlinCompileDaemon|[G]radle(Daemon|WorkerMain)" | cut -c1-160 || true
+          (cd apps/mobile/android && JAVA_HOME="$JAVA_HOME_17_X64" ./gradlew --stop) || true
+          pkill -f KotlinCompileDaemon || true
+          pkill -f GradleWorkerMain || true
+          pkill -f GradleDaemon || true
+          sleep 3
+          free -h
       - name: Boot the emulator (after the build, so it never competes with the native compile for memory)
         # No swap file: on this runner image /mnt is the root disk, and an 8 GB swap file there left the emulator
         # 4.6 GB for its 7.4 GB data partition (runs 42056505266, 42060469359). Booting after the build already
