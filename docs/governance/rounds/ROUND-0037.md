@@ -38,6 +38,24 @@ Left as is: the notifications bell's unread badge. It polls, so showing 0 after 
 | E2E mutants | **3/3 killed**: claims failure shown as empty; asset-list failure shown as "no assets"; save allowed over a failed profile load |
 | Full web E2E | **77/77** |
 
+## CI
+
+| Revision | Result |
+| --- | --- |
+| `446485c` (docs only, the WP-0039 closure) | API, DB, Clients and Web E2E ✅; **Android ❌**: the emulator was starved |
+| **`f12980b`** (WP-0040, run 42163940151) | **All green**: API, DB, Clients, Web E2E (including load-errors 3/3) and Android |
+
+Android failure on `446485c` (run 42162936052):
+- Steps 1–2 passed; step 3 timed out on `#confirm`.
+- Host memory available after the build: 2.0 GiB.
+- System UI ANR ×4; uiautomator null root; `dumpsys location` timed out twice.
+- Binder -28 to Google Play services; app frames stalled 5–25 s.
+- No app crash.
+- The commit was docs only, so this is environmental. The next run, on the same APK path, passed.
+- Recorded on PR #1. If it recurs: free memory before the emulator boots (stop the Gradle daemon).
+
+**WP-0040 closed.**
+
 ## Learning
 
 - **A load has three outcomes, not two: data, empty, failed.** Mapping "failed" to "empty" makes an outage look like a quiet day. On a form it can erase data.

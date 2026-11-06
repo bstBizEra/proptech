@@ -33,6 +33,7 @@ dependencies:
   - ref: "WP-0039 BFF upstream timeout (504/502 answers to show)"
     status: MET
 budget:
+  closure_note: "2026-11-06: closed: completion condition met by run 42163940151 on f12980b (2026-11-06): API, DB, Clients, Web E2E (incl. load-errors 3/3) and Android emulator all green."
   timebox: "one round"
   retry_limit: 2
   circuit_breaker: "A CI failure caused by this change is diagnosed with a new hypothesis before any re-run; two failures stop the WP and report"
@@ -49,4 +50,4 @@ completion_conditions:
   - "Acceptance criteria pass on the pushed revision with all CI jobs green"
 invalidation_conditions:
   - "A new web load that maps a failed response to an empty value"
-status: IN_PROGRESS
+status: DONE
