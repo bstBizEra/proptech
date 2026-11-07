@@ -1,0 +1,54 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0044
+stage: 8
+objective: "Give a native-speaker reviewer every Lao text a PropTech user can see, next to its English original and where it appears, in one package that stays current with the code."
+outcome: "A reviewer receives one workbook (856 rows: sign-in pages, app screens, API texts, province and district names) with a verdict per row; CI fails if the package no longer matches its sources."
+problem: "No Lao wording has been reviewed by a native speaker (TCP-C3, open since WP-0011). The Lao lives in five places (i18n catalog, Keycloak theme, two API constants, two seed files), so no reviewer could see it all, its English meaning, or where each text appears. Every round added unreviewed strings (ROUND-0031, ROUND-0032)."
+scope:
+  in:
+    - ".github/scripts/build_lao_review.py: reads the five sources, never edits them; one row per text with id, section, context (screen, from a search of web, mobile and shared client code), English, Lao, placeholders, key terms and flags; writes docs/l10n/lao-review/lao-review.csv (UTF-8 BOM) and SUMMARY.md; --check reports a stale package; --xlsx writes a reviewer workbook (instructions sheet, one sheet per section, verdict drop-down OK / CHANGE / UNSURE)"
+    - "Fail closed: a catalog key missing in one language, a Lao text without Lao script, a sign-in placeholder lost, a duplicate id or two districts with one Lao name in a province stop the build"
+    - "docs/l10n/lao-review/README.md: coverage, columns, how to make the workbook, how answers are applied"
+    - "apps/api/tests/test_lao_review_package.py: package current, every source covered, sample rows, three bad-source cases, stale package reported"
+  out:
+    - "Applying the reviewer's answers (a later WP: catalogs through reviewed change; place names through the reference-data maker-checker workflow)"
+    - "Legal documents (terms, privacy) - drafts pending legal review"
+    - "Village names (not loaded; EF-12)"
+    - "Removing the 4 catalog keys no screen uses (subdistrict, englishOnly, openValuation, refCode) - marked UNUSED in the package"
+requirements: ["NFR-I18-01"]
+risks:
+  - "RISK: the reviewer works from outdated wording - mitigated: CI fails when the committed package differs from its sources"
+  - "RISK: a guessed screen name misleads the reviewer - mitigated: context comes only from a code search; unmatched keys say UNUSED, not a guess"
+  - "RISK: personal data in the package - none: catalog texts and public place names only"
+authority:
+  risk_class: R1
+  grant: "Operator decision 2026-11-07: 'Start the native-speaker review package'. Documentation, a read-only script and tests; no product behaviour change."
+  protected_surfaces_touched: []
+roles:
+  proposer: "Product Strategist (this runtime)"
+  implementer: "Implementation Agent (this runtime)"
+  reviewer: "Deterministic gates: 7 package tests, 6/6 builder mutants caught, governance contracts"
+  verifier: "CI on the pushed revision; the native-speaker reviewer for the wording itself (external)"
+  conflict_analysis: "Single runtime builds the package; the wording verdict is external by design (TCP-C3)."
+dependencies:
+  - ref: "WP-0032 sign-in theme and its English reference; WP-0041 district names"
+    status: MET
+  - ref: "A named native-speaker reviewer (operator to appoint; needed for the review itself, not to complete this WP; operator 2026-11-08: review deferred, 'We can review later for Lao Language')"
+    status: PENDING
+budget:
+  timebox: "one round"
+  retry_limit: 1
+  circuit_breaker: "A source the builder cannot read stops the build; nothing is guessed. One CI run only with the operator's go-ahead."
+acceptance_criteria:
+  - "Every Lao text from the five sources appears once, with its English original"
+  - "The committed package matches its sources (CI check)"
+  - "Malformed sources stop the build (tested)"
+  - "A reviewer workbook with instructions and a verdict per row can be generated"
+evidence_obligations:
+  - "ROUND-0041; test and mutant counts; CI run id; workbook delivered to the operator"
+rollback: "git revert (package and check removed; no source changed)"
+completion_conditions:
+  - "Acceptance criteria pass on the pushed revision with all CI jobs green"
+invalidation_conditions:
+  - "A new source of user-facing Lao text that the builder does not read"
+status: IN_PROGRESS
