@@ -122,7 +122,7 @@ graph LR
 | NFR-REP-01 | E7 (already VERIFIED at engine; persistence test re-proves) |
 | NFR-DQ-01/02 | E5 |
 | NFR-I18-01 | E2/E5/E7 surfaces + VS-5; SPK-1 de-risks reports |
-| NFR-PRF-01/02, NFR-REL-01 | E9 measurement at Stage 9; engine already sub-second. NFR-REL-01 groundwork: transient-read retry (WP-0037) and bounded BFF → API calls (WP-0039); failed loads shown with Try again (WP-0040) |
+| NFR-PRF-01/02, NFR-REL-01 | E9 measurement at Stage 9: local baseline PASS at 100 users (WP-0045, perf/results); pool deadlock under a 300-user burst fixed (WP-0046); production-environment run at Stage 11. Engine sub-second. NFR-REL-01 groundwork: transient-read retry (WP-0037) and bounded BFF → API calls (WP-0039); failed loads shown with Try again (WP-0040) |
 | NFR-AVL-01, NFR-REC-01/02, NFR-PRF-03 | E9 (Stages 7/11) |
 | NFR-ACC-01 | VS-5 |
 | NFR-SEC-01 | Stage 6 design + Stage 10 assurance |

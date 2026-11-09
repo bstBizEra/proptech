@@ -1,0 +1,167 @@
+{
+  "run": {
+    "name": "2026-11-09-local-stress-300vu-fixed",
+    "started_utc": "2026-11-09T22:27:26Z",
+    "vus": 300,
+    "accounts": 20,
+    "warmup_s": 30,
+    "duration_s": 120,
+    "think_s": [
+      0.3,
+      0.9
+    ],
+    "seed": 1,
+    "target": "http://localhost:8000"
+  },
+  "environment": {
+    "git_revision": "9aacd5c",
+    "cpus": 4,
+    "memory_gib": 15.7,
+    "python": "3.13.17",
+    "api_process_model": "uvicorn, 1 process (dev default)"
+  },
+  "totals": {
+    "counted": 11314,
+    "rps": 94.3
+  },
+  "verdicts": {
+    "NFR-PRF-01": {
+      "verdict": "FAIL",
+      "samples": 10445,
+      "p95_ms": 6351.0448889999225
+    },
+    "NFR-PRF-02": {
+      "verdict": "PASS",
+      "samples": 47,
+      "p95_ms": 4034.4483520000267
+    },
+    "NFR-REL-01": {
+      "samples": 11314,
+      "failed": 0,
+      "rate_pct": 0.0,
+      "verdict": "PASS"
+    }
+  },
+  "per_request": {
+    "GET /assets": {
+      "count": 1430,
+      "p50_ms": 1971.949830000085,
+      "p95_ms": 6657.432247000088,
+      "p99_ms": 8734.604118999869,
+      "max_ms": 14909.266399999979,
+      "5xx": 0,
+      "no_answer": 0,
+      "4xx": 0
+    },
+    "GET /assets/{id}": {
+      "count": 1184,
+      "p50_ms": 2014.9732249999488,
+      "p95_ms": 6300.418242999967,
+      "p99_ms": 8624.136604999876,
+      "max_ms": 15853.4315039999,
+      "5xx": 0,
+      "no_answer": 0,
+      "4xx": 0
+    },
+    "GET /assets/{id}/valuation-eligibility": {
+      "count": 686,
+      "p50_ms": 1974.3962529998953,
+      "p95_ms": 6252.559234000046,
+      "p99_ms": 8590.605093000022,
+      "max_ms": 11795.234562000132,
+      "5xx": 0,
+      "no_answer": 0,
+      "4xx": 0
+    },
+    "GET /assets/{id}/valuations": {
+      "count": 707,
+      "p50_ms": 1976.4997210002093,
+      "p95_ms": 6522.221404999982,
+      "p99_ms": 9221.314183000004,
+      "max_ms": 14521.033763000105,
+      "5xx": 0,
+      "no_answer": 0,
+      "4xx": 0
+    },
+    "GET /me": {
+      "count": 1215,
+      "p50_ms": 1893.424325000069,
+      "p95_ms": 6342.448937999961,
+      "p99_ms": 8393.72997800001,
+      "max_ms": 15331.83674299994,
+      "5xx": 0,
+      "no_answer": 0,
+      "4xx": 0
+    },
+    "GET /notifications": {
+      "count": 1498,
+      "p50_ms": 1931.374311999889,
+      "p95_ms": 6438.095239000177,
+      "p99_ms": 8554.312339000035,
+      "max_ms": 15939.26314800001,
+      "5xx": 0,
+      "no_answer": 0,
+      "4xx": 0
+    },
+    "GET /profile": {
+      "count": 947,
+      "p50_ms": 1933.729600000106,
+      "p95_ms": 6602.997309000102,
+      "p99_ms": 8491.187415000013,
+      "max_ms": 14070.58386000017,
+      "5xx": 0,
+      "no_answer": 0,
+      "4xx": 0
+    },
+    "GET /reference/boundaries?level=provinces": {
+      "count": 552,
+      "p50_ms": 1904.1086889999406,
+      "p95_ms": 5836.561429999847,
+      "p99_ms": 7928.437392999967,
+      "max_ms": 13170.332391000102,
+      "5xx": 0,
+      "no_answer": 0,
+      "4xx": 0
+    },
+    "GET /reference/locate": {
+      "count": 1175,
+      "p50_ms": 1859.5063029999892,
+      "p95_ms": 6316.758352999841,
+      "p99_ms": 8412.37332500009,
+      "max_ms": 14487.04462500018,
+      "5xx": 0,
+      "no_answer": 0,
+      "4xx": 821
+    },
+    "GET /reference/provinces": {
+      "count": 953,
+      "p50_ms": 1853.7117430000762,
+      "p95_ms": 6113.840840999956,
+      "p99_ms": 7968.221297000127,
+      "max_ms": 12552.972496000166,
+      "5xx": 0,
+      "no_answer": 0,
+      "4xx": 0
+    },
+    "GET /reference/provinces/{id}/districts": {
+      "count": 919,
+      "p50_ms": 1863.73873499997,
+      "p95_ms": 5890.708395000047,
+      "p99_ms": 8005.79340399986,
+      "max_ms": 13033.793489000118,
+      "5xx": 0,
+      "no_answer": 0,
+      "4xx": 0
+    },
+    "POST /assets/{id}/valuations": {
+      "count": 48,
+      "p50_ms": 2093.2125570000153,
+      "p95_ms": 4034.4483520000267,
+      "p99_ms": 8773.472830000173,
+      "max_ms": 8773.472830000173,
+      "5xx": 0,
+      "no_answer": 0,
+      "4xx": 1
+    }
+  }
+}

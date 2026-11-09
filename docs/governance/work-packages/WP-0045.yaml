@@ -1,0 +1,48 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0045
+stage: 9
+objective: "Measure the API against NFR-PRF-01/02/03 and NFR-REL-01 with a reproducible load harness, and find where it breaks."
+outcome: "A harness anyone can rerun, a 100-user baseline with a verdict per requirement, and a stress step beyond the PRD load that shows the failure mode."
+problem: "The performance and reliability thresholds (PRD §4) had never been measured; the RTM said 'measured at Stage 9'. Without a harness, every release would claim them untested."
+scope:
+  in:
+    - "perf/load_baseline.py: real Keycloak sign-in (authorization code + PKCE, mobile client), fresh accounts per run (quota respected), each with a verified asset set up through the API; virtual users with think time, warm-up excluded; per-request p50/p95/p99/max and errors; PASS / FAIL / INSUFFICIENT per requirement; machine and code revision in every report"
+    - "Local runs: 100 users (PRD load) and 300 users with short pauses (stress)"
+    - "apps/api/tests/test_load_baseline.py: percentile, warm-up exclusion, limits, insufficient samples, no-answer counted as failure, login-form parsing, report content"
+  out:
+    - "Production-like capacity (Stage 11, on the target environment)"
+    - "Load through the web BFF and pages (API first)"
+    - "A CI performance gate (shared runners are too noisy for latency thresholds)"
+requirements: ["NFR-PRF-01", "NFR-PRF-02", "NFR-PRF-03", "NFR-REL-01"]
+risks:
+  - "RISK: a developer-machine number read as production capacity - mitigated: every report states the machine and process model; RTM records it as a local baseline"
+  - "RISK: load-test accounts on a shared stack - mitigated: only local/CI stacks with the bootstrap admin; accounts named perf-<tag>-NN"
+authority:
+  risk_class: R1
+  grant: "Operator decision 2026-11-09: 'Option A'. Measurement on the local stack; no product behaviour change in this WP."
+  protected_surfaces_touched: []
+roles:
+  proposer: "SRE / Operations Agent (this runtime)"
+  implementer: "Implementation Agent (this runtime)"
+  reviewer: "Deterministic gates: harness tests 8, 7/7 verdict mutants caught"
+  verifier: "CI on the pushed revision (harness tests); the runs themselves are recorded with machine and revision"
+  conflict_analysis: "Single runtime; the verdict logic is pinned by mutation-tested unit tests."
+dependencies:
+  - ref: "Stack with verified market prices (web E2E valuation spec)"
+    status: MET
+budget:
+  timebox: "one round"
+  retry_limit: 2
+  circuit_breaker: "A setup step that fails stops the run with no report; a defect found is fixed under its own WP"
+acceptance_criteria:
+  - "A 100-user run reports a verdict for each requirement with the machine and revision"
+  - "A stress run beyond the PRD load shows how the API fails"
+  - "The harness's verdict logic is tested"
+evidence_obligations:
+  - "ROUND-0042; perf/results; CI run id"
+rollback: "git revert (removes the harness and results)"
+completion_conditions:
+  - "Acceptance criteria pass on the pushed revision with all CI jobs green"
+invalidation_conditions:
+  - "A change to the PRD thresholds or the API's process model"
+status: IN_PROGRESS
