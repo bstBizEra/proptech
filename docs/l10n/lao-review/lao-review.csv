@@ -278,6 +278,7 @@ app:errMalware,app,error message after a failed request (any screen),The file fa
 app:errNotScanned,app,error message after a failed request (any screen),This document has not passed the security scan yet.,ເອກະສານນີ້ຍັງບໍ່ຜ່ານການກວດຄວາມປອດໄພ.,,document,,,,
 app:errNotCitable,app,error message after a failed request (any screen),Cited documents must belong to this case and have passed the security scan.,ເອກະສານທີ່ອ້າງອີງຕ້ອງເປັນຂອງກໍລະນີນີ້ ແລະ ຜ່ານການກວດຄວາມປອດໄພແລ້ວ.,,document,,,,
 app:errStorage,app,error message after a failed request (any screen),Document storage is unavailable. Please try again later.,ລະບົບເກັບເອກະສານບໍ່ພ້ອມໃຊ້ງານ. ກະລຸນາລອງໃໝ່ພາຍຫຼັງ.,,document,,,,
+app:errBusy,app,error message after a failed request (any screen),"PropTech is very busy right now. Wait a few seconds, then try again.",ຕອນນີ້ລະບົບ PropTech ມີຜູ້ໃຊ້ຫຼາຍ. ກະລຸນາລໍຖ້າສອງສາມວິນາທີ ແລ້ວລອງໃໝ່.,,,,,,
 app:caseFile,app,web ReviewDesk; web ReviewPanel,Documents in this case,ເອກະສານໃນກໍລະນີນີ້,,document,,,,
 app:cite,app,web ReviewPanel,Cite in decision,ອ້າງອີງໃນການຕັດສິນ,,,,,,
 app:citedCount,app,web ReviewDesk; web ReviewPanel,documents cited,ເອກະສານທີ່ອ້າງອີງ,,document,,,,

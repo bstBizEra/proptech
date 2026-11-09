@@ -107,7 +107,7 @@ export type ErrorKey =
   | "errAlreadyLinked" | "errNotEligible" | "errMakerChecker" | "errPriceNeedsDocument" | "errListingNotRedacted"
   | "errProposalPending" | "errReviewNeedsDocument" | "errBuildingValueMismatch" | "errCaseClosed"
   | "errSelfGrant" | "errGrantOpen" | "errAccountNotReady"
-  | "errUnitRetired" | "errVillageExists" | "errRetireBeforeStart" | "errLocationVillagesOnly";
+  | "errUnitRetired" | "errVillageExists" | "errRetireBeforeStart" | "errLocationVillagesOnly" | "errBusy";
 
 /** Map an API refusal (status + parsed body) to the message the user should see. */
 export function errorKey(status: number | undefined, data: unknown): ErrorKey {
@@ -117,6 +117,7 @@ export function errorKey(status: number | undefined, data: unknown): ErrorKey {
   if (status === 401) return "signInRequired";
   if (status === 413) return "errFileTooLarge";
   if (status === 415) return "errUnsupportedFile";
+  if (status === 503 && code === "SERVICE_BUSY") return "errBusy";   // WP-0046: too many requests at once, not storage
   if (status === 503) return "errStorage";
   if (status === 504) return "errTimeout";      // WP-0039: the BFF gave up waiting; a write may still have been saved
   if (code === "MALWARE_DETECTED") return "errMalware";

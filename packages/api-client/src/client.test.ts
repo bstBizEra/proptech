@@ -261,6 +261,7 @@ describe("errorKey", () => {
     [409, { detail: { code: "NOT_SCANNED" } }, "errNotScanned"],
     [422, { detail: { code: "DOCUMENT_NOT_CITABLE" } }, "errNotCitable"],
     [503, { detail: "document storage is unavailable" }, "errStorage"],
+    [503, { detail: { code: "SERVICE_BUSY", detail: "the service is busy; try again shortly" } }, "errBusy"],
     [409, { detail: { code: "TITLE_ALREADY_REGISTERED" } }, "errTitleTaken"],
     [422, { detail: { code: "INVALID_LTD" } }, "errInvalidLtd"],
     [409, { detail: { code: "TITLE_LOCKED" } }, "errTitleLocked"],
