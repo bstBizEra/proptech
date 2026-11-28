@@ -9,6 +9,7 @@ import { bff, errorKey } from "@/components/bff";
 import { DeedForm, deedReady, emptyDeed, toPayload } from "@/components/DeedForm";
 import { Field, inputClass, Notice } from "@/components/Field";
 import { LocationPicker } from "@/components/LocationPicker";
+import { emptySource, SourceFields, sourcePayload, sourceUrlValid } from "@/components/SourceFields";
 import { useHolders } from "@/components/useHolders";
 import { useLang } from "@/components/useLang";
 
@@ -26,6 +27,7 @@ export default function NewAssetPage() {
   const [role, setRole] = useState<string>("OWNER");
   const [assetType, setAssetType] = useState<string>("LAND");
   const [nickname, setNickname] = useState("");
+  const [source, setSource] = useState(emptySource);
   const [location, setLocation] = useState<ConfirmedLocation | null>(null);
   const [withDeed, setWithDeed] = useState(true);
   const [deed, setDeed] = useState(emptyDeed);
@@ -37,7 +39,7 @@ export default function NewAssetPage() {
     else if (holders && !holder) setHolder(holders[0]!.id);
   }, [holders, holder]);
 
-  const ready = !!holder && !!location && (!withDeed || deedReady(deed));
+  const ready = !!holder && !!location && (!withDeed || deedReady(deed)) && sourceUrlValid(source);
   const submit = async () => {
     if (!location) return;
     setBusy(true); setError(null);
@@ -45,7 +47,7 @@ export default function NewAssetPage() {
       holder_party_id: holder, my_role: role, asset_type: assetType, nickname: nickname.trim() || null,
       location: { province_id: location.province_id, district_id: location.district_id, village_id: location.village_id,
         village_missing_reason: location.village_missing_reason, point: location.point, point_source: location.point_source },
-      title: withDeed ? toPayload(deed) : null,
+      title: withDeed ? toPayload(deed) : null, ...sourcePayload(source),
     } });
     setBusy(false);
     if (r.ok) router.push(`/assets/${r.data.id}`); else setError(errorKey(r.status, r.data));
@@ -85,6 +87,12 @@ export default function NewAssetPage() {
             <input id="nickname" className={inputClass} value={nickname} maxLength={120} onChange={(e) => setNickname(e.target.value)} />
           </Field>
         </div>
+      </section>
+
+      <section className={card} aria-labelledby="step-source">
+        <h2 id="step-source" className="text-lg font-semibold">{m("sourceTitle")}</h2>
+        <p className="text-sm text-[var(--pt-muted)]">{m("sourceHint")}</p>
+        <SourceFields value={source} onChange={setSource} m={m} />
       </section>
 
       <section className={card} aria-labelledby="step-where">

@@ -5,6 +5,7 @@ import { displayName, t, type MessageKey } from "@proptech/i18n";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 
+import { AssetDetailsPanel } from "@/components/AssetDetailsPanel";
 import { bff, errorKey, type ErrorKey } from "@/components/bff";
 import { DeedForm, deedReady, emptyDeed, fromTitle, toPayload, type DeedDraft } from "@/components/DeedForm";
 import { DocumentsPanel } from "@/components/DocumentsPanel";
@@ -61,6 +62,9 @@ export default function AssetPage() {
         <p className="mt-1 text-xs text-[var(--pt-muted)]">{m("registryDisclaimer")}</p>
       </header>
       {message && <Notice kind={message.kind} testId="asset-message">{m(message.key)}</Notice>}
+
+      <AssetDetailsPanel key={asset.id} asset={asset} m={m}
+        onSaved={(a) => { setAsset(a); setMessage({ kind: "ok", key: "saved" }); }} />
 
       <section className={card} aria-labelledby="parties-h">
         <h2 id="parties-h" className="font-semibold">{m("parties")}</h2>

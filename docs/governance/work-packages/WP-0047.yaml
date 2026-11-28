@@ -1,0 +1,57 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0047
+stage: 8
+objective: "The operator can run bProp+ on a Windows PC with Docker Desktop, and staff can record where a hand-captured listing came from (social-media post link and note) and edit an asset's description."
+outcome: "One script sets up and starts the full stack on Windows; an asset carries an optional post link and note that its related parties can edit, every edit audited."
+problem: "The quickstart assumed WSL + rootless Podman with host networking, which Docker Desktop on Windows does not publish to localhost; the web predev script built a 'D:\\D:\\…' path on Windows; a checkout with CRLF broke the SeaweedFS identities script; accepting a map pin inside the district already chosen left the location picker unable to confirm. Staff capturing listings from Facebook/TikTok groups had nowhere to keep the source link on the asset, and an asset's type and name could not be edited after registration."
+scope:
+  in:
+    - "infrastructure/compose/docker-compose.windows.yml: published ports instead of host networking (local dev only)"
+    - "scripts/local-windows.ps1: setup (generated local secrets in the gitignored .env, containers, migrations, bucket, reference data, packages), up, api, web, staff (reuses the E2E global setup to grant the dev valuation officers), stop"
+    - ".gitattributes: *.sh stays LF on Windows checkouts"
+    - "apps/web/scripts/copy-maplibre-worker.mjs: fileURLToPath instead of URL.pathname"
+    - "packages/api-client picker: ACCEPT_SUGGESTION keeps villagesAvailable when the district is unchanged (+ regression test)"
+    - "Migration 0016: asset.source_url (http/https, <= 500) and asset.source_note (<= 1000), both optional"
+    - "API: AssetIn takes source_url/source_note; PATCH /api/v1/assets/{id} edits asset_type, nickname, source_url, source_note for a related party, audited ASSET_UPDATED with before/after; no change, no record"
+    - "Web: 'Where did this information come from?' section on registration; Asset details panel with edit on the asset page; Lao and English texts"
+    - "OpenAPI contract and generated client types regenerated"
+  out:
+    - "Archiving (deleting) an asset: status ARCHIVED exists, but every list and valuation path would need to honour it"
+    - "Changing an asset's location after registration (needs review of the deed's location domain)"
+    - "Staff-owned listing records without a customer holder (market price evidence already covers social listings with a URL)"
+    - "Lao wording review of the new texts (added to the WP-0044 package later)"
+requirements: ["FR-AST-02", "FR-AST-04"]
+risks:
+  - "RISK: a source link could point at a page with a seller's personal data - it is only stored and shown to the asset's related parties, never fetched; opened with rel=noopener noreferrer nofollow"
+  - "RISK: Windows override drifts from the Podman compose file - it only resets network_mode and adds ports"
+authority:
+  risk_class: R2
+  grant: "Operator request 2026-11-28 (project thread): run the app locally on Windows and add asset capture with a source link or note. Reversible: git revert; migration 0016 has a downgrade."
+  protected_surfaces_touched: ["asset.asset schema (additive columns)", "asset API (new PATCH endpoint)"]
+roles:
+  proposer: "Product Strategist (operator request, relayed)"
+  implementer: "Implementation Agent (this runtime)"
+  reviewer: "Deterministic gates: test_assets_db 32 passed incl. the new source/edit test; api-client 107 passed incl. the picker regression; web 24 passed; typecheck all packages; browser walk-through on Windows (register with pin + source, edit, deed photo upload and scan, admin verification, valuation)"
+  verifier: "CI on the pushed revision"
+  conflict_analysis: "Single runtime; independent ballot not available - tests, live walk-through and CI stand in, recorded as such."
+dependencies:
+  - ref: "WP-0017 assets and land titles"
+    status: MET
+budget:
+  timebox: "one round"
+  retry_limit: 1
+  circuit_breaker: "If CI fails on this change, stop and report; no further run without the operator"
+acceptance_criteria:
+  - "setup, api and web start the stack on Windows with Docker Desktop and the sign-in works"
+  - "An asset registered with a post link and note shows both; a non-http link is refused (API 422, form blocked)"
+  - "A related party edits type, name, link and note; an unrelated account gets 404; each real change writes one ASSET_UPDATED audit row"
+  - "A map pin accepted inside the already chosen district can be confirmed"
+  - "All CI jobs green on the pushed revision"
+evidence_obligations:
+  - "Local test totals above; CI run id on the pushed revision"
+rollback: "git revert; alembic downgrade 0015 drops the two columns"
+completion_conditions:
+  - "Acceptance criteria pass on the pushed revision with all CI jobs green"
+invalidation_conditions:
+  - "Another path that writes asset.asset without going through the audited endpoints"
+status: IN_PROGRESS

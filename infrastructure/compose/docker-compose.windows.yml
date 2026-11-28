@@ -1,0 +1,24 @@
+# Windows + Docker Desktop override (local dev only).
+# docker-compose.yml uses host networking for rootless Podman on WSL; Docker Desktop
+# on Windows does not publish host-network ports to Windows, so this file swaps it for
+# published ports on the same numbers. The API and web run natively on Windows.
+#   docker compose -f docker-compose.yml -f docker-compose.windows.yml up -d
+services:
+  postgres-postgis:
+    network_mode: !reset null
+    ports: ["5433:5433"]
+  redis:
+    network_mode: !reset null
+    ports: ["6379:6379"]
+  s3-compatible-storage:
+    network_mode: !reset null
+    ports: ["8333:8333"]
+  malware-scanner:
+    network_mode: !reset null
+    ports: ["3310:3310"]
+  otel-collector:
+    network_mode: !reset null
+    ports: ["4317:4317", "4318:4318"]
+  keycloak:
+    network_mode: !reset null
+    ports: ["8080:8080"]

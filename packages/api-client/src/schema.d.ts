@@ -548,7 +548,11 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        patch?: never;
+        /**
+         * Update Asset
+         * @description A related party edits the asset's type, name and capture source; every change is audited.
+         */
+        patch: operations["update_asset_api_v1_assets__asset_id__patch"];
         trace?: never;
     };
     "/api/v1/assets/{asset_id}/title": {
@@ -1389,6 +1393,10 @@ export interface components {
             };
             /** Relationships */
             relationships: components["schemas"]["Relationship"][];
+            /** Source Note */
+            source_note?: string | null;
+            /** Source Url */
+            source_url?: string | null;
             /** Status */
             status: string;
             title: components["schemas"]["Title"] | null;
@@ -1419,6 +1427,10 @@ export interface components {
             my_role: "OWNER" | "CO_OWNER" | "SPOUSE" | "AUTHORIZED_REPRESENTATIVE" | "BENEFICIAL_OWNER" | "BORROWER" | "VALUATION_REQUESTER" | "PROPERTY_MANAGER";
             /** Nickname */
             nickname?: string | null;
+            /** Source Note */
+            source_note?: string | null;
+            /** Source Url */
+            source_url?: string | null;
             title?: components["schemas"]["TitleIn"] | null;
         };
         /** AssetSummary */
@@ -1455,10 +1467,31 @@ export interface components {
             province: {
                 [key: string]: unknown;
             };
+            /** Source Note */
+            source_note?: string | null;
+            /** Source Url */
+            source_url?: string | null;
             /** Village */
             village: {
                 [key: string]: unknown;
             } | null;
+        };
+        /**
+         * AssetUpdate
+         * @description Edit what describes the asset. The deed has its own endpoint; location changes go through review.
+         */
+        AssetUpdate: {
+            /**
+             * Asset Type
+             * @enum {string}
+             */
+            asset_type: "LAND" | "LAND_AND_BUILDING" | "CONDO";
+            /** Nickname */
+            nickname?: string | null;
+            /** Source Note */
+            source_note?: string | null;
+            /** Source Url */
+            source_url?: string | null;
         };
         /** ClaimDecisionIn */
         ClaimDecisionIn: {
@@ -4311,6 +4344,44 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_asset_api_v1_assets__asset_id__patch: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-correlation-id"?: string | null;
+                authorization?: string | null;
+            };
+            path: {
+                asset_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssetUpdate"];
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {

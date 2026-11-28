@@ -51,6 +51,15 @@ describe("map pick is a suggestion, never a silent overwrite", () => {
     expect(accepted.suggestion).toBeNull();
   });
 
+  it("accepting a pin inside the district already chosen (no village data) can still be confirmed", () => {
+    const s = run({ type: "SELECT_PROVINCE", unit: VT }, { type: "SELECT_DISTRICT", unit: XAYSETHA },
+                  { type: "VILLAGES_LOADED", count: 0 },
+                  { type: "PICK_POINT", point: THAT_LUANG, source: "MAP" },
+                  { type: "LOCATE_SUCCEEDED", point: THAT_LUANG, result: { ...locate, village: null } },
+                  { type: "ACCEPT_SUGGESTION" });
+    expect(canConfirm(s)).toBe(true);   // the village list is not reloaded for an unchanged district
+  });
+
   it("rejecting keeps the previous selection", () => {
     const s = run({ type: "SELECT_PROVINCE", unit: CH },
                   { type: "PICK_POINT", point: THAT_LUANG, source: "MAP" },

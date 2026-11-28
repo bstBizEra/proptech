@@ -201,6 +201,27 @@ def test_near_duplicates_are_flagged_for_reviewers_never_merged_or_shown(noy, ot
 
 # --- corrections ----------------------------------------------------------------------------
 
+def test_a_listing_captured_from_social_media_keeps_its_source_and_can_be_edited(noy, other, conn) -> None:
+    onboarded(noy)
+    post = "https://www.facebook.com/groups/vientiane.land/posts/123"
+    r = register(noy, conn, source_url=post, source_note="Seen 2026-11-20; seller says road is paved")
+    assert r.status_code == 201, r.text
+    asset = r.json()
+    assert (asset["source_url"], asset["source_note"]) == (post, "Seen 2026-11-20; seller says road is paved")
+    assert register(noy, conn, source_url="javascript:alert(1)").status_code == 422      # links must be http(s)
+
+    edit = {"asset_type": "LAND_AND_BUILDING", "nickname": "Plot by the market", "source_url": None,
+            "source_note": "Owner confirmed by phone"}
+    r = noy.patch(f"/api/v1/assets/{asset['id']}", json=edit)
+    assert r.status_code == 200, r.text
+    assert {k: r.json()[k] for k in edit} == edit
+    assert audit(conn, "ASSET_UPDATED") == 1
+    assert noy.patch(f"/api/v1/assets/{asset['id']}", json=edit).status_code == 200
+    assert audit(conn, "ASSET_UPDATED") == 1                                             # no change, no record
+    onboarded(other, "ທ້າວ ອື່ນ")
+    assert other.patch(f"/api/v1/assets/{asset['id']}", json=edit).status_code == 404    # unrelated people see nothing
+
+
 def test_manual_asset_gets_its_deed_later(noy, conn) -> None:
     onboarded(noy)
     asset = register(noy, conn, nickname="ດິນສວນ").json()

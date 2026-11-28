@@ -33,6 +33,23 @@ evidence ([schema](contracts/schemas/evidence-receipt.schema.json)).
 | `infrastructure/compose` | Local stack (Podman): PostGIS 17/3.6, Redis, SeaweedFS (S3), ClamAV, Keycloak, OTel |
 | `docs/` | Design inputs, technology freeze, governance records |
 
+## Quickstart on Windows (Docker Desktop)
+
+Needs Docker Desktop, Node 22+, and `uv` (`winget install astral-sh.uv`). pnpm runs through `npx`.
+Run from the repository root in PowerShell:
+
+```powershell
+.\scripts\local-windows.ps1 setup   # once: secrets in infrastructure/compose/.env, containers, migrations, reference data, packages
+.\scripts\local-windows.ps1 api     # terminal 1 — API on http://localhost:8000
+.\scripts\local-windows.ps1 web     # terminal 2 — web on http://localhost:3000
+.\scripts\local-windows.ps1 staff   # once, with api + web running — makes valuer.test / analyst.test valuation officers
+.\scripts\local-windows.ps1 up      # later sessions: start the containers again (then api + web)
+.\scripts\local-windows.ps1 stop    # stop the containers; data is kept
+```
+
+Sign in with the dev users (`noy.test` customer, `admin.test` / `admin2.test` platform admins, `valuer.test` /
+`analyst.test` valuation officers); `setup` prints their local password (`PROPTECH_DEV_USER_PASSWORD` in `.env`).
+
 ## Verified quickstart (local, WSL2 + Podman)
 
 ```bash

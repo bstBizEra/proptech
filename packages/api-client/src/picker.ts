@@ -100,8 +100,10 @@ export function pickerReducer(state: PickerState, action: PickerAction): PickerS
     case "ACCEPT_SUGGESTION": {
       if (!state.suggestion) return state;
       const { result } = state.suggestion;
+      // Same district: villages are not reloaded, so keep what is already known about them.
+      const sameDistrict = result.district.id === state.district?.id;
       return { ...state, province: result.province, district: result.district,
-               village: result.village ?? null, villagesAvailable: null,
+               village: result.village ?? null, villagesAvailable: sameDistrict ? state.villagesAvailable : null,
                suggestion: null, confirmed: false };
     }
     case "REJECT_SUGGESTION":
