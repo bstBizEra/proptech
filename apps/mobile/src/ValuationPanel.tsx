@@ -2,7 +2,8 @@ import { errorKeyOf, money, type EvaluationSummary, type ValuationEligibility } 
 import { type Lang, type MessageKey } from "@proptech/i18n";
 import { useRouter } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Pressable, View } from "react-native";
+import { Text } from "./BrandText";
 
 import { Button, Card, Choice, Notice, styles, when } from "./ui";
 import { useCustomer } from "./useCustomer";

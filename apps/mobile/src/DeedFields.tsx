@@ -2,7 +2,8 @@ import { ACQUISITION_METHODS, RIGHT_TYPES, type DeedDraft, type PersonDraft } fr
 import { t, type Lang, type MessageKey } from "@proptech/i18n";
 import { Picker } from "@react-native-picker/picker";
 import { useState, type ReactNode } from "react";
-import { Pressable, Text, View, type KeyboardTypeOptions } from "react-native";
+import { Pressable, View, type KeyboardTypeOptions } from "react-native";
+import { Text } from "./BrandText";
 
 import { Button, Check, Choice, DateField, Field, styles } from "./ui";
 

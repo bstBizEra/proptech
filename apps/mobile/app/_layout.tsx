@@ -1,8 +1,10 @@
 import { createCustomerApi } from "@proptech/api-client";
+import { useFonts } from "expo-font";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 
 import { AuthProvider } from "../src/auth/AuthProvider";
+import { BRAND_FONTS } from "../src/BrandText";
 import { API_BASE_URL } from "../src/config";
 import { forgetPushOnSignOut } from "../src/push";
 import { PushOpener } from "../src/PushOpener";
@@ -11,6 +13,8 @@ const forgetPush = (getAccessToken: () => Promise<string | null>) =>
   forgetPushOnSignOut(createCustomerApi(API_BASE_URL, getAccessToken));
 
 export default function RootLayout() {
+  // Brand faces (WP-0053); the app renders at once and text switches to them when they are loaded.
+  useFonts(BRAND_FONTS);
   return (
     <AuthProvider beforeSignOut={forgetPush}>
       <PushOpener />

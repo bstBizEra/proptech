@@ -2,7 +2,8 @@ import { money, type Evaluation } from "@proptech/api-client";
 import { type MessageKey } from "@proptech/i18n";
 import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
-import { Pressable, ScrollView, Text, View } from "react-native";
+import { Pressable, ScrollView, View } from "react-native";
+import { Text } from "./BrandText";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { Card, colors, Notice, styles, when } from "./ui";

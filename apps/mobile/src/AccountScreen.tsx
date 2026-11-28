@@ -1,7 +1,8 @@
 import { ApiError, createAccountApi, type Me } from "@proptech/api-client";
 import { t, type Lang, type MessageKey } from "@proptech/i18n";
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Pressable, StyleSheet, View } from "react-native";
+import { Text } from "./BrandText";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { useAuth } from "./auth/AuthProvider";

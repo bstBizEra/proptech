@@ -83,7 +83,7 @@ html, body, .pf-v5-c-login, .pf-v5-c-login__container {
   display: inline-flex;
   align-items: center;
   color: var(--bp-brand);
-  font-family: "Montserrat", sans-serif;
+  font-family: "Montserrat", "Noto Sans Lao", sans-serif;
   font-size: 2rem;
   font-weight: 700;
   letter-spacing: -0.025em;

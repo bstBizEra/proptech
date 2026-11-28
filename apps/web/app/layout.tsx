@@ -27,7 +27,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
               {/* In dark mode the mark sits on a white tile, as the kit's app icon does: its slate bar and white cut-lines need a light ground. */}
               <img src="/brand/bizprop-mark.svg" alt="" width={44} height={30}
                 className="h-[30px] w-auto dark:box-content dark:rounded-md dark:bg-white dark:px-1.5 dark:py-1" />
-              <span className="font-[family-name:var(--font-montserrat)] text-lg font-bold tracking-tight">
+              <span className="text-lg font-bold tracking-tight">
                 <span className="text-[var(--pt-brand)]">Biz</span><span className="text-[var(--pt-green-ink)]">Prop</span><span className="text-[var(--pt-accent)]">+</span>
               </span>
             </a>

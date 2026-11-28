@@ -3,6 +3,7 @@
 import { t, type MessageKey } from "@proptech/i18n";
 import { useState, type ReactNode } from "react";
 
+import { MapBackdrop } from "./MapBackdrop";
 import { useLang } from "./useLang";
 import { useMe } from "./useMe";
 
@@ -33,7 +34,7 @@ function Check() {
 
 function Wordmark({ suffix }: { suffix?: string }) {
   return (
-    <span className="font-[family-name:var(--font-montserrat)] font-bold tracking-tight">
+    <span className="font-bold tracking-tight">
       <span className="text-[var(--pt-brand)]">Biz</span><span className="text-[var(--pt-green-ink)]">Prop</span>
       <span className="text-[var(--pt-accent)]">+</span>{suffix && <span className="ml-2 font-semibold text-[var(--pt-ink)]">{suffix}</span>}
     </span>
@@ -61,7 +62,7 @@ function ValuationSheet({ m }: { m: (k: MessageKey) => string }) {
 
         <div className="land-settle mt-5" style={{ animationDelay: "40ms" }}>
           <p className="text-sm text-[var(--pt-muted)]">{m("indicativeValue")}</p>
-          <p data-numeric className="font-[family-name:var(--font-montserrat)] text-3xl font-bold tracking-tight sm:text-4xl">
+          <p data-numeric className="text-3xl font-bold tracking-tight sm:text-4xl">
             1,211,250,000 <span className="text-lg font-semibold text-[var(--pt-muted)]">LAK</span>
           </p>
         </div>
@@ -112,9 +113,11 @@ export function Landing() {
   return (
     <main className="flex flex-col">
       {/* Hero: the claim and its proof side by side */}
+      <div className="relative isolate">
+      <MapBackdrop variant="contours" />
       <section className={`${section} grid items-center gap-10 py-12 md:grid-cols-12 md:gap-8 md:py-20`} aria-labelledby="land-title">
         <div className="flex flex-col gap-6 md:col-span-6 md:pr-6">
-          <h1 id="land-title" className="font-[family-name:var(--font-montserrat)] text-4xl font-bold leading-[1.15] tracking-tight sm:text-5xl">
+          <h1 id="land-title" className="text-4xl font-bold leading-[1.15] tracking-tight sm:text-5xl">
             {m("landHeroTitle")}
           </h1>
           <p className="max-w-[34rem] text-lg text-[var(--pt-muted)]">{m("landHeroLead")}</p>
@@ -127,11 +130,13 @@ export function Landing() {
           <ValuationSheet m={m} />
         </div>
       </section>
+      </div>
 
       {/* How it works: the four steps of a record, two shown in the real app */}
-      <section id="how" className="scroll-mt-6 border-t border-[var(--pt-line)] bg-[var(--pt-surface)] py-16 md:py-24" aria-labelledby="how-title">
+      <section id="how" className="relative isolate scroll-mt-6 border-t border-[var(--pt-line)] bg-[var(--pt-surface)] py-16 md:py-24" aria-labelledby="how-title">
+        <MapBackdrop variant="grid" />
         <div className={`${section} flex flex-col gap-14`}>
-          <h2 id="how-title" className="max-w-2xl font-[family-name:var(--font-montserrat)] text-3xl font-bold tracking-tight">{m("landHowTitle")}</h2>
+          <h2 id="how-title" className="max-w-2xl text-3xl font-bold tracking-tight">{m("landHowTitle")}</h2>
 
           <div className="grid items-center gap-8 md:grid-cols-12">
             <div className="flex flex-col gap-3 md:col-span-5">
@@ -161,9 +166,10 @@ export function Landing() {
       </section>
 
       {/* Checked at every step: the controls that make the record trustworthy */}
-      <section className="bg-[var(--pt-brand)] py-16 text-[var(--pt-brand-ink)] md:py-20" aria-labelledby="trust-title">
+      <section className="relative isolate bg-[var(--pt-brand)] py-16 text-[var(--pt-brand-ink)] md:py-20" aria-labelledby="trust-title">
+        <MapBackdrop variant="contours-light" />
         <div className={`${section} grid gap-10 md:grid-cols-12`}>
-          <h2 id="trust-title" className="font-[family-name:var(--font-montserrat)] text-3xl font-bold tracking-tight md:col-span-4">{m("landTrustTitle")}</h2>
+          <h2 id="trust-title" className="text-3xl font-bold tracking-tight md:col-span-4">{m("landTrustTitle")}</h2>
           <ul className="grid gap-x-10 gap-y-6 sm:grid-cols-2 md:col-span-8">
             {(["landTrust1", "landTrust2", "landTrust3", "landTrust4"] as const).map((k) => (
               <li key={k} className="flex gap-3 border-t border-current/25 pt-4 text-lg">
@@ -176,8 +182,10 @@ export function Landing() {
       </section>
 
       {/* Who it serves */}
+      <div className="relative isolate">
+      <MapBackdrop variant="pins" />
       <section className={`${section} flex flex-col gap-10 py-16 md:py-24`} aria-labelledby="who-title">
-        <h2 id="who-title" className="max-w-2xl font-[family-name:var(--font-montserrat)] text-3xl font-bold tracking-tight">{m("landWhoTitle")}</h2>
+        <h2 id="who-title" className="max-w-2xl text-3xl font-bold tracking-tight">{m("landWhoTitle")}</h2>
         <div className="grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
           {([["landWhoOwners", "landWhoOwnersBody", false], ["landWhoCompanies", "landWhoCompaniesBody", false],
             ["landWhoValuers", "landWhoValuersBody", false], ["landWhoBanks", "landWhoBanksBody", true]] as const).map(([title, body, soon]) => (
@@ -192,23 +200,28 @@ export function Landing() {
         </div>
 
         <div className="grid gap-6 rounded-lg border border-[var(--pt-line)] bg-[var(--pt-surface)] p-6 md:grid-cols-12 md:p-8">
-          <h3 className="font-[family-name:var(--font-montserrat)] text-2xl font-bold tracking-tight md:col-span-5">{m("landInvestTitle")}</h3>
+          <h3 className="text-2xl font-bold tracking-tight md:col-span-5">{m("landInvestTitle")}</h3>
           <div className="flex flex-col gap-3 md:col-span-7">
             <p>{m("landInvestBody")}</p>
             <p className="text-sm text-[var(--pt-muted)]">{m("landInvestNote")}</p>
           </div>
         </div>
       </section>
+      </div>
 
       {/* Coming next: the brand's sub-lines, clearly not built yet */}
-      <section className="border-t border-[var(--pt-line)] bg-[var(--pt-surface)] py-16 md:py-20" aria-labelledby="coming-title">
+      <section className="relative isolate border-t border-[var(--pt-line)] bg-[var(--pt-surface)] py-16 md:py-20" aria-labelledby="coming-title">
+        <MapBackdrop variant="dots" />
+        <MapBackdrop variant="scale" className="hidden md:block" />
         <div className={`${section} flex flex-col gap-8`}>
-          <h2 id="coming-title" className="font-[family-name:var(--font-montserrat)] text-3xl font-bold tracking-tight">{m("landComingTitle")}</h2>
-          <ul className="grid gap-8 md:grid-cols-3">
-            {([["Marketplace", "landComingMarket"], ["Development", "landComingDev"], ["Intelligence", "landComingIntel"]] as const).map(([name, body]) => (
-              <li key={name} className="flex flex-col gap-2">
+          <h2 id="coming-title" className="text-3xl font-bold tracking-tight">{m("landComingTitle")}</h2>
+          <ul className="grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+            {([["Marketplace", "landComingMarket"], ["Development", "landComingDev"], ["Intelligence", "landComingIntel"],
+              [m("landComingJobsTitle"), "landComingJobs"], [m("landComingDirectoryTitle"), "landComingDirectory"],
+              [m("landComingVideoTitle"), "landComingVideo"]] as const).map(([name, body], i) => (
+              <li key={body} className="flex flex-col gap-2">
                 <p className="flex flex-wrap items-center gap-2 text-lg">
-                  <Wordmark suffix={name} />
+                  {i < 3 ? <Wordmark suffix={name} /> : <span className="font-semibold">{name}</span>}
                   <span className="rounded-full bg-[var(--pt-bg)] px-2 py-0.5 text-xs font-medium text-[var(--pt-muted)]">{m("landComingBadge")}</span>
                 </p>
                 <p className="text-[var(--pt-muted)]">{m(body)}</p>
@@ -219,9 +232,11 @@ export function Landing() {
       </section>
 
       {/* Close: the tagline, the city and the one action */}
+      <div className="relative isolate">
+      <MapBackdrop variant="contours" />
       <section className={`${section} grid items-center gap-8 py-16 md:grid-cols-12 md:py-24`} aria-labelledby="close-title">
         <div className="flex flex-col gap-5 md:col-span-6">
-          <h2 id="close-title" className="font-[family-name:var(--font-montserrat)] text-3xl font-bold leading-tight tracking-tight sm:text-4xl">{m("landCloseTitle")}</h2>
+          <h2 id="close-title" className="text-3xl font-bold leading-tight tracking-tight sm:text-4xl">{m("landCloseTitle")}</h2>
           <p className="text-lg text-[var(--pt-muted)]">{m("landCloseBody")}</p>
           <a href={registerHref} className={`${primary} self-start`}>{m("registerAsset")}</a>
         </div>
@@ -231,6 +246,7 @@ export function Landing() {
             style={{ maxWidth: 400 }} className="mx-auto h-auto w-full rounded-lg md:mr-0" />
         </div>
       </section>
+      </div>
 
       <footer className="border-t border-[var(--pt-line)] py-8">
         <div className={`${section} flex flex-col gap-3 text-sm text-[var(--pt-muted)] md:flex-row md:items-start md:justify-between md:gap-10`}>

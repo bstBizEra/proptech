@@ -1,7 +1,8 @@
 import { errorKeyOf, type DocumentSubject, type DocumentType, type StoredDocument } from "@proptech/api-client";
 import type { Lang, MessageKey } from "@proptech/i18n";
 import { useCallback, useEffect, useState } from "react";
-import { Linking, Text, View } from "react-native";
+import { Linking, View } from "react-native";
+import { Text } from "./BrandText";
 
 import { capture, CaptureError, type Source } from "./capture";
 import { Button, Card, Choice, Notice, styles, when } from "./ui";

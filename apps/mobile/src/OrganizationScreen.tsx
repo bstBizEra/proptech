@@ -4,7 +4,8 @@ import {
 } from "@proptech/api-client";
 import { displayName, type MessageKey } from "@proptech/i18n";
 import { useCallback, useEffect, useState } from "react";
-import { ScrollView, Share, Text, View } from "react-native";
+import { ScrollView, Share, View } from "react-native";
+import { Text } from "./BrandText";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { Button, Card, Choice, Notice, styles, when } from "./ui";

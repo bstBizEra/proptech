@@ -1,6 +1,7 @@
 import { t } from "@proptech/i18n";
 import { useRouter } from "expo-router";
-import { Pressable, Text } from "react-native";
+import { Pressable } from "react-native";
+import { Text } from "../src/BrandText";
 
 import { useAuth } from "../src/auth/AuthProvider";
 import { LocationPickerScreen } from "../src/LocationPickerScreen";

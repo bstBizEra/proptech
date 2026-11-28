@@ -1,7 +1,8 @@
 import { errorKeyOf, type CustomerApi, type DeedOcrResult } from "@proptech/api-client";
 import type { MessageKey } from "@proptech/i18n";
 import { useState } from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
+import { Text } from "./BrandText";
 
 import { capture, CaptureError, type Captured, type Source } from "./capture";
 import { Button, Card, Notice, styles } from "./ui";

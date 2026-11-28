@@ -93,3 +93,6 @@ button:disabled, [aria-disabled="true"] { cursor: not-allowed; }
 @keyframes land-settle { from { opacity: 0; transform: translateY(6px); } }
 .land-settle { animation: land-settle 280ms var(--pt-ease-out) both; }
 @media (prefers-reduced-motion: reduce) { .land-settle { animation: none; } }
+
+/* MapLibre sets its own Helvetica stack on controls and attribution; keep the brand faces (WP-0053). */
+.maplibregl-map, .maplibregl-ctrl, .maplibregl-ctrl-attrib { font-family: var(--pt-font); }

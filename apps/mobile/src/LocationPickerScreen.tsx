@@ -26,7 +26,8 @@ import { displayName, t, type Lang, type MessageKey } from "@proptech/i18n";
 import { Picker } from "@react-native-picker/picker";
 import * as Location from "expo-location";
 import { useCallback, useEffect, useMemo, useReducer, useState, type ReactNode } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, TextInput, View } from "react-native";
+import { LAO_REGULAR, Text } from "./BrandText";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { API_BASE_URL, MAP_STYLE_URL } from "./config";
@@ -318,7 +319,7 @@ const styles = StyleSheet.create({
   field: { gap: 4 },
   label: { fontSize: 14, fontWeight: "500", lineHeight: 22 },
   pickerBox: { borderWidth: 1, borderColor: "#dde3ea", borderRadius: 6, backgroundColor: "#ffffff" },
-  input: { borderWidth: 1, borderColor: "#dde3ea", borderRadius: 6, paddingHorizontal: 12, paddingVertical: 10, backgroundColor: "#ffffff" },
+  input: { fontFamily: LAO_REGULAR, borderWidth: 1, borderColor: "#dde3ea", borderRadius: 6, paddingHorizontal: 12, paddingVertical: 10, backgroundColor: "#ffffff" },
   disabled: { opacity: 0.45 },
   suggestion: { borderWidth: 1, borderColor: "#0b3d91", backgroundColor: "#fff4dc", borderRadius: 8, padding: 12, gap: 4 },
   row: { flexDirection: "row", gap: 8, marginTop: 6 },

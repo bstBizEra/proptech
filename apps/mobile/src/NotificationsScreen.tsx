@@ -2,7 +2,8 @@ import { errorKeyOf, notificationHref, notificationKey, type AppNotification, ty
 import type { MessageKey } from "@proptech/i18n";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useState } from "react";
-import { Pressable, ScrollView, Text, View } from "react-native";
+import { Pressable, ScrollView, View } from "react-native";
+import { Text } from "./BrandText";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { Button, colors, Notice, styles, when } from "./ui";

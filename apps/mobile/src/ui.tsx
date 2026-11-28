@@ -3,7 +3,8 @@
 import { formatDateTime, isoToDmy, maskDmy, parseDmy } from "@proptech/api-client";
 import type { Lang } from "@proptech/i18n";
 import { useEffect, useState, type ReactNode } from "react";
-import { Pressable, StyleSheet, Text, TextInput, View, type TextInputProps } from "react-native";
+import { Pressable, StyleSheet, TextInput, View, type TextInputProps } from "react-native";
+import { LAO_REGULAR, Text } from "./BrandText";
 
 /** BizProp+ palette (DESIGN.md): BizBlue, hairline, muted, input edge at 3:1, washes, Stone ground. */
 export const colors = { brand: "#0b3d91", line: "#dde3ea", control: "#8a96a3", muted: "#56636f", warn: "#fff4dc", ok: "#e5f3eb", bg: "#f4f6f8" };
@@ -111,7 +112,7 @@ export const styles = StyleSheet.create({
   card: { backgroundColor: "#ffffff", borderRadius: 8, borderWidth: 1, borderColor: colors.line, padding: 16, gap: 10 },
   label: { fontWeight: "600", lineHeight: 24 },
   small: { color: colors.muted, fontSize: 13, lineHeight: 20 },
-  input: { borderWidth: 1, borderColor: colors.control, borderRadius: 6, paddingHorizontal: 12, paddingVertical: 10, fontSize: 16, backgroundColor: "#fff" },
+  input: { fontFamily: LAO_REGULAR, borderWidth: 1, borderColor: colors.control, borderRadius: 6, paddingHorizontal: 12, paddingVertical: 10, fontSize: 16, backgroundColor: "#fff" },
   wrap: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   chip: { borderWidth: 1, borderColor: colors.line, borderRadius: 6, paddingVertical: 8, paddingHorizontal: 12 },
   chipOn: { backgroundColor: colors.brand, borderColor: colors.brand },

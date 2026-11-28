@@ -677,7 +677,7 @@ const en = {
   landComingTitle: "Coming next",
   landComingBadge: "Coming",
   landComingMarket: "Find and list property that comes with a checked record.",
-  landComingDev: "Follow a project from land to completion.",
+  landComingDev: "Housing estates and land subdivisions: every plot and house in a project, with its land record, from land to completion.",
   landComingIntel: "Market insight from Lao price evidence.",
   landCloseTitle: "Real assets. Real opportunities. A brighter tomorrow.",
   landCloseBody: "Start with one asset and its deed.",
@@ -685,6 +685,12 @@ const en = {
   landFormerly: "Formerly PropTech by BST",
   landFindLocation: "Find a location",
   landExample: "Sample",
+  landComingJobsTitle: "Jobs",
+  landComingJobs: "Work in property: agents, valuers, surveyors and builders find openings, and companies find people.",
+  landComingDirectoryTitle: "Business listing",
+  landComingDirectory: "Property businesses in one directory: agencies, surveyors, builders and developers, each with its own page.",
+  landComingVideoTitle: "Video for your marketing",
+  landComingVideo: "Show a listing with a video embedded from Facebook, TikTok or YouTube.",
 } as const;
 
 export type MessageKey = keyof typeof en;
@@ -1361,7 +1367,7 @@ const lo: Record<MessageKey, string> = {
   landComingTitle: "ກຳລັງຈະມາ",
   landComingBadge: "ໄວໆນີ້",
   landComingMarket: "ຊອກຫາ ແລະ ລົງປະກາດຊັບສິນ ທີ່ມີບັນທຶກກວດແລ້ວ.",
-  landComingDev: "ຕິດຕາມໂຄງການ ແຕ່ທີ່ດິນຈົນສຳເລັດ.",
+  landComingDev: "ໂຄງການເຮືອນຈັດສັນ ແລະ ດິນຈັດສັນ: ທຸກຕອນດິນ ແລະ ເຮືອນໃນໂຄງການ ພ້ອມບັນທຶກທີ່ດິນ, ແຕ່ທີ່ດິນຈົນສຳເລັດ.",
   landComingIntel: "ຂໍ້ມູນເຊີງເລິກຂອງຕະຫຼາດ ຈາກຫຼັກຖານລາຄາໃນລາວ.",
   landCloseTitle: "ຊັບສິນແທ້. ໂອກາດແທ້. ອະນາຄົດທີ່ສົດໃສກວ່າ.",
   landCloseBody: "ເລີ່ມຕົ້ນດ້ວຍຊັບສິນໜຶ່ງ ແລະ ໃບຕາດິນຂອງມັນ.",
@@ -1369,6 +1375,12 @@ const lo: Record<MessageKey, string> = {
   landFormerly: "ເດີມແມ່ນ PropTech by BST",
   landFindLocation: "ຊອກຫາທີ່ຕັ້ງ",
   landExample: "ຕົວຢ່າງ",
+  landComingJobsTitle: "ວຽກງານ",
+  landComingJobs: "ວຽກດ້ານອະສັງຫາ: ນາຍໜ້າ, ຜູ້ປະເມີນ, ນັກສຳຫຼວດ ແລະ ຜູ້ກໍ່ສ້າງ ຊອກຫາວຽກ, ແລະ ບໍລິສັດຊອກຫາຄົນ.",
+  landComingDirectoryTitle: "ລາຍຊື່ທຸລະກິດ",
+  landComingDirectory: "ທຸລະກິດດ້ານອະສັງຫາ ຢູ່ໃນລາຍຊື່ດຽວ: ບໍລິສັດນາຍໜ້າ, ສຳຫຼວດ, ກໍ່ສ້າງ ແລະ ພັດທະນາ, ແຕ່ລະແຫ່ງມີໜ້າຂອງຕົນ.",
+  landComingVideoTitle: "ວິດີໂອເພື່ອການຕະຫຼາດ",
+  landComingVideo: "ສະແດງປະກາດຂອງທ່ານ ດ້ວຍວິດີໂອຈາກ Facebook, TikTok ຫຼື YouTube.",
 };
 
 const catalogs: Record<Lang, Record<MessageKey, string>> = { en, lo };
