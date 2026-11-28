@@ -64,3 +64,30 @@ The PRD's performance and reliability thresholds had never been measured. The op
 - **Production capacity:** several API processes, the production pool size and the database connection limit belong to Stage 11, on the target environment.
 - **Load through the web BFF:** not measured yet.
 - **CI:** one run, pending the operator's go-ahead.
+
+## CI result (run 44589944399, `bd75543`)
+
+| Job | Result |
+| --- | --- |
+| API | ✅ (harness tests, Lao package check) |
+| Database | ✅ 296 passed: **but not the new pool tests** |
+| Clients | ✅ |
+| Web E2E | ✅ |
+| Android | ✅ |
+
+**Gap found while checking the result:**
+- The CI database job lists its test files by name, and `test_db_pool_db.py` was not on the list.
+- So it was skipped in the API job (no database there) and never ran in the database job.
+- Green CI therefore said nothing about the deadlock fix. It had been verified only locally.
+
+**Fix:**
+- The file is added to the job.
+- A new check, `test_ci_db_suite.py`, fails whenever a test file that reads `TEST_DATABASE_URL` is missing from the job. It failed before the change, naming only this file, and passes after it.
+- The job's list run locally: 299 passed.
+
+**Closed:** WP-0044 and WP-0045, on this run. **WP-0046 stays open** until CI runs its test.
+
+**Learning:**
+- Check that a new test actually *ran* in CI, not only that CI is green.
+- Unpushed commits do not survive a rebuild of the cloud container: the two commits holding this fix were lost on 2026-11-28 and recreated.
+

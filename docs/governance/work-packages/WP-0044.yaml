@@ -36,6 +36,7 @@ dependencies:
   - ref: "A named native-speaker reviewer (operator to appoint; needed for the review itself, not to complete this WP; operator 2026-11-08: review deferred, 'We can review later for Lao Language')"
     status: PENDING
 budget:
+  closure_note: "2026-11-19: closed: completion condition met by run 44589944399 on bd75543 (2026-11-19): API, DB, Clients, Web E2E and Android all green; the package's freshness check and tests ran in the API job. The native-speaker review itself is deferred by the operator (2026-11-08); TCP-C3 stays open."
   timebox: "one round"
   retry_limit: 1
   circuit_breaker: "A source the builder cannot read stops the build; nothing is guessed. One CI run only with the operator's go-ahead."
@@ -51,4 +52,4 @@ completion_conditions:
   - "Acceptance criteria pass on the pushed revision with all CI jobs green"
 invalidation_conditions:
   - "A new source of user-facing Lao text that the builder does not read"
-status: IN_PROGRESS
+status: DONE

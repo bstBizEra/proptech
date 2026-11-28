@@ -31,6 +31,7 @@ dependencies:
   - ref: "Stack with verified market prices (web E2E valuation spec)"
     status: MET
 budget:
+  closure_note: "2026-11-19: closed: completion condition met by run 44589944399 on bd75543 (2026-11-19): API, DB, Clients, Web E2E and Android all green; harness tests ran in the API job. Results are a local baseline (one 4-CPU machine, one API process), not production capacity (Stage 11)."
   timebox: "one round"
   retry_limit: 2
   circuit_breaker: "A setup step that fails stops the run with no report; a defect found is fixed under its own WP"
@@ -45,4 +46,4 @@ completion_conditions:
   - "Acceptance criteria pass on the pushed revision with all CI jobs green"
 invalidation_conditions:
   - "A change to the PRD thresholds or the API's process model"
-status: IN_PROGRESS
+status: DONE
