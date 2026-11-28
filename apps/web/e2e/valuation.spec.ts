@@ -93,7 +93,7 @@ test("one analyst records market prices; a second analyst verifies them on the e
   await maker.getByLabel("ເມືອງ").selectOption(zone.district);
   const form = maker.getByTestId("record-price");
   await form.getByLabel("ລາຄາຕໍ່ ມ² *").fill(FIRMS[0][1]);
-  await form.getByLabel("ວັນທີຂອງລາຄາ *").fill("2026-06-01");
+  await form.getByLabel("ວັນທີຂອງລາຄາ *").fill("01/06/2026");
   await form.getByLabel("ຈາກ (ບໍລິສັດ, ບຸກຄົນ ຫຼື ບັນຊີ) *").fill(FIRMS[0][0]);
   await form.getByLabel("ເລກທີບົດລາຍງານ, ເລກທີສັນຍາ ຫຼື URL ຂອງໂພສ *").fill(`VR-${RUN}-A`);
   await form.getByRole("button", { name: "ບັນທຶກລາຄາ" }).click();

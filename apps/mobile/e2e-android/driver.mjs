@@ -98,6 +98,22 @@ export async function waitFor(sel, timeoutMs = 30_000) {
   throw Object.assign(new Error(`not on screen within ${timeoutMs / 1000}s: ${show(sel)}`), { xml: last?.xml });
 }
 
+/**
+ * Swipe the screen up until `sel` is on screen, at most `maxSwipes` times, as a person scrolls to a button below
+ * the fold (WP-0051: the location form grew a Google Maps link box, so Confirm sits past a phone's bottom edge).
+ * Returns quietly when it is still missing; the following tap() reports it with the screen as evidence.
+ */
+export async function scrollIntoView(sel, maxSwipes = 4) {
+  for (let swipe = 0; ; ) {
+    const s = await screen().catch(() => null);
+    if (s?.nodes.some((n) => matches(n, sel))) return;
+    if (s && await dismissSystemDialog(s.nodes, show(sel))) continue;
+    if (swipe++ >= maxSwipes) return;
+    await adb("shell", "input", "swipe", "540", "1800", "540", "900", "400");
+    await sleep(1500);                                              // let the scroll settle on a slow device
+  }
+}
+
 export async function tap(sel, timeoutMs) {
   const { node } = await waitFor(sel, timeoutMs);
   await adb("shell", "input", "tap", String(node.cx), String(node.cy));

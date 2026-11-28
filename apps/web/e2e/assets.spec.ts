@@ -45,7 +45,7 @@ async function fillDeed(page: Page, ltd: string, holder: string) {
   await page.getByLabel("ເລກທີໃບຕາດິນ *").fill(ltd);
   await page.getByLabel("ບາໂຄດ").fill(`LA-E2E-${RECORD}`);
   await page.getByLabel("ເລກທີອອກ").fill(`${RECORD}/2015`);
-  await page.getByLabel("ວັນທີອອກ").fill("2015-03-01");
+  await page.getByLabel("ວັນທີອອກ").fill("01/03/2015");
   await page.getByTestId("person-0").getByLabel("ຊື່ຕາມທີ່ພິມໃນໃບຕາດິນ *").fill(holder);
   await page.getByRole("button", { name: "ເພີ່ມຄູ່ສົມລົດ ຫຼື ເຈົ້າຂອງຮ່ວມ" }).click();
   await page.getByTestId("person-1").getByLabel("ຊື່ຕາມທີ່ພິມໃນໃບຕາດິນ").fill("ທ້າວ ສາມີ ທົດສອບ");

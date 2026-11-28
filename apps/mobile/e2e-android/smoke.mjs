@@ -5,7 +5,7 @@
  *
  *   node e2e-android/smoke.mjs        (emulator booted, APK installed, API reachable at 10.0.2.2:8000)
  */
-import { adb, dismissSystemDialog, evidence, notes, PKG, screen, tap, tapUntil, textWithin, waitFor } from "./driver.mjs";
+import { adb, dismissSystemDialog, evidence, notes, PKG, screen, scrollIntoView, tap, tapUntil, textWithin, waitFor } from "./driver.mjs";
 
 const VIENTIANE = { lat: "17.9757", lon: "102.6331" };
 const MAX_GPS_RETRIES = 3;
@@ -79,6 +79,7 @@ try {
 
   await step("accepting the suggestion, then confirming, records the GPS location", async () => {
     await tap({ id: "accept" });                                   // fills province / district / village (a suggestion)
+    await scrollIntoView({ id: "confirm" });                       // below the fold since the Maps-link box (WP-0051)
     await tap({ id: "confirm" });                                  // the person confirms (two steps, as on the web)
     // The confirmation renders below the button, at or past the bottom edge on a phone, and uiautomator reports only
     // what is on screen (run 42093087033 saw the heading but not the record below it). Scroll until the record
