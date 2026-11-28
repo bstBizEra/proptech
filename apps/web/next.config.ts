@@ -7,6 +7,8 @@ const apiOrigin = process.env.API_ORIGIN ?? "http://localhost:8000";
 const config: NextConfig = {
   transpilePackages: ["@proptech/api-client", "@proptech/i18n"],
   poweredByHeader: false,
+  // `next upgrade --agent=security` keeps this app on patched releases (WP-0050).
+  experimental: { agentUpgrade: "security" },
   // The valuation desk moved from /admin to /valuer (WP-0030); old links and bookmarks still land.
   async redirects() {
     return [
