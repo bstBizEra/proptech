@@ -1,30 +1,45 @@
 @import "tailwindcss";
 
+/* BizProp+ brand kit (D:\Works\BizProp+\Brandkits): BizBlue #0B3D91, PropGreen #1B8F5A,
+   BizGold #D4AF37, Stone #F4F6F8, Slate #2E3A46. Contrast pairs checked to WCAG 2.2 AA (WP-0048). */
 :root {
-  --pt-bg: #f7f8fa;
+  --pt-bg: #f4f6f8;          /* Stone */
   --pt-surface: #ffffff;
-  --pt-ink: #16202c;
-  --pt-muted: #5b6878;
-  --pt-line: #d8dee6;
-  --pt-brand: #0f5c8c;
+  --pt-ink: #1f2a36;         /* Slate, deepened for body text: 14.6:1 on surface */
+  --pt-muted: #56636f;       /* 6.2:1 on surface, 5.7:1 on bg */
+  --pt-line: #dde3ea;        /* hairlines and card edges (decorative) */
+  --pt-control: #8a96a3;     /* input and select edges: 3:1 on surface (WCAG 1.4.11) */
+  --pt-brand: #0b3d91;       /* BizBlue: 10:1 with white text */
+  --pt-brand-hover: #082f70;
   --pt-brand-ink: #ffffff;
-  --pt-accent: #c8102e;
-  --pt-warn-bg: #fff6e0;
-  --pt-ok-bg: #e7f6ec;
-  --pt-font: "Noto Sans Lao", "Noto Sans Lao UI", "Phetsarath OT", "Saysettha OT", system-ui, sans-serif;
+  --pt-brand-tint: #e6edf8;  /* hover wash for quiet controls */
+  --pt-green: #1b8f5a;       /* PropGreen: fills, icons, map graphics only (4.1:1) */
+  --pt-green-ink: #146c44;   /* success text: 6.5:1 */
+  --pt-accent: #d4af37;      /* BizGold: decoration only (2.1:1), never text */
+  --pt-warn-bg: #fff4dc;
+  --pt-ok-bg: #e5f3eb;
+  --pt-font: var(--font-montserrat), var(--font-noto-lao), "Noto Sans Lao", "Phetsarath OT", "Saysettha OT", system-ui, sans-serif;
+  --pt-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  color-scheme: light;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --pt-bg: #0f151c;
-    --pt-surface: #17202a;
-    --pt-ink: #e6edf3;
-    --pt-muted: #9aa8b6;
-    --pt-line: #2a3644;
-    --pt-brand: #4ea3d8;
-    --pt-brand-ink: #0b1218;
+    --pt-bg: #0d1520;
+    --pt-surface: #152030;
+    --pt-ink: #e7ecf2;
+    --pt-muted: #a3b0be;
+    --pt-line: #273446;
+    --pt-control: #5c6b7c;
+    --pt-brand: #8eb1ee;
+    --pt-brand-hover: #a9c4f3;
+    --pt-brand-ink: #0a1730;
+    --pt-brand-tint: #1c2b42;
+    --pt-green: #4cc28a;
+    --pt-green-ink: #7fd6aa;
     --pt-warn-bg: #3a2f12;
     --pt-ok-bg: #12301d;
+    color-scheme: dark;
   }
 }
 
@@ -33,4 +48,43 @@ body {
   color: var(--pt-ink);
   font-family: var(--pt-font);
   line-height: 1.6; /* Lao stacked vowels and tone marks need vertical room */
+  caret-color: var(--pt-brand);
+  accent-color: var(--pt-brand);
+  -webkit-tap-highlight-color: transparent;
+}
+
+::selection { background: var(--pt-brand); color: var(--pt-brand-ink); }
+
+h1, h2, h3 { text-wrap: balance; letter-spacing: -0.01em; }
+
+a { text-underline-offset: 3px; text-decoration-thickness: 1px; }
+
+table, time, [data-numeric] { font-variant-numeric: tabular-nums; }
+
+/* One focus treatment for every control; keyboard only. */
+:focus-visible {
+  outline: 2px solid var(--pt-brand);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* Press feedback (Emil Kowalski: 0.97, 160 ms, strong ease-out); colour changes at 150 ms. */
+button, a, summary, select {
+  transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease,
+    transform 160ms var(--pt-ease-out);
+}
+button:not(:disabled):active, a[class*="rounded"]:active, summary:active {
+  transform: scale(0.97);
+}
+button:disabled, [aria-disabled="true"] { cursor: not-allowed; }
+
+/* Hover only where a pointer can hover, so taps on touch screens do not stick. */
+@media (hover: hover) and (pointer: fine) {
+  [class~="bg-[var(--pt-brand)]"]:not(:disabled):hover { background-color: var(--pt-brand-hover); }
+  [class~="border-[var(--pt-line)]"]:is(button, a):not(:disabled):hover,
+  [class~="border-[var(--pt-brand)]"]:is(button, a):not(:disabled):hover { background-color: var(--pt-brand-tint); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button:not(:disabled):active, a[class*="rounded"]:active, summary:active { transform: none; }
 }

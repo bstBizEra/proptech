@@ -1,0 +1,54 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0048
+stage: 8
+objective: "The web app looks and reads as BizProp+ (formerly PropTech by BST): brand colours, Montserrat and Noto Sans Lao, the B+ mark in the header and browser tab, and consistent press, hover, focus and disabled states."
+outcome: "Every screen uses the brand palette through the existing --pt-* tokens; text in Lao and Latin renders in shipped fonts instead of whatever the PC has; controls give the same feedback everywhere."
+problem: "The web app still showed the PropTech name, a generic blue (#0f5c8c) and a red accent that are not in the BizProp+ brand kit (D:\\Works\\BizProp+\\Brandkits, operator-provided). Lao text used the first locally installed font, so it rendered differently per PC. Buttons and links had no press or hover feedback, no visible focus style beyond the browser default, and header links were underlined text."
+scope:
+  in:
+    - "apps/web/app/globals.css: --pt-* tokens mapped to BizBlue #0B3D91, PropGreen #1B8F5A, BizGold #D4AF37, Stone #F4F6F8, Slate #2E3A46 (light and dark), contrast-checked; focus ring, selection, caret, accent-color, link underline offset, press (scale 0.97, 160 ms), hover gated to fine pointers, disabled cursor, reduced motion"
+    - "apps/web/app/layout.tsx: Montserrat + Noto Sans Lao via next/font (self-hosted at build), BizProp+ mark and wordmark in the header, page title"
+    - "apps/web/app/icon.svg and public/brand/bizprop-mark.svg: the B+ mark from the brand kit (3 KB vector)"
+    - "apps/web/components/AuthStatus.tsx: header navigation as tabs with the current page marked (aria-current), no underlines"
+    - "apps/web/components/LocationMap.tsx: map boundary and selection colours to the brand (WebGL cannot read CSS tokens)"
+  out:
+    - "Layout, copy, flows and information architecture of each screen (polish, not redesign)"
+    - "The 1.9 MB horizontal/vertical logo SVGs from the brand kit: they embed a raster image; the header typesets the wordmark in Montserrat Bold as the kit's Typography panel does"
+    - "Mobile app (apps/mobile) branding"
+    - "Consolidating the duplicated primary/secondary button class strings into a shared component"
+requirements: []
+risks:
+  - "RISK: brand green #1B8F5A is 4.1:1 on white, below 4.5:1 for body text - used only for fills, icons and map graphics (3:1 rule); success text keeps a darker token"
+  - "RISK: BizGold #D4AF37 is 2.1:1 on white - decorative only (the + in the wordmark), never text or a control boundary"
+  - "RISK: next/font downloads the fonts at build time - CI and local builds need network; the dev server caches them"
+authority:
+  risk_class: R1
+  grant: "Operator request 2026-11-29 (this session): polish the bProp+ interface with ui-ux-pro-max and Emil Kowalski's design rules, then impeccable, to the brand kit in D:\\Works\\BizProp+\\Brandkits; operator chose to keep the change on the checked-out branch. Reversible: git revert; no data, API or schema change."
+  protected_surfaces_touched: []
+roles:
+  proposer: "Product Strategist (operator request, relayed)"
+  implementer: "Implementation Agent (this runtime)"
+  reviewer: "Deterministic gates: web typecheck and unit tests; Playwright E2E where the stack runs; screenshots at 1440x900 and 390x844 before and after"
+  verifier: "CI on the pushed revision"
+  conflict_analysis: "Single runtime; independent ballot not available - tests, screenshots and CI stand in, recorded as such."
+dependencies:
+  - ref: "WP-0047 Windows run and asset source (same branch, open PR)"
+    status: MET
+budget:
+  timebox: "one round"
+  retry_limit: 1
+  circuit_breaker: "If typecheck, tests or E2E fail because of this change and one fix does not clear them, revert the change and report"
+acceptance_criteria:
+  - "Header shows the B+ mark and BizProp+ wordmark; the tab title and icon are BizProp+"
+  - "No #0f5c8c or #c8102e left in apps/web source; all colours come from tokens (map paints excepted, set to brand values)"
+  - "Text and controls meet WCAG 2.2 AA contrast in light and dark; focus is visible on every control"
+  - "Buttons and links give press feedback; hover changes only on fine pointers; prefers-reduced-motion removes the scale"
+  - "web typecheck and unit tests pass; no E2E selector or behaviour changes"
+evidence_obligations:
+  - "Before/after screenshots; local typecheck and test totals; CI run id on the pushed revision"
+rollback: "git revert of the WP-0048 commit; no data or schema to undo"
+completion_conditions:
+  - "Acceptance criteria pass on the pushed revision with all CI jobs green"
+invalidation_conditions:
+  - "A new screen that hard-codes colours instead of the --pt-* tokens"
+status: IN_PROGRESS

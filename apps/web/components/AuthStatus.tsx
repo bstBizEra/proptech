@@ -10,37 +10,52 @@ import { isPlatformAdmin, isValuationOfficer, useMe } from "./useMe";
 export function AuthStatus() {
   const [lang, setLang] = useLang();
   const { me } = useMe();
-  const pathname = usePathname();
+  const pathname = usePathname() || "/";
 
+  // Header tab: the current section is marked for sighted and screen-reader users alike.
+  const tab = (href: string) => {
+    const current = pathname === href || pathname.startsWith(`${href}/`);
+    return {
+      href,
+      "aria-current": current ? ("page" as const) : undefined,
+      className: `rounded-md px-3 py-1.5 font-medium hover:bg-[var(--pt-brand-tint)] ${
+        current ? "bg-[var(--pt-brand-tint)] text-[var(--pt-brand)]" : "text-[var(--pt-muted)] hover:text-[var(--pt-ink)]"}`,
+    };
+  };
+
+  const bell = tab("/notifications");
+
+  // `contents` lets the two groups join the header row: on phones the tabs drop to their own
+  // scrollable row under the logo instead of wrapping the header into three lines.
   return (
-    <div className="flex items-center gap-2 text-sm">
-      <button type="button" aria-label="Switch language" onClick={() => setLang(lang === "lo" ? "en" : "lo")}
-        className="rounded-md border border-[var(--pt-line)] px-3 py-1.5">
-        {t(lang, "language")}
-      </button>
-      {me === undefined ? null : me ? (
-        <>
-          {isPlatformAdmin(me) && (
-            <a href="/admin" data-testid="admin-link" className="rounded-md px-3 py-1.5 underline">{t(lang, "navAdmin")}</a>
-          )}
-          {isValuationOfficer(me) && (
-            <a href="/valuer" data-testid="valuer-link" className="rounded-md px-3 py-1.5 underline">{t(lang, "navValuer")}</a>
-          )}
-          <NotificationsBell lang={lang} />
-          <a href="/assets" data-testid="assets-link" className="rounded-md px-3 py-1.5 underline">{t(lang, "navAssets")}</a>
-          <a href="/organizations" className="rounded-md px-3 py-1.5 underline">{t(lang, "navOrganizations")}</a>
-          <a href="/profile" className="rounded-md px-3 py-1.5 underline">{t(lang, "navProfile")}</a>
-          <a href="/account" data-testid="account-link" className="rounded-md px-3 py-1.5 underline">{t(lang, "account")}</a>
+    <div className="contents text-sm">
+      {me ? (
+        <div className="order-last -mx-4 flex w-[calc(100%+2rem)] gap-1 overflow-x-auto whitespace-nowrap px-4 py-1 md:order-none md:mx-0 md:ml-auto md:w-auto md:overflow-visible md:p-0">
+          {isPlatformAdmin(me) && <a {...tab("/admin")} data-testid="admin-link">{t(lang, "navAdmin")}</a>}
+          {isValuationOfficer(me) && <a {...tab("/valuer")} data-testid="valuer-link">{t(lang, "navValuer")}</a>}
+          <a {...tab("/assets")} data-testid="assets-link">{t(lang, "navAssets")}</a>
+          <a {...tab("/organizations")}>{t(lang, "navOrganizations")}</a>
+          <a {...tab("/profile")}>{t(lang, "navProfile")}</a>
+          <a {...tab("/account")} data-testid="account-link">{t(lang, "account")}</a>
+          <NotificationsBell lang={lang} className={bell.className} current={bell["aria-current"]} />
+        </div>
+      ) : null}
+      <div className="flex items-center gap-1">
+        <button type="button" aria-label="Switch language" onClick={() => setLang(lang === "lo" ? "en" : "lo")}
+          className="rounded-md border border-[var(--pt-line)] px-3 py-1.5">
+          {t(lang, "language")}
+        </button>
+        {me === undefined ? null : me ? (
           <form method="post" action="/auth/logout">
             <button type="submit" className="rounded-md border border-[var(--pt-line)] px-3 py-1.5">{t(lang, "signOut")}</button>
           </form>
-        </>
-      ) : (
-        <a href={`/auth/login?returnTo=${encodeURIComponent(pathname || "/")}&lang=${lang}`}
-          className="rounded-md bg-[var(--pt-brand)] px-3 py-1.5 font-medium text-[var(--pt-brand-ink)]">
-          {t(lang, "signIn")}
-        </a>
-      )}
+        ) : (
+          <a href={`/auth/login?returnTo=${encodeURIComponent(pathname)}&lang=${lang}`}
+            className="rounded-md bg-[var(--pt-brand)] px-3 py-1.5 font-semibold text-[var(--pt-brand-ink)]">
+            {t(lang, "signIn")}
+          </a>
+        )}
+      </div>
     </div>
   );
 }
