@@ -1,0 +1,58 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0055
+stage: 8
+objective: "The public site feels finished and easy to follow: purposeful motion, the four steps of a record read as one linked journey, map backgrounds respond to the pointer, and visitors find About us, Services, Projects and Contact us in Lao and English."
+outcome: "Scroll reveals with a short stagger, card lift under a fine pointer, smooth anchor scrolling; a sticky step bar on the home page that links to each step, marks the step in view and fills with reading progress; map backgrounds that ease toward the pointer; four public pages (/about, /services, /projects, /contact) with header tabs for signed-out visitors and a shared footer."
+problem: "The operator asked for animation that makes the design look more professional, a journey linking each step, background movement on mouse over, and About us, Contact us, Projects and more mock-up pages."
+scope:
+  in:
+    - "apps/web/components/Site.tsx: shared wordmark, page header, footer, public page list, useReveal (below-the-fold elements only; nothing hidden without JavaScript or under reduced motion)"
+    - "apps/web/components/PublicPages.tsx and app/{about,services,projects,contact}/page.tsx"
+    - "apps/web/components/Landing.tsx: Journey step bar (scroll work batched to one frame, transform only), step anchors, reveals, shared footer, Coming next links to Projects"
+    - "apps/web/components/MapBackdrop.tsx: pointer drift (lerp per frame, transform only, fine pointers only, off under reduced motion; layer oversized so no edge shows)"
+    - "apps/web/components/AuthStatus.tsx: public page tabs for signed-out visitors"
+    - "apps/web/app/globals.css: reveal, lift and smooth-scroll rules, each with a reduced-motion path"
+    - "packages/i18n: 71 Lao and English messages; Lao review package rebuilt (1021 rows)"
+    - "apps/web/e2e/public-pages.spec.ts: header tabs, example and preview labels, contact not sent, journey links"
+  out:
+    - "A working contact channel (PRODUCT.md open decision): the form keeps the message on the page and says it was not sent"
+    - "Real projects, figures, partners or prices: the projects are labelled examples, nothing is for sale"
+    - "Native-speaker review of the new Lao texts (WP-0044 review package)"
+    - "The mobile app (web public site only)"
+requirements: []
+risks:
+  - "RISK: the contact preview read as a working form - a note above it and a status after Send say nothing was sent"
+  - "RISK: example projects read as real offers - each card and the page note say Example; status follows the stage (no sales while planning)"
+  - "RISK: motion causes discomfort - every reveal, lift, drift and smooth scroll has a reduced-motion path; hover effects only on fine pointers"
+authority:
+  risk_class: R1
+  grant: "Operator request 2026-11-29 (this session, /emil-design-eng): add animation for a more professional look, a journey linking each step, background movement on mouse over, and About us, Contact us, Projects and more mock-up pages. Reversible: git revert."
+  protected_surfaces_touched: []
+roles:
+  proposer: "Product Strategist (operator request, relayed)"
+  implementer: "Implementation Agent (this runtime)"
+  reviewer: "Deterministic gates: web typecheck, web and i18n unit tests, Lao review check, production build, CDP font check and overflow check on the public pages at 1440 and 390 in Lao and English, public-pages, auth, login-language and location-picker e2e"
+  verifier: "CI on the pushed revision"
+  conflict_analysis: "Single runtime; CI stands in for an independent ballot."
+dependencies:
+  - ref: "WP-0052 landing page; WP-0053 map backgrounds"
+    status: MET
+budget:
+  timebox: "one round"
+  retry_limit: 1
+  circuit_breaker: "If CI fails because of this change and one fix does not clear it, revert and report"
+acceptance_criteria:
+  - "Signed-out header links to the four public pages; each opens with its heading in Lao and English"
+  - "The step bar links to each step and marks the one in view"
+  - "Projects carry the Example label; the contact form reports that nothing was sent"
+  - "No horizontal overflow at 390; every text element in Montserrat or Noto Sans Lao"
+  - "All CI jobs green on the pushed revision"
+evidence_obligations:
+  - "Captures per page, language and width; font and overflow output; local test totals; CI run id"
+rollback: "git revert of the WP-0055 commit"
+completion_conditions:
+  - "Acceptance criteria pass on the pushed revision with all CI jobs green"
+invalidation_conditions:
+  - "A public page states a figure, partner, price or capability that PRODUCT.md does not support"
+  - "The contact form sends personal data anywhere before a channel and its privacy terms are decided"
+status: IN_PROGRESS

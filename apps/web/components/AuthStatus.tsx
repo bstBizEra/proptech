@@ -4,6 +4,7 @@ import { t } from "@proptech/i18n";
 import { usePathname } from "next/navigation";
 
 import { NotificationsBell } from "./NotificationsBell";
+import { PUBLIC_PAGES } from "./Site";
 import { useLang } from "./useLang";
 import { isPlatformAdmin, isValuationOfficer, useMe } from "./useMe";
 
@@ -38,6 +39,11 @@ export function AuthStatus() {
           <a {...tab("/profile")}>{t(lang, "navProfile")}</a>
           <a {...tab("/account")} data-testid="account-link">{t(lang, "account")}</a>
           <NotificationsBell lang={lang} className={bell.className} current={bell["aria-current"]} />
+        </div>
+      ) : me === null ? (
+        // Signed out: the public pages, in the same scrollable row on phones (WP-0055).
+        <div className="order-last -mx-4 flex w-[calc(100%+2rem)] gap-1 overflow-x-auto whitespace-nowrap px-4 py-1 md:order-none md:mx-0 md:ml-auto md:w-auto md:overflow-visible md:p-0">
+          {PUBLIC_PAGES.map(([href, key]) => <a key={href} {...tab(href)}>{t(lang, key)}</a>)}
         </div>
       ) : null}
       <div className="flex items-center gap-1">

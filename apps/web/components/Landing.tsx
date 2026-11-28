@@ -1,9 +1,10 @@
 "use client";
 
 import { t, type MessageKey } from "@proptech/i18n";
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { MapBackdrop } from "./MapBackdrop";
+import { delay, SiteFooter, useReveal, Wordmark } from "./Site";
 import { useLang } from "./useLang";
 import { useMe } from "./useMe";
 
@@ -29,15 +30,6 @@ function Check() {
       <circle cx="8" cy="8" r="7" fill="currentColor" opacity="0.14" />
       <path d="M4.6 8.3l2.2 2.2 4.6-4.9" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
-  );
-}
-
-function Wordmark({ suffix }: { suffix?: string }) {
-  return (
-    <span className="font-bold tracking-tight">
-      <span className="text-[var(--pt-brand)]">Biz</span><span className="text-[var(--pt-green-ink)]">Prop</span>
-      <span className="text-[var(--pt-accent)]">+</span>{suffix && <span className="ml-2 font-semibold text-[var(--pt-ink)]">{suffix}</span>}
-    </span>
   );
 }
 
@@ -94,6 +86,55 @@ function ValuationSheet({ m }: { m: (k: MessageKey) => string }) {
   );
 }
 
+const STEPS = ["landStep1Title", "landStep2Title", "landStep3Title", "landStep4Title"] as const;
+
+/**
+ * The four steps as one journey (WP-0055): a bar that stays in view while the steps scroll past, links to
+ * each step, marks the one being read and fills its line with reading progress. Scroll work is batched to
+ * one frame and writes a transform, never layout.
+ */
+function Journey({ m }: { m: (k: MessageKey) => string }) {
+  const [current, setCurrent] = useState(-1);
+  const fill = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    const els = STEPS.map((_, i) => document.getElementById(`step-${i + 1}`)).filter((e): e is HTMLElement => !!e);
+    if (els.length < 2) return;
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const mid = innerHeight * 0.45, tops = els.map((e) => e.getBoundingClientRect().top);
+      setCurrent(tops.reduce((idx, top, i) => (top < mid ? i : idx), -1));
+      const progress = Math.min(1, Math.max(0, (mid - tops[0]!) / (tops[tops.length - 1]! - tops[0]!)));
+      if (fill.current) fill.current.style.transform = `scaleX(${progress})`;
+    };
+    const queue = () => { if (!raf) raf = requestAnimationFrame(update); };
+    update();
+    addEventListener("scroll", queue, { passive: true });
+    addEventListener("resize", queue);
+    return () => { removeEventListener("scroll", queue); removeEventListener("resize", queue); cancelAnimationFrame(raf); };
+  }, []);
+  return (
+    <nav aria-label={m("howJourney")} className="sticky top-0 z-10 -mx-4 border-b border-[var(--pt-line)] bg-[var(--pt-surface)] px-4 py-3">
+      <ol className="relative grid grid-cols-4 gap-2">
+        <span aria-hidden="true" className="absolute inset-x-[12.5%] top-[15px] h-0.5 rounded-full bg-[var(--pt-line)]" />
+        <span aria-hidden="true" ref={fill} className="absolute inset-x-[12.5%] top-[15px] h-0.5 origin-left rounded-full bg-[var(--pt-green)] transition-transform duration-150 ease-linear"
+          style={{ transform: "scaleX(0)" }} />
+        {STEPS.map((key, i) => (
+          <li key={key} className="relative flex justify-center">
+            <a href={`#step-${i + 1}`} aria-current={i === current ? "step" : undefined} className="flex flex-col items-center gap-1.5 rounded-md px-1 text-center">
+              <span className={`grid h-8 w-8 place-items-center rounded-full border-2 text-sm font-bold tabular-nums transition-[background-color,border-color,color] duration-200 ${
+                i <= current ? "border-[var(--pt-brand)] bg-[var(--pt-brand)] text-[var(--pt-brand-ink)]" : "border-[var(--pt-control)] bg-[var(--pt-surface)] text-[var(--pt-muted)]"}`}>
+                {i + 1}
+              </span>
+              <span className={`hidden max-w-[14rem] text-xs font-medium leading-snug sm:block ${i === current ? "text-[var(--pt-ink)]" : "text-[var(--pt-muted)]"}`}>{m(key)}</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </nav>
+  );
+}
+
 /** A real app screen, focal-cropped at 2x; never shown wider than its CSS size, so its text stays sharp. */
 function Shot({ src, alt, w, h }: { src: string; alt: string; w: number; h: number }) {
   return (
@@ -109,6 +150,7 @@ export function Landing() {
   const registerHref = me ? "/assets/new" : `/auth/login?returnTo=${encodeURIComponent("/assets/new")}&lang=${lang}`;
   const primary = "inline-flex items-center justify-center rounded-md bg-[var(--pt-brand)] px-5 py-3 font-semibold text-[var(--pt-brand-ink)]";
   const section = "mx-auto w-full max-w-6xl px-4";
+  useReveal();
 
   return (
     <main className="flex flex-col">
@@ -137,8 +179,9 @@ export function Landing() {
         <MapBackdrop variant="grid" />
         <div className={`${section} flex flex-col gap-14`}>
           <h2 id="how-title" className="max-w-2xl text-3xl font-bold tracking-tight">{m("landHowTitle")}</h2>
+          <Journey m={m} />
 
-          <div className="grid items-center gap-8 md:grid-cols-12">
+          <div id="step-1" data-reveal className="grid scroll-mt-28 items-center gap-8 md:grid-cols-12">
             <div className="flex flex-col gap-3 md:col-span-5">
               <h3 className="text-2xl font-semibold"><span className="tabular-nums text-[var(--pt-green-ink)]">1.</span> {m("landStep1Title")}</h3>
               <p className="text-[var(--pt-muted)]">{m("landStep1Body")}</p>
@@ -146,7 +189,7 @@ export function Landing() {
             <div className="md:col-span-7"><Shot src="/landing/screen-deed.png" alt={m("landShotDeedAlt")} w={483} h={485} /></div>
           </div>
 
-          <div className="grid items-center gap-8 md:grid-cols-12">
+          <div id="step-2" data-reveal className="grid scroll-mt-28 items-center gap-8 md:grid-cols-12">
             <div className="md:order-2 flex flex-col gap-3 md:col-span-5">
               <h3 className="text-2xl font-semibold"><span className="tabular-nums text-[var(--pt-green-ink)]">2.</span> {m("landStep2Title")}</h3>
               <p className="text-[var(--pt-muted)]">{m("landStep2Body")}</p>
@@ -155,8 +198,8 @@ export function Landing() {
           </div>
 
           <div className="grid gap-10 border-t border-[var(--pt-line)] pt-10 md:grid-cols-2">
-            {([["3.", "landStep3Title", "landStep3Body"], ["4.", "landStep4Title", "landStep4Body"]] as const).map(([n, title, body]) => (
-              <div key={n} className="flex flex-col gap-3">
+            {([["3.", "landStep3Title", "landStep3Body"], ["4.", "landStep4Title", "landStep4Body"]] as const).map(([n, title, body], i) => (
+              <div key={n} id={`step-${i + 3}`} data-reveal style={delay(i)} className="flex scroll-mt-28 flex-col gap-3">
                 <h3 className="text-2xl font-semibold"><span className="tabular-nums text-[var(--pt-green-ink)]">{n}</span> {m(title)}</h3>
                 <p className="text-[var(--pt-muted)]">{m(body)}</p>
               </div>
@@ -171,8 +214,8 @@ export function Landing() {
         <div className={`${section} grid gap-10 md:grid-cols-12`}>
           <h2 id="trust-title" className="text-3xl font-bold tracking-tight md:col-span-4">{m("landTrustTitle")}</h2>
           <ul className="grid gap-x-10 gap-y-6 sm:grid-cols-2 md:col-span-8">
-            {(["landTrust1", "landTrust2", "landTrust3", "landTrust4"] as const).map((k) => (
-              <li key={k} className="flex gap-3 border-t border-current/25 pt-4 text-lg">
+            {(["landTrust1", "landTrust2", "landTrust3", "landTrust4"] as const).map((k, i) => (
+              <li key={k} data-reveal style={delay(i)} className="flex gap-3 border-t border-current/25 pt-4 text-lg">
                 <span aria-hidden="true" className="mt-2 h-2.5 w-2.5 shrink-0 rounded-[2px] bg-[var(--pt-accent)]" />
                 <span>{m(k)}</span>
               </li>
@@ -188,8 +231,8 @@ export function Landing() {
         <h2 id="who-title" className="max-w-2xl text-3xl font-bold tracking-tight">{m("landWhoTitle")}</h2>
         <div className="grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
           {([["landWhoOwners", "landWhoOwnersBody", false], ["landWhoCompanies", "landWhoCompaniesBody", false],
-            ["landWhoValuers", "landWhoValuersBody", false], ["landWhoBanks", "landWhoBanksBody", true]] as const).map(([title, body, soon]) => (
-            <div key={title} className="flex flex-col gap-2 border-t-2 border-[var(--pt-brand)] pt-4">
+            ["landWhoValuers", "landWhoValuersBody", false], ["landWhoBanks", "landWhoBanksBody", true]] as const).map(([title, body, soon], i) => (
+            <div key={title} data-reveal style={delay(i)} className="flex flex-col gap-2 border-t-2 border-[var(--pt-brand)] pt-4">
               <h3 className="flex flex-wrap items-center gap-2 text-lg font-semibold">
                 {m(title)}
                 {soon && <span className="rounded-full border border-[var(--pt-control)] px-2 py-0.5 text-xs font-medium text-[var(--pt-muted)]">{m("landInPreparation")}</span>}
@@ -199,7 +242,7 @@ export function Landing() {
           ))}
         </div>
 
-        <div className="grid gap-6 rounded-lg border border-[var(--pt-line)] bg-[var(--pt-surface)] p-6 md:grid-cols-12 md:p-8">
+        <div data-reveal className="grid gap-6 rounded-lg border border-[var(--pt-line)] bg-[var(--pt-surface)] p-6 md:grid-cols-12 md:p-8">
           <h3 className="text-2xl font-bold tracking-tight md:col-span-5">{m("landInvestTitle")}</h3>
           <div className="flex flex-col gap-3 md:col-span-7">
             <p>{m("landInvestBody")}</p>
@@ -214,12 +257,15 @@ export function Landing() {
         <MapBackdrop variant="dots" />
         <MapBackdrop variant="scale" className="hidden md:block" />
         <div className={`${section} flex flex-col gap-8`}>
-          <h2 id="coming-title" className="text-3xl font-bold tracking-tight">{m("landComingTitle")}</h2>
+          <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
+            <h2 id="coming-title" className="text-3xl font-bold tracking-tight">{m("landComingTitle")}</h2>
+            <a href="/projects" className="font-semibold text-[var(--pt-brand)] underline-offset-4 hover:underline">{m("navProjects")}</a>
+          </div>
           <ul className="grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
             {([["Marketplace", "landComingMarket"], ["Development", "landComingDev"], ["Intelligence", "landComingIntel"],
               [m("landComingJobsTitle"), "landComingJobs"], [m("landComingDirectoryTitle"), "landComingDirectory"],
               [m("landComingVideoTitle"), "landComingVideo"]] as const).map(([name, body], i) => (
-              <li key={body} className="flex flex-col gap-2">
+              <li key={body} data-reveal style={delay(i)} className="flex flex-col gap-2">
                 <p className="flex flex-wrap items-center gap-2 text-lg">
                   {i < 3 ? <Wordmark suffix={name} /> : <span className="font-semibold">{name}</span>}
                   <span className="rounded-full bg-[var(--pt-bg)] px-2 py-0.5 text-xs font-medium text-[var(--pt-muted)]">{m("landComingBadge")}</span>
@@ -235,7 +281,7 @@ export function Landing() {
       <div className="relative isolate">
       <MapBackdrop variant="contours" />
       <section className={`${section} grid items-center gap-8 py-16 md:grid-cols-12 md:py-24`} aria-labelledby="close-title">
-        <div className="flex flex-col gap-5 md:col-span-6">
+        <div data-reveal className="flex flex-col gap-5 md:col-span-6">
           <h2 id="close-title" className="text-3xl font-bold leading-tight tracking-tight sm:text-4xl">{m("landCloseTitle")}</h2>
           <p className="text-lg text-[var(--pt-muted)]">{m("landCloseBody")}</p>
           <a href={registerHref} className={`${primary} self-start`}>{m("registerAsset")}</a>
@@ -248,19 +294,7 @@ export function Landing() {
       </section>
       </div>
 
-      <footer className="border-t border-[var(--pt-line)] py-8">
-        <div className={`${section} flex flex-col gap-3 text-sm text-[var(--pt-muted)] md:flex-row md:items-start md:justify-between md:gap-10`}>
-          <div className="flex flex-col gap-1">
-            <p className="text-base"><Wordmark /></p>
-            <p>{m("landFormerly")}</p>
-          </div>
-          <div className="flex max-w-xl flex-col gap-1">
-            <p>{m("registryDisclaimer")}</p>
-            <p>{m("landInvestNote")}</p>
-          </div>
-          <a href="/locate" className="font-medium text-[var(--pt-brand)] underline underline-offset-4">{m("landFindLocation")}</a>
-        </div>
-      </footer>
+      <SiteFooter />
     </main>
   );
 }

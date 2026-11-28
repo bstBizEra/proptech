@@ -1,8 +1,14 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+
 /**
  * Cartographic section backgrounds for the landing page (WP-0053): contour lines, a survey grid,
  * location pins with distances, a dotted map field, a north arrow and scale bar. Decorative only:
  * aria-hidden, no pointer events, faint strokes in brand tokens, faded away from text with a mask.
  * Shapes come from fixed maths (no randomness), so server and browser render the same SVG.
+ * Under a fine pointer the drawing drifts a few pixels against the pointer and eases back when it
+ * leaves (WP-0055): a lerp toward the target each frame, transform only, off under reduced motion.
  */
 
 type Variant = "contours" | "contours-light" | "grid" | "pins" | "dots" | "scale";
@@ -128,12 +134,40 @@ const MASK: Record<Variant, string> = {
   scale: "none",
 };
 
+/** How far each drawing drifts at the section's edge, in px: big shapes move more, fine ones less. */
+const DEPTH: Record<Variant, number> = { contours: 28, "contours-light": 22, grid: 12, pins: 18, dots: 16, scale: 10 };
+
 export function MapBackdrop({ variant, className = "" }: { variant: Variant; className?: string }) {
+  const layer = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = layer.current, host = el?.parentElement?.parentElement;
+    if (!el || !host || !matchMedia("(hover: hover) and (pointer: fine)").matches || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const depth = DEPTH[variant];
+    let tx = 0, ty = 0, x = 0, y = 0, raf = 0;
+    const tick = () => {
+      x += (tx - x) * 0.08; y += (ty - y) * 0.08;      // ease toward the pointer: momentum without a library
+      el.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0)`;
+      raf = Math.abs(tx - x) + Math.abs(ty - y) > 0.05 ? requestAnimationFrame(tick) : 0;
+    };
+    const kick = () => { if (!raf) raf = requestAnimationFrame(tick); };
+    const move = (e: PointerEvent) => {
+      const r = host.getBoundingClientRect();
+      tx = -((e.clientX - r.left) / r.width - 0.5) * depth;
+      ty = variant === "pins" ? 0 : -((e.clientY - r.top) / r.height - 0.5) * depth;
+      kick();
+    };
+    const leave = () => { tx = 0; ty = 0; kick(); };
+    host.addEventListener("pointermove", move);
+    host.addEventListener("pointerleave", leave);
+    return () => { host.removeEventListener("pointermove", move); host.removeEventListener("pointerleave", leave); cancelAnimationFrame(raf); };
+  }, [variant]);
+
   const art = { contours: <Contours />, "contours-light": <Contours light />, grid: <Grid />, pins: <Pins />, dots: <Dots />, scale: <Scale /> }[variant];
   return (
     <div aria-hidden="true" className={`pointer-events-none absolute inset-0 -z-10 ${variant === "pins" ? "bottom-auto h-16 md:h-[104px]" : ""} select-none overflow-hidden ${className}`}
       style={MASK[variant] === "none" ? undefined : { maskImage: MASK[variant], WebkitMaskImage: MASK[variant] }}>
-      {art}
+      {/* Oversized by the drift so moving never shows an edge. */}
+      <div ref={layer} className={`absolute will-change-transform ${variant === "pins" ? "inset-y-0 -inset-x-6" : "-inset-8"}`}>{art}</div>
     </div>
   );
 }

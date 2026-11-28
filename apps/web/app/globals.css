@@ -96,3 +96,22 @@ button:disabled, [aria-disabled="true"] { cursor: not-allowed; }
 
 /* MapLibre sets its own Helvetica stack on controls and attribution; keep the brand faces (WP-0053). */
 .maplibregl-map, .maplibregl-ctrl, .maplibregl-ctrl-attrib { font-family: var(--pt-font); }
+
+/* Public site (WP-0055): content below the fold fades up once as it enters the viewport (useReveal).
+   Marketing motion may run longer than UI motion; still ease-out, transform and opacity only. */
+[data-reveal="hide"] { opacity: 0; transform: translateY(16px); }
+[data-reveal="show"] {
+  opacity: 1; transform: none;
+  transition: opacity 560ms var(--pt-ease-out), transform 560ms var(--pt-ease-out);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+/* Cards that lead somewhere lift a little under a fine pointer. */
+@media (hover: hover) and (pointer: fine) {
+  .pt-lift { transition: transform 220ms var(--pt-ease-out), box-shadow 220ms var(--pt-ease-out), border-color 150ms ease; }
+  .pt-lift:hover { transform: translateY(-3px); box-shadow: 0 10px 24px -14px rgb(11 61 145 / 0.35); border-color: var(--pt-control); }
+}
+@media (prefers-reduced-motion: reduce) { .pt-lift:hover { transform: none; } }
+
+/* Step links glide to their step; instant under reduced motion. */
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
