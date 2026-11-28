@@ -80,7 +80,7 @@ button:disabled, [aria-disabled="true"] { cursor: not-allowed; }
 
 /* Hover only where a pointer can hover, so taps on touch screens do not stick. */
 @media (hover: hover) and (pointer: fine) {
-  [class~="bg-[var(--pt-brand)]"]:not(:disabled):hover { background-color: var(--pt-brand-hover); }
+  [class~="bg-[var(--pt-brand)]"]:is(button, a):not(:disabled):hover { background-color: var(--pt-brand-hover); }
   [class~="border-[var(--pt-line)]"]:is(button, a):not(:disabled):hover,
   [class~="border-[var(--pt-brand)]"]:is(button, a):not(:disabled):hover { background-color: var(--pt-brand-tint); }
 }
@@ -88,3 +88,8 @@ button:disabled, [aria-disabled="true"] { cursor: not-allowed; }
 @media (prefers-reduced-motion: reduce) {
   button:not(:disabled):active, a[class*="rounded"]:active, summary:active { transform: none; }
 }
+
+/* Landing (WP-0052): the example valuation sheet's rows settle in order once, on first view. */
+@keyframes land-settle { from { opacity: 0; transform: translateY(6px); } }
+.land-settle { animation: land-settle 280ms var(--pt-ease-out) both; }
+@media (prefers-reduced-motion: reduce) { .land-settle { animation: none; } }

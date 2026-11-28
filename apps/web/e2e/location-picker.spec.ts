@@ -49,7 +49,7 @@ async function clickMapAt(page: Page, lat: number, lon: number) {
 }
 
 test("cascading selection in Lao, then confirm without village data", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/locate");
   await expect(page.getByRole("heading", { name: "ເລືອກທີ່ຕັ້ງຊັບສິນ" })).toBeVisible();
   await page.getByLabel("ແຂວງ").selectOption({ label: "ຈຳປາສັກ" });
   await expect(page.getByLabel("ເມືອງ").locator("option")).toHaveCount(11); // placeholder + 10 districts
@@ -61,7 +61,7 @@ test("cascading selection in Lao, then confirm without village data", async ({ p
 
 test("map pick suggests, user accepts, then confirms", async ({ page }) => {
   const traced = recordReferenceTraffic(page);
-  await page.goto("/");
+  await page.goto("/locate");
   await page.getByRole("button", { name: "Switch language" }).click();
   await mapReady(page);
   await clickMapAt(page, 17.9757, 102.6331);
@@ -77,7 +77,7 @@ test("map pick suggests, user accepts, then confirms", async ({ page }) => {
 
 test("a refused location permission is explained instead of doing nothing (WP-0038)", async ({ page }) => {
   // No geolocation permission granted: the browser refuses, and the picker says so.
-  await page.goto("/");
+  await page.goto("/locate");
   await page.getByRole("button", { name: "ໃຊ້ທີ່ຕັ້ງຂອງຂ້ອຍ" }).click();
   await expect(page.getByTestId("locate-error")).toHaveText(/^BizProp\+ ບໍ່ໄດ້ຮັບອະນຸຍາດໃຫ້ໃຊ້ທີ່ຕັ້ງຂອງທ່ານ/);
 });
@@ -85,7 +85,7 @@ test("a refused location permission is explained instead of doing nothing (WP-00
 test("GPS position outside Laos is rejected with a message", async ({ page, context }) => {
   await context.grantPermissions(["geolocation"]);
   await context.setGeolocation({ latitude: 51.5, longitude: -0.12 });
-  await page.goto("/");
+  await page.goto("/locate");
   await page.getByRole("button", { name: "ໃຊ້ທີ່ຕັ້ງຂອງຂ້ອຍ" }).click();
   await expect(page.getByTestId("locate-error")).toHaveText("ຈຸດນີ້ຢູ່ນອກ ສປປ ລາວ.");
 });
@@ -93,7 +93,7 @@ test("GPS position outside Laos is rejected with a message", async ({ page, cont
 test("GPS inside Laos produces a suggestion and the confirm stays locked until accepted", async ({ page, context }) => {
   await context.grantPermissions(["geolocation"]);
   await context.setGeolocation(THAT_LUANG);
-  await page.goto("/");
+  await page.goto("/locate");
   await page.getByRole("button", { name: "ໃຊ້ທີ່ຕັ້ງຂອງຂ້ອຍ" }).click();
   await expect(page.getByTestId("suggestion")).toBeVisible();
   await expect(page.getByRole("button", { name: "ຢືນຢັນທີ່ຕັ້ງ" })).toBeDisabled();

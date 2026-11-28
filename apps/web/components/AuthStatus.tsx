@@ -51,7 +51,7 @@ export function AuthStatus() {
           </form>
         ) : (
           <a href={`/auth/login?returnTo=${encodeURIComponent(pathname)}&lang=${lang}`}
-            className="rounded-md bg-[var(--pt-brand)] px-3 py-1.5 font-semibold text-[var(--pt-brand-ink)]">
+            className="rounded-md border border-[var(--pt-brand)] px-3 py-1.5 font-semibold text-[var(--pt-brand)]">
             {t(lang, "signIn")}
           </a>
         )}
