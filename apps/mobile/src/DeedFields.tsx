@@ -4,7 +4,7 @@ import { Picker } from "@react-native-picker/picker";
 import { useState, type ReactNode } from "react";
 import { Pressable, Text, View, type KeyboardTypeOptions } from "react-native";
 
-import { Button, Check, Choice, Field, styles } from "./ui";
+import { Button, Check, Choice, DateField, Field, styles } from "./ui";
 
 /** One deed section; the optional ones start folded so the phone form stays short. */
 function Section({ title, testID, folded = false, children }: { title: string; testID: string; folded?: boolean; children: ReactNode }) {
@@ -22,12 +22,22 @@ function Section({ title, testID, folded = false, children }: { title: string; t
 }
 
 /** Lao land title deed Sections 01–08 (same draft and payload rules as the web form). */
-export function DeedFields({ value, onChange, lang }: { value: DeedDraft; onChange: (d: DeedDraft) => void; lang: Lang }) {
+export function DeedFields({ value, onChange, lang, suggested = {} }: {
+  value: DeedDraft; onChange: (d: DeedDraft) => void; lang: Lang;
+  /** Fields filled from the deed scan (WP-0051), keyed like the draft ("people.0" for names). */
+  suggested?: Record<string, "HIGH" | "LOW">;
+}) {
   const m = (k: MessageKey) => t(lang, k);
+  const ocrNote = (key: string) => suggested[key] === "LOW" ? m("ocrLowConfidence") : suggested[key] ? m("ocrSuggested") : null;
+  const note = (key: string) => { const n = ocrNote(key); return n ? <Text testID={`ocr-${key}`} style={styles.small}>{n}</Text> : null; };
   const text = (k: keyof DeedDraft, label: MessageKey, extra: { required?: boolean; hint?: string; keyboard?: KeyboardTypeOptions; date?: boolean } = {}) => (
-    <Field testID={`deed-${k}`} label={`${m(label)}${extra.required ? " *" : ""}`} value={value[k] as string}
-      onChangeText={(v) => onChange({ ...value, [k]: v })} keyboardType={extra.keyboard}
-      placeholder={extra.date ? "YYYY-MM-DD" : extra.hint} />
+    <>{extra.date ? (
+      <DateField testID={`deed-${k}`} label={`${m(label)}${extra.required ? " *" : ""}`} value={value[k] as string}
+        invalidText={m("dateInvalid")} onChange={(iso) => onChange({ ...value, [k]: iso })} />
+    ) : (
+      <Field testID={`deed-${k}`} label={`${m(label)}${extra.required ? " *" : ""}`} value={value[k] as string}
+        onChangeText={(v) => onChange({ ...value, [k]: v })} keyboardType={extra.keyboard} placeholder={extra.hint} />
+    )}{note(k)}</>
   );
   const setPerson = (i: number, patch: Partial<PersonDraft>) =>
     onChange({ ...value, people: value.people.map((p, j) => (j === i ? { ...p, ...patch } :
@@ -58,6 +68,7 @@ export function DeedFields({ value, onChange, lang }: { value: DeedDraft; onChan
           )}
           <Field testID={`p${i}-name`} label={`${m("nameAsPrinted")}${i === 0 ? " *" : ""}`} value={p.name_lo}
             onChangeText={(v) => setPerson(i, { name_lo: v })} />
+          {note(`people.${i}`)}
           <Field testID={`p${i}-en`} label={m("nameEnOptional")} value={p.name_en} onChangeText={(v) => setPerson(i, { name_en: v })} />
           {p.role !== "SPOUSE" && (
             <Field testID={`p${i}-share`} label={m("sharePct")} placeholder={m("shareHint")} value={p.share_pct}

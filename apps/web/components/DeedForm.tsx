@@ -4,6 +4,7 @@ import { ACQUISITION_METHODS, RIGHT_TYPES, type DeedDraft, type PersonDraft } fr
 import { t, type Lang, type MessageKey } from "@proptech/i18n";
 import type { ReactNode } from "react";
 
+import { DateInput } from "./DateInput";
 import { Field, inputClass } from "./Field";
 
 export { deedReady, emptyDeed, fromTitle, toPayload, type DeedDraft } from "@proptech/api-client";
@@ -17,13 +18,23 @@ function Section({ title, children, testId }: { title: string; children: ReactNo
   );
 }
 
-export function DeedForm({ value, onChange, lang }: { value: DeedDraft; onChange: (d: DeedDraft) => void; lang: Lang }) {
+export function DeedForm({ value, onChange, lang, suggested = {} }: {
+  value: DeedDraft; onChange: (d: DeedDraft) => void; lang: Lang;
+  /** Fields filled from the deed scan (WP-0051), keyed like the draft ("people.0" for names); marked until edited. */
+  suggested?: Record<string, "HIGH" | "LOW">;
+}) {
   const m = (k: MessageKey) => t(lang, k);
+  const ocrNote = (key: string) => suggested[key] === "LOW" ? m("ocrLowConfidence") : suggested[key] ? m("ocrSuggested") : undefined;
   const set = (k: keyof DeedDraft) => (e: { target: { value: string } }) => onChange({ ...value, [k]: e.target.value });
   const text = (k: keyof DeedDraft, label: MessageKey, extra: { type?: string; hint?: string; required?: boolean; inputMode?: "numeric" | "decimal" } = {}) => (
-    <Field id={`deed-${k}`} label={`${m(label)}${extra.required ? " *" : ""}`} hint={extra.hint}>
-      <input id={`deed-${k}`} className={inputClass} type={extra.type ?? "text"} inputMode={extra.inputMode}
-        value={value[k] as string} onChange={set(k)} required={extra.required} />
+    <Field id={`deed-${k}`} label={`${m(label)}${extra.required ? " *" : ""}`} hint={ocrNote(k) ?? extra.hint}>
+      {extra.type === "date" ? (
+        <DateInput id={`deed-${k}`} value={value[k] as string} required={extra.required} invalidText={m("dateInvalid")}
+          onChange={(iso) => onChange({ ...value, [k]: iso })} />
+      ) : (
+        <input id={`deed-${k}`} className={inputClass} type={extra.type ?? "text"} inputMode={extra.inputMode}
+          value={value[k] as string} onChange={set(k)} required={extra.required} />
+      )}
     </Field>
   );
   const setPerson = (i: number, patch: Partial<PersonDraft>) =>
@@ -57,7 +68,7 @@ export function DeedForm({ value, onChange, lang }: { value: DeedDraft; onChange
               </select>
             </Field>
           )}
-          <Field id={`p${i}-name`} label={`${m("nameAsPrinted")}${i === 0 ? " *" : ""}`}>
+          <Field id={`p${i}-name`} label={`${m("nameAsPrinted")}${i === 0 ? " *" : ""}`} hint={ocrNote(`people.${i}`)}>
             <input id={`p${i}-name`} className={inputClass} value={p.name_lo} onChange={(e) => setPerson(i, { name_lo: e.target.value })} />
           </Field>
           <Field id={`p${i}-en`} label={m("nameEnOptional")}>

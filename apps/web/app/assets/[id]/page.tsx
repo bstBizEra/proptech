@@ -1,5 +1,6 @@
 "use client";
 
+import { formatDate } from "@proptech/api-client";
 import type { AssetDetail } from "@proptech/api-client";
 import { displayName, t, type MessageKey } from "@proptech/i18n";
 import { useParams } from "next/navigation";
@@ -94,7 +95,7 @@ export default function AssetPage() {
               {row("barcode", ti.barcode)}
               {row("cadastralRef", ti.cadastral_ref)}
               {row("issueNumber", ti.issue_number)}
-              {row("issueDate", ti.issue_date)}
+              {row("issueDate", ti.issue_date ? formatDate(ti.issue_date) : null)}
               {row("authorityName", ti.authority_name_lo)}
               {row("rightType", m(`right_${ti.right_type}` as MessageKey))}
               {row("acquisitionMethod", ti.acquisition_method ? m(`acq_${ti.acquisition_method}` as MessageKey) : null)}

@@ -39,6 +39,7 @@ function Set-AppEnv {
     $env:S3_ENDPOINT = 'http://localhost:8333'
     foreach ($k in 'S3_BUCKET', 'S3_ACCESS_KEY', 'S3_SECRET_KEY', 'S3_ADMIN_ACCESS_KEY', 'S3_ADMIN_SECRET_KEY') { Set-Item "env:$k" $e[$k] }
     $env:CLAMD_HOST = 'localhost'
+    $env:OCR_URL = 'http://localhost:8884'   # self-hosted Lao OCR for deed capture (WP-0051)
     $env:APP_BASE_URL = 'http://localhost:3000'
     $env:API_ORIGIN = 'http://localhost:8000'
     $env:SESSION_SECRET = $e.SESSION_SECRET

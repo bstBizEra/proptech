@@ -1,9 +1,10 @@
 "use client";
 
-import { createReferenceApi, type AdminUnit, type PriceObservation, type ZoneMarket } from "@proptech/api-client";
+import { createReferenceApi, type AdminUnit, type PriceObservation, type ZoneMarket, formatDate } from "@proptech/api-client";
 import { displayName, t, type MessageKey } from "@proptech/i18n";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
+import { DateInput } from "@/components/DateInput";
 import { bff, errorKey, type ErrorKey } from "@/components/bff";
 import { DocumentsPanel, openDocument } from "@/components/DocumentsPanel";
 import { Field, inputClass, Notice } from "@/components/Field";
@@ -179,7 +180,7 @@ export default function MarketPage() {
               </select>
             </Field>
             <Field id="mk-date" label={`${m("observedOn")} *`}>
-              <input id="mk-date" type="date" className={inputClass} value={form.observed_on} onChange={set("observed_on")} />
+              <DateInput id="mk-date" value={form.observed_on} required invalidText={m("dateInvalid")} onChange={(iso) => set("observed_on")({ target: { value: iso } })} />
             </Field>
             <Field id="mk-contrib" label={`${m("contributor")} *`}>
               <input id="mk-contrib" className={inputClass} value={form.contributor} onChange={set("contributor")} />
@@ -201,7 +202,7 @@ export default function MarketPage() {
             <div className="flex flex-wrap items-start justify-between gap-2 text-sm">
               <div>
                 <p className="font-semibold">{money(o.unit_price, o.currency)} / m² · {o.zone_name_lo}</p>
-                <p>{m(`src_${o.source_class}` as MessageKey)} · {m(`basis_${o.price_basis}` as MessageKey)} · {o.observed_on} · {o.contributor}</p>
+                <p>{m(`src_${o.source_class}` as MessageKey)} · {m(`basis_${o.price_basis}` as MessageKey)} · {formatDate(o.observed_on)} · {o.contributor}</p>
                 <p className="break-all text-[var(--pt-muted)]">{o.source_reference}</p>
                 <p><strong data-testid="price-status">{m(`pv_${o.verification}` as MessageKey)}</strong>
                   {o.decision_reason && ` · ${o.decision_reason}`}</p>

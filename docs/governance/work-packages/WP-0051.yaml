@@ -1,0 +1,63 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0051
+stage: 8
+objective: "A person registering an asset can set its position from a Google Maps link or typed coordinates, fill the deed from a photo or PDF read by Lao OCR, and sees and types every date as dd/mm/yyyy, on web and mobile."
+outcome: "Section 2 takes a Google Maps link (full or short) or 'lat, long'; section 3 reads a deed image/PDF with self-hosted Tesseract (Lao + English) and fills empty fields as marked suggestions, then attaches the file to the deed; all dates show and enter as dd/mm/yyyy."
+problem: "Staff and owners capture positions by sharing them from Google Maps, but the picker only took map taps, GPS or lists. Deed fields were typed by hand from the paper deed (product charter P4: error-prone capture), and OCR of Sections 01-08 was open pending a data-processing decision (ROUND-0021). Dates showed in each browser's locale format (native date inputs, toLocaleString)."
+scope:
+  in:
+    - "API GET /api/v1/reference/maps-link (signed in): coordinates from full links offline; short links (maps.app.goo.gl, goo.gl/maps) followed with HEAD only, https only, Google hosts only on every hop, <= 4 hops, 5 s timeout, nothing stored or logged"
+    - "OCR service infrastructure/ocr (bst-ocr): Debian slim pinned by digest + tesseract-ocr lao/eng + poppler; stdlib HTTP server, <= 3 PDF pages at 300 dpi, temp files deleted per request, no content logged, non-root; compose service 'ocr' (Windows override publishes 8884); OCR_URL in scripts/local-windows.ps1"
+    - "API POST /api/v1/ocr/deed (signed in, ACTIVE): same checks as an upload (10 MB, type from bytes, no active PDF content, ClamAV when configured), 20 reads/hour/account, suggestions only (HIGH next to the printed label, LOW by shape), nothing stored"
+    - "Deed text extraction: tolerant of OCR tone-mark and ໍ+າ variants and Lao digits; real calendar dates only"
+    - "packages/api-client: dates.ts (formatDate, formatDateTime, parseDmy, maskDmy), geo.ts (parseLatLon, looksLikeMapsLink), applyDeedSuggestions (fills empty fields only), mapsLink/readDeed client calls, new error keys; OpenAPI contract and schema.d.ts regenerated"
+    - "Web: link/coordinates box in the location picker; DeedScan in registration (file attached as LAND_TITLE_DEED after create); OCR-filled fields marked until edited; DateInput (dd/mm/yyyy) replaces every type=date; when() and raw ISO dates print dd/mm/yyyy"
+    - "Mobile: same picker box (link reader passed in by the signed-in registration screen); DeedScan with camera/library/file via capture(); DateField for deed dates; when() prints dd/mm/yyyy"
+    - "i18n: 20 new Lao and English messages; Lao review package rebuilt (883 rows)"
+  out:
+    - "Storing OCR output as field evidence (document.field_evidence in the land-title design) - suggestions are shown, not stored"
+    - "Auto-applying OCR without the person's check"
+    - "OCR accuracy tuning on real deeds (no real deed sample in the repository; tested on a synthetic deed rendered in Noto Sans Lao)"
+    - "Native-speaker review of the new Lao texts (they enter the WP-0044 review package)"
+    - "A new point_source value: links and typed coordinates use MAP (no migration)"
+requirements: ["FR-AST-02", "FR-TTL-01"]
+risks:
+  - "RISK: OCR misreads (e.g. 48-B read as 48-8) - every filled field is marked and must be checked; deed review and validation still apply; LOW-confidence guesses say so"
+  - "RISK: short-link resolution as an SSRF or open-proxy vector - signed-in only, HEAD only, https and Google hosts on every hop, hop limit, timeout, no body returned (tests cover leaving Google, http downgrade, internal address, loops)"
+  - "RISK: OCR load - per-account hourly budget, 10 MB and 3-page limits, 60 s per page in the service"
+  - "RISK: deed images are personal data - processed only by the self-hosted service (operator decision 2026-11-29), not stored there, not logged"
+  - "RISK: a Google Maps short link that leads to a named place without coordinates - answered as unreadable with a hint to copy the coordinates"
+authority:
+  risk_class: R2
+  grant: "Operator request 2026-11-29 (this session): Google Maps link or direct lat/long in section 2, dd/mm/yyyy dates, deed image/PDF upload with Lao OCR in section 3. Operator decisions: self-hosted Tesseract OCR; short links resolved server-side; dd/mm/yyyy everywhere; web and mobile; keep the change on the checked-out branch. Reversible: git revert; no schema change; the OCR container can be stopped."
+  protected_surfaces_touched: ["API surface (two new endpoints)", "infrastructure/compose (new ocr service)"]
+roles:
+  proposer: "Product Strategist (operator request, relayed)"
+  implementer: "Implementation Agent (this runtime)"
+  reviewer: "Deterministic gates: API test_maps_link 20, test_deed_ocr 11, lao review, OpenAPI contract, login theme; api-client 117, i18n 3, web 24, mobile 82 tests; all typechecks; live walk-through on Windows at 1440 and 390 (coordinates, full link, bad input, synthetic deed OCR through BFF/API/ClamAV/bst-ocr, dd/mm/yyyy typing and 31/02 refusal)"
+  verifier: "CI on the pushed revision"
+  conflict_analysis: "Single runtime; independent ballot not available - tests, live walk-through and CI stand in, recorded as such."
+dependencies:
+  - ref: "WP-0049 BizProp+ copy, sign-in and mobile brand (same branch)"
+    status: MET
+  - ref: "WP-0017 assets and land titles; evidence upload pipeline"
+    status: MET
+budget:
+  timebox: "one round"
+  retry_limit: 1
+  circuit_breaker: "If CI fails because of this change and one fix does not clear it, revert and report"
+acceptance_criteria:
+  - "Typed '17.975706, 102.633103' and a full Google Maps link each give a location suggestion; a short link is followed within the host/hop rules; other text shows a hint"
+  - "A deed PNG/JPEG/PDF fills empty deed fields with marked suggestions; an infected file is refused before OCR; no OCR service gives 503 OCR_UNAVAILABLE"
+  - "The deed file is attached to the new deed as LAND_TITLE_DEED after registration"
+  - "Every date shown in web and mobile is dd/mm/yyyy; every date input takes dd/mm/yyyy and refuses impossible dates"
+  - "All CI jobs green on the pushed revision"
+evidence_obligations:
+  - "Local test totals above; walk-through screenshots; CI run id on the pushed revision"
+rollback: "git revert of the WP-0051 commit; docker compose stop ocr"
+completion_conditions:
+  - "Acceptance criteria pass on the pushed revision with all CI jobs green"
+invalidation_conditions:
+  - "OCR output written to deed or field-evidence tables without a person's confirmation"
+  - "A short-link hop allowed outside https Google hosts"
+status: IN_PROGRESS

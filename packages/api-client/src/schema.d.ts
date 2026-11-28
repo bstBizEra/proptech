@@ -746,6 +746,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/ocr/deed": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Read Deed */
+        post: operations["read_deed_api_v1_ocr_deed_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/organizations": {
         parameters: {
             query?: never;
@@ -992,6 +1009,30 @@ export interface paths {
         };
         /** Locate */
         get: operations["locate_api_v1_reference_locate_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reference/maps-link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Maps Link Point
+         * @description Coordinates from a Google Maps link (WP-0051); short links are followed on the server.
+         *
+         *     Signed-in only, because a short link costs an outbound request. 422 MAPS_LINK_UNREADABLE when the
+         *     link is not a Google Maps link or has no coordinates; 503 MAPS_LINK_UNAVAILABLE when a short link
+         *     cannot be followed. Whether the point is in Laos is /locate's job.
+         */
+        get: operations["maps_link_point_api_v1_reference_maps_link_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1609,6 +1650,19 @@ export interface components {
             /** Reason */
             reason: string;
         };
+        /** DeedOcrResult */
+        DeedOcrResult: {
+            /** Engine */
+            engine: string;
+            /** Fields */
+            fields: {
+                [key: string]: components["schemas"]["FieldSuggestion"];
+            };
+            /** People */
+            people: string[];
+            /** Text */
+            text: string;
+        };
         /** DeviceIn */
         DeviceIn: {
             /**
@@ -1824,6 +1878,16 @@ export interface components {
             /** Superseded */
             superseded: boolean;
         };
+        /** FieldSuggestion */
+        FieldSuggestion: {
+            /**
+             * Confidence
+             * @enum {string}
+             */
+            confidence: "HIGH" | "LOW";
+            /** Value */
+            value: string;
+        };
         /** FieldVerificationIn */
         FieldVerificationIn: {
             /**
@@ -1951,6 +2015,13 @@ export interface components {
             evidence_ref?: string | null;
             /** Reason */
             reason: string;
+        };
+        /** MapsLinkPoint */
+        MapsLinkPoint: {
+            /** Lat */
+            lat: number;
+            /** Lon */
+            lon: number;
         };
         /** MarketUsed */
         MarketUsed: {
@@ -4921,6 +4992,42 @@ export interface operations {
             };
         };
     };
+    read_deed_api_v1_ocr_deed_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-correlation-id"?: string | null;
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/octet-stream": string;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeedOcrResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_organizations_api_v1_organizations_get: {
         parameters: {
             query?: never;
@@ -5558,6 +5665,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LocateResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    maps_link_point_api_v1_reference_maps_link_get: {
+        parameters: {
+            query: {
+                url: string;
+            };
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MapsLinkPoint"];
                 };
             };
             /** @description Validation Error */

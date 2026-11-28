@@ -1,5 +1,6 @@
 "use client";
 
+import { formatDateTime } from "@proptech/api-client";
 import { t, type Lang, type MessageKey } from "@proptech/i18n";
 import { useCallback, useEffect, useRef, useState } from "react";
 
@@ -8,8 +9,8 @@ import { Field, inputClass, Notice } from "./Field";
 import { LoadFailed } from "./LoadFailed";
 import type { StoredDocument } from "./orgTypes";
 
-export const when = (iso: string, lang: Lang) =>
-  new Date(iso).toLocaleString(lang === "lo" ? "lo-LA" : "en-GB", { dateStyle: "medium", timeStyle: "short" });
+/** Event time as dd/mm/yyyy HH:mm in both languages (WP-0051). `lang` stays for call-site compatibility. */
+export const when = (iso: string, _lang?: Lang) => formatDateTime(iso);
 export const kb = (n: number) => `${Math.max(1, Math.round(n / 1024))} KB`;
 
 /**

@@ -1,7 +1,8 @@
 /** Small shared building blocks for the signed-in screens (same look as AccountScreen). */
 
+import { formatDateTime, isoToDmy, maskDmy, parseDmy } from "@proptech/api-client";
 import type { Lang } from "@proptech/i18n";
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Pressable, StyleSheet, Text, TextInput, View, type TextInputProps } from "react-native";
 
 /** BizProp+ palette (DESIGN.md): BizBlue, hairline, muted, input edge at 3:1, washes, Stone ground. */
@@ -10,8 +11,8 @@ export const colors = { brand: "#0b3d91", line: "#dde3ea", control: "#8a96a3", m
 /** Press feedback, as on the web: a slight scale-down while the finger is down. */
 const pressed = { transform: [{ scale: 0.97 }] };
 
-export const when = (iso: string, lang: Lang) =>
-  new Date(iso).toLocaleString(lang === "lo" ? "lo-LA" : "en-GB", { dateStyle: "medium", timeStyle: "short" });
+/** Event time as dd/mm/yyyy HH:mm in both languages (WP-0051). `lang` stays for call-site compatibility. */
+export const when = (iso: string, _lang?: Lang) => formatDateTime(iso);
 
 /** A checkbox row (accessible). */
 export function Check({ label, checked, onChange, testID }: { label: string; checked: boolean; onChange: (v: boolean) => void; testID: string }) {
@@ -36,6 +37,30 @@ export function Field({ label, testID, ...input }: { label: string; testID: stri
     <View style={{ gap: 4 }}>
       <Text style={styles.label}>{label}</Text>
       <TextInput testID={testID} accessibilityLabel={label} style={styles.input} placeholderTextColor={colors.muted} {...input} />
+    </View>
+  );
+}
+
+/**
+ * A dd/mm/yyyy date box (WP-0051); the value stays ISO (YYYY-MM-DD). `onChange` gets the ISO date,
+ * or "" while the box is empty or not a real date, and `invalidText` shows under it then.
+ */
+export function DateField({ label, testID, value, onChange, invalidText }: {
+  label: string; testID: string; value: string; onChange: (iso: string) => void; invalidText: string;
+}) {
+  const [text, setText] = useState(() => isoToDmy(value));
+  useEffect(() => {
+    if ((parseDmy(text) ?? "") !== value) setText(isoToDmy(value));
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only react to the outside value
+  }, [value]);
+  const invalid = text.trim() !== "" && parseDmy(text) === null;
+  return (
+    <View style={{ gap: 4 }}>
+      <Text style={styles.label}>{label}</Text>
+      <TextInput testID={testID} accessibilityLabel={label} style={styles.input} placeholderTextColor={colors.muted}
+        placeholder="dd/mm/yyyy" keyboardType="number-pad" maxLength={10} value={text}
+        onChangeText={(v) => { const next = maskDmy(v); setText(next); onChange(parseDmy(next) ?? ""); }} />
+      {invalid && <Text testID={`${testID}-error`} accessibilityRole="alert" style={styles.small}>{invalidText}</Text>}
     </View>
   );
 }

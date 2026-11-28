@@ -16,6 +16,9 @@ services:
   malware-scanner:
     network_mode: !reset null
     ports: ["3310:3310"]
+  ocr:
+    network_mode: !reset null
+    ports: ["8884:8884"]
   otel-collector:
     network_mode: !reset null
     ports: ["4317:4317", "4318:4318"]

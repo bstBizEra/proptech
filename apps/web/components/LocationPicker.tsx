@@ -13,11 +13,16 @@ import {
   type PickerError,
   type Point,
   type ReferenceApi,
+  errorKey,
+  looksLikeMapsLink,
+  type MapsLinkPoint,
+  parseLatLon,
 } from "@proptech/api-client";
 import { displayName, t, type Lang, type MessageKey } from "@proptech/i18n";
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
 
+import { bff } from "./bff";
 import { useLang } from "./useLang";
 
 // MapLibre touches `window`; render it on the client only.
@@ -123,6 +128,22 @@ export function LocationPicker({ onConfirm, embedded = false }: LocationPickerPr
     );
   };
 
+  // WP-0051: a pasted Google Maps link or typed "lat, long" becomes a point like a map tap does.
+  const [pasted, setPasted] = useState("");
+  const [pasteBusy, setPasteBusy] = useState(false);
+  const [pasteError, setPasteError] = useState<MessageKey | null>(null);
+  const usePasted = async () => {
+    setPasteError(null);
+    const typed = parseLatLon(pasted);
+    if (typed) { pick(typed, "MAP"); return; }
+    if (!looksLikeMapsLink(pasted)) { setPasteError("coordsInvalid"); return; }
+    setPasteBusy(true);
+    const r = await bff<MapsLinkPoint>(`reference/maps-link?url=${encodeURIComponent(pasted.trim())}`);
+    setPasteBusy(false);
+    if (r.ok) pick({ lat: r.data.lat, lon: r.data.lon }, "MAP");
+    else setPasteError(errorKey(r.status, r.data));
+  };
+
   const suggestion = state.suggestion?.result;
   const suggestionRef = useRef<HTMLDivElement>(null);
   // On phones the map sits above the form; bring the suggestion into view after a tap.
@@ -181,6 +202,24 @@ export function LocationPicker({ onConfirm, embedded = false }: LocationPickerPr
             className="rounded-md border border-[var(--pt-brand)] px-3 py-2 text-[var(--pt-brand)]">
             {m("useGps")}
           </button>
+
+          <div className="flex flex-col gap-1">
+            <label htmlFor="maps-link" className="text-sm font-medium">{m("mapsLinkLabel")}</label>
+            <div className="flex gap-2">
+              <input id="maps-link" data-testid="maps-link" type="text" inputMode="url" autoComplete="off" spellCheck={false}
+                value={pasted} onChange={(e) => { setPasted(e.target.value); setPasteError(null); }}
+                onKeyDown={(e) => { if (e.key === "Enter" && pasted.trim()) { e.preventDefault(); void usePasted(); } }}
+                aria-describedby="maps-link-hint" aria-invalid={pasteError ? true : undefined}
+                placeholder="17.975706, 102.633103"
+                className="min-w-0 flex-1 rounded-md border border-[var(--pt-control)] bg-[var(--pt-surface)] px-3 py-2" />
+              <button type="button" data-testid="maps-link-use" onClick={() => void usePasted()} disabled={!pasted.trim() || pasteBusy}
+                className="shrink-0 rounded-md border border-[var(--pt-brand)] px-3 py-2 text-[var(--pt-brand)] disabled:opacity-40">
+                {pasteBusy ? m("mapsLinkReading") : m("mapsLinkUse")}
+              </button>
+            </div>
+            <p id="maps-link-hint" className="text-xs text-[var(--pt-muted)]">{m("mapsLinkHint")}</p>
+            {pasteError && <p role="alert" data-testid="maps-link-error" className="rounded-md bg-[var(--pt-warn-bg)] p-2 text-sm">{m(pasteError)}</p>}
+          </div>
 
           <div aria-live="polite" className="flex flex-col gap-2">
             {state.locating && <p className="text-sm">{m("locating")}</p>}

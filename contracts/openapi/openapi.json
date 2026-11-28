@@ -1550,6 +1550,40 @@
         "title": "DecisionIn",
         "type": "object"
       },
+      "DeedOcrResult": {
+        "properties": {
+          "engine": {
+            "title": "Engine",
+            "type": "string"
+          },
+          "fields": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/FieldSuggestion"
+            },
+            "title": "Fields",
+            "type": "object"
+          },
+          "people": {
+            "items": {
+              "type": "string"
+            },
+            "title": "People",
+            "type": "array"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "fields",
+          "people",
+          "text",
+          "engine"
+        ],
+        "title": "DeedOcrResult",
+        "type": "object"
+      },
       "DeviceIn": {
         "properties": {
           "platform": {
@@ -2150,6 +2184,28 @@
         "title": "EvaluationSummary",
         "type": "object"
       },
+      "FieldSuggestion": {
+        "properties": {
+          "confidence": {
+            "enum": [
+              "HIGH",
+              "LOW"
+            ],
+            "title": "Confidence",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "value",
+          "confidence"
+        ],
+        "title": "FieldSuggestion",
+        "type": "object"
+      },
       "FieldVerificationIn": {
         "additionalProperties": false,
         "properties": {
@@ -2474,6 +2530,24 @@
           "decision"
         ],
         "title": "MandateDecisionIn",
+        "type": "object"
+      },
+      "MapsLinkPoint": {
+        "properties": {
+          "lat": {
+            "title": "Lat",
+            "type": "number"
+          },
+          "lon": {
+            "title": "Lon",
+            "type": "number"
+          }
+        },
+        "required": [
+          "lat",
+          "lon"
+        ],
+        "title": "MapsLinkPoint",
         "type": "object"
       },
       "MarketUsed": {
@@ -10542,6 +10616,82 @@
         ]
       }
     },
+    "/api/v1/ocr/deed": {
+      "post": {
+        "operationId": "read_deed_api_v1_ocr_deed_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-correlation-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Correlation-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "format": "binary",
+                "type": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeedOcrResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Read Deed",
+        "tags": [
+          "ocr"
+        ]
+      }
+    },
     "/api/v1/organizations": {
       "get": {
         "operationId": "list_organizations_api_v1_organizations_get",
@@ -11901,6 +12051,67 @@
           }
         },
         "summary": "Locate",
+        "tags": [
+          "reference"
+        ]
+      }
+    },
+    "/api/v1/reference/maps-link": {
+      "get": {
+        "description": "Coordinates from a Google Maps link (WP-0051); short links are followed on the server.\n\nSigned-in only, because a short link costs an outbound request. 422 MAPS_LINK_UNREADABLE when the\nlink is not a Google Maps link or has no coordinates; 503 MAPS_LINK_UNAVAILABLE when a short link\ncannot be followed. Whether the point is in Laos is /locate's job.",
+        "operationId": "maps_link_point_api_v1_reference_maps_link_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "url",
+            "required": true,
+            "schema": {
+              "maxLength": 4096,
+              "minLength": 10,
+              "title": "Url",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MapsLinkPoint"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Maps Link Point",
         "tags": [
           "reference"
         ]

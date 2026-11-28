@@ -1,4 +1,4 @@
-import { DEED_DOMAINS, deedReady, emptyDeed, errorKeyOf, fromTitle, toPayload, type AssetDetail, type DeedDraft } from "@proptech/api-client";
+import { DEED_DOMAINS, deedReady, emptyDeed, errorKeyOf, fromTitle, toPayload, type AssetDetail, type DeedDraft, formatDate } from "@proptech/api-client";
 import { displayName, type MessageKey } from "@proptech/i18n";
 import { useCallback, useEffect, useState } from "react";
 import { ScrollView, Text, View } from "react-native";
@@ -83,7 +83,7 @@ export function AssetScreen({ id }: { id: string }) {
               {row("ltdNumber", ti.ltd_display, "deed-ltd")}
               {row("barcode", ti.barcode)}
               {row("issueNumber", ti.issue_number)}
-              {row("issueDate", ti.issue_date)}
+              {row("issueDate", ti.issue_date ? formatDate(ti.issue_date) : null)}
               {row("authorityName", ti.authority_name_lo)}
               {row("rightType", m(`right_${ti.right_type}` as MessageKey))}
               {row("acquisitionMethod", ti.acquisition_method ? m(`acq_${ti.acquisition_method}` as MessageKey) : null)}

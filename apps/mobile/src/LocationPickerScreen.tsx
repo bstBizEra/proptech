@@ -18,6 +18,9 @@ import {
   type GeoJsonFeatureCollection,
   type PickerError,
   type Point,
+  errorKeyOf,
+  looksLikeMapsLink,
+  parseLatLon,
 } from "@proptech/api-client";
 import { displayName, t, type Lang, type MessageKey } from "@proptech/i18n";
 import { Picker } from "@react-native-picker/picker";
@@ -91,8 +94,10 @@ function UnitPicker({ testID, label, units, value, onChange, lang, placeholder, 
  * Standalone (home screen) or embedded in a flow: with `onConfirm`, the confirmed location is
  * handed to the caller instead of being shown, and the caller's language and title are used.
  */
-export function LocationPickerScreen({ headerRight, onConfirm, initialLang = "lo", title }: {
+export function LocationPickerScreen({ headerRight, onConfirm, initialLang = "lo", title, resolveMapsLink }: {
   headerRight?: ReactNode; onConfirm?: (location: ConfirmedLocation, label: string) => void; initialLang?: Lang; title?: string;
+  /** Signed-in callers pass the API's Google Maps link reader (WP-0051); typed coordinates work without it. */
+  resolveMapsLink?: (url: string) => Promise<Point>;
 } = {}) {
   const [lang, setLang] = useState<Lang>(initialLang);
   const [state, dispatch] = useReducer(pickerReducer, initialPickerState);
@@ -139,6 +144,21 @@ export function LocationPickerScreen({ headerRight, onConfirm, initialLang = "lo
       .catch((e: unknown) => dispatch({ type: "LOCATE_FAILED", point,
         error: e instanceof ApiError ? e.failure : "NETWORK" }));
   }, [api]);
+
+  // WP-0051: a pasted Google Maps link or typed "lat, long" becomes a point like a map tap does.
+  const [pasted, setPasted] = useState("");
+  const [pasteBusy, setPasteBusy] = useState(false);
+  const [pasteError, setPasteError] = useState<MessageKey | null>(null);
+  const usePasted = async () => {
+    setPasteError(null);
+    const typed = parseLatLon(pasted);
+    if (typed) { pick(typed, "MAP"); return; }
+    if (!looksLikeMapsLink(pasted)) { setPasteError("coordsInvalid"); return; }
+    if (!resolveMapsLink) { setPasteError("signInRequired"); return; }
+    setPasteBusy(true);
+    try { pick(await resolveMapsLink(pasted.trim()), "MAP"); } catch (e) { setPasteError(errorKeyOf(e)); }
+    finally { setPasteBusy(false); }
+  };
 
   const useGps = async () => {
     dispatch({ type: "POSITION_REQUESTED" });
@@ -252,6 +272,20 @@ export function LocationPickerScreen({ headerRight, onConfirm, initialLang = "lo
         <Pressable testID="use-gps" accessibilityRole="button" style={styles.secondary} onPress={useGps}>
           <Text style={styles.link}>{m("useGps")}</Text>
         </Pressable>
+        <View style={styles.field}>
+          <Text style={styles.label}>{m("mapsLinkLabel")}</Text>
+          <TextInput testID="maps-link" accessibilityLabel={m("mapsLinkLabel")} value={pasted}
+            onChangeText={(v) => { setPasted(v); setPasteError(null); }} placeholder="17.975706, 102.633103"
+            autoCapitalize="none" autoCorrect={false} keyboardType="url" style={[styles.input, { borderColor: "#8a96a3" }]}
+            onSubmitEditing={() => { if (pasted.trim()) void usePasted(); }} />
+          <Text style={styles.small}>{m("mapsLinkHint")}</Text>
+          <Pressable testID="maps-link-use" accessibilityRole="button" accessibilityState={{ disabled: !pasted.trim() || pasteBusy }}
+            disabled={!pasted.trim() || pasteBusy} onPress={() => void usePasted()}
+            style={[styles.secondary, (!pasted.trim() || pasteBusy) && styles.disabled]}>
+            <Text style={styles.link}>{pasteBusy ? m("mapsLinkReading") : m("mapsLinkUse")}</Text>
+          </Pressable>
+          {pasteError && <Text testID="maps-link-error" accessibilityRole="alert" style={styles.warn}>{m(pasteError)}</Text>}
+        </View>
         <Pressable
           testID="confirm"
           accessibilityRole="button"
