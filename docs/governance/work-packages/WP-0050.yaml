@@ -1,0 +1,46 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0050
+stage: 8
+objective: "The web app runs a Next.js release with no published security advisory."
+outcome: "apps/web on Next.js 16.4.6 instead of 16.4.1; pnpm audit reports no advisory on next; the app opts in to agent security upgrades."
+problem: "`next upgrade --agent=security` reported that the installed Next.js 16.4.1 is affected by a published security advisory. pnpm audit lists 7 moderate advisories on next, fixed from 16.4.5: GHSA-mfr8-8qww-v76h, GHSA-vc7v-qv4w-wrv8, GHSA-7qx7-33qx-rqx2, GHSA-f3mh-rxg3-f5g2, GHSA-pc58-hwjq-p385, GHSA-rhh4-g77r-r9qj, GHSA-vvgp-ww4w-46vf. GHSA-pc58-hwjq-p385 (cross-client response injection in self-hosted apps forwarding fetched responses) applies to the BFF proxy in apps/web/app/bff."
+scope:
+  in:
+    - "apps/web/package.json: next 16.4.1 -> 16.4.6 (exact pin kept); pnpm-lock.yaml updated by pnpm 10.28.0"
+    - "apps/web/next.config.ts: experimental.agentUpgrade = \"security\" (as `next upgrade --agent=security` instructs)"
+  out:
+    - "Codemods or major-version migration (same-major patch update)"
+    - "Other dependency updates"
+    - "The Windows path bug in apps/web/scripts/copy-maplibre-worker.mjs on this base (already fixed by WP-0047 on its branch)"
+requirements: []
+risks:
+  - "RISK: patch release changes runtime behaviour - typecheck, unit tests and a production build pass locally; Web E2E runs in CI"
+authority:
+  risk_class: R1
+  grant: "Operator request 2026-11-29 (this session): run `next upgrade --agent=security` and follow its instructions. Reversible: git revert restores 16.4.1."
+  protected_surfaces_touched: []
+roles:
+  proposer: "Product Strategist (operator request, relayed)"
+  implementer: "Implementation Agent (this runtime)"
+  reviewer: "Deterministic gates: next --version 16.4.6; web typecheck; web unit tests 24 passed; next build (17 routes); pnpm audit 7 -> 0 advisories on next"
+  verifier: "CI on the pushed revision"
+  conflict_analysis: "Single runtime; independent ballot not available - tests, build, audit and CI stand in, recorded as such."
+dependencies:
+  - ref: "none"
+    status: MET
+budget:
+  timebox: "one round"
+  retry_limit: 1
+  circuit_breaker: "If CI fails because of the upgrade and one fix does not clear it, revert and report"
+acceptance_criteria:
+  - "next --version reports 16.4.6 in apps/web"
+  - "pnpm audit reports no advisory on next"
+  - "web typecheck, unit tests and production build pass; all CI jobs green on the pushed revision"
+evidence_obligations:
+  - "Local totals above; CI run id on the pushed revision"
+rollback: "git revert of the WP-0050 commit and pnpm install"
+completion_conditions:
+  - "Acceptance criteria pass on the pushed revision with all CI jobs green"
+invalidation_conditions:
+  - "A newer advisory affecting 16.4.6"
+status: IN_PROGRESS
