@@ -53,7 +53,7 @@ export function DocumentsList({ subjectType, subjectId, title, hint, lang, testI
       <Text style={styles.small}>{m(hint)}</Text>
       {docs?.length === 0 && <Text style={styles.small}>{m("noDocuments")}</Text>}
       {docs?.map((d) => (
-        <View key={d.id} testID={`doc-${d.original_filename}`} style={{ gap: 4, borderTopWidth: 1, borderTopColor: "#d8dee6", paddingTop: 8 }}>
+        <View key={d.id} testID={`doc-${d.original_filename}`} style={{ gap: 4, borderTopWidth: 1, borderTopColor: "#dde3ea", paddingTop: 8 }}>
           <Text style={styles.label}>{m(`doc_${d.document_type}` as MessageKey)} · {d.original_filename}</Text>
           <Text testID="scan-status" style={styles.small}>{m(`scan_${d.scan_status}` as MessageKey)} · {when(d.uploaded_at, lang)}</Text>
           {d.scan_status === "CLEAN" && (
@@ -62,7 +62,7 @@ export function DocumentsList({ subjectType, subjectId, title, hint, lang, testI
         </View>
       ))}
       {types && docType && (
-        <View testID={`${testID}-add`} style={{ gap: 8, borderTopWidth: 1, borderTopColor: "#d8dee6", paddingTop: 8 }}>
+        <View testID={`${testID}-add`} style={{ gap: 8, borderTopWidth: 1, borderTopColor: "#dde3ea", paddingTop: 8 }}>
           {types.length > 1 && (
             <Choice testID={`${testID}-type`} label={m("documentType")} value={docType} onChange={setDocType}
               options={types.map((t) => ({ value: t, label: m(`doc_${t}` as MessageKey) }))} />

@@ -1,7 +1,8 @@
 {
   "realm": "proptech",
   "enabled": true,
-  "displayName": "PropTech by BST",
+  "displayName": "BizProp+",
+  "displayNameHtml": "<span class=\"bp-biz\">Biz</span><span class=\"bp-prop\">Prop</span><span class=\"bp-plus\">+</span>",
   "sslRequired": "external",
   "registrationAllowed": true,
   "loginWithEmailAllowed": true,

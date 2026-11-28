@@ -79,7 +79,7 @@ test("a refused location permission is explained instead of doing nothing (WP-00
   // No geolocation permission granted: the browser refuses, and the picker says so.
   await page.goto("/");
   await page.getByRole("button", { name: "ໃຊ້ທີ່ຕັ້ງຂອງຂ້ອຍ" }).click();
-  await expect(page.getByTestId("locate-error")).toHaveText(/^PropTech ບໍ່ໄດ້ຮັບອະນຸຍາດໃຫ້ໃຊ້ທີ່ຕັ້ງຂອງທ່ານ/);
+  await expect(page.getByTestId("locate-error")).toHaveText(/^BizProp\+ ບໍ່ໄດ້ຮັບອະນຸຍາດໃຫ້ໃຊ້ທີ່ຕັ້ງຂອງທ່ານ/);
 });
 
 test("GPS position outside Laos is rejected with a message", async ({ page, context }) => {

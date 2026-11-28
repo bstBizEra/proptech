@@ -108,7 +108,7 @@ test("someone else cannot see the asset or register the same deed again", async 
   await pickChampasakKhong(page);
   await fillDeed(page, LTD.replaceAll(" ", ""), "ທ້າວ ສົມໃຈ ທົດສອບ");   // same number, typed without spaces
   await page.getByTestId("submit-asset").click();
-  await expect(page.getByTestId("asset-error")).toContainText("ເລກທີໃບຕາດິນນີ້ໄດ້ລົງທະບຽນໃນ PropTech ແລ້ວ");
+  await expect(page.getByTestId("asset-error")).toContainText("ເລກທີໃບຕາດິນນີ້ໄດ້ລົງທະບຽນໃນ BizProp+ ແລ້ວ");
   await expect(page.getByTestId("asset-error")).not.toContainText("ນ້ອຍ");                 // nothing about the first owner
 });
 

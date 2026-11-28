@@ -1,4 +1,13 @@
-/* PropTech login theme (WP-0032): Lao script first, then the PatternFly default stack. */
+/* BizProp+ login theme (WP-0032 Lao pages; WP-0049 brand). Tokens mirror apps/web/app/globals.css
+   and DESIGN.md. Montserrat for Latin, Noto Sans Lao for Lao (both vendored, OFL-1.1). */
+@font-face {
+  font-family: "Montserrat";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("../fonts/montserrat-latin-variable.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
 @font-face {
   font-family: "Noto Sans Lao";
   font-style: normal;
@@ -15,9 +24,141 @@
   src: url("../fonts/noto-sans-lao-lao-700-normal.woff2") format("woff2");
   unicode-range: U+0E81-0EDF, U+200C-200D, U+25CC;
 }
+
 :root {
-  --pf-v5-global--FontFamily--text: "Noto Sans Lao", "RedHatText", "Overpass", overpass, helvetica, arial, sans-serif;
-  --pf-v5-global--FontFamily--heading: "Noto Sans Lao", "RedHatDisplay", "Overpass", overpass, helvetica, arial, sans-serif;
+  --bp-bg: #f4f6f8;          /* Stone */
+  --bp-surface: #ffffff;
+  --bp-ink: #1f2a36;
+  --bp-muted: #56636f;
+  --bp-line: #dde3ea;
+  --bp-control: #8a96a3;
+  --bp-brand: #0b3d91;       /* BizBlue */
+  --bp-brand-hover: #082f70;
+  --bp-brand-ink: #ffffff;
+  --bp-green-ink: #146c44;
+  --bp-gold: #d4af37;        /* decoration only */
 }
+
+/* html:root (0,1,1) outranks PatternFly's .pf-v5-theme-dark (0,1,0), which Keycloak adds in dark mode. */
+html:root {
+  --pf-v5-global--FontFamily--text: "Montserrat", "Noto Sans Lao", "RedHatText", helvetica, arial, sans-serif;
+  --pf-v5-global--FontFamily--heading: "Montserrat", "Noto Sans Lao", "RedHatDisplay", helvetica, arial, sans-serif;
+  --pf-v5-global--primary-color--100: var(--bp-brand);
+  --pf-v5-global--primary-color--200: var(--bp-brand-hover);
+  --pf-v5-global--link--Color: var(--bp-brand);
+  --pf-v5-global--link--Color--hover: var(--bp-brand-hover);
+  --pf-v5-global--active-color--100: var(--bp-brand);
+  --pf-v5-c-button--m-primary--BackgroundColor: var(--bp-brand);
+  --pf-v5-c-button--m-primary--hover--BackgroundColor: var(--bp-brand-hover);
+  --pf-v5-c-button--m-primary--focus--BackgroundColor: var(--bp-brand-hover);
+  --pf-v5-c-button--m-primary--active--BackgroundColor: var(--bp-brand-hover);
+  --pf-v5-c-button--m-primary--Color: var(--bp-brand-ink);
+  --pf-v5-c-button--BorderRadius: 6px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bp-bg: #0d1520;
+    --bp-surface: #152030;
+    --bp-ink: #e7ecf2;
+    --bp-muted: #a3b0be;
+    --bp-line: #273446;
+    --bp-control: #5c6b7c;
+    --bp-brand: #8eb1ee;
+    --bp-brand-hover: #a9c4f3;
+    --bp-brand-ink: #0a1730;
+    --bp-green-ink: #7fd6aa;
+  }
+}
+
+/* Calm Stone ground instead of Keycloak's dark polygon artwork. */
+html, body, .pf-v5-c-login, .pf-v5-c-login__container {
+  background: var(--bp-bg) none !important;
+  color: var(--bp-ink);
+}
+.pf-v5-c-login::before, .pf-v5-c-login::after { display: none !important; }
+
+/* Mark + wordmark: the B+ mark beside "BizProp+" set in Montserrat Bold, as in the brand kit. */
+#kc-header-wrapper {
+  display: inline-flex;
+  align-items: center;
+  color: var(--bp-brand);
+  font-family: "Montserrat", sans-serif;
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  text-transform: none;
+  line-height: 1.2;
+}
+#kc-header-wrapper::before {
+  content: "";
+  flex: none;
+  width: 58px;
+  height: 40px;
+  margin-right: 12px;
+  background: url("../img/bizprop-mark.svg") center / contain no-repeat;
+}
+/* Keycloak colours the header text white for its dark artwork; the wordmark sits on Stone instead. */
+#kc-header-wrapper .bp-biz { color: var(--bp-brand) !important; }
+#kc-header-wrapper .bp-prop { color: var(--bp-green-ink) !important; }
+#kc-header-wrapper .bp-plus { color: var(--bp-gold) !important; }
+@media (prefers-color-scheme: dark) {
+  /* The mark's slate bar and white cut-lines need a light ground, as on the app icon. */
+  #kc-header-wrapper::before {
+    width: 66px;
+    height: 48px;
+    border-radius: 8px;
+    background: #ffffff url("../img/bizprop-mark.svg") center / 46px auto no-repeat;
+  }
+}
+
+/* The card: flat white sheet with a hairline edge, no coloured top bar. */
+.pf-v5-c-login__main {
+  background: var(--bp-surface) !important;
+  border: 1px solid var(--bp-line);
+  border-top: 1px solid var(--bp-line) !important;
+  border-radius: 8px;
+  box-shadow: none !important;
+  color: var(--bp-ink);
+}
+.pf-v5-c-login__main-header { border-top: 0 !important; }
+.pf-v5-c-login__main-footer-band { background: transparent; border-top-color: var(--bp-line); }
+
+/* Inputs: control edge at 3:1 (WCAG 1.4.11), 6px radius, brand focus. */
+.pf-v5-c-form-control, .pf-v5-c-form-control::before, .pf-v5-c-form-control::after {
+  border-radius: 6px;
+}
+.pf-v5-c-form-control {
+  --pf-v5-c-form-control--BorderTopColor: var(--bp-control);
+  --pf-v5-c-form-control--BorderRightColor: var(--bp-control);
+  --pf-v5-c-form-control--BorderBottomColor: var(--bp-control);
+  --pf-v5-c-form-control--BorderLeftColor: var(--bp-control);
+  --pf-v5-c-form-control--BackgroundColor: var(--bp-surface);
+  --pf-v5-c-form-control--Color: var(--bp-ink);
+}
+:focus-visible { outline: 2px solid var(--bp-brand); outline-offset: 2px; }
+::selection { background: var(--bp-brand); color: var(--bp-brand-ink); }
+
+/* Press feedback, as in the app: 0.97 over 160 ms; colour over 150 ms. */
+.pf-v5-c-button {
+  font-weight: 600;
+  transition: background-color 150ms ease, color 150ms ease, transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.pf-v5-c-button:not(:disabled):active { transform: scale(0.97); }
+/* PatternFly's dark theme also sets the primary colours on the button itself. */
+html .pf-v5-c-button.pf-m-primary {
+  --pf-v5-c-button--m-primary--BackgroundColor: var(--bp-brand);
+  --pf-v5-c-button--m-primary--hover--BackgroundColor: var(--bp-brand-hover);
+  --pf-v5-c-button--m-primary--focus--BackgroundColor: var(--bp-brand-hover);
+  --pf-v5-c-button--m-primary--active--BackgroundColor: var(--bp-brand-hover);
+  --pf-v5-c-button--m-primary--Color: var(--bp-brand-ink);
+  --pf-v5-c-button--m-primary--hover--Color: var(--bp-brand-ink);
+  --pf-v5-c-button--m-primary--focus--Color: var(--bp-brand-ink);
+  --pf-v5-c-button--m-primary--active--Color: var(--bp-brand-ink);
+}
+@media (prefers-reduced-motion: reduce) {
+  .pf-v5-c-button:not(:disabled):active { transform: none; }
+}
+
 /* Lao has tall stacked vowels and tone marks: give lines room so they are not clipped. */
 html[lang="lo"] body { line-height: 1.7; }

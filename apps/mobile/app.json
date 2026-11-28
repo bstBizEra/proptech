@@ -1,6 +1,7 @@
 {
   "expo": {
-    "name": "PropTech",
+    "name": "BizProp+",
+    "icon": "./assets/icon.png",
     "slug": "proptech",
     "scheme": "proptech",
     "version": "0.1.0",
@@ -11,14 +12,15 @@
       "supportsTablet": false
     },
     "android": {
-      "package": "la.bst.proptech.dev"
+      "package": "la.bst.proptech.dev",
+      "adaptiveIcon": { "foregroundImage": "./assets/adaptive-icon.png", "backgroundColor": "#0b3d91" }
     },
     "plugins": [
       "expo-router",
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "PropTech uses your location only when you tap “Use my location” to suggest the property's province, district and village."
+          "locationWhenInUsePermission": "BizProp+ uses your location only when you tap “Use my location” to suggest the property's province, district and village."
         }
       ],
       "@maplibre/maplibre-react-native",
@@ -27,8 +29,8 @@
       [
         "expo-image-picker",
         {
-          "cameraPermission": "PropTech uses the camera only when you tap “Take photo” to photograph a land title deed or the site. Location data is removed before the photo is stored.",
-          "photosPermission": "PropTech opens your photos only when you tap “Choose photo” to attach a deed image or site photo.",
+          "cameraPermission": "BizProp+ uses the camera only when you tap “Take photo” to photograph a land title deed or the site. Location data is removed before the photo is stored.",
+          "photosPermission": "BizProp+ opens your photos only when you tap “Choose photo” to attach a deed image or site photo.",
           "microphonePermission": false
         }
       ],

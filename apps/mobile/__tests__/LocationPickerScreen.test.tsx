@@ -106,7 +106,7 @@ test("a refused location permission is explained (WP-0038)", async () => {
   await render(<LocationPickerScreen />);
   await screen.findByText("ຈຳປາສັກ");
   await fireEvent.press(screen.getByText("ໃຊ້ທີ່ຕັ້ງຂອງຂ້ອຍ"));
-  expect(await screen.findByTestId("locate-error")).toHaveTextContent(/^PropTech ບໍ່ໄດ້ຮັບອະນຸຍາດ/);
+  expect(await screen.findByTestId("locate-error")).toHaveTextContent(/^BizProp\+ ບໍ່ໄດ້ຮັບອະນຸຍາດ/);
 });
 
 test("changing province clears the district (cascade)", async () => {

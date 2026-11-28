@@ -29,7 +29,7 @@ from proptech_api.reference.db import get_connection
 router = APIRouter(prefix="/api/v1", tags=["asset-requests"])
 
 REQUESTS_PER_HOUR = 5
-NO_SUCH_TITLE = {"code": "NO_SUCH_TITLE", "detail": "No deed with this number is registered on PropTech; register the asset instead."}
+NO_SUCH_TITLE = {"code": "NO_SUCH_TITLE", "detail": "No deed with this number is registered on BizProp+; register the asset instead."}
 
 
 class ClaimRequestIn(Strict):

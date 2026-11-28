@@ -35,7 +35,7 @@ from proptech_api.reference.db import get_connection
 router = APIRouter(prefix="/api/v1", tags=["assets"])
 
 DUPLICATE_LTD = {"code": "TITLE_ALREADY_REGISTERED",
-                 "detail": "This land title number is already registered on PropTech. If you hold rights on this "
+                 "detail": "This land title number is already registered on BizProp+. If you hold rights on this "
                            "land, contact support with your deed so a reviewer can link you to it."}
 DOMAIN_DEFAULT = "UNVERIFIED"
 

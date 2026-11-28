@@ -60,8 +60,8 @@ export function ProfileScreen() {
             <Pressable key={c.document} testID={`consent-${c.document}`} accessibilityRole="checkbox"
               accessibilityState={{ checked: c.accepted, disabled: c.accepted }} disabled={c.accepted}
               onPress={() => void accept(c)} style={{ flexDirection: "row", gap: 10, alignItems: "center", paddingVertical: 6 }}>
-              <View style={{ width: 22, height: 22, borderRadius: 4, borderWidth: 2, borderColor: "#0f5c8c",
-                backgroundColor: c.accepted ? "#0f5c8c" : "#fff", alignItems: "center", justifyContent: "center" }}>
+              <View style={{ width: 22, height: 22, borderRadius: 4, borderWidth: 2, borderColor: "#0b3d91",
+                backgroundColor: c.accepted ? "#0b3d91" : "#fff", alignItems: "center", justifyContent: "center" }}>
                 {c.accepted && <Text style={{ color: "#fff", fontWeight: "700" }}>✓</Text>}
               </View>
               <Text style={{ flex: 1, lineHeight: 22 }}>{m(`accept${c.document}` as MessageKey)} ({c.version})</Text>
