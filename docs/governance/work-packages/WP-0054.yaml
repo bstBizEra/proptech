@@ -1,0 +1,51 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0054
+stage: 9
+objective: "Every web page and the sign-in page read correctly in Lao and English: brand fonts on every element, no browser-language text on a Lao page, no raw codes shown to people."
+outcome: "A font and UI audit of 16 web pages plus the sign-in page in both languages at 1440 and 390; the faults it found are fixed: the account role shows in the page language, document uploads use a labelled file control in the page language, and the sign-in title uses the brand's bold weight."
+problem: "The operator asked to test the UI, fonts and sign-in of all elements in Lao and English. The audit found: the account page showed the raw role code 'customer'; the native file input showed the browser's English 'Choose File / No file chosen' on Lao pages; the sign-in title used PatternFly's light weight."
+scope:
+  in:
+    - "Audit: every visible text element on /, /locate, /account, /profile, /assets, /assets/new, /assets/requests, /assets/[id], /notifications, /organizations, /admin, /valuer, /valuer/market, /valuer/cases/[id] and the Keycloak sign-in, Lao and English, platform fonts via CDP, captures at 1440 and 390"
+    - "apps/web/app/account/page.tsx: roles through the message catalogue"
+    - "apps/web/components/DocumentsPanel.tsx: visually hidden file input with a label in the page language showing the chosen file name; keyboard focus ring kept"
+    - "infrastructure/keycloak/themes/proptech/login/resources/css/proptech.css: page title weight 700"
+    - "packages/i18n: 5 Lao and English messages; Lao review package rebuilt (950 rows)"
+  out:
+    - "Symbols missing from the brand fonts (→ ↗ ✓, one glyph each on 4 pages) render in the system face; left as is"
+    - "English names for market zones on the valuation page (the API returns only the Lao name; needs an API field)"
+    - "/organizations/[id] and /invitations/accept (no test data or token in the local stack)"
+    - "The mobile app on a device (unit tests only)"
+requirements: []
+risks:
+  - "RISK: the hidden file input breaks keyboard or test access - it stays in the accessibility tree with its label; document and sign-in e2e pass"
+authority:
+  risk_class: R1
+  grant: "Operator request 2026-11-29 (this session): test the UI, fonts and sign-in of all elements in Lao and English. Fixes are reversible: git revert."
+  protected_surfaces_touched: []
+roles:
+  proposer: "Product Strategist (operator request, relayed)"
+  implementer: "Implementation Agent (this runtime)"
+  reviewer: "Deterministic gates: web typecheck, web and i18n unit tests, Lao review check, CDP font audit, documents and login-language e2e"
+  verifier: "CI on the pushed revision"
+  conflict_analysis: "Single runtime; CI stands in for an independent ballot."
+dependencies:
+  - ref: "WP-0053 brand fonts everywhere"
+    status: MET
+budget:
+  timebox: "one round"
+  retry_limit: 1
+  circuit_breaker: "If CI fails because of this change and one fix does not clear it, revert and report"
+acceptance_criteria:
+  - "No audited page has a text element drawn in a non-brand face other than the listed symbol glyphs"
+  - "Account roles and the document file control read in the page language"
+  - "Sign-in title is bold in Lao and English"
+  - "All CI jobs green on the pushed revision"
+evidence_obligations:
+  - "Audit output per page and language; captures; local test totals; CI run id"
+rollback: "git revert of the WP-0054 commit"
+completion_conditions:
+  - "Acceptance criteria pass on the pushed revision with all CI jobs green"
+invalidation_conditions:
+  - "A page shows browser-language or raw-code text to a person"
+status: IN_PROGRESS

@@ -101,8 +101,13 @@ export function DocumentsPanel({ subjectType, subjectId, types, title, hint, lan
           </select>
         </Field>
         <Field id={`${testId}-file`} label={m("chooseFile")}>
+          {/* The native control speaks the browser's language, not the page's: a styled label in its place. */}
           <input id={`${testId}-file`} ref={input} type="file" accept="application/pdf,image/jpeg,image/png"
-            className={inputClass} onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
+            className="peer sr-only" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
+          <label htmlFor={`${testId}-file`} className={`${inputClass} flex cursor-pointer items-center gap-3 peer-focus-visible:outline-2 peer-focus-visible:outline-[var(--pt-brand)]`}>
+            <span className="shrink-0 rounded border border-[var(--pt-brand)] px-2 py-0.5 text-sm font-medium text-[var(--pt-brand)]">{m("fileChoose")}</span>
+            <span className="truncate text-sm text-[var(--pt-muted)]">{file?.name ?? m("fileNone")}</span>
+          </label>
         </Field>
         <button type="submit" disabled={!file || busy}
           className="rounded-md bg-[var(--pt-brand)] px-3 py-2 font-semibold text-[var(--pt-brand-ink)] disabled:opacity-40">

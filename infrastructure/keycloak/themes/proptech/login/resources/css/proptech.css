@@ -162,3 +162,6 @@ html .pf-v5-c-button.pf-m-primary {
 
 /* Lao has tall stacked vowels and tone marks: give lines room so they are not clipped. */
 html[lang="lo"] body { line-height: 1.7; }
+
+/* The page title in the brand's bold, not PatternFly's light heading weight (WP-0054). */
+#kc-page-title { font-weight: 700; letter-spacing: -0.01em; }

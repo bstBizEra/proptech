@@ -691,6 +691,11 @@ const en = {
   landComingDirectory: "Property businesses in one directory: agencies, surveyors, builders and developers, each with its own page.",
   landComingVideoTitle: "Video for your marketing",
   landComingVideo: "Show a listing with a video embedded from Facebook, TikTok or YouTube.",
+  accountRole_customer: "Customer",
+  accountRole_valuation_officer: "Valuation officer",
+  accountRole_platform_admin: "Platform administrator",
+  fileChoose: "Choose file",
+  fileNone: "No file chosen",
 } as const;
 
 export type MessageKey = keyof typeof en;
@@ -1381,6 +1386,11 @@ const lo: Record<MessageKey, string> = {
   landComingDirectory: "ທຸລະກິດດ້ານອະສັງຫາ ຢູ່ໃນລາຍຊື່ດຽວ: ບໍລິສັດນາຍໜ້າ, ສຳຫຼວດ, ກໍ່ສ້າງ ແລະ ພັດທະນາ, ແຕ່ລະແຫ່ງມີໜ້າຂອງຕົນ.",
   landComingVideoTitle: "ວິດີໂອເພື່ອການຕະຫຼາດ",
   landComingVideo: "ສະແດງປະກາດຂອງທ່ານ ດ້ວຍວິດີໂອຈາກ Facebook, TikTok ຫຼື YouTube.",
+  accountRole_customer: "ລູກຄ້າ",
+  accountRole_valuation_officer: "ເຈົ້າໜ້າທີ່ປະເມີນມູນຄ່າ",
+  accountRole_platform_admin: "ຜູ້ດູແລລະບົບ",
+  fileChoose: "ເລືອກໄຟລ໌",
+  fileNone: "ຍັງບໍ່ໄດ້ເລືອກໄຟລ໌",
 };
 
 const catalogs: Record<Lang, Record<MessageKey, string>> = { en, lo };
