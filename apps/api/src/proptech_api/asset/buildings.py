@@ -127,7 +127,7 @@ def update_building(asset_id: uuid.UUID, building_id: uuid.UUID, body: BuildingI
     with transaction(conn):
         _require_asset(conn, c, asset_id)
         current = _locked(conn, asset_id, building_id)
-        require_version(if_match, current.record_version)
+        require_version(if_match, current.record_version, "building")
         require_active(conn, asset_id)
         before, after = _snapshot(current), _snapshot(body)
         # Compare values, not their JSON text: a stored 180.00 and a submitted 180 are the same area.
@@ -150,7 +150,7 @@ def remove_building(asset_id: uuid.UUID, building_id: uuid.UUID, body: AssetLife
     with transaction(conn):
         _require_asset(conn, c, asset_id)
         current = _locked(conn, asset_id, building_id)
-        require_version(if_match, current.record_version)
+        require_version(if_match, current.record_version, "building")
         require_active(conn, asset_id)
         row = conn.execute(text(f"""UPDATE asset.building SET status = 'REMOVED', record_version = record_version + 1,
                                     updated_at = now() WHERE id = :b RETURNING {COLUMNS}"""), {"b": building_id}).one()

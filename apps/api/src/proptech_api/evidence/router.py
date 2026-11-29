@@ -178,6 +178,7 @@ def _store_document(data: bytes, subject_type: str, subject_id: uuid.UUID, docum
         kind = _require_subject(conn, c, subject_type, subject_id)
         if subject_type in ("ASSET", "TITLE") and conn.execute(text("""
                 SELECT 1 FROM asset.asset x LEFT JOIN asset.asset_parcel ap ON ap.asset_id = x.id
+                    AND ap.relationship = 'PRIMARY' AND ap.effective_to IS NULL
                 LEFT JOIN registry.land_title t ON t.parcel_id = ap.parcel_id
                 WHERE x.status = 'ARCHIVED' AND (x.id = :s OR t.id = :s)"""), {"s": subject_id}).first():
             from proptech_api.asset.router import ARCHIVED  # late import: asset builds on evidence

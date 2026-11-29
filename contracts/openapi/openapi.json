@@ -10422,6 +10422,9 @@
             },
             "description": "Successful Response"
           },
+          "409": {
+            "description": "ASSET_ARCHIVED or ASSET_HAS_BUILDINGS"
+          },
           "412": {
             "description": "ASSET_VERSION_CONFLICT: If-Match is stale"
           },

@@ -55,7 +55,7 @@ def require_active(conn: Connection, asset_id: uuid.UUID) -> None:
         raise HTTPException(status_code=409, detail=ARCHIVED)
 
 
-def require_version(if_match: str | None, current: int) -> None:
+def require_version(if_match: str | None, current: int, subject: str = "asset") -> None:
     """WP-0062: a write names the version it read (If-Match); missing is 428, stale or unreadable is 412."""
     if if_match is None:
         raise HTTPException(status_code=428, detail={"code": "ASSET_VERSION_REQUIRED",
@@ -63,7 +63,7 @@ def require_version(if_match: str | None, current: int) -> None:
     tag = if_match.strip().removeprefix("W/").strip('"')
     if tag != str(current):
         raise HTTPException(status_code=412, detail={"code": "ASSET_VERSION_CONFLICT", "current_version": current,
-                                                     "detail": "The asset changed since you read it; reload and retry."})
+                                                     "detail": f"The {subject} changed since you read it; reload and retry."})
 
 
 # --- who am I acting for -------------------------------------------------------------
@@ -326,7 +326,8 @@ def get_asset(asset_id: uuid.UUID, response: Response, c: Caller = Depends(calle
 
 
 @router.patch("/assets/{asset_id}", response_model=a.AssetDetail,
-              responses={412: {"description": "ASSET_VERSION_CONFLICT: If-Match is stale"},
+              responses={409: {"description": "ASSET_ARCHIVED or ASSET_HAS_BUILDINGS"},
+                         412: {"description": "ASSET_VERSION_CONFLICT: If-Match is stale"},
                          428: {"description": "ASSET_VERSION_REQUIRED: If-Match is missing"}})
 def update_asset(asset_id: uuid.UUID, body: a.AssetUpdate, response: Response,
                  if_match: str | None = Header(default=None, alias="If-Match"),
@@ -339,6 +340,10 @@ def update_asset(asset_id: uuid.UUID, body: a.AssetUpdate, response: Response,
         require_version(if_match, row.pop("record_version"))
         require_active(conn, asset_id)
         before, after = row, body.model_dump()
+        if after["asset_type"] == "LAND" and before["asset_type"] != "LAND" and conn.execute(text(
+                "SELECT 1 FROM asset.building WHERE asset_id = :a AND status = 'ACTIVE'"), {"a": asset_id}).first():
+            raise HTTPException(status_code=409, detail={"code": "ASSET_HAS_BUILDINGS",
+                                "detail": "Remove the buildings before changing the asset type to land."})
         if after != before:
             conn.execute(text("""UPDATE asset.asset SET asset_type = :asset_type, nickname = :nickname,
                                  source_url = :source_url, source_note = :source_note,

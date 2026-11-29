@@ -4924,6 +4924,13 @@ export interface operations {
                     "application/json": components["schemas"]["AssetDetail"];
                 };
             };
+            /** @description ASSET_ARCHIVED or ASSET_HAS_BUILDINGS */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
             /** @description ASSET_VERSION_CONFLICT: If-Match is stale */
             412: {
                 headers: {

@@ -478,7 +478,12 @@ def test_buildings_are_added_edited_and_removed_with_history_kept(noy, other, co
     assert (r.status_code, r.json()["condition"], r.json()["record_version"]) == (200, "FAIR", 2)
     r = noy.put(one, json=house, headers={"If-Match": '"1"'})
     assert (r.status_code, r.json()["detail"]["code"]) == (412, "ASSET_VERSION_CONFLICT")
+    assert r.json()["detail"]["detail"].startswith("The building changed")             # names what changed
     assert audit(conn, "BUILDING_UPDATED") == 1
+    v = noy.get(f"/api/v1/assets/{asset['id']}").json()["record_version"]
+    r = noy.patch(f"/api/v1/assets/{asset['id']}", json={"asset_type": "LAND", "nickname": None, "source_url": None,
+                  "source_note": None}, headers={"If-Match": f'"{v}"'})
+    assert (r.status_code, r.json()["detail"]["code"]) == (409, "ASSET_HAS_BUILDINGS")   # buildings would be hidden
     r = noy.put(one, json={**house, "condition": "FAIR"}, headers={"If-Match": '"2"'})   # same values (180 vs stored 180.00)
     assert (r.status_code, r.json()["record_version"]) == (200, 2)
     assert audit(conn, "BUILDING_UPDATED") == 1                                         # no change, no record

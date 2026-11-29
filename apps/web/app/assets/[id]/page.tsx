@@ -73,12 +73,12 @@ export default function AssetPage() {
       {message && <Notice kind={message.kind} testId="asset-message">{m(message.key)}</Notice>}
       {archived && <AssetLifecycle asset={asset} m={m} canChange={owner} onReload={() => void load()} onChanged={(a) => { setAsset(a); setMessage({ kind: "ok", key: "saved" }); }} />}
 
-      <AssetDetailsPanel key={`${asset.id}:${asset.record_version}`} asset={asset} m={m} onReload={() => void load()} readOnly={archived}
+      <AssetDetailsPanel key={asset.id} asset={asset} m={m} onReload={() => void load()} readOnly={archived}
         onSaved={(a) => { setAsset(a); setMessage({ kind: "ok", key: "saved" }); }} />
 
       <AssetLocation asset={asset} lang={lang} m={m} />
 
-      <SiteFactsPanel key={`sf:${asset.record_version}`} asset={asset} m={m} readOnly={archived} onReload={() => void load()}
+      <SiteFactsPanel key={`sf:${asset.id}`} asset={asset} m={m} readOnly={archived} onReload={() => void load()}
         onSaved={(a) => { setAsset(a); setMessage({ kind: "ok", key: "saved" }); }} />
 
       {(asset.asset_type === "LAND_AND_BUILDING" || asset.asset_type === "CONDO") && (

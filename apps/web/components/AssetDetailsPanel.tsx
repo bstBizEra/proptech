@@ -34,7 +34,8 @@ export function AssetDetailsPanel({ asset, onSaved, onReload, m, readOnly }: {
     <section className={card} aria-labelledby="details-h">
       <div className="flex items-center justify-between">
         <h2 id="details-h" className="font-semibold">{m("assetDetails")}</h2>
-        {!editing && !readOnly && <button type="button" data-testid="edit-details" className="text-sm underline" onClick={() => setEditing(true)}>{m("edit")}</button>}
+        {!editing && !readOnly && <button type="button" data-testid="edit-details" className="text-sm underline" onClick={() => { setAssetType(asset.asset_type); setNickname(asset.nickname ?? "");
+          setSource({ url: asset.source_url ?? "", note: asset.source_note ?? "" }); setError(null); setEditing(true); }}>{m("edit")}</button>}
       </div>
       {editing ? (
         <>
