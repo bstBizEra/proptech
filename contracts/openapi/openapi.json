@@ -7449,7 +7449,7 @@
         },
         "summary": "Admin List Decisions",
         "tags": [
-          "profiles"
+          "company"
         ]
       }
     },
@@ -7630,7 +7630,7 @@
         },
         "summary": "Admin List Mandates",
         "tags": [
-          "profiles"
+          "company"
         ]
       }
     },
@@ -7715,7 +7715,7 @@
         },
         "summary": "Admin Decide Mandate",
         "tags": [
-          "profiles"
+          "company"
         ]
       }
     },
@@ -7907,7 +7907,7 @@
         },
         "summary": "Admin List Organizations",
         "tags": [
-          "profiles"
+          "company"
         ]
       }
     },
@@ -7985,7 +7985,7 @@
         },
         "summary": "Admin Set Verification Level",
         "tags": [
-          "profiles"
+          "company"
         ]
       }
     },
@@ -11579,7 +11579,7 @@
         },
         "summary": "Consents",
         "tags": [
-          "profiles"
+          "profile"
         ]
       },
       "post": {
@@ -11645,7 +11645,7 @@
         },
         "summary": "Accept Consent",
         "tags": [
-          "profiles"
+          "profile"
         ]
       }
     },
@@ -12539,7 +12539,7 @@
         },
         "summary": "List Organizations",
         "tags": [
-          "profiles"
+          "company"
         ]
       },
       "post": {
@@ -12612,7 +12612,7 @@
         },
         "summary": "Create Organization",
         "tags": [
-          "profiles"
+          "company"
         ]
       }
     },
@@ -12687,7 +12687,7 @@
         },
         "summary": "Get Organization",
         "tags": [
-          "profiles"
+          "company"
         ]
       },
       "patch": {
@@ -12770,7 +12770,7 @@
         },
         "summary": "Patch Organization",
         "tags": [
-          "profiles"
+          "company"
         ]
       }
     },
@@ -13088,7 +13088,7 @@
         },
         "summary": "Put Registered Address",
         "tags": [
-          "profiles"
+          "company"
         ]
       }
     },
@@ -13167,7 +13167,7 @@
         },
         "summary": "List Representatives",
         "tags": [
-          "profiles"
+          "company"
         ]
       }
     },
@@ -13232,7 +13232,7 @@
         },
         "summary": "Get Profile",
         "tags": [
-          "profiles"
+          "profile"
         ]
       },
       "put": {
@@ -13305,7 +13305,7 @@
         },
         "summary": "Put Profile",
         "tags": [
-          "profiles"
+          "profile"
         ]
       }
     },
@@ -13370,7 +13370,7 @@
         },
         "summary": "Get Profile Address",
         "tags": [
-          "profiles"
+          "profile"
         ]
       },
       "put": {
@@ -13436,7 +13436,7 @@
         },
         "summary": "Put Profile Address",
         "tags": [
-          "profiles"
+          "profile"
         ]
       }
     },

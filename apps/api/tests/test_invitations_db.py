@@ -9,7 +9,7 @@ import re
 import pytest
 from sqlalchemy import text
 
-from proptech_api.customer import invitations as inv
+from proptech_api.company import invitations as inv
 from tests.profiles_support import (  # noqa: F401  (pytest fixtures)
     User,
     admin,

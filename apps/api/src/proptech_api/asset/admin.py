@@ -20,8 +20,8 @@ from sqlalchemy import Connection, text
 from proptech_api.asset import schemas as a
 from proptech_api.asset.domain import display_ltd
 from proptech_api.asset.router import load_title, require_active
-from proptech_api.customer import schemas as s
-from proptech_api.customer.router import Caller, _person_party_id, _require_admin, caller, transaction
+from proptech_api.shared_kernel import schemas as s
+from proptech_api.identity.access import Caller, _person_party_id, _require_admin, caller, transaction
 from proptech_api.evidence.citations import cite, evidence_reference
 from proptech_api.notifications.outbox import notify
 from proptech_api.reference.db import get_connection

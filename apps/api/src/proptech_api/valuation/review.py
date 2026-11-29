@@ -28,8 +28,8 @@ from sqlalchemy import Connection, text
 from sqlalchemy.exc import IntegrityError
 
 from proptech_api.asset.admin import _admin_parties, _conflicted_assets
-from proptech_api.customer.router import Caller, _require_valuer, caller, transaction
-from proptech_api.customer.schemas import Strict
+from proptech_api.identity.access import Caller, _require_valuer, caller, transaction
+from proptech_api.shared_kernel.schemas import Strict
 from proptech_api.evidence.citations import scoped_documents
 from proptech_api.notifications.outbox import notify
 from proptech_api.reference.db import get_connection

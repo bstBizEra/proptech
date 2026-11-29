@@ -22,8 +22,8 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field, field_validator, model_validator
 from sqlalchemy import Connection, text
 
-from proptech_api.customer.router import Caller, _require_valuer, caller, transaction
-from proptech_api.customer.schemas import Strict
+from proptech_api.identity.access import Caller, _require_valuer, caller, transaction
+from proptech_api.shared_kernel.schemas import Strict
 from proptech_api.evidence.citations import scoped_documents
 from proptech_api.reference.db import get_connection
 from proptech_api.valuation_engine import market_evidence as mkt

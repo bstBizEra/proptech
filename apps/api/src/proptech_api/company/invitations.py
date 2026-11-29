@@ -25,20 +25,14 @@ from fastapi.responses import JSONResponse
 from pydantic import Field
 from sqlalchemy import Connection, text
 
-from proptech_api.customer import schemas as s
-from proptech_api.customer.router import (
-    Caller,
-    _person_party_id,
-    _require_consents,
-    _require_member,
-    caller,
-    transaction,
-)
+from proptech_api.company import schemas as s
+from proptech_api.company.router import _require_member
+from proptech_api.identity.access import Caller, _person_party_id, _require_consents, caller, transaction
 from proptech_api.reference.db import get_connection
+from proptech_api.shared_kernel.codes import ALPHABET
 
 router = APIRouter(prefix="/api/v1", tags=["invitations"])
 
-ALPHABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"  # Crockford base32: no I, L, O, U
 CODE_LENGTH = 12  # 60 bits
 MAX_PENDING = 10
 FAILED_ACCEPT_LIMIT = 5
