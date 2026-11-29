@@ -10,6 +10,9 @@
 # Change note (2026-11-30, round 4) - reason: the operator asked for an impeccable polish pass. Benefit of
 # round 3: behaviour and layout carry over; only defects against DESIGN.md were fixed. Expected outcome: entries
 # appended to the lists below (marked "Round 4").
+# Change note (2026-11-30, operator decision) - reason: the round 4 polish flagged that DESIGN.md says not to
+# animate what is used dozens of times a day, and the 14 s story replays on every sign-in. Benefit of the old
+# phase: the full story on every visit. Expected outcome: unchanged behaviour, with the choice on record.
 id: WP-0063
 stage: 8
 objective: "The BizProp+ sign-in page carries the landing hero's topographic contour animation as its background and presents the platform services, without hurting the sign-in form, Lao text or accessibility."
@@ -39,6 +42,7 @@ risks:
   - "RISK (round 2): the story implies features not built yet - land subdivisions, construction projects and plot sales are on the landing page's Coming next list; the journey marks them Coming and the canvas carries no words"
   - "RISK (round 2): Lao copy - the list heading and the Land subdivisions title reuse wording from the reviewed landComingDev string; no other new Lao text"
   - "RISK (round 2): frame cost - acts 2-4 add a few dozen canvas paths per frame over the cached terrain; the animation plays once"
+  - "DECISION (operator, 2026-11-30): the full 14 s story replays on every sign-in, a deliberate exception to the DESIGN.md guidance against animating screens used dozens of times a day; playing it only on a browser's first visit was offered and declined. Reduced motion still shows the final frame at once."
 authority:
   risk_class: R1
   grant: "Operator request 2026-11-30 (this session): extract the hero background animation and redesign it as the login background presenting the platform services; operator chose a new branch and Work Package for the commit. Reversible: git revert."
