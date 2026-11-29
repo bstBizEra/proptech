@@ -170,3 +170,20 @@ test("an owner archives an asset, finds it under archived, and restores it", asy
   await expect(page.getByTestId("edit-details")).toBeVisible();
   await expect(page.getByTestId("archive-asset")).toBeVisible();
 });
+
+test("an owner records site facts and leaves the unknown ones empty", async ({ page }) => {
+  // WP-0062 slice 4: empty is "not known", never zero or "no".
+  await signIn(page, "noy.test", new URL(assetUrl).pathname);
+  const facts = page.getByTestId("site-facts");
+  await expect(facts.getByTestId("sf-frontage")).toHaveText("ບໍ່ຮູ້");
+  await page.getByTestId("edit-site-facts").click();
+  await facts.getByLabel("ໜ້າກວ້າງ (ມ)").fill("20.5");
+  await facts.getByLabel("ນ້ຳປະປາ").selectOption({ label: "ບໍ່ມີ" });
+  await facts.getByLabel("ການນຳໃຊ້ດິນ").selectOption({ label: "ທີ່ຢູ່ອາໄສ" });
+  await page.getByTestId("save-site-facts").click();
+  await expect(page.getByTestId("asset-message")).toHaveText("ບັນທຶກແລ້ວ");
+  await expect(facts.getByTestId("sf-frontage")).toHaveText("20.5 m");
+  await expect(facts.getByTestId("sf-utility_water")).toHaveText("ບໍ່ມີ");
+  await expect(facts.getByTestId("sf-utility_electricity")).toHaveText("ບໍ່ຮູ້");
+  await expect(facts.getByTestId("sf-land-use")).toHaveText("ທີ່ຢູ່ອາໄສ");
+});

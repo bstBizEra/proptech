@@ -9,6 +9,7 @@ import { useCallback, useEffect, useState } from "react";
 import { AssetDetailsPanel } from "@/components/AssetDetailsPanel";
 import { AssetLifecycle } from "@/components/AssetLifecycle";
 import { AssetLocation } from "@/components/AssetLocation";
+import { SiteFactsPanel } from "@/components/SiteFactsPanel";
 import { bff, errorKey, type ErrorKey } from "@/components/bff";
 import { DeedForm, deedReady, emptyDeed, fromTitle, toPayload, type DeedDraft } from "@/components/DeedForm";
 import { DocumentsPanel } from "@/components/DocumentsPanel";
@@ -72,6 +73,9 @@ export default function AssetPage() {
         onSaved={(a) => { setAsset(a); setMessage({ kind: "ok", key: "saved" }); }} />
 
       <AssetLocation asset={asset} lang={lang} m={m} />
+
+      <SiteFactsPanel key={`sf:${asset.record_version}`} asset={asset} m={m} readOnly={archived} onReload={() => void load()}
+        onSaved={(a) => { setAsset(a); setMessage({ kind: "ok", key: "saved" }); }} />
 
       <section className={card} aria-labelledby="parties-h">
         <h2 id="parties-h" className="font-semibold">{m("parties")}</h2>

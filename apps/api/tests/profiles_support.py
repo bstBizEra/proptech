@@ -67,8 +67,8 @@ class User:
     def get(self, url, **kw):
         return self.client.get(url, headers=self.h(), **kw)
 
-    def put(self, url, **kw):
-        return self.client.put(url, headers=self.h(), **kw)
+    def put(self, url, headers=None, **kw):
+        return self.client.put(url, headers={**self.h(), **(headers or {})}, **kw)
 
     def post(self, url, headers=None, **kw):
         return self.client.post(url, headers={**self.h(), **(headers or {})}, **kw)

@@ -632,6 +632,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/assets/{asset_id}/site-facts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Put Site Facts
+         * @description A related party records the plot's site facts (WP-0062). The whole set is sent; null means unknown.
+         */
+        put: operations["put_site_facts_api_v1_assets__asset_id__site_facts_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/assets/{asset_id}/title": {
         parameters: {
             query?: never;
@@ -1530,6 +1550,7 @@ export interface components {
             record_version: number;
             /** Relationships */
             relationships: components["schemas"]["Relationship"][];
+            site_facts: components["schemas"]["SiteFacts-Output"];
             /** Source Note */
             source_note?: string | null;
             /** Source Url */
@@ -2886,6 +2907,54 @@ export interface components {
             pending_proposal_id: string | null;
             /** Proposals */
             proposals: components["schemas"]["Proposal"][];
+        };
+        /**
+         * SiteFacts
+         * @description WP-0062: the owner's record of the plot. Every field may be null, and null means unknown (never 0 or NO).
+         */
+        "SiteFacts-Input": {
+            /** Depth M */
+            depth_m?: number | string | null;
+            /** Frontage M */
+            frontage_m?: number | string | null;
+            /** Land Use */
+            land_use?: ("RESIDENTIAL" | "COMMERCIAL" | "MIXED_USE" | "AGRICULTURAL" | "INDUSTRIAL" | "VACANT") | null;
+            /** Road Access */
+            road_access?: ("PAVED_MAIN_ROAD" | "PAVED_SECONDARY" | "UNPAVED" | "FOOTPATH_ONLY" | "NO_LEGAL_ACCESS") | null;
+            /** Road Width M */
+            road_width_m?: number | string | null;
+            /** Utility Drainage */
+            utility_drainage?: ("YES" | "NO") | null;
+            /** Utility Electricity */
+            utility_electricity?: ("YES" | "NO") | null;
+            /** Utility Internet */
+            utility_internet?: ("YES" | "NO") | null;
+            /** Utility Water */
+            utility_water?: ("YES" | "NO") | null;
+        };
+        /**
+         * SiteFacts
+         * @description WP-0062: the owner's record of the plot. Every field may be null, and null means unknown (never 0 or NO).
+         */
+        "SiteFacts-Output": {
+            /** Depth M */
+            depth_m?: string | null;
+            /** Frontage M */
+            frontage_m?: string | null;
+            /** Land Use */
+            land_use?: ("RESIDENTIAL" | "COMMERCIAL" | "MIXED_USE" | "AGRICULTURAL" | "INDUSTRIAL" | "VACANT") | null;
+            /** Road Access */
+            road_access?: ("PAVED_MAIN_ROAD" | "PAVED_SECONDARY" | "UNPAVED" | "FOOTPATH_ONLY" | "NO_LEGAL_ACCESS") | null;
+            /** Road Width M */
+            road_width_m?: string | null;
+            /** Utility Drainage */
+            utility_drainage?: ("YES" | "NO") | null;
+            /** Utility Electricity */
+            utility_electricity?: ("YES" | "NO") | null;
+            /** Utility Internet */
+            utility_internet?: ("YES" | "NO") | null;
+            /** Utility Water */
+            utility_water?: ("YES" | "NO") | null;
         };
         /** StaffGrant */
         StaffGrant: {
@@ -4837,6 +4906,66 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["AssetLifecycleIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetDetail"];
+                };
+            };
+            /** @description ASSET_ARCHIVED, ASSET_NOT_ARCHIVED or ASSET_HAS_OPEN_VALUATION */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description ASSET_VERSION_CONFLICT: If-Match is stale */
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description ASSET_VERSION_REQUIRED: If-Match is missing */
+            428: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    put_site_facts_api_v1_assets__asset_id__site_facts_put: {
+        parameters: {
+            query?: never;
+            header?: {
+                "If-Match"?: string | null;
+                "x-correlation-id"?: string | null;
+                authorization?: string | null;
+            };
+            path: {
+                asset_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SiteFacts-Input"];
             };
         };
         responses: {

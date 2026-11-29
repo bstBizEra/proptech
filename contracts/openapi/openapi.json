@@ -915,6 +915,9 @@
             "title": "Relationships",
             "type": "array"
           },
+          "site_facts": {
+            "$ref": "#/components/schemas/SiteFacts-Output"
+          },
           "source_note": {
             "anyOf": [
               {
@@ -993,6 +996,7 @@
           "location_source",
           "village_missing_reason",
           "record_version",
+          "site_facts",
           "relationships",
           "title"
         ],
@@ -4863,6 +4867,294 @@
           "criteria"
         ],
         "title": "ReviewCase",
+        "type": "object"
+      },
+      "SiteFacts-Input": {
+        "additionalProperties": false,
+        "description": "WP-0062: the owner's record of the plot. Every field may be null, and null means unknown (never 0 or NO).",
+        "properties": {
+          "depth_m": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Depth M"
+          },
+          "frontage_m": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Frontage M"
+          },
+          "land_use": {
+            "anyOf": [
+              {
+                "enum": [
+                  "RESIDENTIAL",
+                  "COMMERCIAL",
+                  "MIXED_USE",
+                  "AGRICULTURAL",
+                  "INDUSTRIAL",
+                  "VACANT"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Land Use"
+          },
+          "road_access": {
+            "anyOf": [
+              {
+                "enum": [
+                  "PAVED_MAIN_ROAD",
+                  "PAVED_SECONDARY",
+                  "UNPAVED",
+                  "FOOTPATH_ONLY",
+                  "NO_LEGAL_ACCESS"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Road Access"
+          },
+          "road_width_m": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Road Width M"
+          },
+          "utility_drainage": {
+            "anyOf": [
+              {
+                "enum": [
+                  "YES",
+                  "NO"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Utility Drainage"
+          },
+          "utility_electricity": {
+            "anyOf": [
+              {
+                "enum": [
+                  "YES",
+                  "NO"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Utility Electricity"
+          },
+          "utility_internet": {
+            "anyOf": [
+              {
+                "enum": [
+                  "YES",
+                  "NO"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Utility Internet"
+          },
+          "utility_water": {
+            "anyOf": [
+              {
+                "enum": [
+                  "YES",
+                  "NO"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Utility Water"
+          }
+        },
+        "title": "SiteFacts",
+        "type": "object"
+      },
+      "SiteFacts-Output": {
+        "additionalProperties": false,
+        "description": "WP-0062: the owner's record of the plot. Every field may be null, and null means unknown (never 0 or NO).",
+        "properties": {
+          "depth_m": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Depth M"
+          },
+          "frontage_m": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Frontage M"
+          },
+          "land_use": {
+            "anyOf": [
+              {
+                "enum": [
+                  "RESIDENTIAL",
+                  "COMMERCIAL",
+                  "MIXED_USE",
+                  "AGRICULTURAL",
+                  "INDUSTRIAL",
+                  "VACANT"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Land Use"
+          },
+          "road_access": {
+            "anyOf": [
+              {
+                "enum": [
+                  "PAVED_MAIN_ROAD",
+                  "PAVED_SECONDARY",
+                  "UNPAVED",
+                  "FOOTPATH_ONLY",
+                  "NO_LEGAL_ACCESS"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Road Access"
+          },
+          "road_width_m": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Road Width M"
+          },
+          "utility_drainage": {
+            "anyOf": [
+              {
+                "enum": [
+                  "YES",
+                  "NO"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Utility Drainage"
+          },
+          "utility_electricity": {
+            "anyOf": [
+              {
+                "enum": [
+                  "YES",
+                  "NO"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Utility Electricity"
+          },
+          "utility_internet": {
+            "anyOf": [
+              {
+                "enum": [
+                  "YES",
+                  "NO"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Utility Internet"
+          },
+          "utility_water": {
+            "anyOf": [
+              {
+                "enum": [
+                  "YES",
+                  "NO"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Utility Water"
+          }
+        },
+        "title": "SiteFacts",
         "type": "object"
       },
       "StaffGrant": {
@@ -10078,6 +10370,117 @@
           }
         },
         "summary": "Restore Asset",
+        "tags": [
+          "assets"
+        ]
+      }
+    },
+    "/api/v1/assets/{asset_id}/site-facts": {
+      "put": {
+        "description": "A related party records the plot's site facts (WP-0062). The whole set is sent; null means unknown.",
+        "operationId": "put_site_facts_api_v1_assets__asset_id__site_facts_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "asset_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Asset Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "If-Match",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "If-Match"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-correlation-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Correlation-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SiteFacts-Input"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssetDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "409": {
+            "description": "ASSET_ARCHIVED, ASSET_NOT_ARCHIVED or ASSET_HAS_OPEN_VALUATION"
+          },
+          "412": {
+            "description": "ASSET_VERSION_CONFLICT: If-Match is stale"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "428": {
+            "description": "ASSET_VERSION_REQUIRED: If-Match is missing"
+          }
+        },
+        "summary": "Put Site Facts",
         "tags": [
           "assets"
         ]

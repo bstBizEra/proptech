@@ -2,7 +2,7 @@
 
 import type { AssetSummary } from "@proptech/api-client";
 import { displayName, t, type MessageKey } from "@proptech/i18n";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { bff, errorKey, type ErrorKey } from "@/components/bff";
 import { Notice } from "@/components/Field";
@@ -17,8 +17,11 @@ export default function AssetsPage() {
   const [signedOut, setSignedOut] = useState(false);
   const [failed, setFailed] = useState<ErrorKey | null>(null);
   const [showArchived, setShowArchived] = useState(false);   // WP-0062: archived assets on request
+  const latest = useRef(0);                   // only the newest load may fill the list (the filter can change mid-load)
   const load = async () => {
+    const mine = ++latest.current;
     const r = await bff<AssetSummary[]>(showArchived ? "assets?status=ARCHIVED" : "assets");
+    if (mine !== latest.current) return;
     if (r.status === 401) { setSignedOut(true); return; }
     setFailed(r.ok ? null : errorKey(r.status, r.data));
     if (r.ok) setAssets(r.data);              // a failed load is not "no assets"

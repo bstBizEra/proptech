@@ -123,6 +123,26 @@ class AssetUpdate(Strict):
     source_note: str | None = SourceNote
 
 
+RoadAccess = Literal["PAVED_MAIN_ROAD", "PAVED_SECONDARY", "UNPAVED", "FOOTPATH_ONLY", "NO_LEGAL_ACCESS"]
+LandUse = Literal["RESIDENTIAL", "COMMERCIAL", "MIXED_USE", "AGRICULTURAL", "INDUSTRIAL", "VACANT"]
+YesNo = Literal["YES", "NO"]
+SITE_FACTS = ("frontage_m", "depth_m", "road_access", "road_width_m", "utility_electricity", "utility_water",
+              "utility_drainage", "utility_internet", "land_use")
+
+
+class SiteFacts(Strict):
+    """WP-0062: the owner's record of the plot. Every field may be null, and null means unknown (never 0 or NO)."""
+    frontage_m: Decimal | None = Field(default=None, gt=0, max_digits=10, decimal_places=2)
+    depth_m: Decimal | None = Field(default=None, gt=0, max_digits=10, decimal_places=2)
+    road_access: RoadAccess | None = None
+    road_width_m: Decimal | None = Field(default=None, gt=0, max_digits=6, decimal_places=2)
+    utility_electricity: YesNo | None = None
+    utility_water: YesNo | None = None
+    utility_drainage: YesNo | None = None
+    utility_internet: YesNo | None = None
+    land_use: LandUse | None = None
+
+
 class AssetLifecycleIn(Strict):
     """WP-0062: why the asset is archived or restored; kept in the audit record."""
     reason: str = Field(min_length=1, max_length=500)
@@ -201,6 +221,7 @@ class AssetDetail(AssetSummary):
     location_source: str
     village_missing_reason: str | None
     record_version: int
+    site_facts: SiteFacts
     relationships: list[Relationship]
     title: Title | None
 

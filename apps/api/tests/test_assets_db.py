@@ -411,3 +411,39 @@ def test_an_archived_asset_leaves_the_list_refuses_changes_and_can_be_restored(n
     r = noy.post(f"{url}/restore", json=why, headers={"If-Match": '"3"'})
     assert (r.status_code, r.json()["detail"]["code"]) == (409, "ASSET_NOT_ARCHIVED")
     assert noy.patch(url, json=edit, headers={"If-Match": '"3"'}).status_code == 200    # editable again
+
+
+# --- site facts (WP-0062 slice 4) --------------------------------------------------------------
+
+def test_site_facts_are_recorded_with_unknown_kept_apart_from_zero(noy, other, conn) -> None:
+    onboarded(noy)
+    asset = register(noy, conn).json()
+    url = f"/api/v1/assets/{asset['id']}"
+    assert asset["site_facts"] == {k: None for k in asset["site_facts"]}               # all unknown at first
+    facts = {"frontage_m": 20.5, "depth_m": 30, "road_access": "PAVED_SECONDARY", "road_width_m": 6,
+             "utility_electricity": "YES", "utility_water": "NO", "utility_drainage": None,
+             "utility_internet": None, "land_use": "RESIDENTIAL"}
+
+    assert noy.put(f"{url}/site-facts", json=facts).status_code == 428                 # version-checked
+    for bad in ({"frontage_m": 0}, {"road_access": "HIGHWAY"}, {"utility_water": "MAYBE"}, {"colour": "red"}):
+        r = noy.put(f"{url}/site-facts", json={**facts, **bad}, headers={"If-Match": '"1"'})
+        assert r.status_code == 422, bad                                                # zero is not a length; lists are closed
+    r = noy.put(f"{url}/site-facts", json=facts, headers={"If-Match": '"1"'})
+    assert r.status_code == 200, r.text
+    got = r.json()["site_facts"]
+    assert (float(got["frontage_m"]), float(got["depth_m"]), got["road_access"], got["utility_water"],
+            got["utility_drainage"], got["land_use"]) == (20.5, 30.0, "PAVED_SECONDARY", "NO", None, "RESIDENTIAL")
+    assert r.json()["record_version"] == 2 and audit(conn, "ASSET_SITE_FACTS_UPDATED") == 1
+    assert noy.put(f"{url}/site-facts", json=facts, headers={"If-Match": '"2"'}).json()["record_version"] == 2
+    assert audit(conn, "ASSET_SITE_FACTS_UPDATED") == 1                                 # no change, no record
+
+    cleared = {**facts, "utility_water": None}                                          # back to unknown, not "no"
+    assert noy.put(f"{url}/site-facts", json=cleared, headers={"If-Match": '"2"'}).json()["site_facts"]["utility_water"] is None
+    r = noy.put(f"{url}/site-facts", json=facts, headers={"If-Match": '"2"'})
+    assert (r.status_code, r.json()["detail"]["code"]) == (412, "ASSET_VERSION_CONFLICT")
+    onboarded(other, "ທ້າວ ອື່ນ")
+    assert other.put(f"{url}/site-facts", json=facts, headers={"If-Match": '"3"'}).status_code == 404
+
+    assert noy.post(f"{url}/archive", json={"reason": "Sold"}, headers={"If-Match": '"3"'}).status_code == 200
+    r = noy.put(f"{url}/site-facts", json=facts, headers={"If-Match": '"4"'})
+    assert (r.status_code, r.json()["detail"]["code"]) == (409, "ASSET_ARCHIVED")

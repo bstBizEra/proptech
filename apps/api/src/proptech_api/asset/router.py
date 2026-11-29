@@ -396,6 +396,31 @@ def restore_asset(asset_id: uuid.UUID, body: a.AssetLifecycleIn, response: Respo
     return _set_status(asset_id, body, response, if_match, c, conn, "ACTIVE")
 
 
+@router.put("/assets/{asset_id}/site-facts", response_model=a.AssetDetail, responses=VERSIONED)
+def put_site_facts(asset_id: uuid.UUID, body: a.SiteFacts, response: Response,
+                   if_match: str | None = Header(default=None, alias="If-Match"),
+                   c: Caller = Depends(caller), conn: Connection = Depends(get_connection)):
+    """A related party records the plot's site facts (WP-0062). The whole set is sent; null means unknown."""
+    cols = ", ".join(a.SITE_FACTS)
+    with transaction(conn):
+        _require_asset(conn, c, asset_id)
+        row = conn.execute(text(f"SELECT {cols}, record_version FROM asset.asset WHERE id = :a FOR UPDATE"),
+                           {"a": asset_id}).one()._asdict()
+        require_version(if_match, row.pop("record_version"))
+        require_active(conn, asset_id)
+        before, after = row, body.model_dump()
+        if after != before:
+            sets = ", ".join(f"{k} = :{k}" for k in a.SITE_FACTS)
+            conn.execute(text(f"""UPDATE asset.asset SET {sets}, record_version = record_version + 1, updated_at = now()
+                                  WHERE id = :a"""), {**after, "a": asset_id})
+            c.audit(conn, "ASSET_SITE_FACTS_UPDATED", "asset", asset_id,
+                    before=json.loads(a.SiteFacts(**before).model_dump_json()),
+                    after=json.loads(body.model_dump_json()))
+    detail = load_asset(conn, c, asset_id)
+    response.headers["ETag"] = etag(detail.record_version)
+    return detail
+
+
 @router.put("/assets/{asset_id}/title", response_model=a.AssetDetail)
 def put_title(asset_id: uuid.UUID, body: a.TitleIn, c: Caller = Depends(caller),
               conn: Connection = Depends(get_connection)):
@@ -467,6 +492,8 @@ def _relationships(conn: Connection, asset_id: uuid.UUID, only: list[uuid.UUID] 
 def _summary_row(conn: Connection, asset_id: uuid.UUID):
     return conn.execute(text("""
         SELECT x.id, x.asset_code, x.asset_type, x.nickname, x.onboarding_source, x.created_at, x.status, x.record_version,
+               x.frontage_m, x.depth_m, x.road_access, x.road_width_m, x.utility_electricity, x.utility_water,
+               x.utility_drainage, x.utility_internet, x.land_use,
                x.source_url, x.source_note,
                x.village_missing_reason, x.location_source, ST_Y(x.location) AS lat, ST_X(x.location) AS lon,
                t.ltd_number, lp.deed_area_sqm,
@@ -525,6 +552,7 @@ def load_asset(conn: Connection, c: Caller, asset_id: uuid.UUID) -> a.AssetDetai
     title_id = current_title_id(conn, asset_id)
     return a.AssetDetail(**summary.model_dump(), point={"lat": r.lat, "lon": r.lon} if r.lat is not None else None,
                          location_source=r.location_source, village_missing_reason=r.village_missing_reason,
-                         record_version=r.record_version, relationships=_relationships(conn, asset_id),
+                         record_version=r.record_version,
+                         site_facts=a.SiteFacts(**{k: getattr(r, k) for k in a.SITE_FACTS}), relationships=_relationships(conn, asset_id),
                          title=load_title(conn, title_id) if title_id else None)
 
