@@ -1,0 +1,46 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0067
+stage: 5
+objective: "The User Profile and Property & Asset modules have a written, code-traced UX and data-flow description that the operator can use to choose the next improvements."
+outcome: "docs/architecture/profile-and-property-flows.md describes every user journey of both modules (screens and states, API calls in order, tables, audit actions, notifications, state machines, web and mobile coverage) and ranks the gaps found, each with a suggested fix."
+problem: "Operator request 2026-11-30: update the system UX and data flow for the User Profile and Property & Asset modules; the operator chose a detailed flow document first, no code change. The WP-0065 flow map covers area boundaries only."
+scope:
+  in:
+    - "docs/architecture/profile-and-property-flows.md (new)"
+    - "docs/architecture/three-areas-flow-map.md (one link line)"
+    - "docs/governance/work-packages/WP-0067.yaml"
+  out:
+    - "Any code, API, schema or UI change, including fixes for the gaps listed (each needs its own Work Package)"
+requirements: []
+risks:
+  - "RISK: the document was traced from code by reading, not by running the apps; two high-severity gaps (G1 profile fields emptied, G2 deed review state reset) were re-checked directly against main"
+authority:
+  risk_class: R0
+  grant: "Operator request 2026-11-30 in this session; operator chose 'Detailed flow doc'."
+  protected_surfaces_touched: []
+roles:
+  proposer: "Product Strategist (operator request)"
+  implementer: "Implementation Agent (this runtime) with a read-only tracing agent"
+  reviewer: "Operator, through the pull request"
+  verifier: "CI on the pushed revision (WP admission); operator review of the content"
+  conflict_analysis: "Documentation only; the operator's review and merge are the independent check."
+dependencies:
+  - ref: "WP-0065 three-area split"
+    status: MET
+budget:
+  timebox: "one round"
+  retry_limit: 1
+  circuit_breaker: "If CI fails because of this change and one fix does not clear it, stop and report"
+acceptance_criteria:
+  - "Every journey of both modules lists screens and states, API calls, tables, audit actions and notifications, with file references"
+  - "State machines for account status, asset relationship, deed verification and valuation are drawn"
+  - "Gaps are ranked by severity with a suggested fix; the two high-severity gaps are confirmed against main"
+  - "All CI jobs green on the pushed revision"
+evidence_obligations:
+  - "CI run id on the pushed revision"
+rollback: "git revert of the WP-0067 commit"
+completion_conditions:
+  - "The pull request is merged by the operator"
+invalidation_conditions:
+  - "Code on main changes a traced journey before merge"
+status: IN_PROGRESS
