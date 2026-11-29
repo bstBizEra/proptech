@@ -1,0 +1,49 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0064
+stage: 8
+objective: "A company's representative can correct every registration field of an unverified company on the web, as the API already allows, without admin approval."
+outcome: "The company Edit form on /organizations/{id} offers the Lao legal name, English legal name, enterprise form, registration number, registration date and tax ID; form and number are disabled once the company is verified; Save sends only changed fields; the details panel shows the registration date."
+problem: "PATCH /api/v1/organizations/{id} accepts all six registration fields from any CLAIMED or VERIFIED representative and locks only registration_number and enterprise_form after verification, but the web Edit form (WP-0013) exposes only the English name and tax ID. The operator registered BizEra Sole Co., Ltd with a shortened Lao name and could not correct it in the UI."
+scope:
+  in:
+    - "apps/web/app/organizations/[id]/page.tsx"
+    - "apps/web/e2e/organizations.spec.ts"
+    - "docs/governance/work-packages/WP-0064.yaml"
+  out:
+    - "Any API, schema or authorization change (the API already permits these edits)"
+    - "A company edit screen in the mobile app"
+    - "Re-review of a verified company after a legal-name change (candidate follow-up; the API allows that edit today)"
+requirements: []
+risks:
+  - "RISK: the new e2e step was not run locally because the dev user password is a per-run CI secret - CI runs it on the pushed revision"
+  - "RISK: a verified company's legal name stays editable with no re-review - existing API behaviour, unchanged here, named as a follow-up"
+authority:
+  risk_class: R1
+  grant: "Operator request 2026-11-30 (this session): add the missing fields to the company Edit form, then put the change on a new branch and open a pull request."
+  protected_surfaces_touched: []
+roles:
+  proposer: "Product Strategist (operator request, relayed)"
+  implementer: "Implementation Agent (this runtime)"
+  reviewer: "Operator, through the pull request; deterministic gates: WP admission and schema checks"
+  verifier: "CI on the pushed revision"
+  conflict_analysis: "The implementing agent wrote the change and the test; CI and the operator's merge are the independent checks."
+dependencies:
+  - ref: "WP-0013 profile and company pages; PATCH /api/v1/organizations/{id}"
+    status: MET
+budget:
+  timebox: "one round"
+  retry_limit: 1
+  circuit_breaker: "If CI fails because of this change and one fix does not clear it, revert and report"
+acceptance_criteria:
+  - "An unverified company's Lao legal name and registration date can be changed from the Edit form and show after saving (e2e)"
+  - "Fields not changed are not sent (e2e: tax ID unchanged)"
+  - "Enterprise form and registration number are disabled when verification_level is not BASIC"
+  - "Web typecheck and unit tests pass; all CI jobs green on the pushed revision"
+evidence_obligations:
+  - "CI run id on the pushed revision"
+rollback: "git revert of the WP-0064 commit"
+completion_conditions:
+  - "The pull request is merged by the operator"
+invalidation_conditions:
+  - "The API changes which organization fields are editable or locked"
+status: IN_PROGRESS
