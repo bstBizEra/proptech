@@ -13,6 +13,9 @@
 # Change note (2026-11-30, operator decision) - reason: the round 4 polish flagged that DESIGN.md says not to
 # animate what is used dozens of times a day, and the 14 s story replays on every sign-in. Benefit of the old
 # phase: the full story on every visit. Expected outcome: unchanged behaviour, with the choice on record.
+# Change note (2026-11-30, closure) - reason: the completion condition (acceptance criteria pass on the pushed
+# revision with all CI jobs green) is met on 8d83e14; the operator asked to close the Work Package. Benefit of the
+# old phase: IN_PROGRESS kept the work open while CI ran. Expected outcome: status DONE with the evidence below.
 id: WP-0063
 stage: 8
 objective: "The BizProp+ sign-in page carries the landing hero's topographic contour animation as its background and presents the platform services, without hurting the sign-in form, Lao text or accessibility."
@@ -74,9 +77,13 @@ evidence_obligations:
   - "Round 2: frames at 5.2, 8.6, 11 and 14 s at 1440x900 light; 14 s dark in Lao; 375x812 Lao (no horizontal scroll, list under the card, 2 Coming badges); no console errors"
   - "Round 3: 375x812 light English natural playback (steps lit 1, 1, 2, 3, 4 over about 12 s after scrolling into view) and final frame; 375x812 dark Lao final frame (no horizontal scroll); 1440x900 seek (3 steps at 8.6 s, 4 at 14 s, story map hidden); no console errors"
   - "Round 4: 1200x720 (list under the card with the story map, no horizontal scroll), 1280x720 (side list at x = 16, bottom 640 of 720), 1440x900 dark (badge #a3b0be on dark ground, heading 18 px); no console errors"
+  - "Closure 2026-11-30: delivered in PR #9 (open, ready for review, not merged at closure), pinned to head 8d83e14"
+  - "Commits: a574b4b contour background and services list, 02640e3 four-act story, e98282a phone story map, 19fe9ab impeccable polish, 8d83e14 operator decision record"
+  - "CI all five jobs green on 8d83e14 (run 46296779279): API tests, Clients, Database tests, Web E2E (13 m 7 s, signs in through the themed Keycloak page), Android emulator (22 m 18 s); 02640e3 also all five green (run 46295724289); runs on e98282a (46296291410) and 19fe9ab (46296625829) cancelled at the operator's request as superseded"
+  - "Open at closure: merge is the operator's; reduced motion not exercised live (final-frame path unchanged since round 1); wide but short windows can still push the side list past the window bottom; the terrain code and journey copy are hand-kept copies of HeroTerrain.tsx and packages/i18n"
 rollback: "git revert of the WP-0063 commit"
 completion_conditions:
   - "Acceptance criteria pass on the pushed revision with all CI jobs green"
 invalidation_conditions:
   - "The sign-in page presents a service the platform does not offer, or the services copy disagrees with the Services page"
-status: IN_PROGRESS
+status: DONE
