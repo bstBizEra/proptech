@@ -1,0 +1,49 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0061
+stage: 3
+objective: "The project knows how the proposed development specification BPP-DEV-001 v0.1.0-draft differs from the current build, and the operator's decisions on its three structural conflicts are on record."
+outcome: "A gap analysis mapping each of the spec's 31 requirements to mostly built, partly built or not built with code evidence, six conflicts with frozen decisions, an 11-step candidate upgrade order; ADR-0002 recording the single-tenant pilot and the confirmations of Keycloak and Python + FastAPI."
+problem: "The operator supplied BPP-DEV-001 (a proposed baseline written without inspecting the repository) and asked for a gap analysis against the current build to plan the upgrade. The spec proposes multi-tenant workspaces, Logto and a TypeScript API, which conflict with TF-001 and ADR-0001; the build has no tenant_id although TF-001 section 6.2 requires it."
+scope:
+  in:
+    - "docs/backlog/BPP-DEV-001-gap-analysis.md"
+    - "docs/adr/ADR-0002-single-tenant-pilot.md"
+  out:
+    - "Any code or schema change; every upgrade step in the analysis is a candidate that needs its own Work Package"
+    - "Editing TF-001 (a freeze amendment citing ADR-0002 can follow)"
+    - "Copying the BPP-DEV-001 .docx into the repository"
+    - "Lao legal, tax and valuer-licensing facts (spec decision D03)"
+requirements: []
+risks:
+  - "RISK: statuses read from code, not from running each acceptance test - stated in the analysis under 'What was not checked'"
+  - "RISK: the single-tenant decision makes a later move to multi-tenancy more expensive with every table added - ADR-0002 sets guard rails and a trigger (a concrete second organisation)"
+authority:
+  risk_class: R2
+  grant: "Operator request 2026-11-29 (this session): write the gap analysis against the current build; operator decisions in session: single-tenant pilot, keep Keycloak, keep the Python API; operator asked for ADR-0002 to be written and committed with the analysis. The ADR records the operator's decision; the implementing agent does not approve it."
+  protected_surfaces_touched: ["architecture decision record (docs/adr)"]
+roles:
+  proposer: "Product Strategist (operator request and decisions, relayed)"
+  implementer: "Implementation Agent (this runtime)"
+  reviewer: "Operator, through the pull request; deterministic gates: WP admission and schema checks"
+  verifier: "CI on the pushed revision"
+  conflict_analysis: "The implementing agent wrote the analysis and recorded the decision; the decision itself is the operator's. Merging the pull request is the operator's acceptance."
+dependencies:
+  - ref: "TF-001 technology freeze; ADR-0001 identity"
+    status: MET
+budget:
+  timebox: "one round"
+  retry_limit: 1
+  circuit_breaker: "If CI fails because of this change and one fix does not clear it, revert and report"
+acceptance_criteria:
+  - "Each of the 31 requirements in BPP-DEV-001 sections 03 to 11 has a status with evidence"
+  - "The three decided conflicts (C1 to C3) are recorded with date and decider"
+  - "ADR-0002 states the deviation from TF-001 section 6.2, the guard rails and the trigger to revisit"
+  - "All CI jobs green on the pushed revision"
+evidence_obligations:
+  - "The two documents; CI run id"
+rollback: "git revert of the WP-0061 commit"
+completion_conditions:
+  - "The pull request is merged by the operator"
+invalidation_conditions:
+  - "BPP-DEV-001 is revised in a way that changes a requirement's status or a conflict"
+status: IN_PROGRESS
