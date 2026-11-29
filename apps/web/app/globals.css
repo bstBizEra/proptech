@@ -115,3 +115,23 @@ button:disabled, [aria-disabled="true"] { cursor: not-allowed; }
 
 /* Step links glide to their step; instant under reduced motion. */
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+
+/* Map backgrounds move (WP-0056). Armed only by script and never under reduced motion, so a drawing is
+   never hidden without JavaScript. Lines draw by stroke offset; pins and labels arrive in route order. */
+.mb[data-anim="armed"] .mb-line { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.mb[data-anim="armed"] .mb-pop { opacity: 0; }
+.mb[data-anim="run"] .mb-line {
+  stroke-dasharray: 1; stroke-dashoffset: 1;
+  animation: mb-draw var(--mb-dur, 1600ms) var(--pt-ease-out) var(--mb-d, 0ms) forwards;
+}
+.mb-route { animation-timing-function: linear !important; }
+.mb[data-anim="run"] .mb-pop {
+  opacity: 0; transform-box: fill-box; transform-origin: 50% 100%;
+  animation: mb-pop 460ms var(--pt-ease-out) var(--mb-d, 0ms) forwards;
+}
+.mb[data-anim="run"] .mb-drift { animation: mb-drift 28s ease-in-out 1.2s infinite alternate; transform-origin: 60% 40%; }
+.mb[data-anim="run"] .mb-needle { transform-box: fill-box; transform-origin: 50% 70%; animation: mb-sway 7s ease-in-out infinite alternate; }
+@keyframes mb-draw { to { stroke-dashoffset: 0; } }
+@keyframes mb-pop { from { opacity: 0; transform: translateY(-6px) scale(0.85); } to { opacity: 1; transform: none; } }
+@keyframes mb-drift { from { transform: scale(1) translate3d(0, 0, 0); } to { transform: scale(1.08) translate3d(-1.4%, 0.9%, 0); } }
+@keyframes mb-sway { from { transform: rotate(-7deg); } to { transform: rotate(5deg); } }

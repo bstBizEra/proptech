@@ -42,4 +42,4 @@ Plain, calm, specific, bilingual. Says what the platform does and does not do. N
 ## Open decisions
 
 - Pricing for owners (charter EF-07): undecided; do not state "free".
-- Public contact channel for institutions: not yet given.
+- Public contact channel: decided in WP-0056. The Contact us page stores enquiries in PropTech's own database for platform administrators (no third-party service or mailbox); used only to reply, kept at most 12 months. The privacy notice still needs legal review before public launch. No public email address or phone number is published.

@@ -110,7 +110,7 @@ jobs:
           uv run pytest tests/test_reference_geo.py tests/test_identity_db.py tests/test_profiles_db.py tests/test_invitations_db.py \
             tests/test_evidence_db.py tests/test_evidence_integration.py tests/test_assets_db.py \
             tests/test_asset_requests_db.py tests/test_valuation_db.py \
-            tests/test_valuation_review_db.py tests/test_evidence_metadata.py tests/test_notifications_db.py tests/test_push_db.py tests/test_staff_roles_db.py tests/test_staff_grants_db.py \
+            tests/test_valuation_review_db.py tests/test_evidence_metadata.py tests/test_notifications_db.py tests/test_push_db.py tests/test_staff_roles_db.py tests/test_staff_grants_db.py tests/test_contact_db.py \
             tests/test_reference_admin_db.py tests/test_db_pool_db.py
 
   clients:

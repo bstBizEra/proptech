@@ -220,34 +220,70 @@ export function ProjectsPage() {
 }
 
 export function ContactPage() {
-  const { m } = useM();
+  const { lang, m } = useM();
   const registerHref = useRegisterHref();
-  const [sent, setSent] = useState(false);
+  const [state, setState] = useState<"idle" | "sending" | "sent" | "busy" | "failed">("idle");
   const input = "w-full rounded-md border border-[var(--pt-control)] bg-[var(--pt-surface)] px-3 py-2";
-  const field = (id: string, label: MessageKey, el: ReactNode) => (
-    <div className="flex flex-col gap-1"><label htmlFor={id} className="text-sm font-medium">{m(label)}</label>{el}</div>
+  const field = (id: string, label: MessageKey, el: ReactNode, hint?: MessageKey) => (
+    <div className="flex flex-col gap-1">
+      <label htmlFor={id} className="text-sm font-medium">{m(label)}</label>{el}
+      {hint && <p className="text-xs text-[var(--pt-muted)]">{m(hint)}</p>}
+    </div>
   );
+
+  // WP-0056: the enquiry goes to PropTech's own API (same origin); nothing is sent to a third party.
+  const send = async (form: HTMLFormElement) => {
+    const f = new FormData(form);
+    const value = (k: string) => String(f.get(k) ?? "").trim();
+    setState("sending");
+    try {
+      const r = await fetch("/api/v1/contact", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: value("name"), reach: value("reach"), organisation: value("org") || null, topic: value("topic"),
+          message: value("message"), lang, consent: f.get("consent") === "on", website: value("website") }),
+      });
+      if (r.ok) { form.reset(); setState("sent"); } else setState(r.status === 429 ? "busy" : "failed");
+    } catch { setState("failed"); }
+  };
+  const result = { sent: ["contactSent", "bg-[var(--pt-ok-bg)]"], busy: ["contactTooMany", "bg-[var(--pt-warn-bg)]"],
+    failed: ["contactFailed", "bg-[var(--pt-warn-bg)]"] } as const;
+
   return (
     <Shell>
-      <PageHero title={m("contactTitle")} lead={m("contactLead")} note={m("contactPreview")} backdrop="dots" />
+      <PageHero title={m("contactTitle")} lead={m("contactLead")} backdrop="dots" />
       <section className={`${SECTION} grid gap-10 py-14 md:grid-cols-12 md:py-20`}>
-        <form data-testid="contact-form" className="flex flex-col gap-4 md:col-span-7" onSubmit={(e) => { e.preventDefault(); setSent(true); }}>
+        <form data-testid="contact-form" className="flex flex-col gap-4 md:col-span-7" onSubmit={(e) => { e.preventDefault(); void send(e.currentTarget); }}>
           <div className="grid gap-4 sm:grid-cols-2">
-            {field("c-name", "contactName", <input id="c-name" name="name" required autoComplete="name" className={input} />)}
-            {field("c-reach", "contactReach", <input id="c-reach" name="reach" required autoComplete="email" className={input} />)}
+            {field("c-name", "contactName", <input id="c-name" name="name" required maxLength={120} autoComplete="name" className={input} />)}
+            {field("c-reach", "contactReach", <input id="c-reach" name="reach" required minLength={3} maxLength={160} autoComplete="email" className={input} />)}
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
-            {field("c-org", "contactOrg", <input id="c-org" name="org" autoComplete="organization" className={input} />)}
+            {field("c-org", "contactOrg", <input id="c-org" name="org" maxLength={160} autoComplete="organization" className={input} />)}
             {field("c-topic", "contactTopic", (
               <select id="c-topic" name="topic" className={input} defaultValue="owner">
                 {(["owner", "company", "valuer", "bank", "developer", "other"] as const).map((v) => <option key={v} value={v}>{m(`contactTopic_${v}`)}</option>)}
               </select>
             ))}
           </div>
-          {field("c-msg", "contactMessage", <textarea id="c-msg" name="message" required rows={6} className={input} />)}
+          {field("c-msg", "contactMessage", <textarea id="c-msg" name="message" required minLength={10} maxLength={3000} rows={6} className={input} />, "contactMessageHint")}
+          {/* Spam trap: hidden from people and screen readers; bots that fill it are answered but nothing is kept. */}
+          <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
+            <label htmlFor="c-website">Website</label>
+            <input id="c-website" name="website" tabIndex={-1} autoComplete="off" />
+          </div>
+          <section aria-labelledby="c-privacy" className="flex flex-col gap-2 rounded-md border border-[var(--pt-line)] bg-[var(--pt-surface)] p-4 text-sm">
+            <h2 id="c-privacy" className="font-semibold">{m("contactPrivacyTitle")}</h2>
+            <p className="text-[var(--pt-muted)]">{m("contactPrivacy")}</p>
+            <label className="flex items-start gap-2">
+              <input type="checkbox" name="consent" required className="mt-1 h-4 w-4 shrink-0 accent-[var(--pt-brand)]" />
+              <span>{m("contactConsent")}</span>
+            </label>
+          </section>
           <div className="flex flex-wrap items-center gap-4">
-            <button type="submit" className={PRIMARY}>{m("contactSend")}</button>
-            {sent && <p role="status" data-testid="contact-not-sent" className="land-settle rounded-md bg-[var(--pt-warn-bg)] px-3 py-2 text-sm">{m("contactNotSent")}</p>}
+            <button type="submit" className={PRIMARY} disabled={state === "sending"}>{m(state === "sending" ? "contactSending" : "contactSend")}</button>
+            <p role="status" data-testid="contact-result" className="text-sm">
+              {state in result && (() => { const [key, bg] = result[state as keyof typeof result]; return <span className={`land-settle block rounded-md px-3 py-2 ${bg}`}>{m(key)}</span>; })()}
+            </p>
           </div>
         </form>
         <aside data-reveal className="flex flex-col gap-4 self-start rounded-lg border border-[var(--pt-line)] bg-[var(--pt-surface)] p-6 md:col-span-5">

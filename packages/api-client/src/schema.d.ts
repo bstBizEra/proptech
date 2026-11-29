@@ -38,6 +38,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/contact": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Enquiries */
+        get: operations["list_enquiries_api_v1_admin_contact_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/contact/{enquiry_id}/handled": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mark Handled */
+        post: operations["mark_handled_api_v1_admin_contact__enquiry_id__handled_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/decisions": {
         parameters: {
             query?: never;
@@ -619,6 +653,23 @@ export interface paths {
         put?: never;
         /** Accept Consent */
         post: operations["accept_consent_api_v1_consents_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/contact": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Send Enquiry */
+        post: operations["send_enquiry_api_v1_contact_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1742,6 +1793,96 @@ export interface components {
             };
             /** Eligible Parties */
             eligible_parties: components["schemas"]["PartyEligibility"][];
+        };
+        /** Enquiry */
+        Enquiry: {
+            /**
+             * Expires At
+             * Format: date-time
+             */
+            expires_at: string;
+            /** Handled At */
+            handled_at: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Lang
+             * @enum {string}
+             */
+            lang: "lo" | "en";
+            /** Message */
+            message: string;
+            /** Name */
+            name: string;
+            /** Organisation */
+            organisation: string | null;
+            /** Reach */
+            reach: string;
+            /**
+             * Received At
+             * Format: date-time
+             */
+            received_at: string;
+            /**
+             * Topic
+             * @enum {string}
+             */
+            topic: "owner" | "company" | "valuer" | "bank" | "developer" | "other";
+        };
+        /** EnquiryIn */
+        EnquiryIn: {
+            /**
+             * Consent
+             * @description The sender agrees to the stated purpose and retention
+             * @constant
+             */
+            consent: true;
+            /**
+             * Consent Version
+             * @default CONTACT-2026-11
+             * @constant
+             */
+            consent_version: "CONTACT-2026-11";
+            /**
+             * Lang
+             * @default lo
+             * @enum {string}
+             */
+            lang: "lo" | "en";
+            /** Message */
+            message: string;
+            /** Name */
+            name: string;
+            /** Organisation */
+            organisation?: string | null;
+            /**
+             * Reach
+             * @description Email or phone to reply to
+             */
+            reach: string;
+            /**
+             * Topic
+             * @enum {string}
+             */
+            topic: "owner" | "company" | "valuer" | "bank" | "developer" | "other";
+            /**
+             * Website
+             * @description Leave empty (spam trap)
+             * @default
+             */
+            website: string;
+        };
+        /** EnquiryReceived */
+        EnquiryReceived: {
+            /**
+             * Received
+             * @default true
+             * @constant
+             */
+            received: true;
         };
         /** Evaluation */
         Evaluation: {
@@ -3174,6 +3315,74 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Relationship"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_enquiries_api_v1_admin_contact_get: {
+        parameters: {
+            query?: {
+                status?: "OPEN" | "HANDLED";
+            };
+            header?: {
+                "x-correlation-id"?: string | null;
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Enquiry"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    mark_handled_api_v1_admin_contact__enquiry_id__handled_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-correlation-id"?: string | null;
+                authorization?: string | null;
+            };
+            path: {
+                enquiry_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Enquiry"];
                 };
             };
             /** @description Validation Error */
@@ -4672,6 +4881,39 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    send_enquiry_api_v1_contact_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EnquiryIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EnquiryReceived"];
+                };
             };
             /** @description Validation Error */
             422: {

@@ -1,0 +1,93 @@
+"""Public contact channel (WP-0056): anyone may send with consent; only platform admins read and close;
+budgets hold; the spam trap keeps nothing; data expires after 12 months and the audit holds no message."""
+
+import os
+
+import pytest
+from sqlalchemy import text
+from sqlalchemy.exc import DBAPIError
+
+DB_URL = os.environ.get("TEST_DATABASE_URL")
+if not DB_URL:
+    if os.environ.get("REQUIRE_DB") == "1":
+        raise RuntimeError("REQUIRE_DB=1 but TEST_DATABASE_URL is not set")
+    pytest.skip("TEST_DATABASE_URL not set", allow_module_level=True)
+
+from tests.profiles_support import (  # noqa: E402,F401  (pytest fixtures)
+    admin, audit, client, conn, engine, idp, noy,
+)
+
+SEND = "/api/v1/contact"
+INBOX = "/api/v1/admin/contact"
+
+
+def enquiry(**over):
+    body = {"name": "ນາງ ທົດສອບ", "reach": "test@example.test", "topic": "developer",
+            "message": "We are planning a land subdivision and would like to talk.", "lang": "lo", "consent": True}
+    return {**body, **over}
+
+
+def count(conn) -> int:
+    return conn.execute(text("SELECT count(*) FROM contact.enquiry")).scalar()
+
+
+def test_anyone_sends_with_consent_and_an_admin_reads_and_closes(client, admin, noy, conn) -> None:
+    r = client.post(SEND, json=enquiry(organisation="  Example Co  "))
+    assert r.status_code == 202, r.text
+    assert r.json() == {"received": True}
+
+    assert noy.get(INBOX).status_code == 403                       # customers never read the inbox
+    assert client.get(INBOX).status_code == 401                    # nor does anyone signed out
+    items = admin.get(INBOX).json()
+    assert len(items) == 1 and items[0]["organisation"] == "Example Co" and items[0]["topic"] == "developer"
+    first = items[0]
+
+    done = admin.post(f"{INBOX}/{first['id']}/handled")
+    assert done.status_code == 200 and done.json()["handled_at"]
+    assert admin.get(INBOX).json() == []
+    assert [e["id"] for e in admin.get(INBOX, params={"status": "HANDLED"}).json()] == [first["id"]]
+    assert admin.post(f"{INBOX}/{first['id']}/handled").status_code == 404     # closes once
+    assert audit(conn, "contact.enquiry.handled") == 1
+    leaked = conn.execute(text("SELECT count(*) FROM audit.audit_event WHERE action = 'contact.enquiry.handled' "
+                               "AND (coalesce(after::text, '') LIKE '%subdivision%' OR coalesce(before::text, '') LIKE '%example.test%')")).scalar()
+    assert leaked == 0                                                       # the audit names the action, not the message
+
+
+def test_no_consent_no_message_and_unknown_fields_are_refused(client, conn) -> None:
+    assert client.post(SEND, json=enquiry(consent=False)).status_code == 422
+    body = enquiry(); del body["consent"]
+    assert client.post(SEND, json=body).status_code == 422
+    assert client.post(SEND, json=enquiry(message="short")).status_code == 422
+    assert client.post(SEND, json=enquiry(ip="1.2.3.4")).status_code == 422          # nothing beyond the listed fields
+    assert client.post(SEND, json=enquiry(topic="marketing")).status_code == 422
+    assert count(conn) == 0
+
+
+def test_the_spam_trap_answers_like_success_and_keeps_nothing(client, conn) -> None:
+    r = client.post(SEND, json=enquiry(website="http://spam.example"))
+    assert r.status_code == 202 and r.json() == {"received": True}
+    assert count(conn) == 0
+
+
+def test_one_sender_is_limited_per_day_and_the_site_per_hour(client, conn) -> None:
+    for _ in range(3):
+        assert client.post(SEND, json=enquiry(reach="Same@Example.test")).status_code == 202
+    assert client.post(SEND, json=enquiry(reach="same@example.test")).status_code == 429   # case does not dodge it
+    conn.execute(text("""INSERT INTO contact.enquiry (name, reach, topic, message, lang, consent_version)
+                         SELECT 'n', 'bulk' || g || '@example.test', 'other', 'a message long enough', 'en', 'CONTACT-2026-11'
+                         FROM generate_series(1, 57) g"""))
+    assert client.post(SEND, json=enquiry(reach="fresh@example.test")).status_code == 429   # 60 in the hour
+
+
+def test_messages_expire_after_twelve_months(client, admin, conn) -> None:
+    conn.execute(text("""INSERT INTO contact.enquiry (name, reach, topic, message, lang, consent_version, received_at, expires_at)
+                         VALUES ('old', 'old@example.test', 'owner', 'an old message here', 'en', 'CONTACT-2026-11',
+                                 now() - INTERVAL '13 months', now() - INTERVAL '1 month')"""))
+    assert admin.get(INBOX).json() == []                            # expired: never shown
+    assert client.post(SEND, json=enquiry()).status_code == 202     # the next send deletes it
+    assert conn.execute(text("SELECT count(*) FROM contact.enquiry WHERE name = 'old'")).scalar() == 0
+    with pytest.raises(DBAPIError):                                  # nobody can keep one longer than 12 months
+        with conn.begin_nested():
+            conn.execute(text("""INSERT INTO contact.enquiry (name, reach, topic, message, lang, consent_version, expires_at)
+                                 VALUES ('n', 'x@example.test', 'owner', 'a message long enough', 'en', 'CONTACT-2026-11',
+                                         now() + INTERVAL '2 years')"""))
