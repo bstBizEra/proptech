@@ -1,0 +1,49 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0060
+stage: 8
+objective: "The landing page hero carries a topographic contour animation as its background, in the map style the operator specified, without hurting the headline, the example valuation card or performance."
+outcome: "HeroTerrain: a Canvas 2D contour map that plays once over 10 s and holds (tints fade up, contours draw lowest to highest, a second peak rises and a tarn fills, index labels and spot heights appear, a dashed trail draws to the summit); fitted to the hero layout, with a quiet contours-only version on phones, a line-only dark version and a still final frame under reduced motion."
+problem: "The operator supplied a detailed brief for a topographic contour animation (palette, 40 m interval with 200 m index contours, marching squares with Chaikin smoothing, labels facing uphill with knockouts, a 10 s timeline) and asked for it to be adapted into the hero background rather than built as a separate page."
+scope:
+  in:
+    - "apps/web/components/HeroTerrain.tsx: heightfield of gaussian peaks and ridges plus seeded value noise on a 240-wide grid; marching squares with linear interpolation, chained with reusable typed arrays, two Chaikin passes; hypsometric tints per 200 m band with a 10% hillshade; every visual derived from t alone; feature positions, label placement and keep-out areas derived from the hero's measured text and card"
+    - "apps/web/components/Landing.tsx: the hero uses HeroTerrain in place of the static contour backdrop; data-hero-text and data-hero-card mark the areas the map keeps clear"
+  out:
+    - "Map furniture (title cartouche, legend, north arrow, scale bar, neatline) and invented place names: the hero's headline is the title, and fictional names would mislead on a property site"
+    - "The motion, gsap and @gsap/react packages (installed locally, unused by this animation, not committed)"
+    - "Cormorant typefaces from the brief (only used for the names left out)"
+requirements: []
+risks:
+  - "RISK: the map competes with the hero text - a blurred veil sits behind the text and the card column, the canvas is at 82% opacity on desktop and 50% on phones, labels and the trail avoid measured keep-out areas; checked at 1440 and 390, light and dark"
+  - "RISK: frame cost during the 3 s terrain morph - 13-17 ms per frame measured headless after the tracer rewrite; slower machines may drop below 60 fps for that stretch only; the animation plays once"
+  - "RISK: motion discomfort - reduced motion shows the final frame with no animation; camera drift is at most 6% zoom"
+authority:
+  risk_class: R1
+  grant: "Operator request 2026-11-29 (this session): use the supplied contour animation brief, adapted into the hero background section; operator approved committing it. Reversible: git revert."
+  protected_surfaces_touched: []
+roles:
+  proposer: "Product Strategist (operator request and brief, relayed)"
+  implementer: "Implementation Agent (this runtime)"
+  reviewer: "Deterministic gates: web typecheck and build, web unit tests, public-pages and auth e2e; one frame per second (0-10 s) captured and inspected at 1440 and 390, dark mode, reduced motion, final-frame hold"
+  verifier: "CI on the pushed revision"
+  conflict_analysis: "Single runtime; CI and the operator's merge stand in for an independent ballot."
+dependencies:
+  - ref: "WP-0052 landing page; WP-0053 map backgrounds"
+    status: MET
+budget:
+  timebox: "one round"
+  retry_limit: 1
+  circuit_breaker: "If CI fails because of this change and one fix does not clear it, revert and report"
+acceptance_criteria:
+  - "The hero shows the contour animation; it plays once and the final frame holds (seek past the end equals t = 10)"
+  - "Headline, lead, actions and the valuation card stay readable at 1440 and 390, light and dark"
+  - "Under reduced motion the final frame shows at once"
+  - "All CI jobs green on the pushed revision"
+evidence_obligations:
+  - "Frame captures; seek timings; local test totals; CI run id"
+rollback: "git revert of the WP-0060 commit"
+completion_conditions:
+  - "Acceptance criteria pass on the pushed revision with all CI jobs green"
+invalidation_conditions:
+  - "The hero background shows invented place names or figures presented as real"
+status: IN_PROGRESS

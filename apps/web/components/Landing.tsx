@@ -3,6 +3,7 @@
 import { t, type MessageKey } from "@proptech/i18n";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
+import { HeroTerrain } from "./HeroTerrain";
 import { MapBackdrop } from "./MapBackdrop";
 import { delay, SiteFooter, useReveal, Wordmark } from "./Site";
 import { useLang } from "./useLang";
@@ -155,10 +156,10 @@ export function Landing() {
   return (
     <main className="flex flex-col">
       {/* Hero: the claim and its proof side by side */}
-      <div className="relative isolate">
-      <MapBackdrop variant="contours" />
+      <div className="relative isolate overflow-hidden">
+      <HeroTerrain />
       <section className={`${section} grid items-center gap-10 py-12 md:grid-cols-12 md:gap-8 md:py-20`} aria-labelledby="land-title">
-        <div className="flex flex-col gap-6 md:col-span-6 md:pr-6">
+        <div data-hero-text className="flex flex-col gap-6 md:col-span-6 md:pr-6">
           <h1 id="land-title" className="text-4xl font-bold leading-[1.15] tracking-tight sm:text-5xl">
             {m("landHeroTitle")}
           </h1>
@@ -168,7 +169,7 @@ export function Landing() {
             <a href="#how" className="font-semibold text-[var(--pt-brand)] underline-offset-4 hover:underline">{m("landCtaHow")}</a>
           </div>
         </div>
-        <div className="md:col-span-6">
+        <div data-hero-card className="md:col-span-6">
           <ValuationSheet m={m} />
         </div>
       </section>
