@@ -284,6 +284,8 @@ describe("errorKey", () => {
     [422, { detail: { code: "RETIRE_BEFORE_START" } }, "errRetireBeforeStart"],
     [422, { detail: { code: "LOCATION_VILLAGES_ONLY" } }, "errLocationVillagesOnly"],
     [409, { detail: { code: "ALREADY_DECIDED" } }, "errStale"],
+    [412, { detail: { code: "ASSET_VERSION_CONFLICT", current_version: 3 } }, "errVersionConflict"],
+    [428, { detail: { code: "ASSET_VERSION_REQUIRED" } }, "errVersionConflict"],
     [409, { detail: { code: "NOT_ACTIVE" } }, "errStale"],
     [500, null, "networkError"],
   ])("maps %i %j to %s", (status, body, key) => {

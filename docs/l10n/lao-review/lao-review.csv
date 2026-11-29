@@ -226,6 +226,8 @@ app:decided,app,web /admin; web /valuer/market; web AdminAssetClaims; web AdminC
 app:representativesCount,app,web /admin,Representatives (verified / total),ຜູ້ຕາງໜ້າ (ກວດສອບແລ້ວ / ທັງໝົດ),,verified,,,,
 app:errConflictOfInterest,app,error message after a failed request (any screen),You cannot decide on your own mandate or a company you represent.,ທ່ານບໍ່ສາມາດຕັດສິນກ່ຽວກັບຕົນເອງ ຫຼື ບໍລິສັດທີ່ທ່ານເປັນຕົວແທນ.,,company; mandate,,,,
 app:errStale,app,error message after a failed request (any screen),This item has already been decided. The queue has been refreshed.,ລາຍການນີ້ຖືກຕັດສິນແລ້ວ. ໄດ້ໂຫຼດລາຍການໃໝ່ແລ້ວ.,,,,,,
+app:errVersionConflict,app,error message after a failed request (any screen); web AssetDetailsPanel,"Someone saved a change after you opened this page. Load the latest version, then make your edit again.",ມີຄົນບັນທຶກການປ່ຽນແປງຫຼັງຈາກທີ່ທ່ານເປີດໜ້ານີ້. ໂຫຼດສະບັບລ່າສຸດ ແລ້ວແກ້ໄຂອີກຄັ້ງ.,,,,,,
+app:loadLatest,app,web AssetDetailsPanel,Load the latest version,ໂຫຼດສະບັບລ່າສຸດ,,,,,,
 app:invitations,app,mobile OrganizationScreen; web InvitationsPanel,Invitations,ການເຊີນ,,,,,,
 app:invitationsHint,app,mobile OrganizationScreen; web InvitationsPanel,"Invite a director, signatory or delegate. Hand them the code in person or by phone; BizProp+ never sends it.","ເຊີນຜູ້ອຳນວຍການ, ຜູ້ມີສິດລົງລາຍເຊັນ ຫຼື ຜູ້ຕາງໜ້າ. ມອບລະຫັດໃຫ້ເຂົາເຈົ້າດ້ວຍຕົນເອງ ຫຼື ທາງໂທລະສັບ; BizProp+ ບໍ່ສົ່ງລະຫັດໃຫ້.",,,Latin text: BizProp,,,
 app:invitationOnlyVerified,app,error message after a failed request (any screen); mobile OrganizationScreen; web InvitationsPanel,Only a verified representative can invite others.,ມີແຕ່ຜູ້ຕາງໜ້າທີ່ກວດສອບແລ້ວເທົ່ານັ້ນທີ່ສາມາດເຊີນຄົນອື່ນໄດ້.,,verified,,,,

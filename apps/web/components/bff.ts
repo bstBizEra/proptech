@@ -1,10 +1,10 @@
 "use client";
 
 /** Same-origin calls to the BFF (cookies carry the session; tokens never reach the browser). */
-export async function bff<T = unknown>(path: string, init?: { method?: string; body?: unknown }) {
+export async function bff<T = unknown>(path: string, init?: { method?: string; body?: unknown; headers?: Record<string, string> }) {
   const r = await fetch(`/bff/${path}`, {
     method: init?.method ?? "GET",
-    headers: init?.body === undefined ? undefined : { "Content-Type": "application/json" },
+    headers: { ...(init?.body === undefined ? {} : { "Content-Type": "application/json" }), ...init?.headers },
     body: init?.body === undefined ? undefined : JSON.stringify(init.body),
     cache: "no-store",
   });

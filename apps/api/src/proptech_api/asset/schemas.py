@@ -195,6 +195,7 @@ class AssetDetail(AssetSummary):
     location_source: str
     village_missing_reason: str | None
     status: str
+    record_version: int
     relationships: list[Relationship]
     title: Title | None
 

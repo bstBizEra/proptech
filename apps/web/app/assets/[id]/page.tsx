@@ -65,7 +65,7 @@ export default function AssetPage() {
       </header>
       {message && <Notice kind={message.kind} testId="asset-message">{m(message.key)}</Notice>}
 
-      <AssetDetailsPanel key={asset.id} asset={asset} m={m}
+      <AssetDetailsPanel key={`${asset.id}:${asset.record_version}`} asset={asset} m={m} onReload={() => void load()}
         onSaved={(a) => { setAsset(a); setMessage({ kind: "ok", key: "saved" }); }} />
 
       <AssetLocation asset={asset} lang={lang} m={m} />

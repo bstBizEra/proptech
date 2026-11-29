@@ -904,6 +904,10 @@
             "title": "Province",
             "type": "object"
           },
+          "record_version": {
+            "title": "Record Version",
+            "type": "integer"
+          },
           "relationships": {
             "items": {
               "$ref": "#/components/schemas/Relationship"
@@ -988,6 +992,7 @@
           "location_source",
           "village_missing_reason",
           "status",
+          "record_version",
           "relationships",
           "title"
         ],
@@ -9713,7 +9718,7 @@
         ]
       },
       "patch": {
-        "description": "A related party edits the asset's type, name and capture source; every change is audited.",
+        "description": "A related party edits the asset's type, name and capture source; every change is audited and version-checked.",
         "operationId": "update_asset_api_v1_assets__asset_id__patch",
         "parameters": [
           {
@@ -9724,6 +9729,22 @@
               "format": "uuid",
               "title": "Asset Id",
               "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "If-Match",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "If-Match"
             }
           },
           {
@@ -9780,6 +9801,9 @@
             },
             "description": "Successful Response"
           },
+          "412": {
+            "description": "ASSET_VERSION_CONFLICT: If-Match is stale"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -9789,6 +9813,9 @@
               }
             },
             "description": "Validation Error"
+          },
+          "428": {
+            "description": "ASSET_VERSION_REQUIRED: If-Match is missing"
           }
         },
         "summary": "Update Asset",

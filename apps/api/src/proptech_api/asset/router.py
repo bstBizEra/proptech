@@ -19,7 +19,7 @@ import json
 import secrets
 import uuid
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, Header, HTTPException, Response
 from fastapi.responses import JSONResponse
 from sqlalchemy import Connection, text
 from sqlalchemy.exc import IntegrityError
@@ -38,6 +38,21 @@ DUPLICATE_LTD = {"code": "TITLE_ALREADY_REGISTERED",
                  "detail": "This land title number is already registered on BizProp+. If you hold rights on this "
                            "land, contact support with your deed so a reviewer can link you to it."}
 DOMAIN_DEFAULT = "UNVERIFIED"
+
+
+def etag(version: int) -> str:
+    return f'"{version}"'
+
+
+def require_version(if_match: str | None, current: int) -> None:
+    """WP-0062: a write names the version it read (If-Match); missing is 428, stale or unreadable is 412."""
+    if if_match is None:
+        raise HTTPException(status_code=428, detail={"code": "ASSET_VERSION_REQUIRED",
+                                                     "detail": "Send If-Match with the asset's record_version."})
+    tag = if_match.strip().removeprefix("W/").strip('"')
+    if tag != str(current):
+        raise HTTPException(status_code=412, detail={"code": "ASSET_VERSION_CONFLICT", "current_version": current,
+                                                     "detail": "The asset changed since you read it; reload and retry."})
 
 
 # --- who am I acting for -------------------------------------------------------------
@@ -289,26 +304,36 @@ def list_assets(c: Caller = Depends(caller), conn: Connection = Depends(get_conn
 
 
 @router.get("/assets/{asset_id}", response_model=a.AssetDetail)
-def get_asset(asset_id: uuid.UUID, c: Caller = Depends(caller), conn: Connection = Depends(get_connection)):
+def get_asset(asset_id: uuid.UUID, response: Response, c: Caller = Depends(caller),
+              conn: Connection = Depends(get_connection)):
     _require_asset(conn, c, asset_id)
-    return load_asset(conn, c, asset_id)
+    detail = load_asset(conn, c, asset_id)
+    response.headers["ETag"] = etag(detail.record_version)
+    return detail
 
 
-@router.patch("/assets/{asset_id}", response_model=a.AssetDetail)
-def update_asset(asset_id: uuid.UUID, body: a.AssetUpdate, c: Caller = Depends(caller),
-                 conn: Connection = Depends(get_connection)):
-    """A related party edits the asset's type, name and capture source; every change is audited."""
+@router.patch("/assets/{asset_id}", response_model=a.AssetDetail,
+              responses={412: {"description": "ASSET_VERSION_CONFLICT: If-Match is stale"},
+                         428: {"description": "ASSET_VERSION_REQUIRED: If-Match is missing"}})
+def update_asset(asset_id: uuid.UUID, body: a.AssetUpdate, response: Response,
+                 if_match: str | None = Header(default=None, alias="If-Match"),
+                 c: Caller = Depends(caller), conn: Connection = Depends(get_connection)):
+    """A related party edits the asset's type, name and capture source; every change is audited and version-checked."""
     with transaction(conn):
         _require_asset(conn, c, asset_id)
-        before = conn.execute(text("""SELECT asset_type, nickname, source_url, source_note FROM asset.asset
-                                      WHERE id = :a FOR UPDATE"""), {"a": asset_id}).one()._asdict()
-        after = body.model_dump()
+        row = conn.execute(text("""SELECT asset_type, nickname, source_url, source_note, record_version FROM asset.asset
+                                   WHERE id = :a FOR UPDATE"""), {"a": asset_id}).one()._asdict()
+        require_version(if_match, row.pop("record_version"))
+        before, after = row, body.model_dump()
         if after != before:
             conn.execute(text("""UPDATE asset.asset SET asset_type = :asset_type, nickname = :nickname,
-                                 source_url = :source_url, source_note = :source_note WHERE id = :a"""),
+                                 source_url = :source_url, source_note = :source_note,
+                                 record_version = record_version + 1, updated_at = now() WHERE id = :a"""),
                          {**after, "a": asset_id})
             c.audit(conn, "ASSET_UPDATED", "asset", asset_id, before=before, after=after)
-    return load_asset(conn, c, asset_id)
+    detail = load_asset(conn, c, asset_id)
+    response.headers["ETag"] = etag(detail.record_version)
+    return detail
 
 
 @router.put("/assets/{asset_id}/title", response_model=a.AssetDetail)
@@ -380,7 +405,7 @@ def _relationships(conn: Connection, asset_id: uuid.UUID, only: list[uuid.UUID] 
 
 def _summary_row(conn: Connection, asset_id: uuid.UUID):
     return conn.execute(text("""
-        SELECT x.id, x.asset_code, x.asset_type, x.nickname, x.onboarding_source, x.created_at, x.status,
+        SELECT x.id, x.asset_code, x.asset_type, x.nickname, x.onboarding_source, x.created_at, x.status, x.record_version,
                x.source_url, x.source_note,
                x.village_missing_reason, x.location_source, ST_Y(x.location) AS lat, ST_X(x.location) AS lon,
                t.ltd_number, lp.deed_area_sqm,
@@ -439,6 +464,6 @@ def load_asset(conn: Connection, c: Caller, asset_id: uuid.UUID) -> a.AssetDetai
     title_id = current_title_id(conn, asset_id)
     return a.AssetDetail(**summary.model_dump(), point={"lat": r.lat, "lon": r.lon} if r.lat is not None else None,
                          location_source=r.location_source, village_missing_reason=r.village_missing_reason,
-                         status=r.status, relationships=_relationships(conn, asset_id),
+                         status=r.status, record_version=r.record_version, relationships=_relationships(conn, asset_id),
                          title=load_title(conn, title_id) if title_id else None)
 

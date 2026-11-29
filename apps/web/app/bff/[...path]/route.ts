@@ -78,6 +78,7 @@ async function handle(request: Request, { params }: { params: Promise<{ path: st
       Authorization: `Bearer ${token}`,
       "Content-Type": request.headers.get("content-type") ?? "application/json",
       "X-Correlation-Id": correlationId,
+      ...(request.headers.get("if-match") ? { "If-Match": request.headers.get("if-match")! } : {}),   // WP-0062 version checks
     },
     body,
     cache: "no-store",
@@ -86,7 +87,8 @@ async function handle(request: Request, { params }: { params: Promise<{ path: st
   if (upstream.status === 401) clearSession(store); // token revoked upstream: drop the stale session
   return new NextResponse(upstream.body, {
     status: upstream.status,
-    headers: { "Content-Type": upstream.headers.get("content-type") ?? "application/json", "Cache-Control": "no-store" },
+    headers: { "Content-Type": upstream.headers.get("content-type") ?? "application/json", "Cache-Control": "no-store",
+               ...(upstream.headers.get("etag") ? { ETag: upstream.headers.get("etag")! } : {}) },
   });
 }
 

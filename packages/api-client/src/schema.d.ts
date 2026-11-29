@@ -584,7 +584,7 @@ export interface paths {
         head?: never;
         /**
          * Update Asset
-         * @description A related party edits the asset's type, name and capture source; every change is audited.
+         * @description A related party edits the asset's type, name and capture source; every change is audited and version-checked.
          */
         patch: operations["update_asset_api_v1_assets__asset_id__patch"];
         trace?: never;
@@ -1483,6 +1483,8 @@ export interface components {
             province: {
                 [key: string]: unknown;
             };
+            /** Record Version */
+            record_version: number;
             /** Relationships */
             relationships: components["schemas"]["Relationship"][];
             /** Source Note */
@@ -4649,6 +4651,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
+                "If-Match"?: string | null;
                 "x-correlation-id"?: string | null;
                 authorization?: string | null;
             };
@@ -4672,6 +4675,13 @@ export interface operations {
                     "application/json": components["schemas"]["AssetDetail"];
                 };
             };
+            /** @description ASSET_VERSION_CONFLICT: If-Match is stale */
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
             /** @description Validation Error */
             422: {
                 headers: {
@@ -4680,6 +4690,13 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
+            };
+            /** @description ASSET_VERSION_REQUIRED: If-Match is missing */
+            428: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

@@ -102,6 +102,24 @@ test("a correction is saved while nothing is verified yet", async ({ page }) => 
   await expect(page.getByTestId("deed-area")).toHaveText("612 m²");
 });
 
+test("an edit made on an outdated page is refused, not saved over a newer one", async ({ page }) => {
+  // WP-0062 slice 2: the form sends the version it was opened on (If-Match).
+  await signIn(page, "noy.test", new URL(assetUrl).pathname);
+  await page.getByTestId("edit-details").click();
+  await page.getByLabel("ຊື່ເອີ້ນຊັບສິນນີ້").fill(`ຊື່ເກົ່າ ${RECORD}`);
+  const newer = await page.evaluate(async (id) => {            // someone else saves first
+    const a = await (await fetch(`/bff/assets/${id}`)).json();
+    const r = await fetch(`/bff/assets/${id}`, { method: "PATCH", headers: { "Content-Type": "application/json", "If-Match": `"${a.record_version}"` },
+      body: JSON.stringify({ asset_type: a.asset_type, nickname: "ຊື່ໃໝ່ກວ່າ", source_url: a.source_url, source_note: a.source_note }) });
+    return r.status;
+  }, new URL(assetUrl).pathname.split("/").pop());
+  expect(newer).toBe(200);
+  await page.getByTestId("save-details").click();
+  await expect(page.getByTestId("details-error")).toContainText("ມີຄົນບັນທຶກການປ່ຽນແປງ");
+  await page.getByTestId("load-latest").click();
+  await expect(page.getByTestId("asset-name")).toHaveText("ຊື່ໃໝ່ກວ່າ");      // the newer edit survived
+});
+
 test("someone else cannot see the asset or register the same deed again", async ({ page }) => {
   await signIn(page, "somchai.test");
   await onboard(page, "ທ້າວ ສົມໃຈ ທົດສອບ");

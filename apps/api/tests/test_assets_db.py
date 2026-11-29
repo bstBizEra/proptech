@@ -212,14 +212,42 @@ def test_a_listing_captured_from_social_media_keeps_its_source_and_can_be_edited
 
     edit = {"asset_type": "LAND_AND_BUILDING", "nickname": "Plot by the market", "source_url": None,
             "source_note": "Owner confirmed by phone"}
-    r = noy.patch(f"/api/v1/assets/{asset['id']}", json=edit)
+    r = noy.patch(f"/api/v1/assets/{asset['id']}", json=edit, headers={"If-Match": '"1"'})
     assert r.status_code == 200, r.text
     assert {k: r.json()[k] for k in edit} == edit
     assert audit(conn, "ASSET_UPDATED") == 1
-    assert noy.patch(f"/api/v1/assets/{asset['id']}", json=edit).status_code == 200
+    assert noy.patch(f"/api/v1/assets/{asset['id']}", json=edit, headers={"If-Match": '"2"'}).status_code == 200
     assert audit(conn, "ASSET_UPDATED") == 1                                             # no change, no record
     onboarded(other, "ທ້າວ ອື່ນ")
-    assert other.patch(f"/api/v1/assets/{asset['id']}", json=edit).status_code == 404    # unrelated people see nothing
+    assert other.patch(f"/api/v1/assets/{asset['id']}", json=edit,
+                       headers={"If-Match": '"2"'}).status_code == 404                  # unrelated people see nothing
+
+
+def test_an_edit_based_on_an_old_version_is_refused_not_overwritten(noy, conn) -> None:
+    """WP-0062 slice 2 (BPP-DEV-001 section 15): If-Match carries the version the client read."""
+    onboarded(noy)
+    asset = register(noy, conn, nickname="First name").json()
+    url = f"/api/v1/assets/{asset['id']}"
+    r = noy.get(url)
+    assert (r.json()["record_version"], r.headers["ETag"]) == (1, '"1"')
+    edit = {"asset_type": "LAND", "nickname": "Second name", "source_url": None, "source_note": None}
+
+    r = noy.patch(url, json=edit)                                                        # no If-Match
+    assert (r.status_code, r.json()["detail"]["code"]) == (428, "ASSET_VERSION_REQUIRED")
+    r = noy.patch(url, json=edit, headers={"If-Match": "not-a-version"})
+    assert (r.status_code, r.json()["detail"]["code"]) == (412, "ASSET_VERSION_CONFLICT")
+
+    r = noy.patch(url, json=edit, headers={"If-Match": 'W/"1"'})                         # weak tag form accepted
+    assert r.status_code == 200, r.text
+    assert (r.json()["record_version"], r.headers["ETag"]) == (2, '"2"')
+
+    stale = {**edit, "nickname": "Third name"}
+    r = noy.patch(url, json=stale, headers={"If-Match": '"1"'})                          # someone edited since
+    assert r.status_code == 412
+    assert r.json()["detail"] == {"code": "ASSET_VERSION_CONFLICT", "current_version": 2,
+                                  "detail": "The asset changed since you read it; reload and retry."}
+    assert noy.get(url).json()["nickname"] == "Second name"                              # nothing overwritten
+    assert audit(conn, "ASSET_UPDATED") == 1
 
 
 def test_manual_asset_gets_its_deed_later(noy, conn) -> None:
