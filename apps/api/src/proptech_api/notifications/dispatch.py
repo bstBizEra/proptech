@@ -35,7 +35,7 @@ from sqlalchemy import Connection, text
 
 PUSH_WINDOW = timedelta(hours=24)
 MAX_ATTEMPTS = 5
-TEXT = {"lo": ("PropTech", "ທ່ານມີການແຈ້ງເຕືອນໃໝ່"), "en": ("PropTech", "You have an update")}
+TEXT = {"lo": ("BizProp+", "ທ່ານມີການແຈ້ງເຕືອນໃໝ່"), "en": ("BizProp+", "You have an update")}
 RETRYABLE = {"NETWORK", "MessageRateExceeded", "ProviderError"}
 
 

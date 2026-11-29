@@ -21,6 +21,9 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel
 from sqlalchemy import Connection, text
 
+from proptech_api.identity.router import require_principal
+from proptech_api.identity.tokens import Principal
+from proptech_api.reference import maps_link
 from proptech_api.reference.db import get_connection
 from proptech_api.valuation_engine.criteria import (
     CRITERIA_RULESET_VERSION,
@@ -60,6 +63,11 @@ class LocateResult(BaseModel):
     village: AdminUnit | None
     village_match: Literal["BOUNDARY", "NEAREST_POINT", "NONE"]
     village_distance_m: float | None
+
+
+class MapsLinkPoint(BaseModel):
+    lat: float
+    lon: float
 
 
 class PoiProximity(BaseModel):
@@ -210,6 +218,28 @@ def boundaries(
          "geometry": json.loads(r.geom)}
         for r in rows
     ]}
+
+
+@router.get("/maps-link", response_model=MapsLinkPoint)
+def maps_link_point(url: str = Query(min_length=10, max_length=maps_link.MAX_URL_LEN),
+                    _: Principal = Depends(require_principal)) -> MapsLinkPoint:
+    """Coordinates from a Google Maps link (WP-0051); short links are followed on the server.
+
+    Signed-in only, because a short link costs an outbound request. 422 MAPS_LINK_UNREADABLE when the
+    link is not a Google Maps link or has no coordinates; 503 MAPS_LINK_UNAVAILABLE when a short link
+    cannot be followed. Whether the point is in Laos is /locate's job.
+    """
+    try:
+        c = maps_link.resolve(url)
+    except maps_link.MapsLinkError:
+        raise HTTPException(status_code=422, detail={
+            "code": "MAPS_LINK_UNREADABLE",
+            "detail": "This is not a Google Maps link with a position. Copy the coordinates instead."}) from None
+    except maps_link.MapsLinkUnavailable:
+        raise HTTPException(status_code=503, detail={
+            "code": "MAPS_LINK_UNAVAILABLE",
+            "detail": "The short link could not be opened right now. Try again, or copy the coordinates."}) from None
+    return MapsLinkPoint(lat=c.lat, lon=c.lon)
 
 
 @router.get("/locate", response_model=LocateResult)

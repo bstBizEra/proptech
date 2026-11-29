@@ -1,6 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, test } from "vitest";
 
-import { deedReady, emptyDeed, fromTitle, ltdDigits, toPayload, type DeedDraft } from "./deed";
+import { applyDeedSuggestions, deedReady, emptyDeed, fromTitle, ltdDigits, toPayload, type DeedDraft } from "./deed";
 import type { Title } from "./client";
 
 const filled = (patch: Partial<DeedDraft> = {}): DeedDraft => ({
@@ -52,5 +52,22 @@ describe("deed draft (shared by web and mobile)", () => {
     expect(d.barcode).toBe("LA-1");
     expect(d.issue_date).toBe("");
     expect(toPayload(d)).toEqual(toPayload(filled({ barcode: "LA-1" })));
+  });
+});
+
+describe("deed OCR suggestions (WP-0051)", () => {
+  test("only empty fields are filled, and names go into person rows", () => {
+    const draft = { ...emptyDeed(), deed_area_sqm: "900" };
+    const { draft: next, filled } = applyDeedSuggestions(draft, {
+      fields: { ltd_number: { value: "010123456789012" }, deed_area_sqm: { value: "1250.5" }, issue_date: { value: "2019-08-15" },
+        not_a_field: { value: "x" } },
+      people: ["ທ້າວ ສົມໃຈ", "ນາງ ບົວໄລ"],
+    });
+    expect(next.ltd_number).toBe("010123456789012");
+    expect(next.issue_date).toBe("2019-08-15");
+    expect(next.deed_area_sqm).toBe("900");                       // typed value kept
+    expect(next.people.map((p) => [p.role, p.name_lo])).toEqual([["TITLEHOLDER", "ທ້າວ ສົມໃຈ"], ["CO_OWNER", "ນາງ ບົວໄລ"]]);
+    expect(filled).toEqual(["ltd_number", "issue_date", "people.0", "people.1"]);
+    expect(draft.people).toHaveLength(1);                          // the input draft is not mutated
   });
 });

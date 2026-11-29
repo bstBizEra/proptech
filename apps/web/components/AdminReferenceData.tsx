@@ -1,9 +1,11 @@
 "use client";
 
+import { formatDate } from "@proptech/api-client";
 import type { ReferenceRevision, ReferenceUnitState, VillageSearchHit } from "@proptech/api-client";
 import { displayName, t, type Lang, type MessageKey } from "@proptech/i18n";
 import { useCallback, useEffect, useState } from "react";
 
+import { DateInput } from "./DateInput";
 import { bff, errorKey, type ErrorKey } from "./bff";
 import { when } from "./DocumentsPanel";
 import { Field, inputClass } from "./Field";
@@ -119,7 +121,7 @@ export function AdminReferenceData({ lang, onMessage }: { lang: Lang; onMessage:
               <li key={v.id} className={card} data-testid={`ref-village-${v.id}`} data-state={tabOf(v)}>
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <p>{label(v)}{v.code ? ` · ${v.code}` : ""} · {m(`refStatus_${v.verification_status}` as MessageKey)}
-                    {v.valid_to && <> · {m("refRetiredFrom")} {v.valid_to}</>}</p>
+                    {v.valid_to && <> · {m("refRetiredFrom")} {formatDate(v.valid_to)}</>}</p>
                   <button type="button" className={secondary} aria-expanded={open === v.id}
                     onClick={() => setOpen(open === v.id ? null : v.id)}>{open === v.id ? m("refClose") : m("refOpen")}</button>
                 </div>
@@ -204,7 +206,7 @@ function UnitPanel({ level, id, lang, onMessage, onChanged, bare }: {
       </p>
       <p className="text-xs text-[var(--pt-muted)]">
         {m("refVersion")} {unit.record_version} · {m("refSource")} {unit.source_id}
-        {!current && <> · {m("refRetiredFrom")} {unit.valid_to}</>}
+        {!current && <> · {m("refRetiredFrom")} {formatDate(unit.valid_to)}</>}
       </p>
       {current && (<>
         <div className="flex flex-wrap items-end gap-3">
@@ -237,7 +239,7 @@ function UnitPanel({ level, id, lang, onMessage, onChanged, bare }: {
         {level === "villages" && (
           <div className="flex flex-wrap items-end gap-2">
             <Field id={`ref-retire-${id}`} label={m("refRetireFrom")}>
-              <input id={`ref-retire-${id}`} type="date" className={inputClass} value={retireOn} onChange={(e) => setRetireOn(e.target.value)} />
+              <DateInput id={`ref-retire-${id}`} value={retireOn} invalidText={m("dateInvalid")} onChange={setRetireOn} />
             </Field>
             <button type="button" className={secondary} disabled={!retireOn || why.length < 3}
               onClick={() => void act(`admin/reference/villages/${id}/retire`, "POST", { valid_to: retireOn, reason: why })}>{m("refRetire")}</button>
@@ -309,7 +311,7 @@ function VillageSearch({ lang, onMessage, onChanged }: {
                   <p className="font-semibold">{displayName(h, lang).text}{h.code ? ` · ${h.code}` : ""}</p>
                   <p className="text-sm text-[var(--pt-muted)]">
                     {where(h)} · {m(`refStatus_${h.verification_status}` as MessageKey)}
-                    {h.valid_to && <> · {m("refRetiredFrom")} {h.valid_to}</>}
+                    {h.valid_to && <> · {m("refRetiredFrom")} {formatDate(h.valid_to)}</>}
                   </p>
                 </div>
                 <button type="button" className={secondary} aria-expanded={open === h.id}

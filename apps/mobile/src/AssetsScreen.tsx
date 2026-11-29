@@ -2,7 +2,8 @@ import { errorKeyOf, type AssetSummary } from "@proptech/api-client";
 import { displayName, type MessageKey } from "@proptech/i18n";
 import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
-import { Pressable, ScrollView, Text, View } from "react-native";
+import { Pressable, ScrollView, View } from "react-native";
+import { Text } from "./BrandText";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { Button, Notice, styles } from "./ui";

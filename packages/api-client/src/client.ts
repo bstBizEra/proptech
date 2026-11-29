@@ -10,6 +10,8 @@ import type { components, paths } from "./schema";
 export type AdminUnit = components["schemas"]["AdminUnit"];
 export type Village = components["schemas"]["Village"];
 export type LocateResult = components["schemas"]["LocateResult"];
+export type MapsLinkPoint = components["schemas"]["MapsLinkPoint"];
+export type DeedOcrResult = components["schemas"]["DeedOcrResult"];
 export type PoiProximity = components["schemas"]["PoiProximity"];
 export type Me = components["schemas"]["Me"];
 export type ConsentStatus = components["schemas"]["ConsentStatus"];
@@ -39,6 +41,8 @@ export type ZoneMarket = components["schemas"]["ZoneMarket"];
 export type ReviewCase = components["schemas"]["ReviewCase"];
 export type ReviewProposal = components["schemas"]["Proposal"];
 export type StaffGrant = components["schemas"]["StaffGrant"];
+export type Enquiry = components["schemas"]["Enquiry"];
+export type EnquiryIn = components["schemas"]["EnquiryIn"];
 export type ReferenceUnitState = components["schemas"]["ReferenceUnitState"];
 export type ReferenceRevision = components["schemas"]["ReferenceRevision"];
 export type VillageSearchHit = components["schemas"]["VillageSearchHit"];
@@ -107,7 +111,8 @@ export type ErrorKey =
   | "errAlreadyLinked" | "errNotEligible" | "errMakerChecker" | "errPriceNeedsDocument" | "errListingNotRedacted"
   | "errProposalPending" | "errReviewNeedsDocument" | "errBuildingValueMismatch" | "errCaseClosed"
   | "errSelfGrant" | "errGrantOpen" | "errAccountNotReady"
-  | "errUnitRetired" | "errVillageExists" | "errRetireBeforeStart" | "errLocationVillagesOnly" | "errBusy";
+  | "errUnitRetired" | "errVillageExists" | "errRetireBeforeStart" | "errLocationVillagesOnly" | "errBusy"
+  | "errMapsLink" | "errMapsLinkDown" | "errOcrDown";
 
 /** Map an API refusal (status + parsed body) to the message the user should see. */
 export function errorKey(status: number | undefined, data: unknown): ErrorKey {
@@ -118,6 +123,9 @@ export function errorKey(status: number | undefined, data: unknown): ErrorKey {
   if (status === 413) return "errFileTooLarge";
   if (status === 415) return "errUnsupportedFile";
   if (status === 503 && code === "SERVICE_BUSY") return "errBusy";   // WP-0046: too many requests at once, not storage
+  if (code === "MAPS_LINK_UNAVAILABLE") return "errMapsLinkDown";     // WP-0051
+  if (code === "OCR_UNAVAILABLE") return "errOcrDown";
+  if (code === "MAPS_LINK_UNREADABLE") return "errMapsLink";
   if (status === 503) return "errStorage";
   if (status === 504) return "errTimeout";      // WP-0039: the BFF gave up waiting; a write may still have been saved
   if (code === "MALWARE_DETECTED") return "errMalware";
@@ -305,6 +313,15 @@ export function createCustomerApi(
       bytes: Uint8Array) =>
       run(client.POST("/api/v1/documents", {
         params: { query: { subject_type, subject_id, document_type, filename } },
+        body: bytes as unknown as string, bodySerializer: (b: unknown) => b as BodyInit,
+        headers: { "Content-Type": "application/octet-stream" },
+      })),
+    // Deed capture helpers (WP-0051): suggestions only, nothing is stored
+    /** Coordinates from a Google Maps link; short links are followed by the API, never the device. */
+    mapsLink: (url: string) => run(client.GET("/api/v1/reference/maps-link", { params: { query: { url } } })),
+    /** Lao OCR of a deed image or PDF (self-hosted Tesseract) → field suggestions the person confirms. */
+    readDeed: (bytes: Uint8Array) =>
+      run(client.POST("/api/v1/ocr/deed", {
         body: bytes as unknown as string, bodySerializer: (b: unknown) => b as BodyInit,
         headers: { "Content-Type": "application/octet-stream" },
       })),

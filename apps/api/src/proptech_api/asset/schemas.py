@@ -100,6 +100,10 @@ class TitleIn(Strict):
         return self
 
 
+SourceUrl = Field(default=None, max_length=500, pattern=r"^https?://\S+$")  # e.g. the Facebook / TikTok post
+SourceNote = Field(default=None, max_length=1000)                          # group name, date seen, contact said…
+
+
 class AssetIn(Strict):
     holder_party_id: uuid.UUID          # me, or a company I represent with a VERIFIED mandate
     my_role: AssetRole
@@ -107,6 +111,16 @@ class AssetIn(Strict):
     nickname: str | None = Field(default=None, max_length=120)
     location: AddressIn
     title: TitleIn | None = None        # None = manual onboarding; the deed can be added later
+    source_url: str | None = SourceUrl
+    source_note: str | None = SourceNote
+
+
+class AssetUpdate(Strict):
+    """Edit what describes the asset. The deed has its own endpoint; location changes go through review."""
+    asset_type: AssetType
+    nickname: str | None = Field(default=None, max_length=120)
+    source_url: str | None = SourceUrl
+    source_note: str | None = SourceNote
 
 
 class Relationship(BaseModel):
@@ -130,6 +144,8 @@ class AssetSummary(BaseModel):
     village: dict | None
     my_relationships: list[Relationship]
     created_at: datetime
+    source_url: str | None = None
+    source_note: str | None = None
 
 
 class TitleParty(BaseModel):

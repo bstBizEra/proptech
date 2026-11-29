@@ -15,6 +15,7 @@ describe("notifications", () => {
     expect(notificationHref(n("MANDATE_DECIDED", "REVOKED"))).toBe("/organizations");
     expect(notificationHref(n("STAFF_ROLE_DECIDED", "VERIFIED"))).toBe("/account");
     expect(notificationHref(n("STAFF_ROLE_DECIDED", "REVOKED"))).toBe("/account");
+    expect(notificationHref(n("CONTACT_RECEIVED", "RECEIVED"))).toBe("/admin#q-contact");
   });
 
   it("maps kind × outcome to a catalog key, unknown pairs to a generic one", () => {
@@ -22,5 +23,6 @@ describe("notifications", () => {
     expect(notificationKey(n("ASSET_REQUEST_DECIDED", "ENDED"))).toBe("ntf_OTHER");
     expect(notificationKey(n("STAFF_ROLE_DECIDED", "VERIFIED"))).toBe("ntf_STAFF_ROLE_DECIDED_VERIFIED");
     expect(notificationKey(n("STAFF_ROLE_DECIDED", "REJECTED"))).toBe("ntf_OTHER");
+    expect(notificationKey(n("CONTACT_RECEIVED", "RECEIVED"))).toBe("ntf_CONTACT_RECEIVED_RECEIVED");
   });
 });

@@ -73,7 +73,7 @@ test("a second administrator verifies the district, rejects one village and reti
 
   const two = villages.locator("li", { hasText: "ບ້ານ ທົດສອບ ສອງ" });
   await two.getByRole("button", { name: "ເປີດ" }).click();
-  await two.getByLabel("ບໍ່ນຳໃຊ້ນັບແຕ່ວັນທີ").fill("2099-01-01");
+  await two.getByLabel("ບໍ່ນຳໃຊ້ນັບແຕ່ວັນທີ").fill("01/01/2099");
   await two.getByLabel("ເຫດຜົນ *").fill("merged with a neighbouring village");
   await two.getByRole("button", { name: "ຍົກເລີກການນຳໃຊ້ບ້ານ" }).click();
   await expect(villages.getByText("ບ້ານ ທົດສອບ ສອງ")).toHaveCount(0);
@@ -90,7 +90,7 @@ test("administrators still find the rejected and retired villages, and can send 
 
   await ref.getByTestId("ref-tab-retired").click();
   const retired = villages.locator("li", { hasText: "ບ້ານ ທົດສອບ ສອງ" });
-  await expect(retired).toContainText("ຍົກເລີກນັບແຕ່ 2099-01-01");
+  await expect(retired).toContainText("ຍົກເລີກນັບແຕ່ 01/01/2099");
   await retired.getByRole("button", { name: "ເປີດ" }).click();
   await expect(retired.getByRole("button", { name: "ບັນທຶກການແກ້ໄຂ" })).toHaveCount(0);      // read-only
   await retired.getByRole("button", { name: "ປະຫວັດ" }).click();
@@ -132,7 +132,7 @@ test("a second administrator finds villages from any district by search and veri
 });
 
 test("customers see the verified Lao name in the location picker", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/locate");
   await page.getByLabel("ແຂວງ").selectOption({ label: CAPITAL });
   await expect(page.getByLabel("ເມືອງ").locator("option", { hasText: LAO_NAME })).toHaveCount(1);
 });

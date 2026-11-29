@@ -2,7 +2,8 @@ import { errorKeyOf } from "@proptech/api-client";
 import type { MessageKey } from "@proptech/i18n";
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { ScrollView, Text } from "react-native";
+import { ScrollView } from "react-native";
+import { Text } from "./BrandText";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { Button, Card, Field, Notice, styles } from "./ui";

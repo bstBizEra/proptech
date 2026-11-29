@@ -45,7 +45,7 @@ async function fillDeed(page: Page, ltd: string, holder: string) {
   await page.getByLabel("ເລກທີໃບຕາດິນ *").fill(ltd);
   await page.getByLabel("ບາໂຄດ").fill(`LA-E2E-${RECORD}`);
   await page.getByLabel("ເລກທີອອກ").fill(`${RECORD}/2015`);
-  await page.getByLabel("ວັນທີອອກ").fill("2015-03-01");
+  await page.getByLabel("ວັນທີອອກ").fill("01/03/2015");
   await page.getByTestId("person-0").getByLabel("ຊື່ຕາມທີ່ພິມໃນໃບຕາດິນ *").fill(holder);
   await page.getByRole("button", { name: "ເພີ່ມຄູ່ສົມລົດ ຫຼື ເຈົ້າຂອງຮ່ວມ" }).click();
   await page.getByTestId("person-1").getByLabel("ຊື່ຕາມທີ່ພິມໃນໃບຕາດິນ").fill("ທ້າວ ສາມີ ທົດສອບ");
@@ -108,7 +108,7 @@ test("someone else cannot see the asset or register the same deed again", async 
   await pickChampasakKhong(page);
   await fillDeed(page, LTD.replaceAll(" ", ""), "ທ້າວ ສົມໃຈ ທົດສອບ");   // same number, typed without spaces
   await page.getByTestId("submit-asset").click();
-  await expect(page.getByTestId("asset-error")).toContainText("ເລກທີໃບຕາດິນນີ້ໄດ້ລົງທະບຽນໃນ PropTech ແລ້ວ");
+  await expect(page.getByTestId("asset-error")).toContainText("ເລກທີໃບຕາດິນນີ້ໄດ້ລົງທະບຽນໃນ BizProp+ ແລ້ວ");
   await expect(page.getByTestId("asset-error")).not.toContainText("ນ້ອຍ");                 // nothing about the first owner
 });
 

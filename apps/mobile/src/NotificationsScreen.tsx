@@ -1,8 +1,9 @@
-import { errorKeyOf, notificationHref, notificationKey, type AppNotification, type NotificationInbox } from "@proptech/api-client";
+import { ADMIN_INBOX, errorKeyOf, notificationHref, notificationKey, type AppNotification, type NotificationInbox } from "@proptech/api-client";
 import type { MessageKey } from "@proptech/i18n";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useState } from "react";
-import { Pressable, ScrollView, Text, View } from "react-native";
+import { Pressable, ScrollView, View } from "react-native";
+import { Text } from "./BrandText";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { Button, colors, Notice, styles, when } from "./ui";
@@ -26,7 +27,9 @@ export function NotificationsScreen() {
   const open = async (n: AppNotification) => {
     setError(null);
     try { if (!n.read) await api.markNotificationRead(n.id); } catch (e) { setError(errorKeyOf(e)); return; }
-    router.push(notificationHref(n));
+    const href = notificationHref(n);
+    if (href === ADMIN_INBOX) { load(); return; }     // the admin area is on the website only: mark read and stay here
+    router.push(href);
   };
   const readAll = async () => {
     try { await api.markAllNotificationsRead(); load(); } catch (e) { setError(errorKeyOf(e)); }

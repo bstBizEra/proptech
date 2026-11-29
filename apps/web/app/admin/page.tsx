@@ -6,6 +6,7 @@ import { useCallback, useEffect, useState } from "react";
 
 import { bff, errorKey, type ErrorKey } from "@/components/bff";
 import { AdminAssetClaims } from "@/components/AdminAssetClaims";
+import { AdminContact } from "@/components/AdminContact";
 import { AdminReferenceData } from "@/components/AdminReferenceData";
 import { AdminStaffRoles } from "@/components/AdminStaffRoles";
 import { when } from "@/components/DocumentsPanel";
@@ -145,6 +146,7 @@ export default function AdminPage() {
       <AdminAssetClaims lang={lang} onMessage={setMessage} />
       <AdminAssetClaims lang={lang} onMessage={setMessage} status="REQUESTED" />
       <AdminStaffRoles lang={lang} onMessage={setMessage} />
+      <AdminContact lang={lang} onMessage={setMessage} />
       <AdminReferenceData lang={lang} onMessage={setMessage} />
     </main>
   );

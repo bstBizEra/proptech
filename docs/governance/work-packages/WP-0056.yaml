@@ -1,0 +1,61 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0056
+stage: 8
+objective: "People can reach BizProp+ from the Contact us page, with their personal data minimised, used only to reply and deleted after 12 months; the map backgrounds move: lines draw one by one, the route goes point to point, the drawing slowly zooms and pans."
+outcome: "A self-hosted contact channel: POST /api/v1/contact (public, consent required, honeypot, site and sender budgets), an admin inbox in /admin with mark-as-handled (audited without the message), and 12-month retention enforced by the API and a database CHECK; the Contact page sends for real and shows its privacy notice. MapBackdrop gains draw-in, point-to-point route with a travelling marker, and a slow zoom-and-pan."
+problem: "PRODUCT.md listed the public contact channel as an open decision and the Contact page was a preview that sent nothing. The operator asked the team to decide the channel (email or form endpoint) and its privacy terms so the page can send messages, and asked for background animation that moves line by line, point to point, with zoom and movement."
+scope:
+  in:
+    - "Decision: enquiries are stored in PropTech's own database and read by platform administrators; no third-party form service or mailbox, so no data leaves the platform and nothing waits on an external account"
+    - "database/migrations/versions/0017_contact_enquiries.py: contact.enquiry with length, topic, language and consent-version CHECKs, expires_at at most 12 months after receipt, handled pair CHECK; no IP or device data"
+    - "apps/api/src/proptech_api/contact/router.py: public send (202), admin list (OPEN/HANDLED) and mark handled; budgets counted in the database under an advisory lock; expired rows deleted on each send"
+    - "apps/api/tests/test_contact_db.py (5 tests) and its entry in the CI database job; OpenAPI contract and api-client regenerated"
+    - "apps/web/components/PublicPages.tsx: the Contact form posts to the same-origin API, with a privacy notice, a required consent checkbox, a hidden spam trap, sending, sent, too-many and failed states"
+    - "apps/web/components/AdminContact.tsx and app/admin/page.tsx: the inbox (message shown as plain text only, reach selectable for replying)"
+    - "apps/web/components/MapBackdrop.tsx and globals.css: draw-in by stroke offset, pins and labels arriving in route order, a travelling marker after the route is drawn, slow zoom and pan, compass sway; armed only by script, never under reduced motion"
+    - "packages/i18n: 14 messages added, 2 preview messages removed; Lao review package rebuilt (1033 rows)"
+    - "apps/web/e2e/public-pages.spec.ts: send with consent, admin reads and marks handled"
+  out:
+    - "Email or push alerts to administrators about new messages (the inbox count on /admin is the signal for now)"
+    - "Legal review of the privacy notice under the Lao Law on Electronic Data Protection (EXTERNAL_AUTHORITY_REQUIRED before public launch; the notice is written to be conservative)"
+    - "Native-speaker review of the new Lao texts (WP-0044 review package)"
+    - "A reply tool inside BizProp+: administrators reply by the email or phone the sender gave"
+requirements: []
+risks:
+  - "RISK: spam or flooding through a public endpoint - honeypot answers bots without storing, 60 messages per hour site-wide and 3 per sender per day, strict fields; budgets live in the database so they hold across workers"
+  - "RISK: personal data kept longer than stated - expires_at is at most 12 months by CHECK, expired rows are hidden and deleted on the next send; a quiet period leaves expired rows until then (hidden from admins) - a scheduled purge is a follow-up if needed"
+  - "RISK: stored message used for markup injection - the inbox renders text only; no links are created from user input"
+  - "RISK: privacy notice not legally reviewed - flagged as external authority before public launch"
+authority:
+  risk_class: R2
+  grant: "Operator request 2026-11-29 (this session): decide the public contact channel (email or form endpoint and privacy terms) so the Contact page can send messages, and animate the backgrounds line by line, point to point, with zoom and movement. Additive schema change with a tested downgrade; reversible by git revert and alembic downgrade 0016."
+  protected_surfaces_touched: ["database schema (new contact schema)", "public unauthenticated endpoint"]
+roles:
+  proposer: "Product Strategist (operator request, relayed)"
+  implementer: "Implementation Agent (this runtime)"
+  reviewer: "Deterministic gates: migration upgrade/downgrade/upgrade on a fresh database, full API suite on that database, OpenAPI contract test, CI database-job coverage test, web typecheck and build, web/i18n/api-client unit tests, Lao review check, public-pages e2e, captures"
+  verifier: "CI on the pushed revision"
+  conflict_analysis: "Single runtime; CI stands in for an independent ballot. R2 would normally need two independent approving roles: the operator's explicit request and CI are the available controls; the privacy notice is marked for external legal review."
+dependencies:
+  - ref: "WP-0055 public pages"
+    status: MET
+budget:
+  timebox: "one round"
+  retry_limit: 1
+  circuit_breaker: "If CI fails because of this change and one fix does not clear it, revert and report"
+acceptance_criteria:
+  - "A message without consent, with unknown fields or too short is refused; with consent it is stored and returns 202"
+  - "Only platform administrators list and close messages; closing is audited without the message or the sender's details"
+  - "Budgets: a fourth message from one sender in a day and the 61st in an hour are refused"
+  - "Nothing older than 12 months is shown or kept beyond the next send; the database refuses a longer expiry"
+  - "Map backgrounds draw in, route point to point and zoom/pan; nothing moves under reduced motion"
+  - "All CI jobs green on the pushed revision"
+evidence_obligations:
+  - "API test totals; migration round-trip; e2e result; captures of the form, inbox and animation frames; CI run id"
+rollback: "git revert of the WP-0056 commit, then alembic downgrade 0016 (drops contact.enquiry and its messages)"
+completion_conditions:
+  - "Acceptance criteria pass on the pushed revision with all CI jobs green"
+invalidation_conditions:
+  - "Contact data sent to any third party, or kept beyond the stated period"
+  - "The privacy notice changes without bumping CONSENT_VERSION"
+status: IN_PROGRESS

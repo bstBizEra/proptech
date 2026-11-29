@@ -64,7 +64,7 @@ test("the co-owner finds the deed already registered and asks to be linked inste
   await page.getByTestId("person-0").getByLabel("ຊື່ຕາມທີ່ພິມໃນໃບຕາດິນ *").fill("ນາງ ນ້ອຍ ທົດສອບ");
   await page.getByLabel("ເນື້ອທີ່ຕາມໃບຕາດິນ (ມ²) *").fill("900");
   await page.getByTestId("submit-asset").click();
-  await expect(page.getByTestId("asset-error")).toContainText("ເລກທີໃບຕາດິນນີ້ໄດ້ລົງທະບຽນໃນ PropTech ແລ້ວ");
+  await expect(page.getByTestId("asset-error")).toContainText("ເລກທີໃບຕາດິນນີ້ໄດ້ລົງທະບຽນໃນ BizProp+ ແລ້ວ");
 
   await page.getByTestId("request-link").click();
   await page.waitForURL("**/assets/requests");

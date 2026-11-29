@@ -911,6 +911,28 @@
             "title": "Relationships",
             "type": "array"
           },
+          "source_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Note"
+          },
+          "source_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Url"
+          },
           "status": {
             "title": "Status",
             "type": "string"
@@ -1018,6 +1040,31 @@
             ],
             "title": "Nickname"
           },
+          "source_note": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Note"
+          },
+          "source_url": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "pattern": "^https?://\\S+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Url"
+          },
           "title": {
             "anyOf": [
               {
@@ -1112,6 +1159,28 @@
             "title": "Province",
             "type": "object"
           },
+          "source_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Note"
+          },
+          "source_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Url"
+          },
           "village": {
             "anyOf": [
               {
@@ -1140,6 +1209,63 @@
           "created_at"
         ],
         "title": "AssetSummary",
+        "type": "object"
+      },
+      "AssetUpdate": {
+        "additionalProperties": false,
+        "description": "Edit what describes the asset. The deed has its own endpoint; location changes go through review.",
+        "properties": {
+          "asset_type": {
+            "enum": [
+              "LAND",
+              "LAND_AND_BUILDING",
+              "CONDO"
+            ],
+            "title": "Asset Type",
+            "type": "string"
+          },
+          "nickname": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nickname"
+          },
+          "source_note": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Note"
+          },
+          "source_url": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "pattern": "^https?://\\S+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Url"
+          }
+        },
+        "required": [
+          "asset_type"
+        ],
+        "title": "AssetUpdate",
         "type": "object"
       },
       "ClaimDecisionIn": {
@@ -1424,6 +1550,40 @@
         "title": "DecisionIn",
         "type": "object"
       },
+      "DeedOcrResult": {
+        "properties": {
+          "engine": {
+            "title": "Engine",
+            "type": "string"
+          },
+          "fields": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/FieldSuggestion"
+            },
+            "title": "Fields",
+            "type": "object"
+          },
+          "people": {
+            "items": {
+              "type": "string"
+            },
+            "title": "People",
+            "type": "array"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "fields",
+          "people",
+          "text",
+          "engine"
+        ],
+        "title": "DeedOcrResult",
+        "type": "object"
+      },
       "DeviceIn": {
         "properties": {
           "platform": {
@@ -1617,6 +1777,191 @@
           "disclaimer"
         ],
         "title": "Eligibility",
+        "type": "object"
+      },
+      "Enquiry": {
+        "properties": {
+          "expires_at": {
+            "format": "date-time",
+            "title": "Expires At",
+            "type": "string"
+          },
+          "handled_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Handled At"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "lang": {
+            "enum": [
+              "lo",
+              "en"
+            ],
+            "title": "Lang",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "organisation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Organisation"
+          },
+          "reach": {
+            "title": "Reach",
+            "type": "string"
+          },
+          "received_at": {
+            "format": "date-time",
+            "title": "Received At",
+            "type": "string"
+          },
+          "topic": {
+            "enum": [
+              "owner",
+              "company",
+              "valuer",
+              "bank",
+              "developer",
+              "other"
+            ],
+            "title": "Topic",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "reach",
+          "organisation",
+          "topic",
+          "message",
+          "lang",
+          "received_at",
+          "expires_at",
+          "handled_at"
+        ],
+        "title": "Enquiry",
+        "type": "object"
+      },
+      "EnquiryIn": {
+        "additionalProperties": false,
+        "properties": {
+          "consent": {
+            "const": true,
+            "description": "The sender agrees to the stated purpose and retention",
+            "title": "Consent",
+            "type": "boolean"
+          },
+          "consent_version": {
+            "const": "CONTACT-2026-11",
+            "default": "CONTACT-2026-11",
+            "title": "Consent Version",
+            "type": "string"
+          },
+          "lang": {
+            "default": "lo",
+            "enum": [
+              "lo",
+              "en"
+            ],
+            "title": "Lang",
+            "type": "string"
+          },
+          "message": {
+            "maxLength": 3000,
+            "minLength": 10,
+            "title": "Message",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "organisation": {
+            "anyOf": [
+              {
+                "maxLength": 160,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Organisation"
+          },
+          "reach": {
+            "description": "Email or phone to reply to",
+            "maxLength": 160,
+            "minLength": 3,
+            "title": "Reach",
+            "type": "string"
+          },
+          "topic": {
+            "enum": [
+              "owner",
+              "company",
+              "valuer",
+              "bank",
+              "developer",
+              "other"
+            ],
+            "title": "Topic",
+            "type": "string"
+          },
+          "website": {
+            "default": "",
+            "description": "Leave empty (spam trap)",
+            "maxLength": 200,
+            "title": "Website",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "reach",
+          "topic",
+          "message",
+          "consent"
+        ],
+        "title": "EnquiryIn",
+        "type": "object"
+      },
+      "EnquiryReceived": {
+        "properties": {
+          "received": {
+            "const": true,
+            "default": true,
+            "title": "Received",
+            "type": "boolean"
+          }
+        },
+        "title": "EnquiryReceived",
         "type": "object"
       },
       "Evaluation": {
@@ -2024,6 +2369,28 @@
         "title": "EvaluationSummary",
         "type": "object"
       },
+      "FieldSuggestion": {
+        "properties": {
+          "confidence": {
+            "enum": [
+              "HIGH",
+              "LOW"
+            ],
+            "title": "Confidence",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "value",
+          "confidence"
+        ],
+        "title": "FieldSuggestion",
+        "type": "object"
+      },
       "FieldVerificationIn": {
         "additionalProperties": false,
         "properties": {
@@ -2350,6 +2717,24 @@
         "title": "MandateDecisionIn",
         "type": "object"
       },
+      "MapsLinkPoint": {
+        "properties": {
+          "lat": {
+            "title": "Lat",
+            "type": "number"
+          },
+          "lon": {
+            "title": "Lon",
+            "type": "number"
+          }
+        },
+        "required": [
+          "lat",
+          "lon"
+        ],
+        "title": "MapsLinkPoint",
+        "type": "object"
+      },
       "MarketUsed": {
         "properties": {
           "as_of": {
@@ -2504,7 +2889,8 @@
               "ASSET_PARTY_ADDED",
               "MANDATE_DECIDED",
               "VALUATION_REVIEWED",
-              "STAFF_ROLE_DECIDED"
+              "STAFF_ROLE_DECIDED",
+              "CONTACT_RECEIVED"
             ],
             "title": "Kind",
             "type": "string"
@@ -6217,6 +6603,166 @@
         ]
       }
     },
+    "/api/v1/admin/contact": {
+      "get": {
+        "operationId": "list_enquiries_api_v1_admin_contact_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "default": "OPEN",
+              "enum": [
+                "OPEN",
+                "HANDLED"
+              ],
+              "title": "Status",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-correlation-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Correlation-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Enquiry"
+                  },
+                  "title": "Response List Enquiries Api V1 Admin Contact Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Enquiries",
+        "tags": [
+          "contact",
+          "admin-contact"
+        ]
+      }
+    },
+    "/api/v1/admin/contact/{enquiry_id}/handled": {
+      "post": {
+        "operationId": "mark_handled_api_v1_admin_contact__enquiry_id__handled_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "enquiry_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Enquiry Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-correlation-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Correlation-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Enquiry"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Mark Handled",
+        "tags": [
+          "contact",
+          "admin-contact"
+        ]
+      }
+    },
     "/api/v1/admin/decisions": {
       "get": {
         "operationId": "admin_list_decisions_api_v1_admin_decisions_get",
@@ -9165,6 +9711,90 @@
         "tags": [
           "assets"
         ]
+      },
+      "patch": {
+        "description": "A related party edits the asset's type, name and capture source; every change is audited.",
+        "operationId": "update_asset_api_v1_assets__asset_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "asset_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Asset Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-correlation-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Correlation-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssetUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssetDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Update Asset",
+        "tags": [
+          "assets"
+        ]
       }
     },
     "/api/v1/assets/{asset_id}/title": {
@@ -9621,6 +10251,47 @@
         "summary": "Accept Consent",
         "tags": [
           "profiles"
+        ]
+      }
+    },
+    "/api/v1/contact": {
+      "post": {
+        "operationId": "send_enquiry_api_v1_contact_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EnquiryIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnquiryReceived"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Send Enquiry",
+        "tags": [
+          "contact"
         ]
       }
     },
@@ -10329,6 +11000,82 @@
         "summary": "Mark Read",
         "tags": [
           "notifications"
+        ]
+      }
+    },
+    "/api/v1/ocr/deed": {
+      "post": {
+        "operationId": "read_deed_api_v1_ocr_deed_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-correlation-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Correlation-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "format": "binary",
+                "type": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeedOcrResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Read Deed",
+        "tags": [
+          "ocr"
         ]
       }
     },
@@ -11691,6 +12438,67 @@
           }
         },
         "summary": "Locate",
+        "tags": [
+          "reference"
+        ]
+      }
+    },
+    "/api/v1/reference/maps-link": {
+      "get": {
+        "description": "Coordinates from a Google Maps link (WP-0051); short links are followed on the server.\n\nSigned-in only, because a short link costs an outbound request. 422 MAPS_LINK_UNREADABLE when the\nlink is not a Google Maps link or has no coordinates; 503 MAPS_LINK_UNAVAILABLE when a short link\ncannot be followed. Whether the point is in Laos is /locate's job.",
+        "operationId": "maps_link_point_api_v1_reference_maps_link_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "url",
+            "required": true,
+            "schema": {
+              "maxLength": 4096,
+              "minLength": 10,
+              "title": "Url",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MapsLinkPoint"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Maps Link Point",
         "tags": [
           "reference"
         ]

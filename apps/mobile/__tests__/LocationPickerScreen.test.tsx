@@ -106,7 +106,7 @@ test("a refused location permission is explained (WP-0038)", async () => {
   await render(<LocationPickerScreen />);
   await screen.findByText("ຈຳປາສັກ");
   await fireEvent.press(screen.getByText("ໃຊ້ທີ່ຕັ້ງຂອງຂ້ອຍ"));
-  expect(await screen.findByTestId("locate-error")).toHaveTextContent(/^PropTech ບໍ່ໄດ້ຮັບອະນຸຍາດ/);
+  expect(await screen.findByTestId("locate-error")).toHaveTextContent(/^BizProp\+ ບໍ່ໄດ້ຮັບອະນຸຍາດ/);
 });
 
 test("changing province clears the district (cascade)", async () => {
@@ -117,4 +117,26 @@ test("changing province clears the district (cascade)", async () => {
   await fireEvent(screen.getByTestId("district"), "valueChange", XS.id);
   await fireEvent(screen.getByTestId("province"), "valueChange", CH.id);
   await waitFor(() => expect(screen.queryByText("Xaysetha (EN)")).toBeNull());
+});
+
+// WP-0051: a typed "lat, long" or a pasted Google Maps link becomes a point, like a map tap.
+test("typed coordinates are located like a map tap", async () => {
+  await render(<LocationPickerScreen />);
+  await fireEvent.changeText(screen.getByTestId("maps-link"), "17.975706, 102.633103");
+  await fireEvent.press(screen.getByTestId("maps-link-use"));
+  expect(await screen.findByTestId("suggestion")).toBeOnTheScreen();
+  const calls = (globalThis.fetch as jest.Mock).mock.calls.map(([u]) => (typeof u === "string" ? u : (u as Request).url ?? String(u))).filter((u) => u.includes("/reference/locate"));
+  expect(calls.at(-1)).toContain("lat=17.975706");
+});
+
+test("a Google Maps link is read by the signed-in reader; other text gets a hint", async () => {
+  const resolve = jest.fn(async () => ({ lat: 17.97, lon: 102.63 }));
+  await render(<LocationPickerScreen resolveMapsLink={resolve} />);
+  await fireEvent.changeText(screen.getByTestId("maps-link"), "Vientiane");
+  await fireEvent.press(screen.getByTestId("maps-link-use"));
+  expect(await screen.findByTestId("maps-link-error")).toHaveTextContent(/Google Maps/);
+  await fireEvent.changeText(screen.getByTestId("maps-link"), "https://maps.app.goo.gl/AbC123");
+  await fireEvent.press(screen.getByTestId("maps-link-use"));
+  expect(await screen.findByTestId("suggestion")).toBeOnTheScreen();
+  expect(resolve).toHaveBeenCalledWith("https://maps.app.goo.gl/AbC123");
 });

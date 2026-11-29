@@ -29,7 +29,7 @@ const BASE_STYLE_URL = process.env.NEXT_PUBLIC_MAP_STYLE_URL;
 const OWN_STYLE: StyleSpecification = {
   version: 8,
   sources: {},
-  layers: [{ id: "background", type: "background", paint: { "background-color": "#e9eef2" } }],
+  layers: [{ id: "background", type: "background", paint: { "background-color": "#e8edf3" } }],
 };
 
 interface Props {
@@ -85,17 +85,17 @@ export function LocationMap({ provinces, districts, selectedProvinceId, selected
       map.addSource("districts", { type: "geojson", data: EMPTY as GeoJSON.GeoJSON });
       map.addSource("point", { type: "geojson", data: EMPTY as GeoJSON.GeoJSON });
       map.addLayer({ id: "province-fill", type: "fill", source: "provinces",
-        paint: { "fill-color": ["case", ["==", ["get", "id"], ["literal", ""]], "#0f5c8c", "#ffffff"], "fill-opacity": 0.55 } });
+        paint: { "fill-color": ["case", ["==", ["get", "id"], ["literal", ""]], "#0b3d91", "#ffffff"], "fill-opacity": 0.55 } });
       map.addLayer({ id: "province-line", type: "line", source: "provinces",
-        paint: { "line-color": "#5b6878", "line-width": 1 } });
+        paint: { "line-color": "#56636f", "line-width": 1 } });
       map.addLayer({ id: "district-fill", type: "fill", source: "districts",
-        paint: { "fill-color": "#0f5c8c", "fill-opacity": 0.08 } });
+        paint: { "fill-color": "#0b3d91", "fill-opacity": 0.08 } });
       map.addLayer({ id: "district-line", type: "line", source: "districts",
-        paint: { "line-color": "#0f5c8c", "line-width": 0.8 } });
+        paint: { "line-color": "#0b3d91", "line-width": 0.8 } });
       map.addLayer({ id: "district-selected", type: "line", source: "districts",
-        filter: ["==", ["get", "id"], ""], paint: { "line-color": "#c8102e", "line-width": 2.5 } });
+        filter: ["==", ["get", "id"], ""], paint: { "line-color": "#1b8f5a", "line-width": 2.5 } });
       map.addLayer({ id: "point", type: "circle", source: "point",
-        paint: { "circle-radius": 7, "circle-color": "#c8102e", "circle-stroke-color": "#ffffff", "circle-stroke-width": 2 } });
+        paint: { "circle-radius": 7, "circle-color": "#1b8f5a", "circle-stroke-color": "#ffffff", "circle-stroke-width": 2 } });
       ready.current = true;
       pending.current?.();
       pending.current = null;
@@ -117,7 +117,7 @@ export function LocationMap({ provinces, districts, selectedProvinceId, selected
         ? { type: "FeatureCollection", features: [{ type: "Feature", properties: {}, geometry: { type: "Point", coordinates: [point.lon, point.lat] } }] }
         : EMPTY);
       map.setPaintProperty("province-fill", "fill-color",
-        ["case", ["==", ["get", "id"], selectedProvinceId ?? ""], "#dbe8f1", "#ffffff"]);
+        ["case", ["==", ["get", "id"], selectedProvinceId ?? ""], "#e6edf8", "#ffffff"]);
       map.setFilter("district-selected", ["==", ["get", "id"], selectedDistrictId ?? ""]);
       const target = (selectedDistrictId && districts && bbox(districts, selectedDistrictId))
         || (selectedProvinceId && provinces && bbox(provinces, selectedProvinceId));

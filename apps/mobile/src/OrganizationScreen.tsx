@@ -4,7 +4,8 @@ import {
 } from "@proptech/api-client";
 import { displayName, type MessageKey } from "@proptech/i18n";
 import { useCallback, useEffect, useState } from "react";
-import { ScrollView, Share, Text, View } from "react-native";
+import { ScrollView, Share, View } from "react-native";
+import { Text } from "./BrandText";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { Button, Card, Choice, Notice, styles, when } from "./ui";
@@ -104,7 +105,7 @@ export function OrganizationScreen({ id }: { id: string }) {
             </>
           )}
           {created && (
-            <View style={{ gap: 8, padding: 12, borderRadius: 6, borderWidth: 1, borderColor: "#0f5c8c", backgroundColor: "#fff6e0" }}
+            <View style={{ gap: 8, padding: 12, borderRadius: 6, borderWidth: 1, borderColor: "#0b3d91", backgroundColor: "#fff4dc" }}
               accessibilityLiveRegion="polite">
               <Text style={styles.label}>{m("codeOnce")}</Text>
               <Text testID="invite-code" selectable style={{ fontFamily: "monospace", fontSize: 24, letterSpacing: 2 }}>{created.code}</Text>
@@ -114,7 +115,7 @@ export function OrganizationScreen({ id }: { id: string }) {
           )}
           {message && <Notice kind={message.kind} testID="invite-message">{m(message.key)}</Notice>}
           {invites.map((i) => (
-            <View key={i.id} testID={`invite-${i.code_hint}`} style={{ gap: 6, borderTopWidth: 1, borderTopColor: "#d8dee6", paddingTop: 8 }}>
+            <View key={i.id} testID={`invite-${i.code_hint}`} style={{ gap: 6, borderTopWidth: 1, borderTopColor: "#dde3ea", paddingTop: 8 }}>
               <Text style={{ lineHeight: 22 }}>
                 {m("codeEnds")} …{i.code_hint} · {m(`role_${i.role}` as MessageKey)} · {m(`inv_${state(i)}` as MessageKey)}
               </Text>

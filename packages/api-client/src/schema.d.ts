@@ -38,6 +38,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/contact": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Enquiries */
+        get: operations["list_enquiries_api_v1_admin_contact_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/contact/{enquiry_id}/handled": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mark Handled */
+        post: operations["mark_handled_api_v1_admin_contact__enquiry_id__handled_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/decisions": {
         parameters: {
             query?: never;
@@ -548,7 +582,11 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        patch?: never;
+        /**
+         * Update Asset
+         * @description A related party edits the asset's type, name and capture source; every change is audited.
+         */
+        patch: operations["update_asset_api_v1_assets__asset_id__patch"];
         trace?: never;
     };
     "/api/v1/assets/{asset_id}/title": {
@@ -615,6 +653,23 @@ export interface paths {
         put?: never;
         /** Accept Consent */
         post: operations["accept_consent_api_v1_consents_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/contact": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Send Enquiry */
+        post: operations["send_enquiry_api_v1_contact_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -736,6 +791,23 @@ export interface paths {
         put?: never;
         /** Mark Read */
         post: operations["mark_read_api_v1_notifications__notification_id__read_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ocr/deed": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Read Deed */
+        post: operations["read_deed_api_v1_ocr_deed_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -988,6 +1060,30 @@ export interface paths {
         };
         /** Locate */
         get: operations["locate_api_v1_reference_locate_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reference/maps-link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Maps Link Point
+         * @description Coordinates from a Google Maps link (WP-0051); short links are followed on the server.
+         *
+         *     Signed-in only, because a short link costs an outbound request. 422 MAPS_LINK_UNREADABLE when the
+         *     link is not a Google Maps link or has no coordinates; 503 MAPS_LINK_UNAVAILABLE when a short link
+         *     cannot be followed. Whether the point is in Laos is /locate's job.
+         */
+        get: operations["maps_link_point_api_v1_reference_maps_link_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1389,6 +1485,10 @@ export interface components {
             };
             /** Relationships */
             relationships: components["schemas"]["Relationship"][];
+            /** Source Note */
+            source_note?: string | null;
+            /** Source Url */
+            source_url?: string | null;
             /** Status */
             status: string;
             title: components["schemas"]["Title"] | null;
@@ -1419,6 +1519,10 @@ export interface components {
             my_role: "OWNER" | "CO_OWNER" | "SPOUSE" | "AUTHORIZED_REPRESENTATIVE" | "BENEFICIAL_OWNER" | "BORROWER" | "VALUATION_REQUESTER" | "PROPERTY_MANAGER";
             /** Nickname */
             nickname?: string | null;
+            /** Source Note */
+            source_note?: string | null;
+            /** Source Url */
+            source_url?: string | null;
             title?: components["schemas"]["TitleIn"] | null;
         };
         /** AssetSummary */
@@ -1455,10 +1559,31 @@ export interface components {
             province: {
                 [key: string]: unknown;
             };
+            /** Source Note */
+            source_note?: string | null;
+            /** Source Url */
+            source_url?: string | null;
             /** Village */
             village: {
                 [key: string]: unknown;
             } | null;
+        };
+        /**
+         * AssetUpdate
+         * @description Edit what describes the asset. The deed has its own endpoint; location changes go through review.
+         */
+        AssetUpdate: {
+            /**
+             * Asset Type
+             * @enum {string}
+             */
+            asset_type: "LAND" | "LAND_AND_BUILDING" | "CONDO";
+            /** Nickname */
+            nickname?: string | null;
+            /** Source Note */
+            source_note?: string | null;
+            /** Source Url */
+            source_url?: string | null;
         };
         /** ClaimDecisionIn */
         ClaimDecisionIn: {
@@ -1576,6 +1701,19 @@ export interface components {
             /** Reason */
             reason: string;
         };
+        /** DeedOcrResult */
+        DeedOcrResult: {
+            /** Engine */
+            engine: string;
+            /** Fields */
+            fields: {
+                [key: string]: components["schemas"]["FieldSuggestion"];
+            };
+            /** People */
+            people: string[];
+            /** Text */
+            text: string;
+        };
         /** DeviceIn */
         DeviceIn: {
             /**
@@ -1655,6 +1793,96 @@ export interface components {
             };
             /** Eligible Parties */
             eligible_parties: components["schemas"]["PartyEligibility"][];
+        };
+        /** Enquiry */
+        Enquiry: {
+            /**
+             * Expires At
+             * Format: date-time
+             */
+            expires_at: string;
+            /** Handled At */
+            handled_at: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Lang
+             * @enum {string}
+             */
+            lang: "lo" | "en";
+            /** Message */
+            message: string;
+            /** Name */
+            name: string;
+            /** Organisation */
+            organisation: string | null;
+            /** Reach */
+            reach: string;
+            /**
+             * Received At
+             * Format: date-time
+             */
+            received_at: string;
+            /**
+             * Topic
+             * @enum {string}
+             */
+            topic: "owner" | "company" | "valuer" | "bank" | "developer" | "other";
+        };
+        /** EnquiryIn */
+        EnquiryIn: {
+            /**
+             * Consent
+             * @description The sender agrees to the stated purpose and retention
+             * @constant
+             */
+            consent: true;
+            /**
+             * Consent Version
+             * @default CONTACT-2026-11
+             * @constant
+             */
+            consent_version: "CONTACT-2026-11";
+            /**
+             * Lang
+             * @default lo
+             * @enum {string}
+             */
+            lang: "lo" | "en";
+            /** Message */
+            message: string;
+            /** Name */
+            name: string;
+            /** Organisation */
+            organisation?: string | null;
+            /**
+             * Reach
+             * @description Email or phone to reply to
+             */
+            reach: string;
+            /**
+             * Topic
+             * @enum {string}
+             */
+            topic: "owner" | "company" | "valuer" | "bank" | "developer" | "other";
+            /**
+             * Website
+             * @description Leave empty (spam trap)
+             * @default
+             */
+            website: string;
+        };
+        /** EnquiryReceived */
+        EnquiryReceived: {
+            /**
+             * Received
+             * @default true
+             * @constant
+             */
+            received: true;
         };
         /** Evaluation */
         Evaluation: {
@@ -1791,6 +2019,16 @@ export interface components {
             /** Superseded */
             superseded: boolean;
         };
+        /** FieldSuggestion */
+        FieldSuggestion: {
+            /**
+             * Confidence
+             * @enum {string}
+             */
+            confidence: "HIGH" | "LOW";
+            /** Value */
+            value: string;
+        };
         /** FieldVerificationIn */
         FieldVerificationIn: {
             /**
@@ -1919,6 +2157,13 @@ export interface components {
             /** Reason */
             reason: string;
         };
+        /** MapsLinkPoint */
+        MapsLinkPoint: {
+            /** Lat */
+            lat: number;
+            /** Lon */
+            lon: number;
+        };
         /** MarketUsed */
         MarketUsed: {
             /** As Of */
@@ -1985,7 +2230,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "ASSET_CLAIM_DECIDED" | "ASSET_REQUEST_DECIDED" | "ASSET_PARTY_ADDED" | "MANDATE_DECIDED" | "VALUATION_REVIEWED" | "STAFF_ROLE_DECIDED";
+            kind: "ASSET_CLAIM_DECIDED" | "ASSET_REQUEST_DECIDED" | "ASSET_PARTY_ADDED" | "MANDATE_DECIDED" | "VALUATION_REVIEWED" | "STAFF_ROLE_DECIDED" | "CONTACT_RECEIVED";
             /** Link Id */
             link_id: string | null;
             /** Link Type */
@@ -3070,6 +3315,74 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Relationship"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_enquiries_api_v1_admin_contact_get: {
+        parameters: {
+            query?: {
+                status?: "OPEN" | "HANDLED";
+            };
+            header?: {
+                "x-correlation-id"?: string | null;
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Enquiry"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    mark_handled_api_v1_admin_contact__enquiry_id__handled_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-correlation-id"?: string | null;
+                authorization?: string | null;
+            };
+            path: {
+                enquiry_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Enquiry"];
                 };
             };
             /** @description Validation Error */
@@ -4332,6 +4645,44 @@ export interface operations {
             };
         };
     };
+    update_asset_api_v1_assets__asset_id__patch: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-correlation-id"?: string | null;
+                authorization?: string | null;
+            };
+            path: {
+                asset_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssetUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     put_title_api_v1_assets__asset_id__title_put: {
         parameters: {
             query?: never;
@@ -4530,6 +4881,39 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    send_enquiry_api_v1_contact_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EnquiryIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EnquiryReceived"];
+                };
             };
             /** @description Validation Error */
             422: {
@@ -4838,6 +5222,42 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_deed_api_v1_ocr_deed_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-correlation-id"?: string | null;
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/octet-stream": string;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeedOcrResult"];
+                };
             };
             /** @description Validation Error */
             422: {
@@ -5487,6 +5907,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LocateResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    maps_link_point_api_v1_reference_maps_link_get: {
+        parameters: {
+            query: {
+                url: string;
+            };
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MapsLinkPoint"];
                 };
             };
             /** @description Validation Error */

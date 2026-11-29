@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
+import { Text } from "./BrandText";
 
 import { disablePush, enablePush, pushState, type PushState } from "./push";
 import { Check, Notice, styles } from "./ui";

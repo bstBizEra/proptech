@@ -3,6 +3,7 @@
 import { t, type MessageKey } from "@proptech/i18n";
 import { useEffect, useState } from "react";
 
+import { DateInput } from "@/components/DateInput";
 import { bff, errorKey } from "@/components/bff";
 import { Field, inputClass, Notice } from "@/components/Field";
 import { ENTERPRISE_FORMS, MANDATE_ROLES, type Organization, type OrganizationSummary } from "@/components/orgTypes";
@@ -81,8 +82,8 @@ export default function OrganizationsPage() {
             pattern="[0-9\s.\-]*" />
         </Field>
         <Field id="registration_date" label={m("registrationDate")}>
-          <input id="registration_date" type="date" className={inputClass} value={form.registration_date}
-            onChange={set("registration_date")} />
+          <DateInput id="registration_date" value={form.registration_date} invalidText={m("dateInvalid")}
+            onChange={(iso) => set("registration_date")({ target: { value: iso } })} />
         </Field>
         <Field id="my_role" label={m("myRole")}>
           <select id="my_role" className={inputClass} value={form.my_role} onChange={set("my_role")}>

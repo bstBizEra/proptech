@@ -31,7 +31,7 @@ export async function enablePush(api: Pick<CustomerApi, "registerPushDevice">, p
   if (!permission.granted) return "DENIED";
   try {
     if (Platform.OS === "android") {
-      await Notifications.setNotificationChannelAsync("default", { name: "PropTech", importance: Notifications.AndroidImportance.DEFAULT });
+      await Notifications.setNotificationChannelAsync("default", { name: "BizProp+", importance: Notifications.AndroidImportance.DEFAULT });
     }
     const { data: token } = await Notifications.getExpoPushTokenAsync({ projectId });
     await api.registerPushDevice(Platform.OS as "ios" | "android", token);

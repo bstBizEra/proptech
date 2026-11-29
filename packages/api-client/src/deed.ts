@@ -83,3 +83,32 @@ export const deedReady = (d: DeedDraft) =>
   ltdDigits(d.ltd_number).length === 15 && !!d.people[0]?.name_lo.trim() && Number(d.deed_area_sqm) > 0
   && (d.right_type !== "LEASEHOLD" || !!d.term_end);
 
+
+/**
+ * Deed OCR suggestions (WP-0051) applied to the draft. Only empty fields are filled, so nothing the
+ * person typed is overwritten; names go into empty person rows (the first name as the titleholder, the
+ * others as co-owners). Returns the new draft and the keys that were filled, for the form to mark.
+ * OCR never decides on its own: the person still checks every field before saving.
+ */
+export function applyDeedSuggestions(
+  draft: DeedDraft,
+  ocr: { fields: Record<string, { value: string }>; people: string[] },
+): { draft: DeedDraft; filled: string[] } {
+  const next: DeedDraft = { ...draft, people: draft.people.map((p) => ({ ...p })) };
+  const filled: string[] = [];
+  for (const [key, { value }] of Object.entries(ocr.fields)) {
+    if (key === "people" || !(key in next) || !value) continue;
+    const k = key as Exclude<keyof DeedDraft, "people">;
+    if ((next[k] as string).trim() === "") { (next[k] as string) = value; filled.push(key); }
+  }
+  ocr.people.forEach((name, i) => {
+    const row = next.people[i];
+    if (row) {
+      if (row.name_lo.trim() === "") { row.name_lo = name; filled.push(`people.${i}`); }
+    } else if (next.people.length < 11) {
+      next.people.push({ role: "CO_OWNER", name_lo: name, name_en: "", share_pct: "", is_registrant: false });
+      filled.push(`people.${i}`);
+    }
+  });
+  return { draft: next, filled };
+}

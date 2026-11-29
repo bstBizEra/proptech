@@ -1,9 +1,6 @@
-import { LocationPicker } from "@/components/LocationPicker";
+import { Landing } from "@/components/Landing";
 
+/** BizProp+ public home (WP-0052); the location picker lives at /locate. */
 export default function Page() {
-  return (
-    <main className="mx-auto max-w-6xl px-4 py-6">
-      <LocationPicker />
-    </main>
-  );
+  return <Landing />;
 }

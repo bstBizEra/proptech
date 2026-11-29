@@ -1,10 +1,12 @@
 "use client";
 
+import { formatDate } from "@proptech/api-client";
 import type { AssetDetail } from "@proptech/api-client";
 import { displayName, t, type MessageKey } from "@proptech/i18n";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 
+import { AssetDetailsPanel } from "@/components/AssetDetailsPanel";
 import { bff, errorKey, type ErrorKey } from "@/components/bff";
 import { DeedForm, deedReady, emptyDeed, fromTitle, toPayload, type DeedDraft } from "@/components/DeedForm";
 import { DocumentsPanel } from "@/components/DocumentsPanel";
@@ -62,6 +64,9 @@ export default function AssetPage() {
       </header>
       {message && <Notice kind={message.kind} testId="asset-message">{m(message.key)}</Notice>}
 
+      <AssetDetailsPanel key={asset.id} asset={asset} m={m}
+        onSaved={(a) => { setAsset(a); setMessage({ kind: "ok", key: "saved" }); }} />
+
       <section className={card} aria-labelledby="parties-h">
         <h2 id="parties-h" className="font-semibold">{m("parties")}</h2>
         <ul data-testid="relationships" className="text-sm">
@@ -90,7 +95,7 @@ export default function AssetPage() {
               {row("barcode", ti.barcode)}
               {row("cadastralRef", ti.cadastral_ref)}
               {row("issueNumber", ti.issue_number)}
-              {row("issueDate", ti.issue_date)}
+              {row("issueDate", ti.issue_date ? formatDate(ti.issue_date) : null)}
               {row("authorityName", ti.authority_name_lo)}
               {row("rightType", m(`right_${ti.right_type}` as MessageKey))}
               {row("acquisitionMethod", ti.acquisition_method ? m(`acq_${ti.acquisition_method}` as MessageKey) : null)}

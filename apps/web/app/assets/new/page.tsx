@@ -1,14 +1,16 @@
 "use client";
 
-import type { AssetDetail, ConfirmedLocation } from "@proptech/api-client";
+import { applyDeedSuggestions, type AssetDetail, type ConfirmedLocation, type DeedOcrResult } from "@proptech/api-client";
 import { t, type MessageKey } from "@proptech/i18n";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
-import { bff, errorKey } from "@/components/bff";
+import { bff, bffUpload, errorKey } from "@/components/bff";
 import { DeedForm, deedReady, emptyDeed, toPayload } from "@/components/DeedForm";
+import { DeedScan } from "@/components/DeedScan";
 import { Field, inputClass, Notice } from "@/components/Field";
 import { LocationPicker } from "@/components/LocationPicker";
+import { emptySource, SourceFields, sourcePayload, sourceUrlValid } from "@/components/SourceFields";
 import { useHolders } from "@/components/useHolders";
 import { useLang } from "@/components/useLang";
 
@@ -26,9 +28,26 @@ export default function NewAssetPage() {
   const [role, setRole] = useState<string>("OWNER");
   const [assetType, setAssetType] = useState<string>("LAND");
   const [nickname, setNickname] = useState("");
+  const [source, setSource] = useState(emptySource);
   const [location, setLocation] = useState<ConfirmedLocation | null>(null);
   const [withDeed, setWithDeed] = useState(true);
   const [deed, setDeed] = useState(emptyDeed);
+  // WP-0051: the deed file read by Lao OCR; fields it filled stay marked until the person edits them.
+  const [deedFile, setDeedFile] = useState<File | null>(null);
+  const [suggested, setSuggested] = useState<Record<string, "HIGH" | "LOW">>({});
+  const applyScan = (scan: DeedOcrResult) => {
+    const { draft, filled } = applyDeedSuggestions(deed, scan);
+    setDeed(draft);
+    setSuggested(Object.fromEntries(filled.map((k) => [k, k.startsWith("people.") ? "HIGH" : scan.fields[k]?.confidence ?? "HIGH"])));
+  };
+  const editDeed = (next: typeof deed) => {
+    // A field the person changes is theirs now: drop its scan mark.
+    setSuggested((marks) => Object.fromEntries(Object.entries(marks).filter(([k]) => {
+      if (k.startsWith("people.")) { const i = Number(k.slice(7)); return next.people[i]?.name_lo === deed.people[i]?.name_lo; }
+      return next[k as keyof typeof next] === deed[k as keyof typeof deed];
+    })));
+    setDeed(next);
+  };
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<MessageKey | null>(null);
 
@@ -37,7 +56,7 @@ export default function NewAssetPage() {
     else if (holders && !holder) setHolder(holders[0]!.id);
   }, [holders, holder]);
 
-  const ready = !!holder && !!location && (!withDeed || deedReady(deed));
+  const ready = !!holder && !!location && (!withDeed || deedReady(deed)) && sourceUrlValid(source);
   const submit = async () => {
     if (!location) return;
     setBusy(true); setError(null);
@@ -45,10 +64,17 @@ export default function NewAssetPage() {
       holder_party_id: holder, my_role: role, asset_type: assetType, nickname: nickname.trim() || null,
       location: { province_id: location.province_id, district_id: location.district_id, village_id: location.village_id,
         village_missing_reason: location.village_missing_reason, point: location.point, point_source: location.point_source },
-      title: withDeed ? toPayload(deed) : null,
+      title: withDeed ? toPayload(deed) : null, ...sourcePayload(source),
     } });
+    if (!r.ok) { setBusy(false); setError(errorKey(r.status, r.data)); return; }
+    // Attach the scanned deed file to the new deed (same checks as any document upload). A failure here
+    // does not undo the registration: the asset page lets the person attach it again.
+    if (withDeed && deedFile && r.data.title) {
+      await bffUpload(`documents?subject_type=TITLE&subject_id=${r.data.title.id}&document_type=LAND_TITLE_DEED`
+        + `&filename=${encodeURIComponent(deedFile.name)}`, deedFile);
+    }
     setBusy(false);
-    if (r.ok) router.push(`/assets/${r.data.id}`); else setError(errorKey(r.status, r.data));
+    router.push(`/assets/${r.data.id}`);
   };
 
   // The deed is already registered: ask to be linked to it instead (FR-AST-02 claim path, WP-0019).
@@ -87,6 +113,12 @@ export default function NewAssetPage() {
         </div>
       </section>
 
+      <section className={card} aria-labelledby="step-source">
+        <h2 id="step-source" className="text-lg font-semibold">{m("sourceTitle")}</h2>
+        <p className="text-sm text-[var(--pt-muted)]">{m("sourceHint")}</p>
+        <SourceFields value={source} onChange={setSource} m={m} />
+      </section>
+
       <section className={card} aria-labelledby="step-where">
         <h2 id="step-where" className="text-lg font-semibold">{m("stepWhere")}</h2>
         {location ? (
@@ -106,7 +138,12 @@ export default function NewAssetPage() {
           <label className="flex items-center gap-2"><input type="radio" checked={withDeed} onChange={() => setWithDeed(true)} />{m("haveDeed")}</label>
           <label className="flex items-center gap-2"><input type="radio" checked={!withDeed} onChange={() => setWithDeed(false)} />{m("deedLater")}</label>
         </div>
-        {withDeed && <DeedForm value={deed} onChange={setDeed} lang={lang} />}
+        {withDeed && (
+          <>
+            <DeedScan lang={lang} file={deedFile} onFile={setDeedFile} onRead={applyScan} />
+            <DeedForm value={deed} onChange={editDeed} lang={lang} suggested={suggested} />
+          </>
+        )}
       </section>
 
       {error && <Notice kind="error" testId="asset-error">{m(error)}</Notice>}

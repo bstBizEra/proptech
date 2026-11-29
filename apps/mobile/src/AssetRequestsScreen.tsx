@@ -2,7 +2,8 @@ import { ASSET_ROLES, errorKeyOf, ltdDigits, type ClaimRequest } from "@proptech
 import type { MessageKey } from "@proptech/i18n";
 import { useRouter } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
-import { ScrollView, Text, View } from "react-native";
+import { ScrollView, View } from "react-native";
+import { Text } from "./BrandText";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { DocumentsList } from "./DocumentsList";

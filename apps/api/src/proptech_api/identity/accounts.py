@@ -63,12 +63,13 @@ def sync_account(conn: Connection, principal: Principal, correlation_id: str | N
     target_status = "ACTIVE" if principal.contact_verified else "PENDING_VERIFICATION"
     if row is None:
         created = conn.execute(text("""
-            INSERT INTO identity_projection.account (issuer, subject, status, preferred_language)
-            VALUES (:iss, :sub, :status, :lang)
+            INSERT INTO identity_projection.account (issuer, subject, status, preferred_language, platform_admin)
+            VALUES (:iss, :sub, :status, :lang, :admin)
             ON CONFLICT (issuer, subject) DO NOTHING
             RETURNING id, status, preferred_language
         """), {"iss": principal.issuer, "sub": principal.subject, "status": target_status,
-               "lang": principal.preferred_language or "lo"}).first()
+               "lang": principal.preferred_language or "lo",
+               "admin": "platform_admin" in principal.roles}).first()
         if created is None:  # a concurrent first login won the insert; re-read it
             return sync_account(conn, principal, correlation_id)
         write_audit(conn, principal=principal, account_id=created.id, action="ACCOUNT_PROVISIONED",
@@ -87,9 +88,10 @@ def sync_account(conn: Connection, principal: Principal, correlation_id: str | N
     conn.execute(text("""
         UPDATE identity_projection.account
         SET status = :status, last_seen_at = now(),
+            platform_admin = :admin,   -- the IdP's role as last seen, so platform events can reach admins (WP-0057)
             record_version = record_version + CASE WHEN status <> :status THEN 1 ELSE 0 END
         WHERE id = :id
-    """), {"status": status, "id": row.id})
+    """), {"status": status, "id": row.id, "admin": "platform_admin" in principal.roles})
     return Account(row.id, status, row.preferred_language)
 
 

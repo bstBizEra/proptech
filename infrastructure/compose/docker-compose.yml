@@ -76,6 +76,14 @@ services:
       timeout: 10s
       retries: 20
 
+  ocr:
+    # BizProp+ OCR (WP-0051): Tesseract with the Lao and English models for deed capture. Built here
+    # (infrastructure/ocr) from a digest-pinned Debian base; self-hosted so deed images stay in-house.
+    # The API reaches it on OCR_URL (http://localhost:8884); nothing is stored by the service.
+    build: ../ocr
+    image: localhost/bst-ocr:0.1.0
+    network_mode: host # WSL rootless podman: no /dev/net/tun for slirp4netns; host networking for local dev only
+
   otel-collector:
     image: docker.io/otel/opentelemetry-collector-contrib:0.116.0@sha256:70217a89d27c678ead44f196d80aa8c2717cb68d0301dbdc40331dbec0a3e605
     command: ["--config=/etc/otelcol/config.yaml"]

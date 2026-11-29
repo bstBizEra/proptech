@@ -1,0 +1,56 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0053
+stage: 8
+objective: "Lao text shows in Noto Sans Lao and Latin text in Montserrat on every surface (web, sign-in, mobile); the landing page's Coming next names the lines the operator plans; each landing section carries a quiet cartographic background."
+outcome: "Brand faces on web headings, MapLibre controls, the Keycloak sign-in and the mobile app; Coming next lists housing estates and land subdivisions, jobs, business listing and video for marketing; landing sections show contour lines, a survey grid with coordinates, location pins with distances, a dot field and a north arrow with scale bar."
+problem: "Landing headings forced Montserrat, so Lao headings fell back to a system face; the sign-in theme and MapLibre controls named their own stacks; the mobile app used the platform face for every string. Coming next listed only three sub-brands. The operator asked to check every place a font is set, extend Coming next, and add map-style section backgrounds."
+scope:
+  in:
+    - "apps/web/components/Landing.tsx: Montserrat-only heading overrides removed; six Coming next items (three sub-brand wordmarks, three plain titles), each marked Coming; MapBackdrop on every section"
+    - "apps/web/components/MapBackdrop.tsx: decorative SVG backgrounds (aria-hidden, no pointer events, brand tokens, masked away from text, deterministic shapes); compass hidden on phones; pin band sized to the section's top padding"
+    - "apps/web/app/layout.tsx and globals.css: wordmark override removed; MapLibre map, controls and attribution use the brand stack"
+    - "infrastructure/keycloak/themes/proptech/login/resources/css/proptech.css: Montserrat then Noto Sans Lao"
+    - "apps/mobile: BrandText picks Montserrat or Noto Sans Lao per string and weight; fonts loaded in the root layout; inputs use Noto Sans Lao; expo-font and @expo-google-fonts packages; 2 unit tests"
+    - "packages/i18n: landComingDev reworded for housing estates and land subdivisions; 6 new messages; Lao review package rebuilt (945 rows)"
+    - "Next.js 16.4.6 on this branch (cherry-pick of the WP-0050 commit c6e051b)"
+  out:
+    - "Building the jobs, business listing, video embed or housing-estate features (Coming next only names them)"
+    - "Native-speaker review of the new Lao texts (WP-0044 review package)"
+requirements: []
+risks:
+  - "RISK: Coming next read as available - every item carries the Coming badge"
+  - "RISK: backgrounds reduce text contrast - strokes at 9-32% opacity in brand tokens, masked away from text; checked in captures at 1440 and 390"
+  - "RISK: mobile font load delays first render - useFonts does not block; text falls back to the platform face until loaded"
+authority:
+  risk_class: R1
+  grant: "Operator request 2026-11-29 (this session): upgrade Next.js to a safe version, check every place a font is set, Noto Sans Lao for Lao, add jobs, business listing, video embed from social media and housing estates and land subdivisions to Coming next, add contour, map, location and distance backgrounds to each section. Reversible: git revert."
+  protected_surfaces_touched: []
+roles:
+  proposer: "Product Strategist (operator request, relayed)"
+  implementer: "Implementation Agent (this runtime)"
+  reviewer: "Deterministic gates: web and mobile typecheck and tests, i18n tests, Lao review check, web build, CDP platform-font check on Lao headings, captures at 1440 and 390"
+  verifier: "CI on the pushed revision"
+  conflict_analysis: "Single runtime; CI stands in for an independent ballot."
+dependencies:
+  - ref: "WP-0050 Next.js 16.4.6 security upgrade"
+    status: MET
+  - ref: "WP-0052 landing page"
+    status: MET
+budget:
+  timebox: "one round"
+  retry_limit: 1
+  circuit_breaker: "If CI fails because of this change and one fix does not clear it, revert and report"
+acceptance_criteria:
+  - "Lao headings on / render in Noto Sans Lao (platform fonts via CDP)"
+  - "Sign-in page and MapLibre controls name the brand faces; mobile Text resolves Noto Sans Lao for Lao and Montserrat for Latin"
+  - "Coming next shows six items, each with the Coming badge, in Lao and English"
+  - "Every landing section has a decorative background that overlaps no text at 1440 and 390"
+  - "All CI jobs green on the pushed revision"
+evidence_obligations:
+  - "Desktop and phone captures; platform-font output; local test totals; CI run id"
+rollback: "git revert of the WP-0053 commit"
+completion_conditions:
+  - "Acceptance criteria pass on the pushed revision with all CI jobs green"
+invalidation_conditions:
+  - "A Coming next item shown without its Coming badge, or described as available"
+status: IN_PROGRESS

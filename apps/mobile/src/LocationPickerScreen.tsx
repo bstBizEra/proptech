@@ -18,12 +18,16 @@ import {
   type GeoJsonFeatureCollection,
   type PickerError,
   type Point,
+  errorKeyOf,
+  looksLikeMapsLink,
+  parseLatLon,
 } from "@proptech/api-client";
 import { displayName, t, type Lang, type MessageKey } from "@proptech/i18n";
 import { Picker } from "@react-native-picker/picker";
 import * as Location from "expo-location";
 import { useCallback, useEffect, useMemo, useReducer, useState, type ReactNode } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, TextInput, View } from "react-native";
+import { LAO_REGULAR, Text } from "./BrandText";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { API_BASE_URL, MAP_STYLE_URL } from "./config";
@@ -34,7 +38,7 @@ const EMPTY: GeoJsonFeatureCollection = { type: "FeatureCollection", features: [
 const OWN_STYLE: StyleSpecification = {
   version: 8,
   sources: {},
-  layers: [{ id: "background", type: "background", paint: { "background-color": "#e9eef2" } }],
+  layers: [{ id: "background", type: "background", paint: { "background-color": "#e8edf3" } }],
 };
 
 const FAILURE_MESSAGE: Record<PickerError, MessageKey> = {
@@ -91,8 +95,10 @@ function UnitPicker({ testID, label, units, value, onChange, lang, placeholder, 
  * Standalone (home screen) or embedded in a flow: with `onConfirm`, the confirmed location is
  * handed to the caller instead of being shown, and the caller's language and title are used.
  */
-export function LocationPickerScreen({ headerRight, onConfirm, initialLang = "lo", title }: {
+export function LocationPickerScreen({ headerRight, onConfirm, initialLang = "lo", title, resolveMapsLink }: {
   headerRight?: ReactNode; onConfirm?: (location: ConfirmedLocation, label: string) => void; initialLang?: Lang; title?: string;
+  /** Signed-in callers pass the API's Google Maps link reader (WP-0051); typed coordinates work without it. */
+  resolveMapsLink?: (url: string) => Promise<Point>;
 } = {}) {
   const [lang, setLang] = useState<Lang>(initialLang);
   const [state, dispatch] = useReducer(pickerReducer, initialPickerState);
@@ -140,6 +146,21 @@ export function LocationPickerScreen({ headerRight, onConfirm, initialLang = "lo
         error: e instanceof ApiError ? e.failure : "NETWORK" }));
   }, [api]);
 
+  // WP-0051: a pasted Google Maps link or typed "lat, long" becomes a point like a map tap does.
+  const [pasted, setPasted] = useState("");
+  const [pasteBusy, setPasteBusy] = useState(false);
+  const [pasteError, setPasteError] = useState<MessageKey | null>(null);
+  const usePasted = async () => {
+    setPasteError(null);
+    const typed = parseLatLon(pasted);
+    if (typed) { pick(typed, "MAP"); return; }
+    if (!looksLikeMapsLink(pasted)) { setPasteError("coordsInvalid"); return; }
+    if (!resolveMapsLink) { setPasteError("signInRequired"); return; }
+    setPasteBusy(true);
+    try { pick(await resolveMapsLink(pasted.trim()), "MAP"); } catch (e) { setPasteError(errorKeyOf(e)); }
+    finally { setPasteBusy(false); }
+  };
+
   const useGps = async () => {
     dispatch({ type: "POSITION_REQUESTED" });
     const position = await devicePosition(Location);
@@ -185,17 +206,17 @@ export function LocationPickerScreen({ headerRight, onConfirm, initialLang = "lo
           <Camera bounds={cameraBounds} padding={{ top: 16, right: 16, bottom: 16, left: 16 }} duration={400} />
           <GeoJSONSource id="provinces" data={(provinceShapes ?? EMPTY) as unknown as GeoJSON.GeoJSON}>
             <Layer id="province-fill" type="fill"
-              paint={{ "fill-color": ["case", ["==", ["get", "id"], provinceId ?? ""], "#dbe8f1", "#ffffff"], "fill-opacity": 0.6 }} />
-            <Layer id="province-line" type="line" paint={{ "line-color": "#5b6878", "line-width": 1 }} />
+              paint={{ "fill-color": ["case", ["==", ["get", "id"], provinceId ?? ""], "#e6edf8", "#ffffff"], "fill-opacity": 0.6 }} />
+            <Layer id="province-line" type="line" paint={{ "line-color": "#56636f", "line-width": 1 }} />
           </GeoJSONSource>
           <GeoJSONSource id="districts" data={(districtShapes ?? EMPTY) as unknown as GeoJSON.GeoJSON}>
-            <Layer id="district-line" type="line" paint={{ "line-color": "#0f5c8c", "line-width": 0.8 }} />
+            <Layer id="district-line" type="line" paint={{ "line-color": "#0b3d91", "line-width": 0.8 }} />
             <Layer id="district-selected" type="line" filter={["==", ["get", "id"], districtId ?? ""]}
-              paint={{ "line-color": "#c8102e", "line-width": 2.5 }} />
+              paint={{ "line-color": "#1b8f5a", "line-width": 2.5 }} />
           </GeoJSONSource>
           <GeoJSONSource id="point" data={pointShape}>
             <Layer id="point" type="circle"
-              paint={{ "circle-radius": 7, "circle-color": "#c8102e", "circle-stroke-color": "#ffffff", "circle-stroke-width": 2 }} />
+              paint={{ "circle-radius": 7, "circle-color": "#1b8f5a", "circle-stroke-color": "#ffffff", "circle-stroke-width": 2 }} />
           </GeoJSONSource>
         </Map>
       </View>
@@ -252,6 +273,20 @@ export function LocationPickerScreen({ headerRight, onConfirm, initialLang = "lo
         <Pressable testID="use-gps" accessibilityRole="button" style={styles.secondary} onPress={useGps}>
           <Text style={styles.link}>{m("useGps")}</Text>
         </Pressable>
+        <View style={styles.field}>
+          <Text style={styles.label}>{m("mapsLinkLabel")}</Text>
+          <TextInput testID="maps-link" accessibilityLabel={m("mapsLinkLabel")} value={pasted}
+            onChangeText={(v) => { setPasted(v); setPasteError(null); }} placeholder="17.975706, 102.633103"
+            autoCapitalize="none" autoCorrect={false} keyboardType="url" style={[styles.input, { borderColor: "#8a96a3" }]}
+            onSubmitEditing={() => { if (pasted.trim()) void usePasted(); }} />
+          <Text style={styles.small}>{m("mapsLinkHint")}</Text>
+          <Pressable testID="maps-link-use" accessibilityRole="button" accessibilityState={{ disabled: !pasted.trim() || pasteBusy }}
+            disabled={!pasted.trim() || pasteBusy} onPress={() => void usePasted()}
+            style={[styles.secondary, (!pasted.trim() || pasteBusy) && styles.disabled]}>
+            <Text style={styles.link}>{pasteBusy ? m("mapsLinkReading") : m("mapsLinkUse")}</Text>
+          </Pressable>
+          {pasteError && <Text testID="maps-link-error" accessibilityRole="alert" style={styles.warn}>{m(pasteError)}</Text>}
+        </View>
         <Pressable
           testID="confirm"
           accessibilityRole="button"
@@ -274,26 +309,26 @@ export function LocationPickerScreen({ headerRight, onConfirm, initialLang = "lo
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: "#f7f8fa" },
+  screen: { flex: 1, backgroundColor: "#f4f6f8" },
   header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 16, paddingVertical: 8 },
   title: { fontSize: 20, fontWeight: "600", lineHeight: 32, flexShrink: 1 },
-  langButton: { borderWidth: 1, borderColor: "#d8dee6", borderRadius: 6, paddingHorizontal: 12, paddingVertical: 6 },
-  mapBox: { height: 280, marginHorizontal: 16, borderRadius: 8, overflow: "hidden", borderWidth: 1, borderColor: "#d8dee6" },
-  hint: { fontSize: 11, color: "#5b6878", marginHorizontal: 16, marginTop: 4 },
+  langButton: { borderWidth: 1, borderColor: "#dde3ea", borderRadius: 6, paddingHorizontal: 12, paddingVertical: 6 },
+  mapBox: { height: 280, marginHorizontal: 16, borderRadius: 8, overflow: "hidden", borderWidth: 1, borderColor: "#dde3ea" },
+  hint: { fontSize: 11, color: "#56636f", marginHorizontal: 16, marginTop: 4 },
   panel: { padding: 16, gap: 12 },
   field: { gap: 4 },
   label: { fontSize: 14, fontWeight: "500", lineHeight: 22 },
-  pickerBox: { borderWidth: 1, borderColor: "#d8dee6", borderRadius: 6, backgroundColor: "#ffffff" },
-  input: { borderWidth: 1, borderColor: "#d8dee6", borderRadius: 6, paddingHorizontal: 12, paddingVertical: 10, backgroundColor: "#ffffff" },
+  pickerBox: { borderWidth: 1, borderColor: "#dde3ea", borderRadius: 6, backgroundColor: "#ffffff" },
+  input: { fontFamily: LAO_REGULAR, borderWidth: 1, borderColor: "#dde3ea", borderRadius: 6, paddingHorizontal: 12, paddingVertical: 10, backgroundColor: "#ffffff" },
   disabled: { opacity: 0.45 },
-  suggestion: { borderWidth: 1, borderColor: "#0f5c8c", backgroundColor: "#fff6e0", borderRadius: 8, padding: 12, gap: 4 },
+  suggestion: { borderWidth: 1, borderColor: "#0b3d91", backgroundColor: "#fff4dc", borderRadius: 8, padding: 12, gap: 4 },
   row: { flexDirection: "row", gap: 8, marginTop: 6 },
-  primary: { backgroundColor: "#0f5c8c", borderRadius: 6, paddingVertical: 12, paddingHorizontal: 14, alignItems: "center" },
+  primary: { backgroundColor: "#0b3d91", borderRadius: 6, paddingVertical: 12, paddingHorizontal: 14, alignItems: "center" },
   primaryText: { color: "#ffffff", fontWeight: "600" },
-  secondary: { borderWidth: 1, borderColor: "#0f5c8c", borderRadius: 6, paddingVertical: 12, paddingHorizontal: 14, alignItems: "center" },
-  link: { color: "#0f5c8c" },
-  warn: { backgroundColor: "#fff6e0", padding: 8, borderRadius: 6 },
-  ok: { backgroundColor: "#e7f6ec", padding: 10, borderRadius: 6, gap: 4 },
+  secondary: { borderWidth: 1, borderColor: "#0b3d91", borderRadius: 6, paddingVertical: 12, paddingHorizontal: 14, alignItems: "center" },
+  link: { color: "#0b3d91" },
+  warn: { backgroundColor: "#fff4dc", padding: 8, borderRadius: 6 },
+  ok: { backgroundColor: "#e5f3eb", padding: 10, borderRadius: 6, gap: 4 },
   bold: { fontWeight: "600" },
-  small: { fontSize: 12, color: "#5b6878", lineHeight: 20 },
+  small: { fontSize: 12, color: "#56636f", lineHeight: 20 },
 });

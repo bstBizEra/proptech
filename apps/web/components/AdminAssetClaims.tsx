@@ -1,5 +1,6 @@
 "use client";
 
+import { formatDate } from "@proptech/api-client";
 import type { AdminTitle, AssetClaim } from "@proptech/api-client";
 import { t, type Lang, type MessageKey } from "@proptech/i18n";
 import { useCallback, useEffect, useState } from "react";
@@ -58,7 +59,7 @@ function DeedReview({ titleId, lang, onMessage }: { titleId: string; lang: Lang;
             {row("ltdNumber", title.ltd_display)}
             {row("barcode", title.barcode)}
             {row("issueNumber", title.issue_number)}
-            {row("issueDate", title.issue_date)}
+            {row("issueDate", title.issue_date ? formatDate(title.issue_date) : null)}
             {row("authorityName", title.authority_name_lo)}
             {row("rightType", m(`right_${title.right_type}` as MessageKey))}
             {row("plotNo", title.plot_no)}

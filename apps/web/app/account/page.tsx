@@ -46,7 +46,7 @@ export default function AccountPage() {
           <dt className="font-medium">{m("accountRef")}</dt>
           <dd><code data-testid="account-ref" className="select-all break-all text-sm">{me.account_id}</code></dd>
           <dt className="font-medium">{m("roles")}</dt>
-          <dd>{me.roles.filter((r) => ["customer", "valuation_officer", "platform_admin"].includes(r)).join(", ")}</dd>
+          <dd>{me.roles.filter((r) => ["customer", "valuation_officer", "platform_admin"].includes(r)).map((r) => m(`accountRole_${r}` as MessageKey)).join(", ")}</dd>
           <dt className="font-medium">{m("preferredLanguage")}</dt>
           <dd className="flex gap-2">
             {(["lo", "en"] as const).map((l) => (
