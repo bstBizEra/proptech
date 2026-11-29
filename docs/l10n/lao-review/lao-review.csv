@@ -121,7 +121,7 @@ app:nearestVillage,app,web LocationPicker,nearest village,ບ້ານທີ່�
 app:insideVillage,app,web LocationPicker,inside village,ຢູ່ໃນບ້ານ,,village,,,,
 app:englishOnly,app,UNUSED: no screen uses this key today (review not needed),English name only,ມີແຕ່ຊື່ພາສາອັງກິດ,,,,,,
 app:language,app,language switcher: shows the other language's name; mobile LocationPickerScreen; web AuthStatus,ລາວ,English,,,Latin text: English,,,
-app:attribution,app,mobile LocationPickerScreen; web AssetLocation; web LocationPicker,Boundaries: NGD / OCHA COD-AB (CC BY 3.0 IGO),ເຂດແດນ: NGD / OCHA COD-AB (CC BY 3.0 IGO),,,,,,
+app:attribution,app,mobile LocationPickerScreen; web LocationPicker,Boundaries: NGD / OCHA COD-AB (CC BY 3.0 IGO),ເຂດແດນ: NGD / OCHA COD-AB (CC BY 3.0 IGO),,,,,,
 app:locationTitle,app,web AssetLocation,Location,ທີ່ຕັ້ງ,,location,,,,
 app:villageNotListed,app,web AssetLocation,Village not in the list,ບ້ານບໍ່ມີໃນລາຍການ,,village,,,,
 app:pointFromMap,app,web AssetLocation,Point chosen on the map,ຈຸດທີ່ເລືອກຢູ່ແຜນທີ່,,,,,,
