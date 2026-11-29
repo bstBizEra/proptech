@@ -10530,6 +10530,9 @@
             },
             "description": "Successful Response"
           },
+          "403": {
+            "description": "OWNERS_ONLY: archive and restore are for owners"
+          },
           "409": {
             "description": "ASSET_ARCHIVED, ASSET_NOT_ARCHIVED or ASSET_HAS_OPEN_VALUATION"
           },
@@ -11043,6 +11046,9 @@
             },
             "description": "Successful Response"
           },
+          "403": {
+            "description": "OWNERS_ONLY: archive and restore are for owners"
+          },
           "409": {
             "description": "ASSET_ARCHIVED, ASSET_NOT_ARCHIVED or ASSET_HAS_OPEN_VALUATION"
           },
@@ -11153,6 +11159,9 @@
               }
             },
             "description": "Successful Response"
+          },
+          "403": {
+            "description": "OWNERS_ONLY: archive and restore are for owners"
           },
           "409": {
             "description": "ASSET_ARCHIVED, ASSET_NOT_ARCHIVED or ASSET_HAS_OPEN_VALUATION"

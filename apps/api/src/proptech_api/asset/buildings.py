@@ -130,7 +130,8 @@ def update_building(asset_id: uuid.UUID, building_id: uuid.UUID, body: BuildingI
         require_version(if_match, current.record_version)
         require_active(conn, asset_id)
         before, after = _snapshot(current), _snapshot(body)
-        if before != after:
+        # Compare values, not their JSON text: a stored 180.00 and a submitted 180 are the same area.
+        if {k: getattr(current, k) for k in FIELDS} != body.model_dump():
             sets = ", ".join(f"{k} = :{k}" for k in FIELDS)
             row = conn.execute(text(f"""UPDATE asset.building SET {sets}, record_version = record_version + 1,
                                         updated_at = now() WHERE id = :b RETURNING {COLUMNS}"""),

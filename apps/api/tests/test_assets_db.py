@@ -479,6 +479,9 @@ def test_buildings_are_added_edited_and_removed_with_history_kept(noy, other, co
     r = noy.put(one, json=house, headers={"If-Match": '"1"'})
     assert (r.status_code, r.json()["detail"]["code"]) == (412, "ASSET_VERSION_CONFLICT")
     assert audit(conn, "BUILDING_UPDATED") == 1
+    r = noy.put(one, json={**house, "condition": "FAIR"}, headers={"If-Match": '"2"'})   # same values (180 vs stored 180.00)
+    assert (r.status_code, r.json()["record_version"]) == (200, 2)
+    assert audit(conn, "BUILDING_UPDATED") == 1                                         # no change, no record
 
     onboarded(other, "ທ້າວ ອື່ນ")
     assert other.get(url).status_code == 404
@@ -498,3 +501,12 @@ def test_buildings_are_added_edited_and_removed_with_history_kept(noy, other, co
     assert (r.status_code, r.json()["detail"]["code"]) == (409, "ASSET_ARCHIVED")
     r = noy.put(one, json=house, headers={"If-Match": '"2"'})
     assert (r.status_code, r.json()["detail"]["code"]) == (409, "ASSET_ARCHIVED")
+
+
+def test_only_an_owner_archives_or_restores(noy, conn) -> None:
+    """WP-0062 review: a borrower or representative cannot take the asset out of everyone's list."""
+    onboarded(noy)
+    asset = register(noy, conn, role="BORROWER").json()
+    r = noy.post(f"/api/v1/assets/{asset['id']}/archive", json={"reason": "x"}, headers={"If-Match": '"1"'})
+    assert (r.status_code, r.json()["detail"]["code"]) == (403, "OWNERS_ONLY")
+    assert noy.get(f"/api/v1/assets/{asset['id']}").json()["status"] == "ACTIVE"

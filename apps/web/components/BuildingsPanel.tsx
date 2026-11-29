@@ -34,6 +34,7 @@ export function BuildingsPanel({ assetId, lang, m, readOnly }: {
   const [reason, setReason] = useState("");
   const [error, setError] = useState<MessageKey | null>(null);
   const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState<MessageKey | null>(null);
 
   const load = useCallback(async () => {
     const r = await bff<Building[]>(`assets/${assetId}/buildings`);
@@ -43,6 +44,10 @@ export function BuildingsPanel({ assetId, lang, m, readOnly }: {
   useEffect(() => { void load(); }, [load]);
 
   const close = () => { setEditing(null); setRemoving(null); setError(null); setReason(""); };
+  // A conflict means the list is stale: reload it and close the form, so the next try uses the latest version.
+  const failed409 = async (key: MessageKey) => {
+    if (key === "errVersionConflict") { close(); setNotice(key); await load(); } else setError(key);
+  };
   const save = async () => {
     setBusy(true); setError(null);
     const r = editing === "new"
@@ -50,14 +55,16 @@ export function BuildingsPanel({ assetId, lang, m, readOnly }: {
       : await bff<Building>(`assets/${assetId}/buildings/${editing!.id}`, { method: "PUT",
         headers: { "If-Match": `"${editing!.record_version}"` }, body: toPayload(draft) });
     setBusy(false);
-    if (r.ok) { close(); await load(); } else setError(errorKey(r.status, r.data));
+    setNotice(null);
+    if (r.ok) { close(); await load(); } else await failed409(errorKey(r.status, r.data));
   };
   const remove = async () => {
     setBusy(true); setError(null);
     const r = await bff<Building>(`assets/${assetId}/buildings/${removing!.id}/remove`, { method: "POST",
       headers: { "If-Match": `"${removing!.record_version}"` }, body: { reason: reason.trim() } });
     setBusy(false);
-    if (r.ok) { close(); await load(); } else setError(errorKey(r.status, r.data));
+    setNotice(null);
+    if (r.ok) { close(); await load(); } else await failed409(errorKey(r.status, r.data));
   };
 
   const fmt = (v: unknown) => v === null || v === undefined ? m("notKnown") : Number(v).toLocaleString();
@@ -75,6 +82,7 @@ export function BuildingsPanel({ assetId, lang, m, readOnly }: {
         )}
       </div>
       {failed && <LoadFailed lang={lang} error={failed} onRetry={() => void load()} testId="buildings-load-error" />}
+      {notice && <Notice kind="error" testId="buildings-notice">{m(notice)}</Notice>}
       {list?.length === 0 && !editing && <p className="text-sm text-[var(--pt-muted)]" data-testid="no-buildings">{m("noBuildings")}</p>}
 
       {!editing && (

@@ -354,6 +354,12 @@ def _set_status(asset_id: uuid.UUID, body: a.AssetLifecycleIn, response: Respons
                 c: Caller, conn: Connection, to: str) -> a.AssetDetail:
     with transaction(conn):
         _require_asset(conn, c, asset_id)
+        # Only an owner may take an asset out of everyone's list (a borrower or representative may not).
+        if not conn.execute(text("""SELECT 1 FROM asset.party_relationship WHERE asset_id = :a AND party_id = ANY(:p)
+                                    AND status IN ('CLAIMED', 'VERIFIED') AND role = ANY(:roles)"""),
+                            {"a": asset_id, "p": my_parties(conn, c.account.id), "roles": sorted(a.OWNERSHIP_ROLES)}).first():
+            raise HTTPException(status_code=403, detail={"code": "OWNERS_ONLY",
+                                "detail": "Only an owner of the asset can archive or restore it."})
         row = conn.execute(text("SELECT status, record_version FROM asset.asset WHERE id = :a FOR UPDATE"),
                            {"a": asset_id}).one()
         require_version(if_match, row.record_version)
@@ -375,7 +381,8 @@ def _set_status(asset_id: uuid.UUID, body: a.AssetLifecycleIn, response: Respons
     return detail
 
 
-VERSIONED = {409: {"description": "ASSET_ARCHIVED, ASSET_NOT_ARCHIVED or ASSET_HAS_OPEN_VALUATION"},
+VERSIONED = {403: {"description": "OWNERS_ONLY: archive and restore are for owners"},
+             409: {"description": "ASSET_ARCHIVED, ASSET_NOT_ARCHIVED or ASSET_HAS_OPEN_VALUATION"},
              412: {"description": "ASSET_VERSION_CONFLICT: If-Match is stale"},
              428: {"description": "ASSET_VERSION_REQUIRED: If-Match is missing"}}
 

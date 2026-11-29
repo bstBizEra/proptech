@@ -51,7 +51,10 @@ export default function AssetPage() {
   if (!asset) return <main className="mx-auto max-w-3xl px-4 py-6">
     {failed ? <LoadFailed lang={lang} error={failed} onRetry={() => void load()} testId="asset-load-error" /> : m("loading")}</main>;
   const ti = asset.title;
-  const archived = asset.status === "ARCHIVED";                 // WP-0062: kept with its history, read-only
+  const archived = asset.status === "ARCHIVED";
+  // Archive and restore are for owners (the API refuses others with OWNERS_ONLY).
+  const owner = asset.my_relationships.some((r) => ["OWNER", "CO_OWNER", "BENEFICIAL_OWNER"].includes(r.role)
+    && ["CLAIMED", "VERIFIED"].includes(r.status));                 // WP-0062: kept with its history, read-only
   const locked = archived || (!!ti && Object.values(ti.verification).includes("VERIFIED"));
   const row = (label: MessageKey, value: unknown, testId?: string) => (
     <><dt className="font-medium">{m(label)}</dt><dd data-testid={testId}>{value === null || value === undefined || value === "" ? "—" : String(value)}</dd></>
@@ -68,7 +71,7 @@ export default function AssetPage() {
         <p className="mt-1 text-xs text-[var(--pt-muted)]">{m("registryDisclaimer")}</p>
       </header>
       {message && <Notice kind={message.kind} testId="asset-message">{m(message.key)}</Notice>}
-      {archived && <AssetLifecycle asset={asset} m={m} onChanged={(a) => { setAsset(a); setMessage({ kind: "ok", key: "saved" }); }} />}
+      {archived && <AssetLifecycle asset={asset} m={m} canChange={owner} onReload={() => void load()} onChanged={(a) => { setAsset(a); setMessage({ kind: "ok", key: "saved" }); }} />}
 
       <AssetDetailsPanel key={`${asset.id}:${asset.record_version}`} asset={asset} m={m} onReload={() => void load()} readOnly={archived}
         onSaved={(a) => { setAsset(a); setMessage({ kind: "ok", key: "saved" }); }} />
@@ -165,7 +168,7 @@ export default function AssetPage() {
           types={["SITE_PHOTO", "OTHER"]} title="sitePhotos" hint="sitePhotosHint" />
       </section>
 
-      {!archived && <AssetLifecycle asset={asset} m={m} onChanged={(a) => { setAsset(a); setMessage({ kind: "ok", key: "saved" }); }} />}
+      {!archived && owner && <AssetLifecycle asset={asset} m={m} canChange onReload={() => void load()} onChanged={(a) => { setAsset(a); setMessage({ kind: "ok", key: "saved" }); }} />}
     </main>
   );
 }

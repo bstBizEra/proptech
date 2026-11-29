@@ -290,6 +290,7 @@ describe("errorKey", () => {
     [409, { detail: { code: "ASSET_HAS_OPEN_VALUATION" } }, "errOpenValuation"],
     [409, { detail: { code: "ASSET_NOT_ARCHIVED" } }, "errVersionConflict"],
     [422, { detail: { code: "ASSET_TYPE_HAS_NO_BUILDINGS" } }, "errNoBuildingsOnLand"],
+    [403, { detail: { code: "OWNERS_ONLY" } }, "errOwnersOnly"],
     [409, { detail: { code: "NOT_ACTIVE" } }, "errStale"],
     [500, null, "networkError"],
   ])("maps %i %j to %s", (status, body, key) => {
