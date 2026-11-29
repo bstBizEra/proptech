@@ -1,13 +1,18 @@
 /*
  * Login background: the landing hero's topographic contour animation (apps/web/components/HeroTerrain.tsx,
- * WP-0060), ported to plain JS for the Keycloak theme, with the platform services added.
+ * WP-0060), ported to plain JS for the Keycloak theme and extended into the platform's story.
  *
- * Same terrain, timeline and palette as the hero: tints fade up, contours draw on lowest to highest, a second
- * peak rises and a tarn fills, index labels and spot heights fade in, the camera drift eases to stillness and
- * holds. New here: the dashed trail from the tarn to the summit carries six numbered stops, one per service,
- * and each stop lights the matching item in the services list beside the card. The list is real HTML (read by
- * screen readers, shown at once); the canvas is decoration (aria-hidden). Without room beside the card the
- * list sits under it and the map keeps only contours and tints. Reduced motion shows the final frame.
+ * It tells the platform's story in four acts, right of the card, over 14 s, then holds:
+ *   1 Survey (0-4 s): tints fade up, contours draw lowest to highest, spot heights and index labels appear.
+ *   2 Pointing (4-6.5 s): four survey pins drop on a parcel's corners and its boundary draws between them.
+ *   3 Land split and management (6.5-9.5 s): an access road and six plots draw in, take numbers, and are
+ *     recorded one by one (green wash and dot).
+ *   4 Investment (9.5-13 s): one row becomes a construction project (blocks rise; the last is still a
+ *     wireframe), the other row goes on sale (tags), and two plots sell (checks).
+ * Each act lights its step in the journey list beside the card. The list is real HTML (read by screen
+ * readers, shown at once) and marks the steps the platform does not offer yet as "Coming"; the canvas is
+ * decoration (aria-hidden) and carries no words. Without room beside the card the list sits under it and the
+ * map keeps only contours and tints. Reduced motion shows the final frame.
  *
  * Keep the terrain code in step with HeroTerrain.tsx: it is a copy, not a shared module (the theme has no
  * build step).
@@ -15,34 +20,36 @@
 (function () {
   "use strict";
 
-  var SERVICES = {
-    en: { title: "What you can do with BizProp+", items: [
-      ["Asset registration", "Who owns it, where it is and what the deed says, Sections 01 to 08."],
-      ["Lao deed reading", "Upload a photo or PDF of the deed; the Lao OCR suggests the fields and you check them."],
-      ["Location", "Province, district and village lists, the map, GPS, a Google Maps link or coordinates."],
-      ["Documents", "Deeds, photos and company papers, each scanned for malware and opened only by the people on the record."],
-      ["Indicative valuation", "A value range with its inputs, adjustments, confidence and limits; a professional valuer reviews it when needed."],
-      ["Companies", "Register a company, name its representatives and hold assets in its name."]] },
-    lo: { title: "ບໍລິການ", items: [
-      ["ການລົງທະບຽນຊັບສິນ", "ໃຜເປັນເຈົ້າຂອງ, ຢູ່ໃສ ແລະ ໃບຕາດິນຂຽນຫຍັງ, ພາກທີ 01 ຫາ 08."],
-      ["ການອ່ານໃບຕາດິນພາສາລາວ", "ອັບໂຫຼດຮູບ ຫຼື PDF ໃບຕາດິນ; OCR ພາສາລາວແນະນຳຂໍ້ມູນ ແລະ ທ່ານກວດເບິ່ງ."],
-      ["ທີ່ຕັ້ງ", "ລາຍການແຂວງ, ເມືອງ ແລະ ບ້ານ, ແຜນທີ່, GPS, ລິ້ງ Google Maps ຫຼື ພິກັດ."],
-      ["ເອກະສານ", "ໃບຕາດິນ, ຮູບ ແລະ ເອກະສານບໍລິສັດ, ແຕ່ລະອັນຖືກສະແກນຫາມັນແວ ແລະ ເປີດໄດ້ສະເພາະຄົນໃນບັນທຶກ."],
-      ["ການປະເມີນມູນຄ່າແບບຊີ້ບອກ", "ຊ່ວງມູນຄ່າ ພ້ອມຂໍ້ມູນ, ການປັບ, ຄວາມໝັ້ນໃຈ ແລະ ຂໍ້ຈຳກັດ; ຜູ້ປະເມີນມືອາຊີບກວດເມື່ອຈຳເປັນ."],
-      ["ບໍລິສັດ", "ລົງທະບຽນບໍລິສັດ, ກຳນົດຜູ້ຕາງໜ້າ ແລະ ຖືຊັບສິນໃນນາມບໍລິສັດ."]] }
+  // The journey list, one step per act. Copy comes from the reviewed strings in packages/i18n (svcMap,
+  // svcRegister, landComingDev, svcValue, landComingMarket, landComingTitle/Badge) so the sign-in page says
+  // no more than the Services and landing pages; `soon` marks what is not built yet. Keep in step by hand.
+  var JOURNEY = {
+    en: { title: "From land to completion", soon: "Coming", items: [
+      ["Location", "Province, district and village lists, the map, GPS, a Google Maps link or coordinates.", false],
+      ["Asset registration", "Who owns it, where it is and what the deed says, Sections 01 to 08.", false],
+      ["Land subdivisions", "Housing estates and land subdivisions: every plot and house in a project, with its land record, from land to completion.", true],
+      ["Indicative valuation", "A value range with its inputs, adjustments, confidence and limits; a professional valuer reviews it when needed.", false, "Find and list property that comes with a checked record."]] },
+    lo: { title: "ແຕ່ທີ່ດິນຈົນສຳເລັດ", soon: "ໄວໆນີ້", items: [
+      ["ທີ່ຕັ້ງ", "ລາຍການແຂວງ, ເມືອງ ແລະ ບ້ານ, ແຜນທີ່, GPS, ລິ້ງ Google Maps ຫຼື ພິກັດ.", false],
+      ["ການລົງທະບຽນຊັບສິນ", "ໃຜເປັນເຈົ້າຂອງ, ຢູ່ໃສ ແລະ ໃບຕາດິນຂຽນຫຍັງ, ພາກທີ 01 ຫາ 08.", false],
+      ["ດິນຈັດສັນ", "ໂຄງການເຮືອນຈັດສັນ ແລະ ດິນຈັດສັນ: ທຸກຕອນດິນ ແລະ ເຮືອນໃນໂຄງການ ພ້ອມບັນທຶກທີ່ດິນ, ແຕ່ທີ່ດິນຈົນສຳເລັດ.", true],
+      ["ການປະເມີນມູນຄ່າແບບຊີ້ບອກ", "ຊ່ວງມູນຄ່າ ພ້ອມຂໍ້ມູນ, ການປັບ, ຄວາມໝັ້ນໃຈ ແລະ ຂໍ້ຈຳກັດ; ຜູ້ປະເມີນມືອາຊີບກວດເມື່ອຈຳເປັນ.", false, "ຊອກຫາ ແລະ ລົງປະກາດຊັບສິນ ທີ່ມີບັນທຶກກວດແລ້ວ."]] }
   };
-  // Where each service's stop sits along the trail (0 = tarn shore, 1 = summit).
-  var STOPS = [0.06, 0.22, 0.38, 0.54, 0.7, 0.86];
+  // When each act starts (s); its journey step lights then.
+  var ACTS = [0.2, 4.0, 6.6, 9.6];
   var FONT = '"Montserrat", "Noto Sans Lao", sans-serif';
 
-  var DUR = 10;
+  var DUR = 14;
   var ELO = 1200, EHI = 3140, CI = 40;
   var LEVELS = []; for (var e0 = ELO + CI; e0 < EHI; e0 += CI) LEVELS.push(e0);
   var LIGHT = { tints: ["#DCE4CF", "#E8E6D2", "#EFE4CF", "#ECDCC6", "#F7F4EE"], contour: "#B07A4F", index: "#87573A",
-    water: "#A8C7D4", shore: "#6F9BB0", label: "#3D3A35", accent: "#C2452D", pin: "#0B3D91", pinInk: "#FFFFFF", tintMax: 0.62 };
+    water: "#A8C7D4", shore: "#6F9BB0", label: "#3D3A35", accent: "#C2452D", tintMax: 0.62,
+    brand: "#0B3D91", brandInk: "#FFFFFF", parcelFill: "rgba(11,61,145,0.07)", road: "rgba(255,255,255,0.8)", lot: "rgba(11,61,145,0.55)",
+    managed: "rgba(27,143,90,0.16)", ok: "#1B8F5A", wall: "#F2F4F7", wallSide: "#C9D2DC", roof: "#FFFFFF", gold: "#D4AF37" };
   var DARK = { tints: [], contour: "rgba(176,196,222,0.20)", index: "rgba(190,206,228,0.38)",
-    water: "rgba(111,155,176,0.30)", shore: "rgba(150,190,210,0.55)", label: "rgba(220,228,238,0.70)", accent: "#E0785F",
-    pin: "#8EB1EE", pinInk: "#0A1730", tintMax: 0 };
+    water: "rgba(111,155,176,0.30)", shore: "rgba(150,190,210,0.55)", label: "rgba(220,228,238,0.70)", accent: "#E0785F", tintMax: 0,
+    brand: "#8EB1EE", brandInk: "#0A1730", parcelFill: "rgba(142,177,238,0.10)", road: "rgba(13,21,32,0.75)", lot: "rgba(142,177,238,0.6)",
+    managed: "rgba(127,214,170,0.14)", ok: "#7FD6AA", wall: "#2A3B55", wallSide: "#1B283B", roof: "#33476A", gold: "#D4AF37" };
 
   function clamp(v, a, b) { a = a === undefined ? 0 : a; b = b === undefined ? 1 : b; return Math.min(b, Math.max(a, v)); }
   function ease(x) { return -(Math.cos(Math.PI * clamp(x)) - 1) / 2; }
@@ -129,12 +136,32 @@
     var M = 90, WR = { x: -M, y: -M, w: W + 2 * M, h: H + 2 * M };
     var DX = WR.w / (GX - 1), DY = WR.h / (GY - 1);
     var cardR = layout.card ? layout.card.x + layout.card.w : W * 0.8;
-    // Rich mode (summit, tarn, trail, stops, labels) needs the free strip right of the card and the services
-    // list beside it, so the stops have a legend; otherwise contours and tints only.
-    var rich = W >= 900 && !!layout.card && !!layout.text && W - cardR >= 200;
-    var P1 = rich ? { x: lerp(cardR, W, 0.52), y: H * 0.3 } : { x: W * 0.8, y: H * 0.16 };
+    // Rich mode (the four acts, tarn, labels) needs a free strip right of the card wide enough for the parcel,
+    // and the journey list beside the card as its legend; otherwise contours and tints only.
+    var rich = W >= 900 && !!layout.card && !!layout.text && W - cardR >= 300;
+    // The summit sits top right and the tarn bottom right, so the parcel has the middle of the strip.
+    var P1 = rich ? { x: lerp(cardR, W, 0.72), y: H * 0.13 } : { x: W * 0.8, y: H * 0.16 };
     var P2 = rich ? { x: W * 0.27, y: H * 0.17 } : { x: W * 0.18, y: H * 0.62 };
-    var T = rich ? { x: lerp(cardR, W, 0.5), y: H * 0.8 } : { x: W * 0.5, y: H * 0.95 };
+    var T = rich ? { x: lerp(cardR, W, 0.8), y: H * 0.9 } : { x: W * 0.5, y: H * 0.95 };
+    var parcel = null;
+    if (rich) {
+      // A slightly irregular, slightly turned parcel; plots and buildings are laid out in its (u, v) space.
+      var x0 = cardR + 72, x1 = W - 56, pcx = (x0 + x1) / 2, pcy = H * 0.5;
+      var pw = Math.min(x1 - x0 - 24, 440), ph = Math.min(H * 0.36, pw * 0.8), ang = -0.1;
+      var rot = function (dx, dy) { return { x: pcx + dx * Math.cos(ang) - dy * Math.sin(ang), y: pcy + dx * Math.sin(ang) + dy * Math.cos(ang) }; };
+      var A = rot(-pw / 2, -ph / 2 + ph * 0.05), B = rot(pw / 2, -ph / 2), C = rot(pw / 2 + pw * 0.03, ph / 2), D = rot(-pw / 2 + pw * 0.02, ph / 2);
+      var q = function (u, v) { var tx = lerp(A.x, B.x, u), ty = lerp(A.y, B.y, u), bx = lerp(D.x, C.x, u), by = lerp(D.y, C.y, u); return { x: lerp(tx, bx, v), y: lerp(ty, by, v) }; };
+      var quad = function (u0, u1, v0, v1) { return [q(u0, v0), q(u1, v0), q(u1, v1), q(u0, v1)]; };
+      var plots = [];
+      for (var r = 0; r < 2; r++) for (var c = 0; c < 3; c++) {
+        var u0 = 0.03 + (c * 0.94) / 3 + (c ? 0.012 : 0), u1 = 0.03 + ((c + 1) * 0.94) / 3 - (c < 2 ? 0.012 : 0);
+        var v0 = r ? 0.56 : 0.05, v1 = r ? 0.95 : 0.44;
+        plots.push({ u0: u0, u1: u1, v0: v0, v1: v1, pts: quad(u0, u1, v0, v1) });
+      }
+      var xs = [A.x, B.x, C.x, D.x], ys = [A.y, B.y, C.y, D.y];
+      parcel = { corners: [A, B, C, D], q: q, quad: quad, plots: plots, road: quad(0, 1, 0.46, 0.54),
+        box: { x: Math.min.apply(null, xs), y: Math.min.apply(null, ys) - 50, w: Math.max.apply(null, xs) - Math.min.apply(null, xs), h: Math.max.apply(null, ys) - Math.min.apply(null, ys) + 50 } };
+    }
     var scale = Math.min(W / 1440, 1.25) * (rich ? 1 : 0.85);
     var bs = rich ? 0.6 * scale : scale;
     var NOISE = new Float32Array(GX * GY);
@@ -279,7 +306,7 @@
       cx.putImageData(img, 0, 0); tr.tint = cv; return cv;
     }
 
-    return { layout: layout, WR: WR, P1: P1, P2: P2, T: T, scale: scale, bs: bs, rich: rich, terrain: terrain, tintOf: tintOf };
+    return { layout: layout, WR: WR, P1: P1, P2: P2, T: T, scale: scale, bs: bs, rich: rich, parcel: parcel, terrain: terrain, tintOf: tintOf };
   }
 
   function camera(t, W, H) { var p = ease(t / DUR); return { z: 1 + 0.06 * p, ox: 60 * p, oy: 26 * p, cx: W / 2, cy: H / 2 }; }
@@ -293,30 +320,20 @@
     return lerp(lerp(E[k], E[k + 1], u), lerp(E[k + GX], E[k + GX + 1], u), v);
   }
 
-  /** Final-state placement: trail, stops, spot heights and index labels clear of the list, the card and each other. */
+  /** Final-state placement: spot heights and index labels clear of the list, the card, the parcel and each other. */
   function place(w, ctx) {
     var W = w.layout.W, H = w.layout.H, tr = w.terrain(1), summit = tr.summit;
-    var start = w.T;
-    if (tr.lake) { var best0 = 1e9; for (var i = 0; i < tr.lake.length; i += 2) { var d0 = Math.hypot(tr.lake[i] - summit.x, tr.lake[i + 1] - summit.y); if (d0 < best0) { best0 = d0; start = { x: tr.lake[i], y: tr.lake[i + 1] }; } } }
-    var dx = summit.x - start.x, dy = summit.y - start.y, len = Math.hypot(dx, dy) || 1, nx = -dy / len, ny = dx / len;
-    start = { x: start.x + (dx / len) * 8, y: start.y + (dy / len) * 8 };
-    var end = { x: summit.x - (dx / len) * 10, y: summit.y - (dy / len) * 10 };
-    var sw = 22 * w.scale, wp = [[0, 0], [0.2, sw], [0.4, -sw * 0.85], [0.6, sw * 0.75], [0.8, -sw * 0.5], [1, 0]], trail = [];
-    wp.forEach(function (q) { trail.push(lerp(start.x, end.x, q[0]) + nx * q[1], lerp(start.y, end.y, q[0]) + ny * q[1]); });
-    trail = chaikin(chaikin(chaikin(trail, false), false), false);
-    var trailLine = { p: trail, closed: false }, total = cumOf(trailLine)[cumOf(trailLine).length - 1];
-    var stops = STOPS.map(function (f) { return pointAt(trailLine, f * total); });
-
     ctx.save(); ctx.font = "600 14px " + FONT;
     var spots = [{ x: summit.x, y: summit.y, text: fmt(EHI), w: ctx.measureText(fmt(EHI)).width }];
     if (tr.p2) spots.push({ x: tr.p2.x, y: tr.p2.y, text: fmt(tr.p2.h), w: ctx.measureText(fmt(tr.p2.h)).width });
     ctx.font = "600 15px " + FONT;
 
-    var camF = camera(DUR, W, H), camA = camera(6.5, W, H);
+    var camF = camera(DUR, W, H), camA = camera(3.2, W, H);
     var keepOut = [w.layout.text, w.layout.card].filter(Boolean).map(function (r) { return { x: r.x - 24, y: r.y - 24, w: r.w + 48, h: r.h + 48 }; });
+    // The parcel box is in map space; the camera moves it by at most a few percent, which the margin covers.
+    if (w.parcel) { var pb = w.parcel.box; keepOut.push({ x: pb.x - 60, y: pb.y - 40, w: pb.w + 120, h: pb.h + 80 }); }
     function inRect(p, r) { return p.x > r.x && p.x < r.x + r.w && p.y > r.y && p.y < r.y + r.h; }
     function visible(p) { return [camF, camA].every(function (c) { var s = toScreen(p, c); return s.x > 40 && s.x < W - 40 && s.y > 40 && s.y < H - 40 && !keepOut.some(function (r) { return inRect(s, r); }); }); }
-    function distTrail(p) { var d = 1e9; for (var i = 0; i < trail.length; i += 6) d = Math.min(d, Math.hypot(trail[i] - p.x, trail[i + 1] - p.y)); return d; }
     function gradAt(p) { function e(x, y) { return sampleE(w, tr.E, x, y); } return { x: (e(p.x + 4, p.y) - e(p.x - 4, p.y)) / 8, y: (e(p.x, p.y + 4) - e(p.x, p.y - 4)) / 8 }; }
     var labels = [], index = tr.contours.filter(function (c) { return c.level % 200 === 0; });
     [2.4, 3.6].forEach(function (pass) {
@@ -332,7 +349,6 @@
             if (dev > 2.2 || !visible(p)) continue;
             var g = gradAt(p), gm = Math.hypot(g.x, g.y); if (gm > pass) continue;
             if (Math.hypot(p.x - summit.x, p.y - summit.y) < 90 || (tr.p2 && Math.hypot(p.x - tr.p2.x, p.y - tr.p2.y) < 80)) continue;
-            if (distTrail(p) < 44) continue;   // wider than the hero: the trail carries stop markers
             if (tr.lake && Math.hypot(p.x - w.T.x, p.y - w.T.y) < 150 * w.bs) continue;
             var near = labels.reduce(function (d, o) { return Math.min(d, Math.hypot(o.x - p.x, o.y - p.y)); }, 1e9);
             if (near < 210) continue;
@@ -346,15 +362,94 @@
       });
     });
     ctx.restore();
-    return { trail: trailLine, stops: stops, spots: spots, labels: labels };
+    return { spots: spots, labels: labels };
   }
 
-  // The trail draws over 2 s so the six stops land a third of a second apart.
-  function trailE(t) { return seg(t, 7.6, 9.6); }
+  function path(ctx, pts) { ctx.beginPath(); pts.forEach(function (p, i) { if (i) ctx.lineTo(p.x, p.y); else ctx.moveTo(p.x, p.y); }); ctx.closePath(); }
+  function flat(pts) { var a = []; pts.forEach(function (p) { a.push(p.x, p.y); }); return a; }
+  function centre(pts) { var x = 0, y = 0; pts.forEach(function (p) { x += p.x; y += p.y; }); return { x: x / pts.length, y: y / pts.length }; }
+
+  /** Acts 2-4 on the parcel: pins, boundary, road and plots, records, then construction and sales. */
+  function drawStory(ctx, w, t, pal, bg) {
+    var P = w.parcel, s = w.scale, i;
+    // Act 2, pointing: the boundary wash and line under the pins.
+    var fill = seg(t, 6.0, 6.6);
+    if (fill > 0) { ctx.globalAlpha = fill; path(ctx, P.corners); ctx.fillStyle = pal.parcelFill; ctx.fill(); ctx.globalAlpha = 1; }
+    var bnd = seg(t, 5.5, 6.4);
+    if (bnd > 0) { ctx.lineWidth = 2; ctx.strokeStyle = pal.brand; ctx.lineJoin = "round"; strokePartial(ctx, { p: flat(P.corners), closed: true }, bnd); }
+    // Act 3, land split: the access road, then six plots drawn one after another.
+    var road = seg(t, 6.6, 7.0);
+    if (road > 0) { ctx.globalAlpha = road; path(ctx, P.road); ctx.fillStyle = pal.road; ctx.fill(); ctx.globalAlpha = 1; }
+    P.plots.forEach(function (pl, k) {
+      // Management: each plot is recorded in turn (green wash).
+      var rec = seg(t, 8.2 + k * 0.18, 8.6 + k * 0.18);
+      if (rec > 0) { ctx.globalAlpha = rec; path(ctx, pl.pts); ctx.fillStyle = pal.managed; ctx.fill(); ctx.globalAlpha = 1; }
+      var f = seg(t, 6.8 + k * 0.12, 7.4 + k * 0.12);
+      if (f > 0) { ctx.lineWidth = 1.25; ctx.strokeStyle = pal.lot; strokePartial(ctx, { p: flat(pl.pts), closed: true }, f); }
+    });
+    // Act 4, investment. Front row (k 0-2): a construction project, blocks rising; the last still a frame.
+    var HMAX = [34, 46, 30];
+    for (i = 0; i < 3; i++) {
+      var pl = P.plots[i], e = seg(t, 9.6 + i * 0.3, 10.8 + i * 0.3); if (e <= 0) continue;
+      var du = (pl.u1 - pl.u0) * 0.2, dv = (pl.v1 - pl.v0) * 0.24, foot = P.quad(pl.u0 + du, pl.u1 - du, pl.v0 + dv, pl.v1 - dv);
+      var h = HMAX[i] * s * e, top = foot.map(function (p) { return { x: p.x, y: p.y - h }; });
+      var walls = [0, 1, 2, 3].map(function (a) { var b = (a + 1) % 4; return [foot[a], foot[b], top[b], top[a]]; })
+        .sort(function (m, n) { return (m[0].y + m[1].y) - (n[0].y + n[1].y); });
+      if (i === 2) {   // under construction: a dashed frame
+        ctx.save(); ctx.setLineDash([4, 3]); ctx.lineWidth = 1.25; ctx.strokeStyle = pal.brand;
+        walls.forEach(function (wq) { path(ctx, wq); ctx.stroke(); }); path(ctx, top); ctx.stroke(); ctx.restore();
+        continue;
+      }
+      walls.forEach(function (wq) { path(ctx, wq); ctx.fillStyle = pal.wallSide; ctx.fill(); ctx.lineWidth = 1; ctx.strokeStyle = pal.wall; ctx.stroke(); });
+      path(ctx, top); ctx.fillStyle = pal.roof; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = pal.brand; ctx.stroke();
+    }
+    // Back row (k 3-5): plots go on sale (tags), then two sell (checks).
+    for (i = 3; i < 6; i++) {
+      var c = centre(P.plots[i].pts), tag = ease(clamp((t - (10.0 + (i - 3) * 0.25)) / 0.4));
+      var sold = i === 4 ? 0 : ease(clamp((t - (11.8 + (i - 3) * 0.3)) / 0.4));
+      if (tag > 0 && sold < 1) {
+        var k1 = tag * (1 - sold);
+        ctx.save(); ctx.translate(c.x, c.y); ctx.rotate(-0.35); ctx.scale(k1, k1);
+        ctx.beginPath(); ctx.moveTo(-15, -8); ctx.lineTo(8, -8); ctx.lineTo(16, 0); ctx.lineTo(8, 8); ctx.lineTo(-15, 8); ctx.closePath();
+        ctx.fillStyle = pal.gold; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = bg; ctx.stroke();
+        ctx.beginPath(); ctx.arc(7, 0, 2.4, 0, Math.PI * 2); ctx.fillStyle = bg; ctx.fill();
+        ctx.restore();
+      }
+      if (sold > 0) {
+        ctx.save(); ctx.translate(c.x, c.y); ctx.scale(sold, sold);
+        ctx.beginPath(); ctx.arc(0, 0, 10, 0, Math.PI * 2); ctx.fillStyle = pal.ok; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = bg; ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(-4.5, 0.5); ctx.lineTo(-1.2, 3.8); ctx.lineTo(4.8, -3.2); ctx.lineWidth = 2.2; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.strokeStyle = pal.brandInk; ctx.stroke();
+        ctx.restore();
+      }
+    }
+    // Plot numbers and record dots, above the blocks.
+    ctx.font = "700 11px " + FONT; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    P.plots.forEach(function (pl, k) {
+      var a = seg(t, 7.6 + k * 0.06, 8.0 + k * 0.06); if (a <= 0) return;
+      var n = P.q(pl.u0 + 0.05, pl.v0 + (pl.v1 - pl.v0) * 0.16);
+      ctx.globalAlpha = a; ctx.fillStyle = pal.label; ctx.fillText(String(k + 1), n.x + 4, n.y + 2);
+      var rec = seg(t, 8.2 + k * 0.18, 8.6 + k * 0.18);
+      if (rec > 0) { ctx.globalAlpha = rec; ctx.beginPath(); ctx.arc(n.x + 15, n.y + 2, 3, 0, Math.PI * 2); ctx.fillStyle = pal.ok; ctx.fill(); }
+      ctx.globalAlpha = 1;
+    });
+    // Act 2 pins, on top: each drops onto its corner with a ground ring, A to D.
+    P.corners.forEach(function (p, k) {
+      var e = seg(t, 4.0 + k * 0.35, 4.45 + k * 0.35); if (e <= 0) return;
+      var lift = 34 * (1 - e), ring = clamp((t - (4.45 + k * 0.35)) / 0.5);
+      if (ring > 0 && ring < 1) { ctx.globalAlpha = 1 - ring; ctx.beginPath(); ctx.ellipse(p.x, p.y, 6 + 14 * ring, (6 + 14 * ring) * 0.45, 0, 0, Math.PI * 2); ctx.lineWidth = 1.5; ctx.strokeStyle = pal.brand; ctx.stroke(); }
+      ctx.globalAlpha = e;
+      ctx.beginPath(); ctx.ellipse(p.x, p.y, 4, 1.8, 0, 0, Math.PI * 2); ctx.fillStyle = pal.brand; ctx.fill();
+      var hx = p.x, hy = p.y - 16 - lift;
+      ctx.beginPath(); ctx.moveTo(p.x, p.y - lift); ctx.lineTo(hx - 6.5, hy + 3); ctx.arc(hx, hy, 7, Math.PI * 0.85, Math.PI * 0.15); ctx.closePath();
+      ctx.fillStyle = pal.brand; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = bg; ctx.stroke();
+      ctx.beginPath(); ctx.arc(hx, hy, 2.6, 0, Math.PI * 2); ctx.fillStyle = bg; ctx.fill();
+      ctx.globalAlpha = 1;
+    });
+  }
 
   function draw(ctx, layer, w, t, dpr, pal, bg, placed) {
     var W = w.layout.W, H = w.layout.H;
-    var cam = camera(t, W, H), m = seg(t, 3.5, 6.5), tr = w.terrain(m), i;
+    var cam = camera(t, W, H), m = seg(t, 1.5, 3.5), tr = w.terrain(m);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
     var ta = (t < 1 ? 0.3 * seg(t, 0, 1) : 0.3 + 0.7 * seg(t, 1, 3.5)) * pal.tintMax;
     ctx.save(); applyCam(ctx, cam);
@@ -368,38 +463,38 @@
     layer.setTransform(dpr, 0, 0, dpr, 0, 0); layer.save(); applyCam(layer, cam);
     layer.lineJoin = "round"; layer.lineCap = "round";
     tr.contours.forEach(function (c) {
-      var li = LEVELS.indexOf(c.level), st = 1 + li * 0.04, f = seg(t, st, st + 0.6);
+      var li = LEVELS.indexOf(c.level), st = 0.5 + li * 0.04, f = seg(t, st, st + 0.6);
       if (f <= 0) return;
       var idx = c.level % 200 === 0; layer.strokeStyle = idx ? pal.index : pal.contour; layer.lineWidth = idx ? 2.5 : 1.25;
       c.lines.forEach(function (l) { strokePartial(layer, l, f); });
     });
     layer.globalCompositeOperation = "destination-out"; layer.fillStyle = "#000";
     if (tr.lake) { lakePath(layer); layer.fill(); }
-    function labelA(l) { return seg(t, 6.5 + l.order * 0.06, 7.7 + l.order * 0.06); }
-    var te = trailE(t);
-    if (placed && t >= 6.5) {
+    // Act 1 timing: labels from 3.2 s, spot heights from 3.4 s (the hero's 6.5 s, pulled forward for the story).
+    function labelA(l) { return seg(t, 3.2 + l.order * 0.06, 4.2 + l.order * 0.06); }
+    var ns = seg(t, 3.4, 4.2);
+    if (placed) {
       placed.labels.forEach(function (l) {
         var e = labelA(l); if (e <= 0) return; var off = -8 * (1 - e);
         layer.save(); layer.translate(l.x + Math.cos(l.a) * off, l.y + Math.sin(l.a) * off); layer.rotate(l.a);
         layer.fillRect(-(l.w / 2 + 6) * e, -9 * e, (l.w + 12) * e, 18 * e); layer.restore();
       });
-      var ns0 = seg(t, 6.9, 8.0);
-      placed.spots.forEach(function (s) { if (ns0 > 0) layer.fillRect(s.x + 12, s.y - 9, (s.w + 12) * ns0, 18); });
-      // Contours stop short of each landed stop, so its number reads cleanly.
-      placed.stops.forEach(function (p, k) { var e = clamp((te - STOPS[k]) / 0.08); if (e > 0) { layer.beginPath(); layer.arc(p.x, p.y, 15 * e, 0, Math.PI * 2); layer.fill(); } });
+      placed.spots.forEach(function (s) { if (ns > 0) layer.fillRect(s.x + 12, s.y - 9, (s.w + 12) * ns, 18); });
     }
+    // Once the boundary is set, the contours thin out inside the parcel: the land is being worked.
+    var clear = w.parcel ? seg(t, 6.0, 7.0) : 0;
+    if (clear > 0) { layer.globalAlpha = 0.8 * clear; path(layer, w.parcel.corners); layer.fill(); layer.globalAlpha = 1; }
     layer.globalCompositeOperation = "source-over"; layer.restore();
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(layer.canvas, 0, 0); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     ctx.save(); applyCam(ctx, cam);
     if (tr.lake) { lakePath(ctx); ctx.strokeStyle = pal.shore; ctx.lineWidth = 1.4; ctx.stroke(); }
-    if (placed && t >= 6.5) {
+    if (placed) {
       ctx.font = "600 15px " + FONT; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = pal.label;
       placed.labels.forEach(function (l) {
         var e = labelA(l); if (e <= 0) return; var off = -8 * (1 - e);
         ctx.save(); ctx.globalAlpha = e; ctx.translate(l.x + Math.cos(l.a) * off, l.y + Math.sin(l.a) * off); ctx.rotate(l.a); ctx.fillText(l.text, 0, 1); ctx.restore();
       });
-      var ns = seg(t, 6.9, 8.0);
       if (ns > 0) {
         ctx.globalAlpha = ns; ctx.textAlign = "left"; ctx.font = "600 14px " + FONT;
         placed.spots.forEach(function (s) {
@@ -408,40 +503,29 @@
         });
         ctx.globalAlpha = 1;
       }
-      if (te > 0) {
-        ctx.save(); ctx.setLineDash([9, 7]); ctx.strokeStyle = pal.accent; ctx.lineWidth = 2; ctx.lineCap = "butt";
-        strokePartial(ctx, placed.trail, te); ctx.restore();
-        // Stops: a numbered disc grows in as the trail head reaches it; the number matches the services list.
-        ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.font = "700 12px " + FONT;
-        placed.stops.forEach(function (p, k) {
-          var e = clamp((te - STOPS[k]) / 0.08); if (e <= 0) return; var r = 11 * (0.6 + 0.4 * ease(e));
-          ctx.globalAlpha = ease(e); ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2); ctx.fillStyle = pal.pin; ctx.fill();
-          ctx.lineWidth = 2; ctx.strokeStyle = bg; ctx.stroke(); ctx.fillStyle = pal.pinInk; ctx.fillText(String(k + 1), p.x, p.y + 0.5);
-        });
-        ctx.globalAlpha = 1;
-        if (te < 1) {
-          var c = cumOf(placed.trail), head = pointAt(placed.trail, te * c[c.length - 1]);
-          ctx.beginPath(); ctx.arc(head.x, head.y, 4.5, 0, Math.PI * 2); ctx.fillStyle = pal.accent; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = bg; ctx.stroke();
-        }
-      }
     }
+    if (w.parcel) drawStory(ctx, w, t, pal, bg);
     ctx.restore();
     // A soft veil behind the list and the card keeps them readable over the map.
     [w.layout.text, w.layout.card].forEach(function (r) { if (r) { ctx.save(); ctx.filter = "blur(28px)"; ctx.globalAlpha = 0.74; ctx.fillStyle = bg; ctx.fillRect(r.x - 10, r.y - 10, r.w + 20, r.h + 20); ctx.restore(); } });
   }
 
-  function servicesPanel() {
-    var lang = (document.documentElement.lang || "en").slice(0, 2), copy = SERVICES[lang] || SERVICES.en;
+  function journeyPanel() {
+    var lang = (document.documentElement.lang || "en").slice(0, 2), copy = JOURNEY[lang] || JOURNEY.en;
     var aside = document.createElement("aside"); aside.className = "bp-svc"; aside.setAttribute("aria-labelledby", "bp-svc-title");
     var h = document.createElement("h2"); h.id = "bp-svc-title"; h.className = "bp-svc__title"; h.textContent = copy.title; aside.appendChild(h);
     var ol = document.createElement("ol"); ol.className = "bp-svc__list";
+    function soon() { var s = document.createElement("span"); s.className = "bp-svc__soon"; s.textContent = copy.soon; return s; }
     copy.items.forEach(function (it, k) {
       var li = document.createElement("li"); li.className = "bp-svc__item"; li.style.setProperty("--i", k);
       var n = document.createElement("span"); n.className = "bp-svc__num"; n.setAttribute("aria-hidden", "true"); n.textContent = String(k + 1);
       var b = document.createElement("div");
-      var t = document.createElement("h3"); t.className = "bp-svc__name"; t.textContent = it[0];
+      var t = document.createElement("h3"); t.className = "bp-svc__name"; t.textContent = it[0]; if (it[2]) { t.appendChild(document.createTextNode(" ")); t.appendChild(soon()); }
       var p = document.createElement("p"); p.className = "bp-svc__body"; p.textContent = it[1];
-      b.appendChild(t); b.appendChild(p); li.appendChild(n); li.appendChild(b); ol.appendChild(li);
+      b.appendChild(t); b.appendChild(p);
+      // A step can end with a part that is not built yet (plot sales on the valuation step).
+      if (it[3]) { var p2 = document.createElement("p"); p2.className = "bp-svc__body"; p2.appendChild(soon()); p2.appendChild(document.createTextNode(" " + it[3])); b.appendChild(p2); }
+      li.appendChild(n); li.appendChild(b); ol.appendChild(li);
     });
     aside.appendChild(ol);
     return aside;
@@ -451,7 +535,7 @@
     var root = document.querySelector(".pf-v5-c-login"), box = root && root.querySelector(".pf-v5-c-login__container");
     var main = box && box.querySelector(".pf-v5-c-login__main"), header = box && box.querySelector(".pf-v5-c-login__header");
     if (!main) return;
-    var aside = servicesPanel(); box.appendChild(aside);
+    var aside = journeyPanel(); box.appendChild(aside);
     var items = aside.querySelectorAll(".bp-svc__item");
     var cv = document.createElement("canvas"); cv.className = "bp-terrain"; cv.setAttribute("aria-hidden", "true");
     root.insertBefore(cv, root.firstChild);
@@ -476,11 +560,10 @@
       if (!world) return;
       var pal = darkQ.matches ? DARK : LIGHT;
       var bg = getComputedStyle(document.documentElement).getPropertyValue("--bp-bg").trim() || "#F4F6F8";
-      if (!placed && world.rich && t >= 6.4) placed = place(world, ctx);
+      if (!placed && world.rich && t >= 3.1) placed = place(world, ctx);
       draw(ctx, layer, world, t, dpr, pal, bg, placed);
-      // Each list item lights when its stop lands on the map (all at once without the map's stops).
-      var te = placed ? trailE(t) : 1;
-      for (var k = 0; k < items.length; k++) items[k].classList.toggle("is-reached", te >= STOPS[k]);
+      // Each step lights when its act starts on the map (all at once when the map has no story).
+      for (var k = 0; k < items.length; k++) items[k].classList.toggle("is-reached", !world.parcel || t >= ACTS[k]);
     }
     function tick(now) {
       if (!start) start = now; lastT = Math.min(DUR, (now - start) / 1000); frame(lastT);

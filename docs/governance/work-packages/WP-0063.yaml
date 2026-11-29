@@ -1,4 +1,9 @@
 # Work Package — validates against contracts/schemas/work-package.schema.json
+# Change note (2026-11-30, round 2) - reason: the operator asked for the sign-in background to tell the
+# platform's story, not show the contour design only: contour, then pointing, then land split and management,
+# then investment into construction projects or plot sales. Benefit of round 1: the ported terrain, the
+# veil and the side list carry over unchanged. Expected outcome: the scope, risks and acceptance entries
+# appended to the lists below (marked "Round 2").
 id: WP-0063
 stage: 8
 objective: "The BizProp+ sign-in page carries the landing hero's topographic contour animation as its background and presents the platform services, without hurting the sign-in form, Lao text or accessibility."
@@ -9,6 +14,8 @@ scope:
     - "infrastructure/keycloak/themes/proptech/login/resources/js/login-terrain.js: the HeroTerrain terrain, tracer, tints, label placement and timeline ported to plain JS (the theme has no build step); the trail draws over 2 s and carries six stops; a services aside (h2, ordered list) built from the reviewed Services strings in packages/i18n, chosen by the page's lang"
     - "infrastructure/keycloak/themes/proptech/login/theme.properties: scripts=js/login-terrain.js (keycloak.v2's template renders properties.scripts; no template override)"
     - "infrastructure/keycloak/themes/proptech/login/resources/css/proptech.css: the login wrappers become transparent over the body's Stone ground; canvas and services list styles; list beside the card from 1180 px, under it below"
+    - "Round 2 - login-terrain.js: four acts over 14 s right of the card, then held: survey (contours, spot heights, index labels; 0-4 s), pointing (four pins drop on a parcel's corners, the boundary draws), land split and management (access road, six plots drawn, numbered and recorded in turn), investment (front row: blocks rise, the last a wireframe under construction; back row: sale tags, two plots sold); summit and tarn moved to the strip's corners; contours thin inside the parcel once its boundary is set"
+    - "Round 2 - the side list becomes four journey steps (Location, Asset registration, Land subdivisions, Indicative valuation) lit as each act starts, built from the reviewed i18n strings svcMap, svcRegister, landComingDev, svcValue, landComingMarket and landComingTitle/Badge; not-yet-built parts carry a Coming badge (proptech.css)"
   out:
     - "Overriding Keycloak FTL templates (the list is added by the script, so Keycloak upgrades keep the stock templates)"
     - "A shared module between the web app and the theme: HeroTerrain.tsx and login-terrain.js are kept in step by hand"
@@ -20,6 +27,9 @@ risks:
   - "RISK: script failure leaves the page without the list - the sign-in form does not depend on the script; without it the page is the previous flat design"
   - "RISK: on wide but short windows (under about 870 px tall) the beside-the-card list can run past the window bottom"
   - "RISK: motion discomfort - reduced motion shows the final frame and the list without animation"
+  - "RISK (round 2): the story implies features not built yet - land subdivisions, construction projects and plot sales are on the landing page's Coming next list; the journey marks them Coming and the canvas carries no words"
+  - "RISK (round 2): Lao copy - the list heading and the Land subdivisions title reuse wording from the reviewed landComingDev string; no other new Lao text"
+  - "RISK (round 2): frame cost - acts 2-4 add a few dozen canvas paths per frame over the cached terrain; the animation plays once"
 authority:
   risk_class: R1
   grant: "Operator request 2026-11-30 (this session): extract the hero background animation and redesign it as the login background presenting the platform services; operator chose a new branch and Work Package for the commit. Reversible: git revert."
@@ -43,8 +53,11 @@ acceptance_criteria:
   - "The sign-in form, the list and Lao text stay readable at 1440 and 375, light and dark"
   - "Under reduced motion the final frame and the full list show at once"
   - "All CI jobs green on the pushed revision"
+  - "Round 2: the acts play in order; the journey steps lit at 5.2 s, 8.6 s and 11 s number 2, 3 and 4"
+  - "Round 2: steps not built yet show the Coming badge in English and Lao"
 evidence_obligations:
   - "Screenshots of the live checks; CI run id"
+  - "Round 2: frames at 5.2, 8.6, 11 and 14 s at 1440x900 light; 14 s dark in Lao; 375x812 Lao (no horizontal scroll, list under the card, 2 Coming badges); no console errors"
 rollback: "git revert of the WP-0063 commit"
 completion_conditions:
   - "Acceptance criteria pass on the pushed revision with all CI jobs green"

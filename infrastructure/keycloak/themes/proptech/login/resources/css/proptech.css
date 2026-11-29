@@ -184,7 +184,8 @@ html[lang="lo"] body { line-height: 1.7; }
 }
 .pf-v5-c-login__container { position: relative; }
 
-/* Platform services: under the card on small screens, beside it on wide ones, where they key the map's stops. */
+/* The journey (from land to completion): under the card on small screens, beside it on wide ones, where each
+   step lights as its act plays on the map. */
 .bp-svc {
   grid-column: 1 / -1;
   max-width: 34rem;
@@ -231,6 +232,18 @@ html[lang="lo"] .bp-svc__title { letter-spacing: 0; text-transform: none; font-s
 .bp-svc__name { margin: 0; font-size: 0.9375rem; font-weight: 700; line-height: 1.35; }
 .bp-svc__body { margin: 0.125rem 0 0; font-size: 0.8125rem; line-height: 1.5; color: var(--bp-muted); }
 html[lang="lo"] .bp-svc__name, html[lang="lo"] .bp-svc__body { line-height: 1.7; }
+/* Steps or parts the platform does not offer yet. */
+.bp-svc__soon {
+  display: inline-block;
+  padding: 0 0.4rem;
+  border-radius: 999px;
+  border: 1px solid var(--bp-gold);
+  color: var(--bp-ink);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1.5;
+  vertical-align: 0.1em;
+}
 @keyframes bp-svc-in { from { opacity: 0; transform: translateY(6px); } }
 
 @media (min-width: 1180px) {
