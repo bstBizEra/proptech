@@ -7,6 +7,7 @@ import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 
 import { AssetDetailsPanel } from "@/components/AssetDetailsPanel";
+import { AssetLocation } from "@/components/AssetLocation";
 import { bff, errorKey, type ErrorKey } from "@/components/bff";
 import { DeedForm, deedReady, emptyDeed, fromTitle, toPayload, type DeedDraft } from "@/components/DeedForm";
 import { DocumentsPanel } from "@/components/DocumentsPanel";
@@ -66,6 +67,8 @@ export default function AssetPage() {
 
       <AssetDetailsPanel key={asset.id} asset={asset} m={m}
         onSaved={(a) => { setAsset(a); setMessage({ kind: "ok", key: "saved" }); }} />
+
+      <AssetLocation asset={asset} lang={lang} m={m} />
 
       <section className={card} aria-labelledby="parties-h">
         <h2 id="parties-h" className="font-semibold">{m("parties")}</h2>

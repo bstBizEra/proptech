@@ -79,6 +79,10 @@ test("an owner registers land with its deed and attaches the deed image", async 
   await expect(page.getByTestId("relationships")).toContainText("ເຈົ້າຂອງ, ແຈ້ງແລ້ວ — ລໍຖ້າການກວດສອບ");   // FR-AST-03
   await expect(page.getByTestId("vs-TITLEHOLDER")).toContainText("ຍັງບໍ່ໄດ້ກວດສອບ");                         // FR-TTL-07
   await expect(page.getByTestId("deed-warning")).toHaveCount(0);
+  // WP-0062 slice 1: the location card; Khong has no village data and the location came from the lists only.
+  await expect(page.getByTestId("asset-address")).toHaveText("ບ້ານບໍ່ມີໃນລາຍການ, ໂຂງ, ຈຳປາສັກ");
+  await expect(page.getByTestId("asset-no-point")).toBeVisible();
+  await expect(page.getByTestId("asset-point")).toHaveCount(0);
 
   const docs = page.getByTestId("deed-docs");
   await docs.getByLabel("ໄຟລ໌ (PDF, JPEG ຫຼື PNG, ບໍ່ເກີນ 10 MB)").setInputFiles({ name: "deed-front.png", mimeType: "image/png", buffer: PNG });
