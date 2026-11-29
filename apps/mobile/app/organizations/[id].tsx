@@ -1,6 +1,6 @@
 import { useLocalSearchParams } from "expo-router";
 
-import { OrganizationScreen } from "../../src/OrganizationScreen";
+import { OrganizationScreen } from "../../src/company/OrganizationScreen";
 
 export default function Organization() {
   const { id } = useLocalSearchParams<{ id: string }>();

@@ -19,8 +19,8 @@ from sqlalchemy import Connection, text
 
 from proptech_api.asset.router import _require_asset, etag, require_active, require_version
 from proptech_api.asset.schemas import AssetLifecycleIn
-from proptech_api.customer.router import Caller, caller, transaction
-from proptech_api.customer.schemas import Strict
+from proptech_api.identity.access import Caller, caller, transaction
+from proptech_api.shared_kernel.schemas import Strict
 from proptech_api.reference.db import get_connection
 
 router = APIRouter(prefix="/api/v1", tags=["assets"])

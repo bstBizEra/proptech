@@ -1,6 +1,6 @@
 import { useLocalSearchParams } from "expo-router";
 
-import { ValuationScreen } from "../../src/ValuationScreen";
+import { ValuationScreen } from "../../src/property/ValuationScreen";
 
 export default function Valuation() {
   const { id } = useLocalSearchParams<{ id: string }>();

@@ -9,7 +9,7 @@ import { bff, errorKey, type ErrorKey } from "@/components/bff";
 import { DocumentsPanel, openDocument } from "@/components/DocumentsPanel";
 import { Field, inputClass, Notice } from "@/components/Field";
 import { LoadFailed } from "@/components/LoadFailed";
-import { money } from "@/components/money";
+import { money } from "@/components/property/money";
 import type { CaseDocument } from "@/components/orgTypes";
 import { useLang } from "@/components/useLang";
 import { isValuationOfficer, useMe } from "@/components/useMe";

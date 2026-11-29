@@ -1,0 +1,58 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0065
+stage: 8
+objective: "User Profile, Company Profile and Property & Asset each have their own code boundary in the API, the API client, the web app and the mobile app, and their own navigation section."
+outcome: "customer/ is split into profile/ and company/; the shared caller, transaction and role/consent gates live in identity/access.py and shared_kernel/; the API client has createProfileApi, createCompanyApi, createPropertyApi and createNotificationsApi; web and mobile group navigation and components by area; /admin shows three headed sections. API paths, request and response schemas, and database tables are unchanged."
+problem: "customer/router.py served both the personal profile (/profile, /consents) and companies (/organizations, mandates, company review), and was also the shared access kernel imported by ten modules, so property code depended on the profile/company module. One API client and flat navigation mixed the three areas. Operator request 2026-11-30: separate User Profile, Company Profile and Property & Asset Management in frontend and backend."
+scope:
+  in:
+    - "apps/api/src/proptech_api/{profile,company,identity/access.py,shared_kernel}/ (new) and removal of customer/"
+    - "apps/api/src/proptech_api/{main.py,asset,contact,evidence,notifications,ocr,reference,staff,valuation}/ (import paths only)"
+    - "apps/api/tests/ (import paths; new test_area_boundaries.py)"
+    - "contracts/openapi/openapi.json (operation tags only)"
+    - "packages/api-client/src/client.ts (area factories)"
+    - "packages/i18n/src/index.ts (nav group and admin section labels, Lao and English)"
+    - "apps/web/components/AuthStatus.tsx, apps/web/app/admin/page.tsx, apps/web/components/{company,property}/ (moves) and import paths"
+    - "apps/mobile/app/account.tsx, apps/mobile/src/{profile,company,property}/ (moves), apps/mobile/__tests__ import paths"
+    - "docs/architecture/three-areas-flow-map.md, docs/l10n/lao-review/ (regenerated), this file"
+  out:
+    - "Any API path, request/response schema, authorization rule or database change"
+    - "Separate services or separate apps per area (operator chose modules + navigation)"
+    - "Renaming the customer database schema"
+    - "A company edit screen in the mobile app; re-review of a verified company's legal name"
+requirements: []
+risks:
+  - "RISK: PR #10 (WP-0064) edits apps/web/app/organizations/[id]/page.tsx and the Lao review CSV; whichever merges second rebases (one import line, regenerate the CSV)"
+  - "RISK: PR #9 (WP-0063) owns the sign-in page; this change edits the signed-in header nav in AuthStatus.tsx"
+  - "RISK: new Lao labels (navGroupMe, navGroupCompany, navGroupProperty, navGroupStaff, adminGroupPlatform) need native review; they are in the Lao review package"
+authority:
+  risk_class: R2
+  grant: "Operator request 2026-11-30 (relayed by the parent session): separate the three areas; operator chose 'Modules + nav' in this session after reading the flow map."
+  protected_surfaces_touched: []
+roles:
+  proposer: "Product Strategist (operator request, relayed)"
+  implementer: "Implementation Agent (this runtime)"
+  reviewer: "Operator, through the pull request; deterministic gates: WP admission, OpenAPI contract test, area boundary test"
+  verifier: "CI on the pushed revision"
+  conflict_analysis: "The implementing agent wrote the change and its tests; CI (API, database, clients, web E2E, Android) and the operator's merge are the independent checks. No behaviour change is intended, so existing tests are the main proof."
+dependencies:
+  - ref: "WP-0013 profile and company pages; WP-0062 property core"
+    status: MET
+budget:
+  timebox: "one round"
+  retry_limit: 2
+  circuit_breaker: "If CI fails because of this change and two fixes do not clear it, stop and report"
+acceptance_criteria:
+  - "OpenAPI paths and component schemas identical to main; only operation tags differ (test_openapi_contract passes on the regenerated contract)"
+  - "No proptech_api.customer package or import; property and shared code import neither profile nor company (test_area_boundaries)"
+  - "API, database, clients, web E2E and Android CI jobs green on the pushed revision"
+  - "Web header shows the area groups and /admin three headed sections, in Lao and English; mobile account screen shows three headed groups"
+  - "Lao review package regenerated and up to date (build_lao_review.py --check)"
+evidence_obligations:
+  - "CI run id on the pushed revision"
+rollback: "git revert of the WP-0065 commits (no data or contract migration to undo)"
+completion_conditions:
+  - "The pull request is merged by the operator"
+invalidation_conditions:
+  - "An API path or schema changes in the same pull request"
+status: IN_PROGRESS

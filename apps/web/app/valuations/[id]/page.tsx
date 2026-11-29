@@ -2,7 +2,7 @@
 
 import { useParams } from "next/navigation";
 
-import { ValuationView } from "@/components/ValuationView";
+import { ValuationView } from "@/components/property/ValuationView";
 
 export default function ValuationPage() {
   const { id } = useParams<{ id: string }>();

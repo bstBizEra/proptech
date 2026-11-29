@@ -9,7 +9,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field, field_validator, model_validator
 
-from proptech_api.customer.schemas import AddressIn, Strict
+from proptech_api.shared_kernel.schemas import AddressIn, Strict
 
 AssetRole = Literal["OWNER", "CO_OWNER", "SPOUSE", "AUTHORIZED_REPRESENTATIVE", "BENEFICIAL_OWNER", "BORROWER",
                     "VALUATION_REQUESTER", "PROPERTY_MANAGER"]

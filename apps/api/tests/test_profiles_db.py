@@ -18,7 +18,7 @@ if not DB_URL:
         raise RuntimeError("REQUIRE_DB=1 but TEST_DATABASE_URL is not set")
     pytest.skip("TEST_DATABASE_URL not set", allow_module_level=True)
 
-from proptech_api.customer.router import CURRENT_DOCUMENTS  # noqa: E402
+from proptech_api.identity.access import CURRENT_DOCUMENTS  # noqa: E402
 from proptech_api.reference.loaders import import_villages  # noqa: E402
 from tests.profiles_support import (  # noqa: E402,F401  (fixtures are used by name)
     FIXTURES, User, admin, audit, client, conn, engine, idp, noy, other, unit_ids,
@@ -205,7 +205,7 @@ def test_registration_fields_lock_after_verification(noy, admin, conn) -> None:
 def test_concurrent_duplicate_registration_is_a_clean_409(noy, other, monkeypatch) -> None:
     """Two people register the same number at once: both pass the pre-check, the DB unique
     constraint decides, and the loser gets the normal 409 — not a 500."""
-    from proptech_api.customer import router as profiles
+    from proptech_api.company import router as profiles
     noy.onboard(); other.onboard(name_lo="ທ້າວ ສົມໃຈ")
     assert noy.create_org(reg="RACE-1").status_code == 201
     monkeypatch.setattr(profiles, "_duplicate", lambda *a, **k: False)  # simulate the lost race
@@ -224,8 +224,9 @@ def test_two_first_profile_saves_at_once_make_one_profile(engine) -> None:
     import time
     import uuid
 
-    from proptech_api.customer import schemas as s
-    from proptech_api.customer.router import Caller, put_profile
+    from proptech_api.profile import schemas as s
+    from proptech_api.identity.access import Caller
+    from proptech_api.profile.router import put_profile
     from proptech_api.identity.accounts import Account
     from proptech_api.identity.tokens import Principal
 

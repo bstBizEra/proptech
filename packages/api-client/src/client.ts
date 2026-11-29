@@ -270,14 +270,13 @@ export function createAccountApi(
 
 export type AccountApi = ReturnType<typeof createAccountApi>;
 
-/** Profiles, companies and representative invitations for native clients (bearer token). */
-export function createCustomerApi(
+/** User Profile area (WP-0065): consents and the personal profile, for native clients (bearer token). */
+export function createProfileApi(
   baseUrl: string,
   getAccessToken: () => Promise<string | null>,
   fetchImpl: typeof fetch = globalThis.fetch,
 ) {
   const client = authedClient(baseUrl, getAccessToken, fetchImpl);
-  const org = (id: string) => ({ params: { path: { org_id: id } } });
   return {
     consents: () => run(client.GET("/api/v1/consents")),
     acceptConsent: (document: "TERMS" | "PRIVACY", version: string) =>
@@ -290,6 +289,18 @@ export function createCustomerApi(
       }
     },
     saveProfile: (body: PersonIn) => run(client.PUT("/api/v1/profile", { body })),
+  };
+}
+
+/** Company Profile area (WP-0065): organizations, representatives and invitations. */
+export function createCompanyApi(
+  baseUrl: string,
+  getAccessToken: () => Promise<string | null>,
+  fetchImpl: typeof fetch = globalThis.fetch,
+) {
+  const client = authedClient(baseUrl, getAccessToken, fetchImpl);
+  const org = (id: string) => ({ params: { path: { org_id: id } } });
+  return {
     organizations: () => run(client.GET("/api/v1/organizations")),
     createOrganization: (body: OrganizationIn) => run(client.POST("/api/v1/organizations", { body })),
     organization: (id: string) => run(client.GET("/api/v1/organizations/{org_id}", org(id))),
@@ -301,6 +312,17 @@ export function createCustomerApi(
       runVoid(client.POST("/api/v1/organizations/{org_id}/invitations/{invitation_id}/revoke",
         { params: { path: { org_id: id, invitation_id: invitationId } } })),
     acceptInvitation: (code: string) => run(client.POST("/api/v1/invitations/accept", { body: { code } })),
+  };
+}
+
+/** Property & Asset area (WP-0065): assets, deeds, link requests, documents and valuations. */
+export function createPropertyApi(
+  baseUrl: string,
+  getAccessToken: () => Promise<string | null>,
+  fetchImpl: typeof fetch = globalThis.fetch,
+) {
+  const client = authedClient(baseUrl, getAccessToken, fetchImpl);
+  return {
     // Assets and land title deeds (FR-AST, FR-TTL)
     assets: () => run(client.GET("/api/v1/assets")),
     asset: (id: string) => run(client.GET("/api/v1/assets/{asset_id}", { params: { path: { asset_id: id } } })),
@@ -344,6 +366,17 @@ export function createCustomerApi(
         { params: { path: { asset_id: assetId } }, body: { currency: "LAK", ...body } })),
     valuation: (id: string) =>
       run(client.GET("/api/v1/valuations/{evaluation_id}", { params: { path: { evaluation_id: id } } })),
+  };
+}
+
+/** Notifications and push devices of the signed-in account; used by every area. */
+export function createNotificationsApi(
+  baseUrl: string,
+  getAccessToken: () => Promise<string | null>,
+  fetchImpl: typeof fetch = globalThis.fetch,
+) {
+  const client = authedClient(baseUrl, getAccessToken, fetchImpl);
+  return {
     // In-app notifications of decisions (WP-0025)
     notifications: () => run(client.GET("/api/v1/notifications")),
     markNotificationRead: (id: string) =>
@@ -353,6 +386,25 @@ export function createCustomerApi(
     registerPushDevice: (platform: "ios" | "android", token: string) =>
       runVoid(client.POST("/api/v1/push-devices", { body: { platform, token } })),
     unregisterPushDevice: (token: string) => runVoid(client.POST("/api/v1/push-devices/unregister", { body: { token } })),
+  };
+}
+
+export type ProfileApi = ReturnType<typeof createProfileApi>;
+export type CompanyApi = ReturnType<typeof createCompanyApi>;
+export type PropertyApi = ReturnType<typeof createPropertyApi>;
+export type NotificationsApi = ReturnType<typeof createNotificationsApi>;
+
+/** All areas in one object, as before WP-0065. shortcut: kept so existing screens keep working;
+ *  remove once each screen uses its own area client. */
+export function createCustomerApi(
+  baseUrl: string,
+  getAccessToken: () => Promise<string | null>,
+  fetchImpl: typeof fetch = globalThis.fetch,
+) {
+  const args = [baseUrl, getAccessToken, fetchImpl] as const;
+  return {
+    ...createProfileApi(...args), ...createCompanyApi(...args),
+    ...createPropertyApi(...args), ...createNotificationsApi(...args),
   };
 }
 

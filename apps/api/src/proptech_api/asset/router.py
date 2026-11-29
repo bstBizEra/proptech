@@ -29,8 +29,8 @@ from proptech_api.asset import schemas as a
 from proptech_api.asset.domain import (
     Fingerprint, InvalidLtd, canonical_ltd, classify, consistency_warnings, display_ltd,
 )
-from proptech_api.customer.invitations import ALPHABET
-from proptech_api.customer.router import Caller, _person_party_id, _require_consents, caller, transaction
+from proptech_api.shared_kernel.codes import ALPHABET
+from proptech_api.identity.access import Caller, _person_party_id, _require_consents, caller, transaction
 from proptech_api.reference.db import get_connection
 
 router = APIRouter(prefix="/api/v1", tags=["assets"])

@@ -6,8 +6,8 @@
 import { t } from "@proptech/i18n";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react-native";
 
-import { ValuationPanel } from "../src/ValuationPanel";
-import { ValuationScreen } from "../src/ValuationScreen";
+import { ValuationPanel } from "../src/property/ValuationPanel";
+import { ValuationScreen } from "../src/property/ValuationScreen";
 
 jest.mock("../src/auth/AuthProvider", () => ({ useAuth: () => ({ status: "signedIn", getAccessToken: mockGetToken }) }));
 const mockGetToken = async () => "tok-1";

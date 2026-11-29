@@ -20,7 +20,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel
 
-from proptech_api.customer.router import Caller, caller
+from proptech_api.identity.access import Caller, caller
 from proptech_api.evidence.content import MAX_BYTES, Rejected, sniff
 from proptech_api.evidence.scanner import Scanner, ScannerUnavailable, get_scanner
 from proptech_api.ocr.client import Ocr, OcrUnavailable, get_ocr

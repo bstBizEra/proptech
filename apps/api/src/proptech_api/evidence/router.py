@@ -30,7 +30,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 from sqlalchemy import Connection, text
 
-from proptech_api.customer.router import Caller, _person_party_id, _require_admin, _require_valuer, caller, transaction
+from proptech_api.identity.access import Caller, _person_party_id, _require_admin, _require_valuer, caller, transaction
 from proptech_api.evidence.citations import scoped_documents
 from proptech_api.evidence.content import EXTENSIONS, MAX_BYTES, Rejected, safe_filename, sniff
 from proptech_api.evidence.metadata import strip_location

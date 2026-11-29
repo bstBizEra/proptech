@@ -19,8 +19,8 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field, model_validator
 from sqlalchemy import Connection, text
 
-from proptech_api.customer.router import Caller, _require_admin, caller, transaction
-from proptech_api.customer.schemas import Strict
+from proptech_api.identity.access import Caller, _require_admin, caller, transaction
+from proptech_api.shared_kernel.schemas import Strict
 from proptech_api.reference.db import get_connection
 
 router = APIRouter(prefix="/api/v1/admin/reference", tags=["admin-reference"])

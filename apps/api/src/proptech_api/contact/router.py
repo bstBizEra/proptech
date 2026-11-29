@@ -22,8 +22,8 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
 from sqlalchemy import Connection, text
 
-from proptech_api.customer.router import Caller, _require_admin, caller, transaction
-from proptech_api.customer.schemas import Strict
+from proptech_api.identity.access import Caller, _require_admin, caller, transaction
+from proptech_api.shared_kernel.schemas import Strict
 from proptech_api.identity.accounts import write_audit
 from proptech_api.contact.purge import purge_expired
 from proptech_api.notifications.outbox import notify

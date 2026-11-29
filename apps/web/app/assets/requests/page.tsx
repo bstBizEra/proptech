@@ -8,7 +8,7 @@ import { bff, errorKey, type ErrorKey } from "@/components/bff";
 import { DocumentsPanel, when } from "@/components/DocumentsPanel";
 import { Field, inputClass, Notice } from "@/components/Field";
 import { LoadFailed } from "@/components/LoadFailed";
-import { useHolders } from "@/components/useHolders";
+import { useHolders } from "@/components/property/useHolders";
 import { useLang } from "@/components/useLang";
 
 const ROLES = ["CO_OWNER", "SPOUSE", "OWNER", "BENEFICIAL_OWNER", "AUTHORIZED_REPRESENTATIVE", "BORROWER",

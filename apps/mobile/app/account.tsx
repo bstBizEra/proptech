@@ -16,7 +16,18 @@ function Links({ lang }: { lang: Lang }) {
       <Text style={styles.link}>{t(lang, key)}</Text>
     </Pressable>
   );
-  return <><NotificationsLink /><PushToggle />{go("/profile", "navProfile")}{go("/organizations", "navOrganizations")}{go("/assets", "navAssets")}{go("/invitations/accept", "haveCode")}</>;
+  // The three areas (WP-0065): me, my companies, my property.
+  const head = (key: "navGroupMe" | "navGroupCompany" | "navGroupProperty") => (
+    <Text accessibilityRole="header" style={{ fontWeight: "600", marginTop: 12 }}>{t(lang, key)}</Text>
+  );
+  return (
+    <>
+      <NotificationsLink /><PushToggle />
+      {head("navGroupMe")}{go("/profile", "navProfile")}
+      {head("navGroupCompany")}{go("/organizations", "navOrganizations")}{go("/invitations/accept", "haveCode")}
+      {head("navGroupProperty")}{go("/assets", "navAssets")}
+    </>
+  );
 }
 
 export default function Account() {

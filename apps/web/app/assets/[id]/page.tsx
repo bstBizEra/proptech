@@ -6,18 +6,18 @@ import { displayName, t, type MessageKey } from "@proptech/i18n";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 
-import { AssetDetailsPanel } from "@/components/AssetDetailsPanel";
-import { AssetLifecycle } from "@/components/AssetLifecycle";
-import { AssetLocation } from "@/components/AssetLocation";
-import { BuildingsPanel } from "@/components/BuildingsPanel";
-import { SiteFactsPanel } from "@/components/SiteFactsPanel";
+import { AssetDetailsPanel } from "@/components/property/AssetDetailsPanel";
+import { AssetLifecycle } from "@/components/property/AssetLifecycle";
+import { AssetLocation } from "@/components/property/AssetLocation";
+import { BuildingsPanel } from "@/components/property/BuildingsPanel";
+import { SiteFactsPanel } from "@/components/property/SiteFactsPanel";
 import { bff, errorKey, type ErrorKey } from "@/components/bff";
-import { DeedForm, deedReady, emptyDeed, fromTitle, toPayload, type DeedDraft } from "@/components/DeedForm";
+import { DeedForm, deedReady, emptyDeed, fromTitle, toPayload, type DeedDraft } from "@/components/property/DeedForm";
 import { DocumentsPanel } from "@/components/DocumentsPanel";
 import { Notice } from "@/components/Field";
 import { LoadFailed } from "@/components/LoadFailed";
 import { useLang } from "@/components/useLang";
-import { ValuationPanel } from "@/components/ValuationPanel";
+import { ValuationPanel } from "@/components/property/ValuationPanel";
 
 const DOMAINS = ["TITLE_IDENTITY", "LOCATION", "ISSUE_AUTHORITY", "TITLEHOLDER", "SPOUSE_CO_OWNERS", "RIGHTS",
   "PARCEL_REGISTRY", "SURVEY", "CERTIFICATION"] as const;

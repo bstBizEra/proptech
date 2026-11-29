@@ -30,9 +30,9 @@ from sqlalchemy import Connection, text
 from sqlalchemy.exc import IntegrityError
 
 from proptech_api.asset.router import current_title_id, my_parties, related_asset_ids, require_active
-from proptech_api.customer.invitations import ALPHABET
-from proptech_api.customer.router import Caller, _require_consents, _require_valuer, caller, transaction
-from proptech_api.customer.schemas import Strict
+from proptech_api.shared_kernel.codes import ALPHABET
+from proptech_api.identity.access import Caller, _require_consents, _require_valuer, caller, transaction
+from proptech_api.shared_kernel.schemas import Strict
 from proptech_api.reference.db import get_connection
 from proptech_api.reference.router import poi_proximity
 from proptech_api.valuation.market import Currency, store_dataset, zone_market

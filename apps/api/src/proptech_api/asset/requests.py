@@ -22,8 +22,8 @@ from sqlalchemy import Connection, text
 from proptech_api.asset import schemas as a
 from proptech_api.asset.domain import display_ltd
 from proptech_api.asset.router import _ltd_or_422, _require_holder, my_parties
-from proptech_api.customer.router import Caller, _require_consents, caller, transaction
-from proptech_api.customer.schemas import Strict
+from proptech_api.identity.access import Caller, _require_consents, caller, transaction
+from proptech_api.shared_kernel.schemas import Strict
 from proptech_api.reference.db import get_connection
 
 router = APIRouter(prefix="/api/v1", tags=["asset-requests"])
