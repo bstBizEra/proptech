@@ -187,3 +187,31 @@ test("an owner records site facts and leaves the unknown ones empty", async ({ p
   await expect(facts.getByTestId("sf-utility_electricity")).toHaveText("ບໍ່ຮູ້");
   await expect(facts.getByTestId("sf-land-use")).toHaveText("ທີ່ຢູ່ອາໄສ");
 });
+
+test("an owner records the buildings on land with buildings and removes one", async ({ page }) => {
+  // WP-0062 slice 5: any number of buildings; unknown stays unknown; a removed building keeps its history.
+  await signIn(page, "noy.test", new URL(assetUrl).pathname);
+  await expect(page.getByTestId("buildings")).toHaveCount(0);                      // plain land has no buildings
+  await page.getByTestId("edit-details").click();
+  await page.getByLabel("ປະເພດຊັບສິນ").selectOption("LAND_AND_BUILDING");
+  await page.getByTestId("save-details").click();
+  const panel = page.getByTestId("buildings");
+  await expect(panel.getByTestId("no-buildings")).toBeVisible();
+
+  await page.getByTestId("add-building").click();
+  await panel.getByLabel("ຈຳນວນຊັ້ນ").fill("2");
+  await panel.getByLabel("ເນື້ອທີ່ພື້ນ (ມ²)").fill("180");
+  await page.getByTestId("save-building").click();
+  await page.getByTestId("add-building").click();
+  await panel.getByLabel("ປະເພດສິ່ງປຸກສ້າງ *").selectOption("OUTBUILDING");
+  await page.getByTestId("save-building").click();
+  await expect(panel.getByTestId("building")).toHaveCount(2);
+  await expect(panel.getByTestId("building").first()).toContainText("ເຮືອນ");
+  await expect(panel.getByTestId("building").first()).toContainText("ເນື້ອທີ່ພື້ນ (ມ²): 180");
+  await expect(panel.getByTestId("building").nth(1)).toContainText("ຈຳນວນຊັ້ນ: ບໍ່ຮູ້");
+
+  await panel.getByTestId("building").nth(1).getByRole("button", { name: "ລຶບອອກ" }).click();
+  await panel.getByLabel(/ເປັນຫຍັງຈຶ່ງລຶບສິ່ງປຸກສ້າງນີ້ອອກ/).fill("ບັນທຶກຜິດ");
+  await page.getByTestId("confirm-remove-building").click();
+  await expect(panel.getByTestId("building")).toHaveCount(1);
+});

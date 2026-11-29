@@ -612,6 +612,64 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/assets/{asset_id}/buildings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Buildings
+         * @description The asset's buildings, oldest first; removed ones only when asked for.
+         */
+        get: operations["list_buildings_api_v1_assets__asset_id__buildings_get"];
+        put?: never;
+        /** Add Building */
+        post: operations["add_building_api_v1_assets__asset_id__buildings_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/assets/{asset_id}/buildings/{building_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Update Building */
+        put: operations["update_building_api_v1_assets__asset_id__buildings__building_id__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/assets/{asset_id}/buildings/{building_id}/remove": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Remove Building
+         * @description The building leaves the asset (demolished, recorded by mistake); its row and history stay.
+         */
+        post: operations["remove_building_api_v1_assets__asset_id__buildings__building_id__remove_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/assets/{asset_id}/restore": {
         parameters: {
             query?: never;
@@ -1666,6 +1724,67 @@ export interface components {
             source_note?: string | null;
             /** Source Url */
             source_url?: string | null;
+        };
+        /** Building */
+        Building: {
+            /** Building Type */
+            building_type: string;
+            /** Completion Percent */
+            completion_percent: string | null;
+            /** Condition */
+            condition: string | null;
+            /** Construction Year */
+            construction_year: number | null;
+            /** Floor Count */
+            floor_count: number | null;
+            /** Footprint Area Sqm */
+            footprint_area_sqm: string | null;
+            /** Gross Floor Area Sqm */
+            gross_floor_area_sqm: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string | null;
+            /** Record Version */
+            record_version: number;
+            /** Renovation Year */
+            renovation_year: number | null;
+            /** Status */
+            status: string;
+            /** Usable Area Sqm */
+            usable_area_sqm: string | null;
+        };
+        /**
+         * BuildingIn
+         * @description Null is unknown, never zero.
+         */
+        BuildingIn: {
+            /**
+             * Building Type
+             * @enum {string}
+             */
+            building_type: "HOUSE" | "SHOPHOUSE" | "APARTMENT" | "OFFICE" | "WAREHOUSE" | "FACTORY" | "OUTBUILDING" | "OTHER";
+            /** Completion Percent */
+            completion_percent?: number | string | null;
+            /** Condition */
+            condition?: ("NEW" | "GOOD" | "FAIR" | "POOR" | "DERELICT") | null;
+            /** Construction Year */
+            construction_year?: number | null;
+            /** Floor Count */
+            floor_count?: number | null;
+            /** Footprint Area Sqm */
+            footprint_area_sqm?: number | string | null;
+            /** Gross Floor Area Sqm */
+            gross_floor_area_sqm?: number | string | null;
+            /** Name */
+            name?: string | null;
+            /** Renovation Year */
+            renovation_year?: number | null;
+            /** Usable Area Sqm */
+            usable_area_sqm?: number | string | null;
         };
         /** ClaimDecisionIn */
         ClaimDecisionIn: {
@@ -4880,6 +4999,217 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
+            };
+            /** @description ASSET_VERSION_REQUIRED: If-Match is missing */
+            428: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    list_buildings_api_v1_assets__asset_id__buildings_get: {
+        parameters: {
+            query?: {
+                include_removed?: boolean;
+            };
+            header?: {
+                "x-correlation-id"?: string | null;
+                authorization?: string | null;
+            };
+            path: {
+                asset_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Building"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_building_api_v1_assets__asset_id__buildings_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-correlation-id"?: string | null;
+                authorization?: string | null;
+            };
+            path: {
+                asset_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BuildingIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Building"];
+                };
+            };
+            /** @description ASSET_ARCHIVED */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description ASSET_VERSION_CONFLICT: If-Match is stale */
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description ASSET_TYPE_HAS_NO_BUILDINGS, or invalid values */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description ASSET_VERSION_REQUIRED: If-Match is missing */
+            428: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    update_building_api_v1_assets__asset_id__buildings__building_id__put: {
+        parameters: {
+            query?: never;
+            header?: {
+                "If-Match"?: string | null;
+                "x-correlation-id"?: string | null;
+                authorization?: string | null;
+            };
+            path: {
+                asset_id: string;
+                building_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BuildingIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Building"];
+                };
+            };
+            /** @description ASSET_ARCHIVED */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description ASSET_VERSION_CONFLICT: If-Match is stale */
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description ASSET_TYPE_HAS_NO_BUILDINGS, or invalid values */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description ASSET_VERSION_REQUIRED: If-Match is missing */
+            428: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    remove_building_api_v1_assets__asset_id__buildings__building_id__remove_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "If-Match"?: string | null;
+                "x-correlation-id"?: string | null;
+                authorization?: string | null;
+            };
+            path: {
+                asset_id: string;
+                building_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssetLifecycleIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Building"];
+                };
+            };
+            /** @description ASSET_ARCHIVED */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description ASSET_VERSION_CONFLICT: If-Match is stale */
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description ASSET_TYPE_HAS_NO_BUILDINGS, or invalid values */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description ASSET_VERSION_REQUIRED: If-Match is missing */
             428: {

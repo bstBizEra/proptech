@@ -27,6 +27,8 @@ export type AssetIn = components["schemas"]["AssetIn"];
 export type TitleIn = components["schemas"]["TitleIn"];
 export type AssetSummary = components["schemas"]["AssetSummary"];
 export type AssetDetail = components["schemas"]["AssetDetail"];
+export type Building = components["schemas"]["Building"];
+export type BuildingIn = components["schemas"]["BuildingIn"];
 export type Title = components["schemas"]["Title"];
 export type AdminTitle = components["schemas"]["AdminTitle"];
 export type AssetClaim = components["schemas"]["AssetClaim"];
@@ -112,7 +114,7 @@ export type ErrorKey =
   | "errProposalPending" | "errReviewNeedsDocument" | "errBuildingValueMismatch" | "errCaseClosed"
   | "errSelfGrant" | "errGrantOpen" | "errAccountNotReady"
   | "errUnitRetired" | "errVillageExists" | "errRetireBeforeStart" | "errLocationVillagesOnly" | "errBusy"
-  | "errMapsLink" | "errMapsLinkDown" | "errOcrDown" | "errVersionConflict" | "errAssetArchived" | "errOpenValuation";
+  | "errMapsLink" | "errMapsLinkDown" | "errOcrDown" | "errVersionConflict" | "errAssetArchived" | "errOpenValuation" | "errNoBuildingsOnLand";
 
 /** Map an API refusal (status + parsed body) to the message the user should see. */
 export function errorKey(status: number | undefined, data: unknown): ErrorKey {
@@ -157,6 +159,7 @@ export function errorKey(status: number | undefined, data: unknown): ErrorKey {
   if (code === "ASSET_VERSION_CONFLICT" || code === "ASSET_VERSION_REQUIRED" || code === "ASSET_NOT_ARCHIVED") return "errVersionConflict";
   if (code === "ASSET_ARCHIVED") return "errAssetArchived";
   if (code === "ASSET_HAS_OPEN_VALUATION") return "errOpenValuation";
+  if (code === "ASSET_TYPE_HAS_NO_BUILDINGS") return "errNoBuildingsOnLand";
   if (status === 428) return "errNeedConsent";
   if (status === 429) return "errTooMany";
   if (status === 404 && code === "INVALID_INVITATION") return "errInvalidCode";

@@ -447,3 +447,54 @@ def test_site_facts_are_recorded_with_unknown_kept_apart_from_zero(noy, other, c
     assert noy.post(f"{url}/archive", json={"reason": "Sold"}, headers={"If-Match": '"3"'}).status_code == 200
     r = noy.put(f"{url}/site-facts", json=facts, headers={"If-Match": '"4"'})
     assert (r.status_code, r.json()["detail"]["code"]) == (409, "ASSET_ARCHIVED")
+
+
+# --- buildings (WP-0062 slice 5) ---------------------------------------------------------------
+
+def test_buildings_are_added_edited_and_removed_with_history_kept(noy, other, conn) -> None:
+    onboarded(noy)
+    land = register(noy, conn).json()                                                   # asset_type LAND
+    house = {"building_type": "HOUSE", "name": "Main house", "construction_year": 2010, "floor_count": 2,
+             "gross_floor_area_sqm": 180, "usable_area_sqm": 150, "condition": "GOOD"}
+    r = noy.post(f"/api/v1/assets/{land['id']}/buildings", json=house)
+    assert (r.status_code, r.json()["detail"]["code"]) == (422, "ASSET_TYPE_HAS_NO_BUILDINGS")
+
+    asset = register(noy, conn, asset_type="LAND_AND_BUILDING").json()
+    url = f"/api/v1/assets/{asset['id']}/buildings"
+    for bad in ({"floor_count": 0}, {"gross_floor_area_sqm": 0}, {"usable_area_sqm": 200},
+                {"renovation_year": 2005}, {"building_type": "CASTLE"}, {"completion_percent": 101}):
+        assert noy.post(url, json={**house, **bad}).status_code == 422, bad
+    r = noy.post(url, json=house)
+    assert r.status_code == 201, r.text
+    first = r.json()
+    assert (first["record_version"], first["footprint_area_sqm"], first["renovation_year"]) == (1, None, None)  # unknown, not 0
+    shed = noy.post(url, json={"building_type": "OUTBUILDING"}).json()                   # only the type is known
+    assert [b["id"] for b in noy.get(url).json()] == [first["id"], shed["id"]]
+    assert audit(conn, "BUILDING_ADDED") == 2
+
+    one = f"{url}/{first['id']}"
+    assert noy.put(one, json={**house, "condition": "FAIR"}).status_code == 428
+    r = noy.put(one, json={**house, "condition": "FAIR"}, headers={"If-Match": '"1"'})
+    assert (r.status_code, r.json()["condition"], r.json()["record_version"]) == (200, "FAIR", 2)
+    r = noy.put(one, json=house, headers={"If-Match": '"1"'})
+    assert (r.status_code, r.json()["detail"]["code"]) == (412, "ASSET_VERSION_CONFLICT")
+    assert audit(conn, "BUILDING_UPDATED") == 1
+
+    onboarded(other, "ທ້າວ ອື່ນ")
+    assert other.get(url).status_code == 404
+    assert other.post(url, json=house).status_code == 404
+
+    r = noy.post(f"{url}/{shed['id']}/remove", json={"reason": "Demolished in 2025"}, headers={"If-Match": '"1"'})
+    assert (r.status_code, r.json()["status"]) == (200, "REMOVED")
+    assert [b["id"] for b in noy.get(url).json()] == [first["id"]]                        # gone from the list
+    assert len(noy.get(url, params={"include_removed": True}).json()) == 2                # but kept in history
+    assert noy.put(f"{url}/{shed['id']}", json=house, headers={"If-Match": '"2"'}).status_code == 404
+    assert audit(conn, "BUILDING_REMOVED") == 1
+
+    v = noy.get(f"/api/v1/assets/{asset['id']}").json()["record_version"]
+    assert noy.post(f"/api/v1/assets/{asset['id']}/archive", json={"reason": "Sold"},
+                    headers={"If-Match": f'"{v}"'}).status_code == 200
+    r = noy.post(url, json=house)
+    assert (r.status_code, r.json()["detail"]["code"]) == (409, "ASSET_ARCHIVED")
+    r = noy.put(one, json=house, headers={"If-Match": '"2"'})
+    assert (r.status_code, r.json()["detail"]["code"]) == (409, "ASSET_ARCHIVED")
