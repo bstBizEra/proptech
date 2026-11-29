@@ -1,0 +1,43 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0059
+stage: 8
+objective: "The local Windows stack answers at normal speed again while staying private to the developer's machine."
+outcome: "Every published port in docker-compose.windows.yml is bound on both loopback addresses (127.0.0.1 and [::1]); connections to localhost no longer wait 2 s on a refused IPv6 attempt."
+problem: "WP-0058 bound the Windows Docker ports to 127.0.0.1 only. Windows resolves localhost to ::1 first, and a refused IPv6 connect costs about 2 s before falling back to IPv4, so every new database and Keycloak connection from the API was slow: /api/v1/me took 8-20 s and timed out at the BFF's 20 s limit during a local flow review on 2026-11-29 (measured: ::1:5433 refused in 2028 ms, ::1:8080 in 2044 ms; after the fix both open in under 10 ms)."
+scope:
+  in:
+    - "infrastructure/compose/docker-compose.windows.yml: each port published as \"127.0.0.1:N:N\" and \"[::1]:N:N\""
+  out:
+    - "Persisting Keycloak's local user store across container recreation (separate follow-up)"
+requirements: []
+risks:
+  - "RISK: Docker Desktop without IPv6 support refuses the [::1] binding - verified working on this machine's Docker Desktop; the stack would then fail to start visibly, not expose ports"
+authority:
+  risk_class: R1
+  grant: "Operator request 2026-11-29 (this session): commit the IPv6 loopback fix found during the local flow review. Local development configuration only. Reversible: git revert."
+  protected_surfaces_touched: ["local infrastructure configuration"]
+roles:
+  proposer: "Implementation Agent (local flow review)"
+  implementer: "Implementation Agent (this runtime)"
+  reviewer: "Deterministic gates: docker compose config validation, containers recreated, TCP connect timing on ::1 and 127.0.0.1, the full owner/admin/valuer flow walked locally without errors"
+  verifier: "CI on the pushed revision and the operator's merge"
+  conflict_analysis: "Single runtime; CI and the operator's PR merge stand in for an independent ballot."
+dependencies:
+  - ref: "WP-0058 loopback-only ports"
+    status: MET
+budget:
+  timebox: "one round"
+  retry_limit: 1
+  circuit_breaker: "If CI fails because of this change and one fix does not clear it, revert and report"
+acceptance_criteria:
+  - "docker ps shows each bProp+ port on 127.0.0.1 and [::1] only"
+  - "A TCP connect to ::1 on 5433 and 8080 succeeds immediately"
+  - "All CI jobs green on the pushed revision"
+evidence_obligations:
+  - "docker ps output; connect timings; CI run id"
+rollback: "git revert of the WP-0059 commit"
+completion_conditions:
+  - "Acceptance criteria pass and the PR is merged into main"
+invalidation_conditions:
+  - "Any bProp+ port published on a non-loopback address"
+status: IN_PROGRESS

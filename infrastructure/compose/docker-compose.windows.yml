@@ -2,28 +2,30 @@
 # docker-compose.yml uses host networking for rootless Podman on WSL; Docker Desktop
 # on Windows does not publish host-network ports to Windows, so this file swaps it for
 # published ports on the same numbers. The API and web run natively on Windows.
-# Every port is bound to 127.0.0.1 (WP-0058): Docker Desktop otherwise publishes on all
+# Every port is bound to loopback only (WP-0058): Docker Desktop otherwise publishes on all
 # interfaces, which exposes Redis, OCR and the others (no passwords) to the local network.
+# Both 127.0.0.1 and [::1]: Windows resolves localhost to ::1 first, and a refused IPv6 connect
+# costs 2 s before falling back, so IPv4-only binding made every new connection slow.
 #   docker compose -f docker-compose.yml -f docker-compose.windows.yml up -d
 services:
   postgres-postgis:
     network_mode: !reset null
-    ports: ["127.0.0.1:5433:5433"]
+    ports: ["127.0.0.1:5433:5433", "[::1]:5433:5433"]
   redis:
     network_mode: !reset null
-    ports: ["127.0.0.1:6379:6379"]
+    ports: ["127.0.0.1:6379:6379", "[::1]:6379:6379"]
   s3-compatible-storage:
     network_mode: !reset null
-    ports: ["127.0.0.1:8333:8333"]
+    ports: ["127.0.0.1:8333:8333", "[::1]:8333:8333"]
   malware-scanner:
     network_mode: !reset null
-    ports: ["127.0.0.1:3310:3310"]
+    ports: ["127.0.0.1:3310:3310", "[::1]:3310:3310"]
   ocr:
     network_mode: !reset null
-    ports: ["127.0.0.1:8884:8884"]
+    ports: ["127.0.0.1:8884:8884", "[::1]:8884:8884"]
   otel-collector:
     network_mode: !reset null
-    ports: ["127.0.0.1:4317:4317", "127.0.0.1:4318:4318"]
+    ports: ["127.0.0.1:4317:4317", "[::1]:4317:4317", "127.0.0.1:4318:4318", "[::1]:4318:4318"]
   keycloak:
     network_mode: !reset null
-    ports: ["127.0.0.1:8080:8080"]
+    ports: ["127.0.0.1:8080:8080", "[::1]:8080:8080"]
