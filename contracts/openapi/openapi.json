@@ -904,12 +904,19 @@
             "title": "Province",
             "type": "object"
           },
+          "record_version": {
+            "title": "Record Version",
+            "type": "integer"
+          },
           "relationships": {
             "items": {
               "$ref": "#/components/schemas/Relationship"
             },
             "title": "Relationships",
             "type": "array"
+          },
+          "site_facts": {
+            "$ref": "#/components/schemas/SiteFacts-Output"
           },
           "source_note": {
             "anyOf": [
@@ -934,6 +941,7 @@
             "title": "Source Url"
           },
           "status": {
+            "default": "ACTIVE",
             "title": "Status",
             "type": "string"
           },
@@ -987,7 +995,8 @@
           "point",
           "location_source",
           "village_missing_reason",
-          "status",
+          "record_version",
+          "site_facts",
           "relationships",
           "title"
         ],
@@ -1083,6 +1092,23 @@
           "location"
         ],
         "title": "AssetIn",
+        "type": "object"
+      },
+      "AssetLifecycleIn": {
+        "additionalProperties": false,
+        "description": "WP-0062: why the asset is archived or restored; kept in the audit record.",
+        "properties": {
+          "reason": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "title": "AssetLifecycleIn",
         "type": "object"
       },
       "AssetSummary": {
@@ -1181,6 +1207,11 @@
             ],
             "title": "Source Url"
           },
+          "status": {
+            "default": "ACTIVE",
+            "title": "Status",
+            "type": "string"
+          },
           "village": {
             "anyOf": [
               {
@@ -1266,6 +1297,298 @@
           "asset_type"
         ],
         "title": "AssetUpdate",
+        "type": "object"
+      },
+      "Building": {
+        "properties": {
+          "building_type": {
+            "title": "Building Type",
+            "type": "string"
+          },
+          "completion_percent": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completion Percent"
+          },
+          "condition": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Condition"
+          },
+          "construction_year": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Construction Year"
+          },
+          "floor_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Floor Count"
+          },
+          "footprint_area_sqm": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Footprint Area Sqm"
+          },
+          "gross_floor_area_sqm": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gross Floor Area Sqm"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "record_version": {
+            "title": "Record Version",
+            "type": "integer"
+          },
+          "renovation_year": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Renovation Year"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "usable_area_sqm": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Usable Area Sqm"
+          }
+        },
+        "required": [
+          "id",
+          "building_type",
+          "name",
+          "construction_year",
+          "renovation_year",
+          "floor_count",
+          "gross_floor_area_sqm",
+          "usable_area_sqm",
+          "footprint_area_sqm",
+          "completion_percent",
+          "condition",
+          "status",
+          "record_version"
+        ],
+        "title": "Building",
+        "type": "object"
+      },
+      "BuildingIn": {
+        "additionalProperties": false,
+        "description": "Null is unknown, never zero.",
+        "properties": {
+          "building_type": {
+            "enum": [
+              "HOUSE",
+              "SHOPHOUSE",
+              "APARTMENT",
+              "OFFICE",
+              "WAREHOUSE",
+              "FACTORY",
+              "OUTBUILDING",
+              "OTHER"
+            ],
+            "title": "Building Type",
+            "type": "string"
+          },
+          "completion_percent": {
+            "anyOf": [
+              {
+                "maximum": 100.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completion Percent"
+          },
+          "condition": {
+            "anyOf": [
+              {
+                "enum": [
+                  "NEW",
+                  "GOOD",
+                  "FAIR",
+                  "POOR",
+                  "DERELICT"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Condition"
+          },
+          "construction_year": {
+            "anyOf": [
+              {
+                "maximum": 2100.0,
+                "minimum": 1900.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Construction Year"
+          },
+          "floor_count": {
+            "anyOf": [
+              {
+                "maximum": 200.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Floor Count"
+          },
+          "footprint_area_sqm": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Footprint Area Sqm"
+          },
+          "gross_floor_area_sqm": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gross Floor Area Sqm"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "renovation_year": {
+            "anyOf": [
+              {
+                "maximum": 2100.0,
+                "minimum": 1900.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Renovation Year"
+          },
+          "usable_area_sqm": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Usable Area Sqm"
+          }
+        },
+        "required": [
+          "building_type"
+        ],
+        "title": "BuildingIn",
         "type": "object"
       },
       "ClaimDecisionIn": {
@@ -4836,6 +5159,294 @@
           "criteria"
         ],
         "title": "ReviewCase",
+        "type": "object"
+      },
+      "SiteFacts-Input": {
+        "additionalProperties": false,
+        "description": "WP-0062: the owner's record of the plot. Every field may be null, and null means unknown (never 0 or NO).",
+        "properties": {
+          "depth_m": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Depth M"
+          },
+          "frontage_m": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Frontage M"
+          },
+          "land_use": {
+            "anyOf": [
+              {
+                "enum": [
+                  "RESIDENTIAL",
+                  "COMMERCIAL",
+                  "MIXED_USE",
+                  "AGRICULTURAL",
+                  "INDUSTRIAL",
+                  "VACANT"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Land Use"
+          },
+          "road_access": {
+            "anyOf": [
+              {
+                "enum": [
+                  "PAVED_MAIN_ROAD",
+                  "PAVED_SECONDARY",
+                  "UNPAVED",
+                  "FOOTPATH_ONLY",
+                  "NO_LEGAL_ACCESS"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Road Access"
+          },
+          "road_width_m": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Road Width M"
+          },
+          "utility_drainage": {
+            "anyOf": [
+              {
+                "enum": [
+                  "YES",
+                  "NO"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Utility Drainage"
+          },
+          "utility_electricity": {
+            "anyOf": [
+              {
+                "enum": [
+                  "YES",
+                  "NO"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Utility Electricity"
+          },
+          "utility_internet": {
+            "anyOf": [
+              {
+                "enum": [
+                  "YES",
+                  "NO"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Utility Internet"
+          },
+          "utility_water": {
+            "anyOf": [
+              {
+                "enum": [
+                  "YES",
+                  "NO"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Utility Water"
+          }
+        },
+        "title": "SiteFacts",
+        "type": "object"
+      },
+      "SiteFacts-Output": {
+        "additionalProperties": false,
+        "description": "WP-0062: the owner's record of the plot. Every field may be null, and null means unknown (never 0 or NO).",
+        "properties": {
+          "depth_m": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Depth M"
+          },
+          "frontage_m": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Frontage M"
+          },
+          "land_use": {
+            "anyOf": [
+              {
+                "enum": [
+                  "RESIDENTIAL",
+                  "COMMERCIAL",
+                  "MIXED_USE",
+                  "AGRICULTURAL",
+                  "INDUSTRIAL",
+                  "VACANT"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Land Use"
+          },
+          "road_access": {
+            "anyOf": [
+              {
+                "enum": [
+                  "PAVED_MAIN_ROAD",
+                  "PAVED_SECONDARY",
+                  "UNPAVED",
+                  "FOOTPATH_ONLY",
+                  "NO_LEGAL_ACCESS"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Road Access"
+          },
+          "road_width_m": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Road Width M"
+          },
+          "utility_drainage": {
+            "anyOf": [
+              {
+                "enum": [
+                  "YES",
+                  "NO"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Utility Drainage"
+          },
+          "utility_electricity": {
+            "anyOf": [
+              {
+                "enum": [
+                  "YES",
+                  "NO"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Utility Electricity"
+          },
+          "utility_internet": {
+            "anyOf": [
+              {
+                "enum": [
+                  "YES",
+                  "NO"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Utility Internet"
+          },
+          "utility_water": {
+            "anyOf": [
+              {
+                "enum": [
+                  "YES",
+                  "NO"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Utility Water"
+          }
+        },
+        "title": "SiteFacts",
         "type": "object"
       },
       "StaffGrant": {
@@ -9498,8 +10109,23 @@
     },
     "/api/v1/assets": {
       "get": {
+        "description": "My assets; archived ones only when asked for (WP-0062).",
         "operationId": "list_assets_api_v1_assets_get",
         "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "default": "ACTIVE",
+              "enum": [
+                "ACTIVE",
+                "ARCHIVED"
+              ],
+              "title": "Status",
+              "type": "string"
+            }
+          },
           {
             "in": "header",
             "name": "x-correlation-id",
@@ -9713,7 +10339,7 @@
         ]
       },
       "patch": {
-        "description": "A related party edits the asset's type, name and capture source; every change is audited.",
+        "description": "A related party edits the asset's type, name and capture source; every change is audited and version-checked.",
         "operationId": "update_asset_api_v1_assets__asset_id__patch",
         "parameters": [
           {
@@ -9724,6 +10350,22 @@
               "format": "uuid",
               "title": "Asset Id",
               "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "If-Match",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "If-Match"
             }
           },
           {
@@ -9780,6 +10422,219 @@
             },
             "description": "Successful Response"
           },
+          "409": {
+            "description": "ASSET_ARCHIVED or ASSET_HAS_BUILDINGS"
+          },
+          "412": {
+            "description": "ASSET_VERSION_CONFLICT: If-Match is stale"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "428": {
+            "description": "ASSET_VERSION_REQUIRED: If-Match is missing"
+          }
+        },
+        "summary": "Update Asset",
+        "tags": [
+          "assets"
+        ]
+      }
+    },
+    "/api/v1/assets/{asset_id}/archive": {
+      "post": {
+        "description": "A related party archives the asset: it leaves the default list and becomes read-only (WP-0062).",
+        "operationId": "archive_asset_api_v1_assets__asset_id__archive_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "asset_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Asset Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "If-Match",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "If-Match"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-correlation-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Correlation-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssetLifecycleIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssetDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "description": "OWNERS_ONLY: archive and restore are for owners"
+          },
+          "409": {
+            "description": "ASSET_ARCHIVED, ASSET_NOT_ARCHIVED or ASSET_HAS_OPEN_VALUATION"
+          },
+          "412": {
+            "description": "ASSET_VERSION_CONFLICT: If-Match is stale"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "428": {
+            "description": "ASSET_VERSION_REQUIRED: If-Match is missing"
+          }
+        },
+        "summary": "Archive Asset",
+        "tags": [
+          "assets"
+        ]
+      }
+    },
+    "/api/v1/assets/{asset_id}/buildings": {
+      "get": {
+        "description": "The asset's buildings, oldest first; removed ones only when asked for.",
+        "operationId": "list_buildings_api_v1_assets__asset_id__buildings_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "asset_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Asset Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "include_removed",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Include Removed",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-correlation-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Correlation-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Building"
+                  },
+                  "title": "Response List Buildings Api V1 Assets  Asset Id  Buildings Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -9791,7 +10646,547 @@
             "description": "Validation Error"
           }
         },
-        "summary": "Update Asset",
+        "summary": "List Buildings",
+        "tags": [
+          "assets"
+        ]
+      },
+      "post": {
+        "operationId": "add_building_api_v1_assets__asset_id__buildings_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "asset_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Asset Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-correlation-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Correlation-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BuildingIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Building"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "409": {
+            "description": "ASSET_ARCHIVED"
+          },
+          "412": {
+            "description": "ASSET_VERSION_CONFLICT: If-Match is stale"
+          },
+          "422": {
+            "description": "ASSET_TYPE_HAS_NO_BUILDINGS, or invalid values"
+          },
+          "428": {
+            "description": "ASSET_VERSION_REQUIRED: If-Match is missing"
+          }
+        },
+        "summary": "Add Building",
+        "tags": [
+          "assets"
+        ]
+      }
+    },
+    "/api/v1/assets/{asset_id}/buildings/{building_id}": {
+      "put": {
+        "operationId": "update_building_api_v1_assets__asset_id__buildings__building_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "asset_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Asset Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "building_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Building Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "If-Match",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "If-Match"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-correlation-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Correlation-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BuildingIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Building"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "409": {
+            "description": "ASSET_ARCHIVED"
+          },
+          "412": {
+            "description": "ASSET_VERSION_CONFLICT: If-Match is stale"
+          },
+          "422": {
+            "description": "ASSET_TYPE_HAS_NO_BUILDINGS, or invalid values"
+          },
+          "428": {
+            "description": "ASSET_VERSION_REQUIRED: If-Match is missing"
+          }
+        },
+        "summary": "Update Building",
+        "tags": [
+          "assets"
+        ]
+      }
+    },
+    "/api/v1/assets/{asset_id}/buildings/{building_id}/remove": {
+      "post": {
+        "description": "The building leaves the asset (demolished, recorded by mistake); its row and history stay.",
+        "operationId": "remove_building_api_v1_assets__asset_id__buildings__building_id__remove_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "asset_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Asset Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "building_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Building Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "If-Match",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "If-Match"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-correlation-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Correlation-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssetLifecycleIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Building"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "409": {
+            "description": "ASSET_ARCHIVED"
+          },
+          "412": {
+            "description": "ASSET_VERSION_CONFLICT: If-Match is stale"
+          },
+          "422": {
+            "description": "ASSET_TYPE_HAS_NO_BUILDINGS, or invalid values"
+          },
+          "428": {
+            "description": "ASSET_VERSION_REQUIRED: If-Match is missing"
+          }
+        },
+        "summary": "Remove Building",
+        "tags": [
+          "assets"
+        ]
+      }
+    },
+    "/api/v1/assets/{asset_id}/restore": {
+      "post": {
+        "description": "A related party restores an archived asset (WP-0062).",
+        "operationId": "restore_asset_api_v1_assets__asset_id__restore_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "asset_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Asset Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "If-Match",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "If-Match"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-correlation-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Correlation-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssetLifecycleIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssetDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "description": "OWNERS_ONLY: archive and restore are for owners"
+          },
+          "409": {
+            "description": "ASSET_ARCHIVED, ASSET_NOT_ARCHIVED or ASSET_HAS_OPEN_VALUATION"
+          },
+          "412": {
+            "description": "ASSET_VERSION_CONFLICT: If-Match is stale"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "428": {
+            "description": "ASSET_VERSION_REQUIRED: If-Match is missing"
+          }
+        },
+        "summary": "Restore Asset",
+        "tags": [
+          "assets"
+        ]
+      }
+    },
+    "/api/v1/assets/{asset_id}/site-facts": {
+      "put": {
+        "description": "A related party records the plot's site facts (WP-0062). The whole set is sent; null means unknown.",
+        "operationId": "put_site_facts_api_v1_assets__asset_id__site_facts_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "asset_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Asset Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "If-Match",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "If-Match"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-correlation-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Correlation-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SiteFacts-Input"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssetDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "description": "OWNERS_ONLY: archive and restore are for owners"
+          },
+          "409": {
+            "description": "ASSET_ARCHIVED, ASSET_NOT_ARCHIVED or ASSET_HAS_OPEN_VALUATION"
+          },
+          "412": {
+            "description": "ASSET_VERSION_CONFLICT: If-Match is stale"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "428": {
+            "description": "ASSET_VERSION_REQUIRED: If-Match is missing"
+          }
+        },
+        "summary": "Put Site Facts",
         "tags": [
           "assets"
         ]

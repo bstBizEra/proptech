@@ -29,7 +29,7 @@ from pydantic import BaseModel
 from sqlalchemy import Connection, text
 from sqlalchemy.exc import IntegrityError
 
-from proptech_api.asset.router import current_title_id, my_parties, related_asset_ids
+from proptech_api.asset.router import current_title_id, my_parties, related_asset_ids, require_active
 from proptech_api.customer.invitations import ALPHABET
 from proptech_api.customer.router import Caller, _require_consents, _require_valuer, caller, transaction
 from proptech_api.customer.schemas import Strict
@@ -244,6 +244,7 @@ def request_valuation(asset_id: uuid.UUID, body: EvaluationIn, c: Caller = Depen
     with transaction(conn):
         _require_consents(conn, c)
         eligible, blocked = _eligibility(conn, c, asset_id)
+        require_active(conn, asset_id)                     # WP-0062: no new valuation of an archived asset
         if body.party_id not in {p.party_id for p in eligible}:
             missing = next((p.missing for p in blocked if p.party_id == body.party_id), ["NOT_A_VERIFIED_PARTY"])
             raise HTTPException(status_code=409, detail={"code": NOT_ELIGIBLE, "missing": missing,

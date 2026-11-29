@@ -143,3 +143,15 @@ def test_requests_cannot_be_created_as_requested_registrations(owned, conn) -> N
         with conn.begin_nested():
             conn.execute(text("""UPDATE asset.party_relationship SET status = 'REQUESTED'
                                  WHERE origin = 'REGISTRATION'"""))
+
+
+def test_a_request_is_not_approved_onto_an_archived_asset(owned, other, noy, admin) -> None:
+    """WP-0062: a request made before the asset was archived can be rejected, not approved."""
+    request = ask(other, role="AUTHORIZED_REPRESENTATIVE").json()
+    v = noy.get(f"/api/v1/assets/{owned['id']}").json()["record_version"]
+    assert noy.post(f"/api/v1/assets/{owned['id']}/archive", json={"reason": "Sold"},
+                    headers={"If-Match": f'"{v}"'}).status_code == 200
+    url = f"/api/v1/admin/asset-claims/{request['id']}/decision"
+    r = admin.post(url, json={"decision": "VERIFY", "evidence_ref": "letter", "reason": "authorised"})
+    assert (r.status_code, r.json()["detail"]["code"]) == (409, "ASSET_ARCHIVED")
+    assert admin.post(url, json={"decision": "REJECT", "evidence_ref": "asset archived", "reason": "sold"}).status_code == 200

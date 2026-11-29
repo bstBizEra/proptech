@@ -176,6 +176,13 @@ def _store_document(data: bytes, subject_type: str, subject_id: uuid.UUID, docum
         raise HTTPException(status_code=403, detail="verify your email or phone before uploading documents")
     with transaction(conn):
         kind = _require_subject(conn, c, subject_type, subject_id)
+        if subject_type in ("ASSET", "TITLE") and conn.execute(text("""
+                SELECT 1 FROM asset.asset x LEFT JOIN asset.asset_parcel ap ON ap.asset_id = x.id
+                    AND ap.relationship = 'PRIMARY' AND ap.effective_to IS NULL
+                LEFT JOIN registry.land_title t ON t.parcel_id = ap.parcel_id
+                WHERE x.status = 'ARCHIVED' AND (x.id = :s OR t.id = :s)"""), {"s": subject_id}).first():
+            from proptech_api.asset.router import ARCHIVED  # late import: asset builds on evidence
+            raise HTTPException(status_code=409, detail=ARCHIVED)   # WP-0062: archived assets are read-only
     if document_type not in ALLOWED_TYPES[kind]:
         raise HTTPException(status_code=422, detail={"code": "TYPE_NOT_ALLOWED",
                                                      "detail": f"{document_type} cannot be attached here"})

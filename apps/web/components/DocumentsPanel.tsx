@@ -27,11 +27,13 @@ export async function openDocument(id: string): Promise<MessageKey | null> {
 }
 
 /** Evidence on one subject (a company or my mandate): list, open, upload (FR-DOC-01). */
-export function DocumentsPanel({ subjectType, subjectId, types, title, hint, lang, testId, onUploaded }: {
+export function DocumentsPanel({ subjectType, subjectId, types, title, hint, lang, testId, onUploaded, readOnly }: {
   subjectType: "PARTY" | "MANDATE" | "TITLE" | "ASSET" | "ASSET_RELATIONSHIP" | "PRICE_OBSERVATION" | "EVALUATION"; subjectId: string;
   types: readonly string[]; title: MessageKey; hint: MessageKey; lang: Lang; testId: string;
   /** Called after a stored upload, e.g. so a reviewer's case file can offer the new document for citing. */
   onUploaded?: () => void;
+  /** WP-0062: list and open only (an archived asset takes no new documents). */
+  readOnly?: boolean;
 }) {
   const m = (k: MessageKey) => t(lang, k);
   const [docs, setDocs] = useState<StoredDocument[]>([]);
@@ -94,7 +96,7 @@ export function DocumentsPanel({ subjectType, subjectId, types, title, hint, lan
         </ul>
       )}
 
-      <form className="flex flex-wrap items-end gap-3" onSubmit={(e) => { e.preventDefault(); void upload(); }}>
+      {!readOnly && <form className="flex flex-wrap items-end gap-3" onSubmit={(e) => { e.preventDefault(); void upload(); }}>
         <Field id={`${testId}-type`} label={m("documentType")}>
           <select id={`${testId}-type`} className={inputClass} value={docType} onChange={(e) => setDocType(e.target.value)}>
             {types.map((ty) => <option key={ty} value={ty}>{m(`doc_${ty}` as MessageKey)}</option>)}
@@ -113,7 +115,7 @@ export function DocumentsPanel({ subjectType, subjectId, types, title, hint, lan
           className="rounded-md bg-[var(--pt-brand)] px-3 py-2 font-semibold text-[var(--pt-brand-ink)] disabled:opacity-40">
           {busy ? m("uploading") : m("upload")}
         </button>
-      </form>
+      </form>}
       {message && <Notice kind={message.kind} testId={`${testId}-message`}>{m(message.key)}</Notice>}
     </section>
   );

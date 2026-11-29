@@ -11,7 +11,8 @@ import { SourceFields, sourcePayload, sourceUrlValid, type Source } from "@/comp
 const TYPES = ["LAND", "LAND_AND_BUILDING", "CONDO"] as const;
 
 /** Type, name and capture source of an asset; a related party edits them (PATCH /assets/{id}, audited). */
-export function AssetDetailsPanel({ asset, onSaved, m }: { asset: AssetDetail; onSaved: (a: AssetDetail) => void; m: (k: MessageKey) => string }) {
+export function AssetDetailsPanel({ asset, onSaved, onReload, m, readOnly }: {
+  asset: AssetDetail; onSaved: (a: AssetDetail) => void; onReload: () => void; m: (k: MessageKey) => string; readOnly?: boolean }) {
   const [editing, setEditing] = useState(false);
   const [assetType, setAssetType] = useState(asset.asset_type);
   const [nickname, setNickname] = useState(asset.nickname ?? "");
@@ -21,7 +22,8 @@ export function AssetDetailsPanel({ asset, onSaved, m }: { asset: AssetDetail; o
 
   const save = async () => {
     setBusy(true); setError(null);
-    const r = await bff<AssetDetail>(`assets/${asset.id}`, { method: "PATCH",
+    // WP-0062: name the version this form was opened on, so a newer edit by someone else is not overwritten.
+    const r = await bff<AssetDetail>(`assets/${asset.id}`, { method: "PATCH", headers: { "If-Match": `"${asset.record_version}"` },
       body: { asset_type: assetType, nickname: nickname.trim() || null, ...sourcePayload(source) } });
     setBusy(false);
     if (r.ok) { onSaved(r.data); setEditing(false); } else setError(errorKey(r.status, r.data));
@@ -32,7 +34,8 @@ export function AssetDetailsPanel({ asset, onSaved, m }: { asset: AssetDetail; o
     <section className={card} aria-labelledby="details-h">
       <div className="flex items-center justify-between">
         <h2 id="details-h" className="font-semibold">{m("assetDetails")}</h2>
-        {!editing && <button type="button" data-testid="edit-details" className="text-sm underline" onClick={() => setEditing(true)}>{m("edit")}</button>}
+        {!editing && !readOnly && <button type="button" data-testid="edit-details" className="text-sm underline" onClick={() => { setAssetType(asset.asset_type); setNickname(asset.nickname ?? "");
+          setSource({ url: asset.source_url ?? "", note: asset.source_note ?? "" }); setError(null); setEditing(true); }}>{m("edit")}</button>}
       </div>
       {editing ? (
         <>
@@ -48,6 +51,10 @@ export function AssetDetailsPanel({ asset, onSaved, m }: { asset: AssetDetail; o
           </div>
           <SourceFields value={source} onChange={setSource} m={m} />
           {error && <Notice kind="error" testId="details-error">{m(error)}</Notice>}
+          {error === "errVersionConflict" && (
+            <button type="button" data-testid="load-latest" className="self-start text-sm underline"
+              onClick={() => { setEditing(false); setError(null); onReload(); }}>{m("loadLatest")}</button>
+          )}
           <div className="flex gap-2">
             <button type="button" data-testid="save-details" disabled={busy || !sourceUrlValid(source)} onClick={() => void save()}
               className="rounded-md bg-[var(--pt-brand)] px-4 py-2 font-semibold text-[var(--pt-brand-ink)] disabled:opacity-40">{m("save")}</button>

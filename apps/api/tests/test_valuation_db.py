@@ -343,3 +343,12 @@ def test_a_price_is_verified_only_on_its_own_scan_clean_evidence(admin, analyst,
     assert r.status_code == 422 and r.json()["detail"]["code"] == "DOCUMENT_NOT_CITABLE"
     pending = analyst.get("/api/v1/admin/price-observations", params={"verification": "UNVERIFIED"}).json()
     assert {o["id"] for o in pending} == {first["id"], second["id"]}                     # nothing was decided
+
+
+def test_an_archived_asset_cannot_be_valued(land, noy) -> None:
+    """WP-0062 slice 3: no new valuation of an archived asset; restore it first."""
+    v = noy.get(f"/api/v1/assets/{land['id']}").json()["record_version"]
+    assert noy.post(f"/api/v1/assets/{land['id']}/archive", json={"reason": "Sold"},
+                    headers={"If-Match": f'"{v}"'}).status_code == 200
+    r = value(noy, land)
+    assert (r.status_code, r.json()["detail"]["code"]) == (409, "ASSET_ARCHIVED")

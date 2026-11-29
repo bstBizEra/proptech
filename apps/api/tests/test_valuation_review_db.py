@@ -246,3 +246,13 @@ def test_an_issued_automated_figure_is_not_a_review_case(land, noy, admin, analy
     r = propose(valuer, issued["id"], evidence_document_ids=[worksheet(valuer, issued["id"])])
     assert r.status_code == 409 and r.json()["detail"]["code"] == "CASE_CLOSED"
     assert valuer.get(f"/api/v1/admin/valuations/{issued['id']}/review").json()["open"] is False
+
+
+def test_an_asset_waiting_for_review_cannot_be_archived(land, noy) -> None:
+    """WP-0062 slice 3: archiving would hide a case a reviewer still has to decide."""
+    case(noy, land)
+    asset = noy.get(f"/api/v1/assets/{land['id']}").json()
+    r = noy.post(f"/api/v1/assets/{land['id']}/archive", json={"reason": "No longer mine"},
+                 headers={"If-Match": f'"{asset["record_version"]}"'})
+    assert (r.status_code, r.json()["detail"]["code"]) == (409, "ASSET_HAS_OPEN_VALUATION")
+    assert noy.get(f"/api/v1/assets/{land['id']}").json()["status"] == "ACTIVE"

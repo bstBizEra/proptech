@@ -67,14 +67,14 @@ class User:
     def get(self, url, **kw):
         return self.client.get(url, headers=self.h(), **kw)
 
-    def put(self, url, **kw):
-        return self.client.put(url, headers=self.h(), **kw)
+    def put(self, url, headers=None, **kw):
+        return self.client.put(url, headers={**self.h(), **(headers or {})}, **kw)
 
-    def post(self, url, **kw):
-        return self.client.post(url, headers=self.h(), **kw)
+    def post(self, url, headers=None, **kw):
+        return self.client.post(url, headers={**self.h(), **(headers or {})}, **kw)
 
-    def patch(self, url, **kw):
-        return self.client.patch(url, headers=self.h(), **kw)
+    def patch(self, url, headers=None, **kw):
+        return self.client.patch(url, headers={**self.h(), **(headers or {})}, **kw)
 
     def onboard(self, name_lo="ນາງ ນ້ອຍ ທົດສອບ"):
         for doc, ver in CURRENT_DOCUMENTS.items():

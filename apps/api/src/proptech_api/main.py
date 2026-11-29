@@ -8,6 +8,7 @@ import os
 from fastapi import FastAPI
 
 from proptech_api.asset.admin import router as asset_admin_router
+from proptech_api.asset.buildings import router as asset_buildings_router
 from proptech_api.asset.requests import router as asset_requests_router
 from proptech_api.asset.router import router as asset_router
 from proptech_api.customer.invitations import router as invitations_router
@@ -35,6 +36,7 @@ app.include_router(customer_router)
 app.include_router(invitations_router)
 app.include_router(evidence_router)
 app.include_router(asset_router)
+app.include_router(asset_buildings_router)
 app.include_router(asset_requests_router)
 app.include_router(asset_admin_router)
 app.include_router(valuation_router)
