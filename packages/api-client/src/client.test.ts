@@ -73,6 +73,39 @@ describe("retrying reads (WP-0037)", () => {
     expect(down.calls).toHaveLength(3);
   });
 
+  /** A fetch that never answers until its signal aborts (a silently dropped connection), then answers `then`. */
+  function hanging(hangs: number) {
+    const calls: number[] = [];
+    const fetchImpl = ((_input: RequestInfo | URL, init?: RequestInit) => {
+      calls.push(calls.length);
+      if (calls.length > hangs) return Promise.resolve(ok());
+      return new Promise<Response>((_, reject) =>
+        init?.signal?.addEventListener("abort", () => reject(new DOMException("aborted", "AbortError"))));
+    }) as typeof fetch;
+    return { calls, fetch: retryingFetch(fetchImpl, [250, 750], async () => undefined, 20) };
+  }
+
+  it("aborts a GET whose answer never comes and tries again (WP-0066)", async () => {
+    const f = hanging(1);
+    expect((await f.fetch("http://api.test/reference/locate")).status).toBe(200);
+    expect(f.calls).toHaveLength(2);
+  });
+
+  it("fails after three attempts that all hang, instead of waiting for ever", async () => {
+    const f = hanging(99);
+    await expect(f.fetch("http://api.test/reference/locate")).rejects.toThrow("aborted");
+    expect(f.calls).toHaveLength(3);
+  });
+
+  it("does not retry when the caller aborts", async () => {
+    const f = hanging(99);
+    const stop = new AbortController();
+    const pending = f.fetch("http://api.test/x", { signal: stop.signal });
+    stop.abort();
+    await expect(pending).rejects.toThrow("aborted");
+    expect(f.calls).toHaveLength(1);
+  });
+
   it.each([400, 401, 403, 404, 409, 422, 429])("does not retry a %i refusal", async (code) => {
     const f = scripted(status(code), ok);
     expect((await f.fetch("http://api.test/x")).status).toBe(code);

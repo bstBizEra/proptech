@@ -190,20 +190,37 @@ const TRANSIENT = new Set([500, 502, 503, 504]);
  * dropped mobile connection, surfaces as a rejected fetch or a proxy 5xx; one bad moment must not leave a picker
  * empty. Only GET is retried (safe to repeat), at most `attempts` times with growing pauses; any other answer,
  * including 4xx refusals, is returned at once.
+ *
+ * Each GET attempt also gets `timeoutMs` to answer (WP-0066). A request whose answer never comes (a pooled
+ * connection the network dropped silently: the API never saw the request) would otherwise wait for ever and leave
+ * the screen on "Locating…"; it is aborted and retried like one that failed. A caller's own abort is not retried.
  */
 export function retryingFetch(fetchImpl: typeof fetch, delaysMs: readonly number[] = [250, 750],
-                              sleep: (ms: number) => Promise<void> = (ms) => new Promise((r) => setTimeout(r, ms))): typeof fetch {
+                              sleep: (ms: number) => Promise<void> = (ms) => new Promise((r) => setTimeout(r, ms)),
+                              timeoutMs = 10_000): typeof fetch {
   return async (input, init) => {
     const method = (init?.method ?? (input instanceof Request ? input.method : "GET")).toUpperCase();
-    const again = () => fetchImpl(input instanceof Request ? input.clone() : input, init);
     if (method !== "GET") return fetchImpl(input, init);
+    const caller = init?.signal ?? (input instanceof Request ? input.signal : undefined);
+    const again = async () => {
+      const timer = new AbortController();
+      const onAbort = () => timer.abort();
+      caller?.addEventListener("abort", onAbort);
+      const handle = setTimeout(onAbort, timeoutMs);
+      try {
+        return await fetchImpl(input instanceof Request ? input.clone() : input, { ...init, signal: timer.signal });
+      } finally {
+        clearTimeout(handle);
+        caller?.removeEventListener("abort", onAbort);
+      }
+    };
     for (let attempt = 0; ; attempt++) {
       const last = attempt >= delaysMs.length;
       try {
         const response = await again();
         if (last || !TRANSIENT.has(response.status)) return response;
       } catch (e) {
-        if (last) throw e;
+        if (last || caller?.aborted) throw e;
       }
       await sleep(delaysMs[attempt] ?? 0);
     }
