@@ -1,6 +1,6 @@
 /** Small shared building blocks for the signed-in screens (same look as AccountScreen). */
 
-import { formatDateTime, isoToDmy, maskDmy, parseDmy } from "@proptech/api-client";
+import { dateBoxValue, formatDateTime, isoToDmy, maskDmy, parseDmy } from "@proptech/api-client";
 import type { Lang } from "@proptech/i18n";
 import { useEffect, useState, type ReactNode } from "react";
 import { Pressable, StyleSheet, TextInput, View, type TextInputProps } from "react-native";
@@ -51,16 +51,17 @@ export function DateField({ label, testID, value, onChange, invalidText }: {
 }) {
   const [text, setText] = useState(() => isoToDmy(value));
   useEffect(() => {
-    if ((parseDmy(text) ?? "") !== value) setText(isoToDmy(value));
+    if (dateBoxValue(text) !== value) setText(isoToDmy(value) || value);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only react to the outside value
   }, [value]);
+  // Invalid text is handed on as typed, so the API refuses the save instead of storing a blank (WP-0058).
   const invalid = text.trim() !== "" && parseDmy(text) === null;
   return (
     <View style={{ gap: 4 }}>
       <Text style={styles.label}>{label}</Text>
       <TextInput testID={testID} accessibilityLabel={label} style={styles.input} placeholderTextColor={colors.muted}
         placeholder="dd/mm/yyyy" keyboardType="number-pad" maxLength={10} value={text}
-        onChangeText={(v) => { const next = maskDmy(v); setText(next); onChange(parseDmy(next) ?? ""); }} />
+        onChangeText={(v) => { const next = maskDmy(v); setText(next); onChange(dateBoxValue(next)); }} />
       {invalid && <Text testID={`${testID}-error`} accessibilityRole="alert" style={styles.small}>{invalidText}</Text>}
     </View>
   );

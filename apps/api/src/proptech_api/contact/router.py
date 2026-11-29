@@ -2,23 +2,30 @@
 
 No sign-in is needed to send (institutions and developers write before they have an account), so the
 endpoint defends itself: strict fields and lengths, required consent, a hidden honeypot field, a
-site-wide hourly budget and a per-sender daily budget, both counted in the database so they hold across
-workers and restarts. The data minimisation and 12-month retention are set out in migration 0017.
+per-source hourly budget kept in memory (WP-0058: one client cannot use up the channel, and no address is
+stored), a site-wide hourly backstop and a per-sender daily budget, the last two counted in the database
+so they hold across workers and restarts. The data minimisation and 12-month retention are set out in
+migration 0017; expired messages are deleted by `python -m proptech_api.contact.purge` (run daily), and
+also whenever a message is sent or the inbox is read.
 """
 
 from __future__ import annotations
 
+import threading
+import time
 import uuid
+from collections import defaultdict, deque
 from datetime import datetime
 from typing import Literal
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
 from sqlalchemy import Connection, text
 
 from proptech_api.customer.router import Caller, _require_admin, caller, transaction
 from proptech_api.customer.schemas import Strict
 from proptech_api.identity.accounts import write_audit
+from proptech_api.contact.purge import purge_expired
 from proptech_api.notifications.outbox import notify
 from proptech_api.reference.db import get_connection
 
@@ -26,8 +33,34 @@ router = APIRouter(tags=["contact"])
 
 Topic = Literal["owner", "company", "valuer", "bank", "developer", "other"]
 CONSENT_VERSION = "CONTACT-2026-11"     # the consent text shown on the Contact page; bump when it changes
-SITE_PER_HOUR = 60                     # all senders together: a flood waits instead of filling the table
+SOURCE_PER_HOUR = 5                    # one network source (WP-0058): one client cannot use up the channel
+SITE_PER_HOUR = 300                    # backstop for all sources together, well above normal traffic
 SENDER_PER_DAY = 3                     # one email or phone
+_recent: dict[str, deque[float]] = defaultdict(deque)   # in memory only: no address is ever stored
+_lock = threading.Lock()
+
+
+def _source(request: Request) -> str:
+    """The client's address as the nearest proxy saw it: the rightmost X-Forwarded-For entry.
+
+    shortcut: a client that reaches the web server directly can set its own X-Forwarded-For and rotate it;
+    production must sit behind an edge proxy that appends the real address (README, Production notes).
+    """
+    forwarded = request.headers.get("x-forwarded-for", "")
+    hops = [h.strip() for h in forwarded.split(",") if h.strip()]
+    return hops[-1] if hops else (request.client.host if request.client else "unknown")
+
+
+def _allow_source(source: str) -> bool:
+    now = time.monotonic()
+    with _lock:
+        q = _recent[source]
+        while q and now - q[0] > 3600:
+            q.popleft()
+        if len(q) >= SOURCE_PER_HOUR:
+            return False
+        q.append(now)
+        return True
 
 
 class EnquiryIn(Strict):
@@ -60,14 +93,16 @@ class Enquiry(BaseModel):
 
 
 @router.post("/api/v1/contact", response_model=EnquiryReceived, status_code=202)
-def send_enquiry(body: EnquiryIn, conn: Connection = Depends(get_connection)) -> EnquiryReceived:
+def send_enquiry(body: EnquiryIn, request: Request, conn: Connection = Depends(get_connection)) -> EnquiryReceived:
     if body.website:
         return EnquiryReceived()    # a bot filled the hidden field: accept quietly, keep nothing
     name, reach, message = body.name.strip(), body.reach.strip(), body.message.strip()
     if not name or len(reach) < 3 or len(message) < 10:
         raise HTTPException(status_code=422, detail={"code": "EMPTY", "detail": "name, reach and message are required"})
+    if not _allow_source(_source(request)):
+        raise HTTPException(status_code=429, detail={"code": "TOO_MANY", "detail": "too many messages; try again later"})
     with transaction(conn):
-        conn.execute(text("DELETE FROM contact.enquiry WHERE expires_at < now()"))     # retention: 12 months at most
+        purge_expired(conn)                                       # also run daily by the purge job (WP-0058)
         # Serialise the budget check so two concurrent sends cannot both pass it.
         conn.execute(text("SELECT pg_advisory_xact_lock(hashtext('contact.enquiry'))"))
         site = conn.execute(text("SELECT count(*) FROM contact.enquiry WHERE received_at > now() - INTERVAL '1 hour'")).scalar()
@@ -92,6 +127,8 @@ def send_enquiry(body: EnquiryIn, conn: Connection = Depends(get_connection)) ->
 def list_enquiries(status: Literal["OPEN", "HANDLED"] = "OPEN", c: Caller = Depends(caller),
                    conn: Connection = Depends(get_connection)) -> list[Enquiry]:
     _require_admin(c)
+    with transaction(conn):
+        purge_expired(conn)
     where = "handled_at IS NULL" if status == "OPEN" else "handled_at IS NOT NULL"
     rows = conn.execute(text(f"""SELECT id, name, reach, organisation, topic, message, lang, received_at, expires_at, handled_at
                                  FROM contact.enquiry WHERE {where} AND expires_at >= now()

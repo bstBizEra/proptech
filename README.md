@@ -107,6 +107,19 @@ cd apps/api && PUSH_PROVIDER=expo EXPO_ACCESS_TOKEN=<secret> DATABASE_URL=... \
   uv run python -m proptech_api.notifications.dispatch          # --once for a single pass
 ```
 
+Contact page messages (WP-0056, WP-0058):
+
+```bash
+# daily job: deletes messages past their 12-month retention (the Contact page promises this)
+cd apps/api && DATABASE_URL=... uv run python -m proptech_api.contact.purge
+```
+
+- The contact endpoint limits each network source to 5 messages an hour, using the rightmost
+  `X-Forwarded-For` entry. In production, put the web app behind an edge proxy that appends the
+  client address (for example nginx `proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for`);
+  without one, a client can write its own header and dodge the per-source limit (the site-wide
+  limit still applies).
+
 ## Status
 
 Stage 0 (bootstrap) in progress under the mandate; a ratified technology freeze

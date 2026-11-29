@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 
-import { asciiDigits, formatDate, formatDateTime, isoToDmy, maskDmy, parseDmy } from "./dates";
+import { asciiDigits, dateBoxValue, formatDate, formatDateTime, isoToDmy, maskDmy, parseDmy } from "./dates";
 import { looksLikeMapsLink, parseLatLon } from "./geo";
 
 describe("dd/mm/yyyy (WP-0051)", () => {
@@ -55,6 +55,17 @@ describe("dd/mm/yyyy (WP-0051)", () => {
     for (const key of "31022019") box = maskDmy(box + key);
     expect(box).toBe("31/02/2019");
     expect(asciiDigits("໑໒")).toBe("12");
+  });
+});
+
+describe("what a date box hands its form (WP-0058)", () => {
+  test("a real date becomes ISO, an empty box stays empty", () => {
+    expect(dateBoxValue("07/03/2026")).toBe("2026-03-07");
+    expect(dateBoxValue("  ")).toBe("");
+  });
+  test("an impossible or unfinished date is passed on as typed, never as blank", () => {
+    expect(dateBoxValue("31/02/2019")).toBe("31/02/2019");
+    expect(dateBoxValue("07/03")).toBe("07/03");
   });
 });
 

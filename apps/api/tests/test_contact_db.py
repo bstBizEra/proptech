@@ -17,7 +17,18 @@ from tests.profiles_support import (  # noqa: E402,F401  (pytest fixtures)
     admin, audit, client, conn, engine, idp, noy,
 )
 
+from proptech_api.contact import router as contact_router  # noqa: E402
+from proptech_api.contact.purge import purge_expired  # noqa: E402
+
 SEND = "/api/v1/contact"
+
+
+@pytest.fixture(autouse=True)
+def fresh_source_budget():
+    """The per-source budget lives in memory (WP-0058); each test starts with an empty one."""
+    contact_router._recent.clear()
+    yield
+    contact_router._recent.clear()
 INBOX = "/api/v1/admin/contact"
 
 
@@ -75,17 +86,38 @@ def test_one_sender_is_limited_per_day_and_the_site_per_hour(client, conn) -> No
     assert client.post(SEND, json=enquiry(reach="same@example.test")).status_code == 429   # case does not dodge it
     conn.execute(text("""INSERT INTO contact.enquiry (name, reach, topic, message, lang, consent_version)
                          SELECT 'n', 'bulk' || g || '@example.test', 'other', 'a message long enough', 'en', 'CONTACT-2026-11'
-                         FROM generate_series(1, 57) g"""))
-    assert client.post(SEND, json=enquiry(reach="fresh@example.test")).status_code == 429   # 60 in the hour
+                         FROM generate_series(1, 297) g"""))
+    assert client.post(SEND, json=enquiry(reach="fresh@example.test")).status_code == 429   # 300 in the hour
+
+
+def test_one_network_source_cannot_use_up_the_channel(client, conn) -> None:
+    """WP-0058: five messages per source per hour, whatever reach they claim; other sources still get through."""
+    for i in range(5):
+        r = client.post(SEND, json=enquiry(reach=f"bot{i}@example.test"), headers={"X-Forwarded-For": "203.0.113.7"})
+        assert r.status_code == 202, r.text
+    assert client.post(SEND, json=enquiry(reach="bot9@example.test"), headers={"X-Forwarded-For": "203.0.113.7"}).status_code == 429
+    # The rightmost entry is the one the nearest proxy added: a client-written first entry does not dodge it.
+    spoofed = {"X-Forwarded-For": "198.51.100.1, 203.0.113.7"}
+    assert client.post(SEND, json=enquiry(reach="bot10@example.test"), headers=spoofed).status_code == 429
+    other = client.post(SEND, json=enquiry(reach="real@example.test"), headers={"X-Forwarded-For": "192.0.2.44"})
+    assert other.status_code == 202
+    assert conn.execute(text("SELECT count(*) FROM contact.enquiry")).scalar() == 6     # no address stored anywhere
+    assert conn.execute(text("""SELECT count(*) FROM information_schema.columns WHERE table_schema = 'contact'
+                                AND column_name ILIKE ANY (ARRAY['%ip%', '%addr%', '%source%'])""")).scalar() == 0
 
 
 def test_messages_expire_after_twelve_months(client, admin, conn) -> None:
     conn.execute(text("""INSERT INTO contact.enquiry (name, reach, topic, message, lang, consent_version, received_at, expires_at)
                          VALUES ('old', 'old@example.test', 'owner', 'an old message here', 'en', 'CONTACT-2026-11',
                                  now() - INTERVAL '13 months', now() - INTERVAL '1 month')"""))
-    assert admin.get(INBOX).json() == []                            # expired: never shown
-    assert client.post(SEND, json=enquiry()).status_code == 202     # the next send deletes it
+    assert purge_expired(conn) == 1                                  # the daily job deletes it (WP-0058)
     assert conn.execute(text("SELECT count(*) FROM contact.enquiry WHERE name = 'old'")).scalar() == 0
+    conn.execute(text("""INSERT INTO contact.enquiry (name, reach, topic, message, lang, consent_version, received_at, expires_at)
+                         VALUES ('old2', 'old2@example.test', 'owner', 'an old message here', 'en', 'CONTACT-2026-11',
+                                 now() - INTERVAL '13 months', now() - INTERVAL '1 month')"""))
+    assert admin.get(INBOX).json() == []                            # reading the inbox also deletes it
+    assert conn.execute(text("SELECT count(*) FROM contact.enquiry WHERE name = 'old2'")).scalar() == 0
+    assert purge_expired(conn) == 0
     with pytest.raises(DBAPIError):                                  # nobody can keep one longer than 12 months
         with conn.begin_nested():
             conn.execute(text("""INSERT INTO contact.enquiry (name, reach, topic, message, lang, consent_version, expires_at)

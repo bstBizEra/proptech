@@ -41,6 +41,15 @@ export function parseDmy(text: string): string | null {
   return `${year}-${pad(month)}-${pad(day)}`;
 }
 
+/**
+ * What a dd/mm/yyyy box hands its form: the ISO date, "" when the box is empty, or the text as typed when
+ * it is not a real date. The API refuses such text, so a mistyped date stops the save instead of being
+ * stored as blank (WP-0058).
+ */
+export function dateBoxValue(text: string): string {
+  return parseDmy(text) ?? text.trim();
+}
+
 /** "2026-03-07" → "07/03/2026" for an input box; anything else → "". */
 export function isoToDmy(iso: string | null | undefined): string {
   const m = iso ? DATE_ONLY.exec(iso) : null;
