@@ -16,6 +16,10 @@
 # Change note (2026-11-30, closure) - reason: the completion condition (acceptance criteria pass on the pushed
 # revision with all CI jobs green) is met on 8d83e14; the operator asked to close the Work Package. Benefit of the
 # old phase: IN_PROGRESS kept the work open while CI ran. Expected outcome: status DONE with the evidence below.
+# Change note (2026-11-30, reopened) - reason: Web E2E failed on the closure commit 0369278 (run 46300369040: two
+# sign-in timeouts), and Web E2E durations on this branch grew from 10 to 17 min while other branches took 6-10 min:
+# the sign-in animation was too costly under CI's software rendering. Benefit of the closed phase: the evidence for
+# 8d83e14 stands. Expected outcome: a cheaper animation, CI green again, then a fresh closure.
 id: WP-0063
 stage: 8
 objective: "The BizProp+ sign-in page carries the landing hero's topographic contour animation as its background and presents the platform services, without hurting the sign-in form, Lao text or accessibility."
@@ -31,6 +35,7 @@ scope:
     - "Round 3 - login-terrain.js: narrow screens (journey list under the card) get a small story map (16:10, aria-hidden) at the top of the list that plays the four acts once it is 40% in view (IntersectionObserver; at once without it) and lights the steps; story mode lays the parcel across the whole canvas with headroom for the pins, draws every other contour, and sizes blocks for the small map; one player function now drives both canvases; the camera drift pans in proportion to canvas width (unchanged at 1200 px and wider)"
     - "Round 3 - proptech.css: .bp-svc__map styles, hidden when the list sits beside the card"
     - "Round 4 (impeccable polish) - side layout breakpoint 1180 -> 1280 px (at 1200 px the list started at x = -24, off screen); list heading styled as a sentence-case heading instead of an uppercase eyebrow (DESIGN.md bans eyebrow labels); Coming badge neutral instead of gold (Gold Is Jewellery Rule); list entrance animation removed (one authored moment: the map story); canvas brand, brand-ink and gold read from the theme tokens; the phone story map redraws once Montserrat loads"
+    - "Round 5 (CI performance) - login-terrain.js: from 5.2 s the terrain layer is drawn once into a bitmap and only moved by the camera; the parcel clearing (6-7 s) draws live, then caches again; the veils' blur is computed once per layout; the terrain morph rebuilds in 30 steps instead of every frame; playback draws at most 30 frames a second"
   out:
     - "Overriding Keycloak FTL templates (the list is added by the script, so Keycloak upgrades keep the stock templates)"
     - "A shared module between the web app and the theme: HeroTerrain.tsx and login-terrain.js are kept in step by hand"
@@ -46,6 +51,7 @@ risks:
   - "RISK (round 2): Lao copy - the list heading and the Land subdivisions title reuse wording from the reviewed landComingDev string; no other new Lao text"
   - "RISK (round 2): frame cost - acts 2-4 add a few dozen canvas paths per frame over the cached terrain; the animation plays once"
   - "DECISION (operator, 2026-11-30): the full 14 s story replays on every sign-in, a deliberate exception to the DESIGN.md guidance against animating screens used dozens of times a day; playing it only on a browser's first visit was offered and declined. Reduced motion still shows the final frame at once."
+  - "RISK (round 5): sign-in under slow rendering - Web E2E failed on 0369278 with two sign-in timeouts after durations rose to 17 min; drawing cost cut about 3x (14 s of frames, 1280x720, local: 6.0 s -> 2.0 s; acts 17.3 -> 2.2 ms a frame) plus the 30 fps cap; the 3.5-5.2 s stretch (labels fading in) still draws live at about 17 ms a frame locally"
 authority:
   risk_class: R1
   grant: "Operator request 2026-11-30 (this session): extract the hero background animation and redesign it as the login background presenting the platform services; operator chose a new branch and Work Package for the commit. Reversible: git revert."
@@ -81,9 +87,10 @@ evidence_obligations:
   - "Commits: a574b4b contour background and services list, 02640e3 four-act story, e98282a phone story map, 19fe9ab impeccable polish, 8d83e14 operator decision record"
   - "CI all five jobs green on 8d83e14 (run 46296779279): API tests, Clients, Database tests, Web E2E (13 m 7 s, signs in through the themed Keycloak page), Android emulator (22 m 18 s); 02640e3 also all five green (run 46295724289); runs on e98282a (46296291410) and 19fe9ab (46296625829) cancelled at the operator's request as superseded"
   - "Open at closure: merge is the operator's; reduced motion not exercised live (final-frame path unchanged since round 1); wide but short windows can still push the side list past the window bottom; the terrain code and journey copy are hand-kept copies of HeroTerrain.tsx and packages/i18n"
+  - "Reopened 2026-11-30: Web E2E failed on 0369278 (run 46300369040; admin-assets 'two customers register deeds that share a barcode' and auth 'five wrong passwords lock the account' timed out); Web E2E on this branch took 10, 14, 14, 13 and 17 min against 6-10 min elsewhere. After round 5: frames at 5.0 s (live) and 5.6 s (cached) match, final frames at 1280x720 and 375x812 unchanged, no console errors. Closure waits for all five CI jobs green on the new head"
 rollback: "git revert of the WP-0063 commit"
 completion_conditions:
   - "Acceptance criteria pass on the pushed revision with all CI jobs green"
 invalidation_conditions:
   - "The sign-in page presents a service the platform does not offer, or the services copy disagrees with the Services page"
-status: DONE
+status: IN_PROGRESS

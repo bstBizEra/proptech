@@ -452,12 +452,12 @@
     });
   }
 
-  function draw(ctx, layer, w, t, dpr, pal, bg, placed) {
-    var W = w.layout.W, H = w.layout.H;
-    var cam = camera(t, W, H), m = seg(t, 1.5, 3.5), tr = w.terrain(m);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+  /** The terrain layer (tints, water, contours, labels, spot heights) at time t, drawn through xf into ctx. */
+  function base(ctx, layer, w, t, pal, placed, xf, scale) {
+    var m = seg(t, 1.5, 3.5), tr = w.terrain(Math.round(m * 30) / 30);   // the morph rebuilds in 30 steps, not every frame
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height); ctx.setTransform(scale, 0, 0, scale, 0, 0);
     var ta = (t < 1 ? 0.3 * seg(t, 0, 1) : 0.3 + 0.7 * seg(t, 1, 3.5)) * pal.tintMax;
-    ctx.save(); applyCam(ctx, cam);
+    ctx.save(); xf(ctx);
     var tint = w.tintOf(tr, pal.tints);
     if (tint && ta > 0) { ctx.globalAlpha = ta; ctx.drawImage(tint, w.WR.x, w.WR.y, w.WR.w, w.WR.h); ctx.globalAlpha = 1; }
     function lakePath(c) { c.beginPath(); for (var i = 0; i < tr.lake.length; i += 2) c.lineTo(tr.lake[i], tr.lake[i + 1]); c.closePath(); }
@@ -465,7 +465,7 @@
     ctx.restore();
 
     layer.setTransform(1, 0, 0, 1, 0, 0); layer.clearRect(0, 0, layer.canvas.width, layer.canvas.height);
-    layer.setTransform(dpr, 0, 0, dpr, 0, 0); layer.save(); applyCam(layer, cam);
+    layer.setTransform(scale, 0, 0, scale, 0, 0); layer.save(); xf(layer);
     layer.lineJoin = "round"; layer.lineCap = "round";
     tr.contours.forEach(function (c) {
       var li = LEVELS.indexOf(c.level), st = 0.5 + li * 0.04, f = seg(t, st, st + 0.6);
@@ -490,9 +490,9 @@
     var clear = w.parcel ? seg(t, 6.0, 7.0) : 0;
     if (clear > 0) { layer.globalAlpha = 0.8 * clear; path(layer, w.parcel.corners); layer.fill(); layer.globalAlpha = 1; }
     layer.globalCompositeOperation = "source-over"; layer.restore();
-    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(layer.canvas, 0, 0); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(layer.canvas, 0, 0); ctx.setTransform(scale, 0, 0, scale, 0, 0);
 
-    ctx.save(); applyCam(ctx, cam);
+    ctx.save(); xf(ctx);
     if (tr.lake) { lakePath(ctx); ctx.strokeStyle = pal.shore; ctx.lineWidth = 1.4; ctx.stroke(); }
     if (placed) {
       ctx.font = "600 15px " + FONT; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = pal.label;
@@ -509,10 +509,42 @@
         ctx.globalAlpha = 1;
       }
     }
-    if (w.parcel) drawStory(ctx, w, t, pal, bg);
     ctx.restore();
-    // A soft veil behind the list and the card keeps them readable over the map.
-    [w.layout.text, w.layout.card].forEach(function (r) { if (r) { ctx.save(); ctx.filter = "blur(28px)"; ctx.globalAlpha = 0.74; ctx.fillStyle = bg; ctx.fillRect(r.x - 10, r.y - 10, r.w + 20, r.h + 20); ctx.restore(); } });
+  }
+
+  // From STATIC_T the terrain layer no longer changes (contours, morph, labels and spot heights are done), so it is
+  // drawn once into a bitmap and only moved by the camera each frame; the parcel's contour clearing (6-7 s) is the
+  // one change after that, so it is drawn live and cached again once complete.
+  var STATIC_T = 5.2, PAD = 40;
+  function draw(ctx, layer, w, t, dpr, pal, bg, placed) {
+    var W = w.layout.W, H = w.layout.H, cam = camera(t, W, H);
+    var clear = w.parcel ? seg(t, 6.0, 7.0) : 0;
+    if (t >= STATIC_T && (clear === 0 || clear === 1) && (placed || !w.rich)) {
+      var key = pal.contour + "|" + clear;
+      // Re-placed labels (after the font loads) are a new object, so the cache compares the placement itself.
+      if (!w.cache || w.cache.key !== key || w.cache.placed !== placed) {
+        // The camera shows map space from 0 to about W + 64, H + 28; PAD covers that and the label overhang.
+        var cw = W + 3 * PAD, ch = H + 3 * PAD, cv = w.cache ? w.cache.cv : document.createElement("canvas"), lc = w.cache ? w.cache.lc : document.createElement("canvas");
+        [cv, lc].forEach(function (c) { c.width = Math.round(cw * dpr); c.height = Math.round(ch * dpr); });
+        base(cv.getContext("2d"), lc.getContext("2d"), w, clear === 1 ? DUR : STATIC_T, pal, placed, function (c) { c.translate(PAD, PAD); }, dpr);
+        w.cache = { key: key, placed: placed, cv: cv, lc: lc, w: cw, h: ch };
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+      ctx.save(); applyCam(ctx, cam); ctx.drawImage(w.cache.cv, -PAD, -PAD, w.cache.w, w.cache.h); ctx.restore();
+    } else {
+      base(ctx, layer, w, t, pal, placed, function (c) { applyCam(c, cam); }, dpr);
+    }
+    if (w.parcel) { ctx.save(); applyCam(ctx, cam); drawStory(ctx, w, t, pal, bg); ctx.restore(); }
+    // A soft veil behind the list and the card keeps them readable over the map; the blur is computed once per layout.
+    if (w.layout.text || w.layout.card) {
+      if (!w.veil || w.veil.bg !== bg) {
+        var vc = document.createElement("canvas"); vc.width = Math.round(W * dpr); vc.height = Math.round(H * dpr);
+        var vx = vc.getContext("2d"); vx.setTransform(dpr, 0, 0, dpr, 0, 0); vx.filter = "blur(28px)"; vx.globalAlpha = 0.74; vx.fillStyle = bg;
+        [w.layout.text, w.layout.card].forEach(function (r) { if (r) vx.fillRect(r.x - 10, r.y - 10, r.w + 20, r.h + 20); });
+        w.veil = { bg: bg, cv: vc };
+      }
+      ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(w.veil.cv, 0, 0);
+    }
   }
 
   function journeyPanel() {
@@ -559,8 +591,11 @@
       draw(ctx, layer, world, t, dpr, pal, bg, placed);
       if (onFrame) onFrame(world, t);
     }
+    var lastDraw = 0;
     function tick(now) {
-      if (!start) start = now; lastT = Math.min(DUR, (now - start) / 1000); frame(lastT);
+      if (!start) start = now; lastT = Math.min(DUR, (now - start) / 1000);
+      // At most 30 frames a second: the map is a background, and slow devices need the time for the form.
+      if (now - lastDraw >= 32 || lastT >= DUR) { lastDraw = now; frame(lastT); }
       raf = lastT < DUR ? requestAnimationFrame(tick) : 0;   // plays once, then holds the last frame
     }
     return {
