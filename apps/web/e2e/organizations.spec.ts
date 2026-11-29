@@ -59,8 +59,19 @@ test("owner onboards, registers a company, sets its registered address", async (
   await expect(page.getByTestId("org-message")).toHaveText("ບັນທຶກແລ້ວ");
   await expect(page.getByTestId("org-address")).toHaveText("ບ້ານ ທົດສອບ, ເຮືອນເລກທີ 12, ໂຂງ, ຈຳປາສັກ");
 
+  // Edit: an unverified company's Lao name and registration date can be corrected without admin review.
+  await page.getByRole("button", { name: "ແກ້ໄຂ" }).click();
+  await expect(page.locator("#edit_reg")).toBeEnabled();                        // not locked before verification
+  await page.locator("#edit_lo").fill("ບໍລິສັດ ທົດສອບ ອີທູອີ ຈຳກັດຜູ້ດຽວ");
+  await page.locator("#edit_rdate").fill("04/08/2025");
+  await page.getByRole("button", { name: "ບັນທຶກ" }).click();
+  await expect(page.getByTestId("org-message")).toHaveText("ບັນທຶກແລ້ວ");
+  await expect(page.getByTestId("org-name")).toHaveText("ບໍລິສັດ ທົດສອບ ອີທູອີ ຈຳກັດຜູ້ດຽວ");
+  await expect(page.getByTestId("org-rdate")).toHaveText("04/08/2025");
+  await expect(page.getByTestId("org-tin")).toHaveText("123456789012");          // unchanged field not resent
+
   await page.goto("/organizations");
-  await expect(page.getByTestId("org-list")).toContainText("ບໍລິສັດ ທົດສອບ ອີທູອີ ຈຳກັດ");
+  await expect(page.getByTestId("org-list")).toContainText("ບໍລິສັດ ທົດສອບ ອີທູອີ ຈຳກັດຜູ້ດຽວ");
 });
 
 test("the same registration number in another format is refused as a duplicate", async ({ page }) => {
