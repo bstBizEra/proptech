@@ -1,0 +1,61 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0026
+stage: 8
+objective: "Push delivery foundation for in-app notifications: phones register for push, a dispatcher delivers each notification once to the recipient's live phones with retries and revocation of dead tokens, and the mobile app offers an opt-in — all switched off until an Expo/EAS credential exists."
+outcome: "When the operator supplies the EAS project and access token, a customer who opts in on their phone is told within seconds that something was decided, without the notice's content ever appearing on a shared lock screen; until then nothing is sent, requested or recorded as sent."
+problem: "In-app notifications (WP-0025) are only seen when the app is opened. Push needs Expo/EAS credentials that are not available yet. Operator choice 2026-10-29 for 'start the notifications': build the push delivery foundation."
+scope:
+  in:
+    - "database: migration 0012 outbox.push_device (Expo token format CHECK, one live owner per token, revocation reasons) and outbox.push_dispatch (PENDING → SENT / FAILED / NO_DEVICE / READ / STALE, terminal states final by trigger, no TRUNCATE)"
+    - "apps/api: notifications/dispatch.py (SKIP LOCKED per notice, generic text in the account language, no backlog replay, DeviceNotRegistered revokes, exponential backoff to MAX_ATTEMPTS, credential refusal halts the run, worker exits untouched without PUSH_PROVIDER + EXPO_ACCESS_TOKEN; Expo adapter on stdlib urllib, no new dependency); push-devices register / unregister endpoints (token never audited, 5 live phones max, a phone changing hands stops the old account)"
+    - "apps/api/tests: test_push_db.py (29) incl. a two-session lock test; CI db-tests list; OpenAPI contract regenerated"
+    - "packages/api-client: registerPushDevice / unregisterPushDevice; i18n: toggle, privacy, denied and unavailable texts"
+    - "apps/mobile: push.ts (opt-in, permission only when turned on, token in Keychain/Keystore, off must reach the server, sign-out forgets the phone), PushToggle on the account screen, PushOpener (tap opens the inbox), AuthProvider beforeSignOut hook; expo-notifications 57.0.23 (SDK 57 recommended, 15 days old) + app.json plugin; __tests__/push.test.tsx (6) and auth sign-out hook test"
+    - "README: how to switch push on"
+  out:
+    - "Activating delivery (needs EAS project id + Expo access token: EXTERNAL credential)"
+    - "Expo push receipts (second-stage delivery confirmation) — tickets only in this WP"
+    - "Web push, SMS and email (C-8 / EF-08)"
+    - "Running the worker as a deployed service (Stage 11 operations)"
+requirements: ["FR-NTF-01 (proposed; PRD amendment pending)", "NFR-SEC-02", "NFR-I18-01"]
+risks:
+  - "RISK: notice content on a shared lock screen — mitigated: one fixed line per language, data carries only the notification id; tested"
+  - "RISK: double delivery with several workers — mitigated: SKIP LOCKED per notice (two-session test with lock_timeout) and terminal states final in the DB"
+  - "RISK: push sent to a phone that changed hands or signed out — mitigated: one live owner per token (partial unique index), MOVED/SIGNED_OUT revocation, sign-out hook; tested"
+  - "RISK: a burst of old notices when push is turned on — found in the live check and fixed: only phones registered before the notice receive it"
+  - "RISK: device token is a device identifier — kept only while live, never written to the audit trail (tested)"
+authority:
+  risk_class: R2
+  grant: "Operator selection 2026-10-29 (push delivery foundation). New schema objects and an outbound integration that stays disabled without a credential (no external effect in this WP); independent verification by mutants; rollback by revert + migration downgrade (drops only push tables)"
+  protected_surfaces_touched: ["mobile sign-out path (AuthProvider beforeSignOut)", "mobile account screen", "outbox schema"]
+roles:
+  proposer: "Product Strategist + Security and Privacy Agent (this runtime)"
+  implementer: "Implementation Agents — database, API, shared client, mobile (this runtime)"
+  reviewer: "Deterministic gates: 21/22 server mutants killed (1 equivalent), 8/8 mobile mutants killed, live checks against real API and DB, web E2E regression"
+  verifier: "CI api, db-tests (incl. test_push_db.py and migration round-trip), clients (incl. mobile bundles) and web-e2e on the pushed revision"
+  conflict_analysis: "Single runtime; delivery is inert without an external credential, so no customer-visible effect can occur before an operator enables it."
+dependencies:
+  - ref: "WP-0025 in-app notifications"
+    status: MET
+  - ref: "EAS project + Expo access token (activation)"
+    status: BLOCKED
+budget:
+  timebox: "one advancement round"
+  retry_limit: 3
+  circuit_breaker: "Any content in a push payload, any send without a credential, or any double send aborts merge"
+acceptance_criteria:
+  - "Phones register with a valid Expo token; one live owner per token; at most 5 live phones; unregister affects only my phone; the token is never audited"
+  - "Each notification is pushed at most once to the recipient's live phones registered before it, with a generic line in the account language and only its id as data"
+  - "READ, STALE (> 24 h) and NO_DEVICE notices are not pushed; a forgotten phone is revoked; transient failures back off exponentially and end FAILED after 5 attempts; a refused credential halts and leaves everything PENDING"
+  - "Terminal delivery states cannot be changed, deleted or truncated"
+  - "Without PUSH_PROVIDER + EXPO_ACCESS_TOKEN the worker exits without touching the database; without EAS_PROJECT_ID the app requests nothing and says push is unavailable"
+  - "Mobile: opt-in toggle, permission only when turned on, off must reach the server, sign-out forgets the phone, tapping a push opens the inbox"
+  - "Web E2E unchanged; Android and iOS bundles build"
+evidence_obligations:
+  - "ROUND-0023 totals; mutation results; live checks; CI run ids"
+rollback: "git revert; migration 0012 downgrade (drops push tables only)"
+completion_conditions:
+  - "Acceptance criteria pass on pushed revision with all CI jobs green (activation remains BLOCKED on the external credential)"
+invalidation_conditions:
+  - "A push payload carrying notification content, or a new notification kind delivered without passing through outbox.push_dispatch"
+status: DONE

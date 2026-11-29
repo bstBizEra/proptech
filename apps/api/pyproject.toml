@@ -6,6 +6,12 @@ requires-python = ">=3.12"
 dependencies = [
     "fastapi==0.116.1",
     "pydantic==2.11.7",
+    "sqlalchemy==2.0.43",
+    "psycopg[binary]==3.2.9",
+    "uvicorn==0.54.0",
+    "pyjwt[crypto]==2.15.1",
+    "cryptography==50.0.2",
+    "boto3==1.43.113",
 ]
 
 [dependency-groups]

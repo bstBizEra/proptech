@@ -1,0 +1,43 @@
+{
+  "vector_set": "contracts/valuation/market-evidence-vectors-v1",
+  "version": "1.0.0",
+  "ruleset_version": "MKT-R1-1.0",
+  "criteria_ruleset_version": "RS-MVP-1.0",
+  "derivation": "Expected figures are hand-derived from the PRD v1.1 FR-MKT rules (weights, basis factors, lower weighted quantiles) before the implementation ran; the dataset digest is a regression pin recorded from the first conforming run.",
+  "as_of": "2026-10-28",
+  "zone_code": "VTE-SST-001",
+  "currency": "LAK",
+  "observations": [
+    {"observation_id": "O1", "zone_code": "VTE-SST-001", "source_class": "APPRAISER_FIRM", "price_basis": "APPRAISED", "unit_price": "1500000", "currency": "LAK", "observed_on": "2026-06-01", "verification": "VERIFIED", "contributor_id": "firm-A"},
+    {"observation_id": "O2", "zone_code": "VTE-SST-001", "source_class": "RECORDED_TRANSACTION", "price_basis": "TRANSACTION", "unit_price": "1400000", "currency": "LAK", "observed_on": "2026-03-15", "verification": "VERIFIED", "contributor_id": "user-1"},
+    {"observation_id": "O3", "zone_code": "VTE-SST-001", "source_class": "PORTAL_LISTING", "price_basis": "ASKING", "unit_price": "1800000", "currency": "LAK", "observed_on": "2026-09-01", "verification": "UNVERIFIED", "contributor_id": "analyst-portal"},
+    {"observation_id": "O4", "zone_code": "VTE-SST-001", "source_class": "SOCIAL_LISTING", "price_basis": "ASKING", "unit_price": "2000000", "currency": "LAK", "observed_on": "2026-10-01", "verification": "UNVERIFIED", "contributor_id": "analyst-social"},
+    {"observation_id": "O5", "zone_code": "VTE-SST-001", "source_class": "USER_REPORTED", "price_basis": "ASKING", "unit_price": "1600000", "currency": "LAK", "observed_on": "2026-08-01", "verification": "UNVERIFIED", "contributor_id": "user-2"},
+    {"observation_id": "O6", "zone_code": "VTE-SST-001", "source_class": "SOCIAL_LISTING", "price_basis": "ASKING", "unit_price": "9000000", "currency": "LAK", "observed_on": "2026-10-10", "verification": "REJECTED", "contributor_id": "analyst-social-2"},
+    {"observation_id": "O7", "zone_code": "VTE-SST-001", "source_class": "USER_REPORTED", "price_basis": "ASKING", "unit_price": "1000000", "currency": "LAK", "observed_on": "2026-01-01", "verification": "UNVERIFIED", "contributor_id": "user-2"},
+    {"observation_id": "O8", "zone_code": "VTE-SST-001", "source_class": "PORTAL_LISTING", "price_basis": "ASKING", "unit_price": "1200000", "currency": "LAK", "observed_on": "2023-01-01", "verification": "VERIFIED", "contributor_id": "analyst-old"},
+    {"observation_id": "O9", "zone_code": "VTE-XAY-002", "source_class": "APPRAISER_FIRM", "price_basis": "APPRAISED", "unit_price": "900000", "currency": "LAK", "observed_on": "2026-06-01", "verification": "VERIFIED", "contributor_id": "firm-A"}
+  ],
+  "expected": {
+    "confidence": "MEDIUM",
+    "reference_unit_price": "1500000.0000",
+    "range_low": "1400000.0000",
+    "range_high": "1500000.0000",
+    "eligible_count": 5,
+    "effective_n": "3.1304",
+    "dispersion": "0.0667",
+    "excluded": {"O6": "REJECTED", "O7": "SUPERSEDED_BY_SAME_CONTRIBUTOR", "O8": "STALE", "O9": "OTHER_ZONE"},
+    "dataset_digest": "833143432cd000197ead017066b2eea8a6a50ee2eadd4c76c683d6042b093065"
+  },
+  "end_to_end": {
+    "eligible_area_sqm": "400",
+    "criteria": {"ROAD_ACCESS": "PAVED_MAIN_ROAD", "FLOOD_EXPOSURE": "OCCASIONAL"},
+    "buildings": [{"building_type": "REINFORCED_CONCRETE", "floor_area_sqm": "100", "age_years": 10, "replacement_cost_per_sqm": "3000000"}],
+    "expected_land_baseline": "600000000.0000",
+    "expected_adjusted_land_value": "627000000.0000",
+    "expected_building_value": "240000000.0000",
+    "expected_indicative_value": "867000000.0000",
+    "expected_value_range_low": "825200000.0000",
+    "expected_value_range_high": "867000000.0000"
+  }
+}

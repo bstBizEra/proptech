@@ -1,0 +1,154 @@
+"use client";
+
+import { formatDate } from "@proptech/api-client";
+import type { AssetDetail } from "@proptech/api-client";
+import { displayName, t, type MessageKey } from "@proptech/i18n";
+import { useParams } from "next/navigation";
+import { useCallback, useEffect, useState } from "react";
+
+import { AssetDetailsPanel } from "@/components/AssetDetailsPanel";
+import { bff, errorKey, type ErrorKey } from "@/components/bff";
+import { DeedForm, deedReady, emptyDeed, fromTitle, toPayload, type DeedDraft } from "@/components/DeedForm";
+import { DocumentsPanel } from "@/components/DocumentsPanel";
+import { Notice } from "@/components/Field";
+import { LoadFailed } from "@/components/LoadFailed";
+import { useLang } from "@/components/useLang";
+import { ValuationPanel } from "@/components/ValuationPanel";
+
+const DOMAINS = ["TITLE_IDENTITY", "LOCATION", "ISSUE_AUTHORITY", "TITLEHOLDER", "SPOUSE_CO_OWNERS", "RIGHTS",
+  "PARCEL_REGISTRY", "SURVEY", "CERTIFICATION"] as const;
+
+export default function AssetPage() {
+  const { id } = useParams<{ id: string }>();
+  const [lang] = useLang();
+  const m = (k: MessageKey) => t(lang, k);
+  const [asset, setAsset] = useState<AssetDetail | null>(null);
+  const [notFound, setNotFound] = useState(false);
+  const [failed, setFailed] = useState<ErrorKey | null>(null);
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState<DeedDraft>(emptyDeed);
+  const [message, setMessage] = useState<{ kind: "error" | "ok"; key: MessageKey } | null>(null);
+
+  const load = useCallback(async () => {
+    const r = await bff<AssetDetail>(`assets/${id}`);
+    // Not found (or not yours) is a 404/403; anything else is a failed load the person can retry (WP-0040).
+    setFailed(r.ok || r.status === 404 || r.status === 403 ? null : errorKey(r.status, r.data));
+    if (r.ok) setAsset(r.data); else if (r.status === 404 || r.status === 403) setNotFound(true);
+  }, [id]);
+  useEffect(() => { void load(); }, [load]);
+
+  const save = async () => {
+    const r = await bff<AssetDetail>(`assets/${id}/title`, { method: "PUT", body: toPayload(draft) });
+    if (r.ok) { setAsset(r.data); setEditing(false); setMessage({ kind: "ok", key: "saved" }); }
+    else setMessage({ kind: "error", key: errorKey(r.status, r.data) });
+  };
+
+  if (notFound) return <main className="mx-auto max-w-3xl px-4 py-6"><Notice kind="error" testId="asset-not-found">404</Notice></main>;
+  if (!asset) return <main className="mx-auto max-w-3xl px-4 py-6">
+    {failed ? <LoadFailed lang={lang} error={failed} onRetry={() => void load()} testId="asset-load-error" /> : m("loading")}</main>;
+  const ti = asset.title;
+  const locked = !!ti && Object.values(ti.verification).includes("VERIFIED");
+  const row = (label: MessageKey, value: unknown, testId?: string) => (
+    <><dt className="font-medium">{m(label)}</dt><dd data-testid={testId}>{value === null || value === undefined || value === "" ? "—" : String(value)}</dd></>
+  );
+  const card = "rounded-lg border border-[var(--pt-line)] bg-[var(--pt-surface)] p-4";
+  const dl = "grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm";
+
+  return (
+    <main className="mx-auto flex max-w-5xl flex-col gap-4 px-4 py-6">
+      <header>
+        <h1 className="text-2xl font-semibold" data-testid="asset-name">{asset.nickname || asset.asset_code}</h1>
+        <p className="text-[var(--pt-muted)]">{m("assetCode")} <span data-testid="asset-code">{asset.asset_code}</span> · {m(`atype_${asset.asset_type}` as MessageKey)} ·{" "}
+          {asset.village ? `${displayName(asset.village, lang).text}, ` : ""}{displayName(asset.district, lang).text}, {displayName(asset.province, lang).text}</p>
+        <p className="mt-1 text-xs text-[var(--pt-muted)]">{m("registryDisclaimer")}</p>
+      </header>
+      {message && <Notice kind={message.kind} testId="asset-message">{m(message.key)}</Notice>}
+
+      <AssetDetailsPanel key={asset.id} asset={asset} m={m}
+        onSaved={(a) => { setAsset(a); setMessage({ kind: "ok", key: "saved" }); }} />
+
+      <section className={card} aria-labelledby="parties-h">
+        <h2 id="parties-h" className="font-semibold">{m("parties")}</h2>
+        <ul data-testid="relationships" className="text-sm">
+          {asset.relationships.map((r) => (
+            <li key={r.id}>{r.party_name_lo} — {m(`arole_${r.role}` as MessageKey)}, {m(`claim_${r.status}` as MessageKey)}</li>
+          ))}
+        </ul>
+      </section>
+
+      {!ti && !editing && (
+        <section className={card}>
+          <p className="text-[var(--pt-muted)]">{m("noDeedYet")}</p>
+          <button type="button" className="mt-2 rounded-md border border-[var(--pt-brand)] px-3 py-1.5 text-[var(--pt-brand)]"
+            onClick={() => { setDraft(emptyDeed()); setEditing(true); }}>{m("addDeed")}</button>
+        </section>
+      )}
+
+      {ti && !editing && (
+        <section className="grid gap-4 md:grid-cols-[1fr_300px]">
+          <div className={`${card} flex flex-col gap-3`} data-testid="deed">
+            {ti.consistency_warnings.map((w) => (
+              <Notice key={w} kind="error" testId="deed-warning">{m(`warn_${w}` as MessageKey)}</Notice>
+            ))}
+            <dl className={dl}>
+              {row("ltdNumber", ti.ltd_display, "deed-ltd")}
+              {row("barcode", ti.barcode)}
+              {row("cadastralRef", ti.cadastral_ref)}
+              {row("issueNumber", ti.issue_number)}
+              {row("issueDate", ti.issue_date ? formatDate(ti.issue_date) : null)}
+              {row("authorityName", ti.authority_name_lo)}
+              {row("rightType", m(`right_${ti.right_type}` as MessageKey))}
+              {row("acquisitionMethod", ti.acquisition_method ? m(`acq_${ti.acquisition_method}` as MessageKey) : null)}
+              {row("plotNo", ti.plot_no)}
+              {row("deedArea", ti.deed_area_sqm ? `${Number(ti.deed_area_sqm).toLocaleString()} m²` : null, "deed-area")}
+              {row("surveyArea", ti.survey_area_sqm)}
+            </dl>
+            <ul data-testid="deed-parties" className="text-sm">
+              {ti.parties.map((p, i) => (
+                <li key={i}>{m(`tprole_${p.role}` as MessageKey)}: {p.name_lo}{p.share_pct ? ` (${Number(p.share_pct)}%)` : ""}</li>
+              ))}
+            </ul>
+            {!locked && (
+              <button type="button" className="self-start rounded-md border border-[var(--pt-line)] px-3 py-1.5"
+                onClick={() => { setDraft(fromTitle(ti)); setEditing(true); }}>{m("editDeed")}</button>
+            )}
+          </div>
+          <div className={card}>
+            <h2 className="mb-2 font-semibold">{m("verificationTitle")}</h2>
+            <dl className={dl} data-testid="verification">
+              {DOMAINS.map((d) => (
+                <div key={d} className="contents" data-testid={`vs-${d}`}>
+                  <dt>{m(`dom_${d}` as MessageKey)}</dt>
+                  <dd className={ti.verification[d] === "VERIFIED" ? "font-semibold text-[var(--pt-brand)]" : ""}>
+                    {m(`vs_${ti.verification[d] ?? "UNVERIFIED"}` as MessageKey)}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </section>
+      )}
+
+      {editing && (
+        <section className={`${card} flex flex-col gap-3`}>
+          <DeedForm value={draft} onChange={setDraft} lang={lang} />
+          <div className="flex gap-2">
+            <button type="button" disabled={!deedReady(draft)} onClick={() => void save()} data-testid="save-deed"
+              className="rounded-md bg-[var(--pt-brand)] px-3 py-2 font-semibold text-[var(--pt-brand-ink)] disabled:opacity-40">{m("saveDeed")}</button>
+            <button type="button" onClick={() => setEditing(false)} className="rounded-md border border-[var(--pt-line)] px-3 py-2">{m("cancel")}</button>
+          </div>
+        </section>
+      )}
+
+      <ValuationPanel assetId={asset.id} lang={lang} />
+
+      <section className="grid gap-4 md:grid-cols-2">
+        {ti && (
+          <DocumentsPanel subjectType="TITLE" subjectId={ti.id} lang={lang} testId="deed-docs"
+            types={["LAND_TITLE_DEED", "OTHER"]} title="deedDocuments" hint="deedDocumentsHint" />
+        )}
+        <DocumentsPanel subjectType="ASSET" subjectId={asset.id} lang={lang} testId="asset-docs"
+          types={["SITE_PHOTO", "OTHER"]} title="sitePhotos" hint="sitePhotosHint" />
+      </section>
+    </main>
+  );
+}

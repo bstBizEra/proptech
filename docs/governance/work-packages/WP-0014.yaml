@@ -1,0 +1,55 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0014
+stage: 8
+objective: "Continue slice VS-3: a web admin review console for representative mandates and organization verification levels (S-E2-04, FR-PRO-03), and a privacy-safe representative invitation flow (S-E2-05, FR-PRO-02) — one-time codes, no person search or directory, audited and throttled."
+outcome: "An administrator works two queues (claimed mandates, basic-level companies) with mandatory evidence and reason and sees each subject's decision history; a verified representative invites a director, signatory or delegate with a one-time code; the invitee joins as CLAIMED and still needs an admin decision that shows who invited them."
+problem: "WP-0013 left 'add further representatives' and 'admin review UI' out of scope; organizations could hold only their creator, and admin decisions were API-only. Operator directive 2026-10-28: 'start the admin review console and invite flow'."
+scope:
+  in:
+    - "database/migrations/versions/0005_representative_invitations.py"
+    - "apps/api/src/proptech_api/customer/invitations.py; admin queue + decision-history endpoints in customer/router.py; OpenAPI contract"
+    - "apps/api/tests/test_invitations_db.py (16 tests); shared fixtures tests/profiles_support.py"
+    - "apps/web /admin, /invitations/accept, invitations panel on /organizations/[id]; admin link; i18n; e2e/admin-invitations.spec.ts"
+    - "Keycloak dev users somchai.test and admin.test (platform_admin) — dev/CI only"
+  out:
+    - "Mobile admin and invitation screens (S-E2-06)"
+    - "Evidence document upload (VS-4) — decisions still carry an evidence reference"
+    - "Delivering codes by SMS/email (deliberately out: hand-over is out of band, nothing is sent)"
+    - "Admin role administration (roles stay in the IdP; C-7)"
+requirements: ["FR-PRO-02", "FR-PRO-03", "FR-AUD-01", "NFR-SEC-02", "NFR-I18-01", "AB-01", "AB-04"]
+risks: ["RISK: a leaked code lets the holder claim a role — bounded: single use, expiry ≤ 14 days, revocable, inviter must still be VERIFIED, and the result is only CLAIMED until an admin verifies", "RISK: brute force of codes — 60-bit codes, 5 failed attempts per 15 minutes per account, failures audited"]
+authority:
+  risk_class: R2
+  grant: "Operator directive 2026-10-28; reversible schema change with tested downgrade; no external effect"
+  protected_surfaces_touched: ["database/migrations/ (revision 0005, tested downgrade)", "authorization rules (invite, accept, admin queues) — adversarial + mutation tested", "dev IdP users (dev/CI only)"]
+roles:
+  proposer: "Product Strategist + Security and Privacy Agent (this runtime)"
+  implementer: "Implementation Agents — API, web (this runtime)"
+  reviewer: "Deterministic gates incl. mutation testing of the eight invitation controls"
+  verifier: "CI api-tests, db-tests (profiles + invitations), clients, web-e2e on pushed revision"
+  conflict_analysis: "Single runtime; the controls are proven by tests that fail when the control is removed (8/8 mutants killed, ROUND-0011), not by self-review."
+dependencies:
+  - ref: "WP-0013 profiles (organizations, mandates, admin decision API)"
+    status: MET
+  - ref: "WP-0012 identity (platform_admin role claim)"
+    status: MET
+budget:
+  timebox: "one advancement round"
+  retry_limit: 3
+  circuit_breaker: "Any authorization bypass found aborts merge until fixed"
+acceptance_criteria:
+  - "Only a VERIFIED representative can create or cancel invitations; non-members get 404"
+  - "The code is shown once; only its SHA-256 and a 4-character hint are stored; it never appears in the audit log"
+  - "Codes are single use, expire, can be cancelled, and die when the inviter loses VERIFIED status"
+  - "Wrong, used, cancelled and expired codes get a byte-identical answer; failures are audited and throttled (5 per 15 min)"
+  - "Accepting requires consents, a verified contact and a personal profile, and yields only a CLAIMED mandate with invited-by provenance"
+  - "Admin queues and decision history are platform_admin-only; decisions need evidence and reason in the UI as in the API"
+  - "Web E2E against real Keycloak: claim → admin verify → invite → accept → admin verify (sees inviter) → level raised"
+evidence_obligations:
+  - "ROUND-0011 totals; mutation-test results; screenshots; CI run ids"
+rollback: "alembic downgrade 0004 (tested); git revert"
+completion_conditions:
+  - "Acceptance criteria pass on pushed revision with all CI jobs green"
+invalidation_conditions:
+  - "Legal review requires a different representative-appointment evidence model (EF-14)"
+status: DONE

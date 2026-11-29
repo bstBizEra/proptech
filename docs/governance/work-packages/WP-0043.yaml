@@ -1,0 +1,50 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0043
+stage: 8
+objective: "Find where the intermittent web E2E stall happens: in the browser, in the web server's BFF (including its sign-in token step), or in the API."
+outcome: "The next time the admin claims-review check stalls, CI shows the browser timeline for the click that loads the deed review, every BFF request that started and never finished or was slow, the time each spent in the token step, and the matching API lines."
+problem: "Run 42177518968 (6ee06fa): admin-assets.spec.ts:62 failed one step later than before. The claims queue rendered and the Review click worked, but the deed review and case file stayed on 'Loading…' for 5 s, and no WP-0040 error appeared, so the requests were still pending. The API reported nothing unfinished or slow, and its lines for that window fell outside the printed tail. The browser trace covered only the earlier step, and the BFF logs nothing per request. Fifth CI occurrence of the family (runs 42060469359, 42068281583, 42103714853, 42153813362, 42177518968)."
+scope:
+  in:
+    - "apps/web/lib/bff/requestLog.ts: with PROPTECH_REQUEST_LOG=1, a BFF start line and end line per request in the API log's format, adding auth=<ms> (session/token step, where a Keycloak refresh happens); path only; off by default"
+    - "BFF route wraps its handler with the log and times the token step"
+    - ".github/scripts/unfinished_requests.py: optional label; CI runs it on the BFF log too, prints the admin claim-review lines from both logs, and keeps BFF lines out of the plain web.log tail"
+    - "admin-assets.spec.ts:62: the deed-review expectation after the Review click runs inside the browser trace; watched testids add deed-review-, case- and load-error"
+    - "tests: requestLog.test.ts 3 (off by default; start/end format with token time; ERR end line on a throw); test_request_log.py +1 (script reads BFF lines)"
+  out:
+    - "Fixing the stall itself (cause unknown; this round gathers evidence)"
+    - "Logging in production (PROPTECH_REQUEST_LOG is set only in CI)"
+requirements: ["NFR-REL-01"]
+risks:
+  - "RISK: log volume - mitigated: off unless PROPTECH_REQUEST_LOG=1, CI only; two short lines per request"
+  - "RISK: logging sensitive data - mitigated: method, path, status and timings only; tested format"
+authority:
+  risk_class: R1
+  grant: "Operator decision 2026-11-06: 'Trace the click step + one run'. Test, CI and opt-in logging only; no behaviour change."
+  protected_surfaces_touched: ["CI workflow (web-e2e failure output)", "web BFF route (opt-in logging)"]
+roles:
+  proposer: "SRE / Operations Agent (this runtime)"
+  implementer: "Implementation Agent (this runtime)"
+  reviewer: "Deterministic gates: web unit 24, request-log script 3, typecheck, web E2E 77/77 locally with the log on (1752 BFF lines, 0 unfinished, 0 slow)"
+  verifier: "CI on the pushed revision"
+  conflict_analysis: "Single runtime; CI is the independent check."
+dependencies:
+  - ref: "WP-0038 trace and API request log; WP-0039 BFF deadline; WP-0040 load errors"
+    status: MET
+budget:
+  closure_note: "2026-11-06: closed: completion condition met by run 42269436197 on 7a237c0, all jobs green (BFF request log on in CI; logging and trace delivered, unit-tested and exercised locally). The stall did not recur in this run, so its cause is still unknown: the evidence stays in place, and the failure-path output is first exercised in CI by the next occurrence. Not a fix."
+  timebox: "one round"
+  retry_limit: 1
+  circuit_breaker: "One CI run approved; the result is reported whatever it is; no further run without the operator"
+acceptance_criteria:
+  - "With the log on, every BFF request has a start and an end line with status, total and token-step time"
+  - "On a Web E2E failure, CI prints unfinished and slow BFF requests next to the API's"
+  - "The Review-click step of admin-assets.spec.ts:62 is traced"
+evidence_obligations:
+  - "ROUND-0040; CI run id; the stall's evidence if it recurs"
+rollback: "git revert"
+completion_conditions:
+  - "Acceptance criteria pass on the pushed revision with all CI jobs green, or the stall recurs and its evidence is recorded"
+invalidation_conditions:
+  - "A change to the BFF route that bypasses the logged wrapper"
+status: DONE

@@ -1,0 +1,169 @@
+{
+  "realm": "proptech",
+  "users": [
+    {
+      "username": "noy.test",
+      "enabled": true,
+      "email": "noy.test@example.invalid",
+      "emailVerified": true,
+      "firstName": "Noy",
+      "lastName": "Test",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${PROPTECH_DEV_USER_PASSWORD}",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "default-roles-proptech"
+      ]
+    },
+    {
+      "username": "unverified.test",
+      "enabled": true,
+      "email": "unverified.test@example.invalid",
+      "emailVerified": false,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${PROPTECH_DEV_USER_PASSWORD}",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "default-roles-proptech"
+      ],
+      "firstName": "Test",
+      "lastName": "User"
+    },
+    {
+      "username": "lockout.test",
+      "enabled": true,
+      "email": "lockout.test@example.invalid",
+      "emailVerified": true,
+      "firstName": "Lockout",
+      "lastName": "Test",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${PROPTECH_DEV_USER_PASSWORD}",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "default-roles-proptech"
+      ]
+    },
+    {
+      "username": "somchai.test",
+      "enabled": true,
+      "email": "somchai.test@example.invalid",
+      "emailVerified": true,
+      "firstName": "Somchai",
+      "lastName": "Test",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${PROPTECH_DEV_USER_PASSWORD}",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "default-roles-proptech"
+      ]
+    },
+    {
+      "username": "admin.test",
+      "enabled": true,
+      "email": "admin.test@example.invalid",
+      "emailVerified": true,
+      "firstName": "Admin",
+      "lastName": "Test",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${PROPTECH_DEV_USER_PASSWORD}",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "default-roles-proptech",
+        "platform_admin"
+      ]
+    },
+    {
+      "username": "admin2.test",
+      "enabled": true,
+      "email": "admin2.test@example.invalid",
+      "emailVerified": true,
+      "firstName": "Admin",
+      "lastName": "Test Two",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${PROPTECH_DEV_USER_PASSWORD}",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "default-roles-proptech",
+        "platform_admin"
+      ]
+    },
+    {
+      "username": "valuer.test",
+      "enabled": true,
+      "email": "valuer.test@example.invalid",
+      "emailVerified": true,
+      "firstName": "Valuer",
+      "lastName": "Test",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${PROPTECH_DEV_USER_PASSWORD}",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "default-roles-proptech"
+      ]
+    },
+    {
+      "username": "analyst.test",
+      "enabled": true,
+      "email": "analyst.test@example.invalid",
+      "emailVerified": true,
+      "firstName": "Analyst",
+      "lastName": "Test",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${PROPTECH_DEV_USER_PASSWORD}",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "default-roles-proptech"
+      ]
+    },
+    {
+      "username": "candidate.test",
+      "enabled": true,
+      "email": "candidate.test@example.invalid",
+      "emailVerified": true,
+      "firstName": "Candidate",
+      "lastName": "Test",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${PROPTECH_DEV_USER_PASSWORD}",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "default-roles-proptech"
+      ]
+    }
+  ]
+}

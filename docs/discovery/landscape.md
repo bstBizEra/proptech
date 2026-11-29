@@ -35,7 +35,7 @@ fabricated here.
 | System | Direction | Status |
 | --- | --- | --- |
 | Identity provider | inbound auth | Open decision **C-2** (Stage 4): TF-001 assumed bOPEN OIDC; mandate §16 re-opened it. Candidates: bOPEN OIDC, self-hosted OIDC (e.g. Keycloak-class), or Release-1-local auth with OIDC-ready seams. Decision needs no external fact — architecture ballot at Stage 4 |
-| Object storage (S3-compatible) | internal | Frozen `[TF-001]`; local MinIO verified |
+| Object storage (S3-compatible) | internal | Frozen `[TF-001]`; SeaweedFS 4.48 in dev/CI (MinIO image withdrawn from Docker Hub, Round 13); production provider open |
 | Market-data sources | inbound (R2+) | Per-source rights gate (EF-03) |
 | Institutional consumers (MFI/bank APIs) | outbound (R3 era) | EF-04; design keeps API-first contracts so this is additive |
 | Government registry | none | Assumed absent (EF-05) |

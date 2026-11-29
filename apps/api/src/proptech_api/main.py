@@ -1,14 +1,51 @@
 """PropTech API entrypoint (TF-001 §2: Python + FastAPI).
 
-Release-1 slice 1 exposes only a health probe. Domain routes arrive with their
-modules under /api/v1/ (TF-001 §8).
+Domain routes are mounted per module under /api/v1/ (TF-001 §8).
 """
+
+import os
 
 from fastapi import FastAPI
 
+from proptech_api.asset.admin import router as asset_admin_router
+from proptech_api.asset.requests import router as asset_requests_router
+from proptech_api.asset.router import router as asset_router
+from proptech_api.customer.invitations import router as invitations_router
+from proptech_api.customer.router import router as customer_router
+from proptech_api.evidence.router import router as evidence_router
+from proptech_api.identity.router import router as identity_router
+from proptech_api.reference.router import router as reference_router
 from proptech_api.valuation_engine.engine import MODEL_VERSION
+from proptech_api.valuation.market import router as market_admin_router
+from proptech_api.valuation.review import router as review_admin_router
+from proptech_api.valuation.router import admin_router as valuation_admin_router, router as valuation_router
+from proptech_api.contact.router import router as contact_router
+from proptech_api.notifications.router import router as notifications_router
+from proptech_api.ocr.router import router as ocr_router
+from proptech_api.staff.router import router as staff_router
+from proptech_api.reference.admin import router as reference_admin_router
+from proptech_api.observability.request_log import RequestLog
 
-app = FastAPI(title="PropTech Asset Evaluation API", version="0.1.0")
+app = FastAPI(title="PropTech Asset Evaluation API", version="0.11.0")
+if os.environ.get("PROPTECH_REQUEST_LOG") == "1":       # CI evidence: which requests arrived and which never ended
+    app.add_middleware(RequestLog)
+app.include_router(reference_router)
+app.include_router(identity_router)
+app.include_router(customer_router)
+app.include_router(invitations_router)
+app.include_router(evidence_router)
+app.include_router(asset_router)
+app.include_router(asset_requests_router)
+app.include_router(asset_admin_router)
+app.include_router(valuation_router)
+app.include_router(valuation_admin_router)
+app.include_router(market_admin_router)
+app.include_router(review_admin_router)
+app.include_router(notifications_router)
+app.include_router(staff_router)
+app.include_router(reference_admin_router)
+app.include_router(ocr_router)
+app.include_router(contact_router)
 
 
 @app.get("/health")

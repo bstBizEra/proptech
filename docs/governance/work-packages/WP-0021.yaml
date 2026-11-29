@@ -1,0 +1,65 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0021
+stage: 8
+objective: "VS-2 indicative valuation on verified assets: persist market price evidence with maker-checker verification, zone datasets bound by digest, and immutable evaluations that bind every input, version and digest the WP-0008 engine produces — with result presentation and the bilingual indicative-only notice."
+outcome: "A customer whose relationship and deed (identity, location, area) are verified answers six site questions and receives an indicative land value, its range and confidence, how it was calculated, its limitations and a reproducibility check — or, where an automated figure would be a guess, a review outcome with no figure. Analysts record and cross-verify the price evidence behind it."
+problem: "The valuation engine was verified only as pure code (WP-0008); no price evidence, dataset or valuation could be stored, shown or audited. Operator directive 2026-10-28: 'start the VS-2 valuation on verified assets'."
+scope:
+  in:
+    - "database/migrations/versions/0009_indicative_valuation.py (price_observation with maker≠checker, decide-once trigger, listing redaction gate; market_dataset and evaluation immutable; PRICE_OBSERVATION evidence subject; MARKET_EVIDENCE document type)"
+    - "apps/api/src/proptech_api/valuation/market.py (analyst price API, decision, zone preview, dataset build/store) and router.py (eligibility, request, list, detail, admin review list)"
+    - "apps/api/tests/test_valuation_db.py (20); contract + api-client + i18n (Lao and English)"
+    - "apps/web: ValuationPanel on the asset page, /valuations/[id] and /admin/valuations/[id], /admin/market, review queue on /admin"
+    - "apps/web/e2e/valuation.spec.ts (6); dev realm user analyst.test (second platform_admin for maker-checker)"
+  out:
+    - "Professional review workflow for REVIEW_REQUIRED evaluations (listed for reviewers; decision flow next)"
+    - "Building valuation (EF-11 replacement-cost table absent → review)"
+    - "User price contributions (FR-MKT-06, P2); mobile valuation screens; PDF export"
+    - "Ratification of PROPOSED method parameters (C-6, operator) — results carry the PROPOSED_METHOD_PARAMETERS limitation"
+requirements: ["FR-VAL-02", "FR-VAL-03", "FR-VAL-04", "FR-VAL-05", "FR-VAL-07", "FR-VAL-08", "FR-VAL-10", "FR-MKT-01", "FR-MKT-02", "FR-MKT-03", "FR-MKT-04", "FR-MKT-05", "FR-AUD-01", "NFR-SEC-02", "NFR-I18-01", "AB-03", "AB-07", "AB-08", "AB-09", "AB-10"]
+risks:
+  - "RISK: valuation on unverified facts — mitigated: requires VERIFIED relationship and VERIFIED TITLE_IDENTITY, LOCATION, PARCEL_REGISTRY (mutation-tested)"
+  - "RISK: insider reference-price manipulation (AB-08) — mitigated: maker ≠ checker in API and DB, decided once, cited scan-clean evidence, audited"
+  - "RISK: price poisoning (AB-09) — mitigated: one normalised contributor = one vote; unconfirmed listings excluded"
+  - "RISK: misrepresentation as an official appraisal (AB-07) — mitigated: bilingual notice on every result and review surface; Lao wording pending TCP-C3"
+  - "RISK: PROPOSED parameters (C-6) — results labelled; Stage 9 acceptance blocked until ratified"
+authority:
+  risk_class: R2
+  grant: "Operator directive 2026-10-28; additive, reversible schema (downgrade tested); no production activation; valuation methodology unchanged (RS-MVP-1.0, MKT-R1-1.0 as verified in WP-0008)"
+  protected_surfaces_touched: ["valuation records (new, immutable)", "evidence subject authorization (PRICE_OBSERVATION: analysts only)", "dev identity realm (one dev/CI-only user added)"]
+roles:
+  proposer: "Product Strategist + Valuation Science Agent (this runtime)"
+  implementer: "Implementation Agents — API, web (this runtime)"
+  reviewer: "Deterministic gates: 15/15 mutants killed, hand-derived expected values, full API + E2E regression"
+  verifier: "CI db-tests, clients and web-e2e on the pushed revision"
+  conflict_analysis: "Single runtime; no methodology parameter was changed (engine and rulesets are WP-0008's, verified by golden vectors); R2 independence comes from mutation testing of every new control, DB-level constraints and CI on the exact pushed revision. Model promotion to production remains R3 and is not part of this WP."
+dependencies:
+  - ref: "WP-0008 valuation engine, criteria and market aggregation"
+    status: MET
+  - ref: "WP-0017 asset/title model and field verification"
+    status: MET
+  - ref: "WP-0016 evidence layer"
+    status: MET
+  - ref: "C-6 ratification of PROPOSED parameters (gates Stage 9 acceptance, not this build)"
+    status: PENDING
+budget:
+  timebox: "one advancement round"
+  retry_limit: 3
+  circuit_breaker: "Any figure issued on unverified facts, or any mutable evaluation, aborts merge"
+acceptance_criteria:
+  - "Eligibility lists exactly what is missing; a valuation is refused (409 NOT_ELIGIBLE) until relationship and deed domains are verified"
+  - "An issued valuation reproduces the hand-derived figures (900 m² × 1.10M × 1.10 = 1,089,000,000 LAK; range 990M–1,188M; MEDIUM) and binds snapshot, criteria, rulesets, dataset digest, input/result digests"
+  - "Recomputing from stored inputs is identical; tampering with a stored input is reported"
+  - "Evaluations and datasets cannot be updated or deleted; a new one supersedes the previous; the first figure never changes"
+  - "Insufficient evidence, adjustments outside the guard band and buildings go to review with no figure (DB-enforced)"
+  - "Prices: maker ≠ checker (API + DB), decided once, verify needs cited scan-clean evidence on the same price; listings need URL + redaction confirmation; unconfirmed listings never count; one contributor one vote"
+  - "Valuations are visible only to the requesting party and reviewers; requests are bounded per day; every result shows the Lao and English notice"
+evidence_obligations:
+  - "ROUND-0018 totals; mutation results; screenshots; CI run ids"
+rollback: "alembic downgrade 0008 (tested) + git revert"
+completion_conditions:
+  - "Acceptance criteria pass on pushed revision with all CI jobs green"
+invalidation_conditions:
+  - "Any change to RS-MVP-1.0, MKT-R1-1.0 or the engine (methodology change: new versions, new golden vectors)"
+  - "Change to asset/title verification semantics"
+status: DONE

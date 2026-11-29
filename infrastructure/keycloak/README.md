@@ -1,0 +1,22 @@
+# Identity provider (Keycloak) — reference OIDC IdP for development and test
+
+Governed by [ADR-0001](../../docs/adr/ADR-0001-identity-oidc.md). PropTech is a
+**standards-based OIDC relying party / resource server**; Keycloak is the reference
+IdP used in development, CI and the pilot unless the operator selects another
+production IdP (the code is provider-neutral: issuer, audience and client ids are config).
+
+| Path | Loaded where | Contents |
+| --- | --- | --- |
+| `realm/proptech-realm.json` | every environment | realm `proptech`: clients `proptech-web` (confidential BFF, PKCE S256) and `proptech-mobile` (public, PKCE S256), audience `proptech-api`, flat `roles` claim, brute-force lockout 5 failures / 15 min (FR-REG-04), password policy, 5-min access tokens, refresh-token rotation |
+| `dev/proptech-users-0.json` | **dev and CI only — never production** | test users: `noy.test` and `somchai.test` (verified customers), `unverified.test` (unverified), `lockout.test` (brute-force test), `admin.test` and `admin2.test` (`platform_admin`; two, so staff-role grants can be proposed by one and approved by the other), `valuer.test` and `analyst.test` (plain accounts: they become valuation officers through a grant in PropTech, which the web E2E global setup makes — the identity provider's `valuation_officer` claim is ignored since WP-0031), `candidate.test` (plain account the staff-roles E2E proposes, approves and revokes) |
+
+Secrets are **never** in these files: Keycloak substitutes `${ENV}` placeholders at
+import time. Required variables: `PROPTECH_WEB_CLIENT_SECRET`, `PROPTECH_WEB_ORIGIN`
+(e.g. `http://localhost:3000`), and for dev users `PROPTECH_DEV_USER_PASSWORD`.
+
+Login theme: `themes/proptech` (WP-0032) gives the sign-in pages in Lao (default) and English. Mount it at
+`/opt/keycloak/themes/proptech` (compose and CI do). Messages are in `themes/proptech/login/messages/`;
+`themes/reference/` holds the English originals the tests compare against — regenerate it when upgrading Keycloak.
+
+Production gaps tracked in ADR-0001: SMS OTP for Lao
+mobile numbers (EF-08), SMTP for email verification, Keycloak on PostgreSQL with HA.

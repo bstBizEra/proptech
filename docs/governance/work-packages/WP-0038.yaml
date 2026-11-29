@@ -1,0 +1,57 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0038
+stage: 8
+objective: "Make 'Use my location' always end visibly on web and mobile, and get the Android CI GPS step green within two CI iterations."
+outcome: "A person who taps 'Use my location' gets either a suggestion or a clear Lao/English message (location off, no fix in time, permission refused) within about 20 seconds - never a screen that silently waits - and the Android emulator leg proves the GPS path on a real Android runtime."
+problem: "WP-0027 stopped at its circuit breaker (run 42063588416): on the emulator the app received no position within 60 s after 'Use my location' - no request, no error, no crash. Root cause in the app: mobile asked expo-location for a 'Balanced' fix (network location, which may never answer where there is only GPS - an emulator, or a phone with weak mobile data in rural Laos) with no time limit, and an exception (location off) was unhandled; on the web, a geolocation failure was sent as LOCATE_FAILED for a non-existent point, which the shared picker ignores, so a refused or failed request also showed nothing. Operator decision 2026-11-05: 'New GPS task, 2 tries'."
+scope:
+  in:
+    - "packages/api-client picker: POSITION_REQUESTED / POSITION_FAILED (LOCATION_DENIED | NO_POSITION); awaitingPosition; a map tap made meanwhile wins"
+    - "apps/mobile src/devicePosition.ts: permission → recent cached fix (≤ 2 min, ≤ 200 m) → fresh High-accuracy fix with a 20 s limit; screen dispatches the new actions"
+    - "apps/web LocationPicker: getCurrentPosition with enableHighAccuracy, 20 s timeout, 2 min maximumAge; permission → LOCATION_DENIED, else NO_POSITION"
+    - "i18n: noPosition, locationDenied (Lao + English)"
+    - "Android smoke step 2: switch location on (cmd location set-location-enabled true), seed the fix before the tap, report the app's own error text; evidence: app-only logcat (--pid), dumpsys location, view dump up to 20 kB"
+    - "tests: picker +5, devicePosition 6, mobile screen +2, web E2E +1 (desktop and mobile-web), driver unchanged 6"
+    - "apps/mobile AuthProvider (operator-approved 2026-11-06, iteration 7): identity-provider discovery with a 10 s deadline; on failure signed out with auth-unavailable (Lao + English), Sign in retries discovery, stored refresh token kept; auth tests +3"
+  out:
+    - "Background or continuous location"
+    - "Other Android smoke steps beyond GPS (account, deep link) — they run after step 2 and are verified by the same leg"
+requirements: ["FR-PRO-01", "NFR-I18-01", "TCP-C1"]
+risks:
+  - "RISK: a cached fix is stale or coarse - mitigated: at most 2 minutes old and 200 m accuracy; the suggestion is still only a suggestion the person accepts"
+  - "RISK: High accuracy drains battery - mitigated: a single request, only on tap, bounded to 20 s"
+  - "RISK: emulator location settings differ by image - mitigated: explicit cmd location set-location-enabled; dumpsys location captured on failure"
+authority:
+  risk_class: R1
+  grant: "Operator decision 2026-11-05 ('New GPS task, 2 tries' - option 1 offered after WP-0027 stopped). Client behaviour change in failure paths and CI test steps; no API, schema or permission change."
+  protected_surfaces_touched: ["shared picker state (packages/api-client)", "web and mobile location pickers", "CI android-e2e smoke"]
+roles:
+  proposer: "SRE / Operations Agent + UX and Service Designer (this runtime)"
+  implementer: "Implementation Agents - shared state, mobile, web, CI (this runtime)"
+  reviewer: "Deterministic gates: unit tests and 8/8 mutants; full web E2E 74/74; mobile 77"
+  verifier: "CI android-e2e on the pushed revision (the only place the emulator runs)"
+  conflict_analysis: "Single runtime; the device verdict comes from CI."
+dependencies:
+  - ref: "WP-0027 Android leg (build, boot, install, launch proven in run 42063588416)"
+    status: BLOCKED
+  - ref: "Operator decision on the GPS step"
+    status: MET
+budget:
+  closure_note: "2026-11-06: closed. run 42147234451 on a2fd035 (2026-11-06): API, DB, Clients, Web E2E and Android emulator all green; Android smoke 5/5. The objective said two CI iterations; it took seven, each beyond the second approved by the operator and recorded in ROUND-0035 (two test-driver defects, one starved-emulator miss handled by a person-like retry, one app defect fixed: identity-provider discovery without deadline)."
+  timebox: "one advancement round"
+  retry_limit: 7
+  extension_note: "Operator decision 2026-11-05: after iteration 2 met the GPS goal (run 42074747027) and failed one step later on a test defect (smoke never tapped Confirm), one more run approved. Iteration 3 (run 42093087033) failed on a second test defect (record checked before it was scrolled into view); the operator approved one more run. Iteration 4 (run 42097502116) failed at GPS: the starved emulator gave no fix inside the app's 20 s timeout and the test did not retry; the operator approved a retry like a person's (tap again, at most 3) and one more run. Iteration 5 (run 42103714853) passed launch and GPS (first try) and failed at the record check on a driver parsing defect (single-quoted uiautomator values); the operator approved one more run with the fix and an /admin browser timeline. Iteration 6 (run 42109882640) passed steps 1-3 and Web E2E, and failed at the account screen on an app defect (identity-provider discovery without deadline or visible failure: endless spinner); the operator approved the app fix (discovery deadline, unavailable message, retry, refresh token kept) and one more run. No further run without the operator."
+  circuit_breaker: "At most 2 CI iterations of android-e2e for the GPS step; if the second fails, stop and report with the captured location-service evidence. No skipping or weakening of the step."
+acceptance_criteria:
+  - "Mobile: 'Use my location' ends in a suggestion, or within 20 s in a Lao/English message for location off/no fix, or immediately for a refused permission"
+  - "Web: the same, using the browser's geolocation; a refused permission shows the message (E2E)"
+  - "A map tap made while waiting is never overwritten by a late position failure"
+  - "android-e2e smoke step 2 passes: the emulator's GPS fix at Vientiane is suggested as Vientiane Capital"
+evidence_obligations:
+  - "ROUND-0035; CI run ids; mutation results"
+rollback: "git revert"
+completion_conditions:
+  - "android-e2e green on the pushed revision with every other job green; then WP-0027 can close"
+invalidation_conditions:
+  - "A change to how either client obtains the device position"
+status: DONE

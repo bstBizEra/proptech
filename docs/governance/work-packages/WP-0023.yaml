@@ -1,0 +1,56 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0023
+stage: 8
+objective: "Mobile valuation screens: the valuation panel on an asset (what is missing, the six site questions, request, history) and the result screen (figure or reason for none, inputs, adjustments, limitations, versions, bilingual notice) — on the APIs delivered in WP-0021 and WP-0022."
+outcome: "A customer on Android or iOS sees why an asset cannot be valued yet, requests an indicative valuation once it can, and reads every result — automated, reviewed or declined — with the same content, rules and notice as the web."
+problem: "Valuation was web-only; most Lao users are mobile-first. Operator directive 2026-10-28: 'start the mobile valuation screens'."
+scope:
+  in:
+    - "packages/api-client: valuationEligibility, valuations, requestValuation (currency defaults to LAK), valuation on the native client; money() moved from the web and shared; unit tests"
+    - "apps/mobile: ValuationPanel (embedded in AssetScreen once a deed exists), ValuationScreen, route app/valuations/[id]"
+    - "apps/mobile/__tests__/valuation.test.tsx (10)"
+  out:
+    - "Reviewer workbench on mobile (reviewers work on web)"
+    - "Offline caching or PDF export of a result"
+    - "New i18n keys — the web catalog already covers every label"
+requirements: ["FR-VAL-04", "FR-VAL-10", "FR-VAL-02", "NFR-I18-01", "NFR-SEC-02"]
+risks:
+  - "RISK: client gates (all six answers before request, no figure on a non-ISSUED result) are conveniences — the API and DB rules (WP-0021/0022, mutation-tested) are the controls"
+  - "RISK: presentation drift between web and mobile — mitigated: one shared client and money() formatter, same i18n keys, same testids"
+  - "RISK: the bilingual indicative-only notice (Mandate §4.2) omitted on a phone — mitigated: rendered on every result in both languages, pinned by mutants"
+authority:
+  risk_class: R1
+  grant: "Operator directive 2026-10-28; client-only change on existing, tested APIs; no schema, contract or authorization change"
+  protected_surfaces_touched: ["web money formatting (moved to the shared package — web E2E regression)", "mobile asset detail (panel added)"]
+roles:
+  proposer: "Product Strategist + UX and Service Designer (this runtime)"
+  implementer: "Implementation Agents — mobile, shared client (this runtime)"
+  reviewer: "Deterministic gates: typecheck, unit/screen tests, 14/14 mutants killed, live smoke, web E2E regression"
+  verifier: "CI clients (typecheck, unit tests, contract drift, web build, mobile bundles) and web-e2e on the pushed revision"
+  conflict_analysis: "Single runtime; no new control is introduced — every rule shown on mobile is enforced by the API and was mutation-tested in WP-0021/0022."
+dependencies:
+  - ref: "WP-0021 VS-2 valuation API"
+    status: MET
+  - ref: "WP-0022 professional review results"
+    status: MET
+  - ref: "WP-0020 mobile asset screens"
+    status: MET
+budget:
+  timebox: "one advancement round"
+  retry_limit: 3
+  circuit_breaker: "Any web regression from the shared money() formatter aborts merge"
+acceptance_criteria:
+  - "Blocked asset: the panel lists each missing condition once (across parties) and offers no request"
+  - "Eligible asset: the six site questions as choices; request only when all six are answered; more than one eligible party → explicit choice; success opens the result; refusal shows its reason and stays"
+  - "History lists every earlier result newest first, with figure and confidence only when ISSUED, otherwise the outcome; reviewed results labelled; superseded results marked"
+  - "Result: figure, range and confidence only when ISSUED; otherwise outcome and reason; inputs, zone, adjustments with rates, limitations, reproducibility flag and versions; the indicative-only notice in Lao and English on every result"
+  - "Someone else's or a missing result is a plain 404"
+  - "Web E2E unchanged; Android and iOS bundles build"
+evidence_obligations:
+  - "ROUND-0020 totals; mutation results; live smoke; CI run ids"
+rollback: "git revert (client-only)"
+completion_conditions:
+  - "Acceptance criteria pass on pushed revision with all CI jobs green"
+invalidation_conditions:
+  - "Change to the eligibility, valuation or evaluation API contract without updating the shared client"
+status: DONE

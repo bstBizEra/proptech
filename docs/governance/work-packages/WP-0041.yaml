@@ -1,0 +1,55 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0041
+stage: 8
+objective: "Seed every Lao district with its official Lao name from the national boundary data set, so Lao-language users see ໂຂງ instead of 'Khong (EN)'."
+outcome: "All 148 seeded districts carry the Lao name published in OCHA COD-AB cod-ab-lao v01 (source: National Geographic Department), loaded as name_lo with verification_status UNVERIFIED; the Lao web and mobile pickers, addresses and admin screens show Lao district names; the 18 provinces' Lao names and codes are corroborated against the same source."
+problem: "The district seed (geoBoundaries mirror of the NGD 2019 boundaries) has English names only, so every Lao-language district label fell back to English with an '(EN)' marker (e.g. 'Xaysetha (EN)' on the Android picker; 'Khong (EN)' throughout the web E2E). RN-0002 §4 recorded the gap and named the fix: the COD-AB full release, which has Lao-script fields (EF-12, partial)."
+scope:
+  in:
+    - "Source: OCHA COD-AB 'cod-ab-lao' v01 via HDX (data.humdata.org, added to this session's environment allowlist with the operator's approval), lao_admin_boundaries.xlsx (40,603 bytes, sha256 4b657ffd647d607d96895b19a92d4cef42ac5e8153b5c22b2a4a6175fcef6ded), sheet lao_admin2 (adm2_name1, lang1 = lo); CC BY 3.0 IGO, the same licence and source (NGD) as the boundaries"
+    - "database/seed/add_codab_names.py: spatial match (COD-AB centre point inside exactly one seed polygon, or within 0.02 degrees), one-to-one 148/148, English-name agreement >= 0.8 per pair, one COD-AB province per seed province; any failure stops the build; Lao spelling kept, only the 'ມ. ' (ເມືອງ) prefix removed; codab_pcode kept as provenance, not loaded"
+    - "database/seed/geo/lao-districts-ngd-2019.geojson regenerated: name_lo, codab_pcode and name_lo_source added; geometry and existing properties byte-identical; SHA256SUMS updated"
+    - "loaders.load_admin_seed inserts district name_lo when the seed carries it; rows stay UNVERIFIED (verification through the WP-0033 maker-checker workflow)"
+    - "database/seed/geo/lao-provinces.json provenance: name_lo and province_code marked CORROBORATED (18/18 equal COD-AB adm1_name1 / adm1_pcode); data unchanged"
+    - "tests: test_reference_geo +2 (all 148 named in Lao script, distinct per province, spot checks; provenance recorded), loader mutant caught; test_reference_admin_db adapted (corrections now start from the seeded name); E2E labels updated to the official names (ໂຂງ, ໄຊເສດຖາ; Sangthong correction starts from ສັງທອງ)"
+  out:
+    - "Loading COD-AB district pcodes as district_code (title-ID parsing reconciliation stays EF-12)"
+    - "Existing databases: ON CONFLICT keeps already-loaded districts unchanged; names reach them only through the governed reference-data workflow"
+    - "Village names (no licensed village list yet, EF-12)"
+    - "Native-speaker review of the names (TCP-C3)"
+requirements: ["NFR-I18-01", "FR-AUD-02", "EC-03", "NFR-DQ-01"]
+risks:
+  - "RISK: a district gets another district's Lao name - mitigated: spatial one-to-one match plus English-name agreement on every pair and province consistency; the build stops on any mismatch; spot checks in tests (Xaysetha ໄຊເສດຖາ, Khong ໂຂງ, Chanthabuly ຈັນທະບູລີ)"
+  - "RISK: the source names are outdated or differ from MoHA usage - mitigated: rows stay UNVERIFIED and are corrected and verified through the maker-checker workflow; the source and its digest are recorded on every seed load"
+authority:
+  risk_class: R2
+  grant: "Operator directive 2026-11-06 'start the Lao district names in the CI seed'; operator approved the environment allowlist change for data.humdata.org. Reference data stays UNVERIFIED; no schema or permission change."
+  protected_surfaces_touched: ["reference-data seed (database/seed/geo)", "reference loader", "session environment network allowlist (operator-approved)"]
+roles:
+  proposer: "Data Architect (RN-0002 §4 gap) (this runtime)"
+  implementer: "Implementation Agent (this runtime)"
+  reviewer: "Deterministic gates: builder guards (148/148 one-to-one, name agreement, province consistency); 2 new seed tests with the loader mutant caught; API 543; web E2E 77/77"
+  verifier: "CI on the pushed revision (db-tests SHA256SUMS check and seed tests, web E2E, Android)"
+  conflict_analysis: "Single runtime; CI and the published source are the independent checks."
+dependencies:
+  - ref: "WP-0010 geo seed; WP-0033 reference-data administration"
+    status: MET
+budget:
+  closure_note: "2026-11-06: closed: completion condition met by run 42269436197 on 7a237c0 (contains 6684f2b): API, DB (seed checksums incl. name_lo), Clients, Web E2E 77/77 and Android all green. The run on 6684f2b itself had every job green except Android, which failed on emulator starvation (environmental, fixed by WP-0042); the Lao district rendered on the device there (ໄຊເສດຖາ). Lao names stay UNVERIFIED until native-speaker / maker-checker review."
+  timebox: "one round"
+  retry_limit: 2
+  circuit_breaker: "Any builder guard failure stops the round without writing names; two CI failures caused by this change stop the WP and report"
+acceptance_criteria:
+  - "All 148 seeded districts have a Lao-script name_lo from COD-AB, distinct within each province, loaded UNVERIFIED"
+  - "Geometry and existing seed properties are unchanged"
+  - "The seed records its Lao-name source and digest"
+  - "Lao-language pickers show the official names (no '(EN)' fallback for districts)"
+  - "All CI jobs green on the pushed revision"
+evidence_obligations:
+  - "ROUND-0038; source digest; match report; CI run id"
+rollback: "git revert (the seed returns to English-only districts)"
+completion_conditions:
+  - "Acceptance criteria pass on the pushed revision with all CI jobs green"
+invalidation_conditions:
+  - "A new COD-AB release or a change to the district seed geometry (rerun add_codab_names.py)"
+status: DONE

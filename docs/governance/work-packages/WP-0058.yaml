@@ -1,0 +1,54 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0058
+stage: 8
+objective: "Fix the four important findings of the pre-merge review of bstBizEra/proptech#1 before it is merged into main."
+outcome: "Local Windows services are reachable only from the developer's own machine; a mistyped date stops the save instead of being stored as blank; contact messages are deleted on schedule as the privacy notice promises; one network source can no longer exhaust the contact channel."
+problem: "The operator asked for a review before merging PR #1 (Rule 14: main needs a review first). The code review (high effort, 2026-11-29) reported four important findings: (1) docker-compose.windows.yml published Redis, OCR, ClamAV, S3, OTel, Postgres and Keycloak on all interfaces; (2) DateInput and the mobile DateField handed an impossible date to the form as \"\", so optional deed dates were saved as blank; (3) expired contact messages were deleted only when a new message arrived; (4) the site-wide contact budget (60/hour) let one client lock the channel."
+scope:
+  in:
+    - "infrastructure/compose/docker-compose.windows.yml: every published port bound to 127.0.0.1"
+    - "packages/api-client/src/dates.ts: dateBoxValue (ISO, empty, or the typed text when not a real date) with unit tests; apps/web/components/DateInput.tsx and apps/mobile/src/ui.tsx (DateField) use it, so the API refuses an impossible date (422, 'check the highlighted fields') instead of storing a blank"
+    - "apps/api/src/proptech_api/contact/purge.py: purge_expired and a daily job (python -m proptech_api.contact.purge); the API also purges on every send and inbox read"
+    - "apps/api/src/proptech_api/contact/router.py: per-source budget (5 per hour, rightmost X-Forwarded-For entry, kept in memory only, no address stored); site-wide backstop raised to 300 per hour; per-sender daily budget unchanged"
+    - "apps/api/tests/test_contact_db.py: per-source limit, spoofed first hop, no address column, purge job and inbox-read purge; budget reset between tests"
+    - "README.md: the purge job and the edge-proxy requirement for the per-source limit"
+  out:
+    - "The two minor review findings (spam-trap field name, printing unrevealed sections)"
+    - "Scheduling the purge job in a production environment (no production environment yet; documented in README)"
+    - "A challenge (captcha) on the Contact page"
+requirements: []
+risks:
+  - "RISK: per-source limit dodged by a client that reaches the web server directly and writes its own X-Forwarded-For - production must sit behind an edge proxy that appends the client address (README); the site-wide and per-sender limits still apply"
+  - "RISK: per-source budget is per API worker (in memory) - the same trade-off as the OCR budget; the database-counted limits are shared"
+  - "RISK: 127.0.0.1 binding breaks access from another machine or a VM to the local stack - intended; the stack is local development only"
+authority:
+  risk_class: R1
+  grant: "Operator request 2026-11-29 (this session): fix the four important findings of the PR #1 review before merging. Reversible: git revert."
+  protected_surfaces_touched: ["public unauthenticated endpoint (contact)", "local infrastructure configuration"]
+roles:
+  proposer: "Independent review (code-review skill, high effort) relayed by the Implementation Agent; operator approved the fixes"
+  implementer: "Implementation Agent (this runtime)"
+  reviewer: "Deterministic gates: contact DB tests, full API suite on a fresh database, OpenAPI contract and CI coverage tests, api-client/web/mobile unit tests, web and mobile typecheck, compose config validation"
+  verifier: "CI on the pushed revision"
+  conflict_analysis: "The same runtime ran the review and the fixes; CI and the operator's merge decision stand in for an independent ballot."
+dependencies:
+  - ref: "WP-0047 Windows compose override; WP-0051 dd/mm/yyyy dates; WP-0056 contact channel"
+    status: MET
+budget:
+  timebox: "one round"
+  retry_limit: 1
+  circuit_breaker: "If CI fails because of this change and one fix does not clear it, revert and report"
+acceptance_criteria:
+  - "docker ps shows every bProp+ container port bound to 127.0.0.1"
+  - "An impossible date in any dd/mm/yyyy box is refused by the API and never saved as blank (dateBoxValue tests)"
+  - "purge_expired deletes expired messages; the inbox read also deletes them (DB test)"
+  - "A sixth message from one source within an hour is refused while another source still gets through; no address is stored (DB test)"
+  - "All CI jobs green on the pushed revision"
+evidence_obligations:
+  - "Local test totals; docker ps output; CI run id"
+rollback: "git revert of the WP-0058 commit"
+completion_conditions:
+  - "Acceptance criteria pass on the pushed revision with all CI jobs green"
+invalidation_conditions:
+  - "A client address is stored or logged by the contact endpoint"
+status: IN_PROGRESS

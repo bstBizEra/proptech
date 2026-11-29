@@ -1,0 +1,56 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0049
+stage: 8
+objective: "Everything a user sees says BizProp+: app texts in Lao and English, the sign-in pages, and the mobile app's name, icon, colours and permission prompts; the design system is written down so new screens follow it."
+outcome: "No user-facing 'PropTech' left in the web, mobile, API responses, push titles or sign-in pages; the Keycloak login theme and the mobile app use the WP-0048 palette; DESIGN.md is the reference for new UI."
+problem: "WP-0048 rebranded the web app's look but left the product name 'PropTech' in 22 Lao/English messages, two API error responses, the push notification title, the sign-in page ('PropTech by BST' on Keycloak's default dark artwork and blue), and the mobile app (name, permission prompts, notification channel, generic blue and red, no app icon). The Lao review package was also stale since WP-0047 (CI 'API tests' red on test_lao_review_package)."
+scope:
+  in:
+    - "packages/i18n: 'PropTech' -> 'BizProp+' in 22 Lao and English messages; E2E and mobile tests that quote them"
+    - "apps/api: NO_SUCH_TITLE and title-taken 409 detail texts; push title (notifications/dispatch.py)"
+    - "docs/l10n/lao-review: rebuilt with .github/scripts/build_lao_review.py (fixes test_lao_review_package)"
+    - "DESIGN.md at the repository root: tokens, type, layout, depth, shapes, components, do's and don'ts (impeccable document format)"
+    - "infrastructure/keycloak: realm displayName 'BizProp+' and displayNameHtml; login theme CSS in brand colours with Montserrat (vendored, OFL) beside Noto Sans Lao, the B+ mark, flat card, light and dark"
+    - "apps/mobile: app name, icon (1024 px, kit app-icon style) and Android adaptive icon, permission prompts, notification channel name, palette in ui.tsx and screens, input edge at 3:1, press feedback on buttons and chips"
+  out:
+    - "Identifiers and internal names: proptech_api, la.bst.proptech.dev bundle id, proptech URL scheme and slug (the OIDC redirect depends on it), realm id 'proptech', API title in the frozen OpenAPI contract, ADR/history text"
+    - "Montserrat in the mobile app (needs expo-font and bundled files; separate change)"
+    - "Mobile dark mode (screens hard-code light surfaces today)"
+    - "Native-speaker review of the renamed Lao texts (they enter the existing WP-0044 review package)"
+requirements: []
+risks:
+  - "RISK: Keycloak imports the realm JSON only into a new realm - an existing environment keeps 'PropTech by BST' until displayName/displayNameHtml are set (done on the local dev realm with kcadm; staging/production need the same one-time update)"
+  - "RISK: displayNameHtml is rendered through Keycloak's sanitizer - if it strips the spans, the plain 'BizProp+' text still shows in BizBlue"
+  - "RISK: a renamed message no longer matches an external screenshot or document that quotes the old text - acceptable; product name change is operator-requested"
+authority:
+  risk_class: R1
+  grant: "Operator request 2026-11-29 (this session): 'use BizProp+ branding design', then chose all four surfaces - rename copy, sign-in page, mobile app, design system docs. Reversible: git revert; the local dev realm can be set back with kcadm."
+  protected_surfaces_touched: ["Keycloak realm configuration (display name only)"]
+roles:
+  proposer: "Product Strategist (operator request, relayed)"
+  implementer: "Implementation Agent (this runtime)"
+  reviewer: "Deterministic gates: i18n 3, web 24, mobile 80 tests and both typechecks; API test_lao_review_package + test_login_theme; build_lao_review --check; sign-in page screenshots at 1440 and 390 in light and dark with computed-style checks"
+  verifier: "CI on the pushed revision (API, Clients, Web E2E, Android emulator)"
+  conflict_analysis: "Single runtime; independent ballot not available - tests, screenshots and CI stand in, recorded as such."
+dependencies:
+  - ref: "WP-0048 web brand tokens, fonts and header"
+    status: MET
+budget:
+  timebox: "one round"
+  retry_limit: 1
+  circuit_breaker: "If CI fails because of this change and one fix does not clear it, revert and report"
+acceptance_criteria:
+  - "git grep finds no 'PropTech' in packages/i18n messages, apps/mobile/app.json, the push title or the two API error texts"
+  - "build_lao_review.py --check passes; test_lao_review_package passes"
+  - "Sign-in page shows the B+ mark and BizProp+ wordmark on Stone, BizBlue primary button, no coloured top bar, in light and dark"
+  - "Mobile app builds with the BizProp+ name and icon; no #0f5c8c or #c8102e left in apps/mobile"
+  - "DESIGN.md exists and impeccable context loads it"
+  - "All CI jobs green on the pushed revision"
+evidence_obligations:
+  - "Local test totals above; before/after sign-in screenshots; CI run id on the pushed revision"
+rollback: "git revert of the WP-0049 commit; kcadm update realms/proptech -s displayName='PropTech by BST' -s displayNameHtml= on any environment that was updated"
+completion_conditions:
+  - "Acceptance criteria pass on the pushed revision with all CI jobs green"
+invalidation_conditions:
+  - "A new user-facing text or screen that uses the old product name or hard-codes colours outside the DESIGN.md palette"
+status: IN_PROGRESS

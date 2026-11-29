@@ -1,0 +1,56 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0052
+stage: 8
+objective: "A visitor to BizProp+ understands within one screen what it is (one trusted record per property in Laos, with an indicative value that shows its reasoning), sees how it works and who it serves, and can start registering an asset."
+outcome: "A bilingual (Lao-first) public home page at / with an example valuation sheet, the four steps of a record with real app screens, the checks, the audiences, an information-only investor note, the coming sub-brands and a close; the location picker moves to /locate."
+problem: "The web app's home page (/) was the bare location picker: a first-time visitor had no explanation of BizProp+, its audiences or its boundaries, and no path to registration. The operator asked for a landing page presenting BizProp+ as the property, asset management and investment platform for Laos."
+scope:
+  in:
+    - "apps/web/components/Landing.tsx and app/page.tsx: hero with example valuation sheet (rows explain their source on hover/focus in a live region; rows settle once, none under reduced motion), how it works (4 steps, 2 real screens), checked at every step, who it serves, investors (information only), coming next, close, footer with the registry and investment disclaimers"
+    - "apps/web/app/locate/page.tsx: the location picker, moved from /"
+    - "apps/web/public/landing: two real app screenshots on synthetic test data and a crop of the brand board, each with embedded provenance"
+    - "packages/i18n: 56 Lao and English messages; Lao review package rebuilt (939 rows)"
+    - "apps/web/app/globals.css: land-settle animation; the brand hover rule limited to buttons and links (it darkened any brand-coloured block)"
+    - "PRODUCT.md (product truth, boundaries, voice) and the landing surface brief (apps/web/.impeccable/surfaces/app-page-tsx.md)"
+    - "e2e: location-picker and reference-data tests open /locate"
+  out:
+    - "Figures, customers, partners, certifications, prices or 'free' (not confirmed; PRODUCT.md open decisions)"
+    - "A contact channel for institutions (not given yet)"
+    - "A high-resolution hero photograph (the brand board crop is 440x119)"
+    - "Native-speaker review of the new Lao texts (WP-0044 review package)"
+requirements: []
+risks:
+  - "RISK: example valuation figures read as a real price - the sheet is titled example/sample, the adjustment rows carry a Sample pill, and a note says it is not a real property and not a certified valuation"
+  - "RISK: investment wording read as advice - the page frames investment as information and states that BizProp+ gives no investment advice and promises no returns"
+  - "RISK: bookmarks to / expecting the picker - the footer links to /locate; registration has its own picker"
+authority:
+  risk_class: R1
+  grant: "Operator request 2026-11-29 (this session): create the BizProp+ landing page and its content. Operator decisions: home at /, picker to /locate; claims only what is built; investment as information only; brand kit + app screenshots; owners first; main action Register an asset; position 'One trusted digital record for every property in Laos'; structure 'value with reasons'. Reversible: git revert."
+  protected_surfaces_touched: []
+roles:
+  proposer: "Product Strategist (operator request, relayed)"
+  implementer: "Implementation Agent (this runtime)"
+  reviewer: "impeccable finish reviewer (fresh context); deterministic gates: web and i18n typecheck and tests, Lao review check, first-viewport check at 1440 and 390"
+  verifier: "CI on the pushed revision"
+  conflict_analysis: "Single runtime; the finish review runs in a fresh context; CI stands in for an independent ballot."
+dependencies:
+  - ref: "WP-0048 / WP-0049 BizProp+ brand, copy and DESIGN.md"
+    status: MET
+budget:
+  timebox: "one round"
+  retry_limit: 1
+  circuit_breaker: "If CI fails because of this change and one fix does not clear it, revert and report"
+acceptance_criteria:
+  - "/ shows the landing page in Lao and English; /locate shows the location picker"
+  - "The first viewport at 1440 and 390 shows the headline, the Register an asset action and the example valuation sheet"
+  - "No unconfirmed claim: no figures other than labelled example values, no partners, no prices"
+  - "Register an asset goes to sign-in then /assets/new when signed out, straight to /assets/new when signed in"
+  - "All CI jobs green on the pushed revision"
+evidence_obligations:
+  - "Desktop and phone captures; finish review verdict; local test totals; CI run id"
+rollback: "git revert of the WP-0052 commit"
+completion_conditions:
+  - "Acceptance criteria pass on the pushed revision with all CI jobs green"
+invalidation_conditions:
+  - "A claim added to the page that PRODUCT.md does not support"
+status: IN_PROGRESS

@@ -58,3 +58,299 @@ jobs:
         env:
           DATABASE_URL: postgresql+psycopg://ci:ci@localhost:5432/ci
         run: uv run alembic -c migrations/alembic.ini upgrade head --sql > /dev/null
+
+  db-tests:
+    name: Database tests (migrations round-trip, reference geography, identity, audit, profiles, evidence, assets)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        # Same digest as infrastructure/compose (TF-001 §3: immutable images).
+        image: docker.io/postgis/postgis:17-3.6-alpine@sha256:92774d862d74a7f06ea5d7d10bd2ad1532cc270520ab290948f6fef9026ea0fa
+        env:
+          POSTGRES_USER: ci
+          POSTGRES_PASSWORD: ci
+          POSTGRES_DB: ci
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U ci" --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      DATABASE_URL: postgresql+psycopg://ci:ci@localhost:5432/ci
+      TEST_DATABASE_URL: postgresql+psycopg://ci:ci@localhost:5432/ci
+      REQUIRE_DB: "1" # a missing database fails the job instead of skipping tests
+      S3_ENDPOINT: http://localhost:8333
+      S3_BUCKET: proptech-evidence
+      CLAMD_HOST: localhost
+      REQUIRE_EVIDENCE_INFRA: "1" # missing object store or scanner fails the job instead of skipping
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Set up uv
+        uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d # v10.0.1
+        with:
+          enable-cache: true
+          cache-dependency-glob: |
+            apps/api/uv.lock
+            database/uv.lock
+      - name: Migrations upgrade → downgrade → upgrade (rollback proof)
+        working-directory: database
+        run: |
+          uv sync --frozen
+          uv run alembic -c migrations/alembic.ini upgrade head
+          uv run alembic -c migrations/alembic.ini downgrade base
+          uv run alembic -c migrations/alembic.ini upgrade head
+      - name: Seed checksums match (data provenance)
+        working-directory: database/seed
+        run: sha256sum -c geo/SHA256SUMS
+      - name: Start evidence services (SeaweedFS S3 + ClamAV) and provision the bucket
+        run: .github/scripts/start_evidence_infra.sh
+      - name: Database and evidence-integration tests
+        working-directory: apps/api
+        run: |
+          uv sync --frozen --group dev
+          uv run pytest tests/test_reference_geo.py tests/test_identity_db.py tests/test_profiles_db.py tests/test_invitations_db.py \
+            tests/test_evidence_db.py tests/test_evidence_integration.py tests/test_assets_db.py \
+            tests/test_asset_requests_db.py tests/test_valuation_db.py \
+            tests/test_valuation_review_db.py tests/test_evidence_metadata.py tests/test_notifications_db.py tests/test_push_db.py tests/test_staff_roles_db.py tests/test_staff_grants_db.py tests/test_contact_db.py \
+            tests/test_reference_admin_db.py tests/test_db_pool_db.py
+
+  clients:
+    name: Clients (typecheck, unit tests, contract drift, web build, mobile bundles)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Set up pnpm
+        uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0 (version from packageManager)
+      - name: Set up Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22.22.0
+          cache: pnpm
+      - name: Install (frozen lockfile)
+        run: pnpm install --frozen-lockfile
+      - name: Generated API types match the committed OpenAPI contract
+        run: |
+          pnpm gen:api
+          git diff --exit-code packages/api-client/src/schema.d.ts
+      - name: Typecheck all workspaces
+        run: pnpm -r typecheck
+      - name: Unit and component tests (vitest + jest)
+        run: pnpm -r test
+      - name: Web production build
+        working-directory: apps/web
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"
+        run: pnpm build
+      - name: Mobile production bundles (Android + iOS, Hermes)
+        working-directory: apps/mobile
+        env:
+          CI: "1"
+          EXPO_NO_TELEMETRY: "1"
+        run: pnpm bundle
+
+  web-e2e:
+    name: Web E2E (Playwright against API + PostGIS + Keycloak + S3 + ClamAV)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: docker.io/postgis/postgis:17-3.6-alpine@sha256:92774d862d74a7f06ea5d7d10bd2ad1532cc270520ab290948f6fef9026ea0fa
+        env:
+          POSTGRES_USER: ci
+          POSTGRES_PASSWORD: ci
+          POSTGRES_DB: ci
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U ci" --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      DATABASE_URL: postgresql+psycopg://ci:ci@localhost:5432/ci
+      API_ORIGIN: http://localhost:8000
+      NEXT_PUBLIC_E2E: "1"
+      NEXT_TELEMETRY_DISABLED: "1"
+      OIDC_ISSUER: http://localhost:8080/realms/proptech
+      OIDC_AUDIENCE: proptech-api
+      OIDC_CLIENT_ID: proptech-web
+      APP_BASE_URL: http://localhost:3000
+      PROPTECH_WEB_ORIGIN: http://localhost:3000
+      S3_ENDPOINT: http://localhost:8333
+      S3_BUCKET: proptech-evidence
+      CLAMD_HOST: localhost
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Set up uv
+        uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d # v10.0.1
+        with:
+          enable-cache: true
+          cache-dependency-glob: |
+            apps/api/uv.lock
+            database/uv.lock
+      - name: Set up pnpm
+        uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+      - name: Set up Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22.22.0
+          cache: pnpm
+      - name: Generate per-run secrets (never stored; masked in logs)
+        run: |
+          for v in PROPTECH_WEB_CLIENT_SECRET PROPTECH_DEV_USER_PASSWORD KC_BOOTSTRAP_ADMIN_PASSWORD; do
+            s="Ci-$(openssl rand -hex 16)"; echo "::add-mask::$s"; echo "$v=$s" >> "$GITHUB_ENV"
+          done
+          s="$(openssl rand -base64 32)"; echo "::add-mask::$s"; echo "SESSION_SECRET=$s" >> "$GITHUB_ENV"
+      - name: Start Keycloak (reference IdP, realm + dev users imported)
+        run: |
+          mkdir -p /tmp/kc-import
+          cp infrastructure/keycloak/realm/proptech-realm.json infrastructure/keycloak/dev/proptech-users-0.json /tmp/kc-import/
+          docker run -d --name keycloak -p 8080:8080 \
+            -e KC_BOOTSTRAP_ADMIN_USERNAME=admin -e KC_BOOTSTRAP_ADMIN_PASSWORD \
+            -e PROPTECH_WEB_CLIENT_SECRET -e PROPTECH_DEV_USER_PASSWORD -e PROPTECH_WEB_ORIGIN \
+            -v /tmp/kc-import:/opt/keycloak/data/import:ro \
+            -v "$PWD/infrastructure/keycloak/themes/proptech:/opt/keycloak/themes/proptech:ro" \
+            docker.io/keycloak/keycloak:26.8.1@sha256:a78d6b79572168cb25886b80a8b5b8d4ed4390743e3eecb810538683e209dd6b \
+            start-dev --import-realm --hostname=http://localhost:8080
+          for i in $(seq 1 90); do curl -fsS -o /dev/null "$OIDC_ISSUER/.well-known/openid-configuration" && exit 0; sleep 2; done
+          docker logs keycloak | tail -n 50; exit 1
+      - name: Start evidence services (SeaweedFS S3 + ClamAV) and provision the bucket
+        run: .github/scripts/start_evidence_infra.sh
+      - name: Migrate and load reference data (+ synthetic test villages/POIs)
+        run: |
+          (cd database && uv sync --frozen && uv run alembic -c migrations/alembic.ini upgrade head)
+          cd apps/api && uv sync --frozen
+          uv run python -m proptech_api.reference.load admin ../../database/seed/geo/lao-provinces.json ../../database/seed/geo/lao-districts-ngd-2019.geojson
+          uv run python -m proptech_api.reference.load villages tests/fixtures/villages-sample.geojson --source-id TEST-FIXTURE --source-version t1 --id-property vid --name-lo-property name_lo --name-en-property name_en --code-property code
+          uv run python -m proptech_api.reference.load osm tests/fixtures/overpass-sample.json --source-version test
+      - name: Start API
+        working-directory: apps/api
+        run: |
+          # keep-alive above the web proxy's ~5 s idle-socket reuse, so a pooled connection is never reused as the API closes it (WP-0037)
+          PROPTECH_REQUEST_LOG=1 nohup uv run uvicorn proptech_api.main:app --port 8000 --timeout-keep-alive 75 > /tmp/api.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS localhost:8000/health && break; sleep 1; done
+      - name: Build and start web
+        run: |
+          pnpm install --frozen-lockfile
+          cd apps/web && OIDC_CLIENT_SECRET="$PROPTECH_WEB_CLIENT_SECRET" pnpm build
+          # PROPTECH_REQUEST_LOG: BFF start/end lines with the token step's time, for the intermittent stall (WP-0043)
+          PROPTECH_REQUEST_LOG=1 OIDC_CLIENT_SECRET="$PROPTECH_WEB_CLIENT_SECRET" nohup pnpm start > /tmp/web.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS -o /dev/null localhost:3000/ && break; sleep 1; done
+      - name: Install Chromium for Playwright
+        working-directory: apps/web
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Playwright E2E (desktop + mobile viewport)
+        working-directory: apps/web
+        run: pnpm test:e2e
+      - name: Server logs on failure
+        if: failure()
+        run: |
+          # Page snapshot at each failure (Playwright error context): what the user would have seen.
+          find apps/web/test-results -name error-context.md -exec sh -c 'echo "== $1"; sed -n "1,120p" "$1"' _ {} \; || true
+          python3 .github/scripts/unfinished_requests.py /tmp/api.log 2000 || true   # did the stalled request reach the API?
+          python3 .github/scripts/unfinished_requests.py /tmp/web.log 2000 BFF || true   # ... or stop in the BFF (WP-0043)?
+          echo "== admin claim-review requests (BFF and API)"; grep -hE "admin/(titles|documents|asset-claims)" /tmp/web.log /tmp/api.log | tail -n 60 || true
+          tail -n 600 /tmp/api.log; grep -v "^bff req" /tmp/web.log | tail -n 100
+          docker logs keycloak 2>&1 | tail -n 50
+          docker logs s3 2>&1 | tail -n 20; docker logs clamd 2>&1 | tail -n 20
+
+  android-e2e:
+    name: Android emulator (release APK on API 34 against API + PostGIS)
+    runs-on: ubuntu-latest
+    timeout-minutes: 75     # build ~18-22 min + boot after it (<=15, in the wait step) + smoke (12) + evidence (5)
+    services:
+      postgres:
+        image: docker.io/postgis/postgis:17-3.6-alpine@sha256:92774d862d74a7f06ea5d7d10bd2ad1532cc270520ab290948f6fef9026ea0fa
+        env:
+          POSTGRES_USER: ci
+          POSTGRES_PASSWORD: ci
+          POSTGRES_DB: ci
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U ci" --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      DATABASE_URL: postgresql+psycopg://ci:ci@localhost:5432/ci
+      # The emulator reaches the runner's localhost as 10.0.2.2; cleartext is allowed only in this CI build.
+      EXPO_PUBLIC_API_URL: http://10.0.2.2:8000
+      PROPTECH_CI_CLEARTEXT: "1"
+      CI: "1"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Set up uv
+        uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d # v10.0.1
+        with:
+          enable-cache: true
+          cache-dependency-glob: |
+            apps/api/uv.lock
+            database/uv.lock
+      - name: Set up pnpm
+        uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+      - name: Set up Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22.22.0
+          cache: pnpm
+      - name: Driver unit tests (no device)
+        working-directory: apps/mobile
+        run: node --test e2e-android/driver.test.mjs
+      - name: Free runner disk (toolchains this job never uses)
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL /usr/local/share/powershell
+          df -h /
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"    # adb for the install step and the smoke driver
+      - name: Migrate and load reference data
+        run: |
+          (cd database && uv sync --frozen && uv run alembic -c migrations/alembic.ini upgrade head)
+          cd apps/api && uv sync --frozen
+          uv run python -m proptech_api.reference.load admin ../../database/seed/geo/lao-provinces.json ../../database/seed/geo/lao-districts-ngd-2019.geojson
+      - name: Start API
+        working-directory: apps/api
+        run: |
+          nohup uv run uvicorn proptech_api.main:app --host 0.0.0.0 --port 8000 --timeout-keep-alive 75 > /tmp/api.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS localhost:8000/health && break; sleep 1; done
+      - name: Build the release APK (Expo prebuild, x86_64 only)
+        run: |
+          pnpm install --frozen-lockfile
+          cd apps/mobile && npx expo prebuild --platform android --no-install
+          # At most two Gradle workers so heavy native and Kotlin tasks do not all run at once (memory).
+          cd android && JAVA_HOME="$JAVA_HOME_17_X64" ./gradlew assembleRelease --no-daemon --max-workers=2 -PreactNativeArchitectures=x86_64
+          ls -la app/build/outputs/apk/release/
+          free -h
+      - name: Free the build's memory before the emulator boots
+        # Runs 42162936052 and 42173897172 lost the emulator to starvation (System UI not responding, frames 2.5-25 s,
+        # ~2.4 GiB available after the build). --no-daemon still leaves the Kotlin compile daemon and Gradle workers
+        # alive; stop them so their heap goes to the emulator (WP-0042). Memory is printed before and after.
+        run: |
+          free -h
+          ps -eo pid,rss,args --sort=-rss | grep -E "[K]otlinCompileDaemon|[G]radle(Daemon|WorkerMain)" | cut -c1-160 || true
+          (cd apps/mobile/android && JAVA_HOME="$JAVA_HOME_17_X64" ./gradlew --stop) || true
+          pkill -f KotlinCompileDaemon || true
+          pkill -f GradleWorkerMain || true
+          pkill -f GradleDaemon || true
+          sleep 3
+          free -h
+      - name: Boot the emulator (after the build, so it never competes with the native compile for memory)
+        # No swap file: on this runner image /mnt is the root disk, and an 8 GB swap file there left the emulator
+        # 4.6 GB for its 7.4 GB data partition (runs 42056505266, 42060469359). Booting after the build already
+        # removes the memory pressure that lost the runner in run 42050768098 (WP-0027).
+        run: |
+          df -h /
+          nohup .github/scripts/android_emulator.sh > /tmp/emulator-boot.log 2>&1 &
+      - name: Wait for the emulator and install
+        timeout-minutes: 15
+        run: |
+          for i in $(seq 1 120); do grep -qE "emulator ready|emulator exited|did not boot|not visible" /tmp/emulator-boot.log && break; sleep 5; done
+          cat /tmp/emulator-boot.log
+          grep -q "emulator ready" /tmp/emulator-boot.log
+          timeout 300 adb install -r apps/mobile/android/app/build/outputs/apk/release/app-release.apk
+      - name: Device smoke (adb + uiautomator)
+        timeout-minutes: 12
+        working-directory: apps/mobile
+        run: node e2e-android/smoke.mjs
+      - name: Device evidence on failure
+        if: failure() || cancelled()
+        timeout-minutes: 5
+        run: |
+          for f in apps/mobile/e2e-android/out/*.xml; do [ -f "$f" ] && { echo "== $f"; head -c 20000 "$f"; echo; }; done
+          for f in apps/mobile/e2e-android/out/*[^p].logcat.txt; do [ -f "$f" ] && { echo "== $f"; grep -iE "ReactNative|ReactNativeJS|AndroidRuntime|FATAL|expo" "$f" | tail -n 80; }; done
+          for f in apps/mobile/e2e-android/out/*.app-logcat.txt; do [ -f "$f" ] && { echo "== $f"; tail -n 150 "$f"; }; done
+          for f in apps/mobile/e2e-android/out/*.location.txt; do [ -f "$f" ] && { echo "== $f"; echo "($(wc -c < "$f") bytes)"; head -n 120 "$f"; }; done
+          tail -n 80 /tmp/emulator.log /tmp/emulator-boot.log 2>/dev/null || true
+          tail -n 100 /tmp/api.log

@@ -1,0 +1,62 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0031
+stage: 8
+objective: "Make PropTech the record for the valuation officer role: platform admins propose, a different admin approves or rejects, any admin revokes at once, all audited; the identity provider's claim for the role is ignored."
+outcome: "Every valuation officer is traceable to two named platform administrators and a reason inside PropTech, and losing the role takes effect on the next request. No one can grant a role to themselves, approve their own proposal, or create administrators."
+problem: "Roles came only from the identity provider (ADR-0001 §6), outside PropTech's audit trail and maker-checker. Operator request 2026-10-29 'start the staff role management'; operator choice: 'PropTech is the record' (over IdP+PropTech union or Keycloak Admin API)."
+scope:
+  in:
+    - "database: migration 0013 identity_projection.staff_role_grant — three-distinct-people CHECKs, valuation_officer only, one open grant per person (partial unique), trigger: insert only as PROPOSED, PROPOSED→ACTIVE/REJECTED, ACTIVE→REVOKED (decision fields frozen), no DELETE/TRUNCATE"
+    - "apps/api: identity/staff.py effective_principal (IdP claim for valuation_officer dropped, ACTIVE grant added) used in caller() and /me inside their committed transaction; staff/router.py list/propose/decide/revoke (platform_admin only; SELF_GRANT, ACCOUNT_NOT_READY, GRANT_OPEN, MAKER_CHECKER, ALREADY_DECIDED, NOT_ACTIVE); audit STAFF_ROLE_PROPOSED/APPROVED/REJECTED/REVOKED"
+    - "apps/api/tests: test_staff_grants_db.py (8, incl. DB rules and a real-connection transaction regression); valuer fixtures now get the role through a grant (grant_valuer); added to CI db-tests"
+    - "contracts/openapi + packages/api-client: StaffGrant types; error codes mapped (errSelfGrant, errGrantOpen, errAccountNotReady, errStale)"
+    - "apps/web: /admin 'Valuation officers' section (propose by account reference, approve/reject by another admin, revoke); /account shows the account reference; i18n Lao + English"
+    - "apps/web/e2e: staff-roles.spec.ts (propose, own-approval hidden, second admin approves, desk appears, revoke removes it); global-setup.ts grants valuer.test/analyst.test through the real API"
+    - "infrastructure/keycloak: admin2.test and candidate.test dev users; valuer.test/analyst.test lose the realm role; realm role documented as not used for authorization; README"
+    - "docs: ADR-0001 amendment 1; ERD"
+  out:
+    - "Valuer licence fields (external legal fact pending)"
+    - "Granting platform_admin in PropTech (administrators never create administrators: R4, stays with the IdP)"
+    - "Notifications to the person granted or revoked (outbox kinds are a CHECKed list; follow-up if wanted)"
+    - "Mobile staff screens (mobile has none)"
+requirements: ["NFR-SEC-02", "PRD §2 Valuation officer (R2+)", "FR-AUD-01", "ADR-0001 amendment 1"]
+risks:
+  - "RISK: self-authorization (granting oneself, approving one's own proposal, admins creating admins) — designed out: DB CHECKs + API checks + role CHECK; mutation-tested"
+  - "RISK: bypass via the IdP claim — designed out: the claim is ignored (mutant 'honour the claim' killed)"
+  - "RISK: a role read leaving the connection in an open transaction so writes are silently lost — found by the web E2E in this round, fixed (reads inside caller()'s committed transaction) and pinned by a real-connection regression test (fails on the buggy version)"
+  - "RISK: production has no valuation officers until two named admins grant them — accepted, recorded as a go-live step"
+authority:
+  risk_class: R3
+  grant: "Operator request and explicit choice of system of record, 2026-10-29. Authorization-model change with a new table; reversible by migration downgrade 0013 plus revert (roles fall back to the IdP claim). platform_admin issuance untouched (R4 stays with the IdP)."
+  protected_surfaces_touched: ["authorization (caller(), /me)", "identity_projection schema", "Keycloak dev realm", "web admin console", "ADR-0001"]
+roles:
+  proposer: "Security and Privacy Agent + Product Strategist (this runtime); system-of-record choice by the operator"
+  implementer: "Implementation Agents — database, API, client, web, identity config (this runtime)"
+  reviewer: "Deterministic gates: 12/12 grant-gate mutants + 1/1 transaction mutant killed; API 404; full web E2E 58/58 against real Keycloak"
+  verifier: "CI db-tests (incl. test_staff_grants_db.py), clients and web-e2e on the pushed revision — blocked while GitHub Actions runners are unavailable"
+  conflict_analysis: "Single runtime; the change narrows who holds valuation_officer and adds no way to create administrators."
+dependencies:
+  - ref: "WP-0028 valuation officer role, WP-0030 valuer console"
+    status: MET
+  - ref: "GitHub Actions runners for CI verification"
+    status: BLOCKED
+budget:
+  closure_note: "2026-11-06: closed: completion condition met by run 42147234451 on a2fd035 (2026-11-06): API, DB, Clients, Web E2E and Android emulator all green (the pushed head containing this WP)."
+  timebox: "one advancement round"
+  retry_limit: 3
+  circuit_breaker: "Any path to valuation_officer without an ACTIVE grant, any self-grant, or any lost write aborts merge"
+acceptance_criteria:
+  - "A token claim for valuation_officer alone gives no access and does not appear in /me"
+  - "Propose → approve by a different admin → access; the proposer cannot approve; the person granted cannot approve; reject grants nothing"
+  - "Revoke takes effect on the next request; a revoked person can be proposed again; one open grant per person"
+  - "Only platform admins manage grants; platform_admin cannot be granted; a person without an active account and profile cannot be proposed"
+  - "The database refuses: direct ACTIVE inserts, self-proposal, maker = checker, backwards transitions, rewriting the approval on revocation, DELETE, TRUNCATE"
+  - "Full API suite and full web E2E pass"
+evidence_obligations:
+  - "ROUND-0028 totals; mutation results; E2E results; CI run ids when runners return"
+rollback: "git revert; alembic downgrade 0012 (drops staff_role_grant; roles revert to the IdP claim)"
+completion_conditions:
+  - "Acceptance criteria pass on the pushed revision with all CI jobs green"
+invalidation_conditions:
+  - "Any new code path that reads roles from the token for valuation_officer, or a new grantable role without maker-checker"
+status: DONE

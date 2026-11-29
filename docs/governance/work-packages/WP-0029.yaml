@@ -1,0 +1,49 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0029
+stage: 8
+objective: "Make the first profile save safe when the same account saves twice at once: one save waits for the other, so the result is one person and one party, and never a 500."
+outcome: "A customer who opens PropTech on a phone and a laptop, or taps Save twice on a slow network, gets their profile saved, not a server error. No duplicate or orphan identity records are left behind."
+problem: "Found in round 25 (WP-0028): two parallel E2E specs onboarding the same dev user on a fresh database got 500 from PUT /api/v1/profile. Root cause: the handler checks for an existing person and then inserts. Two concurrent first-time saves both see none, both insert a party and a person, and the second fails on person_account_id_key (unhandled UniqueViolation). The losing transaction rolled back, so no orphan was committed, but the customer saw an error. Operator request 2026-10-29: 'start the profile onboarding race fix'."
+scope:
+  in:
+    - "apps/api customer/router.py put_profile: lock the caller's identity_projection.account row (SELECT … FOR UPDATE) before the existence check, so saves for one account run one at a time; the second updates what the first created"
+    - "apps/api/tests/test_profiles_db.py: two real sessions on committed data (phone holds an uncommitted first save; laptop saves concurrently in a thread) — asserts no error, one person (later save wins), one party, audit CREATED then UPDATED"
+    - "Review of the other first-time onboarding writes: account sync (ON CONFLICT + re-read) and consent acceptance (ON CONFLICT DO NOTHING) are already race-safe; no change"
+  out:
+    - "Client-side double-submit guards (the server is now correct either way)"
+    - "Concurrency of organization creation (registration-number uniqueness already returns 409)"
+requirements: ["FR-PRO-01", "NFR-REL (no 5xx on valid input)", "FR-AUD-01 (one creation event per person)"]
+risks:
+  - "RISK: deadlock with other transactions touching the account row — assessed: the account row is otherwise written only by account sync in its own short, already-committed transaction; put_profile takes the account lock first, then person/party, a single consistent order"
+  - "RISK: waiting saves pile up — accepted: contention is per account only (one person's own devices); lock held for one short transaction"
+authority:
+  risk_class: R1
+  grant: "Operator request 2026-10-29. One-line locking change in an existing handler plus a test; no schema, contract or data change; rollback by revert"
+  protected_surfaces_touched: ["customer profile write path"]
+roles:
+  proposer: "Test and QA Agent (found in WP-0028 E2E) (this runtime)"
+  implementer: "Implementation Agent — API (this runtime)"
+  reviewer: "Deterministic gates: reproduced before the fix (UniqueViolation); 3/3 lock mutants killed (removed, FOR SHARE, taken after the existence check)"
+  verifier: "CI api, db-tests (test_profiles_db.py is in the list) and web-e2e on the pushed revision"
+  conflict_analysis: "Single runtime; the change only serializes writes for one account and alters no access rule."
+dependencies:
+  - ref: "WP-0013 profiles"
+    status: MET
+budget:
+  closure_note: "2026-11-06: closed: completion condition met by run 42147234451 on a2fd035 (2026-11-06): API, DB, Clients, Web E2E and Android emulator all green (the pushed head containing this WP)."
+  timebox: "one advancement round"
+  retry_limit: 3
+  circuit_breaker: "Any new 5xx, deadlock or duplicate person in the suites aborts merge"
+acceptance_criteria:
+  - "Two concurrent first-time saves for one account both succeed; exactly one person and one party exist; the later save's values are stored"
+  - "Audit shows PERSON_PROFILE_CREATED once, then PERSON_PROFILE_UPDATED"
+  - "The test fails on the code before the fix (reproduced) and on each lock mutant"
+  - "API suite and web E2E unchanged"
+evidence_obligations:
+  - "ROUND-0026 totals; reproduction output; mutation results; CI run ids"
+rollback: "git revert"
+completion_conditions:
+  - "Acceptance criteria pass on the pushed revision with all CI jobs green"
+invalidation_conditions:
+  - "Another path that creates customer.person without taking the account lock"
+status: DONE

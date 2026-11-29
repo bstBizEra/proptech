@@ -1,0 +1,51 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0046
+stage: 8
+objective: "The API keeps answering, and recovers by itself, when more requests arrive at once than it has database connections."
+outcome: "Under a burst the API answers every request, either served or 503 SERVICE_BUSY with Retry-After within 10 s, never hangs, and serves normally as soon as the burst ends."
+problem: "WP-0045's stress step (300 virtual users, run 2026-11-09-local-stress-300vu-before-fix) stopped the API for good: 1,475 of 1,477 requests got no answer, CPU idle, /health hung after the load ended, 11 database connections 'idle in transaction' for 100+ s, log 'QueuePool limit of size 5 overflow 10 reached'. Cause: get_connection was a synchronous yield dependency, so connections were taken and returned on the 40 shared worker threads; with every thread waiting for a connection, no finished request could return one. In production one traffic spike would take the service down until restart (NFR-AVL-01, NFR-REL-01)."
+scope:
+  in:
+    - "reference/db.py get_connection: wait for a connection in the event loop on a semaphore sized to the pool, with no thread held; take and return it on a dedicated thread set; after DB_ACQUIRE_TIMEOUT_S (10 s, below the BFF's 20 s read deadline) answer 503 {code: SERVICE_BUSY} with Retry-After 5"
+    - "Pool size explicit and configurable (DB_POOL_SIZE 5, DB_MAX_OVERFLOW 10: unchanged defaults)"
+    - "Clients: errorKey maps SERVICE_BUSY to errBusy ('very busy, wait a few seconds'), not the storage message; Lao text added (unreviewed, in the WP-0044 package)"
+    - "CI: test_db_pool_db.py added to the database job; tests/test_ci_db_suite.py fails when any test file that reads TEST_DATABASE_URL is not in that job"
+    - "tests/test_db_pool_db.py: 40 simultaneous requests against a 2-connection pool and 3 threads are all answered (200/503, no 500, no hang), no connection left out, next request served at once; the busy answer is 503 SERVICE_BUSY with Retry-After"
+  out:
+    - "Several API processes or a production pool size (Stage 11, with the production database's connection limit)"
+    - "Background jobs (notification dispatch, rescan) still take connections outside the semaphore; they are few and short"
+requirements: ["NFR-REL-01", "NFR-AVL-01", "NFR-PRF-03"]
+risks:
+  - "RISK: new 503 answer under overload - intended; clients retry reads on 503 (WP-0037) and show errBusy otherwise"
+  - "RISK: the change touches every endpoint - mitigated: full API and database suite 560/560, web E2E-relevant clients unchanged except the new key"
+authority:
+  risk_class: R2
+  grant: "Operator decision 2026-11-09: 'Option A' (performance and load baseline); a defect it finds is fixed under the mandate (fail closed, contain, remediate). Reversible: git revert."
+  protected_surfaces_touched: ["API database access (every endpoint)"]
+roles:
+  proposer: "SRE / Operations Agent (this runtime)"
+  implementer: "Implementation Agent (this runtime)"
+  reviewer: "Deterministic gates: regression test fails on the old code (2 failed, pool timeout) and passes on the fix (3/3); API + DB 560/560; api-client 106, web 24, mobile 80; live stress before/after"
+  verifier: "CI on the pushed revision"
+  conflict_analysis: "Single runtime; R2 independent ballot not available - the old-code reproduction, the full suite and CI stand in, recorded as such."
+dependencies:
+  - ref: "WP-0045 load harness (found and measures the defect)"
+    status: MET
+budget:
+  progress_note: "2026-11-19: run 44589944399 on bd75543 all green, but tests/test_db_pool_db.py was not in the CI database job's file list: skipped in the API job (no database), never run in the database job. Not closed on that run. Added to the job, with tests/test_ci_db_suite.py failing whenever a database test file is missing from the job; local run of the job's list 299 passed (296 + 3 pool tests). 2026-11-28: these two unpushed commits were lost when the cloud container was rebuilt and were recreated from the same content."
+  timebox: "one round"
+  retry_limit: 1
+  circuit_breaker: "If CI fails on this change, stop and report; no further run without the operator"
+acceptance_criteria:
+  - "The 300-user stress run answers every request and the API serves normally right after it"
+  - "The 100-user baseline does not regress"
+  - "The regression test fails on the old code and passes on the fix"
+  - "All CI jobs green on the pushed revision"
+evidence_obligations:
+  - "ROUND-0042; perf/results before/after; CI run id"
+rollback: "git revert (returns to the synchronous dependency and its deadlock)"
+completion_conditions:
+  - "Acceptance criteria pass on the pushed revision with all CI jobs green"
+invalidation_conditions:
+  - "A new way of taking database connections in a request that bypasses get_connection"
+status: IN_PROGRESS

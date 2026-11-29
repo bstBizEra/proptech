@@ -1,0 +1,49 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0042
+stage: 8
+objective: "Stop the Android CI leg failing on a starved emulator: give it the build's memory back and repeat a navigation tap that a 'not responding' dialog swallowed."
+outcome: "The Android smoke test no longer fails because the build's JVMs still hold memory when the emulator boots, or because a tap landed behind Android's System UI ANR dialog; a pass that needed a repeated tap says so."
+problem: "Two of the last three Android runs failed on emulator starvation, not on code. Run 42162936052 (446485c, docs only): uiautomator null root, dumpsys location timeout, binder -28. Run 42173897172 (6684f2b): 8 'System UI isn't responding' dialogs, frames 2.5-25 s, and #open-account tapped while the home screen stayed up, so #sign-in never appeared. Host memory available after the build was 2.0-2.4 GiB. The build runs with --no-daemon, but the Kotlin compile daemon and Gradle workers outlive it; the driver dismisses ANR dialogs while waiting but never repeats a tap that a dialog swallowed."
+scope:
+  in:
+    - ".github/workflows/ci.yml android-e2e: new step after the APK build: print memory and the largest Kotlin/Gradle JVMs, gradlew --stop, pkill KotlinCompileDaemon / GradleWorkerMain / GradleDaemon, print memory again"
+    - "apps/mobile/e2e-android/driver.mjs tapUntil(sel, expected): tap, wait; if expected is missing and sel is still on screen, note it and tap once more, then wait again; never a blind or second retry"
+    - "smoke.mjs step 4 (account screen) uses tapUntil"
+    - "driver.test.mjs +2 (retry once and note; no retry when the screen moved on; fail after a second miss); 2/2 mutants caught (no retry, blind retry)"
+  out:
+    - "Larger runners or hardware acceleration (not available on the hosted runner)"
+    - "Retrying taps whose effect is a write (none in the smoke test)"
+requirements: ["TCP-C1", "NFR-REL-01"]
+risks:
+  - "RISK: a real navigation bug hidden by the retry - mitigated: one retry only, only when the tapped control is still on screen, and every retry is printed as a NOTE"
+  - "RISK: killing JVMs needed later - mitigated: the step runs after the APK is built and listed; nothing later in the job uses Gradle"
+authority:
+  risk_class: R1
+  grant: "Operator decision 2026-11-06: 'Fix both + one run'. CI and test-harness change only; no app code."
+  protected_surfaces_touched: ["CI workflow (android-e2e)", "Android smoke driver"]
+roles:
+  proposer: "SRE / Operations Agent (CI failure diagnosis) (this runtime)"
+  implementer: "Implementation Agent (this runtime)"
+  reviewer: "Deterministic gates: driver tests 10/10, 2/2 mutants; workflow YAML parses"
+  verifier: "CI android-e2e on the pushed revision"
+  conflict_analysis: "Single runtime; CI is the independent verifier."
+dependencies:
+  - ref: "WP-0027 Android leg; WP-0038 driver"
+    status: MET
+budget:
+  closure_note: "2026-11-06: closed: completion condition met by run 42269436197 on 7a237c0 (contains 6ee06fa) and by run 42177518968 on 6ee06fa (Android green both times). Memory available before the emulator: 2.3 GiB before freeing the build's JVMs, 6.9 GiB after. Smoke 5/5; one NOTE (a System UI ANR waited out); no repeated tap needed."
+  timebox: "one round"
+  retry_limit: 1
+  circuit_breaker: "One CI run approved; if Android fails again, stop and report with the before/after memory and the smoke NOTE lines"
+acceptance_criteria:
+  - "The job log shows memory before and after freeing the build's JVMs"
+  - "A tap swallowed by an ANR dialog is repeated once and noted; a moved screen is never re-tapped"
+  - "All CI jobs green on the pushed revision"
+evidence_obligations:
+  - "ROUND-0039; CI run id; memory before/after; NOTE lines"
+rollback: "git revert"
+completion_conditions:
+  - "Acceptance criteria pass on the pushed revision with all CI jobs green"
+invalidation_conditions:
+  - "A runner image or emulator change that alters memory headroom"
+status: DONE

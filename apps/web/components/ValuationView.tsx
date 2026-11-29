@@ -1,0 +1,112 @@
+"use client";
+
+import type { Evaluation } from "@proptech/api-client";
+import { t, type MessageKey } from "@proptech/i18n";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
+
+import { bff, errorKey, type ErrorKey } from "./bff";
+import { when } from "./DocumentsPanel";
+import { Notice } from "./Field";
+import { LoadFailed } from "./LoadFailed";
+import { money } from "./money";
+import { useLang } from "./useLang";
+
+/**
+ * One valuation, as issued (FR-VAL-04): the figure or why there is none, how it was calculated,
+ * its limitations, every version and fingerprint, and the indicative-only notice in Lao and English.
+ */
+export function ValuationView({ path, children }: { path: string; children?: (v: Evaluation, lang: "lo" | "en") => ReactNode }) {
+  const [lang] = useLang();
+  const m = (k: MessageKey) => t(lang, k);
+  const [v, setV] = useState<Evaluation | null>(null);
+  const [missing, setMissing] = useState(false);
+  const [failed, setFailed] = useState<ErrorKey | null>(null);
+  const load = useCallback(async () => {
+    const r = await bff<Evaluation>(path);
+    // 404/403 is "not found"; anything else is a failed load the person can retry (WP-0040).
+    setFailed(r.ok || r.status === 404 || r.status === 403 ? null : errorKey(r.status, r.data));
+    if (r.ok) setV(r.data); else if (r.status === 404 || r.status === 403) setMissing(true);
+  }, [path]);
+  useEffect(() => { void load(); }, [load]);
+
+  if (missing) return <main className="mx-auto max-w-3xl px-4 py-6"><Notice kind="error" testId="valuation-not-found">404</Notice></main>;
+  if (!v) return <main className="mx-auto max-w-3xl px-4 py-6">
+    {failed ? <LoadFailed lang={lang} error={failed} onRetry={() => void load()} testId="valuation-view-load-error" /> : m("loading")}</main>;
+  const card = "rounded-lg border border-[var(--pt-line)] bg-[var(--pt-surface)] p-4";
+  const dl = "grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm";
+  const pct = (r: string) => `${Number(r) > 0 ? "+" : ""}${(Number(r) * 100).toFixed(0)}%`;
+
+  return (
+    <main className="mx-auto flex max-w-4xl flex-col gap-4 px-4 py-6">
+      <header>
+        <p className="text-sm text-[var(--pt-muted)]">{m("valuationNo")} <span data-testid="valuation-no">{v.evaluation_no}</span> ·{" "}
+          <a className="underline" href={`/assets/${v.asset_id}`}>{v.asset_code}</a> · {when(v.created_at, lang)}
+          {v.superseded && <> · <strong>{m("superseded")}</strong></>}</p>
+        <h1 className="text-2xl font-semibold">{m("valuationTitle")}</h1>
+        <p className="text-sm" data-testid="valuation-type">{m(`type_${v.evaluation_type}` as MessageKey)}</p>
+      </header>
+
+      {/* Binding notice (Mandate §4.2): both languages, on every result. */}
+      <div className="rounded-md border-2 border-[var(--pt-brand)] bg-[var(--pt-warn-bg)] p-3 text-sm" data-testid="disclaimer" role="note">
+        <p lang="lo">{v.disclaimer.lo}</p>
+        <p lang="en" className="mt-1">{v.disclaimer.en}</p>
+      </div>
+
+      {v.outcome === "ISSUED" ? (
+        <section className={card} data-testid="valuation-result">
+          <p className="text-sm text-[var(--pt-muted)]">{m("indicativeValue")}</p>
+          <p className="text-3xl font-semibold" data-testid="indicative-value">{money(v.indicative_value, v.currency)}</p>
+          <p className="mt-1 text-sm">{m("valueRange")}: <span data-testid="value-range">{money(v.range_low_value, v.currency)} – {money(v.range_high_value, v.currency)}</span></p>
+          <p className="text-sm">{m("confidenceLabel")}: <strong data-testid="confidence">{m(`conf_${v.confidence}` as MessageKey)}</strong></p>
+        </section>
+      ) : (
+        <Notice kind="error" testId="valuation-review">
+          <strong>{m(`outcome_${v.outcome}` as MessageKey)}.</strong> {m(`review_${v.review_reason}` as MessageKey)}
+        </Notice>
+      )}
+
+      <section className={card} aria-labelledby="inputs-h">
+        <h2 id="inputs-h" className="mb-2 font-semibold">{m("inputsTitle")}</h2>
+        <dl className={dl} data-testid="valuation-inputs">
+          <dt>{m("eligibleArea")}</dt><dd>{Number(v.eligible_area_sqm).toLocaleString()} m²</dd>
+          {v.market && (<>
+            <dt>{m("zoneUsed")}</dt>
+            <dd data-testid="zone">{v.market.zone_name_lo} ({m(`zone_${v.market.zone_level}` as MessageKey)}) · {v.market.eligible_count} {m("evidenceCount")} · {m(`conf_${v.market.confidence}` as MessageKey)}</dd>
+          </>)}
+          <dt>{m("referencePrice")}</dt><dd>{money(v.reference_unit_price, v.currency)}</dd>
+          {v.land_baseline && (<><dt>{m("landBaseline")}</dt><dd>{money(v.land_baseline, v.currency)}</dd></>)}
+        </dl>
+        <h3 className="mt-3 text-sm font-semibold">{m("adjustmentsTitle")}</h3>
+        <ul className="text-sm" data-testid="valuation-adjustments">
+          {Object.entries(v.criteria).map(([code, level]) => {
+            const applied = v.adjustments.find((a) => a.criterion === code);
+            return <li key={code}>{m(`crit_${code}` as MessageKey)}: {m(`lvl_${code}_${level}` as MessageKey)}
+              {applied && <strong> {pct(applied.rate)}</strong>}</li>;
+          })}
+        </ul>
+        {v.adjusted_land_value && (
+          <dl className={`${dl} mt-3`}>
+            <dt>{m("adjustedLand")}</dt><dd>{money(v.adjusted_land_value, v.currency)}</dd>
+            <dt>{m("buildingValue")}</dt><dd>{money(v.building_value, v.currency)}</dd>
+          </dl>
+        )}
+      </section>
+
+      <section className={card} aria-labelledby="lim-h">
+        <h2 id="lim-h" className="mb-2 font-semibold">{m("limitationsTitle")}</h2>
+        <ul className="list-disc pl-5 text-sm" data-testid="valuation-limitations">
+          {v.limitations.map((l) => <li key={l}>{m(`lim_${l}` as MessageKey)}</li>)}
+        </ul>
+      </section>
+
+      <section className={card} aria-labelledby="ver-h">
+        <h2 id="ver-h" className="mb-2 font-semibold">{m("versionsTitle")}</h2>
+        <p className="mb-2 text-sm" data-testid="reproducible">{v.reproducible ? `✓ ${m("reproducibleOk")}` : `⚠ ${m("reproducibleFail")}`}</p>
+        <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 break-all font-mono text-xs" data-testid="valuation-versions">
+          {Object.entries(v.versions).map(([k, val]) => <div key={k} className="contents"><dt>{k}</dt><dd>{val ?? "—"}</dd></div>)}
+        </dl>
+      </section>
+      {children?.(v, lang)}
+    </main>
+  );
+}

@@ -1,0 +1,56 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0036
+stage: 8
+objective: "Let platform administrators find any village by name or code across all districts and act on it where it is found."
+outcome: "An administrator types part of a Lao or English village name, or its code, and sees every matching village in the country — current, rejected or retired — with its district and province, best matches first, and can correct, verify, reject or retire it from the result."
+problem: "Village administration (WP-0033/0035) works district by district: an administrator acting on a report like 'Ban Phonsavan is misspelt' had to know, or guess, its province and district first, and duplicates filed in different districts could not be seen side by side (ROUND-0032 next action). Operator directive 2026-11-05: 'start the village search across districts'."
+scope:
+  in:
+    - "apps/api reference/admin.py: GET /api/v1/admin/reference/villages?q=&state= (platform_admin; 2–100 characters after collapsing spaces; Lao LIKE / English ILIKE / exact code; LIKE wildcards escaped; ranked exact → prefix → anywhere on the name without the customary ບ້ານ/Ban prefix; at most 50; district and province returned; last_changed_by_me per row)"
+    - "apps/web AdminReferenceData: search box above the province/district pickers; hits show name, code, district · province, status, retirement; each opens the existing unit panel; results refresh after an action"
+    - "Lao and English strings; api-client VillageSearchHit type; OpenAPI additive"
+    - "tests: test_reference_admin_db.py +7 (cross-district with location, states, ranking twice with alphabetical decoys, codes exact, wildcards literal and space collapsing, input and access checks, limit); reference-data.spec.ts +1"
+  out:
+    - "Fuzzy or romanisation-tolerant matching (Lao→Latin spellings vary: Phonsavan / Phonsavanh); recorded as a follow-up needing a transliteration source"
+    - "Trigram index: about 8,500 villages expected nationally; a sequential scan is adequate until measured otherwise"
+    - "Customer-facing village search (customers pick by district or map)"
+requirements: ["FR-AUD-02", "S-E3-03"]
+risks:
+  - "RISK: wildcard injection makes '%' match everything — mitigated: escaped with an explicit ESCAPE clause; test"
+  - "RISK: the admin search leaks to non-admins — mitigated: platform_admin gate; customer, valuer and anonymous tests"
+  - "RISK: slow query at national scale — mitigated: LIMIT 50; scale assumption recorded; index decision deferred to measurement"
+authority:
+  risk_class: R1
+  grant: "Operator directive 2026-11-05. Read-only admin endpoint and console change; no schema, permission or customer-path change."
+  protected_surfaces_touched: ["/admin web console", "OpenAPI contract (additive)"]
+roles:
+  proposer: "Product Strategist (ROUND-0032 next action) (this runtime)"
+  implementer: "Implementation Agent — API, web (this runtime)"
+  reviewer: "Deterministic gates: 7 DB tests with 13/13 mutants killed; full API, client and web E2E suites"
+  verifier: "CI db-tests, clients and web-e2e on the pushed revision — blocked while GitHub Actions does not start"
+  conflict_analysis: "Single runtime; independence from deterministic gates and the pending CI run."
+dependencies:
+  - ref: "WP-0035 rejected and retired villages admin view"
+    status: MET
+  - ref: "GitHub Actions for CI verification"
+    status: BLOCKED
+budget:
+  closure_note: "2026-11-06: closed: completion condition met by run 42147234451 on a2fd035 (2026-11-06): API, DB, Clients, Web E2E and Android emulator all green (the pushed head containing this WP)."
+  timebox: "one advancement round"
+  retry_limit: 3
+  circuit_breaker: "Any search result reaching a non-admin, or a wildcard matching unrelated villages, aborts merge"
+acceptance_criteria:
+  - "A search finds matching villages in every district, in any state (filterable), each with district and province"
+  - "Exact matches rank before prefix matches before anywhere-matches, ignoring the ບ້ານ/Ban prefix"
+  - "Codes match exactly; %, _ and \\ in the search are literal; repeated spaces collapse; fewer than 2 or more than 100 characters is refused"
+  - "Only platform administrators can search; at most 50 results"
+  - "From a result an administrator can act on the village with the usual maker-checker rules"
+  - "Full API suite and web E2E pass"
+evidence_obligations:
+  - "ROUND-0033 totals; mutation results; E2E results; CI run ids when Actions returns"
+rollback: "git revert (no schema change)"
+completion_conditions:
+  - "Acceptance criteria pass on the pushed revision with all CI jobs green"
+invalidation_conditions:
+  - "Village counts or latency beyond the recorded assumption, or a new naming convention prefix"
+status: DONE

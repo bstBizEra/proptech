@@ -1,0 +1,50 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0010
+stage: 8
+objective: "Implement slice VS-0 reference geography: migration 0002 (schema rename bopen_reference→reference, effective-dated province/district/optional sub-district/village tables, POI and main-road tables with licence), NGD seed for 18 provinces + 148 districts, tested village and OSM importers, and the location-selection API (cascading lists, boundary GeoJSON, map-pick locate, POI proximity → criteria level)."
+outcome: "Every address and asset form can select a Lao location by dropdown or map; POI proximity is computed from data; reference data carries provenance and history."
+problem: "S-E3-01/02 are the first slice on the critical path (backlog VS-0) and the operator asked for Lao boundaries + OSM; no reference tables existed."
+scope:
+  in:
+    - "database/migrations/versions/0002_reference_geography.py"
+    - "database/seed/ (builder script, NGD-derived seed, province list, SHA256SUMS)"
+    - "apps/api/src/proptech_api/reference/ (db, loaders, load CLI, router)"
+    - "apps/api/tests/test_reference_geo.py + fixtures; CI db-tests job"
+  out:
+    - "Reference-data admin write endpoints (S-E3-03) and audit spine (S-E8-01)"
+    - "Actual village/POI data loads (EF-12 licence; OSM blocked by this environment's network policy)"
+requirements: ["S-E3-01", "S-E3-02", "EC-03", "FR-PRO-01", "FR-AUD-02", "FR-VAL-08", "TF-001 §6.2", "TF-001 §6.3"]
+risks: ["RISK: simplified boundaries misplace near-border points — mitigated: locate suggests, user confirms", "RISK: province numeric codes and Lao names UNVERIFIED — every row stays UNVERIFIED (EF-12)"]
+authority:
+  risk_class: R2
+  grant: "Master Mandate §16; schema change with tested downgrade (Phase D R2: impact analysis + compatibility proof + rollback); C-2 schema-naming leg"
+  protected_surfaces_touched: ["database/migrations/ (new revision with tested downgrade)"]
+roles:
+  proposer: "Data Architect (this runtime)"
+  implementer: "Implementation Agent (this runtime)"
+  reviewer: "Deterministic gates: migration up/down/up on real PostGIS; 18 DB tests; seed checksums"
+  verifier: "CI db-tests job on pushed revision (REQUIRE_DB=1, fails if DB missing)"
+  conflict_analysis: "Single runtime; independence from a real-PostGIS round-trip and landmark checks against external facts (district counts, known locations), not self-assertion."
+dependencies:
+  - ref: "Migration 0001 baseline"
+    status: MET
+  - ref: "Village/POI source licence (EF-12)"
+    status: PENDING
+budget:
+  timebox: "one advancement round"
+  retry_limit: 3
+  circuit_breaker: "Any district without exactly one parent province aborts the seed build"
+acceptance_criteria:
+  - "Migration upgrades, downgrades to base and re-upgrades on PostGIS 17/3.6"
+  - "Seed loads 18/148, is idempotent, all geometries valid"
+  - "Cascading, boundary, locate and POI endpoints pass DB tests incl. outside-Laos rejection"
+  - "Tests leave the database unchanged (transaction rollback)"
+  - "CI green on both jobs"
+evidence_obligations:
+  - "pytest totals with and without DB in ROUND-0007; CI run ids"
+rollback: "alembic downgrade 0001 (tested); git revert"
+completion_conditions:
+  - "Acceptance criteria pass on pushed revision"
+invalidation_conditions:
+  - "NGD/COD-AB reconciliation changes district membership (re-seed under new source version)"
+status: DONE

@@ -1,0 +1,61 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0025
+stage: 8
+objective: "In-app notifications of the decisions people wait on: asset claims and link requests decided, a new party verified on an asset I am linked to, company mandates decided, valuation reviews completed — on web and mobile, written in the decision's own transaction."
+outcome: "A customer learns from the header bell (web) or the account screen (mobile) that a decision was made, opens it in one tap to the page with the details, and an owner learns at once when someone new is linked to their deed — without any notification revealing what the recipient may not see."
+problem: "Decisions were silent: requesters had to keep reopening pages, and an owner had no signal when a co-owner was linked to their asset (deferred in WP-0019). Operator directive 2026-10-29: 'start the notifications'. The technology freeze plans a notification module (in-app, email, SMS); the PRD has no FR for it yet."
+scope:
+  in:
+    - "database: migration 0011 outbox.notification — codes only (kind, outcome, link), link only on openable outcomes (CHECK), append-only except read_at once (trigger), UNIQUE per recipient/kind/subject/outcome"
+    - "apps/api: notifications/outbox.py notify() called inside the decision transactions of asset/admin.py (claim, request, party added), customer/router.py (mandate), valuation/review.py (APPROVE only); notifications/router.py inbox, mark read, read all (recipient only, others' look missing)"
+    - "apps/api/tests: test_notifications_db.py (13); CI db-tests list; OpenAPI contract regenerated"
+    - "packages/api-client: notificationHref / notificationKey (shared routing and catalog keys), native client methods; tests"
+    - "apps/web: NotificationsBell (header, unread count), /notifications page; e2e/asset-requests.spec.ts (+2 inbox journeys)"
+    - "apps/mobile: NotificationsScreen, NotificationsLink with unread count on the account screen, route; __tests__/notifications.test.tsx (9)"
+    - "packages/i18n: inbox labels and 12 Lao/English messages"
+  out:
+    - "Push notifications (needs Expo/EAS project credentials and device-token storage — external credential)"
+    - "SMS / email delivery (C-8 / EF-08 unresolved: provider, sender ID, consent wording)"
+    - "Notifications for title field verification and price-observation decisions (no customer waiting on them yet)"
+    - "Retention/purge job for read notifications (rows carry no personal content; recorded open item)"
+requirements: ["FR-NTF-01 (proposed; PRD amendment pending)", "FR-AST-02", "FR-AST-03", "FR-PRO-03", "FR-VAL-07", "NFR-SEC-02", "NFR-I18-01"]
+risks:
+  - "RISK: a notification leaking what the recipient may not see (e.g. which asset a refused request named) — mitigated: link dropped in code AND refused by a DB CHECK on refusal outcomes; no free text stored; tests assert the asset id and code are absent from the refused requester's inbox"
+  - "RISK: decision recorded without its notice or the reverse — mitigated: same transaction; a failing notify rolls back the decision (tested)"
+  - "RISK: requirement not yet in the PRD — recorded as FR-NTF-01 PROPOSED in the RTM; PRD text amendment needs the product ballot"
+authority:
+  risk_class: R2
+  grant: "Operator directive 2026-10-29; technology-freeze notification module. New schema object and producers inside protected decision paths (claims, mandates, reviews) — impact analysis, independent verification by mutants, rollback by revert + migration downgrade (drops only notification rows)"
+  protected_surfaces_touched: ["asset claim/request decision transaction", "mandate decision transaction", "valuation review decision transaction", "web header", "mobile account screen"]
+roles:
+  proposer: "Product Strategist + Security and Privacy Agent (this runtime)"
+  implementer: "Implementation Agents — database, API, shared client, web, mobile (this runtime)"
+  reviewer: "Deterministic gates: 20/20 mutants killed (server 15, client/mobile 5), DB constraint tests, live smoke, web E2E"
+  verifier: "CI api, db-tests (incl. test_notifications_db.py and migration round-trip), clients and web-e2e on the pushed revision"
+  conflict_analysis: "Single runtime; the privacy rule is enforced twice (code and DB CHECK) and each guard has a mutant that removes it."
+dependencies:
+  - ref: "WP-0018/0019 claim and request decisions"
+    status: MET
+  - ref: "WP-0014 mandate decisions"
+    status: MET
+  - ref: "WP-0022 professional review"
+    status: MET
+budget:
+  timebox: "one advancement round"
+  retry_limit: 3
+  circuit_breaker: "Any notification exposing an asset to someone without access, or any decision committing without its notification, aborts merge"
+acceptance_criteria:
+  - "Every listed decision writes exactly one notification per recipient in its own transaction; a RETURN of a review proposal writes none"
+  - "Recipients: the account that registered the asset / sent the request / requested the valuation / holds the mandate; on a verified link request also every other account already linked to the asset (live relationships only), never the requester twice, never the decider"
+  - "Refusals (REJECTED, ENDED, REVOKED) carry no link; a refused link request reveals no asset id or code"
+  - "Inbox newest first with unread count; only the recipient lists or marks; someone else's notification is a 404; read-all touches only mine"
+  - "Rows cannot be edited except read_at once, nor deleted or truncated"
+  - "Web: header shows the unread count; the page opens each notice where the details are and marks it read; mark all read. Mobile: same on the account screen and inbox"
+evidence_obligations:
+  - "ROUND-0022 totals; mutation results; live smoke; CI run ids"
+rollback: "git revert; migration 0011 downgrade (drops outbox.notification only; no other data touched)"
+completion_conditions:
+  - "Acceptance criteria pass on pushed revision with all CI jobs green"
+invalidation_conditions:
+  - "A new customer-facing decision path added without a notification, or a notification kind added without a catalog message and link rule"
+status: DONE

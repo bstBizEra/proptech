@@ -1,0 +1,51 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0018
+stage: 8
+objective: "Admin web review for asset claims: a queue of CLAIMED asset relationships with duplicate and consistency signals, a per-section deed review on cited stored documents (FR-TTL-07), and the claim decision (FR-AST-03) — on the API delivered in WP-0017."
+outcome: "A reviewer opens a claim, sees the deed as captured beside its duplicates and warnings, opens the deed image, verifies deed sections one by one with evidence, and verifies or rejects the claim; ownership roles can only be verified by citing a stored document."
+problem: "WP-0017 delivered the review API but no reviewer surface; claims could not be worked without raw API calls. Operator directive 2026-10-28: 'start the admin review UI for asset claims'."
+scope:
+  in:
+    - "apps/web/components/ReviewPanel.tsx (extracted from /admin; TITLE and ASSET_RELATIONSHIP subjects; cited-count to callers; clears and reloads history after a recorded decision)"
+    - "apps/web/components/AdminAssetClaims.tsx (queue, deed review, per-section field decisions, claim decision) mounted on /admin"
+    - "packages/api-client: AdminTitle/AssetClaim types; OWNERSHIP_NEEDS_DOCUMENTS error mapping; packages/i18n strings"
+    - "apps/web/e2e/admin-assets.spec.ts (5)"
+  out:
+    - "Claim-an-existing-asset path; mobile reviewer screens (reviewers work on web)"
+    - "Bulk review and reviewer assignment/workload (single reviewer queue for the MVP)"
+requirements: ["FR-AST-03", "FR-TTL-06", "FR-TTL-07", "FR-PRO-03", "FR-AUD-01", "NFR-I18-01"]
+risks: ["RISK: the UI gate on ownership verification is a convenience only — the API rule (WP-0017, mutation-tested) is the control"]
+authority:
+  risk_class: R1
+  grant: "Operator directive 2026-10-28; client-only change on existing, tested APIs; no schema or authorization change"
+  protected_surfaces_touched: ["admin console (refactored ReviewPanel shared by mandate, company, deed and claim reviews — regression-tested by the full E2E suite)"]
+roles:
+  proposer: "Product Strategist + UX and Service Designer (this runtime)"
+  implementer: "Implementation Agents — web (this runtime)"
+  reviewer: "Deterministic gates: typecheck, unit tests, full E2E regression"
+  verifier: "CI clients and web-e2e on the pushed revision"
+  conflict_analysis: "Single runtime; the decision rules live in the API and were proven by mutation testing in WP-0017; this WP adds no new control."
+dependencies:
+  - ref: "WP-0017 asset claim and field-review API"
+    status: MET
+  - ref: "WP-0016 case files and citations"
+    status: MET
+budget:
+  timebox: "one advancement round"
+  retry_limit: 3
+  circuit_breaker: "Any regression in existing admin reviews aborts merge until fixed"
+acceptance_criteria:
+  - "Queue lists CLAIMED asset relationships with asset code, claimant, role, deed number, titleholder, worst duplicate class and warning count"
+  - "Review shows the deed, duplicates with matched fields and asset codes, warnings, and the nine section states"
+  - "A reviewer records a section decision on a cited document; the section state and decision history update in place"
+  - "Verify stays disabled for ownership roles until a stored document is cited; reject works on a written reference"
+  - "The owner then sees VERIFIED and the deed locked; a rejected claimant loses access; non-admins get the admin-only notice and 403"
+  - "Existing mandate and company reviews still pass (full E2E)"
+evidence_obligations:
+  - "ROUND-0015 totals; screenshot; CI run ids"
+rollback: "git revert (client-only)"
+completion_conditions:
+  - "Acceptance criteria pass on pushed revision with all CI jobs green"
+invalidation_conditions:
+  - "Change to the claim or field-review API contract without updating the console"
+status: DONE

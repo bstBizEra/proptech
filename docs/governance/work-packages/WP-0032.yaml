@@ -1,0 +1,61 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0032
+stage: 8
+objective: "Give the identity provider's sign-in pages, used by every web and mobile user, Lao text and a Lao font by default, with English on request."
+outcome: "A person in Laos who signs in on the web or from the mobile app reads the sign-in, forgotten-password, expired-page, error and sign-out pages in Lao, rendered in a proper Lao font, and can switch to English on the page."
+problem: "Keycloak ships no Lao locale (40 built-in, not lo), so the sign-in pages were English only (ADR-0001 open item NFR-I18-01, backlog S-E1-05) while the apps themselves default to Lao. Operator directive 2026-10-31: continue building the web and mobile apps; this was the highest-value open item serving both, with no external dependency."
+scope:
+  in:
+    - "infrastructure/keycloak/themes/proptech/login: theme extending keycloak.v2 (parent styles kept), locales lo,en; messages_lo.properties (92 keys of the sign-in journeys + language names); messages_en.properties (language names); proptech.css with Noto Sans Lao @font-face (unicode-range Lao) and Lao line height; vendored WOFF2 400/700 from @fontsource/noto-sans-lao 5.3.0 (OFL-1.1, released 2026-07-19) with licence"
+    - "infrastructure/keycloak/themes/reference: English originals of the translated keys from Keycloak 26.8.1, for the placeholder check"
+    - "realm: supportedLocales lo,en; defaultLocale lo; loginTheme proptech"
+    - "compose and CI mount the theme read-only at /opt/keycloak/themes/proptech"
+    - "apps/api/tests/test_login_theme.py (static, runs in CI api-tests): theme wiring, realm wiring, every key a real Keycloak key, Lao text, placeholders kept, no lone apostrophes, fonts are WOFF2 with licence"
+    - "apps/web/e2e/login-language.spec.ts: Lao by default with the font loaded, Lao error on wrong credentials, English via lang=en, language switcher, sign-in lands back in PropTech (desktop and mobile-web viewports)"
+    - "docs: ADR-0001 open item resolved for sign-in; RTM NFR-I18-01; backlog S-E1-05; Keycloak README"
+  out:
+    - "Registration and profile pages in Lao (S-E1-06, with SMS OTP / EF-08)"
+    - "Translation of the remaining ~430 Keycloak keys (OTP setup, WebAuthn, device grant, account console) — not used in PropTech's flows; they fall back to English"
+    - "Mobile app passing the in-app language to sign-in: the app has no app-wide language before sign-in; Lao is the default and the page has a switcher"
+    - "Native-speaker and legal review of the Lao wording (TCP-C3)"
+requirements: ["NFR-I18-01", "S-E1-05", "ADR-0001 open item"]
+risks:
+  - "RISK: wrong or awkward Lao wording on a security-relevant page — mitigated: messages kept short and literal; recorded for native-speaker review (TCP-C3); English remains one tap away"
+  - "RISK: a translation drops a placeholder or breaks MessageFormat (lone apostrophe), showing a broken page — mitigated: static test per key against the English original; mutants killed"
+  - "RISK: theme not mounted in an environment → Keycloak refuses the unknown loginTheme — mitigated: compose and CI mount it; README documents the mount; E2E fails if pages are not Lao"
+  - "RISK: Keycloak upgrade renames keys — mitigated: reference file is versioned (26.8.1) and the test flags unknown keys"
+authority:
+  risk_class: R1
+  grant: "Operator directive 2026-10-31 ('continue build this WebApp & Mobile App'). Presentation-only change to the identity provider's pages; no authentication, authorization or data change; rollback by revert (realm loginTheme back to default)."
+  protected_surfaces_touched: ["Keycloak realm (theme and locales only)", "CI Keycloak step"]
+roles:
+  proposer: "UX and Service Designer + Domain and Land Specialist (Lao wording) (this runtime)"
+  implementer: "Implementation Agent — identity configuration, tests (this runtime)"
+  reviewer: "Deterministic gates: 96 static checks with 8/8 mutants killed; E2E against the real Keycloak"
+  verifier: "CI api-tests (static checks) and web-e2e on the pushed revision — blocked while GitHub Actions does not start"
+  conflict_analysis: "Single runtime; the Lao wording itself needs independent native-speaker review (recorded as TCP-C3)."
+dependencies:
+  - ref: "WP-0012 identity (Keycloak realm, web BFF ui_locales, mobile ui_locales)"
+    status: MET
+  - ref: "GitHub Actions for CI verification"
+    status: BLOCKED
+budget:
+  closure_note: "2026-11-06: closed: completion condition met by run 42147234451 on a2fd035 (2026-11-06): API, DB, Clients, Web E2E and Android emulator all green (the pushed head containing this WP)."
+  timebox: "one advancement round"
+  retry_limit: 3
+  circuit_breaker: "Any sign-in page that fails to render, or any change to authentication behaviour, aborts merge"
+acceptance_criteria:
+  - "Opening sign-in from the web app shows a Lao page (html lang=lo, Lao title and button) with Noto Sans Lao loaded"
+  - "Wrong credentials show the Lao error and no English"
+  - "lang=en shows the English page; the on-page switcher moves from Lao to English"
+  - "Signing in from the Lao page returns to PropTech"
+  - "Every translated message keeps the placeholders of its English original and contains Lao text"
+  - "Full web E2E passes with the theme active"
+evidence_obligations:
+  - "ROUND-0029 totals; mutation results; E2E results; CI run ids when Actions returns"
+rollback: "git revert (realm falls back to Keycloak's default theme and English)"
+completion_conditions:
+  - "Acceptance criteria pass on the pushed revision with all CI jobs green"
+invalidation_conditions:
+  - "A Keycloak upgrade without regenerating the reference file, or a new sign-in step whose keys are not translated"
+status: DONE

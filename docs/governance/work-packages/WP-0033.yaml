@@ -1,0 +1,62 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0033
+stage: 8
+objective: "Let platform administrators maintain the provinces, districts and villages every address, asset and price refers to, with role gating, a second-administrator check and a permanent history."
+outcome: "An administrator can give a district its Lao name, add, retire or reject a village and correct names, and a second administrator verifies each change; customers see the change at once under the same unit, and nothing about a unit can be changed, deleted or rewritten without leaving a record of who, when and why."
+problem: "The NGD seed carries English district names only and no villages, so Lao users read English fall-backs and the village list is empty. The schema was effective-dated (migration 0002) but had no governed write path (FR-AUD-02 PARTIAL, backlog S-E3-03); fixing a name meant a raw SQL edit with no history or second check. Operator directive 2026-11-01: 'start the reference-data admin endpoints'."
+scope:
+  in:
+    - "database/migrations/versions/0014_reference_data_admin.py: reference.admin_unit_revision (append-only, trigger-enforced, no truncate); trigger on admin_province/district/village refusing any governed change without proptech.actor + proptech.reason and a record_version bump of one, writing the revision itself; DELETE and TRUNCATE refused (units are retired with valid_to); loader boundary refreshes stay allowed"
+    - "apps/api/src/proptech_api/reference/admin.py: /api/v1/admin/reference — read unit, revisions; PATCH correction (names, code, village location); add village to a district; retire village; verify / reject (maker-checker: not the author of the latest change); audit events REFERENCE_UNIT_CORRECTED / VILLAGE_CREATED / VILLAGE_RETIRED / UNIT_VERIFIED / UNIT_REJECTED"
+    - "reference/router.py: rejected villages leave the public village list and map-pick locate"
+    - "contracts/openapi additive; @proptech/api-client types and error keys; @proptech/i18n Lao + English strings"
+    - "apps/web /admin: Reference data section (province and district choice, correction form, verify / reject hidden from the author, villages list, add, retire, history)"
+    - "tests: test_reference_admin_db.py (8, in CI db-tests); test_reference_geo.py history test updated to the governed path; e2e/reference-data.spec.ts (4, desktop)"
+  out:
+    - "Adding or retiring provinces and districts (official changes are a loader import with a new source version)"
+    - "Boundary geometry edits (official loaders only)"
+    - "Bulk village import from an official list (EF-12, importer exists from WP-0010)"
+    - "Mobile admin screens (administration is desk work on the web)"
+requirements: ["FR-AUD-02", "S-E3-03", "EC-03", "FR-PRO-01"]
+risks:
+  - "RISK: a correction silently changes where existing assets and prices are located — mitigated: corrections keep the unit id by design (assets, addresses and price evidence point at it) and only names, code and a village point change; merges and splits are retire + new"
+  - "RISK: one administrator invents names customers rely on — mitigated: every change returns the unit to UNVERIFIED and only a different administrator can verify it; rejected villages disappear from customer lists"
+  - "RISK: history bypassed by direct SQL — mitigated: database trigger refuses governed changes without actor, reason and version bump; revision table and units refuse DELETE/TRUNCATE; DB mutants killed"
+  - "RISK: Lao wording of new UI strings — mitigated: short literal strings; recorded with TCP-C3 native-speaker review"
+authority:
+  risk_class: R2
+  grant: "Operator directive 2026-11-01 ('start the reference-data admin endpoints'). Shared schema change (migration 0014, reversible downgrade) and a new admin-only API; no change to customer write paths, roles or identity."
+  protected_surfaces_touched: ["reference schema (migration 0014)", "public reference API (rejected-village filter)", "/admin web console", "OpenAPI contract (additive)"]
+roles:
+  proposer: "Data Architect + Domain and Land Specialist (this runtime)"
+  implementer: "Implementation Agent — migration, API, web (this runtime)"
+  reviewer: "Deterministic gates: 8 DB tests, 9/9 mutants killed (API gates and DB trigger), OpenAPI additive diff, full API suite, full web E2E vs real Keycloak"
+  verifier: "CI db-tests, api-tests, clients and web-e2e on the pushed revision — blocked while GitHub Actions does not start"
+  conflict_analysis: "Single runtime proposes and implements; independence comes from the deterministic gates and the pending CI run. The product rule it ships (maker-checker on reference data) is itself enforced by the API, not by this runtime."
+dependencies:
+  - ref: "WP-0010 reference geography (migration 0002, seed, public API)"
+    status: MET
+  - ref: "WP-0031 staff roles / platform_admin gate (caller transaction rule)"
+    status: MET
+  - ref: "GitHub Actions for CI verification"
+    status: BLOCKED
+budget:
+  closure_note: "2026-11-06: closed: completion condition met by run 42147234451 on a2fd035 (2026-11-06): API, DB, Clients, Web E2E and Android emulator all green (the pushed head containing this WP)."
+  timebox: "one advancement round"
+  retry_limit: 3
+  circuit_breaker: "Any change of a unit id, any lost revision, or any customer-path regression aborts merge"
+acceptance_criteria:
+  - "Only platform administrators reach the admin reference endpoints (customer and valuation officer 403, anonymous 401)"
+  - "A correction keeps the unit id, is visible to customers at once, resets verification and leaves a CORRECTED revision with before/after, reason and author"
+  - "The author of the latest change cannot verify or reject it; a second administrator can, once"
+  - "Added villages appear in the public list and map pick; rejected ones disappear; retired ones leave the lists but stay resolvable"
+  - "A raw UPDATE without actor/reason/version bump, a DELETE, a TRUNCATE, or any change to a revision is refused by the database"
+  - "OpenAPI change is additive; full API suite and web E2E pass"
+evidence_obligations:
+  - "ROUND-0030 totals; mutation results; E2E results; CI run ids when Actions returns"
+rollback: "git revert + alembic downgrade 0013 (drops the triggers and the revision table; unit rows and their corrections stay, as plain data)"
+completion_conditions:
+  - "Acceptance criteria pass on the pushed revision with all CI jobs green"
+invalidation_conditions:
+  - "A new governed column on the unit tables not covered by the trigger's comparison, or a loader that edits names without the governed path"
+status: DONE

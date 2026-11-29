@@ -1,0 +1,53 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0015
+stage: 8
+objective: "Bring VS-3 to mobile (S-E2-06): profile with consents, company list and registration, company detail with representatives, representative invitations (create, share, cancel) and accepting a code — on the same API as web, through a shared typed client."
+outcome: "A user on Android or iOS can do everything the web profile/company/invitation pages do except setting the registered address, with the same Lao-first messages for every refusal."
+problem: "WP-0013/0014 delivered VS-3 on web only; mobile had sign-in and the location picker but no profile or company screens. Operator directive 2026-10-28: 'start the mobile profile, company and invitation screens'."
+scope:
+  in:
+    - "packages/api-client: createCustomerApi (bearer), shared errorKey/errorKeyOf, ApiError keeps the API's reason, 204 handling, shared enterprise-form/role/level constants"
+    - "apps/web: uses the shared errorKey and constants (no behaviour change)"
+    - "apps/mobile: Profile, Organizations, Organization (with invitations), AcceptInvitation screens; expo-router routes; Account navigation; shared ui.tsx and useCustomer"
+    - "apps/mobile/__tests__/customer.test.tsx (9 screen tests); api-client tests (+17)"
+  out:
+    - "Registered-address editing on mobile (needs the location picker as an embeddable form; web supports it)"
+    - "Mobile admin console (admins work on web)"
+    - "On-device run (TCP-C1 device leg still open)"
+requirements: ["FR-PRO-01", "FR-PRO-02", "FR-REG-01 (consent)", "NFR-I18-01", "NFR-SEC-02"]
+risks: ["RISK: sharing a code through a messaging app puts it in that app's history — bounded by single use, expiry, cancellation and admin verification; the user chooses the channel"]
+authority:
+  risk_class: R1
+  grant: "Operator directive 2026-10-28; client-only change, no schema or API change, no external effect"
+  protected_surfaces_touched: ["shared API client used by web (regression-tested by the full web E2E suite)"]
+roles:
+  proposer: "Product Strategist (this runtime)"
+  implementer: "Implementation Agents — shared client, mobile (this runtime)"
+  reviewer: "Deterministic gates incl. mutation testing of the screens' gating rules"
+  verifier: "CI clients job (typecheck, unit/screen tests, Android/iOS bundles) and web-e2e on the pushed revision"
+  conflict_analysis: "Single runtime; screen controls are proven by tests that fail when the control is removed (4/4 mutants killed, ROUND-0012)."
+dependencies:
+  - ref: "WP-0014 invitations API"
+    status: MET
+  - ref: "WP-0012 mobile sign-in (bearer token)"
+    status: MET
+budget:
+  timebox: "one advancement round"
+  retry_limit: 3
+  circuit_breaker: "Any web regression from the shared client aborts merge until fixed"
+acceptance_criteria:
+  - "Profile fields stay locked until both consents are accepted; only editable fields are sent"
+  - "Company registration sends form, number, TIN and role; a duplicate is explained in Lao"
+  - "A claimant sees the company but cannot invite; non-members get the not-found screen"
+  - "A verified representative creates a code, shares it through the OS share sheet, and cancels it; a cancelled code disappears from view"
+  - "A wrong code is refused with the generic message; a lower-case, spaced code joins the company"
+  - "Shared client verified live against the real API with Keycloak tokens; web E2E still 24/24"
+  - "Android and iOS bundles build"
+evidence_obligations:
+  - "ROUND-0012 totals; mutation-test results; CI run ids"
+rollback: "git revert (client-only)"
+completion_conditions:
+  - "Acceptance criteria pass on pushed revision with all CI jobs green"
+invalidation_conditions:
+  - "API contract change to customer endpoints without regenerating the client"
+status: DONE

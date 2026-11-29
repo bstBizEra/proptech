@@ -1,0 +1,54 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0030
+stage: 8
+objective: "Give valuation officers their own web console at /valuer (review queue, market prices, case desk), separate from the platform administration console at /admin."
+outcome: "Each staff role lands on its own desk from the header: platform administrators on /admin (identity, companies, claims, deeds), valuation officers on /valuer (cases that need a professional, market evidence). Neither sees the other's queues, and old links keep working."
+problem: "WP-0028 split the permissions, but both roles still shared the /admin page, which showed different sections per role, and valuation pages lived under /admin. Operator follow-up 2026-10-29 to 'start the valuer role separate from platform admin', choosing 'Separate valuer console'."
+scope:
+  in:
+    - "apps/web: new /valuer page (review queue + market link, valuation-officer only); /admin/market → /valuer/market; /admin/valuations/[id] → /valuer/cases/[id] (pages moved, logic unchanged)"
+    - "apps/web: /admin is platform-admin only (valuation section removed; a valuation officer is sent to /valuer); header shows 'Admin' for platform_admin and 'Valuation desk' for valuation_officer; review-desk result link points to /valuer/cases"
+    - "apps/web next.config.ts: temporary (307) redirects from the old URLs so bookmarks and links still land"
+    - "packages/i18n: navValuer, valuerTitle, valuerNote (Lao + English); adminOnly text back to 'platform administrators'"
+    - "apps/web/e2e: valuation.spec.ts and valuation-review.spec.ts on the new URLs, plus header-link, redirect and wrong-role assertions"
+  out:
+    - "API paths (still /api/v1/admin/...; the API gates are role-based since WP-0028, not path-based)"
+    - "Mobile staff screens (mobile has none)"
+    - "Staff role management and valuer licence fields (separate options the operator did not choose)"
+requirements: ["NFR-SEC-02", "PRD §2 Valuation officer (R2+)", "UX: one desk per role"]
+risks:
+  - "RISK: broken links to the old pages — mitigated: 307 redirects for /admin/market and /admin/valuations/:id, asserted in E2E"
+  - "RISK: a person holding both roles — handled: both header links show and /admin stays available to them (no redirect when platform_admin is held)"
+authority:
+  risk_class: R1
+  grant: "Operator choice 2026-10-29 ('Separate valuer console'). Web-only routing and navigation change; no API, schema or permission change; rollback by revert"
+  protected_surfaces_touched: ["web admin console", "web header navigation"]
+roles:
+  proposer: "UX and Service Designer (this runtime)"
+  implementer: "Implementation Agent — web (this runtime)"
+  reviewer: "Deterministic gates: typecheck, web unit tests, full web E2E against real Keycloak, BFF, API, PostGIS, S3 and ClamAV"
+  verifier: "CI clients and web-e2e on the pushed revision (blocked while GitHub Actions runners are unavailable)"
+  conflict_analysis: "Single runtime; navigation only — authorization is unchanged and still enforced by the API."
+dependencies:
+  - ref: "WP-0028 valuation officer role"
+    status: MET
+  - ref: "GitHub Actions runners for CI verification"
+    status: BLOCKED
+budget:
+  closure_note: "2026-11-06: closed: completion condition met by run 42147234451 on a2fd035 (2026-11-06): API, DB, Clients, Web E2E and Android emulator all green (the pushed head containing this WP)."
+  timebox: "one advancement round"
+  retry_limit: 3
+  circuit_breaker: "Any staff page reachable by the wrong role, or a broken old link, aborts merge"
+acceptance_criteria:
+  - "A valuation officer's header shows 'Valuation desk' (not 'Admin'); /valuer lists cases needing review and links to /valuer/market"
+  - "A platform admin's header shows 'Admin' only; /valuer and /valuer/market show the officer-only notice; a case URL shows not-found"
+  - "A valuation officer opening /admin is sent to /valuer; /admin/market and /admin/valuations/:id redirect to the new URLs"
+  - "All existing web E2E pass"
+evidence_obligations:
+  - "ROUND-0027 totals; E2E results; CI run ids when runners return"
+rollback: "git revert"
+completion_conditions:
+  - "Acceptance criteria pass on the pushed revision with all CI jobs green"
+invalidation_conditions:
+  - "A new valuation page added under /admin, or an admin queue added to /valuer"
+status: DONE

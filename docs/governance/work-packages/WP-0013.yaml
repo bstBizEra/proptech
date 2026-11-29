@@ -1,0 +1,58 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0013
+stage: 8
+objective: "Start slice VS-3 Profiles with company profiles: consent records (FR-REG-01), individual profile (FR-PRO-01), organization profile modelled on Enterprise Law No. 74/NA with unique registration numbers and 12-digit TIN (FR-PRO-02), representative mandates with evidence-linked admin decisions and separation of duties (FR-PRO-03), registered address via the location picker, and web pages — all audited."
+outcome: "A verified user can create a personal profile and register their company, set its registered address from the map/lists, and see their (claimed) authority; an administrator can verify mandates and verification levels with evidence; nobody can escalate themselves or see a company they do not represent."
+problem: "VS-3 is the next slice on the critical path after C-2 (backlog DAG E1 → E2 → E4u); the operator directed 'start the profiles slice with company profiles'. FR-PRO-02 was promoted to P1 in PRD A-1."
+scope:
+  in:
+    - "database/migrations/versions/0004_customer_profiles.py"
+    - "apps/api/src/proptech_api/customer/ (schemas, router); main.py mount; OpenAPI contract"
+    - "apps/api/tests/test_profiles_db.py (24 tests)"
+    - "packages/i18n profile/company strings; apps/web /profile, /organizations, /organizations/[id]; LocationPicker embedded mode; e2e/organizations.spec.ts"
+    - "docs/research/lao-enterprise-forms-and-identifiers.md (RN-0003); CI db-tests extended"
+  out:
+    - "Adding further representatives to an organization (needs a privacy-safe invitation flow)"
+    - "Admin review UI (API done; web console next round)"
+    - "Mobile profile/company screens (next round; same API)"
+    - "Evidence document upload (VS-4) — decisions carry an evidence reference until then"
+    - "Legal texts of terms/privacy (EF-13)"
+requirements: ["FR-REG-01 (consent)", "FR-PRO-01", "FR-PRO-02", "FR-PRO-03", "FR-AUD-01", "NFR-SEC-02", "NFR-I18-01", "AB-01", "AB-04"]
+risks: ["RISK: consent document texts are drafts (EF-13) — versions are recorded so re-consent is automatic when the legal text lands", "RISK: enterprise code format unconfirmed (EF-14) — validated as unique, not by pattern"]
+authority:
+  risk_class: R2
+  grant: "Operator directive 2026-10-28; reversible schema change with tested downgrade; no external effect"
+  protected_surfaces_touched: ["database/migrations/ (revision 0004, tested downgrade)", "authorization rules (resource-based) — adversarial + mutation tested"]
+roles:
+  proposer: "Product Strategist + Data Architect (this runtime)"
+  implementer: "Implementation Agents — API, web (this runtime)"
+  reviewer: "Deterministic gates incl. mutation testing of membership, separation-of-duties and duplicate controls"
+  verifier: "CI api-tests, db-tests (profiles), clients, web-e2e on pushed revision"
+  conflict_analysis: "Single runtime; the controls are proven by tests that fail when the control is removed (mutation evidence in ROUND-0010), not by self-review."
+dependencies:
+  - ref: "WP-0012 identity (C-2 closed)"
+    status: MET
+  - ref: "WP-0010 reference geography"
+    status: MET
+budget:
+  timebox: "one advancement round"
+  retry_limit: 3
+  circuit_breaker: "Any authorization bypass found aborts merge until fixed"
+acceptance_criteria:
+  - "Profiles require current consents; Lao names round-trip byte-exact"
+  - "Unknown fields (verification level, status, mandate) are rejected on every edit"
+  - "Only ACTIVE accounts with a personal profile can register a company; creator gets a CLAIMED mandate"
+  - "A registration number is unique in any formatting, including under concurrent submissions; duplicates are audited and reveal nothing"
+  - "Non-members get 404 on every organization endpoint"
+  - "Address hierarchy (province ⊃ district ⊃ village) enforced by the database"
+  - "Admin decisions need evidence, are append-only, and cannot concern the deciding admin"
+  - "Registration fields lock after verification"
+  - "Web E2E against real Keycloak passes, including on re-run with existing data"
+evidence_obligations:
+  - "ROUND-0010 totals; mutation-test results; screenshots; CI run ids"
+rollback: "alembic downgrade 0003 (tested); git revert"
+completion_conditions:
+  - "Acceptance criteria pass on pushed revision with all CI jobs green"
+invalidation_conditions:
+  - "Legal review changes the enterprise form list or identifier rules (EF-14)"
+status: DONE
