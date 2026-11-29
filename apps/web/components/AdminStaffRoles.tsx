@@ -52,7 +52,7 @@ export function AdminStaffRoles({ lang, onMessage }: { lang: Lang; onMessage: (m
 
   return (
     <section aria-labelledby="q-staff" className="flex flex-col gap-3" data-testid="staff-roles">
-      <h2 id="q-staff" className="text-lg font-semibold">{m("queueStaffRoles")} {grants && `(${grants.length})`}</h2>
+      <h3 id="q-staff" className="text-lg font-semibold">{m("queueStaffRoles")} {grants && `(${grants.length})`}</h3>
       <p className="text-sm text-[var(--pt-muted)]">{m("staffNote")}</p>
 
       <div className={`${card} flex flex-col gap-3`} data-testid="staff-propose">

@@ -3,11 +3,11 @@ import { displayName, type MessageKey } from "@proptech/i18n";
 import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import { Pressable, ScrollView, View } from "react-native";
-import { Text } from "./BrandText";
+import { Text } from "../BrandText";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import { Button, Notice, styles } from "./ui";
-import { useCustomer } from "./useCustomer";
+import { Button, Notice, styles } from "../ui";
+import { useCustomer } from "../useCustomer";
 
 /** Portfolio (FR-AST-04): only assets reached through my live relationships. */
 export function AssetsScreen() {

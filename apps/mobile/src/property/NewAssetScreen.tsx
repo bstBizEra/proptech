@@ -6,15 +6,15 @@ import type { MessageKey } from "@proptech/i18n";
 import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import { Pressable, ScrollView } from "react-native";
-import { Text } from "./BrandText";
+import { Text } from "../BrandText";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import type { Captured } from "./capture";
+import type { Captured } from "../capture";
 import { DeedFields } from "./DeedFields";
 import { DeedScan } from "./DeedScan";
-import { LocationPickerScreen } from "./LocationPickerScreen";
-import { Button, Card, Check, Choice, Field, Notice, styles } from "./ui";
-import { useCustomer } from "./useCustomer";
+import { LocationPickerScreen } from "../LocationPickerScreen";
+import { Button, Card, Check, Choice, Field, Notice, styles } from "../ui";
+import { useCustomer } from "../useCustomer";
 import { useHolders } from "./useHolders";
 
 type Role = (typeof ASSET_ROLES)[number];

@@ -2,14 +2,14 @@ import { DEED_DOMAINS, deedReady, emptyDeed, errorKeyOf, fromTitle, toPayload, t
 import { displayName, type MessageKey } from "@proptech/i18n";
 import { useCallback, useEffect, useState } from "react";
 import { ScrollView, View } from "react-native";
-import { Text } from "./BrandText";
+import { Text } from "../BrandText";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { DeedFields } from "./DeedFields";
 import { DocumentsList } from "./DocumentsList";
-import { Button, Card, colors, Notice, styles } from "./ui";
+import { Button, Card, colors, Notice, styles } from "../ui";
 import { ValuationPanel } from "./ValuationPanel";
-import { useCustomer } from "./useCustomer";
+import { useCustomer } from "../useCustomer";
 
 /** One asset: parties, the deed as captured with its review status, valuation, deed images and site photos. */
 export function AssetScreen({ id }: { id: string }) {

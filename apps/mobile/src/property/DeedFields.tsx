@@ -3,9 +3,9 @@ import { t, type Lang, type MessageKey } from "@proptech/i18n";
 import { Picker } from "@react-native-picker/picker";
 import { useState, type ReactNode } from "react";
 import { Pressable, View, type KeyboardTypeOptions } from "react-native";
-import { Text } from "./BrandText";
+import { Text } from "../BrandText";
 
-import { Button, Check, Choice, DateField, Field, styles } from "./ui";
+import { Button, Check, Choice, DateField, Field, styles } from "../ui";
 
 /** One deed section; the optional ones start folded so the phone form stays short. */
 function Section({ title, testID, folded = false, children }: { title: string; testID: string; folded?: boolean; children: ReactNode }) {

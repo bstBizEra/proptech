@@ -6,7 +6,7 @@
 import { t } from "@proptech/i18n";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react-native";
 
-import { DocumentsList } from "../src/DocumentsList";
+import { DocumentsList } from "../src/property/DocumentsList";
 
 jest.mock("../src/auth/AuthProvider", () => ({ useAuth: () => ({ status: "signedIn", getAccessToken: mockGetToken }) }));
 const mockGetToken = async () => "tok-1";

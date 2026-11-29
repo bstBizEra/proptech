@@ -5,11 +5,11 @@ import {
 import { displayName, type MessageKey } from "@proptech/i18n";
 import { useCallback, useEffect, useState } from "react";
 import { ScrollView, Share, View } from "react-native";
-import { Text } from "./BrandText";
+import { Text } from "../BrandText";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import { Button, Card, Choice, Notice, styles, when } from "./ui";
-import { useCustomer } from "./useCustomer";
+import { Button, Card, Choice, Notice, styles, when } from "../ui";
+import { useCustomer } from "../useCustomer";
 
 type InviteRole = (typeof INVITE_ROLES)[number];
 type Hours = (typeof INVITE_EXPIRY_HOURS)[number];

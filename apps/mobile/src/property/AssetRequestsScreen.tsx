@@ -3,12 +3,12 @@ import type { MessageKey } from "@proptech/i18n";
 import { useRouter } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import { ScrollView, View } from "react-native";
-import { Text } from "./BrandText";
+import { Text } from "../BrandText";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { DocumentsList } from "./DocumentsList";
-import { Button, Card, Choice, Field, Notice, styles, when } from "./ui";
-import { useCustomer } from "./useCustomer";
+import { Button, Card, Choice, Field, Notice, styles, when } from "../ui";
+import { useCustomer } from "../useCustomer";
 import { useHolders } from "./useHolders";
 
 type Role = (typeof ASSET_ROLES)[number];

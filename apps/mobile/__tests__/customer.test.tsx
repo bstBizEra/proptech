@@ -6,10 +6,10 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react-native";
 import { Share } from "react-native";
 
-import { AcceptInvitationScreen } from "../src/AcceptInvitationScreen";
-import { OrganizationScreen } from "../src/OrganizationScreen";
-import { OrganizationsScreen } from "../src/OrganizationsScreen";
-import { ProfileScreen } from "../src/ProfileScreen";
+import { AcceptInvitationScreen } from "../src/company/AcceptInvitationScreen";
+import { OrganizationScreen } from "../src/company/OrganizationScreen";
+import { OrganizationsScreen } from "../src/company/OrganizationsScreen";
+import { ProfileScreen } from "../src/profile/ProfileScreen";
 
 jest.mock("../src/auth/AuthProvider", () => ({
   useAuth: () => ({ status: "signedIn", getAccessToken: mockGetToken }),

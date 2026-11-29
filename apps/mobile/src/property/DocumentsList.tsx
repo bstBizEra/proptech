@@ -2,11 +2,11 @@ import { errorKeyOf, type DocumentSubject, type DocumentType, type StoredDocumen
 import type { Lang, MessageKey } from "@proptech/i18n";
 import { useCallback, useEffect, useState } from "react";
 import { Linking, View } from "react-native";
-import { Text } from "./BrandText";
+import { Text } from "../BrandText";
 
-import { capture, CaptureError, type Source } from "./capture";
-import { Button, Card, Choice, Notice, styles, when } from "./ui";
-import { useCustomer } from "./useCustomer";
+import { capture, CaptureError, type Source } from "../capture";
+import { Button, Card, Choice, Notice, styles, when } from "../ui";
+import { useCustomer } from "../useCustomer";
 
 /**
  * Documents on a subject that I may see, opened through a 60-second signed URL. With `types`,

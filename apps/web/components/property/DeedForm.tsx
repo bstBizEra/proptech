@@ -4,8 +4,8 @@ import { ACQUISITION_METHODS, RIGHT_TYPES, type DeedDraft, type PersonDraft } fr
 import { t, type Lang, type MessageKey } from "@proptech/i18n";
 import type { ReactNode } from "react";
 
-import { DateInput } from "./DateInput";
-import { Field, inputClass } from "./Field";
+import { DateInput } from "@/components/DateInput";
+import { Field, inputClass } from "@/components/Field";
 
 export { deedReady, emptyDeed, fromTitle, toPayload, type DeedDraft } from "@proptech/api-client";
 

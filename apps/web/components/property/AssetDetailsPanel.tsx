@@ -6,7 +6,7 @@ import { useState } from "react";
 
 import { bff, errorKey } from "@/components/bff";
 import { Field, inputClass, Notice } from "@/components/Field";
-import { SourceFields, sourcePayload, sourceUrlValid, type Source } from "@/components/SourceFields";
+import { SourceFields, sourcePayload, sourceUrlValid, type Source } from "@/components/property/SourceFields";
 
 const TYPES = ["LAND", "LAND_AND_BUILDING", "CONDO"] as const;
 

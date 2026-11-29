@@ -4,8 +4,8 @@ import { errorKey, type DeedOcrResult } from "@proptech/api-client";
 import { t, type Lang, type MessageKey } from "@proptech/i18n";
 import { useRef, useState } from "react";
 
-import { bffUpload } from "./bff";
-import { Notice } from "./Field";
+import { bffUpload } from "@/components/bff";
+import { Notice } from "@/components/Field";
 
 const ACCEPT = "application/pdf,image/jpeg,image/png";
 const MAX_BYTES = 10 * 1024 * 1024;

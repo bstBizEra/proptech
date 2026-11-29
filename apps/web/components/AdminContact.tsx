@@ -44,7 +44,7 @@ export function AdminContact({ lang, onMessage }: { lang: Lang; onMessage: (m: M
   return (
     <section aria-labelledby="q-contact" className="flex flex-col gap-3" data-testid="admin-contact">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 id="q-contact" className="text-lg font-semibold">{m("adminContactTitle")} {items && `(${items.length})`}</h2>
+        <h3 id="q-contact" className="text-lg font-semibold">{m("adminContactTitle")} {items && `(${items.length})`}</h3>
         <div className="flex gap-1">{tab("OPEN", "contactShowOpen")}{tab("HANDLED", "contactShowHandled")}</div>
       </div>
       <p className="text-sm text-[var(--pt-muted)]">{m("adminContactNote")}</p>

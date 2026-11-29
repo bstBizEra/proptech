@@ -5,7 +5,7 @@ import { displayName, type Lang, type MessageKey } from "@proptech/i18n";
 import dynamic from "next/dynamic";
 import { useEffect, useMemo, useState } from "react";
 
-const LocationMap = dynamic(() => import("./LocationMap").then((x) => x.LocationMap), { ssr: false });
+const LocationMap = dynamic(() => import("@/components/LocationMap").then((x) => x.LocationMap), { ssr: false });
 
 /** WP-0062 slice 1: where the asset is - address line, and the stored point on a read-only map. */
 export function AssetLocation({ asset, lang, m }: { asset: AssetDetail; lang: Lang; m: (k: MessageKey) => string }) {

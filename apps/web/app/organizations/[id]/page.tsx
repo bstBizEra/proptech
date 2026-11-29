@@ -8,7 +8,7 @@ import { useCallback, useEffect, useState } from "react";
 import { bff, errorKey, type ErrorKey } from "@/components/bff";
 import { Field, inputClass, Notice } from "@/components/Field";
 import { DocumentsPanel } from "@/components/DocumentsPanel";
-import { InvitationsPanel } from "@/components/InvitationsPanel";
+import { InvitationsPanel } from "@/components/company/InvitationsPanel";
 import { LoadFailed } from "@/components/LoadFailed";
 import { LocationPicker } from "@/components/LocationPicker";
 import type { Organization, Representative } from "@/components/orgTypes";

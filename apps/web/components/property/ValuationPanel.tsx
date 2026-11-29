@@ -5,11 +5,11 @@ import { t, type Lang, type MessageKey } from "@proptech/i18n";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 
-import { bff, errorKey, type ErrorKey } from "./bff";
-import { when } from "./DocumentsPanel";
-import { Field, inputClass, Notice } from "./Field";
-import { LoadFailed } from "./LoadFailed";
-import { money } from "./money";
+import { bff, errorKey, type ErrorKey } from "@/components/bff";
+import { when } from "@/components/DocumentsPanel";
+import { Field, inputClass, Notice } from "@/components/Field";
+import { LoadFailed } from "@/components/LoadFailed";
+import { money } from "@/components/property/money";
 
 /**
  * Indicative valuation on an asset page (VS-2, FR-VAL): what is still missing before one can be

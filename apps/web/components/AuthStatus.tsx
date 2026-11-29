@@ -25,6 +25,8 @@ export function AuthStatus() {
   };
 
   const bell = tab("/notifications");
+  // A thin rule between the area groups; the first group needs none.
+  const group = "flex gap-1 [&:not(:first-child)]:border-l [&:not(:first-child)]:border-[var(--pt-line)] [&:not(:first-child)]:pl-1";
 
   // `contents` lets the two groups join the header row: on phones the tabs drop to their own
   // scrollable row under the logo instead of wrapping the header into three lines.
@@ -32,12 +34,23 @@ export function AuthStatus() {
     <div className="contents text-sm">
       {me ? (
         <div className="order-last -mx-4 flex w-[calc(100%+2rem)] gap-1 overflow-x-auto whitespace-nowrap px-4 py-1 md:order-none md:mx-0 md:ml-auto md:w-auto md:overflow-visible md:p-0">
-          {isPlatformAdmin(me) && <a {...tab("/admin")} data-testid="admin-link">{t(lang, "navAdmin")}</a>}
-          {isValuationOfficer(me) && <a {...tab("/valuer")} data-testid="valuer-link">{t(lang, "navValuer")}</a>}
-          <a {...tab("/assets")} data-testid="assets-link">{t(lang, "navAssets")}</a>
-          <a {...tab("/organizations")}>{t(lang, "navOrganizations")}</a>
-          <a {...tab("/profile")}>{t(lang, "navProfile")}</a>
-          <a {...tab("/account")} data-testid="account-link">{t(lang, "account")}</a>
+          {/* The three areas (WP-0065): me, my companies, my property; then the staff desks. */}
+          <div role="group" aria-label={t(lang, "navGroupMe")} className={group}>
+            <a {...tab("/profile")}>{t(lang, "navProfile")}</a>
+            <a {...tab("/account")} data-testid="account-link">{t(lang, "account")}</a>
+          </div>
+          <div role="group" aria-label={t(lang, "navGroupCompany")} className={group}>
+            <a {...tab("/organizations")}>{t(lang, "navOrganizations")}</a>
+          </div>
+          <div role="group" aria-label={t(lang, "navGroupProperty")} className={group}>
+            <a {...tab("/assets")} data-testid="assets-link">{t(lang, "navAssets")}</a>
+          </div>
+          {(isPlatformAdmin(me) || isValuationOfficer(me)) && (
+            <div role="group" aria-label={t(lang, "navGroupStaff")} className={group}>
+              {isValuationOfficer(me) && <a {...tab("/valuer")} data-testid="valuer-link">{t(lang, "navValuer")}</a>}
+              {isPlatformAdmin(me) && <a {...tab("/admin")} data-testid="admin-link">{t(lang, "navAdmin")}</a>}
+            </div>
+          )}
           <NotificationsBell lang={lang} className={bell.className} current={bell["aria-current"]} />
         </div>
       ) : me === null ? (

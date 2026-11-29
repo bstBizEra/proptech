@@ -3,10 +3,10 @@ import { type Lang, type MessageKey } from "@proptech/i18n";
 import { useRouter } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import { Pressable, View } from "react-native";
-import { Text } from "./BrandText";
+import { Text } from "../BrandText";
 
-import { Button, Card, Choice, Notice, styles, when } from "./ui";
-import { useCustomer } from "./useCustomer";
+import { Button, Card, Choice, Notice, styles, when } from "../ui";
+import { useCustomer } from "../useCustomer";
 
 /**
  * Indicative valuation on an asset (VS-2, FR-VAL), same rules as the web panel: what is still

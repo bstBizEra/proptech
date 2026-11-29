@@ -4,11 +4,11 @@ import { Picker } from "@react-native-picker/picker";
 import { useRouter } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import { Pressable, ScrollView, View } from "react-native";
-import { Text } from "./BrandText";
+import { Text } from "../BrandText";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import { Button, Card, Choice, Field, Notice, styles } from "./ui";
-import { useCustomer } from "./useCustomer";
+import { Button, Card, Choice, Field, Notice, styles } from "../ui";
+import { useCustomer } from "../useCustomer";
 
 type Form = OrganizationIn["enterprise_form"];
 type Role = NonNullable<OrganizationIn["my_role"]>;

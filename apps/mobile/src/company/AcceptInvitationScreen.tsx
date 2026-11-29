@@ -3,11 +3,11 @@ import type { MessageKey } from "@proptech/i18n";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { ScrollView } from "react-native";
-import { Text } from "./BrandText";
+import { Text } from "../BrandText";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import { Button, Card, Field, Notice, styles } from "./ui";
-import { useCustomer } from "./useCustomer";
+import { Button, Card, Field, Notice, styles } from "../ui";
+import { useCustomer } from "../useCustomer";
 
 /** Redeem a representative invitation code (FR-PRO-02). Typed in; never read from a link. */
 export function AcceptInvitationScreen() {

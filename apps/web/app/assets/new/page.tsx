@@ -6,12 +6,12 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import { bff, bffUpload, errorKey } from "@/components/bff";
-import { DeedForm, deedReady, emptyDeed, toPayload } from "@/components/DeedForm";
-import { DeedScan } from "@/components/DeedScan";
+import { DeedForm, deedReady, emptyDeed, toPayload } from "@/components/property/DeedForm";
+import { DeedScan } from "@/components/property/DeedScan";
 import { Field, inputClass, Notice } from "@/components/Field";
 import { LocationPicker } from "@/components/LocationPicker";
-import { emptySource, SourceFields, sourcePayload, sourceUrlValid } from "@/components/SourceFields";
-import { useHolders } from "@/components/useHolders";
+import { emptySource, SourceFields, sourcePayload, sourceUrlValid } from "@/components/property/SourceFields";
+import { useHolders } from "@/components/property/useHolders";
 import { useLang } from "@/components/useLang";
 
 const ROLES = ["OWNER", "CO_OWNER", "SPOUSE", "AUTHORIZED_REPRESENTATIVE", "BENEFICIAL_OWNER", "BORROWER",

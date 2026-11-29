@@ -2,11 +2,11 @@ import { errorKeyOf, type ConsentStatus } from "@proptech/api-client";
 import type { MessageKey } from "@proptech/i18n";
 import { useCallback, useEffect, useState } from "react";
 import { Pressable, ScrollView, View } from "react-native";
-import { Text } from "./BrandText";
+import { Text } from "../BrandText";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import { Button, Card, Field, Notice, styles } from "./ui";
-import { useCustomer } from "./useCustomer";
+import { Button, Card, Field, Notice, styles } from "../ui";
+import { useCustomer } from "../useCustomer";
 
 // Fields this screen edits; the API rejects anything else (no self-escalation).
 interface Draft { name_lo: string; name_en: string; phone: string; occupation: string }

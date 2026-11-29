@@ -4,12 +4,12 @@ import type { Evaluation, ReviewCase } from "@proptech/api-client";
 import { t, type Lang, type MessageKey } from "@proptech/i18n";
 import { useCallback, useEffect, useState } from "react";
 
-import { bff, errorKey, type ErrorKey } from "./bff";
-import { DocumentsPanel, openDocument, when } from "./DocumentsPanel";
-import { Field, inputClass, Notice } from "./Field";
-import { LoadFailed } from "./LoadFailed";
-import { money } from "./money";
-import type { CaseDocument } from "./orgTypes";
+import { bff, errorKey, type ErrorKey } from "@/components/bff";
+import { DocumentsPanel, openDocument, when } from "@/components/DocumentsPanel";
+import { Field, inputClass, Notice } from "@/components/Field";
+import { LoadFailed } from "@/components/LoadFailed";
+import { money } from "@/components/property/money";
+import type { CaseDocument } from "@/components/orgTypes";
 
 const DECLINE_REASONS = ["SITE_INSPECTION_NEEDED", "INSUFFICIENT_INFORMATION", "OUTSIDE_SCOPE", "TITLE_CONCERN"] as const;
 type Message = { kind: "error" | "ok"; key: MessageKey } | null;

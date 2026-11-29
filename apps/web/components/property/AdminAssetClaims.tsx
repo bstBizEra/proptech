@@ -5,11 +5,11 @@ import type { AdminTitle, AssetClaim } from "@proptech/api-client";
 import { t, type Lang, type MessageKey } from "@proptech/i18n";
 import { useCallback, useEffect, useState } from "react";
 
-import { bff, errorKey, type ErrorKey } from "./bff";
-import { when } from "./DocumentsPanel";
-import { Field, inputClass } from "./Field";
-import { LoadFailed } from "./LoadFailed";
-import { ReviewPanel, type Evidence } from "./ReviewPanel";
+import { bff, errorKey, type ErrorKey } from "@/components/bff";
+import { when } from "@/components/DocumentsPanel";
+import { Field, inputClass } from "@/components/Field";
+import { LoadFailed } from "@/components/LoadFailed";
+import { ReviewPanel, type Evidence } from "@/components/ReviewPanel";
 
 const DOMAINS = ["TITLE_IDENTITY", "LOCATION", "ISSUE_AUTHORITY", "TITLEHOLDER", "SPOUSE_CO_OWNERS", "RIGHTS",
   "PARCEL_REGISTRY", "SURVEY", "CERTIFICATION"] as const;
@@ -148,8 +148,8 @@ export function AdminAssetClaims({ lang, onMessage, status = "CLAIMED" }: {
   const card = "rounded-lg border border-[var(--pt-line)] bg-[var(--pt-surface)] p-4";
   return (
     <section aria-labelledby={`q-assets-${status}`} className="flex flex-col gap-3">
-      <h2 id={`q-assets-${status}`} className="text-lg font-semibold">
-        {m(status === "REQUESTED" ? "queueAssetRequests" : "queueAssetClaims")} {claims && `(${claims.length})`}</h2>
+      <h3 id={`q-assets-${status}`} className="text-lg font-semibold">
+        {m(status === "REQUESTED" ? "queueAssetRequests" : "queueAssetClaims")} {claims && `(${claims.length})`}</h3>
       {failed && <LoadFailed lang={lang} error={failed} onRetry={() => void load()}
         testId={status === "REQUESTED" ? "requests-load-error" : "claims-load-error"} />}
       {claims?.length === 0 && <p className="text-[var(--pt-muted)]">{m("queueEmpty")}</p>}

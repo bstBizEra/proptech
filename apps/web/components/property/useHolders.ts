@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from "react";
 
-import { bff } from "./bff";
-import type { OrganizationSummary } from "./orgTypes";
+import { bff } from "@/components/bff";
+import type { OrganizationSummary } from "@/components/orgTypes";
 
 /**
  * Who I can act for on assets: myself, plus companies where my mandate is VERIFIED

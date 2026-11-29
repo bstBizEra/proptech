@@ -8,10 +8,10 @@ import { t } from "@proptech/i18n";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react-native";
 import { Linking } from "react-native";
 
-import { AssetRequestsScreen } from "../src/AssetRequestsScreen";
-import { AssetScreen } from "../src/AssetScreen";
-import { AssetsScreen } from "../src/AssetsScreen";
-import { NewAssetScreen } from "../src/NewAssetScreen";
+import { AssetRequestsScreen } from "../src/property/AssetRequestsScreen";
+import { AssetScreen } from "../src/property/AssetScreen";
+import { AssetsScreen } from "../src/property/AssetsScreen";
+import { NewAssetScreen } from "../src/property/NewAssetScreen";
 
 jest.mock("../src/auth/AuthProvider", () => ({ useAuth: () => ({ status: "signedIn", getAccessToken: mockGetToken }) }));
 const mockGetToken = async () => "tok-1";

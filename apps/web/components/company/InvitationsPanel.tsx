@@ -3,11 +3,11 @@
 import { t, type Lang, type MessageKey } from "@proptech/i18n";
 import { useCallback, useEffect, useState } from "react";
 
-import { bff, errorKey, type ErrorKey } from "./bff";
-import { when } from "./DocumentsPanel";
-import { Field, inputClass, Notice } from "./Field";
-import { LoadFailed } from "./LoadFailed";
-import { INVITE_EXPIRY_HOURS, INVITE_ROLES, type Invitation, type InvitationCreated } from "./orgTypes";
+import { bff, errorKey, type ErrorKey } from "@/components/bff";
+import { when } from "@/components/DocumentsPanel";
+import { Field, inputClass, Notice } from "@/components/Field";
+import { LoadFailed } from "@/components/LoadFailed";
+import { INVITE_EXPIRY_HOURS, INVITE_ROLES, type Invitation, type InvitationCreated } from "@/components/orgTypes";
 
 /**
  * Representative invitations (FR-PRO-02). Visible to members; only a VERIFIED representative

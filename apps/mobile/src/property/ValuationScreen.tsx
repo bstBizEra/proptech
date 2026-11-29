@@ -3,11 +3,11 @@ import { type MessageKey } from "@proptech/i18n";
 import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import { Pressable, ScrollView, View } from "react-native";
-import { Text } from "./BrandText";
+import { Text } from "../BrandText";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import { Card, colors, Notice, styles, when } from "./ui";
-import { useCustomer } from "./useCustomer";
+import { Card, colors, Notice, styles, when } from "../ui";
+import { useCustomer } from "../useCustomer";
 
 /**
  * One valuation as issued (FR-VAL-04), same content as the web page: the figure or why there is

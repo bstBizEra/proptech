@@ -2,10 +2,10 @@ import { errorKeyOf, type CustomerApi, type DeedOcrResult } from "@proptech/api-
 import type { MessageKey } from "@proptech/i18n";
 import { useState } from "react";
 import { View } from "react-native";
-import { Text } from "./BrandText";
+import { Text } from "../BrandText";
 
-import { capture, CaptureError, type Captured, type Source } from "./capture";
-import { Button, Card, Notice, styles } from "./ui";
+import { capture, CaptureError, type Captured, type Source } from "../capture";
+import { Button, Card, Notice, styles } from "../ui";
 
 /**
  * Deed photo or PDF during registration (WP-0051): camera, photo library or file, read by the

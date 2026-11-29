@@ -4,12 +4,12 @@ import type { Evaluation } from "@proptech/api-client";
 import { t, type MessageKey } from "@proptech/i18n";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 
-import { bff, errorKey, type ErrorKey } from "./bff";
-import { when } from "./DocumentsPanel";
-import { Notice } from "./Field";
-import { LoadFailed } from "./LoadFailed";
-import { money } from "./money";
-import { useLang } from "./useLang";
+import { bff, errorKey, type ErrorKey } from "@/components/bff";
+import { when } from "@/components/DocumentsPanel";
+import { Notice } from "@/components/Field";
+import { LoadFailed } from "@/components/LoadFailed";
+import { money } from "@/components/property/money";
+import { useLang } from "@/components/useLang";
 
 /**
  * One valuation, as issued (FR-VAL-04): the figure or why there is none, how it was calculated,
