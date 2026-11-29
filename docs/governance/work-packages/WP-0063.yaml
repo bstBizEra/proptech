@@ -1,0 +1,53 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0063
+stage: 8
+objective: "The BizProp+ sign-in page carries the landing hero's topographic contour animation as its background and presents the platform services, without hurting the sign-in form, Lao text or accessibility."
+outcome: "login-terrain.js: a plain-JS port of HeroTerrain (WP-0060) loaded by the Keycloak login theme; the dashed trail carries six numbered stops, each lighting the matching item of a services list (the Services page copy, English and Lao) beside the card; on narrow screens the list sits under the card on a Stone backing and the map shows contours and tints only; reduced motion shows the final frame."
+problem: "The operator asked for the hero background animation to be extracted and redesigned as the sign-in page background, presenting the platform services. The sign-in page had a flat Stone ground and said nothing about what the platform does."
+scope:
+  in:
+    - "infrastructure/keycloak/themes/proptech/login/resources/js/login-terrain.js: the HeroTerrain terrain, tracer, tints, label placement and timeline ported to plain JS (the theme has no build step); the trail draws over 2 s and carries six stops; a services aside (h2, ordered list) built from the reviewed Services strings in packages/i18n, chosen by the page's lang"
+    - "infrastructure/keycloak/themes/proptech/login/theme.properties: scripts=js/login-terrain.js (keycloak.v2's template renders properties.scripts; no template override)"
+    - "infrastructure/keycloak/themes/proptech/login/resources/css/proptech.css: the login wrappers become transparent over the body's Stone ground; canvas and services list styles; list beside the card from 1180 px, under it below"
+  out:
+    - "Overriding Keycloak FTL templates (the list is added by the script, so Keycloak upgrades keep the stock templates)"
+    - "A shared module between the web app and the theme: HeroTerrain.tsx and login-terrain.js are kept in step by hand"
+    - "Keycloak message bundle keys for the services copy (the strings are copied from packages/i18n, which already holds the reviewed Lao)"
+requirements: []
+risks:
+  - "RISK: the map competes with the form - the card is opaque, a blurred veil sits behind the card and the list, the canvas is 82% opacity on desktop and 50% on narrow screens; checked at 1440x900 and 375x812, light and dark, English and Lao"
+  - "RISK: the copy drifts from the Services page - the strings are copied from packages/i18n; a change to svc* keys must be repeated in login-terrain.js"
+  - "RISK: script failure leaves the page without the list - the sign-in form does not depend on the script; without it the page is the previous flat design"
+  - "RISK: on wide but short windows (under about 870 px tall) the beside-the-card list can run past the window bottom"
+  - "RISK: motion discomfort - reduced motion shows the final frame and the list without animation"
+authority:
+  risk_class: R1
+  grant: "Operator request 2026-11-30 (this session): extract the hero background animation and redesign it as the login background presenting the platform services; operator chose a new branch and Work Package for the commit. Reversible: git revert."
+  protected_surfaces_touched: []
+roles:
+  proposer: "Product Strategist (operator request, relayed)"
+  implementer: "Implementation Agent (this runtime)"
+  reviewer: "Live check on local Keycloak 26.8.1 (start-dev): final frame and mid-trail frame (stops landed equals list items lit) at 1440x900, 375x812, light and dark, English and Lao; no horizontal scroll at 375; no console errors"
+  verifier: "CI on the pushed revision"
+  conflict_analysis: "Single runtime; CI and the operator's merge stand in for an independent ballot."
+dependencies:
+  - ref: "WP-0060 landing hero contour animation; WP-0032 login theme; WP-0055 Services page copy"
+    status: MET
+budget:
+  timebox: "one round"
+  retry_limit: 1
+  circuit_breaker: "If CI fails because of this change and one fix does not clear it, revert and report"
+acceptance_criteria:
+  - "The sign-in page shows the contour animation behind the card; it plays once and the final frame holds (seek past the end equals t = 10)"
+  - "Six services are listed in the page language; on wide screens each list number lights when its trail stop lands"
+  - "The sign-in form, the list and Lao text stay readable at 1440 and 375, light and dark"
+  - "Under reduced motion the final frame and the full list show at once"
+  - "All CI jobs green on the pushed revision"
+evidence_obligations:
+  - "Screenshots of the live checks; CI run id"
+rollback: "git revert of the WP-0063 commit"
+completion_conditions:
+  - "Acceptance criteria pass on the pushed revision with all CI jobs green"
+invalidation_conditions:
+  - "The sign-in page presents a service the platform does not offer, or the services copy disagrees with the Services page"
+status: IN_PROGRESS
