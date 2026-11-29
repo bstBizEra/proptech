@@ -557,7 +557,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List Assets */
+        /**
+         * List Assets
+         * @description My assets; archived ones only when asked for (WP-0062).
+         */
         get: operations["list_assets_api_v1_assets_get"];
         put?: never;
         /** Create Asset */
@@ -587,6 +590,46 @@ export interface paths {
          * @description A related party edits the asset's type, name and capture source; every change is audited and version-checked.
          */
         patch: operations["update_asset_api_v1_assets__asset_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/assets/{asset_id}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Archive Asset
+         * @description A related party archives the asset: it leaves the default list and becomes read-only (WP-0062).
+         */
+        post: operations["archive_asset_api_v1_assets__asset_id__archive_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/assets/{asset_id}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Restore Asset
+         * @description A related party restores an archived asset (WP-0062).
+         */
+        post: operations["restore_asset_api_v1_assets__asset_id__restore_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/assets/{asset_id}/title": {
@@ -1491,7 +1534,10 @@ export interface components {
             source_note?: string | null;
             /** Source Url */
             source_url?: string | null;
-            /** Status */
+            /**
+             * Status
+             * @default ACTIVE
+             */
             status: string;
             title: components["schemas"]["Title"] | null;
             /** Village */
@@ -1526,6 +1572,14 @@ export interface components {
             /** Source Url */
             source_url?: string | null;
             title?: components["schemas"]["TitleIn"] | null;
+        };
+        /**
+         * AssetLifecycleIn
+         * @description WP-0062: why the asset is archived or restored; kept in the audit record.
+         */
+        AssetLifecycleIn: {
+            /** Reason */
+            reason: string;
         };
         /** AssetSummary */
         AssetSummary: {
@@ -1565,6 +1619,11 @@ export interface components {
             source_note?: string | null;
             /** Source Url */
             source_url?: string | null;
+            /**
+             * Status
+             * @default ACTIVE
+             */
+            status: string;
             /** Village */
             village: {
                 [key: string]: unknown;
@@ -4547,7 +4606,9 @@ export interface operations {
     };
     list_assets_api_v1_assets_get: {
         parameters: {
-            query?: never;
+            query?: {
+                status?: "ACTIVE" | "ARCHIVED";
+            };
             header?: {
                 "x-correlation-id"?: string | null;
                 authorization?: string | null;
@@ -4674,6 +4735,126 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["AssetDetail"];
                 };
+            };
+            /** @description ASSET_VERSION_CONFLICT: If-Match is stale */
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description ASSET_VERSION_REQUIRED: If-Match is missing */
+            428: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    archive_asset_api_v1_assets__asset_id__archive_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "If-Match"?: string | null;
+                "x-correlation-id"?: string | null;
+                authorization?: string | null;
+            };
+            path: {
+                asset_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssetLifecycleIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetDetail"];
+                };
+            };
+            /** @description ASSET_ARCHIVED, ASSET_NOT_ARCHIVED or ASSET_HAS_OPEN_VALUATION */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description ASSET_VERSION_CONFLICT: If-Match is stale */
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description ASSET_VERSION_REQUIRED: If-Match is missing */
+            428: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    restore_asset_api_v1_assets__asset_id__restore_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "If-Match"?: string | null;
+                "x-correlation-id"?: string | null;
+                authorization?: string | null;
+            };
+            path: {
+                asset_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssetLifecycleIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetDetail"];
+                };
+            };
+            /** @description ASSET_ARCHIVED, ASSET_NOT_ARCHIVED or ASSET_HAS_OPEN_VALUATION */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description ASSET_VERSION_CONFLICT: If-Match is stale */
             412: {

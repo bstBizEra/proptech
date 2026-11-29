@@ -938,6 +938,7 @@
             "title": "Source Url"
           },
           "status": {
+            "default": "ACTIVE",
             "title": "Status",
             "type": "string"
           },
@@ -991,7 +992,6 @@
           "point",
           "location_source",
           "village_missing_reason",
-          "status",
           "record_version",
           "relationships",
           "title"
@@ -1090,6 +1090,23 @@
         "title": "AssetIn",
         "type": "object"
       },
+      "AssetLifecycleIn": {
+        "additionalProperties": false,
+        "description": "WP-0062: why the asset is archived or restored; kept in the audit record.",
+        "properties": {
+          "reason": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "title": "AssetLifecycleIn",
+        "type": "object"
+      },
       "AssetSummary": {
         "properties": {
           "asset_code": {
@@ -1185,6 +1202,11 @@
               }
             ],
             "title": "Source Url"
+          },
+          "status": {
+            "default": "ACTIVE",
+            "title": "Status",
+            "type": "string"
           },
           "village": {
             "anyOf": [
@@ -9503,8 +9525,23 @@
     },
     "/api/v1/assets": {
       "get": {
+        "description": "My assets; archived ones only when asked for (WP-0062).",
         "operationId": "list_assets_api_v1_assets_get",
         "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "default": "ACTIVE",
+              "enum": [
+                "ACTIVE",
+                "ARCHIVED"
+              ],
+              "title": "Status",
+              "type": "string"
+            }
+          },
           {
             "in": "header",
             "name": "x-correlation-id",
@@ -9819,6 +9856,228 @@
           }
         },
         "summary": "Update Asset",
+        "tags": [
+          "assets"
+        ]
+      }
+    },
+    "/api/v1/assets/{asset_id}/archive": {
+      "post": {
+        "description": "A related party archives the asset: it leaves the default list and becomes read-only (WP-0062).",
+        "operationId": "archive_asset_api_v1_assets__asset_id__archive_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "asset_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Asset Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "If-Match",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "If-Match"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-correlation-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Correlation-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssetLifecycleIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssetDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "409": {
+            "description": "ASSET_ARCHIVED, ASSET_NOT_ARCHIVED or ASSET_HAS_OPEN_VALUATION"
+          },
+          "412": {
+            "description": "ASSET_VERSION_CONFLICT: If-Match is stale"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "428": {
+            "description": "ASSET_VERSION_REQUIRED: If-Match is missing"
+          }
+        },
+        "summary": "Archive Asset",
+        "tags": [
+          "assets"
+        ]
+      }
+    },
+    "/api/v1/assets/{asset_id}/restore": {
+      "post": {
+        "description": "A related party restores an archived asset (WP-0062).",
+        "operationId": "restore_asset_api_v1_assets__asset_id__restore_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "asset_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Asset Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "If-Match",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "If-Match"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-correlation-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Correlation-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssetLifecycleIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssetDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "409": {
+            "description": "ASSET_ARCHIVED, ASSET_NOT_ARCHIVED or ASSET_HAS_OPEN_VALUATION"
+          },
+          "412": {
+            "description": "ASSET_VERSION_CONFLICT: If-Match is stale"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "428": {
+            "description": "ASSET_VERSION_REQUIRED: If-Match is missing"
+          }
+        },
+        "summary": "Restore Asset",
         "tags": [
           "assets"
         ]

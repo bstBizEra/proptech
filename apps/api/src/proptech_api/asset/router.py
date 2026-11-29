@@ -18,6 +18,7 @@ from __future__ import annotations
 import json
 import secrets
 import uuid
+from typing import Literal
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Response
 from fastapi.responses import JSONResponse
@@ -42,6 +43,16 @@ DOMAIN_DEFAULT = "UNVERIFIED"
 
 def etag(version: int) -> str:
     return f'"{version}"'
+
+
+ARCHIVED = {"code": "ASSET_ARCHIVED", "detail": "This asset is archived; restore it before changing it."}
+
+
+def require_active(conn: Connection, asset_id: uuid.UUID) -> None:
+    """WP-0062: an archived asset stays readable but refuses changes (deed, details, documents, valuations)."""
+    status = conn.execute(text("SELECT status FROM asset.asset WHERE id = :a"), {"a": asset_id}).scalar()
+    if status == "ARCHIVED":
+        raise HTTPException(status_code=409, detail=ARCHIVED)
 
 
 def require_version(if_match: str | None, current: int) -> None:
@@ -298,9 +309,11 @@ def create_asset(body: a.AssetIn, c: Caller = Depends(caller), conn: Connection 
 
 
 @router.get("/assets", response_model=list[a.AssetSummary])
-def list_assets(c: Caller = Depends(caller), conn: Connection = Depends(get_connection)):
+def list_assets(status: Literal["ACTIVE", "ARCHIVED"] = "ACTIVE", c: Caller = Depends(caller),
+                conn: Connection = Depends(get_connection)):
+    """My assets; archived ones only when asked for (WP-0062)."""
     ids = related_asset_ids(conn, c.account.id)
-    return [_summary(conn, c, i) for i in _ordered(conn, ids)]
+    return [_summary(conn, c, i) for i in _ordered(conn, ids, status)]
 
 
 @router.get("/assets/{asset_id}", response_model=a.AssetDetail)
@@ -324,6 +337,7 @@ def update_asset(asset_id: uuid.UUID, body: a.AssetUpdate, response: Response,
         row = conn.execute(text("""SELECT asset_type, nickname, source_url, source_note, record_version FROM asset.asset
                                    WHERE id = :a FOR UPDATE"""), {"a": asset_id}).one()._asdict()
         require_version(if_match, row.pop("record_version"))
+        require_active(conn, asset_id)
         before, after = row, body.model_dump()
         if after != before:
             conn.execute(text("""UPDATE asset.asset SET asset_type = :asset_type, nickname = :nickname,
@@ -336,6 +350,52 @@ def update_asset(asset_id: uuid.UUID, body: a.AssetUpdate, response: Response,
     return detail
 
 
+def _set_status(asset_id: uuid.UUID, body: a.AssetLifecycleIn, response: Response, if_match: str | None,
+                c: Caller, conn: Connection, to: str) -> a.AssetDetail:
+    with transaction(conn):
+        _require_asset(conn, c, asset_id)
+        row = conn.execute(text("SELECT status, record_version FROM asset.asset WHERE id = :a FOR UPDATE"),
+                           {"a": asset_id}).one()
+        require_version(if_match, row.record_version)
+        if row.status == to:
+            raise HTTPException(status_code=409, detail=ARCHIVED if to == "ARCHIVED" else
+                                {"code": "ASSET_NOT_ARCHIVED", "detail": "This asset is not archived."})
+        if to == "ARCHIVED" and conn.execute(text("""
+                SELECT 1 FROM valuation.evaluation e WHERE e.asset_id = :a AND e.outcome = 'REVIEW_REQUIRED'
+                AND NOT EXISTS (SELECT 1 FROM valuation.evaluation n WHERE n.supersedes_id = e.id)"""),
+                {"a": asset_id}).first():
+            raise HTTPException(status_code=409, detail={"code": "ASSET_HAS_OPEN_VALUATION",
+                                "detail": "A valuation of this asset is waiting for review; archive it after the review."})
+        conn.execute(text("""UPDATE asset.asset SET status = :s, record_version = record_version + 1, updated_at = now()
+                             WHERE id = :a"""), {"s": to, "a": asset_id})
+        c.audit(conn, "ASSET_ARCHIVED" if to == "ARCHIVED" else "ASSET_RESTORED", "asset", asset_id,
+                before={"status": row.status}, after={"status": to, "reason": body.reason})
+    detail = load_asset(conn, c, asset_id)
+    response.headers["ETag"] = etag(detail.record_version)
+    return detail
+
+
+VERSIONED = {409: {"description": "ASSET_ARCHIVED, ASSET_NOT_ARCHIVED or ASSET_HAS_OPEN_VALUATION"},
+             412: {"description": "ASSET_VERSION_CONFLICT: If-Match is stale"},
+             428: {"description": "ASSET_VERSION_REQUIRED: If-Match is missing"}}
+
+
+@router.post("/assets/{asset_id}/archive", response_model=a.AssetDetail, responses=VERSIONED)
+def archive_asset(asset_id: uuid.UUID, body: a.AssetLifecycleIn, response: Response,
+                  if_match: str | None = Header(default=None, alias="If-Match"),
+                  c: Caller = Depends(caller), conn: Connection = Depends(get_connection)):
+    """A related party archives the asset: it leaves the default list and becomes read-only (WP-0062)."""
+    return _set_status(asset_id, body, response, if_match, c, conn, "ARCHIVED")
+
+
+@router.post("/assets/{asset_id}/restore", response_model=a.AssetDetail, responses=VERSIONED)
+def restore_asset(asset_id: uuid.UUID, body: a.AssetLifecycleIn, response: Response,
+                  if_match: str | None = Header(default=None, alias="If-Match"),
+                  c: Caller = Depends(caller), conn: Connection = Depends(get_connection)):
+    """A related party restores an archived asset (WP-0062)."""
+    return _set_status(asset_id, body, response, if_match, c, conn, "ACTIVE")
+
+
 @router.put("/assets/{asset_id}/title", response_model=a.AssetDetail)
 def put_title(asset_id: uuid.UUID, body: a.TitleIn, c: Caller = Depends(caller),
               conn: Connection = Depends(get_connection)):
@@ -343,6 +403,7 @@ def put_title(asset_id: uuid.UUID, body: a.TitleIn, c: Caller = Depends(caller),
     duplicate = False
     with transaction(conn):
         _require_asset(conn, c, asset_id)
+        require_active(conn, asset_id)
         asset = conn.execute(text("""SELECT province_id, district_id, village_id, village_missing_reason
                                      FROM asset.asset WHERE id = :a"""), {"a": asset_id}).one()
         existing = current_title_id(conn, asset_id)
@@ -384,11 +445,11 @@ def current_title_id(conn: Connection, asset_id: uuid.UUID) -> uuid.UUID | None:
     """), {"a": asset_id}).scalar()
 
 
-def _ordered(conn: Connection, ids: list[uuid.UUID]) -> list[uuid.UUID]:
+def _ordered(conn: Connection, ids: list[uuid.UUID], status: str = "ACTIVE") -> list[uuid.UUID]:
     if not ids:
         return []
-    return conn.execute(text("SELECT id FROM asset.asset WHERE id = ANY(:i) ORDER BY created_at DESC"),
-                        {"i": ids}).scalars().all()
+    return conn.execute(text("SELECT id FROM asset.asset WHERE id = ANY(:i) AND status = :s ORDER BY created_at DESC"),
+                        {"i": ids, "s": status}).scalars().all()
 
 
 def _relationships(conn: Connection, asset_id: uuid.UUID, only: list[uuid.UUID] | None = None) -> list[a.Relationship]:
@@ -431,7 +492,7 @@ def _summary(conn: Connection, c: Caller, asset_id: uuid.UUID) -> a.AssetSummary
     return a.AssetSummary(
         id=r.id, asset_code=r.asset_code, asset_type=r.asset_type, nickname=r.nickname,
         onboarding_source=r.onboarding_source, created_at=r.created_at,
-        source_url=r.source_url, source_note=r.source_note,
+        source_url=r.source_url, source_note=r.source_note, status=r.status,
         ltd_display=display_ltd(r.ltd_number) if r.ltd_number else None, deed_area_sqm=r.deed_area_sqm,
         province=_unit(r.p_id, r.p_lo, r.p_en), district=_unit(r.d_id, r.d_lo, r.d_en),
         village=_unit(r.v_id, r.v_lo, r.v_en) if r.v_id else None,
@@ -464,6 +525,6 @@ def load_asset(conn: Connection, c: Caller, asset_id: uuid.UUID) -> a.AssetDetai
     title_id = current_title_id(conn, asset_id)
     return a.AssetDetail(**summary.model_dump(), point={"lat": r.lat, "lon": r.lon} if r.lat is not None else None,
                          location_source=r.location_source, village_missing_reason=r.village_missing_reason,
-                         status=r.status, record_version=r.record_version, relationships=_relationships(conn, asset_id),
+                         record_version=r.record_version, relationships=_relationships(conn, asset_id),
                          title=load_title(conn, title_id) if title_id else None)
 

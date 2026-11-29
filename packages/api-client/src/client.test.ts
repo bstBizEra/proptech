@@ -286,6 +286,9 @@ describe("errorKey", () => {
     [409, { detail: { code: "ALREADY_DECIDED" } }, "errStale"],
     [412, { detail: { code: "ASSET_VERSION_CONFLICT", current_version: 3 } }, "errVersionConflict"],
     [428, { detail: { code: "ASSET_VERSION_REQUIRED" } }, "errVersionConflict"],
+    [409, { detail: { code: "ASSET_ARCHIVED" } }, "errAssetArchived"],
+    [409, { detail: { code: "ASSET_HAS_OPEN_VALUATION" } }, "errOpenValuation"],
+    [409, { detail: { code: "ASSET_NOT_ARCHIVED" } }, "errVersionConflict"],
     [409, { detail: { code: "NOT_ACTIVE" } }, "errStale"],
     [500, null, "networkError"],
   ])("maps %i %j to %s", (status, body, key) => {

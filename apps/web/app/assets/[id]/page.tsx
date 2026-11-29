@@ -7,6 +7,7 @@ import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 
 import { AssetDetailsPanel } from "@/components/AssetDetailsPanel";
+import { AssetLifecycle } from "@/components/AssetLifecycle";
 import { AssetLocation } from "@/components/AssetLocation";
 import { bff, errorKey, type ErrorKey } from "@/components/bff";
 import { DeedForm, deedReady, emptyDeed, fromTitle, toPayload, type DeedDraft } from "@/components/DeedForm";
@@ -48,7 +49,8 @@ export default function AssetPage() {
   if (!asset) return <main className="mx-auto max-w-3xl px-4 py-6">
     {failed ? <LoadFailed lang={lang} error={failed} onRetry={() => void load()} testId="asset-load-error" /> : m("loading")}</main>;
   const ti = asset.title;
-  const locked = !!ti && Object.values(ti.verification).includes("VERIFIED");
+  const archived = asset.status === "ARCHIVED";                 // WP-0062: kept with its history, read-only
+  const locked = archived || (!!ti && Object.values(ti.verification).includes("VERIFIED"));
   const row = (label: MessageKey, value: unknown, testId?: string) => (
     <><dt className="font-medium">{m(label)}</dt><dd data-testid={testId}>{value === null || value === undefined || value === "" ? "—" : String(value)}</dd></>
   );
@@ -64,8 +66,9 @@ export default function AssetPage() {
         <p className="mt-1 text-xs text-[var(--pt-muted)]">{m("registryDisclaimer")}</p>
       </header>
       {message && <Notice kind={message.kind} testId="asset-message">{m(message.key)}</Notice>}
+      {archived && <AssetLifecycle asset={asset} m={m} onChanged={(a) => { setAsset(a); setMessage({ kind: "ok", key: "saved" }); }} />}
 
-      <AssetDetailsPanel key={`${asset.id}:${asset.record_version}`} asset={asset} m={m} onReload={() => void load()}
+      <AssetDetailsPanel key={`${asset.id}:${asset.record_version}`} asset={asset} m={m} onReload={() => void load()} readOnly={archived}
         onSaved={(a) => { setAsset(a); setMessage({ kind: "ok", key: "saved" }); }} />
 
       <AssetLocation asset={asset} lang={lang} m={m} />
@@ -79,7 +82,7 @@ export default function AssetPage() {
         </ul>
       </section>
 
-      {!ti && !editing && (
+      {!ti && !editing && !archived && (
         <section className={card}>
           <p className="text-[var(--pt-muted)]">{m("noDeedYet")}</p>
           <button type="button" className="mt-2 rounded-md border border-[var(--pt-brand)] px-3 py-1.5 text-[var(--pt-brand)]"
@@ -142,16 +145,18 @@ export default function AssetPage() {
         </section>
       )}
 
-      <ValuationPanel assetId={asset.id} lang={lang} />
+      <ValuationPanel key={asset.status} assetId={asset.id} lang={lang} readOnly={archived} />
 
       <section className="grid gap-4 md:grid-cols-2">
         {ti && (
-          <DocumentsPanel subjectType="TITLE" subjectId={ti.id} lang={lang} testId="deed-docs"
+          <DocumentsPanel subjectType="TITLE" subjectId={ti.id} lang={lang} testId="deed-docs" readOnly={archived}
             types={["LAND_TITLE_DEED", "OTHER"]} title="deedDocuments" hint="deedDocumentsHint" />
         )}
-        <DocumentsPanel subjectType="ASSET" subjectId={asset.id} lang={lang} testId="asset-docs"
+        <DocumentsPanel subjectType="ASSET" subjectId={asset.id} lang={lang} testId="asset-docs" readOnly={archived}
           types={["SITE_PHOTO", "OTHER"]} title="sitePhotos" hint="sitePhotosHint" />
       </section>
+
+      {!archived && <AssetLifecycle asset={asset} m={m} onChanged={(a) => { setAsset(a); setMessage({ kind: "ok", key: "saved" }); }} />}
     </main>
   );
 }

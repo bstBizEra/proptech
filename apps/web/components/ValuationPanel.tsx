@@ -15,7 +15,8 @@ import { money } from "./money";
  * Indicative valuation on an asset page (VS-2, FR-VAL): what is still missing before one can be
  * calculated, the six site questions, and the history of earlier valuations (never overwritten).
  */
-export function ValuationPanel({ assetId, lang }: { assetId: string; lang: Lang }) {
+/** `readOnly`: history only, no new request (WP-0062: an archived asset is not valued). */
+export function ValuationPanel({ assetId, lang, readOnly }: { assetId: string; lang: Lang; readOnly?: boolean }) {
   const m = (k: MessageKey) => t(lang, k);
   const router = useRouter();
   const [elig, setElig] = useState<ValuationEligibility | null>(null);
@@ -52,7 +53,7 @@ export function ValuationPanel({ assetId, lang }: { assetId: string; lang: Lang 
       <h2 id="valuation-h" className="text-lg font-semibold">{m("valuationTitle")}</h2>
       <p className="text-xs text-[var(--pt-muted)]" data-testid="valuation-disclaimer">{elig.disclaimer[lang]}</p>
 
-      {elig.eligible_parties.length === 0 ? (
+      {readOnly ? null : elig.eligible_parties.length === 0 ? (
         <div data-testid="valuation-blocked">
           <p className="text-sm">{m("valuationNeeds")}</p>
           <ul className="list-disc pl-5 text-sm">

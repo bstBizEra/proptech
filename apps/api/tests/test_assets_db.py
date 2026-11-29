@@ -370,3 +370,44 @@ def test_company_assets_are_visible_only_to_verified_representatives(noy, other,
     assert other.get(f"/api/v1/assets/{asset['id']}").status_code == 404
     admin.post(f"/api/v1/admin/mandates/{som_mandate}/decision", json=DECIDE_MANDATE)
     assert [x["id"] for x in other.get("/api/v1/assets").json()] == [asset["id"]]          # VERIFIED: yes
+
+
+# --- lifecycle (WP-0062 slice 3) ---------------------------------------------------------------
+
+def test_an_archived_asset_leaves_the_list_refuses_changes_and_can_be_restored(noy, other, conn, store, scanner) -> None:
+    onboarded(noy)
+    asset = register(noy, conn, nickname="Old plot").json()
+    url = f"/api/v1/assets/{asset['id']}"
+    why = {"reason": "Sold in 2026"}
+
+    assert noy.post(f"{url}/archive", json=why).status_code == 428                     # version-checked like every write
+    assert noy.post(f"{url}/archive", json={"reason": ""}, headers={"If-Match": '"1"'}).status_code == 422
+    r = noy.post(f"{url}/archive", json=why, headers={"If-Match": '"1"'})
+    assert r.status_code == 200, r.text
+    assert (r.json()["status"], r.json()["record_version"]) == ("ARCHIVED", 2)
+    assert audit(conn, "ASSET_ARCHIVED") == 1
+
+    assert [x["id"] for x in noy.get("/api/v1/assets").json()] == []                    # gone from the default list
+    archived = noy.get("/api/v1/assets", params={"status": "ARCHIVED"}).json()
+    assert [(x["id"], x["status"]) for x in archived] == [(asset["id"], "ARCHIVED")]
+    assert noy.get(url).status_code == 200                                              # still readable
+
+    edit = {"asset_type": "LAND", "nickname": "New name", "source_url": None, "source_note": None}
+    r = noy.patch(url, json=edit, headers={"If-Match": '"2"'})
+    assert (r.status_code, r.json()["detail"]["code"]) == (409, "ASSET_ARCHIVED")
+    r = noy.put(f"{url}/title", json=deed())
+    assert (r.status_code, r.json()["detail"]["code"]) == (409, "ASSET_ARCHIVED")
+    r = upload(noy, "ASSET", asset["id"], "SITE_PHOTO", PNG, "site.png")
+    assert (r.status_code, r.json()["detail"]["code"]) == (409, "ASSET_ARCHIVED")
+    r = noy.post(f"{url}/archive", json=why, headers={"If-Match": '"2"'})
+    assert (r.status_code, r.json()["detail"]["code"]) == (409, "ASSET_ARCHIVED")
+
+    onboarded(other, "ທ້າວ ອື່ນ")
+    assert other.post(f"{url}/restore", json=why, headers={"If-Match": '"2"'}).status_code == 404
+    r = noy.post(f"{url}/restore", json={"reason": "Sale fell through"}, headers={"If-Match": '"2"'})
+    assert r.status_code == 200, r.text
+    assert (r.json()["status"], r.json()["record_version"]) == ("ACTIVE", 3)
+    assert audit(conn, "ASSET_RESTORED") == 1
+    r = noy.post(f"{url}/restore", json=why, headers={"If-Match": '"3"'})
+    assert (r.status_code, r.json()["detail"]["code"]) == (409, "ASSET_NOT_ARCHIVED")
+    assert noy.patch(url, json=edit, headers={"If-Match": '"3"'}).status_code == 200    # editable again

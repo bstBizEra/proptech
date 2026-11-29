@@ -143,3 +143,30 @@ test("a number whose province digits disagree with the location is kept and flag
   await expect(page.getByTestId("deed-warning")).toContainText("ລະຫັດແຂວງໃນເລກທີໃບຕາດິນບໍ່ກົງກັບແຂວງທີ່ເລືອກ");
   await expect(page.getByTestId("vs-TITLE_IDENTITY")).toContainText("ຕ້ອງກວດຄືນ");
 });
+
+test("an owner archives an asset, finds it under archived, and restores it", async ({ page }) => {
+  // WP-0062 slice 3: archived assets keep their records, leave the list and take no changes.
+  await signIn(page, "noy.test", new URL(assetUrl).pathname);
+  const name = await page.getByTestId("asset-name").innerText();      // the name was changed by the test above
+  await page.getByTestId("archive-asset").click();
+  await page.getByLabel("ເປັນຫຍັງຈຶ່ງເກັບເຂົ້າແຟ້ມ?").fill("ຂາຍແລ້ວ");
+  await page.getByTestId("confirm-lifecycle").click();
+  await expect(page.getByTestId("lifecycle-hint")).toContainText("ຖືກເກັບເຂົ້າແຟ້ມແລ້ວ");
+  await expect(page.getByTestId("edit-details")).toHaveCount(0);
+  await expect(page.getByTestId("request-valuation")).toHaveCount(0);
+  await expect(page.getByTestId("asset-docs").getByRole("button", { name: "ອັບໂຫຼດ" })).toHaveCount(0);
+  await expect(page.getByTestId("deed-ltd")).toHaveText(LTD);                       // records still readable
+
+  await page.goto("/assets");
+  await expect(page.getByTestId("asset-list")).not.toContainText(name);
+  await page.getByTestId("toggle-archived").click();
+  await expect(page.getByTestId("asset-list")).toContainText(name);
+  await expect(page.getByTestId("asset-list")).toContainText("ເກັບເຂົ້າແຟ້ມແລ້ວ");
+
+  await page.goto(new URL(assetUrl).pathname);
+  await page.getByTestId("restore-asset").click();
+  await page.getByLabel("ເປັນຫຍັງຈຶ່ງກູ້ຄືນ?").fill("ການຂາຍຖືກຍົກເລີກ");
+  await page.getByTestId("confirm-lifecycle").click();
+  await expect(page.getByTestId("edit-details")).toBeVisible();
+  await expect(page.getByTestId("archive-asset")).toBeVisible();
+});

@@ -123,6 +123,11 @@ class AssetUpdate(Strict):
     source_note: str | None = SourceNote
 
 
+class AssetLifecycleIn(Strict):
+    """WP-0062: why the asset is archived or restored; kept in the audit record."""
+    reason: str = Field(min_length=1, max_length=500)
+
+
 class Relationship(BaseModel):
     id: uuid.UUID
     party_id: uuid.UUID
@@ -146,6 +151,7 @@ class AssetSummary(BaseModel):
     created_at: datetime
     source_url: str | None = None
     source_note: str | None = None
+    status: str = "ACTIVE"
 
 
 class TitleParty(BaseModel):
@@ -194,7 +200,6 @@ class AssetDetail(AssetSummary):
     point: dict | None
     location_source: str
     village_missing_reason: str | None
-    status: str
     record_version: int
     relationships: list[Relationship]
     title: Title | None

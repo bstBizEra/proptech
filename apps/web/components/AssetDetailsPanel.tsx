@@ -11,8 +11,8 @@ import { SourceFields, sourcePayload, sourceUrlValid, type Source } from "@/comp
 const TYPES = ["LAND", "LAND_AND_BUILDING", "CONDO"] as const;
 
 /** Type, name and capture source of an asset; a related party edits them (PATCH /assets/{id}, audited). */
-export function AssetDetailsPanel({ asset, onSaved, onReload, m }: {
-  asset: AssetDetail; onSaved: (a: AssetDetail) => void; onReload: () => void; m: (k: MessageKey) => string }) {
+export function AssetDetailsPanel({ asset, onSaved, onReload, m, readOnly }: {
+  asset: AssetDetail; onSaved: (a: AssetDetail) => void; onReload: () => void; m: (k: MessageKey) => string; readOnly?: boolean }) {
   const [editing, setEditing] = useState(false);
   const [assetType, setAssetType] = useState(asset.asset_type);
   const [nickname, setNickname] = useState(asset.nickname ?? "");
@@ -34,7 +34,7 @@ export function AssetDetailsPanel({ asset, onSaved, onReload, m }: {
     <section className={card} aria-labelledby="details-h">
       <div className="flex items-center justify-between">
         <h2 id="details-h" className="font-semibold">{m("assetDetails")}</h2>
-        {!editing && <button type="button" data-testid="edit-details" className="text-sm underline" onClick={() => setEditing(true)}>{m("edit")}</button>}
+        {!editing && !readOnly && <button type="button" data-testid="edit-details" className="text-sm underline" onClick={() => setEditing(true)}>{m("edit")}</button>}
       </div>
       {editing ? (
         <>

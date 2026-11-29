@@ -112,7 +112,7 @@ export type ErrorKey =
   | "errProposalPending" | "errReviewNeedsDocument" | "errBuildingValueMismatch" | "errCaseClosed"
   | "errSelfGrant" | "errGrantOpen" | "errAccountNotReady"
   | "errUnitRetired" | "errVillageExists" | "errRetireBeforeStart" | "errLocationVillagesOnly" | "errBusy"
-  | "errMapsLink" | "errMapsLinkDown" | "errOcrDown" | "errVersionConflict";
+  | "errMapsLink" | "errMapsLinkDown" | "errOcrDown" | "errVersionConflict" | "errAssetArchived" | "errOpenValuation";
 
 /** Map an API refusal (status + parsed body) to the message the user should see. */
 export function errorKey(status: number | undefined, data: unknown): ErrorKey {
@@ -154,7 +154,9 @@ export function errorKey(status: number | undefined, data: unknown): ErrorKey {
   if (code === "LOCATION_VILLAGES_ONLY") return "errLocationVillagesOnly";
   if (code === "ALREADY_DECIDED" || code === "NOT_ACTIVE") return "errStale";
   // WP-0062: someone saved after this client read the record (412), or an old client sent no version (428).
-  if (code === "ASSET_VERSION_CONFLICT" || code === "ASSET_VERSION_REQUIRED") return "errVersionConflict";
+  if (code === "ASSET_VERSION_CONFLICT" || code === "ASSET_VERSION_REQUIRED" || code === "ASSET_NOT_ARCHIVED") return "errVersionConflict";
+  if (code === "ASSET_ARCHIVED") return "errAssetArchived";
+  if (code === "ASSET_HAS_OPEN_VALUATION") return "errOpenValuation";
   if (status === 428) return "errNeedConsent";
   if (status === 429) return "errTooMany";
   if (status === 404 && code === "INVALID_INVITATION") return "errInvalidCode";
