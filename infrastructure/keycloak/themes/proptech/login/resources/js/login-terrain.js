@@ -12,7 +12,8 @@
  * Each act lights its step in the journey list beside the card. The list is real HTML (read by screen
  * readers, shown at once) and marks the steps the platform does not offer yet as "Coming"; the canvas is
  * decoration (aria-hidden) and carries no words. Without room beside the card the list sits under it and the
- * map keeps only contours and tints. Reduced motion shows the final frame.
+ * page background keeps only contours and tints, while a small map at the top of the list plays the same four
+ * acts (started when it scrolls into view) and lights the steps. Reduced motion shows the final frame.
  *
  * Keep the terrain code in step with HeroTerrain.tsx: it is a copy, not a shared module (the theme has no
  * build step).
@@ -135,10 +136,12 @@
     var GX = 240, GY = clamp(Math.round((240 * H) / W), 60, 200);
     var M = 90, WR = { x: -M, y: -M, w: W + 2 * M, h: H + 2 * M };
     var DX = WR.w / (GX - 1), DY = WR.h / (GY - 1);
-    var cardR = layout.card ? layout.card.x + layout.card.w : W * 0.8;
+    // Story mode: the small map in the phone list; the whole canvas is free, so the parcel takes its width.
+    var story = !!layout.story;
+    var cardR = story ? 0 : layout.card ? layout.card.x + layout.card.w : W * 0.8;
     // Rich mode (the four acts, tarn, labels) needs a free strip right of the card wide enough for the parcel,
     // and the journey list beside the card as its legend; otherwise contours and tints only.
-    var rich = W >= 900 && !!layout.card && !!layout.text && W - cardR >= 300;
+    var rich = story || (W >= 900 && !!layout.card && !!layout.text && W - cardR >= 300);
     // The summit sits top right and the tarn bottom right, so the parcel has the middle of the strip.
     var P1 = rich ? { x: lerp(cardR, W, 0.72), y: H * 0.13 } : { x: W * 0.8, y: H * 0.16 };
     var P2 = rich ? { x: W * 0.27, y: H * 0.17 } : { x: W * 0.18, y: H * 0.62 };
@@ -146,8 +149,9 @@
     var parcel = null;
     if (rich) {
       // A slightly irregular, slightly turned parcel; plots and buildings are laid out in its (u, v) space.
-      var x0 = cardR + 72, x1 = W - 56, pcx = (x0 + x1) / 2, pcy = H * 0.5;
-      var pw = Math.min(x1 - x0 - 24, 440), ph = Math.min(H * 0.36, pw * 0.8), ang = -0.1;
+      // Story mode leaves headroom above the parcel for the pins and the rising blocks.
+      var x0 = story ? 36 : cardR + 72, x1 = story ? W - 36 : W - 56, pcx = (x0 + x1) / 2, pcy = story ? H * 0.57 : H * 0.5;
+      var pw = Math.min(x1 - x0 - 24, 440), ph = story ? Math.min(H * 0.5, pw * 0.6) : Math.min(H * 0.36, pw * 0.8), ang = -0.1;
       var rot = function (dx, dy) { return { x: pcx + dx * Math.cos(ang) - dy * Math.sin(ang), y: pcy + dx * Math.sin(ang) + dy * Math.cos(ang) }; };
       var A = rot(-pw / 2, -ph / 2 + ph * 0.05), B = rot(pw / 2, -ph / 2), C = rot(pw / 2 + pw * 0.03, ph / 2), D = rot(-pw / 2 + pw * 0.02, ph / 2);
       var q = function (u, v) { var tx = lerp(A.x, B.x, u), ty = lerp(A.y, B.y, u), bx = lerp(D.x, C.x, u), by = lerp(D.y, C.y, u); return { x: lerp(tx, bx, v), y: lerp(ty, by, v) }; };
@@ -306,10 +310,11 @@
       cx.putImageData(img, 0, 0); tr.tint = cv; return cv;
     }
 
-    return { layout: layout, WR: WR, P1: P1, P2: P2, T: T, scale: scale, bs: bs, rich: rich, parcel: parcel, terrain: terrain, tintOf: tintOf };
+    return { layout: layout, WR: WR, P1: P1, P2: P2, T: T, scale: scale, bs: bs, rich: rich, story: story, parcel: parcel, terrain: terrain, tintOf: tintOf };
   }
 
-  function camera(t, W, H) { var p = ease(t / DUR); return { z: 1 + 0.06 * p, ox: 60 * p, oy: 26 * p, cx: W / 2, cy: H / 2 }; }
+  // The drift pans in pixels sized for a desktop page; small canvases (the phone story map) pan in proportion.
+  function camera(t, W, H) { var p = ease(t / DUR), k = Math.min(1, W / 1200); return { z: 1 + 0.06 * p, ox: 60 * p * k, oy: 26 * p * k, cx: W / 2, cy: H / 2 }; }
   function applyCam(ctx, c) { ctx.translate(c.cx, c.cy); ctx.scale(c.z, c.z); ctx.translate(-c.cx - c.ox, -c.cy - c.oy); }
   function toScreen(p, c) { return { x: c.cx + c.z * (p.x - c.cx - c.ox), y: c.cy + c.z * (p.y - c.cy - c.oy) }; }
 
@@ -371,7 +376,7 @@
 
   /** Acts 2-4 on the parcel: pins, boundary, road and plots, records, then construction and sales. */
   function drawStory(ctx, w, t, pal, bg) {
-    var P = w.parcel, s = w.scale, i;
+    var P = w.parcel, s = Math.max(w.scale, 0.55), i;
     // Act 2, pointing: the boundary wash and line under the pins.
     var fill = seg(t, 6.0, 6.6);
     if (fill > 0) { ctx.globalAlpha = fill; path(ctx, P.corners); ctx.fillStyle = pal.parcelFill; ctx.fill(); ctx.globalAlpha = 1; }
@@ -464,7 +469,7 @@
     layer.lineJoin = "round"; layer.lineCap = "round";
     tr.contours.forEach(function (c) {
       var li = LEVELS.indexOf(c.level), st = 0.5 + li * 0.04, f = seg(t, st, st + 0.6);
-      if (f <= 0) return;
+      if (f <= 0 || (w.story && c.level % 80)) return;
       var idx = c.level % 200 === 0; layer.strokeStyle = idx ? pal.index : pal.contour; layer.lineWidth = idx ? 2.5 : 1.25;
       c.lines.forEach(function (l) { strokePartial(layer, l, f); });
     });
@@ -531,53 +536,91 @@
     return aside;
   }
 
+  var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches, darkQ = matchMedia("(prefers-color-scheme: dark)");
+
+  /** One canvas playing the timeline once: layoutFn sizes it and returns the world's layout (or null to stay blank). */
+  function player(cv, layoutFn, onFrame) {
+    var ctx = cv.getContext("2d"), layerCv = document.createElement("canvas"), layer = layerCv.getContext("2d");
+    var world = null, placed = null, raf = 0, start = 0, lastT = reduce ? DUR : 0, dpr = 1, started = false;
+    function measure() {
+      var lay = layoutFn(); world = null; placed = null; if (!lay || lay.W < 10 || lay.H < 10) return;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      [cv, layerCv].forEach(function (c) { c.width = Math.round(lay.W * dpr); c.height = Math.round(lay.H * dpr); });
+      world = makeWorld(lay);
+    }
+    function frame(t) {
+      if (!world) return;
+      var pal = darkQ.matches ? DARK : LIGHT;
+      var bg = getComputedStyle(document.documentElement).getPropertyValue("--bp-bg").trim() || "#F4F6F8";
+      if (!placed && world.rich && !world.story && t >= 3.1) placed = place(world, ctx);
+      draw(ctx, layer, world, t, dpr, pal, bg, placed);
+      if (onFrame) onFrame(world, t);
+    }
+    function tick(now) {
+      if (!start) start = now; lastT = Math.min(DUR, (now - start) / 1000); frame(lastT);
+      raf = lastT < DUR ? requestAnimationFrame(tick) : 0;   // plays once, then holds the last frame
+    }
+    return {
+      measure: measure,
+      redraw: function () { frame(lastT); },
+      play: function () { if (started) return; started = true; if (reduce) frame(DUR); else raf = requestAnimationFrame(tick); },
+      replace: function () { placed = null; if (!raf) frame(lastT); },
+      // For checks and screenshots: show the frame at t seconds (every visual derives from t alone).
+      seek: function (t) { started = true; cancelAnimationFrame(raf); raf = 0; lastT = clamp(t, 0, DUR); frame(lastT); },
+      world: function () { return world; }
+    };
+  }
+
   function init() {
     var root = document.querySelector(".pf-v5-c-login"), box = root && root.querySelector(".pf-v5-c-login__container");
     var main = box && box.querySelector(".pf-v5-c-login__main"), header = box && box.querySelector(".pf-v5-c-login__header");
     if (!main) return;
     var aside = journeyPanel(); box.appendChild(aside);
     var items = aside.querySelectorAll(".bp-svc__item");
+    function light(on) { for (var k = 0; k < items.length; k++) items[k].classList.toggle("is-reached", on(k)); }
+    function isSide() { return getComputedStyle(aside).position === "absolute"; }
+    function rel(el) { var r = el.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; }
+
+    // The page background: on wide screens the four acts right of the card; on narrow ones contours only.
     var cv = document.createElement("canvas"); cv.className = "bp-terrain"; cv.setAttribute("aria-hidden", "true");
     root.insertBefore(cv, root.firstChild);
-    var ctx = cv.getContext("2d"), layerCv = document.createElement("canvas"), layer = layerCv.getContext("2d");
-    var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches, darkQ = matchMedia("(prefers-color-scheme: dark)");
-    var world = null, placed = null, raf = 0, start = 0, lastT = reduce ? DUR : 0, dpr = 1;
-
-    function measure() {
-      var W = window.innerWidth, H = window.innerHeight; if (W < 10 || H < 10) return;
-      var side = getComputedStyle(aside).position === "absolute";
-      aside.style.top = side ? main.offsetTop + "px" : "";
-      function rel(el) { if (!el) return null; var r = el.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; }
-      var m = rel(main), hd = rel(header), card = m;
-      if (m && hd) { var x = Math.min(m.x, hd.x), y = Math.min(m.y, hd.y); card = { x: x, y: y, w: Math.max(m.x + m.w, hd.x + hd.w) - x, h: Math.max(m.y + m.h, hd.y + hd.h) - y }; }
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
-      [cv, layerCv].forEach(function (c) { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); });
-      world = makeWorld({ W: W, H: H, text: side ? rel(aside) : null, card: card });
-      placed = null;
+    var bgPlayer = player(cv, function () {
+      var side = isSide(); aside.style.top = side ? main.offsetTop + "px" : "";
+      var m = rel(main), card = m;
+      if (header) { var hd = rel(header), x = Math.min(m.x, hd.x), y = Math.min(m.y, hd.y); card = { x: x, y: y, w: Math.max(m.x + m.w, hd.x + hd.w) - x, h: Math.max(m.y + m.h, hd.y + hd.h) - y }; }
+      return { W: window.innerWidth, H: window.innerHeight, text: side ? rel(aside) : null, card: card };
+    }, function (world, t) {
       cv.style.opacity = world.rich ? "0.82" : "0.5";
+      if (world.parcel) light(function (k) { return t >= ACTS[k]; });   // each step lights as its act starts
+    });
+
+    // Narrow screens: the story plays in a small map at the top of the list, once it scrolls into view.
+    var mini = document.createElement("canvas"); mini.className = "bp-svc__map"; mini.setAttribute("aria-hidden", "true");
+    aside.insertBefore(mini, aside.querySelector(".bp-svc__list"));
+    var miniPlayer = player(mini, function () {
+      if (isSide()) return null;
+      var r = mini.getBoundingClientRect(); return { W: Math.round(r.width), H: Math.round(r.height), story: true };
+    }, function (world, t) { if (!isSide()) light(function (k) { return t >= ACTS[k]; }); });
+
+    function layoutAll() {
+      bgPlayer.measure(); miniPlayer.measure();
+      if (isSide()) light(function () { return false; });
+      bgPlayer.redraw(); miniPlayer.redraw();
     }
-    function frame(t) {
-      if (!world) return;
-      var pal = darkQ.matches ? DARK : LIGHT;
-      var bg = getComputedStyle(document.documentElement).getPropertyValue("--bp-bg").trim() || "#F4F6F8";
-      if (!placed && world.rich && t >= 3.1) placed = place(world, ctx);
-      draw(ctx, layer, world, t, dpr, pal, bg, placed);
-      // Each step lights when its act starts on the map (all at once when the map has no story).
-      for (var k = 0; k < items.length; k++) items[k].classList.toggle("is-reached", !world.parcel || t >= ACTS[k]);
-    }
-    function tick(now) {
-      if (!start) start = now; lastT = Math.min(DUR, (now - start) / 1000); frame(lastT);
-      raf = lastT < DUR ? requestAnimationFrame(tick) : 0;   // plays once, then holds the last frame
-    }
-    measure();
-    if (reduce) frame(DUR); else raf = requestAnimationFrame(tick);
+    layoutAll();
+    bgPlayer.play();
+    if (!isSide()) light(function () { return false; });   // steps wait for the small map to play
+    var io = window.IntersectionObserver ? new IntersectionObserver(function (es) {
+      if (es.some(function (e) { return e.isIntersecting; })) { miniPlayer.play(); io.disconnect(); }
+    }, { threshold: 0.4 }) : null;
+    if (io) io.observe(mini); else miniPlayer.play();
+
     // Labels are measured in Montserrat: re-place them once the font is in.
-    if (document.fonts) document.fonts.load("600 15px " + FONT).then(function () { placed = null; if (!raf) frame(lastT); });
-    // For checks and screenshots: show the frame at t seconds (every visual derives from t alone).
-    window.__loginTerrainSeek = function (t) { cancelAnimationFrame(raf); raf = 0; lastT = clamp(t, 0, DUR); frame(lastT); };
+    if (document.fonts) document.fonts.load("600 15px " + FONT).then(function () { bgPlayer.replace(); });
+    window.__loginTerrainSeek = function (t) { bgPlayer.seek(t); if (!isSide()) miniPlayer.seek(t); };
     var pending = 0;
-    window.addEventListener("resize", function () { cancelAnimationFrame(pending); pending = requestAnimationFrame(function () { measure(); frame(lastT); }); });
-    darkQ.addEventListener("change", function () { frame(lastT); });
+    window.addEventListener("resize", function () { cancelAnimationFrame(pending); pending = requestAnimationFrame(layoutAll); });
+    darkQ.addEventListener("change", function () { bgPlayer.redraw(); miniPlayer.redraw(); });
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();

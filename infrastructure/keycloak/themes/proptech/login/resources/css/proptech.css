@@ -232,6 +232,16 @@ html[lang="lo"] .bp-svc__title { letter-spacing: 0; text-transform: none; font-s
 .bp-svc__name { margin: 0; font-size: 0.9375rem; font-weight: 700; line-height: 1.35; }
 .bp-svc__body { margin: 0.125rem 0 0; font-size: 0.8125rem; line-height: 1.5; color: var(--bp-muted); }
 html[lang="lo"] .bp-svc__name, html[lang="lo"] .bp-svc__body { line-height: 1.7; }
+/* Narrow screens: the four-act story in a small map above the steps (beside-the-card layouts hide it). */
+.bp-svc__map {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  margin: 0 0 1rem;
+  border: 1px solid var(--bp-line);
+  border-radius: 8px;
+  background: var(--bp-surface);
+}
 /* Steps or parts the platform does not offer yet. */
 .bp-svc__soon {
   display: inline-block;
@@ -255,6 +265,7 @@ html[lang="lo"] .bp-svc__name, html[lang="lo"] .bp-svc__body { line-height: 1.7;
     padding: 0;
     background: none;   /* the canvas draws its own soft veil here */
   }
+  .bp-svc__map { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .bp-svc__item { animation: none; }
