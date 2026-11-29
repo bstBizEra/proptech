@@ -19,6 +19,7 @@ from sqlalchemy import Connection, text
 from proptech_api.customer.router import Caller, _require_admin, caller, transaction
 from proptech_api.customer.schemas import Strict
 from proptech_api.identity.accounts import write_audit
+from proptech_api.notifications.outbox import notify
 from proptech_api.reference.db import get_connection
 
 router = APIRouter(tags=["contact"])
@@ -75,11 +76,15 @@ def send_enquiry(body: EnquiryIn, conn: Connection = Depends(get_connection)) ->
                               {"r": reach}).scalar()
         if site >= SITE_PER_HOUR or sender >= SENDER_PER_DAY:
             raise HTTPException(status_code=429, detail={"code": "TOO_MANY", "detail": "too many messages; try again later"})
-        conn.execute(text("""
+        enquiry_id = conn.execute(text("""
             INSERT INTO contact.enquiry (name, reach, organisation, topic, message, lang, consent_version)
-            VALUES (:n, :r, :o, :t, :m, :l, :v)
+            VALUES (:n, :r, :o, :t, :m, :l, :v) RETURNING id
         """), {"n": name, "r": reach, "o": (body.organisation or "").strip() or None, "t": body.topic, "m": message,
-               "l": body.lang, "v": body.consent_version})
+               "l": body.lang, "v": body.consent_version}).scalar()
+        # Every active administrator hears of it in the same transaction; the notice names the event, not the sender.
+        admins = conn.execute(text("SELECT id FROM identity_projection.account WHERE platform_admin AND status = 'ACTIVE'")).scalars().all()
+        for admin_id in admins:
+            notify(conn, admin_id, "CONTACT_RECEIVED", "RECEIVED", enquiry_id)
     return EnquiryReceived()
 
 

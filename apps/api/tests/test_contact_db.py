@@ -91,3 +91,23 @@ def test_messages_expire_after_twelve_months(client, admin, conn) -> None:
             conn.execute(text("""INSERT INTO contact.enquiry (name, reach, topic, message, lang, consent_version, expires_at)
                                  VALUES ('n', 'x@example.test', 'owner', 'a message long enough', 'en', 'CONTACT-2026-11',
                                          now() + INTERVAL '2 years')"""))
+
+
+# --- WP-0057: administrators are told, without the sender's details ----------------------------------
+
+def notices(user) -> list[dict]:
+    return [n for n in user.get("/api/v1/notifications").json()["items"] if n["kind"] == "CONTACT_RECEIVED"]
+
+
+def test_each_new_message_notifies_active_admins_only_and_names_no_sender(client, admin, noy) -> None:
+    admin.get("/api/v1/me")                      # signed in: the account now carries the IdP's platform_admin role
+    noy.get("/api/v1/me")
+    assert client.post(SEND, json=enquiry(reach="first@example.test")).status_code == 202
+    assert client.post(SEND, json=enquiry(reach="second@example.test")).status_code == 202
+    got = notices(admin)
+    assert len(got) == 2 and {n["outcome"] for n in got} == {"RECEIVED"}
+    assert all(n["link_type"] is None and n["link_id"] is None for n in got)
+    assert "example.test" not in str(got) and "ທົດສອບ" not in str(got)     # the notice carries no sender details
+    assert notices(noy) == []                                                # customers are never told
+    assert client.post(SEND, json=enquiry(website="http://bot.example")).status_code == 202
+    assert len(notices(admin)) == 2                                          # the spam trap notifies no one

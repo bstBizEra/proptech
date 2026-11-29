@@ -2889,7 +2889,8 @@
               "ASSET_PARTY_ADDED",
               "MANDATE_DECIDED",
               "VALUATION_REVIEWED",
-              "STAFF_ROLE_DECIDED"
+              "STAFF_ROLE_DECIDED",
+              "CONTACT_RECEIVED"
             ],
             "title": "Kind",
             "type": "string"

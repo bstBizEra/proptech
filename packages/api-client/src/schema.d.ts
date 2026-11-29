@@ -2230,7 +2230,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "ASSET_CLAIM_DECIDED" | "ASSET_REQUEST_DECIDED" | "ASSET_PARTY_ADDED" | "MANDATE_DECIDED" | "VALUATION_REVIEWED" | "STAFF_ROLE_DECIDED";
+            kind: "ASSET_CLAIM_DECIDED" | "ASSET_REQUEST_DECIDED" | "ASSET_PARTY_ADDED" | "MANDATE_DECIDED" | "VALUATION_REVIEWED" | "STAFF_ROLE_DECIDED" | "CONTACT_RECEIVED";
             /** Link Id */
             link_id: string | null;
             /** Link Type */

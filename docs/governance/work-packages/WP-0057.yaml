@@ -1,0 +1,55 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0057
+stage: 8
+objective: "Platform administrators learn in the app, without checking /admin, that a new message arrived from the Contact us page."
+outcome: "Each new contact message writes one in-app notification (kind CONTACT_RECEIVED, outcome RECEIVED) to every active account whose last sign-in carried the platform_admin role, in the same transaction as the message; on the web it opens the admin contact inbox, on mobile it is marked read and stays on the list; push uses the existing generic text."
+problem: "WP-0056 made the contact channel live but administrators only saw messages by opening /admin. The platform_admin role lives in the identity provider, so the database had no list of administrators to notify."
+scope:
+  in:
+    - "database/migrations/versions/0018_contact_notifications.py: identity_projection.account.platform_admin (role as last seen at sign-in, partial index); notification kind CONTACT_RECEIVED and outcome RECEIVED; downgrade refuses while such notifications exist (notifications are permanent)"
+    - "apps/api/src/proptech_api/identity/accounts.py: sync_account records the platform_admin flag on insert and every sign-in"
+    - "apps/api/src/proptech_api/contact/router.py: notify active admins after storing the message; the spam trap notifies no one"
+    - "apps/api/src/proptech_api/notifications/outbox.py: Kind gains CONTACT_RECEIVED; OpenAPI contract and api-client regenerated"
+    - "packages/api-client/src/notifications.ts: message key and ADMIN_INBOX link (/admin#q-contact) with unit tests"
+    - "apps/mobile/src/NotificationsScreen.tsx: an admin-only notice is marked read and the app stays on the list (no admin area on mobile)"
+    - "packages/i18n: ntf_CONTACT_RECEIVED_RECEIVED in Lao and English; Lao review package rebuilt (1034 rows)"
+    - "apps/api/tests/test_contact_db.py: admins notified per message, customers not, no sender details in the notice, spam trap silent"
+  out:
+    - "Email or SMS alerts to administrators"
+    - "Removing the flag from administrators who never sign in again after the role is removed in the identity provider (they get the bare notice but cannot open the inbox)"
+requirements: []
+risks:
+  - "RISK: personal data in notifications or push - the notification carries only kind, outcome and the enquiry id; push text stays the generic 'You have an update'"
+  - "RISK: stale admin flag - follows the identity provider at each sign-in; a removed admin still cannot read messages because the API checks the live token"
+  - "RISK: notification volume - bounded by the contact budgets (60 per hour site-wide), one notice per message per admin"
+authority:
+  risk_class: R2
+  grant: "Operator request 2026-11-29 (this session): notify platform admins in the app when a new contact message arrives. Additive schema change with a guarded downgrade; reversible by git revert and alembic downgrade 0017 while no contact notification exists."
+  protected_surfaces_touched: ["database schema (account projection, notification checks)", "identity projection sync"]
+roles:
+  proposer: "Product Strategist (operator request, relayed)"
+  implementer: "Implementation Agent (this runtime)"
+  reviewer: "Deterministic gates: offline migration SQL render, OpenAPI contract test, CI database-job coverage, governance and WP admission tests, api-client/i18n/web/mobile unit tests, web and mobile typecheck, Lao review check; database tests run in CI (local Docker stack was down)"
+  verifier: "CI on the pushed revision"
+  conflict_analysis: "Single runtime; CI stands in for an independent ballot and is the first place the database tests and migration round-trip run for this change."
+dependencies:
+  - ref: "WP-0056 contact channel"
+    status: MET
+budget:
+  timebox: "one round"
+  retry_limit: 1
+  circuit_breaker: "If CI fails because of this change and one fix does not clear it, revert and report"
+acceptance_criteria:
+  - "A stored contact message notifies every active platform admin once, in the same transaction; customers get nothing; the spam trap notifies no one"
+  - "The notification holds no sender details; push text stays generic"
+  - "Web opens the admin contact inbox; mobile marks it read and stays on the list"
+  - "Migration 0018 round-trips (upgrade, downgrade, upgrade) on a clean database"
+  - "All CI jobs green on the pushed revision"
+evidence_obligations:
+  - "Local test totals; offline migration SQL; CI run id with the database job"
+rollback: "git revert of the WP-0057 commit, then alembic downgrade 0017 (refused while contact notifications exist)"
+completion_conditions:
+  - "Acceptance criteria pass on the pushed revision with all CI jobs green"
+invalidation_conditions:
+  - "Any sender detail appears in a notification or push"
+status: IN_PROGRESS
