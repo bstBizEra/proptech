@@ -7,6 +7,9 @@
 # Change note (2026-11-30, round 3) - reason: the operator asked for the four-act story on phones too. Benefit of
 # round 2: the acts, timings and journey list are reused as they are. Expected outcome: on narrow screens a small
 # story map plays the acts at the top of the journey list; entries appended to the lists below (marked "Round 3").
+# Change note (2026-11-30, round 4) - reason: the operator asked for an impeccable polish pass. Benefit of
+# round 3: behaviour and layout carry over; only defects against DESIGN.md were fixed. Expected outcome: entries
+# appended to the lists below (marked "Round 4").
 id: WP-0063
 stage: 8
 objective: "The BizProp+ sign-in page carries the landing hero's topographic contour animation as its background and presents the platform services, without hurting the sign-in form, Lao text or accessibility."
@@ -21,6 +24,7 @@ scope:
     - "Round 2 - the side list becomes four journey steps (Location, Asset registration, Land subdivisions, Indicative valuation) lit as each act starts, built from the reviewed i18n strings svcMap, svcRegister, landComingDev, svcValue, landComingMarket and landComingTitle/Badge; not-yet-built parts carry a Coming badge (proptech.css)"
     - "Round 3 - login-terrain.js: narrow screens (journey list under the card) get a small story map (16:10, aria-hidden) at the top of the list that plays the four acts once it is 40% in view (IntersectionObserver; at once without it) and lights the steps; story mode lays the parcel across the whole canvas with headroom for the pins, draws every other contour, and sizes blocks for the small map; one player function now drives both canvases; the camera drift pans in proportion to canvas width (unchanged at 1200 px and wider)"
     - "Round 3 - proptech.css: .bp-svc__map styles, hidden when the list sits beside the card"
+    - "Round 4 (impeccable polish) - side layout breakpoint 1180 -> 1280 px (at 1200 px the list started at x = -24, off screen); list heading styled as a sentence-case heading instead of an uppercase eyebrow (DESIGN.md bans eyebrow labels); Coming badge neutral instead of gold (Gold Is Jewellery Rule); list entrance animation removed (one authored moment: the map story); canvas brand, brand-ink and gold read from the theme tokens; the phone story map redraws once Montserrat loads"
   out:
     - "Overriding Keycloak FTL templates (the list is added by the script, so Keycloak upgrades keep the stock templates)"
     - "A shared module between the web app and the theme: HeroTerrain.tsx and login-terrain.js are kept in step by hand"
@@ -65,6 +69,7 @@ evidence_obligations:
   - "Screenshots of the live checks; CI run id"
   - "Round 2: frames at 5.2, 8.6, 11 and 14 s at 1440x900 light; 14 s dark in Lao; 375x812 Lao (no horizontal scroll, list under the card, 2 Coming badges); no console errors"
   - "Round 3: 375x812 light English natural playback (steps lit 1, 1, 2, 3, 4 over about 12 s after scrolling into view) and final frame; 375x812 dark Lao final frame (no horizontal scroll); 1440x900 seek (3 steps at 8.6 s, 4 at 14 s, story map hidden); no console errors"
+  - "Round 4: 1200x720 (list under the card with the story map, no horizontal scroll), 1280x720 (side list at x = 16, bottom 640 of 720), 1440x900 dark (badge #a3b0be on dark ground, heading 18 px); no console errors"
 rollback: "git revert of the WP-0063 commit"
 completion_conditions:
   - "Acceptance criteria pass on the pushed revision with all CI jobs green"

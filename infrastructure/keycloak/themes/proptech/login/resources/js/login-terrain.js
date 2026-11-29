@@ -522,7 +522,7 @@
     var ol = document.createElement("ol"); ol.className = "bp-svc__list";
     function soon() { var s = document.createElement("span"); s.className = "bp-svc__soon"; s.textContent = copy.soon; return s; }
     copy.items.forEach(function (it, k) {
-      var li = document.createElement("li"); li.className = "bp-svc__item"; li.style.setProperty("--i", k);
+      var li = document.createElement("li"); li.className = "bp-svc__item";
       var n = document.createElement("span"); n.className = "bp-svc__num"; n.setAttribute("aria-hidden", "true"); n.textContent = String(k + 1);
       var b = document.createElement("div");
       var t = document.createElement("h3"); t.className = "bp-svc__name"; t.textContent = it[0]; if (it[2]) { t.appendChild(document.createTextNode(" ")); t.appendChild(soon()); }
@@ -550,8 +550,11 @@
     }
     function frame(t) {
       if (!world) return;
-      var pal = darkQ.matches ? DARK : LIGHT;
-      var bg = getComputedStyle(document.documentElement).getPropertyValue("--bp-bg").trim() || "#F4F6F8";
+      var css = getComputedStyle(document.documentElement);
+      function tok(name, fallback) { return css.getPropertyValue(name).trim() || fallback; }
+      var base = darkQ.matches ? DARK : LIGHT, bg = tok("--bp-bg", "#F4F6F8");
+      // Brand colours follow the theme's tokens; the map's own palette (tints, contours) stays as in the hero.
+      var pal = Object.assign({}, base, { brand: tok("--bp-brand", base.brand), brandInk: tok("--bp-brand-ink", base.brandInk), gold: tok("--bp-gold", base.gold) });
       if (!placed && world.rich && !world.story && t >= 3.1) placed = place(world, ctx);
       draw(ctx, layer, world, t, dpr, pal, bg, placed);
       if (onFrame) onFrame(world, t);
@@ -616,7 +619,7 @@
     if (io) io.observe(mini); else miniPlayer.play();
 
     // Labels are measured in Montserrat: re-place them once the font is in.
-    if (document.fonts) document.fonts.load("600 15px " + FONT).then(function () { bgPlayer.replace(); });
+    if (document.fonts) document.fonts.load("600 15px " + FONT).then(function () { bgPlayer.replace(); miniPlayer.redraw(); });
     window.__loginTerrainSeek = function (t) { bgPlayer.seek(t); if (!isSide()) miniPlayer.seek(t); };
     var pending = 0;
     window.addEventListener("resize", function () { cancelAnimationFrame(pending); pending = requestAnimationFrame(layoutAll); });

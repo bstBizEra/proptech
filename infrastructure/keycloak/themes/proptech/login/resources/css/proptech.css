@@ -197,22 +197,20 @@ html[lang="lo"] body { line-height: 1.7; }
   color: var(--bp-ink);
 }
 .bp-svc__title {
-  margin: 0 0 0.75rem;
-  font-size: 0.8125rem;
+  margin: 0 0 1rem;
+  font-size: 1.125rem;
   font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--bp-muted);
+  letter-spacing: -0.01em;
+  line-height: 1.35;
+  color: var(--bp-ink);
 }
-html[lang="lo"] .bp-svc__title { letter-spacing: 0; text-transform: none; font-size: 0.9375rem; }
+html[lang="lo"] .bp-svc__title { letter-spacing: 0; line-height: 1.7; }
 .bp-svc__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.875rem; }
 .bp-svc__item {
   display: grid;
   grid-template-columns: 1.5rem 1fr;
   gap: 0.75rem;
   align-items: start;
-  animation: bp-svc-in 420ms cubic-bezier(0.23, 1, 0.32, 1) both;
-  animation-delay: calc(300ms + var(--i) * 60ms);
 }
 .bp-svc__num {
   display: grid;
@@ -247,16 +245,16 @@ html[lang="lo"] .bp-svc__name, html[lang="lo"] .bp-svc__body { line-height: 1.7;
   display: inline-block;
   padding: 0 0.4rem;
   border-radius: 999px;
-  border: 1px solid var(--bp-gold);
-  color: var(--bp-ink);
+  border: 1px solid var(--bp-control);
+  color: var(--bp-muted);
   font-size: 0.6875rem;
   font-weight: 600;
   line-height: 1.5;
   vertical-align: 0.1em;
 }
-@keyframes bp-svc-in { from { opacity: 0; transform: translateY(6px); } }
 
-@media (min-width: 1180px) {
+/* From 1280 px the 19rem list plus its 3rem gap fits left of the 34rem card. */
+@media (min-width: 1280px) {
   .bp-svc {
     position: absolute;
     right: calc(100% + 3rem);
@@ -268,6 +266,5 @@ html[lang="lo"] .bp-svc__name, html[lang="lo"] .bp-svc__body { line-height: 1.7;
   .bp-svc__map { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .bp-svc__item { animation: none; }
   .bp-svc__num { transition: none; }
 }
