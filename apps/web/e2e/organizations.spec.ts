@@ -32,6 +32,15 @@ test("owner onboards, registers a company, sets its registered address", async (
   await signIn(page, "noy.test");
   await onboard(page, "ນາງ ນ້ອຍ ທົດສອບ");
 
+  // WP-0072 (gap G6): the person's home address on the profile page, through the same picker.
+  await page.getByTestId("home-address-set").click();
+  await page.getByLabel("ເຮືອນເລກທີ, ຖະໜົນ").fill("ເຮືອນເລກທີ 7");
+  await page.getByLabel("ແຂວງ").selectOption({ label: "ຈຳປາສັກ" });
+  await page.getByLabel("ເມືອງ").selectOption({ label: "ໂຂງ" });
+  await expect(page.getByTestId("no-villages")).toBeVisible();
+  await page.getByRole("button", { name: "ຢືນຢັນທີ່ຕັ້ງ" }).click();
+  await expect(page.getByTestId("home-address")).toHaveText("ເຮືອນເລກທີ 7, ໂຂງ, ຈຳປາສັກ");
+
   await page.goto("/organizations");
   await page.getByLabel("ຊື່ທາງການ (ລາວ) *").fill("ບໍລິສັດ ທົດສອບ ອີທູອີ ຈຳກັດ");
   await page.getByLabel("ຊື່ທາງການ (ອັງກິດ)").fill("E2E Test Co., Ltd.");

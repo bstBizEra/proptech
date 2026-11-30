@@ -17,6 +17,8 @@ export type Me = components["schemas"]["Me"];
 export type ConsentStatus = components["schemas"]["ConsentStatus"];
 export type Person = components["schemas"]["Person"];
 export type PersonIn = components["schemas"]["PersonIn"];
+export type Address = components["schemas"]["Address"];
+export type AddressIn = components["schemas"]["AddressIn"];
 export type Organization = components["schemas"]["Organization"];
 export type OrganizationIn = components["schemas"]["OrganizationIn"];
 export type OrganizationSummary = components["schemas"]["OrganizationSummary"];
@@ -320,6 +322,14 @@ export function createProfileApi(
       }
     },
     saveProfile: (body: PersonIn) => run(client.PUT("/api/v1/profile", { body })),
+    /** Home address (WP-0072); `null` when none is set (the API answers 404). */
+    homeAddress: async (): Promise<Address | null> => {
+      try { return await run(client.GET("/api/v1/profile/address")); } catch (e) {
+        if (e instanceof ApiError && e.status === 404) return null;
+        throw e;
+      }
+    },
+    saveHomeAddress: (body: AddressIn) => runVoid(client.PUT("/api/v1/profile/address", { body })),
   };
 }
 

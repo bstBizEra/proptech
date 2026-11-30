@@ -27,6 +27,15 @@ jest.mock("@react-native-picker/picker", () => {
   return { Picker };
 });
 
+// The map step is covered by LocationPickerScreen.test; here it only hands back a confirmed location (WP-0072).
+jest.mock("../src/LocationPickerScreen", () => {
+  const { Pressable, Text } = jest.requireActual("react-native");
+  return { LocationPickerScreen: ({ onConfirm }: { onConfirm: (l: unknown, label: string) => void }) => (
+    <Pressable testID="fake-confirm" onPress={() => onConfirm({ province_id: "pv", district_id: "ds", village_id: null,
+      village_missing_reason: "NO_VILLAGE_DATA", point: null, point_source: null }, "Khong, Champasak")}><Text>map</Text></Pressable>
+  ) };
+});
+
 const ORG = "11111111-1111-1111-1111-111111111111";
 const CODE = "AB12-CD34-EF56";
 type Call = { method: string; path: string; body: unknown; auth: string | null };
@@ -37,6 +46,7 @@ let state: {
   mandate: string;
   invites: Record<string, unknown>[];
   member: boolean;
+  address: Record<string, unknown> | null;
 };
 
 const json = (status: number, body: unknown) =>
@@ -52,7 +62,7 @@ beforeEach(() => {
   state = {
     consents: [{ document: "TERMS", version: "DRAFT-2026-10-28", accepted: false },
       { document: "PRIVACY", version: "DRAFT-2026-10-28", accepted: false }],
-    profile: null, mandate: "VERIFIED", invites: [], member: true,
+    profile: null, mandate: "VERIFIED", invites: [], member: true, address: null,
   };
   globalThis.fetch = jest.fn(async (req: Request) => {
     const path = new URL(req.url).pathname.replace("/api/v1", "");
@@ -71,6 +81,14 @@ beforeEach(() => {
       if (state.consents.some((c) => !c.accepted)) return json(428, { detail: { code: "CONSENT_REQUIRED" } });
       state.profile = { party_id: "p", verification_level: "BASIC", ...body };
       return json(200, state.profile);
+    }
+    if (route === "GET /profile/address") return state.address ? json(200, state.address) : json(404, { detail: "no address" });
+    if (route === "PUT /profile/address") {
+      if (!state.profile) return json(409, { detail: "create your profile first" });
+      state.address = { purpose: "RESIDENTIAL", province: { id: body.province_id, name_lo: "ຈຳປາສັກ", name_en: null },
+        district: { id: body.district_id, name_lo: "ໂຂງ", name_en: null }, village: null,
+        village_missing_reason: body.village_missing_reason, address_line: body.address_line, point: null, location_source: "UNKNOWN" };
+      return json(204, null);
     }
     if (route === "GET /organizations") return json(200, []);
     if (route === "POST /organizations") {
@@ -128,6 +146,27 @@ test("profile: an existing profile is loaded into the form", async () => {
   await waitFor(() => expect(screen.getByTestId("name_lo")).toHaveDisplayValue("ທ້າວ ສົມໃຈ"));
   expect(screen.getByTestId("occupation")).toHaveDisplayValue("ຄູ");
   expect(screen.getByTestId("save")).toBeEnabled();
+});
+
+test("home address: hidden behind a saved profile, then set through the location picker (WP-0072)", async () => {
+  await render(<ProfileScreen />);
+  expect(await screen.findByTestId("home-address-needs-profile")).toBeTruthy();   // no profile yet: no address form
+  expect(screen.queryByTestId("home-address-set")).toBeNull();
+  expect(calls.some((c) => c.path === "/profile/address")).toBe(false);          // not even asked for
+
+  state.consents = state.consents.map((c) => ({ ...c, accepted: true }));
+  state.profile = { party_id: "p", verification_level: "BASIC", name_lo: "ນາງ ນ້ອຍ", name_en: null, phone: null, occupation: null };
+  await screen.unmount();
+  await render(<ProfileScreen />);
+  expect(await screen.findByTestId("home-address")).toHaveTextContent("ຍັງບໍ່ມີທີ່ຢູ່");
+  await fireEvent.changeText(screen.getByTestId("home-address-line"), " ເຮືອນເລກທີ 12 ");
+  await fireEvent.press(screen.getByTestId("home-address-set"));
+  await fireEvent.press(await screen.findByTestId("fake-confirm"));
+  expect(await screen.findByTestId("home-address")).toHaveTextContent("ເຮືອນເລກທີ 12, ໂຂງ, ຈຳປາສັກ");
+  expect(screen.getByTestId("profile-message")).toHaveTextContent("ບັນທຶກແລ້ວ");
+  expect(calls.find((c) => c.method === "PUT" && c.path === "/profile/address")!.body).toEqual({
+    province_id: "pv", district_id: "ds", village_id: null, village_missing_reason: "NO_VILLAGE_DATA",
+    address_line: "ເຮືອນເລກທີ 12", point: null, point_source: null });
 });
 
 // --- companies -------------------------------------------------------------------
