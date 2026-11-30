@@ -1,0 +1,6507 @@
+[
+  {
+    "operation_id": "SDD_01",
+    "method": "GET",
+    "path": "/v1/me/workspaces",
+    "screen_ids": [
+      "UX01"
+    ],
+    "authority": "identity.self",
+    "context": "identity_broker",
+    "baseline_authority": "membership.read",
+    "parameters": [
+      {
+        "name": "cursor",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        }
+      },
+      {
+        "name": "limit",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        }
+      }
+    ],
+    "request_body": {},
+    "success_responses": {
+      "200": {
+        "description": "Proposed success",
+        "headers": {
+          "Cache-Control": {
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/WorkspacePage"
+            }
+          }
+        }
+      }
+    },
+    "error_statuses": [
+      "401",
+      "403",
+      "404",
+      "409",
+      "422",
+      "428",
+      "429",
+      "503"
+    ],
+    "disposition": "candidate",
+    "blocker": "",
+    "runtime_enabled": false,
+    "source": "BPP-CONTRACT-001/assets/openapi.json#SDD_01"
+  },
+  {
+    "operation_id": "SDD_02",
+    "method": "POST",
+    "path": "/v1/workspaces",
+    "screen_ids": [
+      "UX01"
+    ],
+    "authority": "workspace.create",
+    "context": "identity_broker",
+    "baseline_authority": "workspace.create",
+    "parameters": [
+      {
+        "name": "Idempotency-Key",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 128
+        }
+      }
+    ],
+    "request_body": {
+      "required": true,
+      "content": {
+        "application/json": {
+          "schema": {
+            "$ref": "#/components/schemas/SDD_02Request"
+          }
+        }
+      }
+    },
+    "success_responses": {
+      "201": {
+        "description": "Proposed success",
+        "headers": {
+          "Cache-Control": {
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Workspace"
+            }
+          }
+        }
+      }
+    },
+    "error_statuses": [
+      "401",
+      "403",
+      "404",
+      "409",
+      "422",
+      "428",
+      "429",
+      "503"
+    ],
+    "disposition": "candidate",
+    "blocker": "",
+    "runtime_enabled": false,
+    "source": "BPP-CONTRACT-001/assets/openapi.json#SDD_02"
+  },
+  {
+    "operation_id": "SDD_03",
+    "method": "POST",
+    "path": "/v1/workspaces/{id}/invitations",
+    "screen_ids": [
+      "UX11"
+    ],
+    "authority": "membership.manage",
+    "context": "tenant",
+    "baseline_authority": "membership.manage",
+    "parameters": [
+      {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      {
+        "name": "X-Workspace-ID",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      {
+        "name": "Idempotency-Key",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 128
+        }
+      }
+    ],
+    "request_body": {
+      "required": true,
+      "content": {
+        "application/json": {
+          "schema": {
+            "$ref": "#/components/schemas/SDD_03Request"
+          }
+        }
+      }
+    },
+    "success_responses": {
+      "201": {
+        "description": "Proposed success",
+        "headers": {
+          "Cache-Control": {
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/SDD_03Response"
+            }
+          }
+        }
+      }
+    },
+    "error_statuses": [
+      "401",
+      "403",
+      "404",
+      "409",
+      "422",
+      "428",
+      "429",
+      "503"
+    ],
+    "disposition": "candidate",
+    "blocker": "",
+    "runtime_enabled": false,
+    "source": "BPP-CONTRACT-001/assets/openapi.json#SDD_03"
+  },
+  {
+    "operation_id": "SDD_04",
+    "method": "GET",
+    "path": "/v1/properties",
+    "screen_ids": [
+      "UX03"
+    ],
+    "authority": "property.read",
+    "context": "tenant",
+    "baseline_authority": "property.read",
+    "parameters": [
+      {
+        "name": "X-Workspace-ID",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      {
+        "name": "cursor",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        }
+      },
+      {
+        "name": "limit",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        }
+      },
+      {
+        "name": "status",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "enum": [
+            "draft",
+            "active",
+            "archived"
+          ]
+        }
+      },
+      {
+        "name": "kind",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        }
+      },
+      {
+        "name": "admin_unit_id",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      }
+    ],
+    "request_body": {},
+    "success_responses": {
+      "200": {
+        "description": "Proposed success",
+        "headers": {
+          "Cache-Control": {
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/PropertyPage"
+            }
+          }
+        }
+      }
+    },
+    "error_statuses": [
+      "401",
+      "403",
+      "404",
+      "409",
+      "422",
+      "428",
+      "429",
+      "503"
+    ],
+    "disposition": "candidate",
+    "blocker": "",
+    "runtime_enabled": false,
+    "source": "BPP-CONTRACT-001/assets/openapi.json#SDD_04"
+  },
+  {
+    "operation_id": "SDD_05",
+    "method": "POST",
+    "path": "/v1/properties",
+    "screen_ids": [
+      "UX04"
+    ],
+    "authority": "property.create",
+    "context": "tenant",
+    "baseline_authority": "property.create",
+    "parameters": [
+      {
+        "name": "X-Workspace-ID",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      {
+        "name": "Idempotency-Key",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 128
+        }
+      }
+    ],
+    "request_body": {
+      "required": true,
+      "content": {
+        "application/json": {
+          "schema": {
+            "$ref": "#/components/schemas/SDD_05Request"
+          }
+        }
+      }
+    },
+    "success_responses": {
+      "201": {
+        "description": "Proposed success",
+        "headers": {
+          "Cache-Control": {
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Property"
+            }
+          }
+        }
+      }
+    },
+    "error_statuses": [
+      "401",
+      "403",
+      "404",
+      "409",
+      "422",
+      "428",
+      "429",
+      "503"
+    ],
+    "disposition": "candidate",
+    "blocker": "",
+    "runtime_enabled": false,
+    "source": "BPP-CONTRACT-001/assets/openapi.json#SDD_05"
+  },
+  {
+    "operation_id": "SDD_06",
+    "method": "GET",
+    "path": "/v1/properties/{id}",
+    "screen_ids": [
+      "UX05",
+      "UX15"
+    ],
+    "authority": "property.read",
+    "context": "tenant",
+    "baseline_authority": "property.read",
+    "parameters": [
+      {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      {
+        "name": "X-Workspace-ID",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      }
+    ],
+    "request_body": {},
+    "success_responses": {
+      "200": {
+        "description": "Proposed success",
+        "headers": {
+          "Cache-Control": {
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Property360"
+            }
+          }
+        }
+      }
+    },
+    "error_statuses": [
+      "401",
+      "403",
+      "404",
+      "409",
+      "422",
+      "428",
+      "429",
+      "503"
+    ],
+    "disposition": "candidate",
+    "blocker": "",
+    "runtime_enabled": false,
+    "source": "BPP-CONTRACT-001/assets/openapi.json#SDD_06"
+  },
+  {
+    "operation_id": "SDD_07",
+    "method": "PATCH",
+    "path": "/v1/properties/{id}",
+    "screen_ids": [
+      "UX04",
+      "UX05",
+      "UX15"
+    ],
+    "authority": "property.edit",
+    "context": "tenant",
+    "baseline_authority": "property.edit",
+    "parameters": [
+      {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      {
+        "name": "X-Workspace-ID",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      {
+        "name": "Idempotency-Key",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 128
+        }
+      },
+      {
+        "name": "If-Match",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "pattern": "^\"[0-9]+\"$"
+        }
+      }
+    ],
+    "request_body": {
+      "required": true,
+      "content": {
+        "application/json": {
+          "schema": {
+            "$ref": "#/components/schemas/SDD_07Request"
+          }
+        }
+      }
+    },
+    "success_responses": {
+      "200": {
+        "description": "Proposed success",
+        "headers": {
+          "Cache-Control": {
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Property"
+            }
+          }
+        }
+      }
+    },
+    "error_statuses": [
+      "401",
+      "403",
+      "404",
+      "409",
+      "422",
+      "428",
+      "429",
+      "503"
+    ],
+    "disposition": "candidate",
+    "blocker": "",
+    "runtime_enabled": false,
+    "source": "BPP-CONTRACT-001/assets/openapi.json#SDD_07"
+  },
+  {
+    "operation_id": "SDD_08",
+    "method": "POST",
+    "path": "/v1/properties/{id}/archive",
+    "screen_ids": [
+      "UX05"
+    ],
+    "authority": "property.archive",
+    "context": "tenant",
+    "baseline_authority": "property.archive",
+    "parameters": [
+      {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      {
+        "name": "X-Workspace-ID",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      {
+        "name": "Idempotency-Key",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 128
+        }
+      },
+      {
+        "name": "If-Match",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "pattern": "^\"[0-9]+\"$"
+        }
+      }
+    ],
+    "request_body": {
+      "required": true,
+      "content": {
+        "application/json": {
+          "schema": {
+            "$ref": "#/components/schemas/SDD_08Request"
+          }
+        }
+      }
+    },
+    "success_responses": {
+      "200": {
+        "description": "Proposed success",
+        "headers": {
+          "Cache-Control": {
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Property"
+            }
+          }
+        }
+      }
+    },
+    "error_statuses": [
+      "401",
+      "403",
+      "404",
+      "409",
+      "422",
+      "428",
+      "429",
+      "503"
+    ],
+    "disposition": "candidate",
+    "blocker": "",
+    "runtime_enabled": false,
+    "source": "BPP-CONTRACT-001/assets/openapi.json#SDD_08"
+  },
+  {
+    "operation_id": "SDD_09",
+    "method": "POST",
+    "path": "/v1/properties/{id}/buildings",
+    "screen_ids": [
+      "UX05"
+    ],
+    "authority": "property.edit",
+    "context": "tenant",
+    "baseline_authority": "property.edit",
+    "parameters": [
+      {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      {
+        "name": "X-Workspace-ID",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      {
+        "name": "Idempotency-Key",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 128
+        }
+      }
+    ],
+    "request_body": {
+      "required": true,
+      "content": {
+        "application/json": {
+          "schema": {
+            "$ref": "#/components/schemas/SDD_09Request"
+          }
+        }
+      }
+    },
+    "success_responses": {
+      "201": {
+        "description": "Proposed success",
+        "headers": {
+          "Cache-Control": {
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Building"
+            }
+          }
+        }
+      }
+    },
+    "error_statuses": [
+      "401",
+      "403",
+      "404",
+      "409",
+      "422",
+      "428",
+      "429",
+      "503"
+    ],
+    "disposition": "candidate",
+    "blocker": "",
+    "runtime_enabled": false,
+    "source": "BPP-CONTRACT-001/assets/openapi.json#SDD_09"
+  },
+  {
+    "operation_id": "GAP_18",
+    "method": "GET",
+    "path": "/v1/properties/{id}/buildings",
+    "screen_ids": [
+      "UX05"
+    ],
+    "authority": "property.read",
+    "context": "tenant",
+    "baseline_authority": "property.read,property.edit (action-specific, see rules)",
+    "parameters": [
+      {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      {
+        "name": "X-Workspace-ID",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      {
+        "name": "cursor",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        }
+      },
+      {
+        "name": "limit",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        }
+      }
+    ],
+    "request_body": {},
+    "success_responses": {
+      "200": {
+        "description": "Proposed success",
+        "headers": {
+          "Cache-Control": {
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/BuildingPage"
+            }
+          }
+        }
+      }
+    },
+    "error_statuses": [
+      "401",
+      "403",
+      "404",
+      "409",
+      "422",
+      "428",
+      "429",
+      "503"
+    ],
+    "disposition": "candidate",
+    "blocker": "",
+    "runtime_enabled": false,
+    "source": "BPP-CONTRACT-001/assets/openapi.json#GAP_18"
+  },
+  {
+    "operation_id": "SDD_10",
+    "method": "PUT",
+    "path": "/v1/properties/{id}/geometry",
+    "screen_ids": [
+      "UX04",
+      "UX07",
+      "UX15"
+    ],
+    "authority": "geometry.edit",
+    "context": "tenant",
+    "baseline_authority": "geometry.edit",
+    "parameters": [
+      {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      {
+        "name": "X-Workspace-ID",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      {
+        "name": "Idempotency-Key",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 128
+        }
+      },
+      {
+        "name": "If-Match",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "pattern": "^\"[0-9]+\"$"
+        }
+      }
+    ],
+    "request_body": {
+      "required": true,
+      "content": {
+        "application/json": {
+          "schema": {
+            "$ref": "#/components/schemas/SDD_10Request"
+          }
+        }
+      }
+    },
+    "success_responses": {
+      "200": {
+        "description": "Proposed success",
+        "headers": {
+          "Cache-Control": {
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Geometry"
+            }
+          }
+        }
+      }
+    },
+    "error_statuses": [
+      "401",
+      "403",
+      "404",
+      "409",
+      "422",
+      "428",
+      "429",
+      "503"
+    ],
+    "disposition": "blocked_pending_contract",
+    "blocker": "Initial geometry precondition pending",
+    "runtime_enabled": false,
+    "source": "BPP-CONTRACT-001/assets/openapi.json#SDD_10"
+  },
+  {
+    "operation_id": "GAP_21",
+    "method": "GET",
+    "path": "/v1/properties/{id}/geometry",
+    "screen_ids": [
+      "UX05",
+      "UX07",
+      "UX15"
+    ],
+    "authority": "property.read",
+    "context": "tenant",
+    "baseline_authority": "geometry.edit,poi.edit,property.read,reference.read (action-specific, see rules)",
+    "parameters": [
+      {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      {
+        "name": "X-Workspace-ID",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      }
+    ],
+    "request_body": {},
+    "success_responses": {
+      "200": {
+        "description": "Proposed success",
+        "headers": {
+          "Cache-Control": {
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Geometry"
+            }
+          }
+        }
+      }
+    },
+    "error_statuses": [
+      "401",
+      "403",
+      "404",
+      "409",
+      "422",
+      "428",
+      "429",
+      "503"
+    ],
+    "disposition": "candidate",
+    "blocker": "",
+    "runtime_enabled": false,
+    "source": "BPP-CONTRACT-001/assets/openapi.json#GAP_21"
+  },
+  {
+    "operation_id": "SDD_11",
+    "method": "GET",
+    "path": "/v1/admin-units",
+    "screen_ids": [
+      "UX07",
+      "UX14"
+    ],
+    "authority": "reference.read",
+    "context": "tenant",
+    "baseline_authority": "reference.read",
+    "parameters": [
+      {
+        "name": "X-Workspace-ID",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      {
+        "name": "cursor",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        }
+      },
+      {
+        "name": "limit",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        }
+      },
+      {
+        "name": "parent_id",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      {
+        "name": "kind",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "enum": [
+            "province",
+            "district",
+            "village"
+          ]
+        }
+      },
+      {
+        "name": "as_of",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "format": "date"
+        }
+      }
+    ],
+    "request_body": {},
+    "success_responses": {
+      "200": {
+        "description": "Proposed success",
+        "headers": {
+          "Cache-Control": {
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/AdminUnitPage"
+            }
+          }
+        }
+      }
+    },
+    "error_statuses": [
+      "401",
+      "403",
+      "404",
+      "409",
+      "422",
+      "428",
+      "429",
+      "503"
+    ],
+    "disposition": "candidate",
+    "blocker": "",
+    "runtime_enabled": false,
+    "source": "BPP-CONTRACT-001/assets/openapi.json#SDD_11"
+  },
+  {
+    "operation_id": "SDD_12",
+    "method": "GET",
+    "path": "/v1/offices",
+    "screen_ids": [
+      "UX07",
+      "UX14"
+    ],
+    "authority": "reference.read",
+    "context": "tenant",
+    "baseline_authority": "reference.read",
+    "parameters": [
+      {
+        "name": "X-Workspace-ID",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      {
+        "name": "cursor",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        }
+      },
+      {
+        "name": "limit",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        }
+      },
+      {
+        "name": "admin_unit_id",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      {
+        "name": "kind",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        }
+      }
+    ],
+    "request_body": {},
+    "success_responses": {
+      "200": {
+        "description": "Proposed success",
+        "headers": {
+          "Cache-Control": {
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/OfficePage"
+            }
+          }
+        }
+      }
+    },
+    "error_statuses": [
+      "401",
+      "403",
+      "404",
+      "409",
+      "422",
+      "428",
+      "429",
+      "503"
+    ],
+    "disposition": "candidate",
+    "blocker": "",
+    "runtime_enabled": false,
+    "source": "BPP-CONTRACT-001/assets/openapi.json#SDD_12"
+  },
+  {
+    "operation_id": "SDD_13",
+    "method": "GET",
+    "path": "/v1/pois",
+    "screen_ids": [
+      "UX07",
+      "UX15"
+    ],
+    "authority": "property.read",
+    "context": "tenant",
+    "baseline_authority": "property.read",
+    "parameters": [
+      {
+        "name": "X-Workspace-ID",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      {
+        "name": "cursor",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        }
+      },
+      {
+        "name": "limit",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        }
+      },
+      {
+        "name": "lat",
+        "in": "query",
+        "required": true,
+        "schema": {
+          "type": "number",
+          "minimum": -90,
+          "maximum": 90
+        }
+      },
+      {
+        "name": "lon",
+        "in": "query",
+        "required": true,
+        "schema": {
+          "type": "number",
+          "minimum": -180,
+          "maximum": 180
+        }
+      },
+      {
+        "name": "radius_m",
+        "in": "query",
+        "required": true,
+        "schema": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 50000
+        }
+      },
+      {
+        "name": "category",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        }
+      }
+    ],
+    "request_body": {},
+    "success_responses": {
+      "200": {
+        "description": "Proposed success",
+        "headers": {
+          "Cache-Control": {
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/POIPage"
+            }
+          }
+        }
+      }
+    },
+    "error_statuses": [
+      "401",
+      "403",
+      "404",
+      "409",
+      "422",
+      "428",
+      "429",
+      "503"
+    ],
+    "disposition": "candidate",
+    "blocker": "",
+    "runtime_enabled": false,
+    "source": "BPP-CONTRACT-001/assets/openapi.json#SDD_13"
+  },
+  {
+    "operation_id": "SDD_14",
+    "method": "POST",
+    "path": "/v1/pois",
+    "screen_ids": [
+      "UX07",
+      "UX15"
+    ],
+    "authority": "poi.edit",
+    "context": "tenant",
+    "baseline_authority": "poi.edit",
+    "parameters": [
+      {
+        "name": "X-Workspace-ID",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      {
+        "name": "Idempotency-Key",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 128
+        }
+      }
+    ],
+    "request_body": {
+      "required": true,
+      "content": {
+        "application/json": {
+          "schema": {
+            "$ref": "#/components/schemas/SDD_14Request"
+          }
+        }
+      }
+    },
+    "success_responses": {
+      "201": {
+        "description": "Proposed success",
+        "headers": {
+          "Cache-Control": {
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/POI"
+            }
+          }
+        }
+      }
+    },
+    "error_statuses": [
+      "401",
+      "403",
+      "404",
+      "409",
+      "422",
+      "428",
+      "429",
+      "503"
+    ],
+    "disposition": "candidate",
+    "blocker": "",
+    "runtime_enabled": false,
+    "source": "BPP-CONTRACT-001/assets/openapi.json#SDD_14"
+  },
+  {
+    "operation_id": "SDD_15",
+    "method": "POST",
+    "path": "/v1/properties/{id}/documents",
+    "screen_ids": [
+      "UX04",
+      "UX06",
+      "UX15"
+    ],
+    "authority": "document.upload",
+    "context": "tenant",
+    "baseline_authority": "document.upload",
+    "parameters": [
+      {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      {
+        "name": "X-Workspace-ID",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      {
+        "name": "Idempotency-Key",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 128
+        }
+      }
+    ],
+    "request_body": {
+      "required": true,
+      "content": {
+        "application/json": {
+          "schema": {
+            "$ref": "#/components/schemas/SDD_15Request"
+          }
+        }
+      }
+    },
+    "success_responses": {
+      "201": {
+        "description": "Proposed success",
+        "headers": {
+          "Cache-Control": {
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/UploadSlot"
+            }
+          }
+        }
+      }
+    },
+    "error_statuses": [
+      "401",
+      "403",
+      "404",
+      "409",
+      "422",
+      "428",
+      "429",
+      "503"
+    ],
+    "disposition": "blocked_pending_contract",
+    "blocker": "Upload protocol pending",
+    "runtime_enabled": false,
+    "source": "BPP-CONTRACT-001/assets/openapi.json#SDD_15"
+  },
+  {
+    "operation_id": "GAP_16",
+    "method": "GET",
+    "path": "/v1/properties/{id}/documents",
+    "screen_ids": [
+      "UX06"
+    ],
+    "authority": "document.upload",
+    "context": "tenant",
+    "baseline_authority": "document.upload,document.original.read,document.review (action-specific, see rules)",
+    "parameters": [
+      {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      {
+        "name": "X-Workspace-ID",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      {
+        "name": "cursor",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        }
+      },
+      {
+        "name": "limit",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        }
+      }
+    ],
+    "request_body": {},
+    "success_responses": {
+      "200": {
+        "description": "Proposed success",
+        "headers": {
+          "Cache-Control": {
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/DocumentPage"
+            }
+          }
+        }
+      }
+    },
+    "error_statuses": [
+      "401",
+      "403",
+      "404",
+      "409",
+      "422",
+      "428",
+      "429",
+      "503"
+    ],
+    "disposition": "candidate",
+    "blocker": "",
+    "runtime_enabled": false,
+    "source": "BPP-CONTRACT-001/assets/openapi.json#GAP_16"
+  },
+  {
+    "operation_id": "SDD_16",
+    "method": "POST",
+    "path": "/v1/documents/{id}/versions",
+    "screen_ids": [
+      "UX06",
+      "UX15"
+    ],
+    "authority": "document.upload",
+    "context": "tenant",
+    "baseline_authority": "document.upload",
+    "parameters": [
+      {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      {
+        "name": "X-Workspace-ID",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      {
+        "name": "Idempotency-Key",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 128
+        }
+      }
+    ],
+    "request_body": {
+      "required": true,
+      "content": {
+        "application/json": {
+          "schema": {
+            "$ref": "#/components/schemas/SDD_16Request"
+          }
+        }
+      }
+    },
+    "success_responses": {
+      "201": {
+        "description": "Proposed success",
+        "headers": {
+          "Cache-Control": {
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/UploadSlot"
+            }
+          }
+        }
+      }
+    },
+    "error_statuses": [
+      "401",
+      "403",
+      "404",
+      "409",
+      "422",
+      "428",
+      "429",
+      "503"
+    ],
+    "disposition": "blocked_pending_contract",
+    "blocker": "Upload protocol pending",
+    "runtime_enabled": false,
+    "source": "BPP-CONTRACT-001/assets/openapi.json#SDD_16"
+  },
+  {
+    "operation_id": "SDD_17",
+    "method": "GET",
+    "path": "/v1/documents/{id}/versions/{version}/download",
+    "screen_ids": [
+      "UX06"
+    ],
+    "authority": "document.original.read",
+    "context": "tenant",
+    "baseline_authority": "document.original.read",
+    "parameters": [
+      {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      {
+        "name": "version",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        }
+      },
+      {
+        "name": "X-Workspace-ID",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      }
+    ],
+    "request_body": {},
+    "success_responses": {
+      "200": {
+        "description": "Proposed success",
+        "headers": {
+          "Cache-Control": {
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/octet-stream": {
+            "schema": {
+              "type": "string",
+              "format": "binary"
+            }
+          }
+        }
+      }
+    },
+    "error_statuses": [
+      "401",
+      "403",
+      "404",
+      "409",
+      "422",
+      "428",
+      "429",
+      "503"
+    ],
+    "disposition": "blocked_pending_contract",
+    "blocker": "Original download broker pending",
+    "runtime_enabled": false,
+    "source": "BPP-CONTRACT-001/assets/openapi.json#SDD_17"
+  },
+  {
+    "operation_id": "SDD_18",
+    "method": "POST",
+    "path": "/v1/documents/{id}/fields/review",
+    "screen_ids": [
+      "UX06"
+    ],
+    "authority": "document.review",
+    "context": "tenant",
+    "baseline_authority": "document.review",
+    "parameters": [
+      {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      {
+        "name": "X-Workspace-ID",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      {
+        "name": "Idempotency-Key",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 128
+        }
+      },
+      {
+        "name": "If-Match",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "pattern": "^\"[0-9]+\"$"
+        }
+      }
+    ],
+    "request_body": {
+      "required": true,
+      "content": {
+        "application/json": {
+          "schema": {
+            "$ref": "#/components/schemas/SDD_18Request"
+          }
+        }
+      }
+    },
+    "success_responses": {
+      "200": {
+        "description": "Proposed success",
+        "headers": {
+          "Cache-Control": {
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/SDD_18Response"
+            }
+          }
+        }
+      }
+    },
+    "error_statuses": [
+      "401",
+      "403",
+      "404",
+      "409",
+      "422",
+      "428",
+      "429",
+      "503"
+    ],
+    "disposition": "candidate",
+    "blocker": "",
+    "runtime_enabled": false,
+    "source": "BPP-CONTRACT-001/assets/openapi.json#SDD_18"
+  },
+  {
+    "operation_id": "SDD_19",
+    "method": "GET",
+    "path": "/v1/properties/{id}/tax-obligations",
+    "screen_ids": [
+      "UX08"
+    ],
+    "authority": "tax.read",
+    "context": "tenant",
+    "baseline_authority": "tax.read",
+    "parameters": [
+      {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      {
+        "name": "X-Workspace-ID",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      {
+        "name": "cursor",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        }
+      },
+      {
+        "name": "limit",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        }
+      }
+    ],
+    "request_body": {},
+    "success_responses": {
+      "200": {
+        "description": "Proposed success",
+        "headers": {
+          "Cache-Control": {
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/TaxObligationPage"
+            }
+          }
+        }
+      }
+    },
+    "error_statuses": [
+      "401",
+      "403",
+      "404",
+      "409",
+      "422",
+      "428",
+      "429",
+      "503"
+    ],
+    "disposition": "candidate",
+    "blocker": "",
+    "runtime_enabled": false,
+    "source": "BPP-CONTRACT-001/assets/openapi.json#SDD_19"
+  },
+  {
+    "operation_id": "SDD_20",
+    "method": "POST",
+    "path": "/v1/properties/{id}/tax-obligations",
+    "screen_ids": [
+      "UX08"
+    ],
+    "authority": "tax.entry.record",
+    "context": "tenant",
+    "baseline_authority": "tax.entry.record",
+    "parameters": [
+      {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      {
+        "name": "X-Workspace-ID",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      {
+        "name": "Idempotency-Key",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 128
+        }
+      }
+    ],
+    "request_body": {
+      "required": true,
+      "content": {
+        "application/json": {
+          "schema": {
+            "$ref": "#/components/schemas/SDD_20Request"
+          }
+        }
+      }
+    },
+    "success_responses": {
+      "201": {
+        "description": "Proposed success",
+        "headers": {
+          "Cache-Control": {
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/TaxObligation"
+            }
+          }
+        }
+      }
+    },
+    "error_statuses": [
+      "401",
+      "403",
+      "404",
+      "409",
+      "422",
+      "428",
+      "429",
+      "503"
+    ],
+    "disposition": "candidate",
+    "blocker": "",
+    "runtime_enabled": false,
+    "source": "BPP-CONTRACT-001/assets/openapi.json#SDD_20"
+  },
+  {
+    "operation_id": "SDD_21",
+    "method": "POST",
+    "path": "/v1/tax-obligations/{id}/entries",
+    "screen_ids": [
+      "UX08"
+    ],
+    "authority": "tax.entry.record",
+    "context": "tenant",
+    "baseline_authority": "tax.entry.record",
+    "parameters": [
+      {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      {
+        "name": "X-Workspace-ID",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      {
+        "name": "Idempotency-Key",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 128
+        }
+      }
+    ],
+    "request_body": {
+      "required": true,
+      "content": {
+        "application/json": {
+          "schema": {
+            "$ref": "#/components/schemas/SDD_21Request"
+          }
+        }
+      }
+    },
+    "success_responses": {
+      "201": {
+        "description": "Proposed success",
+        "headers": {
+          "Cache-Control": {
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/TaxEntry"
+            }
+          }
+        }
+      }
+    },
+    "error_statuses": [
+      "401",
+      "403",
+      "404",
+      "409",
+      "422",
+      "428",
+      "429",
+      "503"
+    ],
+    "disposition": "candidate",
+    "blocker": "",
+    "runtime_enabled": false,
+    "source": "BPP-CONTRACT-001/assets/openapi.json#SDD_21"
+  },
+  {
+    "operation_id": "GAP_26",
+    "method": "GET",
+    "path": "/v1/tax-obligations/{id}/entries",
+    "screen_ids": [
+      "UX08"
+    ],
+    "authority": "tax.read",
+    "context": "tenant",
+    "baseline_authority": "tax.read,tax.entry.record,tax.entry.approve (action-specific, see rules)",
+    "parameters": [
+      {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      {
+        "name": "X-Workspace-ID",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      {
+        "name": "cursor",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        }
+      },
+      {
+        "name": "limit",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        }
+      }
+    ],
+    "request_body": {},
+    "success_responses": {
+      "200": {
+        "description": "Proposed success",
+        "headers": {
+          "Cache-Control": {
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/GAP_26Response"
+            }
+          }
+        }
+      }
+    },
+    "error_statuses": [
+      "401",
+      "403",
+      "404",
+      "409",
+      "422",
+      "428",
+      "429",
+      "503"
+    ],
+    "disposition": "candidate",
+    "blocker": "",
+    "runtime_enabled": false,
+    "source": "BPP-CONTRACT-001/assets/openapi.json#GAP_26"
+  },
+  {
+    "operation_id": "SDD_22",
+    "method": "POST",
+    "path": "/v1/tax-entries/{id}/accept",
+    "screen_ids": [
+      "UX08"
+    ],
+    "authority": "tax.entry.approve",
+    "context": "tenant",
+    "baseline_authority": "tax.entry.approve",
+    "parameters": [
+      {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      {
+        "name": "X-Workspace-ID",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      {
+        "name": "Idempotency-Key",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 128
+        }
+      }
+    ],
+    "request_body": {
+      "required": true,
+      "content": {
+        "application/json": {
+          "schema": {
+            "$ref": "#/components/schemas/SDD_22Request"
+          }
+        }
+      }
+    },
+    "success_responses": {
+      "200": {
+        "description": "Proposed success",
+        "headers": {
+          "Cache-Control": {
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/TaxEntry"
+            }
+          }
+        }
+      }
+    },
+    "error_statuses": [
+      "401",
+      "403",
+      "404",
+      "409",
+      "422",
+      "428",
+      "429",
+      "503"
+    ],
+    "disposition": "candidate",
+    "blocker": "",
+    "runtime_enabled": false,
+    "source": "BPP-CONTRACT-001/assets/openapi.json#SDD_22"
+  },
+  {
+    "operation_id": "SDD_23",
+    "method": "POST",
+    "path": "/v1/properties/{id}/shares",
+    "screen_ids": [
+      "UX09"
+    ],
+    "authority": "share.draft",
+    "context": "tenant",
+    "baseline_authority": "share.draft",
+    "parameters": [
+      {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      {
+        "name": "X-Workspace-ID",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      {
+        "name": "Idempotency-Key",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 128
+        }
+      }
+    ],
+    "request_body": {
+      "required": true,
+      "content": {
+        "application/json": {
+          "schema": {
+            "$ref": "#/components/schemas/SDD_23Request"
+          }
+        }
+      }
+    },
+    "success_responses": {
+      "201": {
+        "description": "Proposed success",
+        "headers": {
+          "Cache-Control": {
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Share"
+            }
+          }
+        }
+      }
+    },
+    "error_statuses": [
+      "401",
+      "403",
+      "404",
+      "409",
+      "422",
+      "428",
+      "429",
+      "503"
+    ],
+    "disposition": "candidate",
+    "blocker": "",
+    "runtime_enabled": false,
+    "source": "BPP-CONTRACT-001/assets/openapi.json#SDD_23"
+  },
+  {
+    "operation_id": "GAP_30",
+    "method": "GET",
+    "path": "/v1/properties/{id}/shares",
+    "screen_ids": [
+      "UX09"
+    ],
+    "authority": "share.draft",
+    "context": "tenant",
+    "baseline_authority": "share.draft,share.publish,share.revoke (action-specific, see rules)",
+    "parameters": [
+      {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      {
+        "name": "X-Workspace-ID",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      {
+        "name": "cursor",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        }
+      },
+      {
+        "name": "limit",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        }
+      }
+    ],
+    "request_body": {},
+    "success_responses": {
+      "200": {
+        "description": "Proposed success",
+        "headers": {
+          "Cache-Control": {
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/SharePage"
+            }
+          }
+        }
+      }
+    },
+    "error_statuses": [
+      "401",
+      "403",
+      "404",
+      "409",
+      "422",
+      "428",
+      "429",
+      "503"
+    ],
+    "disposition": "candidate",
+    "blocker": "",
+    "runtime_enabled": false,
+    "source": "BPP-CONTRACT-001/assets/openapi.json#GAP_30"
+  },
+  {
+    "operation_id": "SDD_24",
+    "method": "POST",
+    "path": "/v1/shares/{id}/publish",
+    "screen_ids": [
+      "UX09"
+    ],
+    "authority": "share.publish",
+    "context": "tenant",
+    "baseline_authority": "share.publish",
+    "parameters": [
+      {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      {
+        "name": "X-Workspace-ID",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      {
+        "name": "Idempotency-Key",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 128
+        }
+      },
+      {
+        "name": "If-Match",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "pattern": "^\"[0-9]+\"$"
+        }
+      }
+    ],
+    "request_body": {
+      "required": true,
+      "content": {
+        "application/json": {
+          "schema": {
+            "$ref": "#/components/schemas/SDD_24Request"
+          }
+        }
+      }
+    },
+    "success_responses": {
+      "200": {
+        "description": "Proposed success",
+        "headers": {
+          "Cache-Control": {
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/SDD_24Response"
+            }
+          }
+        }
+      }
+    },
+    "error_statuses": [
+      "401",
+      "403",
+      "404",
+      "409",
+      "422",
+      "428",
+      "429",
+      "503"
+    ],
+    "disposition": "blocked_pending_contract",
+    "blocker": "Publication broker and replay policy pending",
+    "runtime_enabled": false,
+    "source": "BPP-CONTRACT-001/assets/openapi.json#SDD_24"
+  },
+  {
+    "operation_id": "SDD_25",
+    "method": "POST",
+    "path": "/v1/shares/{id}/revoke",
+    "screen_ids": [
+      "UX09"
+    ],
+    "authority": "share.revoke",
+    "context": "tenant",
+    "baseline_authority": "share.revoke",
+    "parameters": [
+      {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      {
+        "name": "X-Workspace-ID",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      {
+        "name": "Idempotency-Key",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 128
+        }
+      },
+      {
+        "name": "If-Match",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "pattern": "^\"[0-9]+\"$"
+        }
+      }
+    ],
+    "request_body": {
+      "required": true,
+      "content": {
+        "application/json": {
+          "schema": {
+            "$ref": "#/components/schemas/SDD_25Request"
+          }
+        }
+      }
+    },
+    "success_responses": {
+      "200": {
+        "description": "Proposed success",
+        "headers": {
+          "Cache-Control": {
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Share"
+            }
+          }
+        }
+      }
+    },
+    "error_statuses": [
+      "401",
+      "403",
+      "404",
+      "409",
+      "422",
+      "428",
+      "429",
+      "503"
+    ],
+    "disposition": "candidate",
+    "blocker": "",
+    "runtime_enabled": false,
+    "source": "BPP-CONTRACT-001/assets/openapi.json#SDD_25"
+  },
+  {
+    "operation_id": "SDD_26",
+    "method": "GET",
+    "path": "/v1/public/shares/{token}",
+    "screen_ids": [
+      "UX10"
+    ],
+    "authority": "publication.resolve",
+    "context": "public_broker",
+    "baseline_authority": "public projection",
+    "parameters": [
+      {
+        "name": "token",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 512
+        }
+      }
+    ],
+    "request_body": {},
+    "success_responses": {
+      "200": {
+        "description": "Proposed success",
+        "headers": {
+          "Cache-Control": {
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Projection"
+            }
+          }
+        }
+      }
+    },
+    "error_statuses": [
+      "401",
+      "403",
+      "404",
+      "409",
+      "422",
+      "428",
+      "429",
+      "503"
+    ],
+    "disposition": "blocked_pending_contract",
+    "blocker": "Public broker disabled RC06",
+    "runtime_enabled": false,
+    "source": "BPP-CONTRACT-001/assets/openapi.json#SDD_26"
+  },
+  {
+    "operation_id": "SDD_27",
+    "method": "POST",
+    "path": "/v1/shares/{id}/exports",
+    "screen_ids": [
+      "UX09"
+    ],
+    "authority": "export.pdf",
+    "context": "tenant",
+    "baseline_authority": "export.pdf",
+    "parameters": [
+      {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      {
+        "name": "X-Workspace-ID",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      {
+        "name": "Idempotency-Key",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 128
+        }
+      }
+    ],
+    "request_body": {
+      "required": true,
+      "content": {
+        "application/json": {
+          "schema": {
+            "$ref": "#/components/schemas/SDD_27Request"
+          }
+        }
+      }
+    },
+    "success_responses": {
+      "202": {
+        "description": "Proposed success",
+        "headers": {
+          "Cache-Control": {
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Export"
+            }
+          }
+        }
+      }
+    },
+    "error_statuses": [
+      "401",
+      "403",
+      "404",
+      "409",
+      "422",
+      "428",
+      "429",
+      "503"
+    ],
+    "disposition": "blocked_pending_contract",
+    "blocker": "Export disclosure and broker pending",
+    "runtime_enabled": false,
+    "source": "BPP-CONTRACT-001/assets/openapi.json#SDD_27"
+  },
+  {
+    "operation_id": "SDD_28",
+    "method": "GET",
+    "path": "/v1/exports/{id}",
+    "screen_ids": [
+      "UX09",
+      "UX16"
+    ],
+    "authority": "export.pdf",
+    "context": "tenant",
+    "baseline_authority": "export.pdf",
+    "parameters": [
+      {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      {
+        "name": "X-Workspace-ID",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      }
+    ],
+    "request_body": {},
+    "success_responses": {
+      "200": {
+        "description": "Proposed success",
+        "headers": {
+          "Cache-Control": {
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Export"
+            }
+          }
+        }
+      }
+    },
+    "error_statuses": [
+      "401",
+      "403",
+      "404",
+      "409",
+      "422",
+      "428",
+      "429",
+      "503"
+    ],
+    "disposition": "candidate",
+    "blocker": "",
+    "runtime_enabled": false,
+    "source": "BPP-CONTRACT-001/assets/openapi.json#SDD_28"
+  },
+  {
+    "operation_id": "SDD_29",
+    "method": "POST",
+    "path": "/v1/properties/{id}/price-observations",
+    "screen_ids": [
+      "UX17"
+    ],
+    "authority": "price.observe",
+    "context": "tenant",
+    "baseline_authority": "price.observe",
+    "parameters": [
+      {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      {
+        "name": "X-Workspace-ID",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      {
+        "name": "Idempotency-Key",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 128
+        }
+      }
+    ],
+    "request_body": {
+      "required": true,
+      "content": {
+        "application/json": {
+          "schema": {
+            "$ref": "#/components/schemas/SDD_29Request"
+          }
+        }
+      }
+    },
+    "success_responses": {
+      "201": {
+        "description": "Proposed success",
+        "headers": {
+          "Cache-Control": {
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Price"
+            }
+          }
+        }
+      }
+    },
+    "error_statuses": [
+      "401",
+      "403",
+      "404",
+      "409",
+      "422",
+      "428",
+      "429",
+      "503"
+    ],
+    "disposition": "candidate",
+    "blocker": "",
+    "runtime_enabled": false,
+    "source": "BPP-CONTRACT-001/assets/openapi.json#SDD_29"
+  },
+  {
+    "operation_id": "GAP_34",
+    "method": "GET",
+    "path": "/v1/properties/{id}/price-observations",
+    "screen_ids": [
+      "UX17"
+    ],
+    "authority": "property.read",
+    "context": "tenant",
+    "baseline_authority": "price.observe,property.read (action-specific, see rules)",
+    "parameters": [
+      {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      {
+        "name": "X-Workspace-ID",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      {
+        "name": "cursor",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        }
+      },
+      {
+        "name": "limit",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        }
+      }
+    ],
+    "request_body": {},
+    "success_responses": {
+      "200": {
+        "description": "Proposed success",
+        "headers": {
+          "Cache-Control": {
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/PricePage"
+            }
+          }
+        }
+      }
+    },
+    "error_statuses": [
+      "401",
+      "403",
+      "404",
+      "409",
+      "422",
+      "428",
+      "429",
+      "503"
+    ],
+    "disposition": "candidate",
+    "blocker": "",
+    "runtime_enabled": false,
+    "source": "BPP-CONTRACT-001/assets/openapi.json#GAP_34"
+  },
+  {
+    "operation_id": "SDD_30",
+    "method": "POST",
+    "path": "/v1/governance/policies",
+    "screen_ids": [
+      "UX12"
+    ],
+    "authority": "policy.draft",
+    "context": "tenant",
+    "baseline_authority": "policy.draft",
+    "parameters": [
+      {
+        "name": "X-Workspace-ID",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      {
+        "name": "Idempotency-Key",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 128
+        }
+      }
+    ],
+    "request_body": {
+      "required": true,
+      "content": {
+        "application/json": {
+          "schema": {
+            "$ref": "#/components/schemas/SDD_30Request"
+          }
+        }
+      }
+    },
+    "success_responses": {
+      "201": {
+        "description": "Proposed success",
+        "headers": {
+          "Cache-Control": {
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Policy"
+            }
+          }
+        }
+      }
+    },
+    "error_statuses": [
+      "401",
+      "403",
+      "404",
+      "409",
+      "422",
+      "428",
+      "429",
+      "503"
+    ],
+    "disposition": "candidate",
+    "blocker": "",
+    "runtime_enabled": false,
+    "source": "BPP-CONTRACT-001/assets/openapi.json#SDD_30"
+  },
+  {
+    "operation_id": "GAP_36",
+    "method": "GET",
+    "path": "/v1/governance/policies",
+    "screen_ids": [
+      "UX12"
+    ],
+    "authority": "policy.draft",
+    "context": "tenant",
+    "baseline_authority": "policy.draft,policy.approve,contribution.request,contribution.withdraw (action-specific, see rules)",
+    "parameters": [
+      {
+        "name": "X-Workspace-ID",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      {
+        "name": "cursor",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        }
+      },
+      {
+        "name": "limit",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        }
+      }
+    ],
+    "request_body": {},
+    "success_responses": {
+      "200": {
+        "description": "Proposed success",
+        "headers": {
+          "Cache-Control": {
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/PolicyPage"
+            }
+          }
+        }
+      }
+    },
+    "error_statuses": [
+      "401",
+      "403",
+      "404",
+      "409",
+      "422",
+      "428",
+      "429",
+      "503"
+    ],
+    "disposition": "candidate",
+    "blocker": "",
+    "runtime_enabled": false,
+    "source": "BPP-CONTRACT-001/assets/openapi.json#GAP_36"
+  },
+  {
+    "operation_id": "SDD_31",
+    "method": "POST",
+    "path": "/v1/governance/policies/{id}/approve",
+    "screen_ids": [
+      "UX12"
+    ],
+    "authority": "policy.approve",
+    "context": "tenant",
+    "baseline_authority": "policy.approve",
+    "parameters": [
+      {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      {
+        "name": "X-Workspace-ID",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      {
+        "name": "Idempotency-Key",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 128
+        }
+      },
+      {
+        "name": "If-Match",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "pattern": "^\"[0-9]+\"$"
+        }
+      }
+    ],
+    "request_body": {
+      "required": true,
+      "content": {
+        "application/json": {
+          "schema": {
+            "$ref": "#/components/schemas/SDD_31Request"
+          }
+        }
+      }
+    },
+    "success_responses": {
+      "200": {
+        "description": "Proposed success",
+        "headers": {
+          "Cache-Control": {
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Policy"
+            }
+          }
+        }
+      }
+    },
+    "error_statuses": [
+      "401",
+      "403",
+      "404",
+      "409",
+      "422",
+      "428",
+      "429",
+      "503"
+    ],
+    "disposition": "candidate",
+    "blocker": "",
+    "runtime_enabled": false,
+    "source": "BPP-CONTRACT-001/assets/openapi.json#SDD_31"
+  },
+  {
+    "operation_id": "SDD_32",
+    "method": "POST",
+    "path": "/v1/governance/contributions",
+    "screen_ids": [
+      "UX12"
+    ],
+    "authority": "contribution.request",
+    "context": "tenant",
+    "baseline_authority": "contribution.request",
+    "parameters": [
+      {
+        "name": "X-Workspace-ID",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      {
+        "name": "Idempotency-Key",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 128
+        }
+      }
+    ],
+    "request_body": {
+      "required": true,
+      "content": {
+        "application/json": {
+          "schema": {
+            "$ref": "#/components/schemas/SDD_32Request"
+          }
+        }
+      }
+    },
+    "success_responses": {
+      "202": {
+        "description": "Proposed success",
+        "headers": {
+          "Cache-Control": {
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Contribution"
+            }
+          }
+        }
+      }
+    },
+    "error_statuses": [
+      "401",
+      "403",
+      "404",
+      "409",
+      "422",
+      "428",
+      "429",
+      "503"
+    ],
+    "disposition": "blocked_pending_contract",
+    "blocker": "Contribution rights and job contracts pending",
+    "runtime_enabled": false,
+    "source": "BPP-CONTRACT-001/assets/openapi.json#SDD_32"
+  },
+  {
+    "operation_id": "GAP_37",
+    "method": "GET",
+    "path": "/v1/governance/contributions",
+    "screen_ids": [
+      "UX12"
+    ],
+    "authority": "contribution.request",
+    "context": "tenant",
+    "baseline_authority": "policy.draft,policy.approve,contribution.request,contribution.withdraw (action-specific, see rules)",
+    "parameters": [
+      {
+        "name": "X-Workspace-ID",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      {
+        "name": "cursor",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        }
+      },
+      {
+        "name": "limit",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        }
+      }
+    ],
+    "request_body": {},
+    "success_responses": {
+      "200": {
+        "description": "Proposed success",
+        "headers": {
+          "Cache-Control": {
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ContributionPage"
+            }
+          }
+        }
+      }
+    },
+    "error_statuses": [
+      "401",
+      "403",
+      "404",
+      "409",
+      "422",
+      "428",
+      "429",
+      "503"
+    ],
+    "disposition": "candidate",
+    "blocker": "",
+    "runtime_enabled": false,
+    "source": "BPP-CONTRACT-001/assets/openapi.json#GAP_37"
+  },
+  {
+    "operation_id": "SDD_33",
+    "method": "POST",
+    "path": "/v1/governance/contributions/{id}/withdraw",
+    "screen_ids": [
+      "UX12"
+    ],
+    "authority": "contribution.withdraw",
+    "context": "tenant",
+    "baseline_authority": "contribution.withdraw",
+    "parameters": [
+      {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      {
+        "name": "X-Workspace-ID",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      {
+        "name": "Idempotency-Key",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 128
+        }
+      }
+    ],
+    "request_body": {
+      "required": true,
+      "content": {
+        "application/json": {
+          "schema": {
+            "$ref": "#/components/schemas/SDD_33Request"
+          }
+        }
+      }
+    },
+    "success_responses": {
+      "202": {
+        "description": "Proposed success",
+        "headers": {
+          "Cache-Control": {
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/SDD_33Response"
+            }
+          }
+        }
+      }
+    },
+    "error_statuses": [
+      "401",
+      "403",
+      "404",
+      "409",
+      "422",
+      "428",
+      "429",
+      "503"
+    ],
+    "disposition": "blocked_pending_contract",
+    "blocker": "Withdrawal propagation pending",
+    "runtime_enabled": false,
+    "source": "BPP-CONTRACT-001/assets/openapi.json#SDD_33"
+  },
+  {
+    "operation_id": "SDD_34",
+    "method": "GET",
+    "path": "/v1/audit-events",
+    "screen_ids": [
+      "UX12"
+    ],
+    "authority": "audit.read",
+    "context": "tenant",
+    "baseline_authority": "audit.read",
+    "parameters": [
+      {
+        "name": "X-Workspace-ID",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      {
+        "name": "cursor",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        }
+      },
+      {
+        "name": "limit",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        }
+      },
+      {
+        "name": "action",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        }
+      },
+      {
+        "name": "resource_type",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        }
+      },
+      {
+        "name": "resource_id",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      }
+    ],
+    "request_body": {},
+    "success_responses": {
+      "200": {
+        "description": "Proposed success",
+        "headers": {
+          "Cache-Control": {
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/AuditPage"
+            }
+          }
+        }
+      }
+    },
+    "error_statuses": [
+      "401",
+      "403",
+      "404",
+      "409",
+      "422",
+      "428",
+      "429",
+      "503"
+    ],
+    "disposition": "candidate",
+    "blocker": "",
+    "runtime_enabled": false,
+    "source": "BPP-CONTRACT-001/assets/openapi.json#SDD_34"
+  },
+  {
+    "operation_id": "GAP_01",
+    "method": "GET",
+    "path": "/v1/me/capabilities",
+    "screen_ids": [
+      "UX02"
+    ],
+    "authority": "membership.read",
+    "context": "tenant",
+    "baseline_authority": "membership.read (action-specific, see rules)",
+    "parameters": [
+      {
+        "name": "X-Workspace-ID",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      }
+    ],
+    "request_body": {},
+    "success_responses": {
+      "200": {
+        "description": "Proposed success",
+        "headers": {
+          "Cache-Control": {
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/GAP_01Response"
+            }
+          }
+        }
+      }
+    },
+    "error_statuses": [
+      "401",
+      "403",
+      "404",
+      "409",
+      "422",
+      "428",
+      "429",
+      "503"
+    ],
+    "disposition": "candidate",
+    "blocker": "",
+    "runtime_enabled": false,
+    "source": "BPP-CONTRACT-001/assets/openapi.json#GAP_01"
+  },
+  {
+    "operation_id": "GAP_02",
+    "method": "POST",
+    "path": "/v1/invitations/accept",
+    "screen_ids": [
+      "UX01"
+    ],
+    "authority": "identity.invitation.accept",
+    "context": "identity_broker",
+    "baseline_authority": "workspace.create,membership.manage,membership.read (action-specific, see rules)",
+    "parameters": [
+      {
+        "name": "Idempotency-Key",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 128
+        }
+      }
+    ],
+    "request_body": {
+      "required": true,
+      "content": {
+        "application/json": {
+          "schema": {
+            "$ref": "#/components/schemas/GAP_02Request"
+          }
+        }
+      }
+    },
+    "success_responses": {
+      "200": {
+        "description": "Proposed success",
+        "headers": {
+          "Cache-Control": {
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/GAP_02Response"
+            }
+          }
+        }
+      }
+    },
+    "error_statuses": [
+      "401",
+      "403",
+      "404",
+      "409",
+      "422",
+      "428",
+      "429",
+      "503"
+    ],
+    "disposition": "candidate",
+    "blocker": "",
+    "runtime_enabled": false,
+    "source": "BPP-CONTRACT-001/assets/openapi.json#GAP_02"
+  },
+  {
+    "operation_id": "GAP_03",
+    "method": "GET",
+    "path": "/v1/workspaces/{id}/members",
+    "screen_ids": [
+      "UX11"
+    ],
+    "authority": "membership.manage",
+    "context": "tenant",
+    "baseline_authority": "workspace.create,membership.manage,membership.read (action-specific, see rules)",
+    "parameters": [
+      {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      {
+        "name": "X-Workspace-ID",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      {
+        "name": "cursor",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        }
+      },
+      {
+        "name": "limit",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        }
+      }
+    ],
+    "request_body": {},
+    "success_responses": {
+      "200": {
+        "description": "Proposed success",
+        "headers": {
+          "Cache-Control": {
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/MemberPage"
+            }
+          }
+        }
+      }
+    },
+    "error_statuses": [
+      "401",
+      "403",
+      "404",
+      "409",
+      "422",
+      "428",
+      "429",
+      "503"
+    ],
+    "disposition": "candidate",
+    "blocker": "",
+    "runtime_enabled": false,
+    "source": "BPP-CONTRACT-001/assets/openapi.json#GAP_03"
+  },
+  {
+    "operation_id": "GAP_04",
+    "method": "POST",
+    "path": "/v1/memberships/{id}/revoke",
+    "screen_ids": [
+      "UX11"
+    ],
+    "authority": "membership.manage",
+    "context": "tenant",
+    "baseline_authority": "workspace.create,membership.manage,membership.read (action-specific, see rules)",
+    "parameters": [
+      {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      {
+        "name": "X-Workspace-ID",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      {
+        "name": "Idempotency-Key",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 128
+        }
+      },
+      {
+        "name": "If-Match",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "pattern": "^\"[0-9]+\"$"
+        }
+      }
+    ],
+    "request_body": {
+      "required": true,
+      "content": {
+        "application/json": {
+          "schema": {
+            "$ref": "#/components/schemas/GAP_04Request"
+          }
+        }
+      }
+    },
+    "success_responses": {
+      "200": {
+        "description": "Proposed success",
+        "headers": {
+          "Cache-Control": {
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Member"
+            }
+          }
+        }
+      }
+    },
+    "error_statuses": [
+      "401",
+      "403",
+      "404",
+      "409",
+      "422",
+      "428",
+      "429",
+      "503"
+    ],
+    "disposition": "candidate",
+    "blocker": "",
+    "runtime_enabled": false,
+    "source": "BPP-CONTRACT-001/assets/openapi.json#GAP_04"
+  },
+  {
+    "operation_id": "GAP_05",
+    "method": "GET",
+    "path": "/v1/roles",
+    "screen_ids": [
+      "UX11"
+    ],
+    "authority": "roles.manage",
+    "context": "tenant",
+    "baseline_authority": "roles.manage,membership.manage (action-specific, see rules)",
+    "parameters": [
+      {
+        "name": "X-Workspace-ID",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      {
+        "name": "cursor",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        }
+      },
+      {
+        "name": "limit",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        }
+      }
+    ],
+    "request_body": {},
+    "success_responses": {
+      "200": {
+        "description": "Proposed success",
+        "headers": {
+          "Cache-Control": {
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/RolePage"
+            }
+          }
+        }
+      }
+    },
+    "error_statuses": [
+      "401",
+      "403",
+      "404",
+      "409",
+      "422",
+      "428",
+      "429",
+      "503"
+    ],
+    "disposition": "candidate",
+    "blocker": "",
+    "runtime_enabled": false,
+    "source": "BPP-CONTRACT-001/assets/openapi.json#GAP_05"
+  },
+  {
+    "operation_id": "GAP_06",
+    "method": "POST",
+    "path": "/v1/roles",
+    "screen_ids": [
+      "UX11"
+    ],
+    "authority": "roles.manage",
+    "context": "tenant",
+    "baseline_authority": "roles.manage,membership.manage (action-specific, see rules)",
+    "parameters": [
+      {
+        "name": "X-Workspace-ID",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      {
+        "name": "Idempotency-Key",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 128
+        }
+      }
+    ],
+    "request_body": {
+      "required": true,
+      "content": {
+        "application/json": {
+          "schema": {
+            "$ref": "#/components/schemas/GAP_06Request"
+          }
+        }
+      }
+    },
+    "success_responses": {
+      "201": {
+        "description": "Proposed success",
+        "headers": {
+          "Cache-Control": {
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Role"
+            }
+          }
+        }
+      }
+    },
+    "error_statuses": [
+      "401",
+      "403",
+      "404",
+      "409",
+      "422",
+      "428",
+      "429",
+      "503"
+    ],
+    "disposition": "candidate",
+    "blocker": "",
+    "runtime_enabled": false,
+    "source": "BPP-CONTRACT-001/assets/openapi.json#GAP_06"
+  },
+  {
+    "operation_id": "GAP_07",
+    "method": "PUT",
+    "path": "/v1/roles/{id}/permissions",
+    "screen_ids": [
+      "UX11"
+    ],
+    "authority": "roles.manage",
+    "context": "tenant",
+    "baseline_authority": "roles.manage,membership.manage (action-specific, see rules)",
+    "parameters": [
+      {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      {
+        "name": "X-Workspace-ID",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      {
+        "name": "Idempotency-Key",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 128
+        }
+      },
+      {
+        "name": "If-Match",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "pattern": "^\"[0-9]+\"$"
+        }
+      }
+    ],
+    "request_body": {
+      "required": true,
+      "content": {
+        "application/json": {
+          "schema": {
+            "$ref": "#/components/schemas/GAP_07Request"
+          }
+        }
+      }
+    },
+    "success_responses": {
+      "200": {
+        "description": "Proposed success",
+        "headers": {
+          "Cache-Control": {
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Role"
+            }
+          }
+        }
+      }
+    },
+    "error_statuses": [
+      "401",
+      "403",
+      "404",
+      "409",
+      "422",
+      "428",
+      "429",
+      "503"
+    ],
+    "disposition": "candidate",
+    "blocker": "",
+    "runtime_enabled": false,
+    "source": "BPP-CONTRACT-001/assets/openapi.json#GAP_07"
+  },
+  {
+    "operation_id": "GAP_08",
+    "method": "POST",
+    "path": "/v1/role-grants",
+    "screen_ids": [
+      "UX11"
+    ],
+    "authority": "roles.manage",
+    "context": "tenant",
+    "baseline_authority": "roles.manage,membership.manage (action-specific, see rules)",
+    "parameters": [
+      {
+        "name": "X-Workspace-ID",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      {
+        "name": "Idempotency-Key",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 128
+        }
+      }
+    ],
+    "request_body": {
+      "required": true,
+      "content": {
+        "application/json": {
+          "schema": {
+            "$ref": "#/components/schemas/GAP_08Request"
+          }
+        }
+      }
+    },
+    "success_responses": {
+      "201": {
+        "description": "Proposed success",
+        "headers": {
+          "Cache-Control": {
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Grant"
+            }
+          }
+        }
+      }
+    },
+    "error_statuses": [
+      "401",
+      "403",
+      "404",
+      "409",
+      "422",
+      "428",
+      "429",
+      "503"
+    ],
+    "disposition": "candidate",
+    "blocker": "",
+    "runtime_enabled": false,
+    "source": "BPP-CONTRACT-001/assets/openapi.json#GAP_08"
+  },
+  {
+    "operation_id": "GAP_09",
+    "method": "POST",
+    "path": "/v1/role-grants/{id}/revoke",
+    "screen_ids": [
+      "UX11"
+    ],
+    "authority": "roles.manage",
+    "context": "tenant",
+    "baseline_authority": "roles.manage,membership.manage (action-specific, see rules)",
+    "parameters": [
+      {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      {
+        "name": "X-Workspace-ID",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      {
+        "name": "Idempotency-Key",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 128
+        }
+      }
+    ],
+    "request_body": {
+      "required": true,
+      "content": {
+        "application/json": {
+          "schema": {
+            "$ref": "#/components/schemas/GAP_09Request"
+          }
+        }
+      }
+    },
+    "success_responses": {
+      "200": {
+        "description": "Proposed success",
+        "headers": {
+          "Cache-Control": {
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Grant"
+            }
+          }
+        }
+      }
+    },
+    "error_statuses": [
+      "401",
+      "403",
+      "404",
+      "409",
+      "422",
+      "428",
+      "429",
+      "503"
+    ],
+    "disposition": "candidate",
+    "blocker": "",
+    "runtime_enabled": false,
+    "source": "BPP-CONTRACT-001/assets/openapi.json#GAP_09"
+  },
+  {
+    "operation_id": "GAP_10",
+    "method": "POST",
+    "path": "/v1/properties/{id}/activate",
+    "screen_ids": [
+      "UX04",
+      "UX05"
+    ],
+    "authority": "property.edit",
+    "context": "tenant",
+    "baseline_authority": "property.read,property.create,property.edit,property.archive (action-specific, see rules)",
+    "parameters": [
+      {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      {
+        "name": "X-Workspace-ID",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      {
+        "name": "Idempotency-Key",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 128
+        }
+      },
+      {
+        "name": "If-Match",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "pattern": "^\"[0-9]+\"$"
+        }
+      }
+    ],
+    "request_body": {},
+    "success_responses": {
+      "200": {
+        "description": "Proposed success",
+        "headers": {
+          "Cache-Control": {
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Property"
+            }
+          }
+        }
+      }
+    },
+    "error_statuses": [
+      "401",
+      "403",
+      "404",
+      "409",
+      "422",
+      "428",
+      "429",
+      "503"
+    ],
+    "disposition": "candidate",
+    "blocker": "",
+    "runtime_enabled": false,
+    "source": "BPP-CONTRACT-001/assets/openapi.json#GAP_10"
+  },
+  {
+    "operation_id": "GAP_11",
+    "method": "GET",
+    "path": "/v1/properties/{id}/interests",
+    "screen_ids": [
+      "UX05"
+    ],
+    "authority": "property.read",
+    "context": "tenant",
+    "baseline_authority": "property.read,property.create,property.edit,property.archive (action-specific, see rules)",
+    "parameters": [
+      {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      {
+        "name": "X-Workspace-ID",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      {
+        "name": "cursor",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        }
+      },
+      {
+        "name": "limit",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        }
+      }
+    ],
+    "request_body": {},
+    "success_responses": {
+      "200": {
+        "description": "Proposed success",
+        "headers": {
+          "Cache-Control": {
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/InterestPage"
+            }
+          }
+        }
+      }
+    },
+    "error_statuses": [
+      "401",
+      "403",
+      "404",
+      "409",
+      "422",
+      "428",
+      "429",
+      "503"
+    ],
+    "disposition": "candidate",
+    "blocker": "",
+    "runtime_enabled": false,
+    "source": "BPP-CONTRACT-001/assets/openapi.json#GAP_11"
+  },
+  {
+    "operation_id": "GAP_12",
+    "method": "POST",
+    "path": "/v1/properties/{id}/interests",
+    "screen_ids": [
+      "UX05"
+    ],
+    "authority": "property.edit",
+    "context": "tenant",
+    "baseline_authority": "property.read,property.create,property.edit,property.archive (action-specific, see rules)",
+    "parameters": [
+      {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      {
+        "name": "X-Workspace-ID",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      {
+        "name": "Idempotency-Key",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 128
+        }
+      }
+    ],
+    "request_body": {
+      "required": true,
+      "content": {
+        "application/json": {
+          "schema": {
+            "$ref": "#/components/schemas/GAP_12Request"
+          }
+        }
+      }
+    },
+    "success_responses": {
+      "201": {
+        "description": "Proposed success",
+        "headers": {
+          "Cache-Control": {
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Interest"
+            }
+          }
+        }
+      }
+    },
+    "error_statuses": [
+      "401",
+      "403",
+      "404",
+      "409",
+      "422",
+      "428",
+      "429",
+      "503"
+    ],
+    "disposition": "candidate",
+    "blocker": "",
+    "runtime_enabled": false,
+    "source": "BPP-CONTRACT-001/assets/openapi.json#GAP_12"
+  },
+  {
+    "operation_id": "GAP_13",
+    "method": "POST",
+    "path": "/v1/registry/matches/{id}/review",
+    "screen_ids": [],
+    "authority": "registry.match.review",
+    "context": "privileged_broker",
+    "baseline_authority": "property.read,property.create,property.edit,property.archive (action-specific, see rules)",
+    "parameters": [
+      {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      {
+        "name": "X-Workspace-ID",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      {
+        "name": "Idempotency-Key",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 128
+        }
+      }
+    ],
+    "request_body": {
+      "required": true,
+      "content": {
+        "application/json": {
+          "schema": {
+            "$ref": "#/components/schemas/GAP_13Request"
+          }
+        }
+      }
+    },
+    "success_responses": {
+      "200": {
+        "description": "Proposed success",
+        "headers": {
+          "Cache-Control": {
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/GAP_13Response"
+            }
+          }
+        }
+      }
+    },
+    "error_statuses": [
+      "401",
+      "403",
+      "404",
+      "409",
+      "422",
+      "428",
+      "429",
+      "503"
+    ],
+    "disposition": "restricted_unmapped",
+    "blocker": "Restricted identity review UX and broker not approved",
+    "runtime_enabled": false,
+    "source": "BPP-CONTRACT-001/assets/openapi.json#GAP_13"
+  },
+  {
+    "operation_id": "GAP_14",
+    "method": "GET",
+    "path": "/v1/workspace/dashboard",
+    "screen_ids": [
+      "UX02"
+    ],
+    "authority": "property.read",
+    "context": "tenant",
+    "baseline_authority": "property.read (plus per-tab permissions) (action-specific, see rules)",
+    "parameters": [
+      {
+        "name": "X-Workspace-ID",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      {
+        "name": "status",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "enum": [
+            "draft",
+            "active",
+            "archived"
+          ]
+        }
+      },
+      {
+        "name": "admin_unit_id",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      }
+    ],
+    "request_body": {},
+    "success_responses": {
+      "200": {
+        "description": "Proposed success",
+        "headers": {
+          "Cache-Control": {
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/GAP_14Response"
+            }
+          }
+        }
+      }
+    },
+    "error_statuses": [
+      "401",
+      "403",
+      "404",
+      "409",
+      "422",
+      "428",
+      "429",
+      "503"
+    ],
+    "disposition": "candidate",
+    "blocker": "",
+    "runtime_enabled": false,
+    "source": "BPP-CONTRACT-001/assets/openapi.json#GAP_14"
+  },
+  {
+    "operation_id": "GAP_15",
+    "method": "POST",
+    "path": "/v1/documents/{id}/versions/{version}/complete",
+    "screen_ids": [
+      "UX06",
+      "UX15"
+    ],
+    "authority": "document.upload",
+    "context": "tenant",
+    "baseline_authority": "document.upload,document.original.read,document.review (action-specific, see rules)",
+    "parameters": [
+      {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      {
+        "name": "version",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        }
+      },
+      {
+        "name": "X-Workspace-ID",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      {
+        "name": "Idempotency-Key",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 128
+        }
+      }
+    ],
+    "request_body": {
+      "required": true,
+      "content": {
+        "application/json": {
+          "schema": {
+            "$ref": "#/components/schemas/GAP_15Request"
+          }
+        }
+      }
+    },
+    "success_responses": {
+      "202": {
+        "description": "Proposed success",
+        "headers": {
+          "Cache-Control": {
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/GAP_15Response"
+            }
+          }
+        }
+      }
+    },
+    "error_statuses": [
+      "401",
+      "403",
+      "404",
+      "409",
+      "422",
+      "428",
+      "429",
+      "503"
+    ],
+    "disposition": "blocked_pending_contract",
+    "blocker": "Upload protocol and persistence pending",
+    "runtime_enabled": false,
+    "source": "BPP-CONTRACT-001/assets/openapi.json#GAP_15"
+  },
+  {
+    "operation_id": "GAP_17",
+    "method": "GET",
+    "path": "/v1/documents/{id}/versions/{version}",
+    "screen_ids": [
+      "UX06",
+      "UX15"
+    ],
+    "authority": "document.upload",
+    "context": "tenant",
+    "baseline_authority": "document.upload,document.original.read,document.review (action-specific, see rules)",
+    "parameters": [
+      {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      {
+        "name": "version",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        }
+      },
+      {
+        "name": "X-Workspace-ID",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      }
+    ],
+    "request_body": {},
+    "success_responses": {
+      "200": {
+        "description": "Proposed success",
+        "headers": {
+          "Cache-Control": {
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/DocumentVersion"
+            }
+          }
+        }
+      }
+    },
+    "error_statuses": [
+      "401",
+      "403",
+      "404",
+      "409",
+      "422",
+      "428",
+      "429",
+      "503"
+    ],
+    "disposition": "candidate",
+    "blocker": "",
+    "runtime_enabled": false,
+    "source": "BPP-CONTRACT-001/assets/openapi.json#GAP_17"
+  },
+  {
+    "operation_id": "GAP_19",
+    "method": "PATCH",
+    "path": "/v1/buildings/{id}",
+    "screen_ids": [
+      "UX05"
+    ],
+    "authority": "property.edit",
+    "context": "tenant",
+    "baseline_authority": "property.read,property.edit (action-specific, see rules)",
+    "parameters": [
+      {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      {
+        "name": "X-Workspace-ID",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      {
+        "name": "Idempotency-Key",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 128
+        }
+      },
+      {
+        "name": "If-Match",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "pattern": "^\"[0-9]+\"$"
+        }
+      }
+    ],
+    "request_body": {
+      "required": true,
+      "content": {
+        "application/json": {
+          "schema": {
+            "$ref": "#/components/schemas/GAP_19Request"
+          }
+        }
+      }
+    },
+    "success_responses": {
+      "200": {
+        "description": "Proposed success",
+        "headers": {
+          "Cache-Control": {
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Building"
+            }
+          }
+        }
+      }
+    },
+    "error_statuses": [
+      "401",
+      "403",
+      "404",
+      "409",
+      "422",
+      "428",
+      "429",
+      "503"
+    ],
+    "disposition": "candidate",
+    "blocker": "",
+    "runtime_enabled": false,
+    "source": "BPP-CONTRACT-001/assets/openapi.json#GAP_19"
+  },
+  {
+    "operation_id": "GAP_20",
+    "method": "POST",
+    "path": "/v1/buildings/{id}/archive",
+    "screen_ids": [
+      "UX05"
+    ],
+    "authority": "property.edit",
+    "context": "tenant",
+    "baseline_authority": "property.read,property.edit (action-specific, see rules)",
+    "parameters": [
+      {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      {
+        "name": "X-Workspace-ID",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      {
+        "name": "Idempotency-Key",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 128
+        }
+      },
+      {
+        "name": "If-Match",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "pattern": "^\"[0-9]+\"$"
+        }
+      }
+    ],
+    "request_body": {
+      "required": true,
+      "content": {
+        "application/json": {
+          "schema": {
+            "$ref": "#/components/schemas/GAP_20Request"
+          }
+        }
+      }
+    },
+    "success_responses": {
+      "200": {
+        "description": "Proposed success",
+        "headers": {
+          "Cache-Control": {
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Building"
+            }
+          }
+        }
+      }
+    },
+    "error_statuses": [
+      "401",
+      "403",
+      "404",
+      "409",
+      "422",
+      "428",
+      "429",
+      "503"
+    ],
+    "disposition": "candidate",
+    "blocker": "",
+    "runtime_enabled": false,
+    "source": "BPP-CONTRACT-001/assets/openapi.json#GAP_20"
+  },
+  {
+    "operation_id": "GAP_22",
+    "method": "PATCH",
+    "path": "/v1/pois/{id}",
+    "screen_ids": [
+      "UX07",
+      "UX15"
+    ],
+    "authority": "poi.edit",
+    "context": "tenant",
+    "baseline_authority": "geometry.edit,poi.edit,property.read,reference.read (action-specific, see rules)",
+    "parameters": [
+      {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      {
+        "name": "X-Workspace-ID",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      {
+        "name": "Idempotency-Key",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 128
+        }
+      },
+      {
+        "name": "If-Match",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "pattern": "^\"[0-9]+\"$"
+        }
+      }
+    ],
+    "request_body": {
+      "required": true,
+      "content": {
+        "application/json": {
+          "schema": {
+            "$ref": "#/components/schemas/GAP_22Request"
+          }
+        }
+      }
+    },
+    "success_responses": {
+      "200": {
+        "description": "Proposed success",
+        "headers": {
+          "Cache-Control": {
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/POI"
+            }
+          }
+        }
+      }
+    },
+    "error_statuses": [
+      "401",
+      "403",
+      "404",
+      "409",
+      "422",
+      "428",
+      "429",
+      "503"
+    ],
+    "disposition": "candidate",
+    "blocker": "",
+    "runtime_enabled": false,
+    "source": "BPP-CONTRACT-001/assets/openapi.json#GAP_22"
+  },
+  {
+    "operation_id": "GAP_23",
+    "method": "POST",
+    "path": "/v1/pois/{id}/archive",
+    "screen_ids": [
+      "UX07"
+    ],
+    "authority": "poi.edit",
+    "context": "tenant",
+    "baseline_authority": "geometry.edit,poi.edit,property.read,reference.read (action-specific, see rules)",
+    "parameters": [
+      {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      {
+        "name": "X-Workspace-ID",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      {
+        "name": "Idempotency-Key",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 128
+        }
+      },
+      {
+        "name": "If-Match",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "pattern": "^\"[0-9]+\"$"
+        }
+      }
+    ],
+    "request_body": {
+      "required": true,
+      "content": {
+        "application/json": {
+          "schema": {
+            "$ref": "#/components/schemas/GAP_23Request"
+          }
+        }
+      }
+    },
+    "success_responses": {
+      "200": {
+        "description": "Proposed success",
+        "headers": {
+          "Cache-Control": {
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/POI"
+            }
+          }
+        }
+      }
+    },
+    "error_statuses": [
+      "401",
+      "403",
+      "404",
+      "409",
+      "422",
+      "428",
+      "429",
+      "503"
+    ],
+    "disposition": "candidate",
+    "blocker": "",
+    "runtime_enabled": false,
+    "source": "BPP-CONTRACT-001/assets/openapi.json#GAP_23"
+  },
+  {
+    "operation_id": "GAP_24",
+    "method": "POST",
+    "path": "/v1/admin/reference-imports",
+    "screen_ids": [],
+    "authority": "reference.manage",
+    "context": "privileged_broker",
+    "baseline_authority": "reference.read; proposed reference.manage (restricted service) (action-specific, see rules)",
+    "parameters": [
+      {
+        "name": "Idempotency-Key",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 128
+        }
+      }
+    ],
+    "request_body": {
+      "required": true,
+      "content": {
+        "application/json": {
+          "schema": {
+            "$ref": "#/components/schemas/GAP_24Request"
+          }
+        }
+      }
+    },
+    "success_responses": {
+      "201": {
+        "description": "Proposed success",
+        "headers": {
+          "Cache-Control": {
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/GAP_24Response"
+            }
+          }
+        }
+      }
+    },
+    "error_statuses": [
+      "401",
+      "403",
+      "404",
+      "409",
+      "422",
+      "428",
+      "429",
+      "503"
+    ],
+    "disposition": "restricted_unmapped",
+    "blocker": "Restricted reference import UX and persistence pending",
+    "runtime_enabled": false,
+    "source": "BPP-CONTRACT-001/assets/openapi.json#GAP_24"
+  },
+  {
+    "operation_id": "GAP_25",
+    "method": "POST",
+    "path": "/v1/admin/reference-imports/{id}/approve",
+    "screen_ids": [],
+    "authority": "reference.manage",
+    "context": "privileged_broker",
+    "baseline_authority": "reference.read; proposed reference.manage (restricted service) (action-specific, see rules)",
+    "parameters": [
+      {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      {
+        "name": "Idempotency-Key",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 128
+        }
+      }
+    ],
+    "request_body": {
+      "required": true,
+      "content": {
+        "application/json": {
+          "schema": {
+            "$ref": "#/components/schemas/GAP_25Request"
+          }
+        }
+      }
+    },
+    "success_responses": {
+      "200": {
+        "description": "Proposed success",
+        "headers": {
+          "Cache-Control": {
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/GAP_25Response"
+            }
+          }
+        }
+      }
+    },
+    "error_statuses": [
+      "401",
+      "403",
+      "404",
+      "409",
+      "422",
+      "428",
+      "429",
+      "503"
+    ],
+    "disposition": "restricted_unmapped",
+    "blocker": "Restricted reference approval UX and persistence pending",
+    "runtime_enabled": false,
+    "source": "BPP-CONTRACT-001/assets/openapi.json#GAP_25"
+  },
+  {
+    "operation_id": "GAP_27",
+    "method": "POST",
+    "path": "/v1/tax-entries/{id}/reject",
+    "screen_ids": [
+      "UX08"
+    ],
+    "authority": "tax.entry.approve",
+    "context": "tenant",
+    "baseline_authority": "tax.read,tax.entry.record,tax.entry.approve (action-specific, see rules)",
+    "parameters": [
+      {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      {
+        "name": "X-Workspace-ID",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      {
+        "name": "Idempotency-Key",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 128
+        }
+      }
+    ],
+    "request_body": {
+      "required": true,
+      "content": {
+        "application/json": {
+          "schema": {
+            "$ref": "#/components/schemas/GAP_27Request"
+          }
+        }
+      }
+    },
+    "success_responses": {
+      "200": {
+        "description": "Proposed success",
+        "headers": {
+          "Cache-Control": {
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/TaxEntry"
+            }
+          }
+        }
+      }
+    },
+    "error_statuses": [
+      "401",
+      "403",
+      "404",
+      "409",
+      "422",
+      "428",
+      "429",
+      "503"
+    ],
+    "disposition": "candidate",
+    "blocker": "",
+    "runtime_enabled": false,
+    "source": "BPP-CONTRACT-001/assets/openapi.json#GAP_27"
+  },
+  {
+    "operation_id": "GAP_28",
+    "method": "POST",
+    "path": "/v1/tax-obligations/{id}/reminders",
+    "screen_ids": [
+      "UX08"
+    ],
+    "authority": "tax.entry.record",
+    "context": "tenant",
+    "baseline_authority": "tax.read,tax.entry.record,tax.entry.approve (action-specific, see rules)",
+    "parameters": [
+      {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      {
+        "name": "X-Workspace-ID",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      {
+        "name": "Idempotency-Key",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 128
+        }
+      }
+    ],
+    "request_body": {
+      "required": true,
+      "content": {
+        "application/json": {
+          "schema": {
+            "$ref": "#/components/schemas/GAP_28Request"
+          }
+        }
+      }
+    },
+    "success_responses": {
+      "201": {
+        "description": "Proposed success",
+        "headers": {
+          "Cache-Control": {
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/GAP_28Response"
+            }
+          }
+        }
+      }
+    },
+    "error_statuses": [
+      "401",
+      "403",
+      "404",
+      "409",
+      "422",
+      "428",
+      "429",
+      "503"
+    ],
+    "disposition": "blocked_pending_contract",
+    "blocker": "Reminder delivery and job contract pending",
+    "runtime_enabled": false,
+    "source": "BPP-CONTRACT-001/assets/openapi.json#GAP_28"
+  },
+  {
+    "operation_id": "GAP_29",
+    "method": "POST",
+    "path": "/v1/shares/{id}/preview",
+    "screen_ids": [
+      "UX09"
+    ],
+    "authority": "share.draft",
+    "context": "tenant",
+    "baseline_authority": "share.draft,share.publish,share.revoke (action-specific, see rules)",
+    "parameters": [
+      {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      {
+        "name": "X-Workspace-ID",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      }
+    ],
+    "request_body": {
+      "required": true,
+      "content": {
+        "application/json": {
+          "schema": {
+            "$ref": "#/components/schemas/GAP_29Request"
+          }
+        }
+      }
+    },
+    "success_responses": {
+      "200": {
+        "description": "Proposed success",
+        "headers": {
+          "Cache-Control": {
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/GAP_29Response"
+            }
+          }
+        }
+      }
+    },
+    "error_statuses": [
+      "401",
+      "403",
+      "404",
+      "409",
+      "422",
+      "428",
+      "429",
+      "503"
+    ],
+    "disposition": "candidate",
+    "blocker": "",
+    "runtime_enabled": false,
+    "source": "BPP-CONTRACT-001/assets/openapi.json#GAP_29"
+  },
+  {
+    "operation_id": "GAP_31",
+    "method": "PATCH",
+    "path": "/v1/shares/{id}",
+    "screen_ids": [
+      "UX09"
+    ],
+    "authority": "share.draft",
+    "context": "tenant",
+    "baseline_authority": "share.draft,share.publish,share.revoke (action-specific, see rules)",
+    "parameters": [
+      {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      {
+        "name": "X-Workspace-ID",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      {
+        "name": "Idempotency-Key",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 128
+        }
+      },
+      {
+        "name": "If-Match",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "pattern": "^\"[0-9]+\"$"
+        }
+      }
+    ],
+    "request_body": {
+      "required": true,
+      "content": {
+        "application/json": {
+          "schema": {
+            "$ref": "#/components/schemas/GAP_31Request"
+          }
+        }
+      }
+    },
+    "success_responses": {
+      "200": {
+        "description": "Proposed success",
+        "headers": {
+          "Cache-Control": {
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Share"
+            }
+          }
+        }
+      }
+    },
+    "error_statuses": [
+      "401",
+      "403",
+      "404",
+      "409",
+      "422",
+      "428",
+      "429",
+      "503"
+    ],
+    "disposition": "candidate",
+    "blocker": "",
+    "runtime_enabled": false,
+    "source": "BPP-CONTRACT-001/assets/openapi.json#GAP_31"
+  },
+  {
+    "operation_id": "GAP_32",
+    "method": "GET",
+    "path": "/v1/exports/{id}/download",
+    "screen_ids": [
+      "UX16"
+    ],
+    "authority": "export.pdf",
+    "context": "tenant",
+    "baseline_authority": "export.pdf (action-specific, see rules)",
+    "parameters": [
+      {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      {
+        "name": "X-Workspace-ID",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      }
+    ],
+    "request_body": {},
+    "success_responses": {
+      "200": {
+        "description": "Proposed success",
+        "headers": {
+          "Cache-Control": {
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/octet-stream": {
+            "schema": {
+              "type": "string",
+              "format": "binary"
+            }
+          }
+        }
+      }
+    },
+    "error_statuses": [
+      "401",
+      "403",
+      "404",
+      "409",
+      "422",
+      "428",
+      "429",
+      "503"
+    ],
+    "disposition": "blocked_pending_contract",
+    "blocker": "Download broker pending RC10",
+    "runtime_enabled": false,
+    "source": "BPP-CONTRACT-001/assets/openapi.json#GAP_32"
+  },
+  {
+    "operation_id": "GAP_33",
+    "method": "POST",
+    "path": "/v1/exports/{id}/cancel",
+    "screen_ids": [
+      "UX16"
+    ],
+    "authority": "export.pdf",
+    "context": "tenant",
+    "baseline_authority": "export.pdf (action-specific, see rules)",
+    "parameters": [
+      {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      {
+        "name": "X-Workspace-ID",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      {
+        "name": "Idempotency-Key",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 128
+        }
+      }
+    ],
+    "request_body": {
+      "required": true,
+      "content": {
+        "application/json": {
+          "schema": {
+            "$ref": "#/components/schemas/GAP_33Request"
+          }
+        }
+      }
+    },
+    "success_responses": {
+      "200": {
+        "description": "Proposed success",
+        "headers": {
+          "Cache-Control": {
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Export"
+            }
+          }
+        }
+      }
+    },
+    "error_statuses": [
+      "401",
+      "403",
+      "404",
+      "409",
+      "422",
+      "428",
+      "429",
+      "503"
+    ],
+    "disposition": "blocked_pending_contract",
+    "blocker": "Cancellation persistence pending",
+    "runtime_enabled": false,
+    "source": "BPP-CONTRACT-001/assets/openapi.json#GAP_33"
+  },
+  {
+    "operation_id": "GAP_35",
+    "method": "POST",
+    "path": "/v1/price-observations/{id}/correct",
+    "screen_ids": [
+      "UX17"
+    ],
+    "authority": "price.observe",
+    "context": "tenant",
+    "baseline_authority": "price.observe,property.read (action-specific, see rules)",
+    "parameters": [
+      {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      {
+        "name": "X-Workspace-ID",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      {
+        "name": "Idempotency-Key",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 128
+        }
+      }
+    ],
+    "request_body": {
+      "required": true,
+      "content": {
+        "application/json": {
+          "schema": {
+            "$ref": "#/components/schemas/GAP_35Request"
+          }
+        }
+      }
+    },
+    "success_responses": {
+      "201": {
+        "description": "Proposed success",
+        "headers": {
+          "Cache-Control": {
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Price"
+            }
+          }
+        }
+      }
+    },
+    "error_statuses": [
+      "401",
+      "403",
+      "404",
+      "409",
+      "422",
+      "428",
+      "429",
+      "503"
+    ],
+    "disposition": "candidate",
+    "blocker": "",
+    "runtime_enabled": false,
+    "source": "BPP-CONTRACT-001/assets/openapi.json#GAP_35"
+  },
+  {
+    "operation_id": "GAP_38",
+    "method": "POST",
+    "path": "/v1/governance/policies/{id}/withdraw",
+    "screen_ids": [
+      "UX12"
+    ],
+    "authority": "policy.approve",
+    "context": "tenant",
+    "baseline_authority": "policy.draft,policy.approve,contribution.request,contribution.withdraw (action-specific, see rules)",
+    "parameters": [
+      {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      {
+        "name": "X-Workspace-ID",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      {
+        "name": "Idempotency-Key",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 128
+        }
+      },
+      {
+        "name": "If-Match",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "pattern": "^\"[0-9]+\"$"
+        }
+      }
+    ],
+    "request_body": {
+      "required": true,
+      "content": {
+        "application/json": {
+          "schema": {
+            "$ref": "#/components/schemas/GAP_38Request"
+          }
+        }
+      }
+    },
+    "success_responses": {
+      "202": {
+        "description": "Proposed success",
+        "headers": {
+          "Cache-Control": {
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/GAP_38Response"
+            }
+          }
+        }
+      }
+    },
+    "error_statuses": [
+      "401",
+      "403",
+      "404",
+      "409",
+      "422",
+      "428",
+      "429",
+      "503"
+    ],
+    "disposition": "blocked_pending_contract",
+    "blocker": "Impact review persistence pending",
+    "runtime_enabled": false,
+    "source": "BPP-CONTRACT-001/assets/openapi.json#GAP_38"
+  },
+  {
+    "operation_id": "GAP_39",
+    "method": "GET",
+    "path": "/v1/audit-events/{id}",
+    "screen_ids": [
+      "UX12"
+    ],
+    "authority": "audit.read",
+    "context": "tenant",
+    "baseline_authority": "audit.read (action-specific, see rules)",
+    "parameters": [
+      {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      {
+        "name": "X-Workspace-ID",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      }
+    ],
+    "request_body": {},
+    "success_responses": {
+      "200": {
+        "description": "Proposed success",
+        "headers": {
+          "Cache-Control": {
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Audit"
+            }
+          }
+        }
+      }
+    },
+    "error_statuses": [
+      "401",
+      "403",
+      "404",
+      "409",
+      "422",
+      "428",
+      "429",
+      "503"
+    ],
+    "disposition": "candidate",
+    "blocker": "",
+    "runtime_enabled": false,
+    "source": "BPP-CONTRACT-001/assets/openapi.json#GAP_39"
+  },
+  {
+    "operation_id": "GAP_40",
+    "method": "POST",
+    "path": "/v1/ops/support-sessions",
+    "screen_ids": [],
+    "authority": "platform.support",
+    "context": "privileged_broker",
+    "baseline_authority": "proposed platform.support,platform.tenant.manage (separate broker) (action-specific, see rules)",
+    "parameters": [
+      {
+        "name": "Idempotency-Key",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 128
+        }
+      }
+    ],
+    "request_body": {
+      "required": true,
+      "content": {
+        "application/json": {
+          "schema": {
+            "$ref": "#/components/schemas/GAP_40Request"
+          }
+        }
+      }
+    },
+    "success_responses": {
+      "201": {
+        "description": "Proposed success",
+        "headers": {
+          "Cache-Control": {
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/GAP_40Response"
+            }
+          }
+        }
+      }
+    },
+    "error_statuses": [
+      "401",
+      "403",
+      "404",
+      "409",
+      "422",
+      "428",
+      "429",
+      "503"
+    ],
+    "disposition": "restricted_unmapped",
+    "blocker": "UX18 and support persistence pending",
+    "runtime_enabled": false,
+    "source": "BPP-CONTRACT-001/assets/openapi.json#GAP_40"
+  },
+  {
+    "operation_id": "GAP_41",
+    "method": "POST",
+    "path": "/v1/ops/support-sessions/{id}/approve",
+    "screen_ids": [],
+    "authority": "platform.support.approve",
+    "context": "privileged_broker",
+    "baseline_authority": "proposed platform.support,platform.tenant.manage (separate broker) (action-specific, see rules)",
+    "parameters": [
+      {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      {
+        "name": "Idempotency-Key",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 128
+        }
+      }
+    ],
+    "request_body": {
+      "required": true,
+      "content": {
+        "application/json": {
+          "schema": {
+            "$ref": "#/components/schemas/GAP_41Request"
+          }
+        }
+      }
+    },
+    "success_responses": {
+      "200": {
+        "description": "Proposed success",
+        "headers": {
+          "Cache-Control": {
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/GAP_41Response"
+            }
+          }
+        }
+      }
+    },
+    "error_statuses": [
+      "401",
+      "403",
+      "404",
+      "409",
+      "422",
+      "428",
+      "429",
+      "503"
+    ],
+    "disposition": "restricted_unmapped",
+    "blocker": "UX18 and support persistence pending",
+    "runtime_enabled": false,
+    "source": "BPP-CONTRACT-001/assets/openapi.json#GAP_41"
+  },
+  {
+    "operation_id": "GAP_42",
+    "method": "POST",
+    "path": "/v1/ops/tenants/{id}/suspend",
+    "screen_ids": [],
+    "authority": "platform.tenant.manage",
+    "context": "privileged_broker",
+    "baseline_authority": "proposed platform.support,platform.tenant.manage (separate broker) (action-specific, see rules)",
+    "parameters": [
+      {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      {
+        "name": "Idempotency-Key",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 128
+        }
+      }
+    ],
+    "request_body": {
+      "required": true,
+      "content": {
+        "application/json": {
+          "schema": {
+            "$ref": "#/components/schemas/GAP_42Request"
+          }
+        }
+      }
+    },
+    "success_responses": {
+      "200": {
+        "description": "Proposed success",
+        "headers": {
+          "Cache-Control": {
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/GAP_42Response"
+            }
+          }
+        }
+      }
+    },
+    "error_statuses": [
+      "401",
+      "403",
+      "404",
+      "409",
+      "422",
+      "428",
+      "429",
+      "503"
+    ],
+    "disposition": "restricted_unmapped",
+    "blocker": "UX18 and service authority pending",
+    "runtime_enabled": false,
+    "source": "BPP-CONTRACT-001/assets/openapi.json#GAP_42"
+  },
+  {
+    "operation_id": "GAP_43",
+    "method": "GET",
+    "path": "/v1/workspaces/{id}/entitlements",
+    "screen_ids": [
+      "UX02",
+      "UX11"
+    ],
+    "authority": "membership.read",
+    "context": "tenant",
+    "baseline_authority": "proposed entitlement.manage (restricted broker); membership.read (action-specific, see rules)",
+    "parameters": [
+      {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      {
+        "name": "X-Workspace-ID",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      }
+    ],
+    "request_body": {},
+    "success_responses": {
+      "200": {
+        "description": "Proposed success",
+        "headers": {
+          "Cache-Control": {
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/GAP_43Response"
+            }
+          }
+        }
+      }
+    },
+    "error_statuses": [
+      "401",
+      "403",
+      "404",
+      "409",
+      "422",
+      "428",
+      "429",
+      "503"
+    ],
+    "disposition": "candidate",
+    "blocker": "",
+    "runtime_enabled": false,
+    "source": "BPP-CONTRACT-001/assets/openapi.json#GAP_43"
+  },
+  {
+    "operation_id": "GAP_44",
+    "method": "PUT",
+    "path": "/v1/ops/tenants/{id}/entitlements",
+    "screen_ids": [],
+    "authority": "entitlement.manage",
+    "context": "privileged_broker",
+    "baseline_authority": "proposed entitlement.manage (restricted broker); membership.read (action-specific, see rules)",
+    "parameters": [
+      {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      {
+        "name": "Idempotency-Key",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 128
+        }
+      },
+      {
+        "name": "If-Match",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "pattern": "^\"[0-9]+\"$"
+        }
+      }
+    ],
+    "request_body": {
+      "required": true,
+      "content": {
+        "application/json": {
+          "schema": {
+            "$ref": "#/components/schemas/GAP_44Request"
+          }
+        }
+      }
+    },
+    "success_responses": {
+      "200": {
+        "description": "Proposed success",
+        "headers": {
+          "Cache-Control": {
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Entitlement"
+            }
+          }
+        }
+      }
+    },
+    "error_statuses": [
+      "401",
+      "403",
+      "404",
+      "409",
+      "422",
+      "428",
+      "429",
+      "503"
+    ],
+    "disposition": "restricted_unmapped",
+    "blocker": "UX18 and entitlement history pending",
+    "runtime_enabled": false,
+    "source": "BPP-CONTRACT-001/assets/openapi.json#GAP_44"
+  }
+]
