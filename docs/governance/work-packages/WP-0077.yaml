@@ -1,0 +1,51 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0077
+stage: 5
+objective: "The operator's BPP-SDD-001 v0.2.0-draft system design is in the repository as an unchanged, hash-checked reference, with a gap analysis that shows, section by section, what the build already does, partly does, does not do, or contradicts."
+outcome: "docs/spec/BPP-SDD-001/ holds the 15 documents, the proposed SQL and the manifest, identical to the source; docs/backlog/BPP-SDD-001-gap-analysis.md classifies every SDD section as BUILT, PARTLY, MISSING or CONFLICTS with repository evidence, lists the decisions it raises for the operator, and turns the agreed gap documents (threat model, permission matrix, error-code catalog, data dictionary, property identity) into candidate Work Packages."
+problem: "Operator request 2026-12-01: import BPP-SDD-001 v0.2.0-draft (written without knowledge of this repository) and compare it with the build before any gap document is written. The package assumes multi-tenant workspaces, ten seed roles and an undecided stack, which conflict with ADR-0002 and the technology freeze."
+scope:
+  in:
+    - "docs/spec/BPP-SDD-001/ (imported unchanged: MANIFEST.json, docs/*.md, sql/001_phase1_proposed.sql) and its README.md (provenance)"
+    - "docs/backlog/BPP-SDD-001-gap-analysis.md (new)"
+    - "docs/governance/work-packages/WP-0077.yaml"
+  out:
+    - "Executing the proposed SQL, or any code, schema, API or UI change"
+    - "Adopting the SDD as binding: that needs an ADR superseding ADR-0002 and the operator's decision"
+    - "Writing the gap documents themselves (each gets its own Work Package)"
+    - "The package's baseline/ folder (BPP-DEV-001 was compared in its own gap analysis)"
+requirements: []
+risks:
+  - "RISK: the comparison was made by reading code, not running it; rows without a repository path are marked UNVERIFIED, not BUILT"
+  - "RISK: readers may take the imported SDD as approved; its README and the gap analysis state that it is a proposal (AGENTS.md section 3, level 11)"
+authority:
+  risk_class: R0
+  grant: "Operator request 2026-12-01 in this session: 'Approve, start import' (revised plan: import SDD-001 unchanged plus a gap analysis, then the gap documents)."
+  protected_surfaces_touched: []
+roles:
+  proposer: "Planning Agent (this runtime), from the operator's SDD package"
+  implementer: "Implementation Agent (this runtime) with three read-only comparison agents"
+  reviewer: "Operator, through the pull request"
+  verifier: "CI on the pushed revision (WP admission); manifest hash check of the imported files"
+  conflict_analysis: "Documentation only; the operator's review and merge are the independent check."
+dependencies:
+  - ref: "BPP-DEV-001 gap analysis (docs/backlog/BPP-DEV-001-gap-analysis.md)"
+    status: MET
+budget:
+  timebox: "one round"
+  retry_limit: 1
+  circuit_breaker: "If CI fails because of this change and one fix does not clear it, stop and report"
+acceptance_criteria:
+  - "Every imported file matches the SHA-256 in the package's MANIFEST.json"
+  - "Every SDD document has a section in the gap analysis; every BUILT or PARTLY row cites a repository path"
+  - "Conflicts with ADR-0001, ADR-0002, the technology freeze or the PRD are listed as operator decisions, not resolved"
+  - "All CI jobs green on the pushed revision"
+evidence_obligations:
+  - "Manifest hash check output (15 documents and the SQL match; baseline/ not imported)"
+  - "CI run id on the pushed revision"
+rollback: "git revert of the WP-0077 commit"
+completion_conditions:
+  - "The pull request is merged by the operator"
+invalidation_conditions:
+  - "The operator issues a newer SDD-001 version before merge"
+status: IN_PROGRESS
