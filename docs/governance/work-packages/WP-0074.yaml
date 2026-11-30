@@ -41,7 +41,12 @@ acceptance_criteria:
   - "API asset, link-request, valuation and DB-pool tests pass on a fresh migrated database"
   - "All CI jobs green on the pushed revision"
 evidence_obligations:
-  - "Before the fix: 'AssertionError: live requests from one company for one asset: ['BENEFICIAL_OWNER', 'BORROWER']; second answered 201'"
+  - "Before the fix (commit 2a4bfb8): 'AssertionError: live requests from one company for one asset: ['BENEFICIAL_OWNER', 'BORROWER']; second answered 201'. After: PASSED; the second representative waits on the index while the first is uncommitted, then gets 409 ALREADY_LINKED"
+  - "Same-account requests were already serialized by accident (measured: the second request stayed blocked while the first was paused); the race needs two accounts of one party"
+  - "Migration on a fresh database: upgrade head, downgrade 0021, upgrade head all exit 0; alembic_version 0022; index (asset_id, party_id) WHERE status IN live. Pre-check: with two live rows for one party at 0021, upgrade stops with '1 party and asset pair(s) hold more than one live request or relationship ...' and changes nothing"
+  - "check.sh: main P1, P2, P3 PASS (1,192 distinct states); old P1, P2, P3 VIOLATED; the lock alone (UniqueLivePerParty FALSE) -> P3 VIOLATED; exit 0"
+  - "Fresh migrated database: asset, link-request, valuation, valuation-review, DB-pool, race, OpenAPI contract, CI-suite, governance and WP-admission tests: 192 passed, exit 0"
+  - "Dev database before the change: 44 live rows, 0 party and asset pairs with more than one"
 rollback: "git revert of the WP-0074 commits and alembic downgrade 0021"
 completion_conditions:
   - "Acceptance criteria pass on the pushed revision with all CI jobs green"

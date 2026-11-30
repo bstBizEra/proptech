@@ -30,7 +30,7 @@ The model describes these, as of **sync commit `ccdc577`** (the WP-0073 fix):
 | `apps/api/src/proptech_api/asset/router.py` `require_active` (SELECT status ... FOR SHARE) | inside `RevCheckActive` |
 | `router.py` `_set_status` for `archive_asset` / `restore_asset` (SELECT ... FOR UPDATE, `status == to` 409, UPDATE, commit) | `OwnerLock`, `OwnerCommit` |
 | `apps/api/src/proptech_api/identity/access.py` `transaction` (no isolation level: READ COMMITTED) | the modelling rules at the top of the .tla |
-| `database/migrations/versions/0008_asset_claim_requests.py` index `asset_relationship_live_once` (asset, party, role) | the unique check in `ReqInsert` |
+| `database/migrations/versions/0022_one_live_link_per_party.py` index `asset_relationship_live_once` (asset, party) for live rows; `request_link` maps its violation to 409 ALREADY_LINKED | the unique check in `ReqInsert` |
 
 To see whether a change touches covered code:
 
@@ -58,8 +58,8 @@ OUT=/tmp/ca apps/api/formal/claim_archive/check.sh # keep traces in /tmp/ca
 
 Each line is `ok` or `MISMATCH`, then the variant, property, outcome, expected outcome, state count and trace file. Exit 0 means every outcome matches `expected.txt`.
 
-- `main` = `LockAssetOnJoin = TRUE`, the code since WP-0073: `require_active` (used by `decide_claim`) and `request_link`'s second transaction read `asset.status` with `FOR SHARE`, so they wait for an owner's uncommitted archive.
-- `nolock` = `LockAssetOnJoin = FALSE`, the code before WP-0073 (plain SELECT). It must keep failing P1 and P2: that shows the check still catches the race.
+- `main` = the code: `LockAssetOnJoin = TRUE` (since WP-0073, `require_active` and `request_link`'s second transaction read `asset.status` with `FOR SHARE`, so they wait for an owner's uncommitted archive) and `UniqueLivePerParty = TRUE` (since WP-0074, the live index key is (asset, party), so a second live row for a party fails and `request_link` answers 409 ALREADY_LINKED).
+- `old` = both `FALSE`, the code before WP-0073 and WP-0074. It must keep failing P1, P2 and P3: that shows the check still catches each race.
 
 Read every trace with the pstack `/statechart` skill. It tells a violation as its shortest path in plain words, and draws the state chart when a run passes.
 
@@ -67,11 +67,9 @@ Read every trace with the pstack `/statechart` skill. It tells a violation as it
 
 Do not weaken a property or the model to make a run pass.
 
-1. **P1, a person could join an archived asset. Fixed in WP-0073.** Before the fix: owner starts `archive_asset` (row locked, not yet committed) -> a request is filed -> reviewer opens it in `decide_claim` and `require_active` reads ACTIVE (a plain SELECT does not wait for the owner's lock) -> owner commits ARCHIVED -> reviewer commits VERIFIED. 10 steps (`nolock`). `apps/api/tests/test_claim_archive_race_db.py` runs the same race on real PostgreSQL in the CI database job: it pauses the real `archive_asset` after its UPDATE, sends the real VERIFY, and requires that the request does not end VERIFIED on the archived asset. It failed before the fix and passes after.
-2. **P2, a request could land on an archived asset. Fixed in WP-0073.** Before the fix: `request_link` transaction 1 sees ACTIVE -> owner commits ARCHIVED -> transaction 2 inserts REQUESTED without looking at the status again. 7 steps (`nolock`). Model only; no live test.
-3. **P3, two live requests from one party. Open (expected VIOLATED on `main`).** Two `request_link` calls with roles CO_OWNER and BORROWER both pass the ALREADY_LINKED SELECT before either inserts; the unique index is per role, so both inserts succeed. 9 steps. Serializing the check and insert (for example an index on (asset_id, party_id) for live rows) would fix it.
-
-When product code fixes P3, change the model to describe the new code, run it, and flip `main OneLiveLinkPerParty` in `expected.txt` to PASS in the same change.
+1. **P1, a person could join an archived asset. Fixed in WP-0073.** Before the fix: owner starts `archive_asset` (row locked, not yet committed) -> a request is filed -> reviewer opens it in `decide_claim` and `require_active` reads ACTIVE (a plain SELECT does not wait for the owner's lock) -> owner commits ARCHIVED -> reviewer commits VERIFIED. 10 steps (`old`). `apps/api/tests/test_claim_archive_race_db.py` runs the same race on real PostgreSQL in the CI database job: it pauses the real `archive_asset` after its UPDATE, sends the real VERIFY, and requires that the request does not end VERIFIED on the archived asset. It failed before the fix and passes after.
+2. **P2, a request could land on an archived asset. Fixed in WP-0073.** Before the fix: `request_link` transaction 1 sees ACTIVE -> owner commits ARCHIVED -> transaction 2 inserts REQUESTED without looking at the status again. 7 steps (`old`). Model only; no live test.
+3. **P3, two live requests from one party. Fixed in WP-0074.** Before the fix: two `request_link` calls for one party with different roles both pass the ALREADY_LINKED SELECT before either inserts; the unique index was per role, so both inserts succeeded. 9 steps (`old`). In the code this needs two accounts acting for one party (two representatives of a company): one account's requests cannot overlap, because the paused request's foreign keys hold a key-share lock on the account row that the next request's `sync_account` reads `FOR UPDATE`. That serialization is a side effect, so the model does not rely on it. `test_a_company_cannot_keep_two_live_requests_for_one_asset` in the same test file runs the company race on real PostgreSQL. It failed before the fix (both roles live, second answer 201) and passes after (409 ALREADY_LINKED).
 
 ## Real bug or modelling error?
 
@@ -93,7 +91,7 @@ When a run gives an outcome that differs from `expected.txt`:
 
 ## Scope
 
-Verified: every interleaving of one asset, one party with two link requests (CO_OWNER, BORROWER), one reviewer decision (VERIFY or REJECT) per request, any number of withdrawals, and up to two archive/restore calls by the owner (`MaxToggles = 2`). On `main` that is 1,471 distinct states.
+Verified: every interleaving of one asset, one party with two link requests (CO_OWNER, BORROWER), one reviewer decision (VERIFY or REJECT) per request, any number of withdrawals, and up to two archive/restore calls by the owner (`MaxToggles = 2`). On `main` that is 1,192 distinct states.
 
 Left out: more assets, parties, reviewers or toggles; the CLAIMED path from `create_asset`; END decisions; the owners-only, open-valuation and If-Match checks in `_set_status`; the admin conflict checks, evidence and notifications in `decide_claim`; the hourly rate limit; Postgres deadlock detection and connection failures. A pass covers this model under these bounds, not the whole API.
 
@@ -103,8 +101,9 @@ Run at the sync commit on scratch copies of `ClaimArchive.tla`:
 
 | Variant | Result |
 |---|---|
-| `nolock` (the code before WP-0073), every run of `check.sh` | P1 and P2 VIOLATED |
+| `old` (the code before WP-0073 and WP-0074), every run of `check.sh` | P1, P2 and P3 VIOLATED |
 | `main`, `RevCheckActive` without the archived check (`require_active` removed) | P1 VIOLATED |
 | `main`, `ReqMatch` and `ReqBegin` without the archived checks | P2 VIOLATED |
 | `main`, only `ReqMatch` without TITLE_ARCHIVED | P2 PASS (the FOR SHARE re-check covers it) |
-| `nolock`, ALREADY_LINKED check and insert serialized | P3 PASS, 2,084 distinct states |
+| `LockAssetOnJoin = TRUE`, `UniqueLivePerParty = FALSE` (the lock alone) | P3 VIOLATED, 316 distinct states |
+| `old`, ALREADY_LINKED check and insert serialized | P3 PASS, 2,084 distinct states |

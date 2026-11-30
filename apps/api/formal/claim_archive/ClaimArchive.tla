@@ -11,17 +11,22 @@
 (*  - a plain SELECT sees only committed rows, so a write that no other    *)
 (*    transaction can read before commit is folded into its commit step;   *)
 (*  - SELECT ... FOR UPDATE / UPDATE take the row lock and wait for it;    *)
-(*  - the unique index asset_relationship_live_once (asset, party, role)   *)
-(*    makes a second live insert with the same key fail at commit.         *)
+(*  - the unique index asset_relationship_live_once makes a second live    *)
+(*    insert with the same key fail at commit (key: see UniqueLivePerParty).*)
+(*  - the two requests may come from two accounts representing one party   *)
+(*    (a company); one account's requests cannot overlap in the code, so   *)
+(*    the model over-approximates that case, which is safe.                *)
 (***************************************************************************)
 EXTENDS Naturals, FiniteSets
 
 CONSTANTS
     MaxToggles,      \* bound on archive/restore calls by the owner
-    LockAssetOnJoin  \* TRUE = the code since WP-0073: require_active (used by
+    LockAssetOnJoin, \* TRUE = the code since WP-0073: require_active (used by
                      \* decide_claim) and request_link's insert transaction read
-                     \* asset.status FOR SHARE. FALSE = the code before WP-0073
-                     \* (plain SELECT), kept to show the check catches the race.
+                     \* asset.status FOR SHARE. FALSE = plain SELECT, as before.
+    UniqueLivePerParty \* TRUE = the code since WP-0074: the live index key is
+                     \* (asset, party). FALSE = (asset, party, role), as before.
+                     \* Both FALSE (variant "old") shows the check catches the races.
 
 \* Two link requests from the same party for the same deed, with different
 \* roles (POST /asset-claims, ClaimRequestIn.my_role).
@@ -111,11 +116,12 @@ ReqLive(r) ==
                    revPc, revDecision, joinedArchived, requestedArchived>>
 
 \* INSERT ... status 'REQUESTED'; audit; commit. The unique index refuses a
-\* second live row with the same (asset, party, role).
+\* second live row for the party (WP-0074; per role before), and request_link
+\* answers 409 ALREADY_LINKED.
 ReqInsert(r) ==
     /\ reqPc[r] = "checked"
     /\ reqPc' = [reqPc EXCEPT ![r] = "done"] /\ assetShare' = assetShare \ {<<"requester", r>>}
-    /\ IF \E o \in Reqs : rel[o] \in Live /\ RoleOf[o] = RoleOf[r]
+    /\ IF \E o \in Reqs : rel[o] \in Live /\ (UniqueLivePerParty \/ RoleOf[o] = RoleOf[r])
          THEN UNCHANGED <<rel, requestedArchived>>
          ELSE /\ rel' = [rel EXCEPT ![r] = "REQUESTED"]
               /\ requestedArchived' = (requestedArchived \/ asset = "ARCHIVED")

@@ -18,6 +18,7 @@ from datetime import datetime
 from fastapi import APIRouter, Depends, HTTPException, Response
 from pydantic import BaseModel
 from sqlalchemy import Connection, text
+from sqlalchemy.exc import IntegrityError
 
 from proptech_api.asset import schemas as a
 from proptech_api.asset.domain import display_ltd
@@ -34,6 +35,7 @@ NO_SUCH_TITLE = {"code": "NO_SUCH_TITLE", "detail": "No deed with this number is
 # as a duplicate; a reviewer has to sort it out, so the answer ends at support instead of sending the person back.
 TITLE_ARCHIVED = {"code": "TITLE_ARCHIVED", "detail": "This deed is on an archived record on BizProp+; contact support "
                   "with your deed so a reviewer can help."}
+ALREADY_LINKED = {"code": "ALREADY_LINKED", "detail": "you already have a request or a relationship for this deed"}
 
 
 class ClaimRequestIn(Strict):
@@ -111,12 +113,17 @@ def request_link(body: ClaimRequestIn, c: Caller = Depends(caller), conn: Connec
                                     AND status IN ('REQUESTED', 'CLAIMED', 'VERIFIED')"""),
                             {"a": asset_id, "p": body.holder_party_id}).first()
         if live:
-            raise HTTPException(status_code=409, detail={"code": "ALREADY_LINKED",
-                                "detail": "you already have a request or a relationship for this deed"})
-        rel = conn.execute(text("""
-            INSERT INTO asset.party_relationship (asset_id, party_id, role, status, origin, created_by_account)
-            VALUES (:a, :p, :r, 'REQUESTED', 'CLAIM_EXISTING', :acct) RETURNING id
-        """), {"a": asset_id, "p": body.holder_party_id, "r": body.my_role, "acct": c.account.id}).scalar()
+            raise HTTPException(status_code=409, detail=ALREADY_LINKED)
+        try:
+            rel = conn.execute(text("""
+                INSERT INTO asset.party_relationship (asset_id, party_id, role, status, origin, created_by_account)
+                VALUES (:a, :p, :r, 'REQUESTED', 'CLAIM_EXISTING', :acct) RETURNING id
+            """), {"a": asset_id, "p": body.holder_party_id, "r": body.my_role, "acct": c.account.id}).scalar()
+        except IntegrityError as exc:
+            # WP-0074: another account of this party inserted after our check; the index answers for both.
+            if exc.orig.diag.constraint_name != "asset_relationship_live_once":
+                raise
+            raise HTTPException(status_code=409, detail=ALREADY_LINKED) from exc
         c.audit(conn, "ASSET_RELATIONSHIP_REQUESTED", "asset_relationship", rel,
                 after={"asset_id": str(asset_id), "party_id": str(body.holder_party_id), "role": body.my_role,
                        "status": "REQUESTED"})
