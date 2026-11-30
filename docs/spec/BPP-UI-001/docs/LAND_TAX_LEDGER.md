@@ -1,6 +1,6 @@
 # UI-12 — Land Tax Ledger
 
-> BPP-UI-001 | v1.0.0-rc.7 | Proposed, not approved | Synthetic data only
+> BPP-UI-001 | v1.0.0-rc.8 | Proposed, not approved | Synthetic data only
 
 ## Screen identity
 Original ID: `UX08`; route: `/w/{w}/properties/{id}/tax`; priority: P0; access: tenant. Lao draft label: ອາກອນທີ່ດິນ. This document is a view/subview, not a new screen ID.

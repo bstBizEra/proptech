@@ -1,0 +1,9 @@
+UI-25 / /organizations — as built, schematic only
+DESKTOP 1440 (Two columns from md, one below)
++------------------- header -------------------+
+| Company list | Register a company |
++---------------------------------------------+
+MOBILE 390
+[header]
+[Company list]
+[Register a company]
