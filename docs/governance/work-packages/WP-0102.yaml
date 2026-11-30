@@ -21,7 +21,7 @@ scope:
 requirements: []
 risks:
 - 'RISK: an officer loses the role on the expiry date until a new grant is proposed and approved; acceptable for the pilot, reminders are a follow-up'
-- 'RISK: this branch is built on WP-0098 (PR #59) because migration 0025 follows its 0024; the pull request shows WP-0098''s commits until #59 merges'
+- 'RISK: migration 0025 follows WP-0098''s 0024 (PR #59, merged as 4c46996)'
 - 'RISK: the Lao label is the implementer''s draft and enters the Lao review package'
 authority:
   risk_class: R3
@@ -37,7 +37,7 @@ roles:
   conflict_analysis: Changes who holds a staff role over time; the operator decided the policy and reviews the pull request, CI is the independent mechanical check.
 dependencies:
 - ref: 'WP-0098 job queue (PR #59), for migration order only'
-  status: PENDING
+  status: MET
 budget:
   timebox: one round
   retry_limit: 2
