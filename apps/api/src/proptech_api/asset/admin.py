@@ -19,9 +19,9 @@ from sqlalchemy import Connection, text
 
 from proptech_api.asset import schemas as a
 from proptech_api.asset.domain import display_ltd
-from proptech_api.asset.router import load_title
-from proptech_api.customer import schemas as s
-from proptech_api.customer.router import Caller, _person_party_id, _require_admin, caller, transaction
+from proptech_api.asset.router import load_title, require_active
+from proptech_api.shared_kernel import schemas as s
+from proptech_api.identity.access import Caller, _person_party_id, _require_admin, caller, transaction
 from proptech_api.evidence.citations import cite, evidence_reference
 from proptech_api.notifications.outbox import notify
 from proptech_api.reference.db import get_connection
@@ -97,10 +97,13 @@ def decide_claim(claim_id: uuid.UUID, body: ClaimDecisionIn, c: Caller = Depends
             raise HTTPException(status_code=404, detail="claim not found")
         # Own claim or request (any status, incl. REQUESTED), or any asset the admin is related to.
         if row.party_id in _admin_parties(conn, c) or row.asset_id in _conflicted_assets(conn, c):
-            raise HTTPException(status_code=403, detail="you cannot decide on an asset you or your company are related to")
+            raise HTTPException(status_code=403, detail={"code": "RELATED_TO_ASSET",
+                                "detail": "you cannot decide on an asset you or your company are related to"})
         new_status = TRANSITIONS.get((row.status, body.decision))
         if new_status is None:
             raise HTTPException(status_code=409, detail=f"cannot {body.decision.lower()} a {row.status.lower()} claim")
+        if new_status == "VERIFIED":
+            require_active(conn, row.asset_id)              # WP-0062: nobody joins an archived asset
         if new_status == "VERIFIED" and row.role in a.OWNERSHIP_ROLES and not body.evidence_document_ids:
             raise HTTPException(status_code=422, detail={"code": "OWNERSHIP_NEEDS_DOCUMENTS",
                                 "detail": "verifying an ownership claim needs at least one cited stored document"})

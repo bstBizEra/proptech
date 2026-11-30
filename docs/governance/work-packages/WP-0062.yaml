@@ -1,0 +1,79 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0062
+stage: 8
+objective: "Upgrade step U2 of the BPP-DEV-001 gap analysis: the property core. An owner sees where the asset is, records its buildings and site facts, archives and restores it, and cannot silently overwrite someone else's newer edit."
+outcome: "The asset page shows the address line and a map point; assets carry site facts (frontage, depth, road access, utilities, land use) and any number of buildings; an asset can be archived and restored; every asset and building write is version-checked (If-Match) and audited."
+problem: "The gap analysis (docs/backlog/BPP-DEV-001-gap-analysis.md sections 3.2, 4.2 and 6, step U2) finds PROP-02 not built and PROP-01/PROP-03 partly built. asset.asset has a status column (ACTIVE/ARCHIVED) that no route uses, no record_version or updated_at, and site facts exist only as valuation answers. The local flow review also found the asset page lacks the address line and map point. U2 unblocks the cost approach (U9), Property 360 and sharing (U5)."
+scope:
+  in:
+    - "Slice 1 (web, R1): the asset detail page shows the address line (village, district, province in the viewer's language; 'village not in list' when missing) and the stored point on the existing LocationMap; no point shows 'location chosen from list only'"
+    - "Slice 2 (API + clients, R2): migration 0019 adds record_version and updated_at to asset.asset; GET /assets/{id} returns an ETag and record_version; PATCH requires If-Match and answers 412 with code ASSET_VERSION_CONFLICT on a stale version, 428 when the header is missing; the web edit form sends the version and offers to load the latest on conflict (the mobile app has no asset edit, so nothing changes there)"
+    - "Slice 3 (API + web, R2): POST /assets/{id}/archive and /restore with a reason; archived assets leave the default list (?status=ARCHIVED lists them), are read-only (writes answer 409 ASSET_ARCHIVED), cannot start a new valuation, and stay readable with their history; both actions audited"
+    - "Slice 4 (API + web, R2): site facts on asset.asset as nullable columns, NULL meaning unknown: frontage_m, depth_m, road_access (fixed list), road_width_m, utilities (electricity, water, drainage, internet as yes/no/unknown), land_use (fixed list); edited through its own version-checked PUT /assets/{id}/site-facts (a separate route, so a PATCH that omits the facts cannot wipe them); shown and edited on the asset page"
+    - "Slice 5 (API + web, R2): table asset.building with UUID keys (ADR-0002 guard rails): building_type (fixed list), name, construction_year, renovation_year, floor_count, gross_floor_area_sqm, usable_area_sqm, footprint_area_sqm, completion_percent, condition (fixed list), status; NULL is unknown, distinct from zero; CRUD at /assets/{id}/buildings with If-Match and audit; soft removal (status REMOVED) keeps history; a building editor on the asset page for LAND_AND_BUILDING and CONDO assets"
+    - "Contract, client and i18n follow-through for every slice: OpenAPI export, api-client regeneration, Lao and English catalogue keys with the Lao review file rebuilt, new DB test files listed in the ci.yml database job"
+  out:
+    - "Draft state before Active (BPP-DEV-001 PROP-03): the create wizard creates assets directly; drafts need their own design"
+    - "Sale, lease, pledge and dispute attributes, tags, portfolio map view, CSV export (PROP-03 remainder): later steps"
+    - "Building photos: site photos already attach to the asset as evidence; linking them to a building waits for U3 (document versions)"
+    - "Building editor on mobile: web first; mobile parity is a follow-up Work Package"
+    - "Feeding site facts or buildings into the valuation engine: the valuation questions and building_value stay as they are until U8/U9; no change to golden vectors"
+    - "Parcel geometry, split/merge lineage, geometry duplicate matching (PROP-04, GIS-02): U6"
+    - "Tenancy (tenant_id): deferred by ADR-0002"
+    - "Idempotency keys on create routes: a separate cross-cutting Work Package"
+requirements:
+  - "BPP-DEV-001 PROP-01 (site facts, archive, If-Match)"
+  - "BPP-DEV-001 PROP-02 (buildings)"
+  - "BPP-DEV-001 PROP-03 (lifecycle: Active and Archived only)"
+  - "BPP-DEV-001 section 15 optimistic version checks"
+  - "BPP-DEV-001 UX-06 Property 360 (address line and map), UX-08 building editor (web)"
+risks:
+  - "RISK: If-Match breaks existing clients - web and mobile change in the same slice; the Android emulator CI job must pass; 428 has a stable code so an old client fails visibly, not silently"
+  - "RISK: archive used to hide an asset under valuation - archive is refused while a valuation case is open (409 ASSET_HAS_OPEN_VALUATION)"
+  - "RISK: site facts drift from valuation answers - the UI states they are the owner's record, not the valuer's; no automatic copy either way in this Work Package"
+  - "RISK: fixed lists (road access, land use, building type, condition) need Lao terms - English and Lao labels drafted, Lao marked for native review in the Lao review file"
+  - "RISK: migration on a populated asset table - additive nullable columns and a new table only; downgrade drops them; round-trip tested in the database job"
+authority:
+  risk_class: R2
+  grant: "Operator approved this plan in chat on 2026-11-29 ('Approve, start slice 1'; Rule 23 gate). Basis: operator request 2026-11-29 'Plan upgrade step U2 as a new Work Package'; U2 is a candidate in the gap analysis, which authorizes no work by itself."
+  protected_surfaces_touched:
+    - "database/migrations (additive migration 0019)"
+    - "contracts/openapi/openapi.json (new routes, If-Match on PATCH)"
+roles:
+  proposer: "Planning Agent (this runtime), from the gap analysis U2 row"
+  implementer: "Implementation Agent (this runtime)"
+  reviewer: "Deterministic gates per slice (API tests, database round-trip, client typecheck, contract drift, web e2e, Android build) plus a pre-merge code review of the whole branch"
+  verifier: "CI on the pushed revision and the operator's merge"
+  conflict_analysis: "Single runtime proposes and implements; R2 asks for two approving roles, filled by the pre-merge review and the operator's merge."
+dependencies:
+  - ref: "ADR-0002 single-tenant pilot (PR #6, merged as ef88256 on 2026-11-29 after green CI, at the operator's instruction)"
+    status: MET
+  - ref: "Decision C6: valuation stays in Release 1 (not yet confirmed by the operator; affects only the archive rule for open valuations)"
+    status: PENDING
+budget:
+  timebox: "five slices, one commit each, one branch and one PR"
+  retry_limit: 2
+  circuit_breaker: "If a slice fails CI twice for reasons inside the slice, stop that slice, keep the earlier slices, and report; if the If-Match change breaks the Android job and one fix does not clear it, revert slice 2 and report"
+acceptance_criteria:
+  - "Asset page shows the address line and the map point (or the 'list only' note) in Lao and English, at desktop and phone width"
+  - "PATCH with a stale If-Match answers 412 ASSET_VERSION_CONFLICT and changes nothing; without If-Match answers 428; with the current version succeeds and increments record_version"
+  - "Archive and restore are audited; an archived asset is missing from the default list, listed with ?status=ARCHIVED, refuses writes with 409 ASSET_ARCHIVED and refuses a new valuation; archive with an open valuation answers 409 ASSET_HAS_OPEN_VALUATION"
+  - "Site facts save and reload; a blank field stays NULL (unknown), never 0"
+  - "Two or more buildings per asset can be added, edited and removed; unknown areas stay NULL; a removed building stays in history; only related parties may write"
+  - "Migration 0019 upgrades and downgrades cleanly in the database job"
+  - "Contract drift check, Lao review --check and all five CI jobs green on the pushed revision"
+evidence_obligations:
+  - "API and DB test totals per slice; e2e screenshots of the asset page (Lao and English, 1440 and 390); CI run id on the final head"
+  - "Closure 2026-11-30: delivered in PR #7, merged into main as 586474d (merge commit) on 2026-11-29 by the operator's instruction, pinned to head 42a152b"
+  - "Commits: 62d1b28 slice 1, 2d36df7 Lao review fix, 591b70b slice 2 (migration 0019), 06e2e69 slice 3, 3dcd907 slice 4 (migration 0020), c03be89 slice 5 (migration 0021), f53d4cd review fixes, 42a152b review nits"
+  - "CI all five jobs green: 591b70b, 06e2e69, 3dcd907, c03be89, f53d4cd (run 46290834964), 42a152b (run 46292776925); 62d1b28 failed API tests on a stale Lao review file, fixed by 2d36df7"
+  - "Review: whole-branch code review of PR #7 (high) found 4 important findings and 4 nits; all fixed in f53d4cd and 42a152b, with tests"
+  - "Local: full web e2e on a production build 89/89 across runs (86 in the full run; the reference-data village tests needed the CI village fixture loaded); per-slice DB, client and e2e totals in each commit message"
+  - "Open at closure: mobile parity (site facts, buildings, archive/restore) not in scope; new Lao labels await native review; decision C6 still unconfirmed (the archive rule for open valuations works either way); main CI run 46278200721 on ef88256 (docs-only PR #6) failed one Android emulator smoke step on a 90 s GPS timeout, not related to this Work Package"
+rollback: "git revert of the WP-0062 commits; alembic downgrade to 0018 (0021 drops asset.building, 0020 the site facts columns, 0019 record_version and updated_at)"
+completion_conditions:
+  - "All acceptance criteria pass on the pushed revision with all CI jobs green, and the PR is merged by the operator"
+invalidation_conditions:
+  - "A tenancy decision replaces ADR-0002 before merge (new tables would need tenant_id)"
+  - "BPP-DEV-001 is revised in a way that changes PROP-01 to PROP-03"
+status: DONE

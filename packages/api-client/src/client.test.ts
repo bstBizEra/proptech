@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { ApiError, createAccountApi, createCustomerApi, createReferenceApi, errorKey, errorKeyOf, retryingFetch } from "./client";
+import { ApiError, createAccountApi, createCustomerApi, createPropertyApi, createReferenceApi, errorKey, errorKeyOf, retryingFetch } from "./client";
 import { money } from "./money";
 
 const respond = (status: number, body: unknown) =>
@@ -71,6 +71,39 @@ describe("retrying reads (WP-0037)", () => {
     const down = scripted(offline);
     await expect(down.fetch("http://api.test/x")).rejects.toThrow("socket hang up");
     expect(down.calls).toHaveLength(3);
+  });
+
+  /** A fetch that never answers until its signal aborts (a silently dropped connection), then answers `then`. */
+  function hanging(hangs: number) {
+    const calls: number[] = [];
+    const fetchImpl = ((_input: RequestInfo | URL, init?: RequestInit) => {
+      calls.push(calls.length);
+      if (calls.length > hangs) return Promise.resolve(ok());
+      return new Promise<Response>((_, reject) =>
+        init?.signal?.addEventListener("abort", () => reject(new DOMException("aborted", "AbortError"))));
+    }) as typeof fetch;
+    return { calls, fetch: retryingFetch(fetchImpl, [250, 750], async () => undefined, 20) };
+  }
+
+  it("aborts a GET whose answer never comes and tries again (WP-0066)", async () => {
+    const f = hanging(1);
+    expect((await f.fetch("http://api.test/reference/locate")).status).toBe(200);
+    expect(f.calls).toHaveLength(2);
+  });
+
+  it("fails after three attempts that all hang, instead of waiting for ever", async () => {
+    const f = hanging(99);
+    await expect(f.fetch("http://api.test/reference/locate")).rejects.toThrow("aborted");
+    expect(f.calls).toHaveLength(3);
+  });
+
+  it("does not retry when the caller aborts", async () => {
+    const f = hanging(99);
+    const stop = new AbortController();
+    const pending = f.fetch("http://api.test/x", { signal: stop.signal });
+    stop.abort();
+    await expect(pending).rejects.toThrow("aborted");
+    expect(f.calls).toHaveLength(1);
   });
 
   it.each([400, 401, 403, 404, 409, 422, 429])("does not retry a %i refusal", async (code) => {
@@ -267,6 +300,20 @@ describe("errorKey", () => {
     [409, { detail: { code: "TITLE_LOCKED" } }, "errTitleLocked"],
     [422, { detail: { code: "OWNERSHIP_NEEDS_DOCUMENTS" } }, "errOwnershipNeedsDocument"],
     [404, { detail: { code: "NO_SUCH_TITLE" } }, "errNoSuchTitle"],
+    [409, { detail: { code: "TITLE_ARCHIVED" } }, "errTitleArchived"],
+    // WP-0070 (gap G5): refusals that used to borrow a neighbour's message or fall to "network error"
+    [403, { detail: { code: "ACCOUNT_SUSPENDED", status: "LOCKED" } }, "errAccountSuspended"],
+    [403, { detail: { code: "COMPANY_REP_NOT_VERIFIED" } }, "errCompanyRepNotVerified"],
+    [403, { detail: { code: "INVITE_NEEDS_VERIFIED_REP" } }, "invitationOnlyVerified"],
+    [403, { detail: { code: "RELATED_TO_ASSET" } }, "errRelatedToAsset"],
+    [409, { detail: { code: "VALUATION_SUPERSEDED" } }, "errValuationSuperseded"],
+    [409, { detail: { code: "CONSENT_VERSION_OUTDATED" } }, "errConsentOutdated"],
+    [409, { detail: { code: "ALREADY_DECIDED" } }, "errStale"],
+    [409, { detail: { code: "ASSET_NOT_ARCHIVED" } }, "errNotArchived"],
+    [422, { detail: { code: "TYPE_NOT_ALLOWED" } }, "errTypeNotAllowed"],
+    [422, { detail: { code: "EMPTY" } }, "errEmptyFile"],
+    [422, { detail: { code: "CRITERIA_INCOMPLETE" } }, "errCriteriaIncomplete"],
+    [422, { detail: { code: "FIELDS_REQUIRED" } }, "errInvalid"],
     [409, { detail: { code: "ALREADY_LINKED" } }, "errAlreadyLinked"],
     [409, { detail: { code: "NOT_ELIGIBLE", missing: ["NO_DEED"] } }, "errNotEligible"],
     [403, { detail: { code: "MAKER_CHECKER" } }, "errMakerChecker"],
@@ -284,6 +331,13 @@ describe("errorKey", () => {
     [422, { detail: { code: "RETIRE_BEFORE_START" } }, "errRetireBeforeStart"],
     [422, { detail: { code: "LOCATION_VILLAGES_ONLY" } }, "errLocationVillagesOnly"],
     [409, { detail: { code: "ALREADY_DECIDED" } }, "errStale"],
+    [412, { detail: { code: "ASSET_VERSION_CONFLICT", current_version: 3 } }, "errVersionConflict"],
+    [428, { detail: { code: "ASSET_VERSION_REQUIRED" } }, "errVersionConflict"],
+    [409, { detail: { code: "ASSET_ARCHIVED" } }, "errAssetArchived"],
+    [409, { detail: { code: "ASSET_HAS_OPEN_VALUATION" } }, "errOpenValuation"],
+    [422, { detail: { code: "ASSET_TYPE_HAS_NO_BUILDINGS" } }, "errNoBuildingsOnLand"],
+    [403, { detail: { code: "OWNERS_ONLY" } }, "errOwnersOnly"],
+    [409, { detail: { code: "ASSET_HAS_BUILDINGS" } }, "errHasBuildings"],
     [409, { detail: { code: "NOT_ACTIVE" } }, "errStale"],
     [500, null, "networkError"],
   ])("maps %i %j to %s", (status, body, key) => {
@@ -292,5 +346,26 @@ describe("errorKey", () => {
 
   it("treats non-API errors as network errors", () => {
     expect(errorKeyOf(new TypeError("offline"))).toBe("networkError");
+  });
+});
+
+describe("archive and restore (WP-0075)", () => {
+  it("sends the reason with If-Match on the record version, and asks for archived assets by status", async () => {
+    const seen: { method: string; url: string; ifMatch: string | null; body: string }[] = [];
+    const fetchImpl = (async (req: Request) => {
+      seen.push({ method: req.method, url: req.url, ifMatch: req.headers.get("If-Match"), body: await req.text() });
+      return new Response(JSON.stringify(req.method === "GET" ? [] : { id: "a1" }), { status: 200, headers: { "Content-Type": "application/json" } });
+    }) as unknown as typeof fetch;
+    const api = createPropertyApi("http://api.test", async () => "tok", fetchImpl);
+    await api.archiveAsset("a1", "Sold", 4);
+    await api.restoreAsset("a1", "Bought back", 5);
+    await api.assets("ARCHIVED");
+    await api.assets();
+    expect(seen.map(({ method, url, ifMatch, body }) => [method, url, ifMatch, body])).toEqual([
+      ["POST", "http://api.test/api/v1/assets/a1/archive", '"4"', '{"reason":"Sold"}'],
+      ["POST", "http://api.test/api/v1/assets/a1/restore", '"5"', '{"reason":"Bought back"}'],
+      ["GET", "http://api.test/api/v1/assets?status=ARCHIVED", null, ""],
+      ["GET", "http://api.test/api/v1/assets", null, ""],
+    ]);
   });
 });

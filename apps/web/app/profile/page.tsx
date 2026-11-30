@@ -1,11 +1,13 @@
 "use client";
 
 import { t, type MessageKey } from "@proptech/i18n";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
+import { AddressCard } from "@/components/AddressCard";
 import { bff, errorKey, type ErrorKey } from "@/components/bff";
 import { Field, inputClass, Notice } from "@/components/Field";
 import { LoadFailed } from "@/components/LoadFailed";
+import { type Address } from "@/components/orgTypes";
 import { useLang } from "@/components/useLang";
 
 interface Consent { document: "TERMS" | "PRIVACY"; version: string; accepted: boolean }
@@ -24,16 +26,22 @@ export default function ProfilePage() {
   const [signedOut, setSignedOut] = useState(false);
   const [message, setMessage] = useState<{ kind: "error" | "ok"; key: MessageKey } | null>(null);
   const [failed, setFailed] = useState<ErrorKey | null>(null);
+  const [hasProfile, setHasProfile] = useState(false);
+  const [address, setAddress] = useState<Address | null>(null);
 
   // A failed load is shown and blocks saving: saving an empty form over an unloaded profile would erase it (WP-0040).
   // 404 on profile means "no profile yet" (first visit), not a failure.
   const load = async () => {
-    const [c, p] = await Promise.all([bff<Consent[]>("consents"), bff<Record<string, unknown>>("profile")]);
+    const [c, p, a] = await Promise.all([bff<Consent[]>("consents"), bff<Record<string, unknown>>("profile"),
+      bff<Address>("profile/address")]);
     if (c.status === 401) { setSignedOut(true); return; }
-    const bad = !c.ok ? c : !p.ok && p.status !== 404 ? p : null;
+    // 404 on the home address likewise means "not set yet" (WP-0072).
+    const bad = !c.ok ? c : !p.ok && p.status !== 404 ? p : !a.ok && a.status !== 404 ? a : null;
     setFailed(bad ? errorKey(bad.status, bad.data) : null);
     if (c.ok) setConsents(c.data);
     if (p.ok) setPerson(pick(p.data));
+    setHasProfile(p.ok);
+    setAddress(a.ok ? a.data : null);
   };
   useEffect(() => { void load(); }, []);
 
@@ -49,7 +57,13 @@ export default function ProfilePage() {
     const body = Object.fromEntries(EDITABLE.map((k) => [k, person[k] === "" ? null : person[k]]));
     const r = await bff<Person>("profile", { method: "PUT", body });
     setMessage(r.ok ? { kind: "ok", key: "saved" } : { kind: "error", key: errorKey(r.status, r.data) });
+    if (r.ok) setHasProfile(true);
   };
+
+  const addressSaved = useCallback(async (ok: boolean, error?: ErrorKey) => {
+    setMessage(ok ? { kind: "ok", key: "saved" } : { kind: "error", key: error! });
+    if (ok) { const a = await bff<Address>("profile/address"); if (a.ok) setAddress(a.data); }
+  }, []);
 
   if (signedOut) return <main className="mx-auto max-w-xl px-4 py-6"><Notice kind="error">{m("signInRequired")}</Notice></main>;
   const allAccepted = consents?.every((c) => c.accepted) ?? false;
@@ -93,8 +107,13 @@ export default function ProfilePage() {
           className="rounded-md bg-[var(--pt-brand)] px-3 py-2 font-semibold text-[var(--pt-brand-ink)] disabled:opacity-40">
           {m("save")}
         </button>
-        {message && <Notice kind={message.kind} testId="profile-message">{m(message.key)}</Notice>}
       </form>
+
+      {/* Home address (WP-0072, gap G6): saved once the profile exists; the API answers 409 before that. */}
+      <AddressCard lang={lang} title="homeAddress" address={address} testId="home-address" putPath="profile/address"
+        disabled={!hasProfile || !!failed} onResult={addressSaved} />
+      {!hasProfile && <p className="text-xs text-[var(--pt-muted)]" data-testid="home-address-needs-profile">{m("homeAddressNeedsProfile")}</p>}
+      {message && <Notice kind={message.kind} testId="profile-message">{m(message.key)}</Notice>}
     </main>
   );
 }

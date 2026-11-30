@@ -46,6 +46,13 @@ def onboarded(user, name="ນາງ ນ້ອຍ ທົດສອບ"):
     return user
 
 
+def put_title(user, asset_id, body, version=None):
+    """Save a deed naming the version just read (WP-0068 If-Match), unless a version is given."""
+    if version is None:
+        version = user.get(f"/api/v1/assets/{asset_id}").json()["record_version"]
+    return user.put(f"/api/v1/assets/{asset_id}/title", json=body, headers={"If-Match": f'"{version}"'})
+
+
 # --- model invariants ------------------------------------------------------------------
 
 def test_an_asset_has_no_owner_column(conn) -> None:
@@ -212,36 +219,97 @@ def test_a_listing_captured_from_social_media_keeps_its_source_and_can_be_edited
 
     edit = {"asset_type": "LAND_AND_BUILDING", "nickname": "Plot by the market", "source_url": None,
             "source_note": "Owner confirmed by phone"}
-    r = noy.patch(f"/api/v1/assets/{asset['id']}", json=edit)
+    r = noy.patch(f"/api/v1/assets/{asset['id']}", json=edit, headers={"If-Match": '"1"'})
     assert r.status_code == 200, r.text
     assert {k: r.json()[k] for k in edit} == edit
     assert audit(conn, "ASSET_UPDATED") == 1
-    assert noy.patch(f"/api/v1/assets/{asset['id']}", json=edit).status_code == 200
+    assert noy.patch(f"/api/v1/assets/{asset['id']}", json=edit, headers={"If-Match": '"2"'}).status_code == 200
     assert audit(conn, "ASSET_UPDATED") == 1                                             # no change, no record
     onboarded(other, "ທ້າວ ອື່ນ")
-    assert other.patch(f"/api/v1/assets/{asset['id']}", json=edit).status_code == 404    # unrelated people see nothing
+    assert other.patch(f"/api/v1/assets/{asset['id']}", json=edit,
+                       headers={"If-Match": '"2"'}).status_code == 404                  # unrelated people see nothing
+
+
+def test_an_edit_based_on_an_old_version_is_refused_not_overwritten(noy, conn) -> None:
+    """WP-0062 slice 2 (BPP-DEV-001 section 15): If-Match carries the version the client read."""
+    onboarded(noy)
+    asset = register(noy, conn, nickname="First name").json()
+    url = f"/api/v1/assets/{asset['id']}"
+    r = noy.get(url)
+    assert (r.json()["record_version"], r.headers["ETag"]) == (1, '"1"')
+    edit = {"asset_type": "LAND", "nickname": "Second name", "source_url": None, "source_note": None}
+
+    r = noy.patch(url, json=edit)                                                        # no If-Match
+    assert (r.status_code, r.json()["detail"]["code"]) == (428, "ASSET_VERSION_REQUIRED")
+    r = noy.patch(url, json=edit, headers={"If-Match": "not-a-version"})
+    assert (r.status_code, r.json()["detail"]["code"]) == (412, "ASSET_VERSION_CONFLICT")
+
+    r = noy.patch(url, json=edit, headers={"If-Match": 'W/"1"'})                         # weak tag form accepted
+    assert r.status_code == 200, r.text
+    assert (r.json()["record_version"], r.headers["ETag"]) == (2, '"2"')
+
+    stale = {**edit, "nickname": "Third name"}
+    r = noy.patch(url, json=stale, headers={"If-Match": '"1"'})                          # someone edited since
+    assert r.status_code == 412
+    assert r.json()["detail"] == {"code": "ASSET_VERSION_CONFLICT", "current_version": 2,
+                                  "detail": "The asset changed since you read it; reload and retry."}
+    assert noy.get(url).json()["nickname"] == "Second name"                              # nothing overwritten
+    assert audit(conn, "ASSET_UPDATED") == 1
 
 
 def test_manual_asset_gets_its_deed_later(noy, conn) -> None:
     onboarded(noy)
     asset = register(noy, conn, nickname="ດິນສວນ").json()
     assert asset["onboarding_source"] == "MANUAL" and asset["title"] is None
-    r = noy.put(f"/api/v1/assets/{asset['id']}/title", json=deed())
+    r = put_title(noy, asset["id"], deed())
     assert r.status_code == 200 and r.json()["ltd_display"] == LTD and r.json()["onboarding_source"] == "MANUAL"
 
 
 def test_deed_corrections_are_allowed_until_a_reviewer_verifies_part_of_it(noy, admin, conn) -> None:
     onboarded(noy)
     asset = register(noy, conn, title=deed()).json()
-    r = noy.put(f"/api/v1/assets/{asset['id']}/title", json=deed(deed_area_sqm="620"))
+    r = put_title(noy, asset["id"], deed(deed_area_sqm="620"))
     assert r.status_code == 200 and r.json()["title"]["deed_area_sqm"] == "620.0000"
     assert audit(conn, "TITLE_CORRECTED") == 1
     before = conn.execute(text("SELECT before FROM audit.audit_event WHERE action = 'TITLE_CORRECTED'")).scalar()
     assert before["deed_area_sqm"] == "600.5000"                                          # history kept in the audit log
     admin.post(f"/api/v1/admin/titles/{asset['title']['id']}/verification", json={
         "domain": "PARCEL_REGISTRY", "status": "VERIFIED", "evidence_ref": "Deed seen at counter", "reason": "matches"})
-    r = noy.put(f"/api/v1/assets/{asset['id']}/title", json=deed(deed_area_sqm="999"))
+    r = put_title(noy, asset["id"], deed(deed_area_sqm="999"))
     assert r.status_code == 409 and r.json()["detail"]["code"] == "TITLE_LOCKED"
+
+
+def test_a_deed_save_names_the_version_it_read(noy, conn) -> None:
+    """WP-0068 (gap G2): two editors cannot silently overwrite each other's deed."""
+    onboarded(noy)
+    asset = register(noy, conn, title=deed()).json()
+    url = f"/api/v1/assets/{asset['id']}/title"
+    r = noy.put(url, json=deed(deed_area_sqm="620"))
+    assert (r.status_code, r.json()["detail"]["code"]) == (428, "ASSET_VERSION_REQUIRED")
+    r = put_title(noy, asset["id"], deed(deed_area_sqm="620"), version=asset["record_version"])
+    assert r.status_code == 200 and r.headers["ETag"] == f'"{asset["record_version"] + 1}"'
+    r = put_title(noy, asset["id"], deed(deed_area_sqm="999"), version=asset["record_version"])  # read before the save
+    assert (r.status_code, r.json()["detail"]["code"]) == (412, "ASSET_VERSION_CONFLICT")
+    assert noy.get(f"/api/v1/assets/{asset['id']}").json()["title"]["deed_area_sqm"] == "620.0000"
+
+
+def test_a_correction_keeps_the_review_state_of_parts_it_did_not_change(noy, admin, conn) -> None:
+    """WP-0068 (gap G2): a reviewer's REJECTED stays until the customer changes that part of the deed."""
+    onboarded(noy)
+    asset = register(noy, conn, title=deed()).json()
+    title = asset["title"]["id"]
+    assert admin.post(f"/api/v1/admin/titles/{title}/verification", json={
+        "domain": "SURVEY", "status": "REJECTED", "evidence_ref": "Deed seen at counter",
+        "reason": "survey area misread"}).status_code == 204
+    r = put_title(noy, asset["id"], deed(deed_area_sqm="620"))                            # PARCEL_REGISTRY only
+    assert r.status_code == 200
+    states = r.json()["title"]["verification"]
+    assert states["SURVEY"] == "REJECTED" and states["PARCEL_REGISTRY"] == "UNVERIFIED"
+    r = put_title(noy, asset["id"], deed(deed_area_sqm="620", survey_area_sqm="615"))     # now the rejected part
+    assert r.json()["title"]["verification"]["SURVEY"] == "UNVERIFIED"
+    decided = conn.execute(text("""SELECT decided_by_account FROM registry.title_field_verification
+                                   WHERE title_id = :t AND domain = 'SURVEY'"""), {"t": title}).scalar()
+    assert decided is None
 
 
 def test_a_correction_cannot_take_another_deeds_number(noy, other, conn) -> None:
@@ -249,7 +317,7 @@ def test_a_correction_cannot_take_another_deeds_number(noy, other, conn) -> None
     register(noy, conn, title=deed())
     onboarded(other, "ທ້າວ ສົມໃຈ")
     mine = register(other, conn, title=deed(ltd="000009 01 003 0037")).json()
-    assert other.put(f"/api/v1/assets/{mine['id']}/title", json=deed()).status_code == 409
+    assert put_title(other, mine["id"], deed()).status_code == 409
 
 
 # --- review --------------------------------------------------------------------------------
@@ -342,3 +410,148 @@ def test_company_assets_are_visible_only_to_verified_representatives(noy, other,
     assert other.get(f"/api/v1/assets/{asset['id']}").status_code == 404
     admin.post(f"/api/v1/admin/mandates/{som_mandate}/decision", json=DECIDE_MANDATE)
     assert [x["id"] for x in other.get("/api/v1/assets").json()] == [asset["id"]]          # VERIFIED: yes
+
+
+# --- lifecycle (WP-0062 slice 3) ---------------------------------------------------------------
+
+def test_an_archived_asset_leaves_the_list_refuses_changes_and_can_be_restored(noy, other, conn, store, scanner) -> None:
+    onboarded(noy)
+    asset = register(noy, conn, nickname="Old plot").json()
+    url = f"/api/v1/assets/{asset['id']}"
+    why = {"reason": "Sold in 2026"}
+
+    assert noy.post(f"{url}/archive", json=why).status_code == 428                     # version-checked like every write
+    assert noy.post(f"{url}/archive", json={"reason": ""}, headers={"If-Match": '"1"'}).status_code == 422
+    r = noy.post(f"{url}/archive", json=why, headers={"If-Match": '"1"'})
+    assert r.status_code == 200, r.text
+    assert (r.json()["status"], r.json()["record_version"]) == ("ARCHIVED", 2)
+    assert audit(conn, "ASSET_ARCHIVED") == 1
+
+    assert [x["id"] for x in noy.get("/api/v1/assets").json()] == []                    # gone from the default list
+    archived = noy.get("/api/v1/assets", params={"status": "ARCHIVED"}).json()
+    assert [(x["id"], x["status"]) for x in archived] == [(asset["id"], "ARCHIVED")]
+    assert noy.get(url).status_code == 200                                              # still readable
+
+    edit = {"asset_type": "LAND", "nickname": "New name", "source_url": None, "source_note": None}
+    r = noy.patch(url, json=edit, headers={"If-Match": '"2"'})
+    assert (r.status_code, r.json()["detail"]["code"]) == (409, "ASSET_ARCHIVED")
+    r = put_title(noy, asset["id"], deed(), version=2)
+    assert (r.status_code, r.json()["detail"]["code"]) == (409, "ASSET_ARCHIVED")
+    r = upload(noy, "ASSET", asset["id"], "SITE_PHOTO", PNG, "site.png")
+    assert (r.status_code, r.json()["detail"]["code"]) == (409, "ASSET_ARCHIVED")
+    r = noy.post(f"{url}/archive", json=why, headers={"If-Match": '"2"'})
+    assert (r.status_code, r.json()["detail"]["code"]) == (409, "ASSET_ARCHIVED")
+
+    onboarded(other, "ທ້າວ ອື່ນ")
+    assert other.post(f"{url}/restore", json=why, headers={"If-Match": '"2"'}).status_code == 404
+    r = noy.post(f"{url}/restore", json={"reason": "Sale fell through"}, headers={"If-Match": '"2"'})
+    assert r.status_code == 200, r.text
+    assert (r.json()["status"], r.json()["record_version"]) == ("ACTIVE", 3)
+    assert audit(conn, "ASSET_RESTORED") == 1
+    r = noy.post(f"{url}/restore", json=why, headers={"If-Match": '"3"'})
+    assert (r.status_code, r.json()["detail"]["code"]) == (409, "ASSET_NOT_ARCHIVED")
+    assert noy.patch(url, json=edit, headers={"If-Match": '"3"'}).status_code == 200    # editable again
+
+
+# --- site facts (WP-0062 slice 4) --------------------------------------------------------------
+
+def test_site_facts_are_recorded_with_unknown_kept_apart_from_zero(noy, other, conn) -> None:
+    onboarded(noy)
+    asset = register(noy, conn).json()
+    url = f"/api/v1/assets/{asset['id']}"
+    assert asset["site_facts"] == {k: None for k in asset["site_facts"]}               # all unknown at first
+    facts = {"frontage_m": 20.5, "depth_m": 30, "road_access": "PAVED_SECONDARY", "road_width_m": 6,
+             "utility_electricity": "YES", "utility_water": "NO", "utility_drainage": None,
+             "utility_internet": None, "land_use": "RESIDENTIAL"}
+
+    assert noy.put(f"{url}/site-facts", json=facts).status_code == 428                 # version-checked
+    for bad in ({"frontage_m": 0}, {"road_access": "HIGHWAY"}, {"utility_water": "MAYBE"}, {"colour": "red"}):
+        r = noy.put(f"{url}/site-facts", json={**facts, **bad}, headers={"If-Match": '"1"'})
+        assert r.status_code == 422, bad                                                # zero is not a length; lists are closed
+    r = noy.put(f"{url}/site-facts", json=facts, headers={"If-Match": '"1"'})
+    assert r.status_code == 200, r.text
+    got = r.json()["site_facts"]
+    assert (float(got["frontage_m"]), float(got["depth_m"]), got["road_access"], got["utility_water"],
+            got["utility_drainage"], got["land_use"]) == (20.5, 30.0, "PAVED_SECONDARY", "NO", None, "RESIDENTIAL")
+    assert r.json()["record_version"] == 2 and audit(conn, "ASSET_SITE_FACTS_UPDATED") == 1
+    assert noy.put(f"{url}/site-facts", json=facts, headers={"If-Match": '"2"'}).json()["record_version"] == 2
+    assert audit(conn, "ASSET_SITE_FACTS_UPDATED") == 1                                 # no change, no record
+
+    cleared = {**facts, "utility_water": None}                                          # back to unknown, not "no"
+    assert noy.put(f"{url}/site-facts", json=cleared, headers={"If-Match": '"2"'}).json()["site_facts"]["utility_water"] is None
+    r = noy.put(f"{url}/site-facts", json=facts, headers={"If-Match": '"2"'})
+    assert (r.status_code, r.json()["detail"]["code"]) == (412, "ASSET_VERSION_CONFLICT")
+    onboarded(other, "ທ້າວ ອື່ນ")
+    assert other.put(f"{url}/site-facts", json=facts, headers={"If-Match": '"3"'}).status_code == 404
+
+    assert noy.post(f"{url}/archive", json={"reason": "Sold"}, headers={"If-Match": '"3"'}).status_code == 200
+    r = noy.put(f"{url}/site-facts", json=facts, headers={"If-Match": '"4"'})
+    assert (r.status_code, r.json()["detail"]["code"]) == (409, "ASSET_ARCHIVED")
+
+
+# --- buildings (WP-0062 slice 5) ---------------------------------------------------------------
+
+def test_buildings_are_added_edited_and_removed_with_history_kept(noy, other, conn) -> None:
+    onboarded(noy)
+    land = register(noy, conn).json()                                                   # asset_type LAND
+    house = {"building_type": "HOUSE", "name": "Main house", "construction_year": 2010, "floor_count": 2,
+             "gross_floor_area_sqm": 180, "usable_area_sqm": 150, "condition": "GOOD"}
+    r = noy.post(f"/api/v1/assets/{land['id']}/buildings", json=house)
+    assert (r.status_code, r.json()["detail"]["code"]) == (422, "ASSET_TYPE_HAS_NO_BUILDINGS")
+
+    asset = register(noy, conn, asset_type="LAND_AND_BUILDING").json()
+    url = f"/api/v1/assets/{asset['id']}/buildings"
+    for bad in ({"floor_count": 0}, {"gross_floor_area_sqm": 0}, {"usable_area_sqm": 200},
+                {"renovation_year": 2005}, {"building_type": "CASTLE"}, {"completion_percent": 101}):
+        assert noy.post(url, json={**house, **bad}).status_code == 422, bad
+    r = noy.post(url, json=house)
+    assert r.status_code == 201, r.text
+    first = r.json()
+    assert (first["record_version"], first["footprint_area_sqm"], first["renovation_year"]) == (1, None, None)  # unknown, not 0
+    shed = noy.post(url, json={"building_type": "OUTBUILDING"}).json()                   # only the type is known
+    assert [b["id"] for b in noy.get(url).json()] == [first["id"], shed["id"]]
+    assert audit(conn, "BUILDING_ADDED") == 2
+
+    one = f"{url}/{first['id']}"
+    assert noy.put(one, json={**house, "condition": "FAIR"}).status_code == 428
+    r = noy.put(one, json={**house, "condition": "FAIR"}, headers={"If-Match": '"1"'})
+    assert (r.status_code, r.json()["condition"], r.json()["record_version"]) == (200, "FAIR", 2)
+    r = noy.put(one, json=house, headers={"If-Match": '"1"'})
+    assert (r.status_code, r.json()["detail"]["code"]) == (412, "ASSET_VERSION_CONFLICT")
+    assert r.json()["detail"]["detail"].startswith("The building changed")             # names what changed
+    assert audit(conn, "BUILDING_UPDATED") == 1
+    v = noy.get(f"/api/v1/assets/{asset['id']}").json()["record_version"]
+    r = noy.patch(f"/api/v1/assets/{asset['id']}", json={"asset_type": "LAND", "nickname": None, "source_url": None,
+                  "source_note": None}, headers={"If-Match": f'"{v}"'})
+    assert (r.status_code, r.json()["detail"]["code"]) == (409, "ASSET_HAS_BUILDINGS")   # buildings would be hidden
+    r = noy.put(one, json={**house, "condition": "FAIR"}, headers={"If-Match": '"2"'})   # same values (180 vs stored 180.00)
+    assert (r.status_code, r.json()["record_version"]) == (200, 2)
+    assert audit(conn, "BUILDING_UPDATED") == 1                                         # no change, no record
+
+    onboarded(other, "ທ້າວ ອື່ນ")
+    assert other.get(url).status_code == 404
+    assert other.post(url, json=house).status_code == 404
+
+    r = noy.post(f"{url}/{shed['id']}/remove", json={"reason": "Demolished in 2025"}, headers={"If-Match": '"1"'})
+    assert (r.status_code, r.json()["status"]) == (200, "REMOVED")
+    assert [b["id"] for b in noy.get(url).json()] == [first["id"]]                        # gone from the list
+    assert len(noy.get(url, params={"include_removed": True}).json()) == 2                # but kept in history
+    assert noy.put(f"{url}/{shed['id']}", json=house, headers={"If-Match": '"2"'}).status_code == 404
+    assert audit(conn, "BUILDING_REMOVED") == 1
+
+    v = noy.get(f"/api/v1/assets/{asset['id']}").json()["record_version"]
+    assert noy.post(f"/api/v1/assets/{asset['id']}/archive", json={"reason": "Sold"},
+                    headers={"If-Match": f'"{v}"'}).status_code == 200
+    r = noy.post(url, json=house)
+    assert (r.status_code, r.json()["detail"]["code"]) == (409, "ASSET_ARCHIVED")
+    r = noy.put(one, json=house, headers={"If-Match": '"2"'})
+    assert (r.status_code, r.json()["detail"]["code"]) == (409, "ASSET_ARCHIVED")
+
+
+def test_only_an_owner_archives_or_restores(noy, conn) -> None:
+    """WP-0062 review: a borrower or representative cannot take the asset out of everyone's list."""
+    onboarded(noy)
+    asset = register(noy, conn, role="BORROWER").json()
+    r = noy.post(f"/api/v1/assets/{asset['id']}/archive", json={"reason": "x"}, headers={"If-Match": '"1"'})
+    assert (r.status_code, r.json()["detail"]["code"]) == (403, "OWNERS_ONLY")
+    assert noy.get(f"/api/v1/assets/{asset['id']}").json()["status"] == "ACTIVE"

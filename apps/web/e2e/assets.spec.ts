@@ -79,6 +79,10 @@ test("an owner registers land with its deed and attaches the deed image", async 
   await expect(page.getByTestId("relationships")).toContainText("ເຈົ້າຂອງ, ແຈ້ງແລ້ວ — ລໍຖ້າການກວດສອບ");   // FR-AST-03
   await expect(page.getByTestId("vs-TITLEHOLDER")).toContainText("ຍັງບໍ່ໄດ້ກວດສອບ");                         // FR-TTL-07
   await expect(page.getByTestId("deed-warning")).toHaveCount(0);
+  // WP-0062 slice 1: the location card; Khong has no village data and the location came from the lists only.
+  await expect(page.getByTestId("asset-address")).toHaveText("ບ້ານບໍ່ມີໃນລາຍການ, ໂຂງ, ຈຳປາສັກ");
+  await expect(page.getByTestId("asset-no-point")).toBeVisible();
+  await expect(page.getByTestId("asset-point")).toHaveCount(0);
 
   const docs = page.getByTestId("deed-docs");
   await docs.getByLabel("ໄຟລ໌ (PDF, JPEG ຫຼື PNG, ບໍ່ເກີນ 10 MB)").setInputFiles({ name: "deed-front.png", mimeType: "image/png", buffer: PNG });
@@ -96,6 +100,24 @@ test("a correction is saved while nothing is verified yet", async ({ page }) => 
   await page.getByTestId("save-deed").click();
   await expect(page.getByTestId("asset-message")).toHaveText("ບັນທຶກແລ້ວ");
   await expect(page.getByTestId("deed-area")).toHaveText("612 m²");
+});
+
+test("an edit made on an outdated page is refused, not saved over a newer one", async ({ page }) => {
+  // WP-0062 slice 2: the form sends the version it was opened on (If-Match).
+  await signIn(page, "noy.test", new URL(assetUrl).pathname);
+  await page.getByTestId("edit-details").click();
+  await page.getByLabel("ຊື່ເອີ້ນຊັບສິນນີ້").fill(`ຊື່ເກົ່າ ${RECORD}`);
+  const newer = await page.evaluate(async (id) => {            // someone else saves first
+    const a = await (await fetch(`/bff/assets/${id}`)).json();
+    const r = await fetch(`/bff/assets/${id}`, { method: "PATCH", headers: { "Content-Type": "application/json", "If-Match": `"${a.record_version}"` },
+      body: JSON.stringify({ asset_type: a.asset_type, nickname: "ຊື່ໃໝ່ກວ່າ", source_url: a.source_url, source_note: a.source_note }) });
+    return r.status;
+  }, new URL(assetUrl).pathname.split("/").pop());
+  expect(newer).toBe(200);
+  await page.getByTestId("save-details").click();
+  await expect(page.getByTestId("details-error")).toContainText("ມີຄົນບັນທຶກການປ່ຽນແປງ");
+  await page.getByTestId("load-latest").click();
+  await expect(page.getByTestId("asset-name")).toHaveText("ຊື່ໃໝ່ກວ່າ");      // the newer edit survived
 });
 
 test("someone else cannot see the asset or register the same deed again", async ({ page }) => {
@@ -120,4 +142,76 @@ test("a number whose province digits disagree with the location is kept and flag
   await page.waitForURL(/\/assets\/[0-9a-f-]{36}$/);
   await expect(page.getByTestId("deed-warning")).toContainText("ລະຫັດແຂວງໃນເລກທີໃບຕາດິນບໍ່ກົງກັບແຂວງທີ່ເລືອກ");
   await expect(page.getByTestId("vs-TITLE_IDENTITY")).toContainText("ຕ້ອງກວດຄືນ");
+});
+
+test("an owner archives an asset, finds it under archived, and restores it", async ({ page }) => {
+  // WP-0062 slice 3: archived assets keep their records, leave the list and take no changes.
+  await signIn(page, "noy.test", new URL(assetUrl).pathname);
+  const name = await page.getByTestId("asset-name").innerText();      // the name was changed by the test above
+  await page.getByTestId("archive-asset").click();
+  await page.getByLabel("ເປັນຫຍັງຈຶ່ງເກັບເຂົ້າແຟ້ມ?").fill("ຂາຍແລ້ວ");
+  await page.getByTestId("confirm-lifecycle").click();
+  await expect(page.getByTestId("lifecycle-hint")).toContainText("ຖືກເກັບເຂົ້າແຟ້ມແລ້ວ");
+  await expect(page.getByTestId("edit-details")).toHaveCount(0);
+  await expect(page.getByTestId("request-valuation")).toHaveCount(0);
+  await expect(page.getByTestId("asset-docs").getByRole("button", { name: "ອັບໂຫຼດ" })).toHaveCount(0);
+  await expect(page.getByTestId("deed-ltd")).toHaveText(LTD);                       // records still readable
+
+  await page.goto("/assets");
+  await expect(page.getByTestId("asset-list")).not.toContainText(name);
+  await page.getByTestId("toggle-archived").click();
+  await expect(page.getByTestId("asset-list")).toContainText(name);
+  await expect(page.getByTestId("asset-list")).toContainText("ເກັບເຂົ້າແຟ້ມແລ້ວ");
+
+  await page.goto(new URL(assetUrl).pathname);
+  await page.getByTestId("restore-asset").click();
+  await page.getByLabel("ເປັນຫຍັງຈຶ່ງກູ້ຄືນ?").fill("ການຂາຍຖືກຍົກເລີກ");
+  await page.getByTestId("confirm-lifecycle").click();
+  await expect(page.getByTestId("edit-details")).toBeVisible();
+  await expect(page.getByTestId("archive-asset")).toBeVisible();
+});
+
+test("an owner records site facts and leaves the unknown ones empty", async ({ page }) => {
+  // WP-0062 slice 4: empty is "not known", never zero or "no".
+  await signIn(page, "noy.test", new URL(assetUrl).pathname);
+  const facts = page.getByTestId("site-facts");
+  await expect(facts.getByTestId("sf-frontage")).toHaveText("ບໍ່ຮູ້");
+  await page.getByTestId("edit-site-facts").click();
+  await facts.getByLabel("ໜ້າກວ້າງ (ມ)").fill("20.5");
+  await facts.getByLabel("ນ້ຳປະປາ").selectOption({ label: "ບໍ່ມີ" });
+  await facts.getByLabel("ການນຳໃຊ້ດິນ").selectOption({ label: "ທີ່ຢູ່ອາໄສ" });
+  await page.getByTestId("save-site-facts").click();
+  await expect(page.getByTestId("asset-message")).toHaveText("ບັນທຶກແລ້ວ");
+  await expect(facts.getByTestId("sf-frontage")).toHaveText("20.5 m");
+  await expect(facts.getByTestId("sf-utility_water")).toHaveText("ບໍ່ມີ");
+  await expect(facts.getByTestId("sf-utility_electricity")).toHaveText("ບໍ່ຮູ້");
+  await expect(facts.getByTestId("sf-land-use")).toHaveText("ທີ່ຢູ່ອາໄສ");
+});
+
+test("an owner records the buildings on land with buildings and removes one", async ({ page }) => {
+  // WP-0062 slice 5: any number of buildings; unknown stays unknown; a removed building keeps its history.
+  await signIn(page, "noy.test", new URL(assetUrl).pathname);
+  await expect(page.getByTestId("buildings")).toHaveCount(0);                      // plain land has no buildings
+  await page.getByTestId("edit-details").click();
+  await page.getByLabel("ປະເພດຊັບສິນ").selectOption("LAND_AND_BUILDING");
+  await page.getByTestId("save-details").click();
+  const panel = page.getByTestId("buildings");
+  await expect(panel.getByTestId("no-buildings")).toBeVisible();
+
+  await page.getByTestId("add-building").click();
+  await panel.getByLabel("ຈຳນວນຊັ້ນ").fill("2");
+  await panel.getByLabel("ເນື້ອທີ່ພື້ນ (ມ²)").fill("180");
+  await page.getByTestId("save-building").click();
+  await page.getByTestId("add-building").click();
+  await panel.getByLabel("ປະເພດສິ່ງປຸກສ້າງ *").selectOption("OUTBUILDING");
+  await page.getByTestId("save-building").click();
+  await expect(panel.getByTestId("building")).toHaveCount(2);
+  await expect(panel.getByTestId("building").first()).toContainText("ເຮືອນ");
+  await expect(panel.getByTestId("building").first()).toContainText("ເນື້ອທີ່ພື້ນ (ມ²): 180");
+  await expect(panel.getByTestId("building").nth(1)).toContainText("ຈຳນວນຊັ້ນ: ບໍ່ຮູ້");
+
+  await panel.getByTestId("building").nth(1).getByRole("button", { name: "ລຶບອອກ" }).click();
+  await panel.getByLabel(/ເປັນຫຍັງຈຶ່ງລຶບສິ່ງປຸກສ້າງນີ້ອອກ/).fill("ບັນທຶກຜິດ");
+  await page.getByTestId("confirm-remove-building").click();
+  await expect(panel.getByTestId("building")).toHaveCount(1);
 });

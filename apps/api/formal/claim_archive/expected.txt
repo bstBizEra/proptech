@@ -1,0 +1,9 @@
+# <variant> <property> <PASS|VIOLATED>. "main" = the code (LockAssetOnJoin and UniqueLivePerParty TRUE, since
+# WP-0073 and WP-0074); "old" = both FALSE (the code before them, kept so the check shows it catches each race).
+# VIOLATED on main = a known finding, see SKILL.md.
+main NoJoinWhileArchived PASS
+main NoRequestOnArchived PASS
+main OneLiveLinkPerParty PASS
+old NoJoinWhileArchived VIOLATED
+old NoRequestOnArchived VIOLATED
+old OneLiveLinkPerParty VIOLATED

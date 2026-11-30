@@ -1,0 +1,52 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0066
+stage: 8
+objective: "A read request that never gets an answer no longer leaves a screen waiting for ever: each GET attempt has a time limit and is retried, so the Android GPS smoke step stops failing at random."
+outcome: "retryingFetch gives every GET attempt 10 s to answer; an attempt that hangs is aborted and retried like one that failed in transit (3 attempts in all), then fails visibly. A caller's own abort is not retried. The location picker then shows its error and the person (or the smoke driver) taps again, instead of 'Locating…' for ever."
+problem: "The Android emulator smoke step 'GPS → API' failed twice on docs-only commits (main run 46278200721 on ef88256; PR #8 run 46295347526 attempt 1, passed on re-run). Evidence from the failed run: the screen showed the GPS coordinates 17.975706, 102.633103 and 'Locating…', so the fix reached the app; the API log shows the app's provinces and boundaries requests but no /reference/locate request at all. The lookup request never reached the API and the app waited without limit: retryingFetch (WP-0037) retries only a rejected fetch or a 5xx, not one that never answers."
+scope:
+  in:
+    - "packages/api-client/src/client.ts: retryingFetch takes a per-attempt timeout (default 10 s) for GET requests, combines it with the caller's signal, retries a timed-out attempt, and never retries a caller's abort"
+    - "packages/api-client/src/client.test.ts: a hanging request is aborted and retried; three hanging attempts fail instead of waiting; a caller's abort is not retried"
+  out:
+    - "Changing the smoke driver's 90 s deadline or retry count: the driver already taps again when the app shows its error (WP-0038); with the time limit the app reaches that error within about 31 s"
+    - "Time limits on POST/PUT/PATCH/DELETE: those are not retried (not safe to repeat), so a limit would only turn a slow write into an error"
+    - "Why the emulator dropped the connection: a property of the CI emulator's network, not of the app"
+requirements:
+  - "WP-0037 retrying reads, extended to reads that never answer"
+risks:
+  - "RISK: a slow but healthy answer over 10 s is cut off - reference reads answer in well under a second locally and in CI; 10 s per attempt with three attempts still allows a slow network about 30 s"
+  - "RISK: abort support differs between runtimes - AbortController is in browsers, Node and React Native (Hermes); the mobile typecheck, its 84 unit tests and the Android CI job exercise it"
+authority:
+  risk_class: R1
+  grant: "Operator request 2026-11-30 in this session: 'Yes, fix the GPS step' (make the Android GPS smoke step sturdier in its own Work Package). Reversible: git revert."
+  protected_surfaces_touched: []
+roles:
+  proposer: "Planning Agent (this runtime), from the failed CI runs' evidence"
+  implementer: "Implementation Agent (this runtime)"
+  reviewer: "Deterministic gates: api-client tests (the three new tests fail on the old code), api-client, web and mobile typecheck, mobile and web unit tests"
+  verifier: "CI on the pushed revision, including the Android emulator job"
+  conflict_analysis: "Single runtime; CI and the operator's merge stand in for an independent ballot (R1)."
+dependencies:
+  - ref: "WP-0037 retrying reads; WP-0038 the smoke driver taps again on the app's location error"
+    status: MET
+budget:
+  timebox: "one round"
+  retry_limit: 1
+  circuit_breaker: "If the Android job fails on this change for a new reason and one fix does not clear it, revert and report"
+acceptance_criteria:
+  - "A GET that never answers is aborted after the time limit and retried; after three attempts it fails"
+  - "A caller's abort ends the request without a retry"
+  - "Non-GET requests are unchanged (never retried, no time limit)"
+  - "All five CI jobs green on the pushed revision"
+evidence_obligations:
+  - "The failed runs' evidence (screen showed coordinates and 'Locating…'; no /reference/locate in the API log); api-client test totals with the new tests failing on the old code; CI run id"
+  - "Closure 2026-11-30: delivered in PR #12 (commit 6aa31e2), merged into main as c2dd030 (merge commit) on 2026-11-30 by the operator's instruction, pinned to head 6aa31e2"
+  - "CI run 46302174753 on 6aa31e2: all five jobs green, Android emulator included; api-client 130 tests, the three new tests failing on the old code"
+  - "Android emulator job green on the next three runs that carried it: 46304316671 (main c2dd030), 46304667677 (PR #13, 4e44ca2), 46355099553 (PR #14, fe60e68). Three green runs make the flake less likely but cannot prove it gone; the invalidation condition stays watched"
+rollback: "git revert of the WP-0066 commit"
+completion_conditions:
+  - "Acceptance criteria pass on the pushed revision with all CI jobs green"
+invalidation_conditions:
+  - "The Android GPS step fails again with the lookup request reaching the API (a different cause)"
+status: DONE

@@ -8,10 +8,10 @@ import { t } from "@proptech/i18n";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react-native";
 import { Linking } from "react-native";
 
-import { AssetRequestsScreen } from "../src/AssetRequestsScreen";
-import { AssetScreen } from "../src/AssetScreen";
-import { AssetsScreen } from "../src/AssetsScreen";
-import { NewAssetScreen } from "../src/NewAssetScreen";
+import { AssetRequestsScreen } from "../src/property/AssetRequestsScreen";
+import { AssetScreen } from "../src/property/AssetScreen";
+import { AssetsScreen } from "../src/property/AssetsScreen";
+import { NewAssetScreen } from "../src/property/NewAssetScreen";
 
 jest.mock("../src/auth/AuthProvider", () => ({ useAuth: () => ({ status: "signedIn", getAccessToken: mockGetToken }) }));
 const mockGetToken = async () => "tok-1";
@@ -37,10 +37,10 @@ const lo = (k: Parameters<typeof t>[1]) => t("lo", k);
 const part = (text: string) => new RegExp(text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));     // contains, not equals
 const ASSET = "aaaaaaaa-0000-0000-0000-000000000001";
 const LTD = "123456 16 001 0021";
-type Call = { method: string; path: string; body: unknown };
+type Call = { method: string; path: string; body: unknown; ifMatch: string | null };
 let calls: Call[];
 let state: { verified: string[]; orgMandate: string; requests: Record<string, unknown>[]; docs: Record<string, unknown>[];
-  taken: boolean; profile: boolean };
+  taken: boolean; profile: boolean; archived: boolean; role: string };
 
 const json = (status: number, body: unknown) =>
   new Response(body === null ? null : JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
@@ -60,28 +60,35 @@ const title = () => ({
 const asset = () => ({
   id: ASSET, asset_code: "PT-000001", asset_type: "LAND", nickname: null, onboarding_source: "LTD_ID", ltd_display: LTD,
   deed_area_sqm: "900.0000", province: unit("pv", "ຈຳປາສັກ"), district: unit("ds", "ໂຂງ"), village: null,
-  my_relationships: [{ id: "r1", party_id: "p1", party_name_lo: "ນາງ ນ້ອຍ", role: "OWNER", status: "CLAIMED" }],
-  created_at: "2026-10-28T12:00:00Z", point: null, location_source: "MANUAL", village_missing_reason: "NO_VILLAGE_DATA", status: "ACTIVE",
-  relationships: [{ id: "r1", party_id: "p1", party_name_lo: "ນາງ ນ້ອຍ", role: "OWNER", status: "CLAIMED" }], title: title(),
+  my_relationships: [{ id: "r1", party_id: "p1", party_name_lo: "ນາງ ນ້ອຍ", role: state.role, status: "CLAIMED" }],
+  created_at: "2026-10-28T12:00:00Z", point: null, location_source: "MANUAL", village_missing_reason: "NO_VILLAGE_DATA",
+  status: state.archived ? "ARCHIVED" : "ACTIVE", record_version: 3,
+  relationships: [{ id: "r1", party_id: "p1", party_name_lo: "ນາງ ນ້ອຍ", role: state.role, status: "CLAIMED" }], title: title(),
 });
 
 beforeEach(() => {
   calls = [];
   jest.clearAllMocks();
-  state = { verified: [], orgMandate: "CLAIMED", requests: [], docs: [], taken: false, profile: true };
+  state = { verified: [], orgMandate: "CLAIMED", requests: [], docs: [], taken: false, profile: true, archived: false, role: "OWNER" };
   globalThis.fetch = jest.fn(async (req: Request) => {
     const url = new URL(req.url);
     const path = url.pathname.replace("/api/v1", "");
     const text = await req.text();
     const body = text ? JSON.parse(text) : null;
-    calls.push({ method: req.method, path: path + url.search, body });
+    calls.push({ method: req.method, path: path + url.search, body, ifMatch: req.headers.get("If-Match") });
     const route = `${req.method} ${path}`;
     if (route === "GET /me") return json(200, { account_id: "a", status: "ACTIVE", preferred_language: "lo", roles: [], contact_verified: true });
     if (route === "GET /profile") return state.profile ? json(200, { party_id: "p1", name_lo: "ນາງ ນ້ອຍ" }) : json(404, { detail: "no profile" });
     if (route === "GET /organizations") return json(200, [{ id: "org1", legal_name_lo: "ບໍລິສັດ ທົດສອບ", legal_name_en: null,
       enterprise_form: "LIMITED_COMPANY", registration_number: "1", status: "ACTIVE", verification_level: "BASIC",
       my_mandate: { id: "m1", role: "OWNER", status: state.orgMandate } }]);
-    if (route === "GET /assets") return json(200, [asset()]);
+    if (route === "GET /assets") return json(200, url.search === "?status=ARCHIVED" ? [{ ...asset(), status: "ARCHIVED" }] : [asset()]);
+    if (route === `POST /assets/${ASSET}/archive`) { state.archived = true; return json(200, asset()); }
+    if (route === `POST /assets/${ASSET}/restore`) { state.archived = false; return json(200, asset()); }
+    if (route === `GET /assets/${ASSET}/valuation-eligibility`) return json(200, { eligible_parties: [{ party_id: "p1",
+      party_name_lo: "ນາງ ນ້ອຍ", role: "OWNER", missing: [] }], blocked_parties: [], criteria: { CORNER_PLOT: ["YES", "NO"] },
+      disclaimer: { lo: "ເບື້ອງຕົ້ນ", en: "Indicative" } });
+    if (route === `GET /assets/${ASSET}/valuations`) return json(200, []);
     if (route === `GET /assets/${ASSET}`) return json(200, asset());
     if (route.startsWith("GET /assets/")) return json(404, { detail: "not found" });
     if (route === `PUT /assets/${ASSET}/title`) return json(200, { ...asset(), title: { ...title(), barcode: body.barcode } });
@@ -158,6 +165,59 @@ test("documents open through a signed URL; rejected files cannot be opened; uplo
   expect(calls.filter((c) => c.path.startsWith("/documents?")).map((c) => c.path))
     .toEqual(["/documents?subject_type=TITLE&subject_id=t1", "/documents?subject_type=ASSET&subject_id=" + ASSET]);
   expect(within(deedDocs).getByTestId("deed-docs-privacy")).toHaveTextContent(part(lo("photoPrivacy")));   // capture: documents.test
+});
+
+// --- archived assets (WP-0075) ------------------------------------------------------
+
+test("an archived asset is read-only: banner, no deed edit, no upload, no new valuation", async () => {
+  state.archived = true;
+  await render(<AssetScreen id={ASSET} />);
+  expect(await screen.findByTestId("asset-lifecycle")).toHaveTextContent(part(lo("assetArchivedHint")));
+  expect(await screen.findByTestId("deed-ltd")).toHaveTextContent(LTD);          // still readable
+  await waitFor(() => expect(screen.getByTestId("valuation-panel")).toBeOnTheScreen());
+  expect(screen.queryByTestId("request-valuation")).toBeNull();
+  expect(screen.queryByTestId("edit-deed")).toBeNull();
+  expect(screen.queryByTestId("deed-docs-camera")).toBeNull();
+  expect(screen.queryByTestId("asset-docs-camera")).toBeNull();
+  expect(screen.queryByTestId("archive-asset")).toBeNull();
+});
+
+test("an owner archives with a reason and the record version, then restores the same way", async () => {
+  await render(<AssetScreen id={ASSET} />);
+  await fireEvent.press(await screen.findByTestId("archive-asset"));
+  expect(screen.getByTestId("confirm-lifecycle")).toBeDisabled();                // a reason is required
+  await fireEvent.changeText(screen.getByTestId("lifecycle-reason"), "Sold");
+  await fireEvent.press(screen.getByTestId("confirm-lifecycle"));
+  expect(await screen.findByTestId("lifecycle-hint")).toHaveTextContent(part(lo("assetArchivedHint")));
+  expect(calls.find((c) => c.path === `/assets/${ASSET}/archive`)).toMatchObject({ method: "POST", body: { reason: "Sold" }, ifMatch: '"3"' });
+  expect(screen.queryByTestId("edit-deed")).toBeNull();
+  await fireEvent.press(screen.getByTestId("restore-asset"));
+  await fireEvent.changeText(screen.getByTestId("lifecycle-reason"), "Bought back");
+  await fireEvent.press(screen.getByTestId("confirm-lifecycle"));
+  expect(await screen.findByTestId("edit-deed")).toBeOnTheScreen();
+  expect(calls.find((c) => c.path === `/assets/${ASSET}/restore`)).toMatchObject({ body: { reason: "Bought back" }, ifMatch: '"3"' });
+});
+
+test("a party that is not an owner can neither archive nor restore", async () => {
+  state.role = "PROPERTY_MANAGER";
+  await render(<AssetScreen id={ASSET} />);
+  expect(await screen.findByTestId("deed-ltd")).toBeOnTheScreen();
+  expect(screen.queryByTestId("archive-asset")).toBeNull();
+  state.archived = true;
+  await render(<AssetScreen id={ASSET} />);
+  expect(await screen.findByTestId("asset-lifecycle")).toBeOnTheScreen();
+  expect(screen.queryByTestId("restore-asset")).toBeNull();
+});
+
+test("the portfolio lists archived assets on request, labelled Archived", async () => {
+  await render(<AssetsScreen />);
+  await screen.findByTestId("asset-PT-000001");
+  await fireEvent.press(screen.getByTestId("toggle-archived"));
+  const item = await screen.findByTestId("asset-PT-000001");
+  await waitFor(() => expect(calls.map((c) => c.path)).toContain("/assets?status=ARCHIVED"));
+  await waitFor(() => expect(screen.getByTestId("asset-PT-000001")).toHaveTextContent(part(lo("archivedLabel"))));
+  expect(screen.getByTestId("toggle-archived")).toHaveTextContent(part(lo("showCurrentAssets")));
+  void item;
 });
 
 test("an asset that is not mine looks the same as a missing one", async () => {

@@ -6,14 +6,18 @@ import { displayName, t, type MessageKey } from "@proptech/i18n";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 
-import { AssetDetailsPanel } from "@/components/AssetDetailsPanel";
+import { AssetDetailsPanel } from "@/components/property/AssetDetailsPanel";
+import { AssetLifecycle } from "@/components/property/AssetLifecycle";
+import { AssetLocation } from "@/components/property/AssetLocation";
+import { BuildingsPanel } from "@/components/property/BuildingsPanel";
+import { SiteFactsPanel } from "@/components/property/SiteFactsPanel";
 import { bff, errorKey, type ErrorKey } from "@/components/bff";
-import { DeedForm, deedReady, emptyDeed, fromTitle, toPayload, type DeedDraft } from "@/components/DeedForm";
+import { DeedForm, deedReady, emptyDeed, fromTitle, toPayload, type DeedDraft } from "@/components/property/DeedForm";
 import { DocumentsPanel } from "@/components/DocumentsPanel";
 import { Notice } from "@/components/Field";
 import { LoadFailed } from "@/components/LoadFailed";
 import { useLang } from "@/components/useLang";
-import { ValuationPanel } from "@/components/ValuationPanel";
+import { ValuationPanel } from "@/components/property/ValuationPanel";
 
 const DOMAINS = ["TITLE_IDENTITY", "LOCATION", "ISSUE_AUTHORITY", "TITLEHOLDER", "SPOUSE_CO_OWNERS", "RIGHTS",
   "PARCEL_REGISTRY", "SURVEY", "CERTIFICATION"] as const;
@@ -38,7 +42,8 @@ export default function AssetPage() {
   useEffect(() => { void load(); }, [load]);
 
   const save = async () => {
-    const r = await bff<AssetDetail>(`assets/${id}/title`, { method: "PUT", body: toPayload(draft) });
+    const r = await bff<AssetDetail>(`assets/${id}/title`, { method: "PUT",
+      headers: { "If-Match": `"${asset!.record_version}"` }, body: toPayload(draft) });
     if (r.ok) { setAsset(r.data); setEditing(false); setMessage({ kind: "ok", key: "saved" }); }
     else setMessage({ kind: "error", key: errorKey(r.status, r.data) });
   };
@@ -47,7 +52,11 @@ export default function AssetPage() {
   if (!asset) return <main className="mx-auto max-w-3xl px-4 py-6">
     {failed ? <LoadFailed lang={lang} error={failed} onRetry={() => void load()} testId="asset-load-error" /> : m("loading")}</main>;
   const ti = asset.title;
-  const locked = !!ti && Object.values(ti.verification).includes("VERIFIED");
+  const archived = asset.status === "ARCHIVED";
+  // Archive and restore are for owners (the API refuses others with OWNERS_ONLY).
+  const owner = asset.my_relationships.some((r) => ["OWNER", "CO_OWNER", "BENEFICIAL_OWNER"].includes(r.role)
+    && ["CLAIMED", "VERIFIED"].includes(r.status));                 // WP-0062: kept with its history, read-only
+  const locked = archived || (!!ti && Object.values(ti.verification).includes("VERIFIED"));
   const row = (label: MessageKey, value: unknown, testId?: string) => (
     <><dt className="font-medium">{m(label)}</dt><dd data-testid={testId}>{value === null || value === undefined || value === "" ? "—" : String(value)}</dd></>
   );
@@ -63,9 +72,19 @@ export default function AssetPage() {
         <p className="mt-1 text-xs text-[var(--pt-muted)]">{m("registryDisclaimer")}</p>
       </header>
       {message && <Notice kind={message.kind} testId="asset-message">{m(message.key)}</Notice>}
+      {archived && <AssetLifecycle asset={asset} m={m} canChange={owner} onReload={() => void load()} onChanged={(a) => { setAsset(a); setMessage({ kind: "ok", key: "saved" }); }} />}
 
-      <AssetDetailsPanel key={asset.id} asset={asset} m={m}
+      <AssetDetailsPanel key={asset.id} asset={asset} m={m} onReload={() => void load()} readOnly={archived}
         onSaved={(a) => { setAsset(a); setMessage({ kind: "ok", key: "saved" }); }} />
+
+      <AssetLocation asset={asset} lang={lang} m={m} />
+
+      <SiteFactsPanel key={`sf:${asset.id}`} asset={asset} m={m} readOnly={archived} onReload={() => void load()}
+        onSaved={(a) => { setAsset(a); setMessage({ kind: "ok", key: "saved" }); }} />
+
+      {(asset.asset_type === "LAND_AND_BUILDING" || asset.asset_type === "CONDO") && (
+        <BuildingsPanel assetId={asset.id} lang={lang} m={m} readOnly={archived} />
+      )}
 
       <section className={card} aria-labelledby="parties-h">
         <h2 id="parties-h" className="font-semibold">{m("parties")}</h2>
@@ -76,7 +95,7 @@ export default function AssetPage() {
         </ul>
       </section>
 
-      {!ti && !editing && (
+      {!ti && !editing && !archived && (
         <section className={card}>
           <p className="text-[var(--pt-muted)]">{m("noDeedYet")}</p>
           <button type="button" className="mt-2 rounded-md border border-[var(--pt-brand)] px-3 py-1.5 text-[var(--pt-brand)]"
@@ -139,16 +158,18 @@ export default function AssetPage() {
         </section>
       )}
 
-      <ValuationPanel assetId={asset.id} lang={lang} />
+      <ValuationPanel key={asset.status} assetId={asset.id} lang={lang} readOnly={archived} />
 
       <section className="grid gap-4 md:grid-cols-2">
         {ti && (
-          <DocumentsPanel subjectType="TITLE" subjectId={ti.id} lang={lang} testId="deed-docs"
+          <DocumentsPanel subjectType="TITLE" subjectId={ti.id} lang={lang} testId="deed-docs" readOnly={archived}
             types={["LAND_TITLE_DEED", "OTHER"]} title="deedDocuments" hint="deedDocumentsHint" />
         )}
-        <DocumentsPanel subjectType="ASSET" subjectId={asset.id} lang={lang} testId="asset-docs"
+        <DocumentsPanel subjectType="ASSET" subjectId={asset.id} lang={lang} testId="asset-docs" readOnly={archived}
           types={["SITE_PHOTO", "OTHER"]} title="sitePhotos" hint="sitePhotosHint" />
       </section>
+
+      {!archived && owner && <AssetLifecycle asset={asset} m={m} canChange onReload={() => void load()} onChanged={(a) => { setAsset(a); setMessage({ kind: "ok", key: "saved" }); }} />}
     </main>
   );
 }

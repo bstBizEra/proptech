@@ -38,8 +38,10 @@ interface Props {
   selectedProvinceId: string | null;
   selectedDistrictId: string | null;
   point: Point | null;
-  onPick: (point: Point) => void;
+  /** Omit for a read-only map (the asset page): clicks then pick nothing. */
+  onPick?: (point: Point) => void;
   label: string;
+  heightClass?: string;
 }
 
 function bbox(fc: GeoJsonFeatureCollection, id: string): [[number, number], [number, number]] | null {
@@ -61,7 +63,8 @@ function setData(map: MapLibreMap, id: string, data: object) {
   (map.getSource(id) as GeoJSONSource | undefined)?.setData(data as GeoJSON.GeoJSON);
 }
 
-export function LocationMap({ provinces, districts, selectedProvinceId, selectedDistrictId, point, onPick, label }: Props) {
+export function LocationMap({ provinces, districts, selectedProvinceId, selectedDistrictId, point, onPick, label,
+  heightClass = "h-[320px] md:h-[560px]" }: Props) {
   const container = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
   const ready = useRef(false);
@@ -100,7 +103,7 @@ export function LocationMap({ provinces, districts, selectedProvinceId, selected
       pending.current?.();
       pending.current = null;
     });
-    map.on("click", (e: MapMouseEvent) => onPickRef.current({ lat: Number(e.lngLat.lat.toFixed(6)), lon: Number(e.lngLat.lng.toFixed(6)) }));
+    map.on("click", (e: MapMouseEvent) => onPickRef.current?.({ lat: Number(e.lngLat.lat.toFixed(6)), lon: Number(e.lngLat.lng.toFixed(6)) }));
     mapRef.current = map;
     if (process.env.NEXT_PUBLIC_E2E === "1") (window as unknown as { __proptechMap: MapLibreMap }).__proptechMap = map;
     return () => { map.remove(); mapRef.current = null; ready.current = false; };
@@ -132,7 +135,7 @@ export function LocationMap({ provinces, districts, selectedProvinceId, selected
       role="application"
       aria-label={label}
       data-testid="location-map"
-      className="h-[320px] w-full overflow-hidden rounded-lg border border-[var(--pt-line)] md:h-[560px]"
+      className={`${heightClass} w-full overflow-hidden rounded-lg border border-[var(--pt-line)]`}
     />
   );
 }

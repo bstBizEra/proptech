@@ -15,7 +15,7 @@ from fastapi import APIRouter, Depends, HTTPException, Response
 from pydantic import BaseModel, Field
 from sqlalchemy import Connection, text
 
-from proptech_api.customer.router import Caller, caller, transaction
+from proptech_api.identity.access import Caller, caller, transaction
 from proptech_api.notifications.outbox import Kind, LinkType
 from proptech_api.reference.db import get_connection
 

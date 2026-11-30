@@ -8,10 +8,12 @@ import os
 from fastapi import FastAPI
 
 from proptech_api.asset.admin import router as asset_admin_router
+from proptech_api.asset.buildings import router as asset_buildings_router
 from proptech_api.asset.requests import router as asset_requests_router
 from proptech_api.asset.router import router as asset_router
-from proptech_api.customer.invitations import router as invitations_router
-from proptech_api.customer.router import router as customer_router
+from proptech_api.company.invitations import router as invitations_router
+from proptech_api.company.router import router as company_router
+from proptech_api.profile.router import router as profile_router
 from proptech_api.evidence.router import router as evidence_router
 from proptech_api.identity.router import router as identity_router
 from proptech_api.reference.router import router as reference_router
@@ -31,10 +33,12 @@ if os.environ.get("PROPTECH_REQUEST_LOG") == "1":       # CI evidence: which req
     app.add_middleware(RequestLog)
 app.include_router(reference_router)
 app.include_router(identity_router)
-app.include_router(customer_router)
+app.include_router(profile_router)
+app.include_router(company_router)
 app.include_router(invitations_router)
 app.include_router(evidence_router)
 app.include_router(asset_router)
+app.include_router(asset_buildings_router)
 app.include_router(asset_requests_router)
 app.include_router(asset_admin_router)
 app.include_router(valuation_router)

@@ -18,8 +18,9 @@ from __future__ import annotations
 import json
 import secrets
 import uuid
+from typing import Literal
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, Header, HTTPException, Response
 from fastapi.responses import JSONResponse
 from sqlalchemy import Connection, text
 from sqlalchemy.exc import IntegrityError
@@ -28,8 +29,8 @@ from proptech_api.asset import schemas as a
 from proptech_api.asset.domain import (
     Fingerprint, InvalidLtd, canonical_ltd, classify, consistency_warnings, display_ltd,
 )
-from proptech_api.customer.invitations import ALPHABET
-from proptech_api.customer.router import Caller, _person_party_id, _require_consents, caller, transaction
+from proptech_api.shared_kernel.codes import ALPHABET
+from proptech_api.identity.access import Caller, _person_party_id, _require_consents, caller, transaction
 from proptech_api.reference.db import get_connection
 
 router = APIRouter(prefix="/api/v1", tags=["assets"])
@@ -38,6 +39,35 @@ DUPLICATE_LTD = {"code": "TITLE_ALREADY_REGISTERED",
                  "detail": "This land title number is already registered on BizProp+. If you hold rights on this "
                            "land, contact support with your deed so a reviewer can link you to it."}
 DOMAIN_DEFAULT = "UNVERIFIED"
+
+
+def etag(version: int) -> str:
+    return f'"{version}"'
+
+
+ARCHIVED = {"code": "ASSET_ARCHIVED", "detail": "This asset is archived; restore it before changing it."}
+
+
+def require_active(conn: Connection, asset_id: uuid.UUID) -> None:
+    """WP-0062: an archived asset stays readable but refuses changes (deed, details, documents, valuations).
+
+    WP-0073: FOR SHARE holds until commit, so a write waits for an archive in flight. A caller that locks the row
+    FOR UPDATE must do so before this call; locking it after would deadlock with a concurrent copy of itself.
+    """
+    status = conn.execute(text("SELECT status FROM asset.asset WHERE id = :a FOR SHARE"), {"a": asset_id}).scalar()
+    if status == "ARCHIVED":
+        raise HTTPException(status_code=409, detail=ARCHIVED)
+
+
+def require_version(if_match: str | None, current: int, subject: str = "asset") -> None:
+    """WP-0062: a write names the version it read (If-Match); missing is 428, stale or unreadable is 412."""
+    if if_match is None:
+        raise HTTPException(status_code=428, detail={"code": "ASSET_VERSION_REQUIRED",
+                                                     "detail": "Send If-Match with the asset's record_version."})
+    tag = if_match.strip().removeprefix("W/").strip('"')
+    if tag != str(current):
+        raise HTTPException(status_code=412, detail={"code": "ASSET_VERSION_CONFLICT", "current_version": current,
+                                                     "detail": f"The {subject} changed since you read it; reload and retry."})
 
 
 # --- who am I acting for -------------------------------------------------------------
@@ -64,7 +94,8 @@ def _require_holder(conn: Connection, c: Caller, holder: uuid.UUID) -> None:
     if mandate is None:
         raise HTTPException(status_code=404, detail="party not found")
     if mandate != "VERIFIED":
-        raise HTTPException(status_code=403, detail="registering a company asset needs a verified representative")
+        raise HTTPException(status_code=403, detail={"code": "COMPANY_REP_NOT_VERIFIED",
+                            "detail": "registering a company asset needs a verified representative"})
 
 
 def related_asset_ids(conn: Connection, account_id: uuid.UUID) -> list[uuid.UUID]:
@@ -135,6 +166,33 @@ def _flag_duplicates(conn: Connection, c: Caller, title_id: uuid.UUID) -> list[d
     return flags
 
 
+# WP-0068: the stored columns behind each verification domain; a correction resets only the domains it changes.
+DOMAIN_COLUMNS = {
+    "TITLE_IDENTITY": "t.ltd_number, t.barcode, p.cadastral_ref",
+    "LOCATION": "p.province_id, p.district_id, p.village_id, p.village_missing_reason",
+    "ISSUE_AUTHORITY": "t.issue_number, t.issue_revision, t.issue_date, t.issue_place_lo, t.authority_name_lo, "
+                       "t.department_name_lo, t.office_name_lo",
+    "RIGHTS": "r.right_type, r.acquisition_method, r.acquired_on, r.term_end",
+    "PARCEL_REGISTRY": "p.registration_book_no, p.sheet_no, p.land_map_no, p.plot_no, p.land_type_printed_lo, "
+                       "p.deed_area_sqm",
+    "SURVEY": "p.survey_area_sqm, p.map_scale_denominator, p.boundary_description_lo",
+    "CERTIFICATION": "t.certification_date, t.certifying_officer_name_lo",
+}
+
+
+def _domain_snapshot(conn: Connection, title_id: uuid.UUID) -> dict[str, object]:
+    """What each domain holds right now, read back from the tables so typing and trimming compare as stored."""
+    cols = ", ".join(f'ROW({c})::text AS "{d}"' for d, c in DOMAIN_COLUMNS.items())
+    snap: dict[str, object] = dict(conn.execute(text(f"""
+        SELECT {cols} FROM registry.land_title t JOIN registry.land_parcel p ON p.id = t.parcel_id
+        LEFT JOIN registry.land_right r ON r.title_id = t.id WHERE t.id = :t"""), {"t": title_id}).one()._mapping)
+    parties = [tuple(r) for r in conn.execute(text("""SELECT role, name_lo, name_en, party_id, share_pct
+        FROM registry.title_party WHERE title_id = :t ORDER BY position"""), {"t": title_id})]
+    snap["TITLEHOLDER"] = [p for p in parties if p[0] == "TITLEHOLDER"]
+    snap["SPOUSE_CO_OWNERS"] = [p for p in parties if p[0] != "TITLEHOLDER"]
+    return snap
+
+
 def _write_title(conn: Connection, c: Caller, *, ltd: str, body: a.TitleIn, loc, holder: uuid.UUID,
                  existing: uuid.UUID | None) -> uuid.UUID:
     """Insert or (while unverified) rewrite the deed: parcel + title + parties + rights + domain states."""
@@ -163,6 +221,7 @@ def _write_title(conn: Connection, c: Caller, *, ltd: str, body: a.TitleIn, loc,
                     :warn, :acct) RETURNING id"""), {**title_values, "parcel": parcel_id}).scalar()
     else:
         title_id = existing
+        before = _domain_snapshot(conn, title_id)
         parcel_id = conn.execute(text("SELECT parcel_id FROM registry.land_title WHERE id = :t"), {"t": title_id}).scalar()
         conn.execute(text("""
             UPDATE registry.land_parcel SET province_id = :prov, district_id = :dist, village_id = :vil,
@@ -176,7 +235,7 @@ def _write_title(conn: Connection, c: Caller, *, ltd: str, body: a.TitleIn, loc,
                 office_name_lo = :office, certification_date = :cdate, certifying_officer_name_lo = :officer,
                 consistency_warnings = :warn, updated_at = now(), record_version = record_version + 1
             WHERE id = :t"""), {**title_values, "t": title_id})
-        for table in ("title_party", "land_right", "title_field_verification"):
+        for table in ("title_party", "land_right"):
             conn.execute(text(f"DELETE FROM registry.{table} WHERE title_id = :t"), {"t": title_id})
 
     named = [("TITLEHOLDER", body.titleholder), *[(p.role, p) for p in body.others]]
@@ -189,10 +248,15 @@ def _write_title(conn: Connection, c: Caller, *, ltd: str, body: a.TitleIn, loc,
                          VALUES (:t, :rt, :am, :on, :end)"""),
                  {"t": title_id, "rt": body.right_type, "am": body.acquisition_method, "on": body.acquired_on,
                   "end": body.term_end})
+    after = _domain_snapshot(conn, title_id) if existing else None
     for domain in a.DOMAINS:
+        if existing and before[domain] == after[domain]:  # type: ignore[index]
+            continue  # unchanged: a reviewer's REJECTED or REVIEW_REQUIRED stays
         # Customer-entered data starts UNVERIFIED; a number that disagrees with its location needs review.
         status = "REVIEW_REQUIRED" if domain == "TITLE_IDENTITY" and warnings else DOMAIN_DEFAULT
-        conn.execute(text("INSERT INTO registry.title_field_verification (title_id, domain, status) VALUES (:t, :d, :s)"),
+        conn.execute(text("""INSERT INTO registry.title_field_verification (title_id, domain, status) VALUES (:t, :d, :s)
+                             ON CONFLICT (title_id, domain) DO UPDATE SET status = EXCLUDED.status,
+                                 decided_by_account = NULL, updated_at = now()"""),
                      {"t": title_id, "d": domain, "s": status})
     _flag_duplicates(conn, c, title_id)
     return title_id
@@ -283,43 +347,146 @@ def create_asset(body: a.AssetIn, c: Caller = Depends(caller), conn: Connection 
 
 
 @router.get("/assets", response_model=list[a.AssetSummary])
-def list_assets(c: Caller = Depends(caller), conn: Connection = Depends(get_connection)):
+def list_assets(status: Literal["ACTIVE", "ARCHIVED"] = "ACTIVE", c: Caller = Depends(caller),
+                conn: Connection = Depends(get_connection)):
+    """My assets; archived ones only when asked for (WP-0062)."""
     ids = related_asset_ids(conn, c.account.id)
-    return [_summary(conn, c, i) for i in _ordered(conn, ids)]
+    return [_summary(conn, c, i) for i in _ordered(conn, ids, status)]
 
 
 @router.get("/assets/{asset_id}", response_model=a.AssetDetail)
-def get_asset(asset_id: uuid.UUID, c: Caller = Depends(caller), conn: Connection = Depends(get_connection)):
+def get_asset(asset_id: uuid.UUID, response: Response, c: Caller = Depends(caller),
+              conn: Connection = Depends(get_connection)):
     _require_asset(conn, c, asset_id)
-    return load_asset(conn, c, asset_id)
+    detail = load_asset(conn, c, asset_id)
+    response.headers["ETag"] = etag(detail.record_version)
+    return detail
 
 
-@router.patch("/assets/{asset_id}", response_model=a.AssetDetail)
-def update_asset(asset_id: uuid.UUID, body: a.AssetUpdate, c: Caller = Depends(caller),
-                 conn: Connection = Depends(get_connection)):
-    """A related party edits the asset's type, name and capture source; every change is audited."""
+@router.patch("/assets/{asset_id}", response_model=a.AssetDetail,
+              responses={409: {"description": "ASSET_ARCHIVED or ASSET_HAS_BUILDINGS"},
+                         412: {"description": "ASSET_VERSION_CONFLICT: If-Match is stale"},
+                         428: {"description": "ASSET_VERSION_REQUIRED: If-Match is missing"}})
+def update_asset(asset_id: uuid.UUID, body: a.AssetUpdate, response: Response,
+                 if_match: str | None = Header(default=None, alias="If-Match"),
+                 c: Caller = Depends(caller), conn: Connection = Depends(get_connection)):
+    """A related party edits the asset's type, name and capture source; every change is audited and version-checked."""
     with transaction(conn):
         _require_asset(conn, c, asset_id)
-        before = conn.execute(text("""SELECT asset_type, nickname, source_url, source_note FROM asset.asset
-                                      WHERE id = :a FOR UPDATE"""), {"a": asset_id}).one()._asdict()
-        after = body.model_dump()
+        row = conn.execute(text("""SELECT asset_type, nickname, source_url, source_note, record_version FROM asset.asset
+                                   WHERE id = :a FOR UPDATE"""), {"a": asset_id}).one()._asdict()
+        require_version(if_match, row.pop("record_version"))
+        require_active(conn, asset_id)
+        before, after = row, body.model_dump()
+        if after["asset_type"] == "LAND" and before["asset_type"] != "LAND" and conn.execute(text(
+                "SELECT 1 FROM asset.building WHERE asset_id = :a AND status = 'ACTIVE'"), {"a": asset_id}).first():
+            raise HTTPException(status_code=409, detail={"code": "ASSET_HAS_BUILDINGS",
+                                "detail": "Remove the buildings before changing the asset type to land."})
         if after != before:
             conn.execute(text("""UPDATE asset.asset SET asset_type = :asset_type, nickname = :nickname,
-                                 source_url = :source_url, source_note = :source_note WHERE id = :a"""),
+                                 source_url = :source_url, source_note = :source_note,
+                                 record_version = record_version + 1, updated_at = now() WHERE id = :a"""),
                          {**after, "a": asset_id})
             c.audit(conn, "ASSET_UPDATED", "asset", asset_id, before=before, after=after)
-    return load_asset(conn, c, asset_id)
+    detail = load_asset(conn, c, asset_id)
+    response.headers["ETag"] = etag(detail.record_version)
+    return detail
 
 
-@router.put("/assets/{asset_id}/title", response_model=a.AssetDetail)
-def put_title(asset_id: uuid.UUID, body: a.TitleIn, c: Caller = Depends(caller),
-              conn: Connection = Depends(get_connection)):
+def _set_status(asset_id: uuid.UUID, body: a.AssetLifecycleIn, response: Response, if_match: str | None,
+                c: Caller, conn: Connection, to: str) -> a.AssetDetail:
+    with transaction(conn):
+        _require_asset(conn, c, asset_id)
+        # Only an owner may take an asset out of everyone's list (a borrower or representative may not).
+        if not conn.execute(text("""SELECT 1 FROM asset.party_relationship WHERE asset_id = :a AND party_id = ANY(:p)
+                                    AND status IN ('CLAIMED', 'VERIFIED') AND role = ANY(:roles)"""),
+                            {"a": asset_id, "p": my_parties(conn, c.account.id), "roles": sorted(a.OWNERSHIP_ROLES)}).first():
+            raise HTTPException(status_code=403, detail={"code": "OWNERS_ONLY",
+                                "detail": "Only an owner of the asset can archive or restore it."})
+        row = conn.execute(text("SELECT status, record_version FROM asset.asset WHERE id = :a FOR UPDATE"),
+                           {"a": asset_id}).one()
+        require_version(if_match, row.record_version)
+        if row.status == to:
+            raise HTTPException(status_code=409, detail=ARCHIVED if to == "ARCHIVED" else
+                                {"code": "ASSET_NOT_ARCHIVED", "detail": "This asset is not archived."})
+        if to == "ARCHIVED" and conn.execute(text("""
+                SELECT 1 FROM valuation.evaluation e WHERE e.asset_id = :a AND e.outcome = 'REVIEW_REQUIRED'
+                AND NOT EXISTS (SELECT 1 FROM valuation.evaluation n WHERE n.supersedes_id = e.id)"""),
+                {"a": asset_id}).first():
+            raise HTTPException(status_code=409, detail={"code": "ASSET_HAS_OPEN_VALUATION",
+                                "detail": "A valuation of this asset is waiting for review; archive it after the review."})
+        conn.execute(text("""UPDATE asset.asset SET status = :s, record_version = record_version + 1, updated_at = now()
+                             WHERE id = :a"""), {"s": to, "a": asset_id})
+        c.audit(conn, "ASSET_ARCHIVED" if to == "ARCHIVED" else "ASSET_RESTORED", "asset", asset_id,
+                before={"status": row.status}, after={"status": to, "reason": body.reason})
+    detail = load_asset(conn, c, asset_id)
+    response.headers["ETag"] = etag(detail.record_version)
+    return detail
+
+
+VERSIONED = {403: {"description": "OWNERS_ONLY: archive and restore are for owners"},
+             409: {"description": "ASSET_ARCHIVED, ASSET_NOT_ARCHIVED or ASSET_HAS_OPEN_VALUATION"},
+             412: {"description": "ASSET_VERSION_CONFLICT: If-Match is stale"},
+             428: {"description": "ASSET_VERSION_REQUIRED: If-Match is missing"}}
+
+
+@router.post("/assets/{asset_id}/archive", response_model=a.AssetDetail, responses=VERSIONED)
+def archive_asset(asset_id: uuid.UUID, body: a.AssetLifecycleIn, response: Response,
+                  if_match: str | None = Header(default=None, alias="If-Match"),
+                  c: Caller = Depends(caller), conn: Connection = Depends(get_connection)):
+    """A related party archives the asset: it leaves the default list and becomes read-only (WP-0062)."""
+    return _set_status(asset_id, body, response, if_match, c, conn, "ARCHIVED")
+
+
+@router.post("/assets/{asset_id}/restore", response_model=a.AssetDetail, responses=VERSIONED)
+def restore_asset(asset_id: uuid.UUID, body: a.AssetLifecycleIn, response: Response,
+                  if_match: str | None = Header(default=None, alias="If-Match"),
+                  c: Caller = Depends(caller), conn: Connection = Depends(get_connection)):
+    """A related party restores an archived asset (WP-0062)."""
+    return _set_status(asset_id, body, response, if_match, c, conn, "ACTIVE")
+
+
+@router.put("/assets/{asset_id}/site-facts", response_model=a.AssetDetail, responses=VERSIONED)
+def put_site_facts(asset_id: uuid.UUID, body: a.SiteFacts, response: Response,
+                   if_match: str | None = Header(default=None, alias="If-Match"),
+                   c: Caller = Depends(caller), conn: Connection = Depends(get_connection)):
+    """A related party records the plot's site facts (WP-0062). The whole set is sent; null means unknown."""
+    cols = ", ".join(a.SITE_FACTS)
+    with transaction(conn):
+        _require_asset(conn, c, asset_id)
+        row = conn.execute(text(f"SELECT {cols}, record_version FROM asset.asset WHERE id = :a FOR UPDATE"),
+                           {"a": asset_id}).one()._asdict()
+        require_version(if_match, row.pop("record_version"))
+        require_active(conn, asset_id)
+        before, after = row, body.model_dump()
+        if after != before:
+            sets = ", ".join(f"{k} = :{k}" for k in a.SITE_FACTS)
+            conn.execute(text(f"""UPDATE asset.asset SET {sets}, record_version = record_version + 1, updated_at = now()
+                                  WHERE id = :a"""), {**after, "a": asset_id})
+            c.audit(conn, "ASSET_SITE_FACTS_UPDATED", "asset", asset_id,
+                    before=json.loads(a.SiteFacts(**before).model_dump_json()),
+                    after=json.loads(body.model_dump_json()))
+    detail = load_asset(conn, c, asset_id)
+    response.headers["ETag"] = etag(detail.record_version)
+    return detail
+
+
+@router.put("/assets/{asset_id}/title", response_model=a.AssetDetail,
+            responses={409: {"description": "ASSET_ARCHIVED, TITLE_LOCKED or TITLE_ALREADY_REGISTERED"},
+                       412: {"description": "ASSET_VERSION_CONFLICT: If-Match is stale"},
+                       428: {"description": "ASSET_VERSION_REQUIRED: If-Match is missing"}})
+def put_title(asset_id: uuid.UUID, body: a.TitleIn, response: Response,
+              if_match: str | None = Header(default=None, alias="If-Match"),
+              c: Caller = Depends(caller), conn: Connection = Depends(get_connection)):
+    """The deed is part of the asset, so a save names the asset's record_version it read (WP-0068)."""
     ltd = _ltd_or_422(body.ltd_number)
     duplicate = False
     with transaction(conn):
         _require_asset(conn, c, asset_id)
-        asset = conn.execute(text("""SELECT province_id, district_id, village_id, village_missing_reason
-                                     FROM asset.asset WHERE id = :a"""), {"a": asset_id}).one()
+        asset = conn.execute(text("""SELECT province_id, district_id, village_id, village_missing_reason, record_version
+                                     FROM asset.asset WHERE id = :a FOR UPDATE"""), {"a": asset_id}).one()
+        require_version(if_match, asset.record_version)
+        require_active(conn, asset_id)
         existing = current_title_id(conn, asset_id)
         if existing and conn.execute(text("""SELECT 1 FROM registry.title_field_verification
                                              WHERE title_id = :t AND status = 'VERIFIED' LIMIT 1"""),
@@ -342,12 +509,16 @@ def put_title(asset_id: uuid.UUID, body: a.TitleIn, c: Caller = Depends(caller),
                                       {"t": title_id}).scalar()
                 conn.execute(text("INSERT INTO asset.asset_parcel (asset_id, parcel_id) VALUES (:a, :p)"),
                              {"a": asset_id, "p": parcel})
+            conn.execute(text("UPDATE asset.asset SET record_version = record_version + 1, updated_at = now() WHERE id = :a"),
+                         {"a": asset_id})
             c.audit(conn, "TITLE_CAPTURED" if existing is None else "TITLE_CORRECTED", "title", title_id,
                     before=json.loads(before.model_dump_json()) if before else None,
                     after=json.loads(body.model_dump_json()))
     if duplicate:
         return JSONResponse(status_code=409, content={"detail": DUPLICATE_LTD})
-    return load_asset(conn, c, asset_id)
+    detail = load_asset(conn, c, asset_id)
+    response.headers["ETag"] = etag(detail.record_version)
+    return detail
 
 
 # --- reading -------------------------------------------------------------------------
@@ -359,11 +530,11 @@ def current_title_id(conn: Connection, asset_id: uuid.UUID) -> uuid.UUID | None:
     """), {"a": asset_id}).scalar()
 
 
-def _ordered(conn: Connection, ids: list[uuid.UUID]) -> list[uuid.UUID]:
+def _ordered(conn: Connection, ids: list[uuid.UUID], status: str = "ACTIVE") -> list[uuid.UUID]:
     if not ids:
         return []
-    return conn.execute(text("SELECT id FROM asset.asset WHERE id = ANY(:i) ORDER BY created_at DESC"),
-                        {"i": ids}).scalars().all()
+    return conn.execute(text("SELECT id FROM asset.asset WHERE id = ANY(:i) AND status = :s ORDER BY created_at DESC"),
+                        {"i": ids, "s": status}).scalars().all()
 
 
 def _relationships(conn: Connection, asset_id: uuid.UUID, only: list[uuid.UUID] | None = None) -> list[a.Relationship]:
@@ -380,7 +551,9 @@ def _relationships(conn: Connection, asset_id: uuid.UUID, only: list[uuid.UUID] 
 
 def _summary_row(conn: Connection, asset_id: uuid.UUID):
     return conn.execute(text("""
-        SELECT x.id, x.asset_code, x.asset_type, x.nickname, x.onboarding_source, x.created_at, x.status,
+        SELECT x.id, x.asset_code, x.asset_type, x.nickname, x.onboarding_source, x.created_at, x.status, x.record_version,
+               x.frontage_m, x.depth_m, x.road_access, x.road_width_m, x.utility_electricity, x.utility_water,
+               x.utility_drainage, x.utility_internet, x.land_use,
                x.source_url, x.source_note,
                x.village_missing_reason, x.location_source, ST_Y(x.location) AS lat, ST_X(x.location) AS lon,
                t.ltd_number, lp.deed_area_sqm,
@@ -406,7 +579,7 @@ def _summary(conn: Connection, c: Caller, asset_id: uuid.UUID) -> a.AssetSummary
     return a.AssetSummary(
         id=r.id, asset_code=r.asset_code, asset_type=r.asset_type, nickname=r.nickname,
         onboarding_source=r.onboarding_source, created_at=r.created_at,
-        source_url=r.source_url, source_note=r.source_note,
+        source_url=r.source_url, source_note=r.source_note, status=r.status,
         ltd_display=display_ltd(r.ltd_number) if r.ltd_number else None, deed_area_sqm=r.deed_area_sqm,
         province=_unit(r.p_id, r.p_lo, r.p_en), district=_unit(r.d_id, r.d_lo, r.d_en),
         village=_unit(r.v_id, r.v_lo, r.v_en) if r.v_id else None,
@@ -439,6 +612,7 @@ def load_asset(conn: Connection, c: Caller, asset_id: uuid.UUID) -> a.AssetDetai
     title_id = current_title_id(conn, asset_id)
     return a.AssetDetail(**summary.model_dump(), point={"lat": r.lat, "lon": r.lon} if r.lat is not None else None,
                          location_source=r.location_source, village_missing_reason=r.village_missing_reason,
-                         status=r.status, relationships=_relationships(conn, asset_id),
+                         record_version=r.record_version,
+                         site_facts=a.SiteFacts(**{k: getattr(r, k) for k in a.SITE_FACTS}), relationships=_relationships(conn, asset_id),
                          title=load_title(conn, title_id) if title_id else None)
 

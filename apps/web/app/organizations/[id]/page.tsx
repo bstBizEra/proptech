@@ -1,17 +1,18 @@
 "use client";
 
-import type { ConfirmedLocation } from "@proptech/api-client";
-import { displayName, t, type MessageKey } from "@proptech/i18n";
+import { isoToDmy } from "@proptech/api-client";
+import { t, type MessageKey } from "@proptech/i18n";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 
+import { AddressCard } from "@/components/AddressCard";
 import { bff, errorKey, type ErrorKey } from "@/components/bff";
 import { Field, inputClass, Notice } from "@/components/Field";
+import { DateInput } from "@/components/DateInput";
 import { DocumentsPanel } from "@/components/DocumentsPanel";
-import { InvitationsPanel } from "@/components/InvitationsPanel";
+import { InvitationsPanel } from "@/components/company/InvitationsPanel";
 import { LoadFailed } from "@/components/LoadFailed";
-import { LocationPicker } from "@/components/LocationPicker";
-import type { Organization, Representative } from "@/components/orgTypes";
+import { ENTERPRISE_FORMS, type Organization, type Representative } from "@/components/orgTypes";
 import { useLang } from "@/components/useLang";
 
 export default function OrganizationPage() {
@@ -23,9 +24,7 @@ export default function OrganizationPage() {
   const [failed, setFailed] = useState<ErrorKey | null>(null);
   const [reps, setReps] = useState<Representative[]>([]);
   const [editing, setEditing] = useState(false);
-  const [draft, setDraft] = useState({ legal_name_en: "", tax_id: "" });
-  const [pickingAddress, setPickingAddress] = useState(false);
-  const [addressLine, setAddressLine] = useState("");
+  const [draft, setDraft] = useState<Draft>(toDraft(null));
   const [message, setMessage] = useState<{ kind: "error" | "ok"; key: MessageKey } | null>(null);
 
   const load = useCallback(async () => {
@@ -35,8 +34,7 @@ export default function OrganizationPage() {
       return;
     }
     setOrg(r.data);
-    setDraft({ legal_name_en: r.data.legal_name_en ?? "", tax_id: r.data.tax_id ?? "" });
-    setAddressLine(r.data.registered_address?.address_line ?? "");
+    setDraft(toDraft(r.data));
     const reps = await bff<Representative[]>(`organizations/${id}/representatives`);
     setFailed(reps.ok ? null : errorKey(reps.status, reps.data));
     if (reps.ok) setReps(reps.data);
@@ -44,27 +42,26 @@ export default function OrganizationPage() {
   useEffect(() => { void load(); }, [load]);
 
   const saveEdit = async () => {
-    const r = await bff<Organization>(`organizations/${id}`, { method: "PATCH",
-      body: { legal_name_en: draft.legal_name_en || null, tax_id: draft.tax_id || null } });
+    // Send only changed fields: the API refuses registration_number/enterprise_form keys once verified.
+    const before = toDraft(org);
+    const body = Object.fromEntries((Object.keys(draft) as (keyof Draft)[])
+      .filter((k) => draft[k] !== before[k]).map((k) => [k, draft[k] === "" ? null : draft[k]]));
+    if (Object.keys(body).length === 0) { setEditing(false); return; }
+    const r = await bff<Organization>(`organizations/${id}`, { method: "PATCH", body });
     if (r.ok) { setOrg(r.data); setEditing(false); setMessage({ kind: "ok", key: "saved" }); }
     else setMessage({ kind: "error", key: errorKey(r.status, r.data) });
   };
 
-  const saveAddress = useCallback(async (loc: ConfirmedLocation) => {
-    const r = await bff(`organizations/${id}/registered-address`, { method: "PUT", body: {
-      province_id: loc.province_id, district_id: loc.district_id, village_id: loc.village_id,
-      village_missing_reason: loc.village_missing_reason, address_line: addressLine || null,
-      point: loc.point, point_source: loc.point_source,
-    } });
-    if (r.ok) { setPickingAddress(false); setMessage({ kind: "ok", key: "saved" }); await load(); }
-    else setMessage({ kind: "error", key: errorKey(r.status, r.data) });
-  }, [id, addressLine, load]);
+  const addressSaved = useCallback(async (ok: boolean, error?: ErrorKey) => {
+    setMessage(ok ? { kind: "ok", key: "saved" } : { kind: "error", key: error! });
+    if (ok) await load();
+  }, [load]);
 
   if (notFound) return <main className="mx-auto max-w-3xl px-4 py-6"><Notice kind="error" testId="org-not-found">404</Notice></main>;
   if (!org) return <main className="mx-auto max-w-3xl px-4 py-6">
     {failed ? <LoadFailed lang={lang} error={failed} onRetry={() => void load()} testId="org-load-error" /> : m("loading")}</main>;
-  const addr = org.registered_address;
-  const name = (u: { name_lo: string | null; name_en: string | null }) => displayName(u, lang).text;
+  const locked = org.verification_level !== "BASIC"; // mirrors the API lock on registration details
+  const edit = (k: keyof Draft) => (e: { target: { value: string } }) => setDraft({ ...draft, [k]: e.target.value });
 
   return (
     <main className="mx-auto flex max-w-5xl flex-col gap-4 px-4 py-6">
@@ -78,6 +75,7 @@ export default function OrganizationPage() {
         <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 rounded-lg border border-[var(--pt-line)] bg-[var(--pt-surface)] p-4">
           <dt className="font-medium">{m("enterpriseForm")}</dt><dd>{m(`form_${org.enterprise_form}` as MessageKey)}</dd>
           <dt className="font-medium">{m("registrationNumber")}</dt><dd data-testid="org-reg">{org.registration_number}</dd>
+          <dt className="font-medium">{m("registrationDate")}</dt><dd data-testid="org-rdate">{org.registration_date ? isoToDmy(org.registration_date) : "—"}</dd>
           <dt className="font-medium">{m("taxId")}</dt><dd data-testid="org-tin">{org.tax_id ?? "—"}</dd>
           <dt className="font-medium">{m("verificationLevel")}</dt>
           <dd data-testid="org-level">{m(`level_${org.verification_level}` as MessageKey)}</dd>
@@ -92,13 +90,28 @@ export default function OrganizationPage() {
             </button>
           ) : (
             <form className="flex flex-col gap-3" onSubmit={(e) => { e.preventDefault(); void saveEdit(); }}>
+              <Field id="edit_lo" label={`${m("legalNameLo")} *`}>
+                <input id="edit_lo" required className={inputClass} value={draft.legal_name_lo} onChange={edit("legal_name_lo")} />
+              </Field>
               <Field id="edit_en" label={m("legalNameEn")}>
-                <input id="edit_en" className={inputClass} value={draft.legal_name_en}
-                  onChange={(e) => setDraft({ ...draft, legal_name_en: e.target.value })} />
+                <input id="edit_en" className={inputClass} value={draft.legal_name_en} onChange={edit("legal_name_en")} />
+              </Field>
+              <Field id="edit_form" label={`${m("enterpriseForm")} *`}>
+                <select id="edit_form" disabled={locked} className={inputClass} value={draft.enterprise_form} onChange={edit("enterprise_form")}>
+                  {ENTERPRISE_FORMS.map((f) => <option key={f} value={f}>{m(`form_${f}` as MessageKey)}</option>)}
+                </select>
+              </Field>
+              <Field id="edit_reg" label={`${m("registrationNumber")} *`}>
+                <input id="edit_reg" required disabled={locked} className={inputClass} value={draft.registration_number}
+                  onChange={edit("registration_number")} />
+              </Field>
+              {locked && <p className="text-sm text-[var(--pt-muted)]" data-testid="edit-locked">{m("errLocked")}</p>}
+              <Field id="edit_rdate" label={m("registrationDate")}>
+                <DateInput id="edit_rdate" value={draft.registration_date} invalidText={m("dateInvalid")}
+                  onChange={(iso) => setDraft({ ...draft, registration_date: iso })} />
               </Field>
               <Field id="edit_tin" label={m("taxId")}>
-                <input id="edit_tin" className={inputClass} value={draft.tax_id}
-                  onChange={(e) => setDraft({ ...draft, tax_id: e.target.value })} />
+                <input id="edit_tin" inputMode="numeric" className={inputClass} value={draft.tax_id} onChange={edit("tax_id")} />
               </Field>
               <div className="flex gap-2">
                 <button type="submit" className="rounded-md bg-[var(--pt-brand)] px-3 py-1.5 text-[var(--pt-brand-ink)]">{m("save")}</button>
@@ -116,27 +129,8 @@ export default function OrganizationPage() {
         </div>
       </section>
 
-      <section aria-labelledby="addr-h" className="flex flex-col gap-3 rounded-lg border border-[var(--pt-line)] bg-[var(--pt-surface)] p-4">
-        <h2 id="addr-h" className="font-semibold">{m("registeredAddress")}</h2>
-        {addr ? (
-          <p data-testid="org-address">
-            {addr.address_line ? `${addr.address_line}, ` : ""}
-            {addr.village ? `${name(addr.village)}, ` : ""}{name(addr.district)}, {name(addr.province)}
-          </p>
-        ) : <p className="text-[var(--pt-muted)]">{m("noAddress")}</p>}
-        {!pickingAddress ? (
-          <button type="button" onClick={() => setPickingAddress(true)} className="self-start rounded-md border border-[var(--pt-brand)] px-3 py-1.5 text-[var(--pt-brand)]">
-            {m("setAddress")}
-          </button>
-        ) : (
-          <>
-            <Field id="address_line" label={m("addressLine")}>
-              <input id="address_line" className={inputClass} value={addressLine} onChange={(e) => setAddressLine(e.target.value)} />
-            </Field>
-            <LocationPicker embedded onConfirm={saveAddress} />
-          </>
-        )}
-      </section>
+      <AddressCard lang={lang} title="registeredAddress" address={org.registered_address} testId="org-address"
+        putPath={`organizations/${id}/registered-address`} onResult={addressSaved} />
 
       <section className="grid gap-4 md:grid-cols-2">
         <DocumentsPanel subjectType="PARTY" subjectId={org.id} lang={lang} testId="org-docs"
@@ -150,4 +144,13 @@ export default function OrganizationPage() {
       <InvitationsPanel orgId={org.id} canManage={org.my_mandate.status === "VERIFIED"} lang={lang} />
     </main>
   );
+}
+
+type Draft = { legal_name_lo: string; legal_name_en: string; enterprise_form: string; registration_number: string;
+               registration_date: string; tax_id: string };
+
+function toDraft(o: Organization | null): Draft {
+  return { legal_name_lo: o?.legal_name_lo ?? "", legal_name_en: o?.legal_name_en ?? "",
+           enterprise_form: o?.enterprise_form ?? "", registration_number: o?.registration_number ?? "",
+           registration_date: o?.registration_date ?? "", tax_id: o?.tax_id ?? "" };
 }

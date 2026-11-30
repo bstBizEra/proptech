@@ -6,8 +6,8 @@
 import { t } from "@proptech/i18n";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react-native";
 
-import { ValuationPanel } from "../src/ValuationPanel";
-import { ValuationScreen } from "../src/ValuationScreen";
+import { ValuationPanel } from "../src/property/ValuationPanel";
+import { ValuationScreen } from "../src/property/ValuationScreen";
 
 jest.mock("../src/auth/AuthProvider", () => ({ useAuth: () => ({ status: "signedIn", getAccessToken: mockGetToken }) }));
 const mockGetToken = async () => "tok-1";
@@ -121,6 +121,14 @@ test("a refused request shows the reason and stays on the asset", async () => {
   await fireEvent.press(screen.getByTestId("request-valuation"));
   expect(await screen.findByTestId("valuation-error")).toHaveTextContent(part(lo("errNotEligible")));
   expect(mockRouter.push).not.toHaveBeenCalled();
+});
+
+test("on an archived asset the panel keeps the history but offers no new request (WP-0075)", async () => {
+  state.history = [summary("VAL-000001")];
+  await render(<ValuationPanel assetId={ASSET} lang="lo" readOnly />);
+  expect(await screen.findByTestId("valuation-VAL-000001")).toHaveTextContent(/1,089,000,000 LAK/);
+  expect(screen.queryByTestId("request-valuation")).toBeNull();
+  expect(screen.queryByTestId("crit-ROAD_ACCESS")).toBeNull();
 });
 
 test("history lists every earlier result with outcome and type, and opens one", async () => {

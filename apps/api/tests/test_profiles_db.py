@@ -18,7 +18,7 @@ if not DB_URL:
         raise RuntimeError("REQUIRE_DB=1 but TEST_DATABASE_URL is not set")
     pytest.skip("TEST_DATABASE_URL not set", allow_module_level=True)
 
-from proptech_api.customer.router import CURRENT_DOCUMENTS  # noqa: E402
+from proptech_api.identity.access import CURRENT_DOCUMENTS  # noqa: E402
 from proptech_api.reference.loaders import import_villages  # noqa: E402
 from tests.profiles_support import (  # noqa: E402,F401  (fixtures are used by name)
     FIXTURES, User, admin, audit, client, conn, engine, idp, noy, other, unit_ids,
@@ -30,7 +30,8 @@ from tests.profiles_support import (  # noqa: E402,F401  (fixtures are used by n
 def test_profile_requires_current_consents(noy) -> None:
     r = noy.put("/api/v1/profile", json={"name_lo": "ທົດສອບ"})
     assert r.status_code == 428 and set(r.json()["detail"]["documents"]) == {"TERMS", "PRIVACY"}
-    assert noy.post("/api/v1/consents", json={"document": "TERMS", "version": "OLD"}).status_code == 409
+    r = noy.post("/api/v1/consents", json={"document": "TERMS", "version": "OLD"})
+    assert r.status_code == 409 and r.json()["detail"]["code"] == "CONSENT_VERSION_OUTDATED"   # WP-0070
     noy.onboard()
     assert all(c["accepted"] for c in noy.get("/api/v1/consents").json())
 
@@ -42,6 +43,23 @@ def test_lao_name_round_trips_byte_exact_and_changes_are_audited(noy, conn) -> N
     assert noy.get("/api/v1/profile").json()["occupation"] == "ຊາວກະສິກອນ"
     assert audit(conn, "PERSON_PROFILE_CREATED") == 1 and audit(conn, "PERSON_PROFILE_UPDATED") == 1
     assert audit(conn, "CONSENT_ACCEPTED") == 2
+
+
+def test_a_save_keeps_the_fields_it_did_not_send(noy, conn) -> None:
+    """WP-0068 (gap G1): the web and phone forms send four fields; the other five must survive a save."""
+    noy.onboard(name_lo="ນາງ ນ້ອຍ")
+    full = {"name_lo": "ນາງ ນ້ອຍ", "date_of_birth": "1990-05-01", "nationality": "LA",
+            "id_document_type": "LAO_ID_CARD", "id_document_ref": "ID-1", "email": "noy@example.la"}
+    assert noy.put("/api/v1/profile", json=full).status_code == 200
+    form = {"name_lo": "ນາງ ນ້ອຍ ໃໝ່", "name_en": "Noy", "occupation": "ຄູ", "phone": "+856 20 1111 1111"}
+    after = noy.put("/api/v1/profile", json=form).json()
+    assert {k: after[k] for k in full} == {**full, "name_lo": "ນາງ ນ້ອຍ ໃໝ່"}
+    assert after["occupation"] == "ຄູ"
+    logged = conn.execute(text("""SELECT after FROM audit.audit_event WHERE action = 'PERSON_PROFILE_UPDATED'
+                                  ORDER BY occurred_at DESC LIMIT 1""")).scalar()
+    assert set(logged) == set(form)                                                       # only what changed hands
+    cleared = noy.put("/api/v1/profile", json={"name_lo": "ນາງ ນ້ອຍ ໃໝ່", "email": None}).json()
+    assert cleared["email"] is None and cleared["nationality"] == "LA"                    # explicit null clears
 
 
 @pytest.mark.parametrize("field", [{"verification_level": "ENHANCED_DUE_DILIGENCE"}, {"party_id": "x"}])
@@ -205,7 +223,7 @@ def test_registration_fields_lock_after_verification(noy, admin, conn) -> None:
 def test_concurrent_duplicate_registration_is_a_clean_409(noy, other, monkeypatch) -> None:
     """Two people register the same number at once: both pass the pre-check, the DB unique
     constraint decides, and the loser gets the normal 409 — not a 500."""
-    from proptech_api.customer import router as profiles
+    from proptech_api.company import router as profiles
     noy.onboard(); other.onboard(name_lo="ທ້າວ ສົມໃຈ")
     assert noy.create_org(reg="RACE-1").status_code == 201
     monkeypatch.setattr(profiles, "_duplicate", lambda *a, **k: False)  # simulate the lost race
@@ -224,8 +242,9 @@ def test_two_first_profile_saves_at_once_make_one_profile(engine) -> None:
     import time
     import uuid
 
-    from proptech_api.customer import schemas as s
-    from proptech_api.customer.router import Caller, put_profile
+    from proptech_api.profile import schemas as s
+    from proptech_api.identity.access import Caller
+    from proptech_api.profile.router import put_profile
     from proptech_api.identity.accounts import Account
     from proptech_api.identity.tokens import Principal
 

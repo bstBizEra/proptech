@@ -1,0 +1,78 @@
+{
+  "package": "BPP-UX-001",
+  "version": "v0.3.0-draft",
+  "files": [
+    {
+      "path": "README.md",
+      "sha256": "2c778e2ec149656095f0c5dbcb4252f57a9c4a641a4327744d1462885b9ea4b6"
+    },
+    {
+      "path": "assets/design-tokens.json",
+      "sha256": "2ac995782a998494cf9e294ffd601f0ae0b6f15bd0db6c91cc56449726bfaf2e"
+    },
+    {
+      "path": "assets/screen-registry.json",
+      "sha256": "e79ae02c2b0da95a9c089dac833dc460759f67020ae45589092bdd07ab63aa0f"
+    },
+    {
+      "path": "baseline/BizProp_BPP-SDD-001_v0.2.0-draft.zip",
+      "sha256": "88a7c1983e928d82107c987a33f3f18307e73fbe6fc1062cb8bae81d2d32ef95"
+    },
+    {
+      "path": "docs/DESIGN_SYSTEM.md",
+      "sha256": "cde8328372a111b1b48b384047e946d2d938b85819a96e136ec62d37c13333ea"
+    },
+    {
+      "path": "docs/GIS_MAP_UX.md",
+      "sha256": "f44a5736d66238c73361de5d2461364946e62ed5d34375decdc389408c3f3d37"
+    },
+    {
+      "path": "docs/INFORMATION_ARCHITECTURE.md",
+      "sha256": "04fef33b722d1da73b575ecf0d3e09ae9c176e076f92bd26ef0b65d99e8da0aa"
+    },
+    {
+      "path": "docs/LOCALIZATION.md",
+      "sha256": "da47e448c99e5fc79d45f082e89eafa5c53c34109c3bdd03cf763d0502ead1fb"
+    },
+    {
+      "path": "docs/MOBILE_FIELD_SURVEY.md",
+      "sha256": "bbee0dd16a7aef4bdeb61e11c309359403d8e42ff4cd319bb2c757e219a164fd"
+    },
+    {
+      "path": "docs/PDF_REPORT_DESIGN.md",
+      "sha256": "fd0b101f7916e59dc27c977be6edf3d9fc672146ab7648696e7f7e52c5d0fc94"
+    },
+    {
+      "path": "docs/PROPERTY_360_UX.md",
+      "sha256": "675fa486d26d969672bc233f0d13ea83106b60c069f225a5401a288e430f256b"
+    },
+    {
+      "path": "docs/PUBLIC_PORTAL.md",
+      "sha256": "d3ee87c2197a9eeb0849366494bc0635a232e95503566cb6b8b6db3703f9007b"
+    },
+    {
+      "path": "docs/PUBLIC_PROPERTY_PROFILE.md",
+      "sha256": "4bc15c39209c312595eb6868d49931fafa10dd555177b5986f6439a715d50ca6"
+    },
+    {
+      "path": "docs/SCREEN_REGISTRY.md",
+      "sha256": "d27c121f7e28ee55e69d7136db3a1e3e2c76cb6a2be8be9bb83a76a976c5f5dc"
+    },
+    {
+      "path": "docs/USER_JOURNEYS.md",
+      "sha256": "aed22a4c34a1329744992510e8d888975f6034784bca621120beb6c06b5137ab"
+    },
+    {
+      "path": "docs/USER_PERSONAS.md",
+      "sha256": "fe1837779392e95e934f303af26721ff00dfd1e24c65018ab840d9254e8b8e7f"
+    },
+    {
+      "path": "docs/WORKSPACE_DASHBOARD.md",
+      "sha256": "42d6981b0b21eb16e81d7fc243f236e19f725c1c1274251694152c5ccd21a73b"
+    },
+    {
+      "path": "docs/WORKSPACE_ONBOARDING.md",
+      "sha256": "18aea6b6c4251ec3eb27accc5ce757080bbb0b5da59012a21bface1f478cfad7"
+    }
+  ]
+}

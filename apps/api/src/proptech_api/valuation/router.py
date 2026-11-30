@@ -29,10 +29,10 @@ from pydantic import BaseModel
 from sqlalchemy import Connection, text
 from sqlalchemy.exc import IntegrityError
 
-from proptech_api.asset.router import current_title_id, my_parties, related_asset_ids
-from proptech_api.customer.invitations import ALPHABET
-from proptech_api.customer.router import Caller, _require_consents, _require_valuer, caller, transaction
-from proptech_api.customer.schemas import Strict
+from proptech_api.asset.router import current_title_id, my_parties, related_asset_ids, require_active
+from proptech_api.shared_kernel.codes import ALPHABET
+from proptech_api.identity.access import Caller, _require_consents, _require_valuer, caller, transaction
+from proptech_api.shared_kernel.schemas import Strict
 from proptech_api.reference.db import get_connection
 from proptech_api.reference.router import poi_proximity
 from proptech_api.valuation.market import Currency, store_dataset, zone_market
@@ -244,6 +244,7 @@ def request_valuation(asset_id: uuid.UUID, body: EvaluationIn, c: Caller = Depen
     with transaction(conn):
         _require_consents(conn, c)
         eligible, blocked = _eligibility(conn, c, asset_id)
+        require_active(conn, asset_id)                     # WP-0062: no new valuation of an archived asset
         if body.party_id not in {p.party_id for p in eligible}:
             missing = next((p.missing for p in blocked if p.party_id == body.party_id), ["NOT_A_VERIFIED_PARTY"])
             raise HTTPException(status_code=409, detail={"code": NOT_ELIGIBLE, "missing": missing,
@@ -325,7 +326,8 @@ def request_valuation(asset_id: uuid.UUID, body: EvaluationIn, c: Caller = Depen
                     RETURNING id
                 """), record).scalar_one()
         except IntegrityError:
-            raise HTTPException(status_code=409, detail="another valuation of this asset was just issued; reload and retry")
+            raise HTTPException(status_code=409, detail={"code": "VALUATION_SUPERSEDED",
+                                "detail": "another valuation of this asset was just issued; reload and retry"})
         c.audit(conn, "VALUATION_REQUESTED", "evaluation", eid,
                 after={"asset_id": str(asset_id), "party_id": str(body.party_id), "outcome": record["outcome"],
                        "review_reason": review_reason, "result_digest": record["result_digest"]})

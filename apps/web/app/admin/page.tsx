@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 
 import { bff, errorKey, type ErrorKey } from "@/components/bff";
-import { AdminAssetClaims } from "@/components/AdminAssetClaims";
+import { AdminAssetClaims } from "@/components/property/AdminAssetClaims";
 import { AdminContact } from "@/components/AdminContact";
 import { AdminReferenceData } from "@/components/AdminReferenceData";
 import { AdminStaffRoles } from "@/components/AdminStaffRoles";
@@ -75,8 +75,9 @@ export default function AdminPage() {
       </header>
       {message && <Notice kind={message.kind} testId="admin-message">{m(message.key)}</Notice>}
 
+      <h2 className="mt-2 border-b border-[var(--pt-line)] pb-1 text-xl font-semibold">{m("navGroupCompany")}</h2>
       <section aria-labelledby="q-mandates" className="flex flex-col gap-3">
-        <h2 id="q-mandates" className="text-lg font-semibold">{m("queueMandates")} {mandates && `(${mandates.length})`}</h2>
+        <h3 id="q-mandates" className="text-lg font-semibold">{m("queueMandates")} {mandates && `(${mandates.length})`}</h3>
         {mandatesFailed && <LoadFailed lang={lang} error={mandatesFailed} onRetry={() => void load()} testId="mandates-load-error" />}
         {mandates?.length === 0 && <p className="text-[var(--pt-muted)]">{m("queueEmpty")}</p>}
         <ul className="flex flex-col gap-3" data-testid="queue-mandates">
@@ -107,7 +108,7 @@ export default function AdminPage() {
       </section>
 
       <section aria-labelledby="q-orgs" className="flex flex-col gap-3">
-        <h2 id="q-orgs" className="text-lg font-semibold">{m("queueOrganizations")} {orgs && `(${orgs.length})`}</h2>
+        <h3 id="q-orgs" className="text-lg font-semibold">{m("queueOrganizations")} {orgs && `(${orgs.length})`}</h3>
         {orgsFailed && <LoadFailed lang={lang} error={orgsFailed} onRetry={() => void load()} testId="orgs-load-error" />}
         {orgs?.length === 0 && <p className="text-[var(--pt-muted)]">{m("queueEmpty")}</p>}
         <ul className="flex flex-col gap-3" data-testid="queue-organizations">
@@ -143,8 +144,10 @@ export default function AdminPage() {
         </ul>
       </section>
 
+      <h2 className="mt-2 border-b border-[var(--pt-line)] pb-1 text-xl font-semibold">{m("navGroupProperty")}</h2>
       <AdminAssetClaims lang={lang} onMessage={setMessage} />
       <AdminAssetClaims lang={lang} onMessage={setMessage} status="REQUESTED" />
+      <h2 className="mt-2 border-b border-[var(--pt-line)] pb-1 text-xl font-semibold">{m("adminGroupPlatform")}</h2>
       <AdminStaffRoles lang={lang} onMessage={setMessage} />
       <AdminContact lang={lang} onMessage={setMessage} />
       <AdminReferenceData lang={lang} onMessage={setMessage} />

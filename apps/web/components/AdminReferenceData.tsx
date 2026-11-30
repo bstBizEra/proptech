@@ -78,7 +78,7 @@ export function AdminReferenceData({ lang, onMessage }: { lang: Lang; onMessage:
 
   return (
     <section aria-labelledby="q-reference" className="flex flex-col gap-3" data-testid="reference-data">
-      <h2 id="q-reference" className="text-lg font-semibold">{m("refTitle")}</h2>
+      <h3 id="q-reference" className="text-lg font-semibold">{m("refTitle")}</h3>
       <p className="text-sm text-[var(--pt-muted)]">{m("refNote")}</p>
       <VillageSearch lang={lang} onMessage={onMessage} onChanged={changed} />
       <div className="flex flex-wrap gap-3">
@@ -103,7 +103,7 @@ export function AdminReferenceData({ lang, onMessage }: { lang: Lang; onMessage:
 
       {district && villages && (
         <div className="flex flex-col gap-3" data-testid="ref-villages">
-          <h3 className="font-semibold">{m("refVillages")}</h3>
+          <h4 className="font-semibold">{m("refVillages")}</h4>
           <div role="tablist" aria-label={m("refVillages")} className="flex flex-wrap gap-2">
             {TABS.map((x) => (
               <button key={x} type="button" role="tab" aria-selected={tab === x} data-testid={`ref-tab-${x}`}

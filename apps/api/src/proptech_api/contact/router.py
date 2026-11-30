@@ -22,8 +22,8 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
 from sqlalchemy import Connection, text
 
-from proptech_api.customer.router import Caller, _require_admin, caller, transaction
-from proptech_api.customer.schemas import Strict
+from proptech_api.identity.access import Caller, _require_admin, caller, transaction
+from proptech_api.shared_kernel.schemas import Strict
 from proptech_api.identity.accounts import write_audit
 from proptech_api.contact.purge import purge_expired
 from proptech_api.notifications.outbox import notify
@@ -98,7 +98,7 @@ def send_enquiry(body: EnquiryIn, request: Request, conn: Connection = Depends(g
         return EnquiryReceived()    # a bot filled the hidden field: accept quietly, keep nothing
     name, reach, message = body.name.strip(), body.reach.strip(), body.message.strip()
     if not name or len(reach) < 3 or len(message) < 10:
-        raise HTTPException(status_code=422, detail={"code": "EMPTY", "detail": "name, reach and message are required"})
+        raise HTTPException(status_code=422, detail={"code": "FIELDS_REQUIRED", "detail": "name, reach and message are required"})
     if not _allow_source(_source(request)):
         raise HTTPException(status_code=429, detail={"code": "TOO_MANY", "detail": "too many messages; try again later"})
     with transaction(conn):

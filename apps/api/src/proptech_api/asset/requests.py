@@ -18,18 +18,24 @@ from datetime import datetime
 from fastapi import APIRouter, Depends, HTTPException, Response
 from pydantic import BaseModel
 from sqlalchemy import Connection, text
+from sqlalchemy.exc import IntegrityError
 
 from proptech_api.asset import schemas as a
 from proptech_api.asset.domain import display_ltd
 from proptech_api.asset.router import _ltd_or_422, _require_holder, my_parties
-from proptech_api.customer.router import Caller, _require_consents, caller, transaction
-from proptech_api.customer.schemas import Strict
+from proptech_api.identity.access import Caller, _require_consents, caller, transaction
+from proptech_api.shared_kernel.schemas import Strict
 from proptech_api.reference.db import get_connection
 
 router = APIRouter(prefix="/api/v1", tags=["asset-requests"])
 
 REQUESTS_PER_HOUR = 5
 NO_SUCH_TITLE = {"code": "NO_SUCH_TITLE", "detail": "No deed with this number is registered on BizProp+; register the asset instead."}
+# WP-0069 (gap G3): the deed is on an archived asset, which nobody may join (WP-0062) and which registration refuses
+# as a duplicate; a reviewer has to sort it out, so the answer ends at support instead of sending the person back.
+TITLE_ARCHIVED = {"code": "TITLE_ARCHIVED", "detail": "This deed is on an archived record on BizProp+; contact support "
+                  "with your deed so a reviewer can help."}
+ALREADY_LINKED = {"code": "ALREADY_LINKED", "detail": "you already have a request or a relationship for this deed"}
 
 
 class ClaimRequestIn(Strict):
@@ -69,7 +75,8 @@ def _my_requests(conn: Connection, account_id: uuid.UUID, only: uuid.UUID | None
                          asset_id=r.asset_id if r.status == "VERIFIED" else None) for r in rows]
 
 
-@router.post("/asset-claims", response_model=ClaimRequest, status_code=201)
+@router.post("/asset-claims", response_model=ClaimRequest, status_code=201,
+             responses={404: {"description": "NO_SUCH_TITLE"}, 409: {"description": "TITLE_ARCHIVED or ALREADY_LINKED"}})
 def request_link(body: ClaimRequestIn, c: Caller = Depends(caller), conn: Connection = Depends(get_connection)):
     if c.account.status != "ACTIVE":
         raise HTTPException(status_code=403, detail="verify your email or phone before requesting access to an asset")
@@ -83,28 +90,40 @@ def request_link(body: ClaimRequestIn, c: Caller = Depends(caller), conn: Connec
                               {"a": c.account.id}).scalar()
         if recent >= REQUESTS_PER_HOUR:
             raise HTTPException(status_code=429, detail="too many requests; try again later")
-        asset_id = conn.execute(text("""
-            SELECT ap.asset_id FROM registry.land_title t
+        match = conn.execute(text("""
+            SELECT ap.asset_id, x.status FROM registry.land_title t
             JOIN asset.asset_parcel ap ON ap.parcel_id = t.parcel_id AND ap.relationship = 'PRIMARY' AND ap.effective_to IS NULL
-            JOIN asset.asset x ON x.id = ap.asset_id AND x.status = 'ACTIVE'
-            WHERE t.ltd_number = :l AND t.record_status = 'CURRENT' ORDER BY x.created_at LIMIT 1
-        """), {"l": ltd}).scalar()
-        c.audit(conn, "ASSET_LINK_REQUESTED", "asset", asset_id,
+            JOIN asset.asset x ON x.id = ap.asset_id
+            WHERE t.ltd_number = :l AND t.record_status = 'CURRENT' ORDER BY x.status = 'ACTIVE' DESC, x.created_at LIMIT 1
+        """), {"l": ltd}).first()
+        archived = match is not None and match.status != "ACTIVE"
+        asset_id = match.asset_id if match and not archived else None
+        c.audit(conn, "ASSET_LINK_REQUESTED", "asset", match.asset_id if match else None,
                 after={"ltd_number": ltd, "party_id": str(body.holder_party_id), "role": body.my_role,
-                       "matched": asset_id is not None})
+                       "matched": asset_id is not None, "archived": archived})
+    if archived:
+        raise HTTPException(status_code=409, detail=TITLE_ARCHIVED)
     if asset_id is None:
         raise HTTPException(status_code=404, detail=NO_SUCH_TITLE)
     with transaction(conn):
+        # WP-0073: the asset may have been archived since the first transaction; hold it until the insert commits.
+        if conn.execute(text("SELECT status FROM asset.asset WHERE id = :a FOR SHARE"), {"a": asset_id}).scalar() != "ACTIVE":
+            raise HTTPException(status_code=409, detail=TITLE_ARCHIVED)
         live = conn.execute(text("""SELECT 1 FROM asset.party_relationship WHERE asset_id = :a AND party_id = :p
                                     AND status IN ('REQUESTED', 'CLAIMED', 'VERIFIED')"""),
                             {"a": asset_id, "p": body.holder_party_id}).first()
         if live:
-            raise HTTPException(status_code=409, detail={"code": "ALREADY_LINKED",
-                                "detail": "you already have a request or a relationship for this deed"})
-        rel = conn.execute(text("""
-            INSERT INTO asset.party_relationship (asset_id, party_id, role, status, origin, created_by_account)
-            VALUES (:a, :p, :r, 'REQUESTED', 'CLAIM_EXISTING', :acct) RETURNING id
-        """), {"a": asset_id, "p": body.holder_party_id, "r": body.my_role, "acct": c.account.id}).scalar()
+            raise HTTPException(status_code=409, detail=ALREADY_LINKED)
+        try:
+            rel = conn.execute(text("""
+                INSERT INTO asset.party_relationship (asset_id, party_id, role, status, origin, created_by_account)
+                VALUES (:a, :p, :r, 'REQUESTED', 'CLAIM_EXISTING', :acct) RETURNING id
+            """), {"a": asset_id, "p": body.holder_party_id, "r": body.my_role, "acct": c.account.id}).scalar()
+        except IntegrityError as exc:
+            # WP-0074: another account of this party inserted after our check; the index answers for both.
+            if exc.orig.diag.constraint_name != "asset_relationship_live_once":
+                raise
+            raise HTTPException(status_code=409, detail=ALREADY_LINKED) from exc
         c.audit(conn, "ASSET_RELATIONSHIP_REQUESTED", "asset_relationship", rel,
                 after={"asset_id": str(asset_id), "party_id": str(body.holder_party_id), "role": body.my_role,
                        "status": "REQUESTED"})

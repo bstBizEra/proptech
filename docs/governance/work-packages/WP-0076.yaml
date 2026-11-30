@@ -1,0 +1,46 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0076
+stage: 8
+objective: "WP-0071 finding P2 (a link request saved on an asset archived between request_link's two transactions) is proven fixed on real PostgreSQL, not only in the TLA+ model."
+outcome: "test_a_request_does_not_land_on_an_asset_archived_while_it_was_made pauses request_link after its first transaction read the asset as ACTIVE, lets the owner archive it, and requires 409 TITLE_ARCHIVED with no request left. It runs in the CI database job with the other race tests, and the verify-claim-archive skill records it."
+problem: "P1 and P3 have live race tests; P2 was covered only by the TLA+ model, so a later change to request_link's second transaction could bring the race back without any test failing."
+scope:
+  in:
+    - "apps/api/tests/test_claim_archive_race_db.py: the P2 race test; module docstring lists P1-P3 and corrects the P3 line (two representatives of one company)"
+    - ".claude/skills/verify-claim-archive/SKILL.md: P2 has a live test"
+  out:
+    - "Product code changes (P2 was fixed in WP-0073)"
+requirements:
+  - "WP-0062 archived assets refuse new relationships; WP-0069 TITLE_ARCHIVED; WP-0071 finding P2; WP-0073 fix"
+risks:
+  - "RISK: the test pauses request_link at its ASSET_LINK_REQUESTED audit, which runs after the status read in its first transaction; if that audit moves before the read, the test would pause too early and should be adjusted"
+authority:
+  risk_class: R1
+  grant: "Operator request 2026-11-30 in this session: 'Start a Work Package for a live P2 test'. Test and docs only. Reversible: git revert."
+  protected_surfaces_touched: []
+roles:
+  proposer: "Planning Agent (this runtime), from the WP-0074 open item"
+  implementer: "Implementation Agent (this runtime)"
+  reviewer: "Deterministic gates: the test passes on the code and fails with the WP-0073 re-check removed; race and CI-suite tests pass"
+  verifier: "CI on the pushed revision (all jobs)"
+  conflict_analysis: "Single runtime; a test-only change verified against a deliberately broken scratch copy."
+dependencies:
+  - ref: "WP-0074 (PR #26: fresh database per race test) merged as 4928517"
+    status: MET
+budget:
+  timebox: "one round"
+  retry_limit: 2
+  circuit_breaker: "If the test cannot be made to fail with the fix removed, stop: it does not test P2"
+acceptance_criteria:
+  - "The P2 race test passes on the code"
+  - "With request_link's WP-0073 FOR SHARE re-check removed, the same test fails because a REQUESTED row lands on the archived asset"
+  - "All race tests and test_ci_db_suite pass; all CI jobs green on the pushed revision"
+evidence_obligations:
+  - "With the re-check removed (scratch, reverted): 'AssertionError: a request landed on the archived asset: ['REQUESTED']; request_link answered 201'. On the code: PASSED"
+  - "Closure 2026-12-01: delivered in PR #29, merged into main as 8f278f8 (merge commit) by the operator's instruction, pinned to head 302fcb1; CI all five jobs green on 302fcb1 (run 46468224097), where the database job ran the new test. All three WP-0071 findings now have live PostgreSQL race tests"
+rollback: "git revert of the WP-0076 commit"
+completion_conditions:
+  - "Acceptance criteria pass on the pushed revision with all CI jobs green"
+invalidation_conditions:
+  - "request_link is restructured into a single transaction (then the race no longer exists and the test can be simplified)"
+status: DONE

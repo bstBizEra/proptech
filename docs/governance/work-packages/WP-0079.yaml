@@ -1,0 +1,53 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0079
+stage: 6
+objective: "bProp+ has its first written threat model: every surface built today, each threat with its asset, actor, entry point, the control that exists, the file and test that prove it, the residual risk, and either a recorded acceptance or a follow-up candidate."
+outcome: "docs/security/threat-model.md covers sign-in and the BFF, deeds and duplicate checks, documents, deed OCR, the Maps link reader, valuations and the valuer desk, the admin desk, the public site and contact form, push, cross-cutting controls, the SDD's 15 threats, and a forward section for sharing (U5). Every row cites a path or says UNVERIFIED."
+problem: "Gap analysis BPP-SDD-001 (WP-0077) section 4 candidate 1: no threat model exists, the two fail-open document cases and the missing database roles, MFA and backups are not recorded in one place, and sharing (U5) needs a threat model before it starts."
+scope:
+  in:
+    - "docs/security/threat-model.md (new)"
+    - "docs/governance/work-packages/WP-0079.yaml (this file)"
+  out:
+    - "Any code, test, migration, CI or configuration change: defects found are recorded as follow-up candidates FU-1..FU-11 in the document, not fixed"
+    - "docs/backlog/BPP-SDD-001-gap-analysis.md, docs/prd/rtm.md, AGENTS.md, .github/workflows/ci.yml"
+    - "The other gap documents (WP-0080..WP-0083)"
+requirements:
+  - "Gap analysis BPP-SDD-001 section 2.10 and section 4 candidate 1; decisions D-3, D-5, D-6, D-12"
+  - "AGENTS.md Stage 6 (threat model and residual-risk register)"
+  - "ADR-0002 single-tenant pilot (governs over the SDD's tenant threats)"
+risks:
+  - "RISK: a cited test is renamed later and the row goes stale; the document names tests by file and function so a grep finds the break"
+  - "RISK: DB, S3 and ClamAV tests were not run locally (no TEST_DATABASE_URL; the local development database was deliberately not used); their proof is this PR's CI run"
+authority:
+  risk_class: R0
+  grant: "Operator request 2026-12-01 to run the five gap documents of WP-0077 section 4 in parallel sessions; this session holds candidate 1. Documentation only, no runtime effect. Reversible: git revert."
+  protected_surfaces_touched: []
+roles:
+  proposer: "Planning Agent (coordinating session), from WP-0077 section 4"
+  implementer: "Security and Privacy Agent (this runtime)"
+  reviewer: "Coordinating session reviews the PR; operator merges"
+  verifier: "CI on the pushed revision (all jobs), which runs every cited DB, S3, ClamAV and web test"
+  conflict_analysis: "Single runtime writes the document; review and merge are by other parties. No code changes, so no self-verification of code."
+dependencies:
+  - ref: "WP-0077 (PR #31: BPP-SDD-001 import and gap analysis)"
+    status: PENDING
+budget:
+  timebox: "one round"
+  retry_limit: 2
+  circuit_breaker: "If a control cannot be confirmed in code or by a test, the row says UNVERIFIED instead of guessing"
+acceptance_criteria:
+  - "Every surface named in the brief has a section; the planned sharing surface has a forward section"
+  - "Every threat row names asset, actor, entry point, control with file, proof (test or code or UNVERIFIED), residual risk and disposition"
+  - "The two fail-open cases, missing database roles, missing MFA and missing backups appear with follow-up candidates"
+  - "WP admission passes; all CI jobs green on the pushed revision"
+evidence_obligations:
+  - "Local run at base 8f278f8: uv run --offline pytest tests/test_deed_ocr.py tests/test_maps_link.py tests/test_identity_tokens.py tests/test_request_log.py tests/test_evidence_metadata.py tests/test_evidence_integration.py -> 63 passed, 9 skipped (need DB, S3, clamd)"
+  - "CI run on the PR head (db-tests, clients, web-e2e) for the remaining cited tests"
+rollback: "git revert of the WP-0079 commit"
+completion_conditions:
+  - "Acceptance criteria met on the pushed revision and the PR merged by the operator"
+invalidation_conditions:
+  - "A cited control or test is removed or renamed without the document being updated"
+  - "The operator decides D-1 (tenancy) away from ADR-0002, which reopens D-2 and section 11"
+status: IN_PROGRESS

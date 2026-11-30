@@ -17,6 +17,8 @@ export type Me = components["schemas"]["Me"];
 export type ConsentStatus = components["schemas"]["ConsentStatus"];
 export type Person = components["schemas"]["Person"];
 export type PersonIn = components["schemas"]["PersonIn"];
+export type Address = components["schemas"]["Address"];
+export type AddressIn = components["schemas"]["AddressIn"];
 export type Organization = components["schemas"]["Organization"];
 export type OrganizationIn = components["schemas"]["OrganizationIn"];
 export type OrganizationSummary = components["schemas"]["OrganizationSummary"];
@@ -27,6 +29,8 @@ export type AssetIn = components["schemas"]["AssetIn"];
 export type TitleIn = components["schemas"]["TitleIn"];
 export type AssetSummary = components["schemas"]["AssetSummary"];
 export type AssetDetail = components["schemas"]["AssetDetail"];
+export type Building = components["schemas"]["Building"];
+export type BuildingIn = components["schemas"]["BuildingIn"];
 export type Title = components["schemas"]["Title"];
 export type AdminTitle = components["schemas"]["AdminTitle"];
 export type AssetClaim = components["schemas"]["AssetClaim"];
@@ -107,12 +111,14 @@ export type ErrorKey =
   | "errTooMany" | "errInvalidCode" | "errAlreadyMember" | "errConflictOfInterest" | "errStale"
   | "invitationOnlyVerified" | "networkError" | "signInRequired"
   | "errUnsupportedFile" | "errFileTooLarge" | "errMalware" | "errNotScanned" | "errNotCitable" | "errStorage" | "errTimeout"
-  | "errTitleTaken" | "errInvalidLtd" | "errTitleLocked" | "errOwnershipNeedsDocument" | "errNoSuchTitle"
+  | "errTitleTaken" | "errInvalidLtd" | "errTitleLocked" | "errOwnershipNeedsDocument" | "errNoSuchTitle" | "errTitleArchived"
   | "errAlreadyLinked" | "errNotEligible" | "errMakerChecker" | "errPriceNeedsDocument" | "errListingNotRedacted"
   | "errProposalPending" | "errReviewNeedsDocument" | "errBuildingValueMismatch" | "errCaseClosed"
   | "errSelfGrant" | "errGrantOpen" | "errAccountNotReady"
   | "errUnitRetired" | "errVillageExists" | "errRetireBeforeStart" | "errLocationVillagesOnly" | "errBusy"
-  | "errMapsLink" | "errMapsLinkDown" | "errOcrDown";
+  | "errMapsLink" | "errMapsLinkDown" | "errOcrDown" | "errVersionConflict" | "errAssetArchived" | "errOpenValuation" | "errNoBuildingsOnLand" | "errOwnersOnly" | "errHasBuildings"
+  | "errAccountSuspended" | "errCompanyRepNotVerified" | "errRelatedToAsset" | "errValuationSuperseded"
+  | "errConsentOutdated" | "errNotArchived" | "errTypeNotAllowed" | "errEmptyFile" | "errCriteriaIncomplete";
 
 /** Map an API refusal (status + parsed body) to the message the user should see. */
 export function errorKey(status: number | undefined, data: unknown): ErrorKey {
@@ -136,6 +142,7 @@ export function errorKey(status: number | undefined, data: unknown): ErrorKey {
   if (code === "TITLE_LOCKED") return "errTitleLocked";
   if (code === "OWNERSHIP_NEEDS_DOCUMENTS") return "errOwnershipNeedsDocument";
   if (code === "NO_SUCH_TITLE") return "errNoSuchTitle";
+  if (code === "TITLE_ARCHIVED") return "errTitleArchived";
   if (code === "ALREADY_LINKED") return "errAlreadyLinked";
   if (code === "NOT_ELIGIBLE") return "errNotEligible";
   if (code === "MAKER_CHECKER") return "errMakerChecker";
@@ -153,6 +160,24 @@ export function errorKey(status: number | undefined, data: unknown): ErrorKey {
   if (code === "RETIRE_BEFORE_START") return "errRetireBeforeStart";
   if (code === "LOCATION_VILLAGES_ONLY") return "errLocationVillagesOnly";
   if (code === "ALREADY_DECIDED" || code === "NOT_ACTIVE") return "errStale";
+  // WP-0062: someone saved after this client read the record (412), or an old client sent no version (428).
+  if (code === "ASSET_VERSION_CONFLICT" || code === "ASSET_VERSION_REQUIRED") return "errVersionConflict";
+  // WP-0070 (gap G5): each refusal gets its own message instead of a neighbour's or "network error".
+  if (code === "ASSET_NOT_ARCHIVED") return "errNotArchived";
+  if (code === "ACCOUNT_SUSPENDED") return "errAccountSuspended";
+  if (code === "COMPANY_REP_NOT_VERIFIED") return "errCompanyRepNotVerified";
+  if (code === "INVITE_NEEDS_VERIFIED_REP") return "invitationOnlyVerified";
+  if (code === "RELATED_TO_ASSET") return "errRelatedToAsset";
+  if (code === "VALUATION_SUPERSEDED") return "errValuationSuperseded";
+  if (code === "CONSENT_VERSION_OUTDATED") return "errConsentOutdated";
+  if (code === "TYPE_NOT_ALLOWED") return "errTypeNotAllowed";
+  if (code === "EMPTY") return "errEmptyFile";
+  if (code === "CRITERIA_INCOMPLETE") return "errCriteriaIncomplete";
+  if (code === "ASSET_ARCHIVED") return "errAssetArchived";
+  if (code === "ASSET_HAS_OPEN_VALUATION") return "errOpenValuation";
+  if (code === "ASSET_TYPE_HAS_NO_BUILDINGS") return "errNoBuildingsOnLand";
+  if (code === "OWNERS_ONLY") return "errOwnersOnly";
+  if (code === "ASSET_HAS_BUILDINGS") return "errHasBuildings";
   if (status === 428) return "errNeedConsent";
   if (status === 429) return "errTooMany";
   if (status === 404 && code === "INVALID_INVITATION") return "errInvalidCode";
@@ -181,20 +206,37 @@ const TRANSIENT = new Set([500, 502, 503, 504]);
  * dropped mobile connection, surfaces as a rejected fetch or a proxy 5xx; one bad moment must not leave a picker
  * empty. Only GET is retried (safe to repeat), at most `attempts` times with growing pauses; any other answer,
  * including 4xx refusals, is returned at once.
+ *
+ * Each GET attempt also gets `timeoutMs` to answer (WP-0066). A request whose answer never comes (a pooled
+ * connection the network dropped silently: the API never saw the request) would otherwise wait for ever and leave
+ * the screen on "Locating…"; it is aborted and retried like one that failed. A caller's own abort is not retried.
  */
 export function retryingFetch(fetchImpl: typeof fetch, delaysMs: readonly number[] = [250, 750],
-                              sleep: (ms: number) => Promise<void> = (ms) => new Promise((r) => setTimeout(r, ms))): typeof fetch {
+                              sleep: (ms: number) => Promise<void> = (ms) => new Promise((r) => setTimeout(r, ms)),
+                              timeoutMs = 10_000): typeof fetch {
   return async (input, init) => {
     const method = (init?.method ?? (input instanceof Request ? input.method : "GET")).toUpperCase();
-    const again = () => fetchImpl(input instanceof Request ? input.clone() : input, init);
     if (method !== "GET") return fetchImpl(input, init);
+    const caller = init?.signal ?? (input instanceof Request ? input.signal : undefined);
+    const again = async () => {
+      const timer = new AbortController();
+      const onAbort = () => timer.abort();
+      caller?.addEventListener("abort", onAbort);
+      const handle = setTimeout(onAbort, timeoutMs);
+      try {
+        return await fetchImpl(input instanceof Request ? input.clone() : input, { ...init, signal: timer.signal });
+      } finally {
+        clearTimeout(handle);
+        caller?.removeEventListener("abort", onAbort);
+      }
+    };
     for (let attempt = 0; ; attempt++) {
       const last = attempt >= delaysMs.length;
       try {
         const response = await again();
         if (last || !TRANSIENT.has(response.status)) return response;
       } catch (e) {
-        if (last) throw e;
+        if (last || caller?.aborted) throw e;
       }
       await sleep(delaysMs[attempt] ?? 0);
     }
@@ -261,14 +303,13 @@ export function createAccountApi(
 
 export type AccountApi = ReturnType<typeof createAccountApi>;
 
-/** Profiles, companies and representative invitations for native clients (bearer token). */
-export function createCustomerApi(
+/** User Profile area (WP-0065): consents and the personal profile, for native clients (bearer token). */
+export function createProfileApi(
   baseUrl: string,
   getAccessToken: () => Promise<string | null>,
   fetchImpl: typeof fetch = globalThis.fetch,
 ) {
   const client = authedClient(baseUrl, getAccessToken, fetchImpl);
-  const org = (id: string) => ({ params: { path: { org_id: id } } });
   return {
     consents: () => run(client.GET("/api/v1/consents")),
     acceptConsent: (document: "TERMS" | "PRIVACY", version: string) =>
@@ -281,6 +322,26 @@ export function createCustomerApi(
       }
     },
     saveProfile: (body: PersonIn) => run(client.PUT("/api/v1/profile", { body })),
+    /** Home address (WP-0072); `null` when none is set (the API answers 404). */
+    homeAddress: async (): Promise<Address | null> => {
+      try { return await run(client.GET("/api/v1/profile/address")); } catch (e) {
+        if (e instanceof ApiError && e.status === 404) return null;
+        throw e;
+      }
+    },
+    saveHomeAddress: (body: AddressIn) => runVoid(client.PUT("/api/v1/profile/address", { body })),
+  };
+}
+
+/** Company Profile area (WP-0065): organizations, representatives and invitations. */
+export function createCompanyApi(
+  baseUrl: string,
+  getAccessToken: () => Promise<string | null>,
+  fetchImpl: typeof fetch = globalThis.fetch,
+) {
+  const client = authedClient(baseUrl, getAccessToken, fetchImpl);
+  const org = (id: string) => ({ params: { path: { org_id: id } } });
+  return {
     organizations: () => run(client.GET("/api/v1/organizations")),
     createOrganization: (body: OrganizationIn) => run(client.POST("/api/v1/organizations", { body })),
     organization: (id: string) => run(client.GET("/api/v1/organizations/{org_id}", org(id))),
@@ -292,12 +353,33 @@ export function createCustomerApi(
       runVoid(client.POST("/api/v1/organizations/{org_id}/invitations/{invitation_id}/revoke",
         { params: { path: { org_id: id, invitation_id: invitationId } } })),
     acceptInvitation: (code: string) => run(client.POST("/api/v1/invitations/accept", { body: { code } })),
+  };
+}
+
+/** Property & Asset area (WP-0065): assets, deeds, link requests, documents and valuations. */
+export function createPropertyApi(
+  baseUrl: string,
+  getAccessToken: () => Promise<string | null>,
+  fetchImpl: typeof fetch = globalThis.fetch,
+) {
+  const client = authedClient(baseUrl, getAccessToken, fetchImpl);
+  return {
     // Assets and land title deeds (FR-AST, FR-TTL)
-    assets: () => run(client.GET("/api/v1/assets")),
+    /** WP-0062: archived assets only when asked for. */
+    assets: (status?: "ARCHIVED") => run(client.GET("/api/v1/assets", status ? { params: { query: { status } } } : {})),
     asset: (id: string) => run(client.GET("/api/v1/assets/{asset_id}", { params: { path: { asset_id: id } } })),
     createAsset: (body: AssetIn) => run(client.POST("/api/v1/assets", { body })),
-    saveTitle: (id: string, body: TitleIn) =>
-      run(client.PUT("/api/v1/assets/{asset_id}/title", { params: { path: { asset_id: id } }, body })),
+    // WP-0068: names the asset record_version this client read; a stale one fails with errVersionConflict.
+    saveTitle: (id: string, body: TitleIn, recordVersion: number) =>
+      run(client.PUT("/api/v1/assets/{asset_id}/title", {
+        params: { path: { asset_id: id }, header: { "If-Match": `"${recordVersion}"` } }, body })),
+    // WP-0062 archive / restore (owners); the reason is kept in the audit record.
+    archiveAsset: (id: string, reason: string, recordVersion: number) =>
+      run(client.POST("/api/v1/assets/{asset_id}/archive", {
+        params: { path: { asset_id: id }, header: { "If-Match": `"${recordVersion}"` } }, body: { reason } })),
+    restoreAsset: (id: string, reason: string, recordVersion: number) =>
+      run(client.POST("/api/v1/assets/{asset_id}/restore", {
+        params: { path: { asset_id: id }, header: { "If-Match": `"${recordVersion}"` } }, body: { reason } })),
     // Requests to be linked to an already-registered deed (FR-AST-02 claim path)
     assetRequests: () => run(client.GET("/api/v1/asset-claims")),
     requestLink: (body: ClaimRequestIn) => run(client.POST("/api/v1/asset-claims", { body })),
@@ -335,6 +417,17 @@ export function createCustomerApi(
         { params: { path: { asset_id: assetId } }, body: { currency: "LAK", ...body } })),
     valuation: (id: string) =>
       run(client.GET("/api/v1/valuations/{evaluation_id}", { params: { path: { evaluation_id: id } } })),
+  };
+}
+
+/** Notifications and push devices of the signed-in account; used by every area. */
+export function createNotificationsApi(
+  baseUrl: string,
+  getAccessToken: () => Promise<string | null>,
+  fetchImpl: typeof fetch = globalThis.fetch,
+) {
+  const client = authedClient(baseUrl, getAccessToken, fetchImpl);
+  return {
     // In-app notifications of decisions (WP-0025)
     notifications: () => run(client.GET("/api/v1/notifications")),
     markNotificationRead: (id: string) =>
@@ -344,6 +437,25 @@ export function createCustomerApi(
     registerPushDevice: (platform: "ios" | "android", token: string) =>
       runVoid(client.POST("/api/v1/push-devices", { body: { platform, token } })),
     unregisterPushDevice: (token: string) => runVoid(client.POST("/api/v1/push-devices/unregister", { body: { token } })),
+  };
+}
+
+export type ProfileApi = ReturnType<typeof createProfileApi>;
+export type CompanyApi = ReturnType<typeof createCompanyApi>;
+export type PropertyApi = ReturnType<typeof createPropertyApi>;
+export type NotificationsApi = ReturnType<typeof createNotificationsApi>;
+
+/** All areas in one object, as before WP-0065. shortcut: kept so existing screens keep working;
+ *  remove once each screen uses its own area client. */
+export function createCustomerApi(
+  baseUrl: string,
+  getAccessToken: () => Promise<string | null>,
+  fetchImpl: typeof fetch = globalThis.fetch,
+) {
+  const args = [baseUrl, getAccessToken, fetchImpl] as const;
+  return {
+    ...createProfileApi(...args), ...createCompanyApi(...args),
+    ...createPropertyApi(...args), ...createNotificationsApi(...args),
   };
 }
 

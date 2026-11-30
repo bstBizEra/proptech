@@ -189,7 +189,7 @@ def test_reading_staff_roles_leaves_no_open_transaction(engine) -> None:
     answered 204 and silently lost. The shared test connection hides this; a real connection shows it."""
     import uuid
 
-    from proptech_api.customer.router import caller
+    from proptech_api.identity.access import caller
     from proptech_api.identity.tokens import Principal
 
     sub = f"tx-{uuid.uuid4().hex[:8]}"

@@ -62,6 +62,21 @@ def test_unknown_or_malformed_numbers(owned, other, conn) -> None:
     assert audit(conn, "ASSET_LINK_REQUESTED") == 1                                   # the miss is recorded too
 
 
+
+def test_an_archived_deed_ends_at_support_instead_of_looping(owned, other, noy, conn) -> None:
+    """WP-0069 (gap G3): registering says the number is taken, so the link request must not say 'register instead'."""
+    url = f"/api/v1/assets/{owned['id']}"
+    v = noy.get(url).json()["record_version"]
+    assert noy.post(f"{url}/archive", json={"reason": "Sold the land"}, headers={"If-Match": f'"{v}"'}).status_code == 200
+    r = ask(other)
+    assert (r.status_code, r.json()["detail"]["code"]) == (409, "TITLE_ARCHIVED")
+    assert owned["id"] not in r.text and owned["asset_code"] not in r.text                # still reveals no record
+    assert conn.execute(text("SELECT count(*) FROM asset.party_relationship WHERE status = 'REQUESTED'")).scalar() == 0
+    logged = conn.execute(text("""SELECT after FROM audit.audit_event WHERE action = 'ASSET_LINK_REQUESTED'""")).scalar()
+    assert (logged["matched"], logged["archived"]) == (False, True)
+    r = register(other, conn, title=deed())
+    assert (r.status_code, r.json()["detail"]["code"]) == (409, "TITLE_ALREADY_REGISTERED")   # the other half, unchanged
+
 def test_every_attempt_counts_toward_the_limit(owned, other, monkeypatch) -> None:
     monkeypatch.setattr(req, "REQUESTS_PER_HOUR", 2)
     assert ask(other, ltd="000099 01 003 0037").status_code == 404                    # probing a number…
@@ -143,3 +158,15 @@ def test_requests_cannot_be_created_as_requested_registrations(owned, conn) -> N
         with conn.begin_nested():
             conn.execute(text("""UPDATE asset.party_relationship SET status = 'REQUESTED'
                                  WHERE origin = 'REGISTRATION'"""))
+
+
+def test_a_request_is_not_approved_onto_an_archived_asset(owned, other, noy, admin) -> None:
+    """WP-0062: a request made before the asset was archived can be rejected, not approved."""
+    request = ask(other, role="AUTHORIZED_REPRESENTATIVE").json()
+    v = noy.get(f"/api/v1/assets/{owned['id']}").json()["record_version"]
+    assert noy.post(f"/api/v1/assets/{owned['id']}/archive", json={"reason": "Sold"},
+                    headers={"If-Match": f'"{v}"'}).status_code == 200
+    url = f"/api/v1/admin/asset-claims/{request['id']}/decision"
+    r = admin.post(url, json={"decision": "VERIFY", "evidence_ref": "letter", "reason": "authorised"})
+    assert (r.status_code, r.json()["detail"]["code"]) == (409, "ASSET_ARCHIVED")
+    assert admin.post(url, json={"decision": "REJECT", "evidence_ref": "asset archived", "reason": "sold"}).status_code == 200
