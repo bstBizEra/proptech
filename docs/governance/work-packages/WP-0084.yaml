@@ -1,0 +1,54 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0084
+stage: 8
+objective: "On mobile, a person can see and edit an asset's details (type, name, source link and note), its site facts, and its buildings, with the same rules as web (second half of gap G7 of the WP-0067 flow doc)."
+outcome: "The mobile asset screen shows three panels: Asset details, Site facts, and Buildings (only for land with buildings, or a condo). Each edit names the version it was read at (If-Match); a stale save says so and offers the latest version. Empty answers mean unknown and are sent as null. On an archived asset the panels are read-only. The form rules (lists, empty-is-null payloads, URL and length checks) now live once in packages/api-client and are used by both web and mobile."
+problem: "Mobile showed only the deed: the details, site facts and buildings that web had (WP-0062) were unreachable from a phone, including the source link and note."
+scope:
+  in:
+    - "packages/api-client/src/assetForms.ts: shared form rules for details/source, site facts and buildings (moved from the web panels)"
+    - "packages/api-client: updateAsset(), saveSiteFacts(), buildings(), addBuilding(), saveBuilding(), removeBuilding(), each with If-Match where the API takes one"
+    - "apps/mobile/src/property/AssetDetailsPanel.tsx, SiteFactsPanel.tsx, BuildingsPanel.tsx; wired into AssetScreen, read-only when archived"
+    - "apps/web/components/property: SourceFields, SiteFactsPanel and BuildingsPanel import the shared rules; behaviour unchanged"
+    - "Tests: apps/mobile/__tests__/assetPanels.test.tsx (6 tests, shown failing on main's AssetScreen); old asset fixture gains site_facts and source fields the API always sends"
+  out:
+    - "Source link and note on the mobile registration form (they can be added from Asset details right after)"
+    - "The asset's map location panel on mobile"
+    - "Opening my own pending document on mobile"
+    - "API changes (the endpoints exist and are tested)"
+requirements:
+  - "WP-0067 gap G7 (rest); WP-0062 slices 4-5 (site facts, buildings)"
+risks:
+  - "RISK: web panels now import shared rules - web typecheck, production build and Web E2E cover them"
+authority:
+  risk_class: R1
+  grant: "Operator request 2026-12-01 in this session: 'Start Work Package WP-0076 for the rest of G7'. WP-0076 was already used by another session (PR #29), so the next free number, WP-0084, is used. Reversible: git revert."
+  protected_surfaces_touched: []
+roles:
+  proposer: "Planning Agent (this runtime), from the WP-0067 flow trace"
+  implementer: "Implementation Agent (this runtime)"
+  reviewer: "Deterministic gates: workspace typecheck, web production build, mobile, web and api-client tests, Lao review --check; Web E2E and Android emulator in CI"
+  verifier: "CI on the pushed revision (all five jobs)"
+  conflict_analysis: "Single runtime; CI and the operator's merge stand in for an independent ballot (R1)."
+dependencies:
+  - ref: "WP-0062 asset details, site facts and buildings API; WP-0075 archived read-only on mobile"
+    status: MET
+budget:
+  timebox: "one round"
+  retry_limit: 2
+  circuit_breaker: "If Web E2E or the Android emulator job fails on this change for a reason one fix does not clear, stop and report"
+acceptance_criteria:
+  - "Mobile shows and saves asset type, name, source link and note; a link without http(s):// is refused before sending"
+  - "Mobile shows and saves site facts; empty stays null; a zero or negative length is refused"
+  - "Mobile lists, adds, edits and removes (with a reason) buildings on land with buildings or a condo; a plain land asset shows none"
+  - "Every save sends If-Match of the version read; a stale building edit closes the form, says so and reloads"
+  - "An archived asset shows the three panels without any edit control"
+  - "Web behaviour unchanged; all five CI jobs green on the pushed revision"
+evidence_obligations:
+  - "Test totals for typecheck, build, mobile, web and api-client; the new tests shown failing on main's code; CI run id"
+rollback: "git revert of the WP-0084 commit"
+completion_conditions:
+  - "Acceptance criteria pass on the pushed revision with all CI jobs green"
+invalidation_conditions:
+  - "The details, site facts or buildings API changes shape before merge"
+status: IN_PROGRESS

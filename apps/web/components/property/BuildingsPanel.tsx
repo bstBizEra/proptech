@@ -1,6 +1,9 @@
 "use client";
 
-import type { Building } from "@proptech/api-client";
+import {
+  BUILDING_CONDITIONS as CONDITIONS, BUILDING_NUMBERS as NUMBERS, BUILDING_TYPES as TYPES, buildingDraft as toDraft,
+  buildingPayload as toPayload, emptyBuilding as empty, type Building, type BuildingDraft as Draft, type BuildingKey as Key,
+} from "@proptech/api-client";
 import type { Lang, MessageKey } from "@proptech/i18n";
 import { useCallback, useEffect, useState } from "react";
 
@@ -8,20 +11,7 @@ import { bff, errorKey, type ErrorKey } from "@/components/bff";
 import { Field, inputClass, Notice } from "@/components/Field";
 import { LoadFailed } from "@/components/LoadFailed";
 
-const TYPES = ["HOUSE", "SHOPHOUSE", "APARTMENT", "OFFICE", "WAREHOUSE", "FACTORY", "OUTBUILDING", "OTHER"] as const;
-const CONDITIONS = ["NEW", "GOOD", "FAIR", "POOR", "DERELICT"] as const;
-const NUMBERS = ["construction_year", "renovation_year", "floor_count", "gross_floor_area_sqm", "usable_area_sqm",
-  "footprint_area_sqm", "completion_percent"] as const;
-type Key = "building_type" | "name" | "condition" | (typeof NUMBERS)[number];
-type Draft = Record<Key, string>;
-
-const empty = (): Draft => ({ building_type: "HOUSE", name: "", condition: "",
-  ...Object.fromEntries(NUMBERS.map((k) => [k, ""])) } as Draft);
-const toDraft = (b: Building): Draft => Object.fromEntries(
-  (["building_type", "name", "condition", ...NUMBERS] as Key[]).map((k) => [k, b[k] === null || b[k] === undefined ? "" : String(b[k])])) as Draft;
-// Empty is unknown and goes as null, never as 0.
-const toPayload = (d: Draft) => Object.fromEntries(Object.entries(d).map(([k, v]) =>
-  [k, v.trim() === "" ? null : (NUMBERS as readonly string[]).includes(k) ? Number(v) : v.trim()]));
+// Shared with mobile (WP-0084): empty is unknown and goes as null, never as 0.
 
 /** WP-0062 slice 5: the asset's buildings; any number, unknown values left empty, removal keeps history. */
 export function BuildingsPanel({ assetId, lang, m, readOnly }: {

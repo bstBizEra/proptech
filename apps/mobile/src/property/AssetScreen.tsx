@@ -6,9 +6,12 @@ import { Text } from "../BrandText";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { DeedFields } from "./DeedFields";
+import { AssetDetailsPanel } from "./AssetDetailsPanel";
 import { AssetLifecycle } from "./AssetLifecycle";
+import { BuildingsPanel } from "./BuildingsPanel";
 import { DocumentsList } from "./DocumentsList";
 import { Button, Card, colors, Notice, styles } from "../ui";
+import { SiteFactsPanel } from "./SiteFactsPanel";
 import { ValuationPanel } from "./ValuationPanel";
 import { useCustomer } from "../useCustomer";
 
@@ -44,8 +47,8 @@ export function AssetScreen({ id }: { id: string }) {
   const owner = asset.my_relationships.some((r) => ["OWNER", "CO_OWNER", "BENEFICIAL_OWNER"].includes(r.role)
     && ["CLAIMED", "VERIFIED"].includes(r.status));
   const locked = archived || (!!ti && Object.values(ti.verification).includes("VERIFIED"));   // reviewed deeds are corrected by a reviewer
-  const lifecycle = <AssetLifecycle asset={asset} canChange={owner} onReload={() => void load()}
-    onChanged={(a) => { setAsset(a); setMessage({ kind: "ok", key: "saved" }); }} />;
+  const saved = (a: AssetDetail) => { setAsset(a); setMessage({ kind: "ok", key: "saved" }); };
+  const lifecycle = <AssetLifecycle asset={asset} canChange={owner} onReload={() => void load()} onChanged={saved} />;
   const row = (label: MessageKey, value: unknown, testID?: string) => (
     <View style={{ flexDirection: "row", gap: 8 }}>
       <Text style={[styles.small, { width: 140 }]}>{m(label)}</Text>
@@ -68,6 +71,12 @@ export function AssetScreen({ id }: { id: string }) {
         </View>
         {message && <Notice kind={message.kind} testID="asset-message">{m(message.key)}</Notice>}
         {archived && lifecycle}
+
+        <AssetDetailsPanel key={asset.id} asset={asset} readOnly={archived} onReload={() => void load()} onSaved={saved} />
+        <SiteFactsPanel key={`sf:${asset.id}`} asset={asset} readOnly={archived} onReload={() => void load()} onSaved={saved} />
+        {(asset.asset_type === "LAND_AND_BUILDING" || asset.asset_type === "CONDO") && (
+          <BuildingsPanel assetId={asset.id} readOnly={archived} />
+        )}
 
         <Card testID="relationships">
           <Text style={styles.h2}>{m("parties")}</Text>

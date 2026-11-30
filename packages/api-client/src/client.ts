@@ -31,6 +31,8 @@ export type AssetSummary = components["schemas"]["AssetSummary"];
 export type AssetDetail = components["schemas"]["AssetDetail"];
 export type Building = components["schemas"]["Building"];
 export type BuildingIn = components["schemas"]["BuildingIn"];
+export type AssetUpdate = components["schemas"]["AssetUpdate"];
+export type SiteFactsIn = components["schemas"]["SiteFacts-Input"];
 export type Title = components["schemas"]["Title"];
 export type AdminTitle = components["schemas"]["AdminTitle"];
 export type AssetClaim = components["schemas"]["AssetClaim"];
@@ -380,6 +382,22 @@ export function createPropertyApi(
     restoreAsset: (id: string, reason: string, recordVersion: number) =>
       run(client.POST("/api/v1/assets/{asset_id}/restore", {
         params: { path: { asset_id: id }, header: { "If-Match": `"${recordVersion}"` } }, body: { reason } })),
+    // WP-0084: details, site facts and buildings, each naming the version it was read at (If-Match).
+    updateAsset: (id: string, body: AssetUpdate, recordVersion: number) =>
+      run(client.PATCH("/api/v1/assets/{asset_id}", {
+        params: { path: { asset_id: id }, header: { "If-Match": `"${recordVersion}"` } }, body })),
+    saveSiteFacts: (id: string, body: SiteFactsIn, recordVersion: number) =>
+      run(client.PUT("/api/v1/assets/{asset_id}/site-facts", {
+        params: { path: { asset_id: id }, header: { "If-Match": `"${recordVersion}"` } }, body })),
+    buildings: (id: string) => run(client.GET("/api/v1/assets/{asset_id}/buildings", { params: { path: { asset_id: id } } })),
+    addBuilding: (id: string, body: BuildingIn) =>
+      run(client.POST("/api/v1/assets/{asset_id}/buildings", { params: { path: { asset_id: id } }, body })),
+    saveBuilding: (id: string, buildingId: string, body: BuildingIn, recordVersion: number) =>
+      run(client.PUT("/api/v1/assets/{asset_id}/buildings/{building_id}", {
+        params: { path: { asset_id: id, building_id: buildingId }, header: { "If-Match": `"${recordVersion}"` } }, body })),
+    removeBuilding: (id: string, buildingId: string, reason: string, recordVersion: number) =>
+      run(client.POST("/api/v1/assets/{asset_id}/buildings/{building_id}/remove", {
+        params: { path: { asset_id: id, building_id: buildingId }, header: { "If-Match": `"${recordVersion}"` } }, body: { reason } })),
     // Requests to be linked to an already-registered deed (FR-AST-02 claim path)
     assetRequests: () => run(client.GET("/api/v1/asset-claims")),
     requestLink: (body: ClaimRequestIn) => run(client.POST("/api/v1/asset-claims", { body })),

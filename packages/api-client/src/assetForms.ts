@@ -1,0 +1,45 @@
+/**
+ * Form rules for an asset's details, site facts and buildings, shared by web and mobile (WP-0084).
+ * Empty always means unknown: it is sent as null, never as 0 or "NO".
+ */
+import type { AssetDetail, AssetUpdate, Building, BuildingIn, SiteFactsIn } from "./client";
+
+/** Where a hand-captured listing came from: the social-media post link and a free-text note. */
+export interface Source { url: string; note: string }
+export type AssetTypeCode = NonNullable<AssetUpdate["asset_type"]>;
+export const emptySource: Source = { url: "", note: "" };
+export const sourceUrlValid = (s: Source) => !s.url.trim() || /^https?:\/\/\S+$/.test(s.url.trim());
+export const sourcePayload = (s: Source) => ({ source_url: s.url.trim() || null, source_note: s.note.trim() || null });
+
+// --- site facts -------------------------------------------------------------------
+export const ROAD_ACCESS = ["PAVED_MAIN_ROAD", "PAVED_SECONDARY", "UNPAVED", "FOOTPATH_ONLY", "NO_LEGAL_ACCESS"] as const;
+export const LAND_USES = ["RESIDENTIAL", "COMMERCIAL", "MIXED_USE", "AGRICULTURAL", "INDUSTRIAL", "VACANT"] as const;
+export const UTILITIES = ["utility_electricity", "utility_water", "utility_drainage", "utility_internet"] as const;
+export const SITE_METRES = ["frontage_m", "depth_m", "road_width_m"] as const;
+
+export type SiteFacts = AssetDetail["site_facts"];
+export type SiteFactsDraft = Record<keyof SiteFacts, string>;
+
+export const siteFactsDraft = (f: SiteFacts): SiteFactsDraft =>
+  Object.fromEntries(Object.entries(f).map(([k, v]) => [k, v === null || v === undefined ? "" : String(v)])) as SiteFactsDraft;
+export const siteFactsPayload = (d: SiteFactsDraft) =>
+  Object.fromEntries(Object.entries(d).map(([k, v]) => [k, v === "" ? null
+    : (SITE_METRES as readonly string[]).includes(k) ? Number(v) : v])) as SiteFactsIn;
+export const siteMetresValid = (d: SiteFactsDraft) =>
+  SITE_METRES.every((k) => d[k] === "" || (Number(d[k]) > 0 && Number.isFinite(Number(d[k]))));
+
+// --- buildings --------------------------------------------------------------------
+export const BUILDING_TYPES = ["HOUSE", "SHOPHOUSE", "APARTMENT", "OFFICE", "WAREHOUSE", "FACTORY", "OUTBUILDING", "OTHER"] as const;
+export const BUILDING_CONDITIONS = ["NEW", "GOOD", "FAIR", "POOR", "DERELICT"] as const;
+export const BUILDING_NUMBERS = ["construction_year", "renovation_year", "floor_count", "gross_floor_area_sqm", "usable_area_sqm",
+  "footprint_area_sqm", "completion_percent"] as const;
+export type BuildingKey = "building_type" | "name" | "condition" | (typeof BUILDING_NUMBERS)[number];
+export type BuildingDraft = Record<BuildingKey, string>;
+
+export const emptyBuilding = (): BuildingDraft => ({ building_type: "HOUSE", name: "", condition: "",
+  ...Object.fromEntries(BUILDING_NUMBERS.map((k) => [k, ""])) } as BuildingDraft);
+export const buildingDraft = (b: Building): BuildingDraft => Object.fromEntries(
+  (["building_type", "name", "condition", ...BUILDING_NUMBERS] as BuildingKey[])
+    .map((k) => [k, b[k] === null || b[k] === undefined ? "" : String(b[k])])) as BuildingDraft;
+export const buildingPayload = (d: BuildingDraft) => Object.fromEntries(Object.entries(d).map(([k, v]) =>
+  [k, v.trim() === "" ? null : (BUILDING_NUMBERS as readonly string[]).includes(k) ? Number(v) : v.trim()])) as BuildingIn;
