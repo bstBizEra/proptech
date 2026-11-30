@@ -1,0 +1,11 @@
+name: Proposed static checks
+on: [workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  static:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: node scripts/check-contracts.mjs
+# Inactive outside .github/workflows; pin actions and toolchain before admission.

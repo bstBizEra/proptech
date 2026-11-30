@@ -1,0 +1,1314 @@
+[
+  {
+    "requirement": "M01-R01",
+    "rule": "Validate issuer, audience, signature, expiry and subject; map issuer+subject atomically, never email alone.",
+    "acceptance": "M01-A01",
+    "negative": "M01-NEG",
+    "race": "M01-RACE",
+    "tasks": [
+      "M01-01",
+      "M01-02",
+      "M01-03",
+      "M01-04",
+      "M01-05"
+    ],
+    "source": "BPP-MOD-001/modules/IDENTITY_MANAGEMENT.md",
+    "status": "not_run"
+  },
+  {
+    "requirement": "M01-R02",
+    "rule": "Disabled identity denies all contexts; session refresh cannot restore disabled access.",
+    "acceptance": "M01-A02",
+    "negative": "M01-NEG",
+    "race": "M01-RACE",
+    "tasks": [
+      "M01-01",
+      "M01-02",
+      "M01-03",
+      "M01-04",
+      "M01-05"
+    ],
+    "source": "BPP-MOD-001/modules/IDENTITY_MANAGEMENT.md",
+    "status": "not_run"
+  },
+  {
+    "requirement": "M01-R03",
+    "rule": "Bootstrap broker returns only own active memberships.",
+    "acceptance": "M01-A03",
+    "negative": "M01-NEG",
+    "race": "M01-RACE",
+    "tasks": [
+      "M01-01",
+      "M01-02",
+      "M01-03",
+      "M01-04",
+      "M01-05"
+    ],
+    "source": "BPP-MOD-001/modules/IDENTITY_MANAGEMENT.md",
+    "status": "not_run"
+  },
+  {
+    "requirement": "M02-R01",
+    "rule": "Create workspace, owner membership, seed roles and entitlements in one transaction.",
+    "acceptance": "M02-A01",
+    "negative": "M02-NEG",
+    "race": "M02-RACE",
+    "tasks": [
+      "M02-01",
+      "M02-02",
+      "M02-03",
+      "M02-04",
+      "M02-05"
+    ],
+    "source": "BPP-MOD-001/modules/WORKSPACE_MANAGEMENT.md",
+    "status": "not_run"
+  },
+  {
+    "requirement": "M02-R02",
+    "rule": "Invite random hashed single-use token, verify recipient and expiry, enforce role ceiling.",
+    "acceptance": "M02-A02",
+    "negative": "M02-NEG",
+    "race": "M02-RACE",
+    "tasks": [
+      "M02-01",
+      "M02-02",
+      "M02-03",
+      "M02-04",
+      "M02-05"
+    ],
+    "source": "BPP-MOD-001/modules/WORKSPACE_MANAGEMENT.md",
+    "status": "not_run"
+  },
+  {
+    "requirement": "M02-R03",
+    "rule": "Recheck active membership on switch; clear client caches and cancel stale requests.",
+    "acceptance": "M02-A03",
+    "negative": "M02-NEG",
+    "race": "M02-RACE",
+    "tasks": [
+      "M02-01",
+      "M02-02",
+      "M02-03",
+      "M02-04",
+      "M02-05"
+    ],
+    "source": "BPP-MOD-001/modules/WORKSPACE_MANAGEMENT.md",
+    "status": "not_run"
+  },
+  {
+    "requirement": "M02-R04",
+    "rule": "Last owner cannot be revoked without approved transfer.",
+    "acceptance": "M02-A04",
+    "negative": "M02-NEG",
+    "race": "M02-RACE",
+    "tasks": [
+      "M02-01",
+      "M02-02",
+      "M02-03",
+      "M02-04",
+      "M02-05"
+    ],
+    "source": "BPP-MOD-001/modules/WORKSPACE_MANAGEMENT.md",
+    "status": "not_run"
+  },
+  {
+    "requirement": "M03-R01",
+    "rule": "Evaluate active identity/membership, entitlement, permission, matching scope, explicit deny, field and workflow policy; deny on missing context.",
+    "acceptance": "M03-A01",
+    "negative": "M03-NEG",
+    "race": "M03-RACE",
+    "tasks": [
+      "M03-01",
+      "M03-02",
+      "M03-03",
+      "M03-04",
+      "M03-05"
+    ],
+    "source": "BPP-MOD-001/modules/ROLE_AUTHORITY_MANAGEMENT.md",
+    "status": "not_run"
+  },
+  {
+    "requirement": "M03-R02",
+    "rule": "Position never confers permission.",
+    "acceptance": "M03-A02",
+    "negative": "M03-NEG",
+    "race": "M03-RACE",
+    "tasks": [
+      "M03-01",
+      "M03-02",
+      "M03-03",
+      "M03-04",
+      "M03-05"
+    ],
+    "source": "BPP-MOD-001/modules/ROLE_AUTHORITY_MANAGEMENT.md",
+    "status": "not_run"
+  },
+  {
+    "requirement": "M03-R03",
+    "rule": "Grant cannot exceed actor delegation ceiling; independent reviewer cannot approve own sensitive action.",
+    "acceptance": "M03-A03",
+    "negative": "M03-NEG",
+    "race": "M03-RACE",
+    "tasks": [
+      "M03-01",
+      "M03-02",
+      "M03-03",
+      "M03-04",
+      "M03-05"
+    ],
+    "source": "BPP-MOD-001/modules/ROLE_AUTHORITY_MANAGEMENT.md",
+    "status": "not_run"
+  },
+  {
+    "requirement": "M03-R04",
+    "rule": "Tenant RLS is only a fence, not full authorization.",
+    "acceptance": "M03-A04",
+    "negative": "M03-NEG",
+    "race": "M03-RACE",
+    "tasks": [
+      "M03-01",
+      "M03-02",
+      "M03-03",
+      "M03-04",
+      "M03-05"
+    ],
+    "source": "BPP-MOD-001/modules/ROLE_AUTHORITY_MANAGEMENT.md",
+    "status": "not_run"
+  },
+  {
+    "requirement": "M04-R01",
+    "rule": "Create tenant record with UUID; activate only with valid location and positive area or documented exception.",
+    "acceptance": "M04-A01",
+    "negative": "M04-NEG",
+    "race": "M04-RACE",
+    "tasks": [
+      "M04-01",
+      "M04-02",
+      "M04-03",
+      "M04-04",
+      "M04-05"
+    ],
+    "source": "BPP-MOD-001/modules/PROPERTY_REGISTRY.md",
+    "status": "not_run"
+  },
+  {
+    "requirement": "M04-R02",
+    "rule": "Canonical matching in restricted broker using evidence; never reveal other tenant existence.",
+    "acceptance": "M04-A02",
+    "negative": "M04-NEG",
+    "race": "M04-RACE",
+    "tasks": [
+      "M04-01",
+      "M04-02",
+      "M04-03",
+      "M04-04",
+      "M04-05"
+    ],
+    "source": "BPP-MOD-001/modules/PROPERTY_REGISTRY.md",
+    "status": "not_run"
+  },
+  {
+    "requirement": "M04-R03",
+    "rule": "Keep parties and ownership claims private, distinguish claims from official title.",
+    "acceptance": "M04-A03",
+    "negative": "M04-NEG",
+    "race": "M04-RACE",
+    "tasks": [
+      "M04-01",
+      "M04-02",
+      "M04-03",
+      "M04-04",
+      "M04-05"
+    ],
+    "source": "BPP-MOD-001/modules/PROPERTY_REGISTRY.md",
+    "status": "not_run"
+  },
+  {
+    "requirement": "M04-R04",
+    "rule": "Archive retains children and triggers publication review.",
+    "acceptance": "M04-A04",
+    "negative": "M04-NEG",
+    "race": "M04-RACE",
+    "tasks": [
+      "M04-01",
+      "M04-02",
+      "M04-03",
+      "M04-04",
+      "M04-05"
+    ],
+    "source": "BPP-MOD-001/modules/PROPERTY_REGISTRY.md",
+    "status": "not_run"
+  },
+  {
+    "requirement": "M05-R01",
+    "rule": "Compose authorized projections, not unrestricted joins; per-tab capabilities and field filtering.",
+    "acceptance": "M05-A01",
+    "negative": "M05-NEG",
+    "race": "M05-RACE",
+    "tasks": [
+      "M05-01",
+      "M05-02",
+      "M05-03",
+      "M05-04",
+      "M05-05"
+    ],
+    "source": "BPP-MOD-001/modules/PROPERTY_360.md",
+    "status": "not_run"
+  },
+  {
+    "requirement": "M05-R02",
+    "rule": "Never reveal hidden child counts.",
+    "acceptance": "M05-A02",
+    "negative": "M05-NEG",
+    "race": "M05-RACE",
+    "tasks": [
+      "M05-01",
+      "M05-02",
+      "M05-03",
+      "M05-04",
+      "M05-05"
+    ],
+    "source": "BPP-MOD-001/modules/PROPERTY_360.md",
+    "status": "not_run"
+  },
+  {
+    "requirement": "M05-R03",
+    "rule": "Dashboard aggregates only scoped rows; unknown vs zero distinct.",
+    "acceptance": "M05-A03",
+    "negative": "M05-NEG",
+    "race": "M05-RACE",
+    "tasks": [
+      "M05-01",
+      "M05-02",
+      "M05-03",
+      "M05-04",
+      "M05-05"
+    ],
+    "source": "BPP-MOD-001/modules/PROPERTY_360.md",
+    "status": "not_run"
+  },
+  {
+    "requirement": "M05-R04",
+    "rule": "Tab edits use child module contracts, not bulk overwrite.",
+    "acceptance": "M05-A04",
+    "negative": "M05-NEG",
+    "race": "M05-RACE",
+    "tasks": [
+      "M05-01",
+      "M05-02",
+      "M05-03",
+      "M05-04",
+      "M05-05"
+    ],
+    "source": "BPP-MOD-001/modules/PROPERTY_360.md",
+    "status": "not_run"
+  },
+  {
+    "requirement": "M05-R05",
+    "rule": "Workspace switch discards stale responses.",
+    "acceptance": "M05-A05",
+    "negative": "M05-NEG",
+    "race": "M05-RACE",
+    "tasks": [
+      "M05-01",
+      "M05-02",
+      "M05-03",
+      "M05-04",
+      "M05-05"
+    ],
+    "source": "BPP-MOD-001/modules/PROPERTY_360.md",
+    "status": "not_run"
+  },
+  {
+    "requirement": "M06-R01",
+    "rule": "Issue short-lived upload slot, verify length MIME checksum and object ownership before scan.",
+    "acceptance": "M06-A01",
+    "negative": "M06-NEG",
+    "race": "M06-RACE",
+    "tasks": [
+      "M06-01",
+      "M06-02",
+      "M06-03",
+      "M06-04",
+      "M06-05"
+    ],
+    "source": "BPP-MOD-001/modules/LAND_TITLE_MANAGEMENT.md",
+    "status": "not_run"
+  },
+  {
+    "requirement": "M06-R02",
+    "rule": "Fail closed until clean; no direct public object URL.",
+    "acceptance": "M06-A02",
+    "negative": "M06-NEG",
+    "race": "M06-RACE",
+    "tasks": [
+      "M06-01",
+      "M06-02",
+      "M06-03",
+      "M06-04",
+      "M06-05"
+    ],
+    "source": "BPP-MOD-001/modules/LAND_TITLE_MANAGEMENT.md",
+    "status": "not_run"
+  },
+  {
+    "requirement": "M06-R03",
+    "rule": "New immutable versions, encrypted extracted values; OCR optional, human review required.",
+    "acceptance": "M06-A03",
+    "negative": "M06-NEG",
+    "race": "M06-RACE",
+    "tasks": [
+      "M06-01",
+      "M06-02",
+      "M06-03",
+      "M06-04",
+      "M06-05"
+    ],
+    "source": "BPP-MOD-001/modules/LAND_TITLE_MANAGEMENT.md",
+    "status": "not_run"
+  },
+  {
+    "requirement": "M06-R04",
+    "rule": "Do not imply official verification.",
+    "acceptance": "M06-A04",
+    "negative": "M06-NEG",
+    "race": "M06-RACE",
+    "tasks": [
+      "M06-01",
+      "M06-02",
+      "M06-03",
+      "M06-04",
+      "M06-05"
+    ],
+    "source": "BPP-MOD-001/modules/LAND_TITLE_MANAGEMENT.md",
+    "status": "not_run"
+  },
+  {
+    "requirement": "M06-R05",
+    "rule": "Record original access and keep raw deeds out of snapshots.",
+    "acceptance": "M06-A05",
+    "negative": "M06-NEG",
+    "race": "M06-RACE",
+    "tasks": [
+      "M06-01",
+      "M06-02",
+      "M06-03",
+      "M06-04",
+      "M06-05"
+    ],
+    "source": "BPP-MOD-001/modules/LAND_TITLE_MANAGEMENT.md",
+    "status": "not_run"
+  },
+  {
+    "requirement": "M07-R01",
+    "rule": "Multiple buildings per parcel; store positive dimensions, floor area and floor count independently.",
+    "acceptance": "M07-A01",
+    "negative": "M07-NEG",
+    "race": "M07-RACE",
+    "tasks": [
+      "M07-01",
+      "M07-02",
+      "M07-03",
+      "M07-04",
+      "M07-05"
+    ],
+    "source": "BPP-MOD-001/modules/BUILDING_MANAGEMENT.md",
+    "status": "not_run"
+  },
+  {
+    "requirement": "M07-R02",
+    "rule": "Unknown null, not zero.",
+    "acceptance": "M07-A02",
+    "negative": "M07-NEG",
+    "race": "M07-RACE",
+    "tasks": [
+      "M07-01",
+      "M07-02",
+      "M07-03",
+      "M07-04",
+      "M07-05"
+    ],
+    "source": "BPP-MOD-001/modules/BUILDING_MANAGEMENT.md",
+    "status": "not_run"
+  },
+  {
+    "requirement": "M07-R03",
+    "rule": "Construction year cannot exceed current year unless planned status separately approved.",
+    "acceptance": "M07-A03",
+    "negative": "M07-NEG",
+    "race": "M07-RACE",
+    "tasks": [
+      "M07-01",
+      "M07-02",
+      "M07-03",
+      "M07-04",
+      "M07-05"
+    ],
+    "source": "BPP-MOD-001/modules/BUILDING_MANAGEMENT.md",
+    "status": "not_run"
+  },
+  {
+    "requirement": "M07-R04",
+    "rule": "No valuation or depreciation computation in Phase 1.",
+    "acceptance": "M07-A04",
+    "negative": "M07-NEG",
+    "race": "M07-RACE",
+    "tasks": [
+      "M07-01",
+      "M07-02",
+      "M07-03",
+      "M07-04",
+      "M07-05"
+    ],
+    "source": "BPP-MOD-001/modules/BUILDING_MANAGEMENT.md",
+    "status": "not_run"
+  },
+  {
+    "requirement": "M07-R05",
+    "rule": "Preserve history of corrections.",
+    "acceptance": "M07-A05",
+    "negative": "M07-NEG",
+    "race": "M07-RACE",
+    "tasks": [
+      "M07-01",
+      "M07-02",
+      "M07-03",
+      "M07-04",
+      "M07-05"
+    ],
+    "source": "BPP-MOD-001/modules/BUILDING_MANAGEMENT.md",
+    "status": "not_run"
+  },
+  {
+    "requirement": "M08-R01",
+    "rule": "Accept WGS84 longitude then latitude, finite values and valid nonempty multipolygon.",
+    "acceptance": "M08-A01",
+    "negative": "M08-NEG",
+    "race": "M08-RACE",
+    "tasks": [
+      "M08-01",
+      "M08-02",
+      "M08-03",
+      "M08-04",
+      "M08-05"
+    ],
+    "source": "BPP-MOD-001/modules/GIS_POI_MANAGEMENT.md",
+    "status": "not_run"
+  },
+  {
+    "requirement": "M08-R02",
+    "rule": "Lock parent, create version, supersede old current atomically.",
+    "acceptance": "M08-A02",
+    "negative": "M08-NEG",
+    "race": "M08-RACE",
+    "tasks": [
+      "M08-01",
+      "M08-02",
+      "M08-03",
+      "M08-04",
+      "M08-05"
+    ],
+    "source": "BPP-MOD-001/modules/GIS_POI_MANAGEMENT.md",
+    "status": "not_run"
+  },
+  {
+    "requirement": "M08-R03",
+    "rule": "Compute area geodesically; preserve declared area.",
+    "acceptance": "M08-A03",
+    "negative": "M08-NEG",
+    "race": "M08-RACE",
+    "tasks": [
+      "M08-01",
+      "M08-02",
+      "M08-03",
+      "M08-04",
+      "M08-05"
+    ],
+    "source": "BPP-MOD-001/modules/GIS_POI_MANAGEMENT.md",
+    "status": "not_run"
+  },
+  {
+    "requirement": "M08-R04",
+    "rule": "POI defaults private, filter scope before radius and count; public candidate not public until disclosure review.",
+    "acceptance": "M08-A04",
+    "negative": "M08-NEG",
+    "race": "M08-RACE",
+    "tasks": [
+      "M08-01",
+      "M08-02",
+      "M08-03",
+      "M08-04",
+      "M08-05"
+    ],
+    "source": "BPP-MOD-001/modules/GIS_POI_MANAGEMENT.md",
+    "status": "not_run"
+  },
+  {
+    "requirement": "M08-R05",
+    "rule": "Cap radius and vertices.",
+    "acceptance": "M08-A05",
+    "negative": "M08-NEG",
+    "race": "M08-RACE",
+    "tasks": [
+      "M08-01",
+      "M08-02",
+      "M08-03",
+      "M08-04",
+      "M08-05"
+    ],
+    "source": "BPP-MOD-001/modules/GIS_POI_MANAGEMENT.md",
+    "status": "not_run"
+  },
+  {
+    "requirement": "M09-R01",
+    "rule": "Validate province/district/village hierarchy, no cycles, non-overlapping effective ranges, source and localized names.",
+    "acceptance": "M09-A01",
+    "negative": "M09-NEG",
+    "race": "M09-RACE",
+    "tasks": [
+      "M09-01",
+      "M09-02",
+      "M09-03",
+      "M09-04",
+      "M09-05"
+    ],
+    "source": "BPP-MOD-001/modules/ADMINISTRATIVE_DIRECTORY.md",
+    "status": "not_run"
+  },
+  {
+    "requirement": "M09-R02",
+    "rule": "Historical property references remain valid.",
+    "acceptance": "M09-A02",
+    "negative": "M09-NEG",
+    "race": "M09-RACE",
+    "tasks": [
+      "M09-01",
+      "M09-02",
+      "M09-03",
+      "M09-04",
+      "M09-05"
+    ],
+    "source": "BPP-MOD-001/modules/ADMINISTRATIVE_DIRECTORY.md",
+    "status": "not_run"
+  },
+  {
+    "requirement": "M09-R03",
+    "rule": "Office coordinates optional and verified date distinct from source.",
+    "acceptance": "M09-A03",
+    "negative": "M09-NEG",
+    "race": "M09-RACE",
+    "tasks": [
+      "M09-01",
+      "M09-02",
+      "M09-03",
+      "M09-04",
+      "M09-05"
+    ],
+    "source": "BPP-MOD-001/modules/ADMINISTRATIVE_DIRECTORY.md",
+    "status": "not_run"
+  },
+  {
+    "requirement": "M09-R04",
+    "rule": "No official status implied.",
+    "acceptance": "M09-A04",
+    "negative": "M09-NEG",
+    "race": "M09-RACE",
+    "tasks": [
+      "M09-01",
+      "M09-02",
+      "M09-03",
+      "M09-04",
+      "M09-05"
+    ],
+    "source": "BPP-MOD-001/modules/ADMINISTRATIVE_DIRECTORY.md",
+    "status": "not_run"
+  },
+  {
+    "requirement": "M09-R05",
+    "rule": "Imports staged and reviewed by restricted service.",
+    "acceptance": "M09-A05",
+    "negative": "M09-NEG",
+    "race": "M09-RACE",
+    "tasks": [
+      "M09-01",
+      "M09-02",
+      "M09-03",
+      "M09-04",
+      "M09-05"
+    ],
+    "source": "BPP-MOD-001/modules/ADMINISTRATIVE_DIRECTORY.md",
+    "status": "not_run"
+  },
+  {
+    "requirement": "M10-R01",
+    "rule": "Manual assessment only.",
+    "acceptance": "M10-A01",
+    "negative": "M10-NEG",
+    "race": "M10-RACE",
+    "tasks": [
+      "M10-01",
+      "M10-02",
+      "M10-03",
+      "M10-04",
+      "M10-05"
+    ],
+    "source": "BPP-MOD-001/modules/LAND_TAX_MANAGEMENT.md",
+    "status": "not_run"
+  },
+  {
+    "requirement": "M10-R02",
+    "rule": "Balance assessed + accepted charge - accepted payment - accepted reverse_charge + accepted reverse_payment.",
+    "acceptance": "M10-A02",
+    "negative": "M10-NEG",
+    "race": "M10-RACE",
+    "tasks": [
+      "M10-01",
+      "M10-02",
+      "M10-03",
+      "M10-04",
+      "M10-05"
+    ],
+    "source": "BPP-MOD-001/modules/LAND_TAX_MANAGEMENT.md",
+    "status": "not_run"
+  },
+  {
+    "requirement": "M10-R03",
+    "rule": "Pending excluded; overpayment negative.",
+    "acceptance": "M10-A03",
+    "negative": "M10-NEG",
+    "race": "M10-RACE",
+    "tasks": [
+      "M10-01",
+      "M10-02",
+      "M10-03",
+      "M10-04",
+      "M10-05"
+    ],
+    "source": "BPP-MOD-001/modules/LAND_TAX_MANAGEMENT.md",
+    "status": "not_run"
+  },
+  {
+    "requirement": "M10-R04",
+    "rule": "Lock obligation and original entry, prevent cumulative over-reversal; currency match and same-property clean receipt.",
+    "acceptance": "M10-A04",
+    "negative": "M10-NEG",
+    "race": "M10-RACE",
+    "tasks": [
+      "M10-01",
+      "M10-02",
+      "M10-03",
+      "M10-04",
+      "M10-05"
+    ],
+    "source": "BPP-MOD-001/modules/LAND_TAX_MANAGEMENT.md",
+    "status": "not_run"
+  },
+  {
+    "requirement": "M10-R05",
+    "rule": "No self approval; revisions with existing ledger blocked until carry-forward decision.",
+    "acceptance": "M10-A05",
+    "negative": "M10-NEG",
+    "race": "M10-RACE",
+    "tasks": [
+      "M10-01",
+      "M10-02",
+      "M10-03",
+      "M10-04",
+      "M10-05"
+    ],
+    "source": "BPP-MOD-001/modules/LAND_TAX_MANAGEMENT.md",
+    "status": "not_run"
+  },
+  {
+    "requirement": "M10-R06",
+    "rule": "Reminders recheck outstanding balance.",
+    "acceptance": "M10-A06",
+    "negative": "M10-NEG",
+    "race": "M10-RACE",
+    "tasks": [
+      "M10-01",
+      "M10-02",
+      "M10-03",
+      "M10-04",
+      "M10-05"
+    ],
+    "source": "BPP-MOD-001/modules/LAND_TAX_MANAGEMENT.md",
+    "status": "not_run"
+  },
+  {
+    "requirement": "M11-R01",
+    "rule": "Default private; build allowlisted server projection with current approved publication policy.",
+    "acceptance": "M11-A01",
+    "negative": "M11-NEG",
+    "race": "M11-RACE",
+    "tasks": [
+      "M11-01",
+      "M11-02",
+      "M11-03",
+      "M11-04",
+      "M11-05"
+    ],
+    "source": "BPP-MOD-001/modules/PROPERTY_SHARING.md",
+    "status": "not_run"
+  },
+  {
+    "requirement": "M11-R02",
+    "rule": "Sensitive originals, owner PII and precise private GPS denied by default.",
+    "acceptance": "M11-A02",
+    "negative": "M11-NEG",
+    "race": "M11-RACE",
+    "tasks": [
+      "M11-01",
+      "M11-02",
+      "M11-03",
+      "M11-04",
+      "M11-05"
+    ],
+    "source": "BPP-MOD-001/modules/PROPERTY_SHARING.md",
+    "status": "not_run"
+  },
+  {
+    "requirement": "M11-R03",
+    "rule": "Recipient auth for private, membership for internal.",
+    "acceptance": "M11-A03",
+    "negative": "M11-NEG",
+    "race": "M11-RACE",
+    "tasks": [
+      "M11-01",
+      "M11-02",
+      "M11-03",
+      "M11-04",
+      "M11-05"
+    ],
+    "source": "BPP-MOD-001/modules/PROPERTY_SHARING.md",
+    "status": "not_run"
+  },
+  {
+    "requirement": "M11-R04",
+    "rule": "Freeze snapshot; no live expansion on source edit.",
+    "acceptance": "M11-A04",
+    "negative": "M11-NEG",
+    "race": "M11-RACE",
+    "tasks": [
+      "M11-01",
+      "M11-02",
+      "M11-03",
+      "M11-04",
+      "M11-05"
+    ],
+    "source": "BPP-MOD-001/modules/PROPERTY_SHARING.md",
+    "status": "not_run"
+  },
+  {
+    "requirement": "M11-R05",
+    "rule": "Hash token, disclose once, revoke online, no token logs/referrer.",
+    "acceptance": "M11-A05",
+    "negative": "M11-NEG",
+    "race": "M11-RACE",
+    "tasks": [
+      "M11-01",
+      "M11-02",
+      "M11-03",
+      "M11-04",
+      "M11-05"
+    ],
+    "source": "BPP-MOD-001/modules/PROPERTY_SHARING.md",
+    "status": "not_run"
+  },
+  {
+    "requirement": "M11-R06",
+    "rule": "Independent approval before sensitive release.",
+    "acceptance": "M11-A06",
+    "negative": "M11-NEG",
+    "race": "M11-RACE",
+    "tasks": [
+      "M11-01",
+      "M11-02",
+      "M11-03",
+      "M11-04",
+      "M11-05"
+    ],
+    "source": "BPP-MOD-001/modules/PROPERTY_SHARING.md",
+    "status": "not_run"
+  },
+  {
+    "requirement": "M12-R01",
+    "rule": "Render only approved snapshot, never overlay masking over original deed.",
+    "acceptance": "M12-A01",
+    "negative": "M12-NEG",
+    "race": "M12-RACE",
+    "tasks": [
+      "M12-01",
+      "M12-02",
+      "M12-03",
+      "M12-04",
+      "M12-05"
+    ],
+    "source": "BPP-MOD-001/modules/PDF_QR_GENERATION.md",
+    "status": "not_run"
+  },
+  {
+    "requirement": "M12-R02",
+    "rule": "Embed Lao fonts and selectable text, sanitize metadata and images.",
+    "acceptance": "M12-A02",
+    "negative": "M12-NEG",
+    "race": "M12-RACE",
+    "tasks": [
+      "M12-01",
+      "M12-02",
+      "M12-03",
+      "M12-04",
+      "M12-05"
+    ],
+    "source": "BPP-MOD-001/modules/PDF_QR_GENERATION.md",
+    "status": "not_run"
+  },
+  {
+    "requirement": "M12-R03",
+    "rule": "QR resolves authorized share not raw storage.",
+    "acceptance": "M12-A03",
+    "negative": "M12-NEG",
+    "race": "M12-RACE",
+    "tasks": [
+      "M12-01",
+      "M12-02",
+      "M12-03",
+      "M12-04",
+      "M12-05"
+    ],
+    "source": "BPP-MOD-001/modules/PDF_QR_GENERATION.md",
+    "status": "not_run"
+  },
+  {
+    "requirement": "M12-R04",
+    "rule": "Recheck policy at queue, render and download.",
+    "acceptance": "M12-A04",
+    "negative": "M12-NEG",
+    "race": "M12-RACE",
+    "tasks": [
+      "M12-01",
+      "M12-02",
+      "M12-03",
+      "M12-04",
+      "M12-05"
+    ],
+    "source": "BPP-MOD-001/modules/PDF_QR_GENERATION.md",
+    "status": "not_run"
+  },
+  {
+    "requirement": "M12-R05",
+    "rule": "Revocation prevents online access but not previously downloaded copies.",
+    "acceptance": "M12-A05",
+    "negative": "M12-NEG",
+    "race": "M12-RACE",
+    "tasks": [
+      "M12-01",
+      "M12-02",
+      "M12-03",
+      "M12-04",
+      "M12-05"
+    ],
+    "source": "BPP-MOD-001/modules/PDF_QR_GENERATION.md",
+    "status": "not_run"
+  },
+  {
+    "requirement": "M12-R06",
+    "rule": "Inspect text, pixels, metadata, attachments.",
+    "acceptance": "M12-A06",
+    "negative": "M12-NEG",
+    "race": "M12-RACE",
+    "tasks": [
+      "M12-01",
+      "M12-02",
+      "M12-03",
+      "M12-04",
+      "M12-05"
+    ],
+    "source": "BPP-MOD-001/modules/PDF_QR_GENERATION.md",
+    "status": "not_run"
+  },
+  {
+    "requirement": "M13-R01",
+    "rule": "Record owner estimate, acquisition or asking price with decimal amount, currency, observed date, source.",
+    "acceptance": "M13-A01",
+    "negative": "M13-NEG",
+    "race": "M13-RACE",
+    "tasks": [
+      "M13-01",
+      "M13-02",
+      "M13-03",
+      "M13-04",
+      "M13-05"
+    ],
+    "source": "BPP-MOD-001/modules/PRICE_OBSERVATION.md",
+    "status": "not_run"
+  },
+  {
+    "requirement": "M13-R02",
+    "rule": "Nonnegative amount; no implicit FX; zero distinct from missing.",
+    "acceptance": "M13-A02",
+    "negative": "M13-NEG",
+    "race": "M13-RACE",
+    "tasks": [
+      "M13-01",
+      "M13-02",
+      "M13-03",
+      "M13-04",
+      "M13-05"
+    ],
+    "source": "BPP-MOD-001/modules/PRICE_OBSERVATION.md",
+    "status": "not_run"
+  },
+  {
+    "requirement": "M13-R03",
+    "rule": "Do not present as market appraisal.",
+    "acceptance": "M13-A03",
+    "negative": "M13-NEG",
+    "race": "M13-RACE",
+    "tasks": [
+      "M13-01",
+      "M13-02",
+      "M13-03",
+      "M13-04",
+      "M13-05"
+    ],
+    "source": "BPP-MOD-001/modules/PRICE_OBSERVATION.md",
+    "status": "not_run"
+  },
+  {
+    "requirement": "M13-R04",
+    "rule": "Unit price only if area positive and show source area/version.",
+    "acceptance": "M13-A04",
+    "negative": "M13-NEG",
+    "race": "M13-RACE",
+    "tasks": [
+      "M13-01",
+      "M13-02",
+      "M13-03",
+      "M13-04",
+      "M13-05"
+    ],
+    "source": "BPP-MOD-001/modules/PRICE_OBSERVATION.md",
+    "status": "not_run"
+  },
+  {
+    "requirement": "M13-R05",
+    "rule": "No social scraping or formal valuation.",
+    "acceptance": "M13-A05",
+    "negative": "M13-NEG",
+    "race": "M13-RACE",
+    "tasks": [
+      "M13-01",
+      "M13-02",
+      "M13-03",
+      "M13-04",
+      "M13-05"
+    ],
+    "source": "BPP-MOD-001/modules/PRICE_OBSERVATION.md",
+    "status": "not_run"
+  },
+  {
+    "requirement": "M14-R01",
+    "rule": "Default deny by purpose; verify rights, legal basis, effective dates, field allowlist and retention; independent reviewer.",
+    "acceptance": "M14-A01",
+    "negative": "M14-NEG",
+    "race": "M14-RACE",
+    "tasks": [
+      "M14-01",
+      "M14-02",
+      "M14-03",
+      "M14-04",
+      "M14-05"
+    ],
+    "source": "BPP-MOD-001/modules/INTELLIGENCE_GATEWAY.md",
+    "status": "not_run"
+  },
+  {
+    "requirement": "M14-R02",
+    "rule": "Analytics not training.",
+    "acceptance": "M14-A02",
+    "negative": "M14-NEG",
+    "race": "M14-RACE",
+    "tasks": [
+      "M14-01",
+      "M14-02",
+      "M14-03",
+      "M14-04",
+      "M14-05"
+    ],
+    "source": "BPP-MOD-001/modules/INTELLIGENCE_GATEWAY.md",
+    "status": "not_run"
+  },
+  {
+    "requirement": "M14-R03",
+    "rule": "Minimize and generalize, suppress sparse cohorts (proposed >=10 independent observations); assess reidentification.",
+    "acceptance": "M14-A03",
+    "negative": "M14-NEG",
+    "race": "M14-RACE",
+    "tasks": [
+      "M14-01",
+      "M14-02",
+      "M14-03",
+      "M14-04",
+      "M14-05"
+    ],
+    "source": "BPP-MOD-001/modules/INTELLIGENCE_GATEWAY.md",
+    "status": "not_run"
+  },
+  {
+    "requirement": "M14-R04",
+    "rule": "Versioned lineage and idempotent projection; recheck policy at consumption.",
+    "acceptance": "M14-A04",
+    "negative": "M14-NEG",
+    "race": "M14-RACE",
+    "tasks": [
+      "M14-01",
+      "M14-02",
+      "M14-03",
+      "M14-04",
+      "M14-05"
+    ],
+    "source": "BPP-MOD-001/modules/INTELLIGENCE_GATEWAY.md",
+    "status": "not_run"
+  },
+  {
+    "requirement": "M14-R05",
+    "rule": "Withdrawal blocks future use and queues downstream impact review.",
+    "acceptance": "M14-A05",
+    "negative": "M14-NEG",
+    "race": "M14-RACE",
+    "tasks": [
+      "M14-01",
+      "M14-02",
+      "M14-03",
+      "M14-04",
+      "M14-05"
+    ],
+    "source": "BPP-MOD-001/modules/INTELLIGENCE_GATEWAY.md",
+    "status": "not_run"
+  },
+  {
+    "requirement": "M15-R01",
+    "rule": "Write safe audit record and outbox atomically with mutations; append-only runtime access.",
+    "acceptance": "M15-A01",
+    "negative": "M15-NEG",
+    "race": "M15-RACE",
+    "tasks": [
+      "M15-01",
+      "M15-02",
+      "M15-03",
+      "M15-04",
+      "M15-05"
+    ],
+    "source": "BPP-MOD-001/modules/AUDIT_MANAGEMENT.md",
+    "status": "not_run"
+  },
+  {
+    "requirement": "M15-R02",
+    "rule": "Include actor, tenant, action, resource, correlation and outcome, never raw secrets or deed content.",
+    "acceptance": "M15-A02",
+    "negative": "M15-NEG",
+    "race": "M15-RACE",
+    "tasks": [
+      "M15-01",
+      "M15-02",
+      "M15-03",
+      "M15-04",
+      "M15-05"
+    ],
+    "source": "BPP-MOD-001/modules/AUDIT_MANAGEMENT.md",
+    "status": "not_run"
+  },
+  {
+    "requirement": "M15-R03",
+    "rule": "Worker at-least-once with unique consumer receipt and retry/backoff; deny stale events.",
+    "acceptance": "M15-A03",
+    "negative": "M15-NEG",
+    "race": "M15-RACE",
+    "tasks": [
+      "M15-01",
+      "M15-02",
+      "M15-03",
+      "M15-04",
+      "M15-05"
+    ],
+    "source": "BPP-MOD-001/modules/AUDIT_MANAGEMENT.md",
+    "status": "not_run"
+  },
+  {
+    "requirement": "M15-R04",
+    "rule": "Denied attempts logged separately without sensitive payload.",
+    "acceptance": "M15-A04",
+    "negative": "M15-NEG",
+    "race": "M15-RACE",
+    "tasks": [
+      "M15-01",
+      "M15-02",
+      "M15-03",
+      "M15-04",
+      "M15-05"
+    ],
+    "source": "BPP-MOD-001/modules/AUDIT_MANAGEMENT.md",
+    "status": "not_run"
+  },
+  {
+    "requirement": "M15-R05",
+    "rule": "Audit access itself audited.",
+    "acceptance": "M15-A05",
+    "negative": "M15-NEG",
+    "race": "M15-RACE",
+    "tasks": [
+      "M15-01",
+      "M15-02",
+      "M15-03",
+      "M15-04",
+      "M15-05"
+    ],
+    "source": "BPP-MOD-001/modules/AUDIT_MANAGEMENT.md",
+    "status": "not_run"
+  },
+  {
+    "requirement": "M16-R01",
+    "rule": "Separate privileged identity and broker, no generic tenant admin escalation.",
+    "acceptance": "M16-A01",
+    "negative": "M16-NEG",
+    "race": "M16-RACE",
+    "tasks": [
+      "M16-01",
+      "M16-02",
+      "M16-03",
+      "M16-04",
+      "M16-05"
+    ],
+    "source": "BPP-MOD-001/modules/PLATFORM_ADMINISTRATION.md",
+    "status": "not_run"
+  },
+  {
+    "requirement": "M16-R02",
+    "rule": "Break-glass time-bound, approved, read-only default, reason and audit.",
+    "acceptance": "M16-A02",
+    "negative": "M16-NEG",
+    "race": "M16-RACE",
+    "tasks": [
+      "M16-01",
+      "M16-02",
+      "M16-03",
+      "M16-04",
+      "M16-05"
+    ],
+    "source": "BPP-MOD-001/modules/PLATFORM_ADMINISTRATION.md",
+    "status": "not_run"
+  },
+  {
+    "requirement": "M16-R03",
+    "rule": "Suspend tenant with policy recheck; prevent access by stale jobs.",
+    "acceptance": "M16-A03",
+    "negative": "M16-NEG",
+    "race": "M16-RACE",
+    "tasks": [
+      "M16-01",
+      "M16-02",
+      "M16-03",
+      "M16-04",
+      "M16-05"
+    ],
+    "source": "BPP-MOD-001/modules/PLATFORM_ADMINISTRATION.md",
+    "status": "not_run"
+  },
+  {
+    "requirement": "M16-R04",
+    "rule": "Restore drill and credential rotation; synthetic fixtures only until legal gates.",
+    "acceptance": "M16-A04",
+    "negative": "M16-NEG",
+    "race": "M16-RACE",
+    "tasks": [
+      "M16-01",
+      "M16-02",
+      "M16-03",
+      "M16-04",
+      "M16-05"
+    ],
+    "source": "BPP-MOD-001/modules/PLATFORM_ADMINISTRATION.md",
+    "status": "not_run"
+  },
+  {
+    "requirement": "M16-R05",
+    "rule": "No cross-tenant search in normal UI.",
+    "acceptance": "M16-A05",
+    "negative": "M16-NEG",
+    "race": "M16-RACE",
+    "tasks": [
+      "M16-01",
+      "M16-02",
+      "M16-03",
+      "M16-04",
+      "M16-05"
+    ],
+    "source": "BPP-MOD-001/modules/PLATFORM_ADMINISTRATION.md",
+    "status": "not_run"
+  },
+  {
+    "requirement": "M17-R01",
+    "rule": "Entitlements are capability ceilings, never grants.",
+    "acceptance": "M17-A01",
+    "negative": "M17-NEG",
+    "race": "M17-RACE",
+    "tasks": [
+      "M17-01",
+      "M17-02",
+      "M17-03",
+      "M17-04",
+      "M17-05"
+    ],
+    "source": "BPP-MOD-001/modules/SUBSCRIPTION_ENTITLEMENTS.md",
+    "status": "not_run"
+  },
+  {
+    "requirement": "M17-R02",
+    "rule": "Seed approved plan atomically at workspace creation; enforce quota with lock and idempotency.",
+    "acceptance": "M17-A02",
+    "negative": "M17-NEG",
+    "race": "M17-RACE",
+    "tasks": [
+      "M17-01",
+      "M17-02",
+      "M17-03",
+      "M17-04",
+      "M17-05"
+    ],
+    "source": "BPP-MOD-001/modules/SUBSCRIPTION_ENTITLEMENTS.md",
+    "status": "not_run"
+  },
+  {
+    "requirement": "M17-R03",
+    "rule": "Downgrade blocks new writes under affected module, preserve authorized read/export subject to policy.",
+    "acceptance": "M17-A03",
+    "negative": "M17-NEG",
+    "race": "M17-RACE",
+    "tasks": [
+      "M17-01",
+      "M17-02",
+      "M17-03",
+      "M17-04",
+      "M17-05"
+    ],
+    "source": "BPP-MOD-001/modules/SUBSCRIPTION_ENTITLEMENTS.md",
+    "status": "not_run"
+  },
+  {
+    "requirement": "M17-R04",
+    "rule": "No billing/payment integration in Phase 1; plan changes require approved administrative command.",
+    "acceptance": "M17-A04",
+    "negative": "M17-NEG",
+    "race": "M17-RACE",
+    "tasks": [
+      "M17-01",
+      "M17-02",
+      "M17-03",
+      "M17-04",
+      "M17-05"
+    ],
+    "source": "BPP-MOD-001/modules/SUBSCRIPTION_ENTITLEMENTS.md",
+    "status": "not_run"
+  }
+]
