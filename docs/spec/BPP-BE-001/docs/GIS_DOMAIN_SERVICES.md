@@ -1,0 +1,5 @@
+# BE-11 — GIS domain services
+
+> BPP-BE-001 | v1.0.0-rc.5 | Candidate, not approved or runtime verified.
+
+M08 owns geometry and POIs, M09 references, M04 parent. Validate GeoJSON type, finite longitude/latitude WGS84, ring closure, vertex/byte budget and SRID; use ST_IsValid, reject empty/invalid or out-of-jurisdiction only if jurisdiction verified. No silent ST_MakeValid changes. Derive area using geography square meters, keep declared area separate. Spatial radius queries use ST_DWithin on geography with bounded radius and tenant/visibility filters before counts; use GiST indexes and EXPLAIN on synthetic workload. Save geometry under parent lock and expected version; initial version semantics pending, SDD_10 disabled. Private POIs never appear in foreign list, public projection or logs; public fields and precision require approval. Location claims not official cadastral proof. Map provider licensing and geocoding egress unresolved. Test invalid polygon, coordinate order, holes, overlap, stale version, cross-tenant filters, antimeridian/large geometry limits and area tolerance.

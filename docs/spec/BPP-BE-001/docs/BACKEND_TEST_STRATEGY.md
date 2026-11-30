@@ -1,0 +1,5 @@
+# BE-16 — Backend test strategy
+
+> BPP-BE-001 | v1.0.0-rc.5 | Candidate, not approved or runtime verified.
+
+Use repository-discovered commands, write failing test first, minimal implementation, refactor and rerun full suite. All 82 rule references link original acceptance and NEG/RACE tests; 78 operation contract rows require request/response and error validation; 85 tasks unchanged. Unit pure invariants; integration actual PostgreSQL/PostGIS with restricted roles and synthetic two-tenant fixtures; test broker and pool isolation, FK, RLS, rollback, version/idempotency races, tax balance and outbox. E2E BFF-to-API with authorized synthetic identities and real browser where applicable. Storage/scanner adapter tests include quarantine and stale generation. Test policy withdrawal mid-job and PDF hidden text. No production data. Evidence includes base and tested SHA, command, exit code, RED/GREEN logs, fixture version, reviewer; no skip/disable to pass. G0 migration probe not executed; all test statuses not_run. Independent security approval required G1/G5/G6 and release G7.

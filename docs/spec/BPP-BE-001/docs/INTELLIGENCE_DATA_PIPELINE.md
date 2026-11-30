@@ -1,0 +1,5 @@
+# BE-15 — Intelligence data pipeline
+
+> BPP-BE-001 | v1.0.0-rc.5 | Candidate, not approved or runtime verified.
+
+M14 is policy gateway, not unrestricted analytics store. Classify source, verify tenant authorization and purpose (analytics vs training), approved fields, provenance and retention; default deny. Create contribution referencing source version and policy version, independent review if required. Authorized worker rechecks current policy and source, projects allowlisted de-identified facts only to isolated analytical destination. Never copy original deed, owner identity, private coordinates or loan data. Record lineage, transform version, dataset and policy receipt; enforce minimum aggregation/disclosure thresholds subject to approval. Withdrawal blocks future reads/exports immediately at policy boundary, triggers downstream inventory and remediation; do not promise deletion from trained models. No collection or training with real data until rights approved. Contribution jobs/impact persistence and projection contracts pending. Test purpose mismatch, withdrawn policy, stale source, duplicate event, cross-tenant leakage and downstream invalidation.

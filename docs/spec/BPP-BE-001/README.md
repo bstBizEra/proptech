@@ -1,0 +1,15 @@
+# BPP-BE-001 v1.0.0-rc.5.1 (imported reference)
+
+**What this is:** the operator's BizProp+ backend implementation architecture, imported unchanged as a reference. It holds 18 specifications (BE-01 to BE-18: architecture, project structure, domain services, command/query, data access, transactions, identity and tenant middleware, authorization, API handlers, business rules, GIS, documents, background jobs, event outbox, intelligence pipeline, tests, performance, observability), machine-readable assets (service, handler, repository, business-rule, event and permission registries, a proposed `openapi.json`, three proposed SQL files, contract and security test matrices, the task registry) and inert config examples. Its own README calls it a "Candidate, not approved or runtime verified" package with "No runtime admission or production activation". rc.5.1 adds `REPOSITORY_RECONCILIATION.md`, a comparison with this repository at `5199fb4`.
+
+**Standing in this repository:** a proposal (AGENTS.md §3, level 11). It does not override the technology freeze, ADR-0001 (OIDC), ADR-0002 (single-tenant pilot) or the PRD. It proposes a TypeScript backend with multi-tenant row-level security; the built backend is Python/FastAPI and single-tenant. Its `assets/openapi.json` is a **proposed** contract; the contract the apps use is [`contracts/openapi/openapi.json`](../../../contracts/openapi/openapi.json). Its `assets/*.sql` files are not migrations; migrations are Alembic files in [`database/migrations/versions/`](../../../database/migrations/versions). Its `config/` files are examples only; nothing in the build reads them. Conflicts are listed in [the gap analysis](../../backlog/BPP-BE-001-gap-analysis.md).
+
+**Do not edit these files.** Corrections and adaptations go in the gap analysis or in new documents, so this copy stays identical to the source.
+
+## Provenance
+
+- Source: `D:\Works\BizProp+\BizProp+ Platform\System Architecture Design\BizProp_BPP-BE-001_v1.0.0-rc.5.1\` (the operator's workspace), dated 2026-12-01. rc.5.1 is rc.5 plus `REPOSITORY_RECONCILIATION.md` and `CHANGELOG.md`, with `README.md`, `OPEN_DECISIONS.md` and `STATIC_VALIDATION.md` extended; rc.5 sits unchanged beside it (see `CHANGELOG.md`).
+- Imported: `MANIFEST.json`, the 18 documents, `OPEN_DECISIONS.md`, `STATIC_VALIDATION.md`, `CHANGELOG.md`, `REPOSITORY_RECONCILIATION.md`, `assets/` (18 files), `config/` (3 files) and the package's README as `PACKAGE-README.md` (renamed only, so this file can hold the provenance). All 44 match the SHA-256 recorded in `MANIFEST.json`, checked on the committed bytes. Three CSV files use Windows line endings; `.gitattributes` stores `docs/spec/**` without conversion (the same rule as WP-0087), so they keep those bytes.
+- `assets/task-registry.csv` is byte-identical to the ENG package's source `assets/task-registry.csv`.
+- Not imported: `baseline/` (eleven archives of earlier packages, about 47 MB).
+- Imported 2026-12-01 by Claude (Motor Agent) under WP-0089, at the operator's instruction.

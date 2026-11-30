@@ -1,0 +1,86 @@
+# BE-08 — RBAC/ABAC authorization engine
+
+> BPP-BE-001 | v1.0.0-rc.5 | Candidate, not approved or runtime verified.
+
+Proposed decision interface: `authorize(context, action, resourceFacts, purpose): Allow | Deny`. Verified identity and active tenant/membership required except explicit broker contexts. Gather active role grants scoped to tenant/property, action permissions and explicit denies; deny wins across applicable grants. Position alone never grants access. Enforce entitlement, parent resource, lifecycle, purpose-specific disclosure and independent approver. Role changes cannot exceed grantor ceiling; last owner invariant. Default deny on unknown action, missing scope, unavailable policy or undecided seed. Field-level projection is separate from row access. For sensitive writes re-evaluate inside transaction against locked resource and membership; do not trust cached browser capabilities. Exact permission seeds and separate read actions are unresolved. Do not collapse grouped permissions into inferred OR/AND. Test per endpoint allowed and denied actors, same tenant wrong scope, foreign tenant, revoked membership, explicit deny, entitlement and self-approval. See handler registry for primary action, context and blockers.
+
+| Operation | Primary action | Context |
+| --- | --- | --- |
+| SDD_01 | identity.self | identity_broker |
+| SDD_02 | workspace.create | identity_broker |
+| SDD_03 | membership.manage | tenant |
+| SDD_04 | property.read | tenant |
+| SDD_05 | property.create | tenant |
+| SDD_06 | property.read | tenant |
+| SDD_07 | property.edit | tenant |
+| SDD_08 | property.archive | tenant |
+| SDD_09 | property.edit | tenant |
+| GAP_18 | property.read | tenant |
+| SDD_10 | geometry.edit | tenant |
+| GAP_21 | property.read | tenant |
+| SDD_11 | reference.read | tenant |
+| SDD_12 | reference.read | tenant |
+| SDD_13 | property.read | tenant |
+| SDD_14 | poi.edit | tenant |
+| SDD_15 | document.upload | tenant |
+| GAP_16 | document.upload | tenant |
+| SDD_16 | document.upload | tenant |
+| SDD_17 | document.original.read | tenant |
+| SDD_18 | document.review | tenant |
+| SDD_19 | tax.read | tenant |
+| SDD_20 | tax.entry.record | tenant |
+| SDD_21 | tax.entry.record | tenant |
+| GAP_26 | tax.read | tenant |
+| SDD_22 | tax.entry.approve | tenant |
+| SDD_23 | share.draft | tenant |
+| GAP_30 | share.draft | tenant |
+| SDD_24 | share.publish | tenant |
+| SDD_25 | share.revoke | tenant |
+| SDD_26 | publication.resolve | public_broker |
+| SDD_27 | export.pdf | tenant |
+| SDD_28 | export.pdf | tenant |
+| SDD_29 | price.observe | tenant |
+| GAP_34 | property.read | tenant |
+| SDD_30 | policy.draft | tenant |
+| GAP_36 | policy.draft | tenant |
+| SDD_31 | policy.approve | tenant |
+| SDD_32 | contribution.request | tenant |
+| GAP_37 | contribution.request | tenant |
+| SDD_33 | contribution.withdraw | tenant |
+| SDD_34 | audit.read | tenant |
+| GAP_01 | membership.read | tenant |
+| GAP_02 | identity.invitation.accept | identity_broker |
+| GAP_03 | membership.manage | tenant |
+| GAP_04 | membership.manage | tenant |
+| GAP_05 | roles.manage | tenant |
+| GAP_06 | roles.manage | tenant |
+| GAP_07 | roles.manage | tenant |
+| GAP_08 | roles.manage | tenant |
+| GAP_09 | roles.manage | tenant |
+| GAP_10 | property.edit | tenant |
+| GAP_11 | property.read | tenant |
+| GAP_12 | property.edit | tenant |
+| GAP_13 | registry.match.review | privileged_broker |
+| GAP_14 | property.read | tenant |
+| GAP_15 | document.upload | tenant |
+| GAP_17 | document.upload | tenant |
+| GAP_19 | property.edit | tenant |
+| GAP_20 | property.edit | tenant |
+| GAP_22 | poi.edit | tenant |
+| GAP_23 | poi.edit | tenant |
+| GAP_24 | reference.manage | privileged_broker |
+| GAP_25 | reference.manage | privileged_broker |
+| GAP_27 | tax.entry.approve | tenant |
+| GAP_28 | tax.entry.record | tenant |
+| GAP_29 | share.draft | tenant |
+| GAP_31 | share.draft | tenant |
+| GAP_32 | export.pdf | tenant |
+| GAP_33 | export.pdf | tenant |
+| GAP_35 | price.observe | tenant |
+| GAP_38 | policy.approve | tenant |
+| GAP_39 | audit.read | tenant |
+| GAP_40 | platform.support | privileged_broker |
+| GAP_41 | platform.support.approve | privileged_broker |
+| GAP_42 | platform.tenant.manage | privileged_broker |
+| GAP_43 | membership.read | tenant |
+| GAP_44 | entitlement.manage | privileged_broker |

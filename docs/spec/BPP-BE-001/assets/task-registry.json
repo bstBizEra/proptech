@@ -1,0 +1,3328 @@
+{
+  "version": "0.5.0-draft",
+  "status": "proposed",
+  "tasks": [
+    {
+      "id": "M01-01",
+      "module": "M01",
+      "title": "Review baseline, ADRs and schema gaps; write failing contract/security tests",
+      "source": "modules/IDENTITY_MANAGEMENT.md",
+      "source_dependency": "G0 + G0",
+      "depends_on": [
+        "G0"
+      ],
+      "wave": 1,
+      "priority": "P0",
+      "role": "ARCH",
+      "review_role": "REVIEW",
+      "status": "not_started",
+      "assignee": null,
+      "estimate": null,
+      "requirements": [
+        "M01-R01",
+        "M01-R02",
+        "M01-R03"
+      ],
+      "tests": [
+        "M01-A01",
+        "M01-A02",
+        "M01-A03",
+        "M01-NEG",
+        "M01-RACE"
+      ],
+      "evidence_required": [
+        "commit_sha",
+        "test_results",
+        "review_record"
+      ],
+      "acceptance": "Module contract and stage deliverable verified; see module source and DEFINITION_OF_DONE.md"
+    },
+    {
+      "id": "M01-02",
+      "module": "M01",
+      "title": "Implement domain rules, migrations if approved, repositories and transaction tests",
+      "source": "modules/IDENTITY_MANAGEMENT.md",
+      "source_dependency": "M01-01",
+      "depends_on": [
+        "M01-01"
+      ],
+      "wave": 1,
+      "priority": "P0",
+      "role": "DOMAIN",
+      "review_role": "REVIEW",
+      "status": "not_started",
+      "assignee": null,
+      "estimate": null,
+      "requirements": [
+        "M01-R01",
+        "M01-R02",
+        "M01-R03"
+      ],
+      "tests": [
+        "M01-A01",
+        "M01-A02",
+        "M01-A03",
+        "M01-NEG",
+        "M01-RACE"
+      ],
+      "evidence_required": [
+        "commit_sha",
+        "test_results",
+        "review_record"
+      ],
+      "acceptance": "Module contract and stage deliverable verified; see module source and DEFINITION_OF_DONE.md"
+    },
+    {
+      "id": "M01-03",
+      "module": "M01",
+      "title": "Implement API, authorization, negative tests and event integration",
+      "source": "modules/IDENTITY_MANAGEMENT.md",
+      "source_dependency": "M01-02",
+      "depends_on": [
+        "M01-02"
+      ],
+      "wave": 1,
+      "priority": "P0",
+      "role": "API",
+      "review_role": "REVIEW",
+      "status": "not_started",
+      "assignee": null,
+      "estimate": null,
+      "requirements": [
+        "M01-R01",
+        "M01-R02",
+        "M01-R03"
+      ],
+      "tests": [
+        "M01-A01",
+        "M01-A02",
+        "M01-A03",
+        "M01-NEG",
+        "M01-RACE"
+      ],
+      "evidence_required": [
+        "commit_sha",
+        "test_results",
+        "review_record"
+      ],
+      "acceptance": "Module contract and stage deliverable verified; see module source and DEFINITION_OF_DONE.md"
+    },
+    {
+      "id": "M01-04",
+      "module": "M01",
+      "title": "Implement mapped UX or restricted operations interface, accessibility and integration tests",
+      "source": "modules/IDENTITY_MANAGEMENT.md",
+      "source_dependency": "M01-03",
+      "depends_on": [
+        "M01-03"
+      ],
+      "wave": 1,
+      "priority": "P0",
+      "role": "UX",
+      "review_role": "REVIEW",
+      "status": "not_started",
+      "assignee": null,
+      "estimate": null,
+      "requirements": [
+        "M01-R01",
+        "M01-R02",
+        "M01-R03"
+      ],
+      "tests": [
+        "M01-A01",
+        "M01-A02",
+        "M01-A03",
+        "M01-NEG",
+        "M01-RACE"
+      ],
+      "evidence_required": [
+        "commit_sha",
+        "test_results",
+        "review_record"
+      ],
+      "acceptance": "Module contract and stage deliverable verified; see module source and DEFINITION_OF_DONE.md"
+    },
+    {
+      "id": "M01-05",
+      "module": "M01",
+      "title": "Independent review, evidence bundle, rollback and documentation",
+      "source": "modules/IDENTITY_MANAGEMENT.md",
+      "source_dependency": "M01-04",
+      "depends_on": [
+        "M01-04"
+      ],
+      "wave": 1,
+      "priority": "P0",
+      "role": "REVIEW",
+      "review_role": "RELEASE",
+      "status": "not_started",
+      "assignee": null,
+      "estimate": null,
+      "requirements": [
+        "M01-R01",
+        "M01-R02",
+        "M01-R03"
+      ],
+      "tests": [
+        "M01-A01",
+        "M01-A02",
+        "M01-A03",
+        "M01-NEG",
+        "M01-RACE"
+      ],
+      "evidence_required": [
+        "commit_sha",
+        "test_results",
+        "review_record"
+      ],
+      "acceptance": "Module contract and stage deliverable verified; see module source and DEFINITION_OF_DONE.md"
+    },
+    {
+      "id": "M02-01",
+      "module": "M02",
+      "title": "Review baseline, ADRs and schema gaps; write failing contract/security tests",
+      "source": "modules/WORKSPACE_MANAGEMENT.md",
+      "source_dependency": "G0 + M01",
+      "depends_on": [
+        "G0",
+        "M01-05"
+      ],
+      "wave": 2,
+      "priority": "P0",
+      "role": "ARCH",
+      "review_role": "REVIEW",
+      "status": "not_started",
+      "assignee": null,
+      "estimate": null,
+      "requirements": [
+        "M02-R01",
+        "M02-R02",
+        "M02-R03",
+        "M02-R04"
+      ],
+      "tests": [
+        "M02-A01",
+        "M02-A02",
+        "M02-A03",
+        "M02-A04",
+        "M02-NEG",
+        "M02-RACE"
+      ],
+      "evidence_required": [
+        "commit_sha",
+        "test_results",
+        "review_record"
+      ],
+      "acceptance": "Module contract and stage deliverable verified; see module source and DEFINITION_OF_DONE.md"
+    },
+    {
+      "id": "M02-02",
+      "module": "M02",
+      "title": "Implement domain rules, migrations if approved, repositories and transaction tests",
+      "source": "modules/WORKSPACE_MANAGEMENT.md",
+      "source_dependency": "M02-01",
+      "depends_on": [
+        "M02-01"
+      ],
+      "wave": 2,
+      "priority": "P0",
+      "role": "DOMAIN",
+      "review_role": "REVIEW",
+      "status": "not_started",
+      "assignee": null,
+      "estimate": null,
+      "requirements": [
+        "M02-R01",
+        "M02-R02",
+        "M02-R03",
+        "M02-R04"
+      ],
+      "tests": [
+        "M02-A01",
+        "M02-A02",
+        "M02-A03",
+        "M02-A04",
+        "M02-NEG",
+        "M02-RACE"
+      ],
+      "evidence_required": [
+        "commit_sha",
+        "test_results",
+        "review_record"
+      ],
+      "acceptance": "Module contract and stage deliverable verified; see module source and DEFINITION_OF_DONE.md"
+    },
+    {
+      "id": "M02-03",
+      "module": "M02",
+      "title": "Implement API, authorization, negative tests and event integration",
+      "source": "modules/WORKSPACE_MANAGEMENT.md",
+      "source_dependency": "M02-02",
+      "depends_on": [
+        "M02-02"
+      ],
+      "wave": 2,
+      "priority": "P0",
+      "role": "API",
+      "review_role": "REVIEW",
+      "status": "not_started",
+      "assignee": null,
+      "estimate": null,
+      "requirements": [
+        "M02-R01",
+        "M02-R02",
+        "M02-R03",
+        "M02-R04"
+      ],
+      "tests": [
+        "M02-A01",
+        "M02-A02",
+        "M02-A03",
+        "M02-A04",
+        "M02-NEG",
+        "M02-RACE"
+      ],
+      "evidence_required": [
+        "commit_sha",
+        "test_results",
+        "review_record"
+      ],
+      "acceptance": "Module contract and stage deliverable verified; see module source and DEFINITION_OF_DONE.md"
+    },
+    {
+      "id": "M02-04",
+      "module": "M02",
+      "title": "Implement mapped UX or restricted operations interface, accessibility and integration tests",
+      "source": "modules/WORKSPACE_MANAGEMENT.md",
+      "source_dependency": "M02-03",
+      "depends_on": [
+        "M02-03"
+      ],
+      "wave": 2,
+      "priority": "P0",
+      "role": "UX",
+      "review_role": "REVIEW",
+      "status": "not_started",
+      "assignee": null,
+      "estimate": null,
+      "requirements": [
+        "M02-R01",
+        "M02-R02",
+        "M02-R03",
+        "M02-R04"
+      ],
+      "tests": [
+        "M02-A01",
+        "M02-A02",
+        "M02-A03",
+        "M02-A04",
+        "M02-NEG",
+        "M02-RACE"
+      ],
+      "evidence_required": [
+        "commit_sha",
+        "test_results",
+        "review_record"
+      ],
+      "acceptance": "Module contract and stage deliverable verified; see module source and DEFINITION_OF_DONE.md"
+    },
+    {
+      "id": "M02-05",
+      "module": "M02",
+      "title": "Independent review, evidence bundle, rollback and documentation",
+      "source": "modules/WORKSPACE_MANAGEMENT.md",
+      "source_dependency": "M02-04",
+      "depends_on": [
+        "M02-04"
+      ],
+      "wave": 2,
+      "priority": "P0",
+      "role": "REVIEW",
+      "review_role": "RELEASE",
+      "status": "not_started",
+      "assignee": null,
+      "estimate": null,
+      "requirements": [
+        "M02-R01",
+        "M02-R02",
+        "M02-R03",
+        "M02-R04"
+      ],
+      "tests": [
+        "M02-A01",
+        "M02-A02",
+        "M02-A03",
+        "M02-A04",
+        "M02-NEG",
+        "M02-RACE"
+      ],
+      "evidence_required": [
+        "commit_sha",
+        "test_results",
+        "review_record"
+      ],
+      "acceptance": "Module contract and stage deliverable verified; see module source and DEFINITION_OF_DONE.md"
+    },
+    {
+      "id": "M03-01",
+      "module": "M03",
+      "title": "Review baseline, ADRs and schema gaps; write failing contract/security tests",
+      "source": "modules/ROLE_AUTHORITY_MANAGEMENT.md",
+      "source_dependency": "G0 + M01,M02",
+      "depends_on": [
+        "G0",
+        "M01-05",
+        "M02-05"
+      ],
+      "wave": 2,
+      "priority": "P0",
+      "role": "ARCH",
+      "review_role": "REVIEW",
+      "status": "not_started",
+      "assignee": null,
+      "estimate": null,
+      "requirements": [
+        "M03-R01",
+        "M03-R02",
+        "M03-R03",
+        "M03-R04"
+      ],
+      "tests": [
+        "M03-A01",
+        "M03-A02",
+        "M03-A03",
+        "M03-A04",
+        "M03-NEG",
+        "M03-RACE"
+      ],
+      "evidence_required": [
+        "commit_sha",
+        "test_results",
+        "review_record"
+      ],
+      "acceptance": "Module contract and stage deliverable verified; see module source and DEFINITION_OF_DONE.md"
+    },
+    {
+      "id": "M03-02",
+      "module": "M03",
+      "title": "Implement domain rules, migrations if approved, repositories and transaction tests",
+      "source": "modules/ROLE_AUTHORITY_MANAGEMENT.md",
+      "source_dependency": "M03-01",
+      "depends_on": [
+        "M03-01"
+      ],
+      "wave": 2,
+      "priority": "P0",
+      "role": "DOMAIN",
+      "review_role": "REVIEW",
+      "status": "not_started",
+      "assignee": null,
+      "estimate": null,
+      "requirements": [
+        "M03-R01",
+        "M03-R02",
+        "M03-R03",
+        "M03-R04"
+      ],
+      "tests": [
+        "M03-A01",
+        "M03-A02",
+        "M03-A03",
+        "M03-A04",
+        "M03-NEG",
+        "M03-RACE"
+      ],
+      "evidence_required": [
+        "commit_sha",
+        "test_results",
+        "review_record"
+      ],
+      "acceptance": "Module contract and stage deliverable verified; see module source and DEFINITION_OF_DONE.md"
+    },
+    {
+      "id": "M03-03",
+      "module": "M03",
+      "title": "Implement API, authorization, negative tests and event integration",
+      "source": "modules/ROLE_AUTHORITY_MANAGEMENT.md",
+      "source_dependency": "M03-02",
+      "depends_on": [
+        "M03-02"
+      ],
+      "wave": 2,
+      "priority": "P0",
+      "role": "API",
+      "review_role": "REVIEW",
+      "status": "not_started",
+      "assignee": null,
+      "estimate": null,
+      "requirements": [
+        "M03-R01",
+        "M03-R02",
+        "M03-R03",
+        "M03-R04"
+      ],
+      "tests": [
+        "M03-A01",
+        "M03-A02",
+        "M03-A03",
+        "M03-A04",
+        "M03-NEG",
+        "M03-RACE"
+      ],
+      "evidence_required": [
+        "commit_sha",
+        "test_results",
+        "review_record"
+      ],
+      "acceptance": "Module contract and stage deliverable verified; see module source and DEFINITION_OF_DONE.md"
+    },
+    {
+      "id": "M03-04",
+      "module": "M03",
+      "title": "Implement mapped UX or restricted operations interface, accessibility and integration tests",
+      "source": "modules/ROLE_AUTHORITY_MANAGEMENT.md",
+      "source_dependency": "M03-03",
+      "depends_on": [
+        "M03-03"
+      ],
+      "wave": 2,
+      "priority": "P0",
+      "role": "UX",
+      "review_role": "REVIEW",
+      "status": "not_started",
+      "assignee": null,
+      "estimate": null,
+      "requirements": [
+        "M03-R01",
+        "M03-R02",
+        "M03-R03",
+        "M03-R04"
+      ],
+      "tests": [
+        "M03-A01",
+        "M03-A02",
+        "M03-A03",
+        "M03-A04",
+        "M03-NEG",
+        "M03-RACE"
+      ],
+      "evidence_required": [
+        "commit_sha",
+        "test_results",
+        "review_record"
+      ],
+      "acceptance": "Module contract and stage deliverable verified; see module source and DEFINITION_OF_DONE.md"
+    },
+    {
+      "id": "M03-05",
+      "module": "M03",
+      "title": "Independent review, evidence bundle, rollback and documentation",
+      "source": "modules/ROLE_AUTHORITY_MANAGEMENT.md",
+      "source_dependency": "M03-04",
+      "depends_on": [
+        "M03-04"
+      ],
+      "wave": 2,
+      "priority": "P0",
+      "role": "REVIEW",
+      "review_role": "RELEASE",
+      "status": "not_started",
+      "assignee": null,
+      "estimate": null,
+      "requirements": [
+        "M03-R01",
+        "M03-R02",
+        "M03-R03",
+        "M03-R04"
+      ],
+      "tests": [
+        "M03-A01",
+        "M03-A02",
+        "M03-A03",
+        "M03-A04",
+        "M03-NEG",
+        "M03-RACE"
+      ],
+      "evidence_required": [
+        "commit_sha",
+        "test_results",
+        "review_record"
+      ],
+      "acceptance": "Module contract and stage deliverable verified; see module source and DEFINITION_OF_DONE.md"
+    },
+    {
+      "id": "M04-01",
+      "module": "M04",
+      "title": "Review baseline, ADRs and schema gaps; write failing contract/security tests",
+      "source": "modules/PROPERTY_REGISTRY.md",
+      "source_dependency": "G0 + M02,M03",
+      "depends_on": [
+        "G0",
+        "M02-05",
+        "M03-05"
+      ],
+      "wave": 3,
+      "priority": "P0",
+      "role": "ARCH",
+      "review_role": "REVIEW",
+      "status": "not_started",
+      "assignee": null,
+      "estimate": null,
+      "requirements": [
+        "M04-R01",
+        "M04-R02",
+        "M04-R03",
+        "M04-R04"
+      ],
+      "tests": [
+        "M04-A01",
+        "M04-A02",
+        "M04-A03",
+        "M04-A04",
+        "M04-NEG",
+        "M04-RACE"
+      ],
+      "evidence_required": [
+        "commit_sha",
+        "test_results",
+        "review_record"
+      ],
+      "acceptance": "Module contract and stage deliverable verified; see module source and DEFINITION_OF_DONE.md"
+    },
+    {
+      "id": "M04-02",
+      "module": "M04",
+      "title": "Implement domain rules, migrations if approved, repositories and transaction tests",
+      "source": "modules/PROPERTY_REGISTRY.md",
+      "source_dependency": "M04-01",
+      "depends_on": [
+        "M04-01"
+      ],
+      "wave": 3,
+      "priority": "P0",
+      "role": "DOMAIN",
+      "review_role": "REVIEW",
+      "status": "not_started",
+      "assignee": null,
+      "estimate": null,
+      "requirements": [
+        "M04-R01",
+        "M04-R02",
+        "M04-R03",
+        "M04-R04"
+      ],
+      "tests": [
+        "M04-A01",
+        "M04-A02",
+        "M04-A03",
+        "M04-A04",
+        "M04-NEG",
+        "M04-RACE"
+      ],
+      "evidence_required": [
+        "commit_sha",
+        "test_results",
+        "review_record"
+      ],
+      "acceptance": "Module contract and stage deliverable verified; see module source and DEFINITION_OF_DONE.md"
+    },
+    {
+      "id": "M04-03",
+      "module": "M04",
+      "title": "Implement API, authorization, negative tests and event integration",
+      "source": "modules/PROPERTY_REGISTRY.md",
+      "source_dependency": "M04-02",
+      "depends_on": [
+        "M04-02"
+      ],
+      "wave": 3,
+      "priority": "P0",
+      "role": "API",
+      "review_role": "REVIEW",
+      "status": "not_started",
+      "assignee": null,
+      "estimate": null,
+      "requirements": [
+        "M04-R01",
+        "M04-R02",
+        "M04-R03",
+        "M04-R04"
+      ],
+      "tests": [
+        "M04-A01",
+        "M04-A02",
+        "M04-A03",
+        "M04-A04",
+        "M04-NEG",
+        "M04-RACE"
+      ],
+      "evidence_required": [
+        "commit_sha",
+        "test_results",
+        "review_record"
+      ],
+      "acceptance": "Module contract and stage deliverable verified; see module source and DEFINITION_OF_DONE.md"
+    },
+    {
+      "id": "M04-04",
+      "module": "M04",
+      "title": "Implement mapped UX or restricted operations interface, accessibility and integration tests",
+      "source": "modules/PROPERTY_REGISTRY.md",
+      "source_dependency": "M04-03",
+      "depends_on": [
+        "M04-03"
+      ],
+      "wave": 3,
+      "priority": "P0",
+      "role": "UX",
+      "review_role": "REVIEW",
+      "status": "not_started",
+      "assignee": null,
+      "estimate": null,
+      "requirements": [
+        "M04-R01",
+        "M04-R02",
+        "M04-R03",
+        "M04-R04"
+      ],
+      "tests": [
+        "M04-A01",
+        "M04-A02",
+        "M04-A03",
+        "M04-A04",
+        "M04-NEG",
+        "M04-RACE"
+      ],
+      "evidence_required": [
+        "commit_sha",
+        "test_results",
+        "review_record"
+      ],
+      "acceptance": "Module contract and stage deliverable verified; see module source and DEFINITION_OF_DONE.md"
+    },
+    {
+      "id": "M04-05",
+      "module": "M04",
+      "title": "Independent review, evidence bundle, rollback and documentation",
+      "source": "modules/PROPERTY_REGISTRY.md",
+      "source_dependency": "M04-04",
+      "depends_on": [
+        "M04-04"
+      ],
+      "wave": 3,
+      "priority": "P0",
+      "role": "REVIEW",
+      "review_role": "RELEASE",
+      "status": "not_started",
+      "assignee": null,
+      "estimate": null,
+      "requirements": [
+        "M04-R01",
+        "M04-R02",
+        "M04-R03",
+        "M04-R04"
+      ],
+      "tests": [
+        "M04-A01",
+        "M04-A02",
+        "M04-A03",
+        "M04-A04",
+        "M04-NEG",
+        "M04-RACE"
+      ],
+      "evidence_required": [
+        "commit_sha",
+        "test_results",
+        "review_record"
+      ],
+      "acceptance": "Module contract and stage deliverable verified; see module source and DEFINITION_OF_DONE.md"
+    },
+    {
+      "id": "M05-01",
+      "module": "M05",
+      "title": "Review baseline, ADRs and schema gaps; write failing contract/security tests",
+      "source": "modules/PROPERTY_360.md",
+      "source_dependency": "G0 + M04",
+      "depends_on": [
+        "G0",
+        "M04-05"
+      ],
+      "wave": 4,
+      "priority": "P0",
+      "role": "ARCH",
+      "review_role": "REVIEW",
+      "status": "not_started",
+      "assignee": null,
+      "estimate": null,
+      "requirements": [
+        "M05-R01",
+        "M05-R02",
+        "M05-R03",
+        "M05-R04",
+        "M05-R05"
+      ],
+      "tests": [
+        "M05-A01",
+        "M05-A02",
+        "M05-A03",
+        "M05-A04",
+        "M05-A05",
+        "M05-NEG",
+        "M05-RACE"
+      ],
+      "evidence_required": [
+        "commit_sha",
+        "test_results",
+        "review_record"
+      ],
+      "acceptance": "Module contract and stage deliverable verified; see module source and DEFINITION_OF_DONE.md"
+    },
+    {
+      "id": "M05-02",
+      "module": "M05",
+      "title": "Implement domain rules, migrations if approved, repositories and transaction tests",
+      "source": "modules/PROPERTY_360.md",
+      "source_dependency": "M05-01",
+      "depends_on": [
+        "M05-01"
+      ],
+      "wave": 4,
+      "priority": "P0",
+      "role": "DOMAIN",
+      "review_role": "REVIEW",
+      "status": "not_started",
+      "assignee": null,
+      "estimate": null,
+      "requirements": [
+        "M05-R01",
+        "M05-R02",
+        "M05-R03",
+        "M05-R04",
+        "M05-R05"
+      ],
+      "tests": [
+        "M05-A01",
+        "M05-A02",
+        "M05-A03",
+        "M05-A04",
+        "M05-A05",
+        "M05-NEG",
+        "M05-RACE"
+      ],
+      "evidence_required": [
+        "commit_sha",
+        "test_results",
+        "review_record"
+      ],
+      "acceptance": "Module contract and stage deliverable verified; see module source and DEFINITION_OF_DONE.md"
+    },
+    {
+      "id": "M05-03",
+      "module": "M05",
+      "title": "Implement API, authorization, negative tests and event integration",
+      "source": "modules/PROPERTY_360.md",
+      "source_dependency": "M05-02",
+      "depends_on": [
+        "M05-02"
+      ],
+      "wave": 4,
+      "priority": "P0",
+      "role": "API",
+      "review_role": "REVIEW",
+      "status": "not_started",
+      "assignee": null,
+      "estimate": null,
+      "requirements": [
+        "M05-R01",
+        "M05-R02",
+        "M05-R03",
+        "M05-R04",
+        "M05-R05"
+      ],
+      "tests": [
+        "M05-A01",
+        "M05-A02",
+        "M05-A03",
+        "M05-A04",
+        "M05-A05",
+        "M05-NEG",
+        "M05-RACE"
+      ],
+      "evidence_required": [
+        "commit_sha",
+        "test_results",
+        "review_record"
+      ],
+      "acceptance": "Module contract and stage deliverable verified; see module source and DEFINITION_OF_DONE.md"
+    },
+    {
+      "id": "M05-04",
+      "module": "M05",
+      "title": "Implement mapped UX or restricted operations interface, accessibility and integration tests",
+      "source": "modules/PROPERTY_360.md",
+      "source_dependency": "M05-03",
+      "depends_on": [
+        "M05-03",
+        "M06-03",
+        "M07-03",
+        "M08-03",
+        "M10-03",
+        "M11-03"
+      ],
+      "wave": 4,
+      "priority": "P0",
+      "role": "UX",
+      "review_role": "REVIEW",
+      "status": "not_started",
+      "assignee": null,
+      "estimate": null,
+      "requirements": [
+        "M05-R01",
+        "M05-R02",
+        "M05-R03",
+        "M05-R04",
+        "M05-R05"
+      ],
+      "tests": [
+        "M05-A01",
+        "M05-A02",
+        "M05-A03",
+        "M05-A04",
+        "M05-A05",
+        "M05-NEG",
+        "M05-RACE"
+      ],
+      "evidence_required": [
+        "commit_sha",
+        "test_results",
+        "review_record"
+      ],
+      "acceptance": "Module contract and stage deliverable verified; see module source and DEFINITION_OF_DONE.md"
+    },
+    {
+      "id": "M05-05",
+      "module": "M05",
+      "title": "Independent review, evidence bundle, rollback and documentation",
+      "source": "modules/PROPERTY_360.md",
+      "source_dependency": "M05-04",
+      "depends_on": [
+        "M05-04"
+      ],
+      "wave": 4,
+      "priority": "P0",
+      "role": "REVIEW",
+      "review_role": "RELEASE",
+      "status": "not_started",
+      "assignee": null,
+      "estimate": null,
+      "requirements": [
+        "M05-R01",
+        "M05-R02",
+        "M05-R03",
+        "M05-R04",
+        "M05-R05"
+      ],
+      "tests": [
+        "M05-A01",
+        "M05-A02",
+        "M05-A03",
+        "M05-A04",
+        "M05-A05",
+        "M05-NEG",
+        "M05-RACE"
+      ],
+      "evidence_required": [
+        "commit_sha",
+        "test_results",
+        "review_record"
+      ],
+      "acceptance": "Module contract and stage deliverable verified; see module source and DEFINITION_OF_DONE.md"
+    },
+    {
+      "id": "M06-01",
+      "module": "M06",
+      "title": "Review baseline, ADRs and schema gaps; write failing contract/security tests",
+      "source": "modules/LAND_TITLE_MANAGEMENT.md",
+      "source_dependency": "G0 + M04",
+      "depends_on": [
+        "G0",
+        "M04-05"
+      ],
+      "wave": 4,
+      "priority": "P0",
+      "role": "ARCH",
+      "review_role": "REVIEW",
+      "status": "not_started",
+      "assignee": null,
+      "estimate": null,
+      "requirements": [
+        "M06-R01",
+        "M06-R02",
+        "M06-R03",
+        "M06-R04",
+        "M06-R05"
+      ],
+      "tests": [
+        "M06-A01",
+        "M06-A02",
+        "M06-A03",
+        "M06-A04",
+        "M06-A05",
+        "M06-NEG",
+        "M06-RACE"
+      ],
+      "evidence_required": [
+        "commit_sha",
+        "test_results",
+        "review_record"
+      ],
+      "acceptance": "Module contract and stage deliverable verified; see module source and DEFINITION_OF_DONE.md"
+    },
+    {
+      "id": "M06-02",
+      "module": "M06",
+      "title": "Implement domain rules, migrations if approved, repositories and transaction tests",
+      "source": "modules/LAND_TITLE_MANAGEMENT.md",
+      "source_dependency": "M06-01",
+      "depends_on": [
+        "M06-01"
+      ],
+      "wave": 4,
+      "priority": "P0",
+      "role": "DOMAIN",
+      "review_role": "REVIEW",
+      "status": "not_started",
+      "assignee": null,
+      "estimate": null,
+      "requirements": [
+        "M06-R01",
+        "M06-R02",
+        "M06-R03",
+        "M06-R04",
+        "M06-R05"
+      ],
+      "tests": [
+        "M06-A01",
+        "M06-A02",
+        "M06-A03",
+        "M06-A04",
+        "M06-A05",
+        "M06-NEG",
+        "M06-RACE"
+      ],
+      "evidence_required": [
+        "commit_sha",
+        "test_results",
+        "review_record"
+      ],
+      "acceptance": "Module contract and stage deliverable verified; see module source and DEFINITION_OF_DONE.md"
+    },
+    {
+      "id": "M06-03",
+      "module": "M06",
+      "title": "Implement API, authorization, negative tests and event integration",
+      "source": "modules/LAND_TITLE_MANAGEMENT.md",
+      "source_dependency": "M06-02",
+      "depends_on": [
+        "M06-02"
+      ],
+      "wave": 4,
+      "priority": "P0",
+      "role": "API",
+      "review_role": "REVIEW",
+      "status": "not_started",
+      "assignee": null,
+      "estimate": null,
+      "requirements": [
+        "M06-R01",
+        "M06-R02",
+        "M06-R03",
+        "M06-R04",
+        "M06-R05"
+      ],
+      "tests": [
+        "M06-A01",
+        "M06-A02",
+        "M06-A03",
+        "M06-A04",
+        "M06-A05",
+        "M06-NEG",
+        "M06-RACE"
+      ],
+      "evidence_required": [
+        "commit_sha",
+        "test_results",
+        "review_record"
+      ],
+      "acceptance": "Module contract and stage deliverable verified; see module source and DEFINITION_OF_DONE.md"
+    },
+    {
+      "id": "M06-04",
+      "module": "M06",
+      "title": "Implement mapped UX or restricted operations interface, accessibility and integration tests",
+      "source": "modules/LAND_TITLE_MANAGEMENT.md",
+      "source_dependency": "M06-03",
+      "depends_on": [
+        "M06-03"
+      ],
+      "wave": 4,
+      "priority": "P0",
+      "role": "UX",
+      "review_role": "REVIEW",
+      "status": "not_started",
+      "assignee": null,
+      "estimate": null,
+      "requirements": [
+        "M06-R01",
+        "M06-R02",
+        "M06-R03",
+        "M06-R04",
+        "M06-R05"
+      ],
+      "tests": [
+        "M06-A01",
+        "M06-A02",
+        "M06-A03",
+        "M06-A04",
+        "M06-A05",
+        "M06-NEG",
+        "M06-RACE"
+      ],
+      "evidence_required": [
+        "commit_sha",
+        "test_results",
+        "review_record"
+      ],
+      "acceptance": "Module contract and stage deliverable verified; see module source and DEFINITION_OF_DONE.md"
+    },
+    {
+      "id": "M06-05",
+      "module": "M06",
+      "title": "Independent review, evidence bundle, rollback and documentation",
+      "source": "modules/LAND_TITLE_MANAGEMENT.md",
+      "source_dependency": "M06-04",
+      "depends_on": [
+        "M06-04"
+      ],
+      "wave": 4,
+      "priority": "P0",
+      "role": "REVIEW",
+      "review_role": "RELEASE",
+      "status": "not_started",
+      "assignee": null,
+      "estimate": null,
+      "requirements": [
+        "M06-R01",
+        "M06-R02",
+        "M06-R03",
+        "M06-R04",
+        "M06-R05"
+      ],
+      "tests": [
+        "M06-A01",
+        "M06-A02",
+        "M06-A03",
+        "M06-A04",
+        "M06-A05",
+        "M06-NEG",
+        "M06-RACE"
+      ],
+      "evidence_required": [
+        "commit_sha",
+        "test_results",
+        "review_record"
+      ],
+      "acceptance": "Module contract and stage deliverable verified; see module source and DEFINITION_OF_DONE.md"
+    },
+    {
+      "id": "M07-01",
+      "module": "M07",
+      "title": "Review baseline, ADRs and schema gaps; write failing contract/security tests",
+      "source": "modules/BUILDING_MANAGEMENT.md",
+      "source_dependency": "G0 + M04",
+      "depends_on": [
+        "G0",
+        "M04-05"
+      ],
+      "wave": 4,
+      "priority": "P0",
+      "role": "ARCH",
+      "review_role": "REVIEW",
+      "status": "not_started",
+      "assignee": null,
+      "estimate": null,
+      "requirements": [
+        "M07-R01",
+        "M07-R02",
+        "M07-R03",
+        "M07-R04",
+        "M07-R05"
+      ],
+      "tests": [
+        "M07-A01",
+        "M07-A02",
+        "M07-A03",
+        "M07-A04",
+        "M07-A05",
+        "M07-NEG",
+        "M07-RACE"
+      ],
+      "evidence_required": [
+        "commit_sha",
+        "test_results",
+        "review_record"
+      ],
+      "acceptance": "Module contract and stage deliverable verified; see module source and DEFINITION_OF_DONE.md"
+    },
+    {
+      "id": "M07-02",
+      "module": "M07",
+      "title": "Implement domain rules, migrations if approved, repositories and transaction tests",
+      "source": "modules/BUILDING_MANAGEMENT.md",
+      "source_dependency": "M07-01",
+      "depends_on": [
+        "M07-01"
+      ],
+      "wave": 4,
+      "priority": "P0",
+      "role": "DOMAIN",
+      "review_role": "REVIEW",
+      "status": "not_started",
+      "assignee": null,
+      "estimate": null,
+      "requirements": [
+        "M07-R01",
+        "M07-R02",
+        "M07-R03",
+        "M07-R04",
+        "M07-R05"
+      ],
+      "tests": [
+        "M07-A01",
+        "M07-A02",
+        "M07-A03",
+        "M07-A04",
+        "M07-A05",
+        "M07-NEG",
+        "M07-RACE"
+      ],
+      "evidence_required": [
+        "commit_sha",
+        "test_results",
+        "review_record"
+      ],
+      "acceptance": "Module contract and stage deliverable verified; see module source and DEFINITION_OF_DONE.md"
+    },
+    {
+      "id": "M07-03",
+      "module": "M07",
+      "title": "Implement API, authorization, negative tests and event integration",
+      "source": "modules/BUILDING_MANAGEMENT.md",
+      "source_dependency": "M07-02",
+      "depends_on": [
+        "M07-02"
+      ],
+      "wave": 4,
+      "priority": "P0",
+      "role": "API",
+      "review_role": "REVIEW",
+      "status": "not_started",
+      "assignee": null,
+      "estimate": null,
+      "requirements": [
+        "M07-R01",
+        "M07-R02",
+        "M07-R03",
+        "M07-R04",
+        "M07-R05"
+      ],
+      "tests": [
+        "M07-A01",
+        "M07-A02",
+        "M07-A03",
+        "M07-A04",
+        "M07-A05",
+        "M07-NEG",
+        "M07-RACE"
+      ],
+      "evidence_required": [
+        "commit_sha",
+        "test_results",
+        "review_record"
+      ],
+      "acceptance": "Module contract and stage deliverable verified; see module source and DEFINITION_OF_DONE.md"
+    },
+    {
+      "id": "M07-04",
+      "module": "M07",
+      "title": "Implement mapped UX or restricted operations interface, accessibility and integration tests",
+      "source": "modules/BUILDING_MANAGEMENT.md",
+      "source_dependency": "M07-03",
+      "depends_on": [
+        "M07-03"
+      ],
+      "wave": 4,
+      "priority": "P0",
+      "role": "UX",
+      "review_role": "REVIEW",
+      "status": "not_started",
+      "assignee": null,
+      "estimate": null,
+      "requirements": [
+        "M07-R01",
+        "M07-R02",
+        "M07-R03",
+        "M07-R04",
+        "M07-R05"
+      ],
+      "tests": [
+        "M07-A01",
+        "M07-A02",
+        "M07-A03",
+        "M07-A04",
+        "M07-A05",
+        "M07-NEG",
+        "M07-RACE"
+      ],
+      "evidence_required": [
+        "commit_sha",
+        "test_results",
+        "review_record"
+      ],
+      "acceptance": "Module contract and stage deliverable verified; see module source and DEFINITION_OF_DONE.md"
+    },
+    {
+      "id": "M07-05",
+      "module": "M07",
+      "title": "Independent review, evidence bundle, rollback and documentation",
+      "source": "modules/BUILDING_MANAGEMENT.md",
+      "source_dependency": "M07-04",
+      "depends_on": [
+        "M07-04"
+      ],
+      "wave": 4,
+      "priority": "P0",
+      "role": "REVIEW",
+      "review_role": "RELEASE",
+      "status": "not_started",
+      "assignee": null,
+      "estimate": null,
+      "requirements": [
+        "M07-R01",
+        "M07-R02",
+        "M07-R03",
+        "M07-R04",
+        "M07-R05"
+      ],
+      "tests": [
+        "M07-A01",
+        "M07-A02",
+        "M07-A03",
+        "M07-A04",
+        "M07-A05",
+        "M07-NEG",
+        "M07-RACE"
+      ],
+      "evidence_required": [
+        "commit_sha",
+        "test_results",
+        "review_record"
+      ],
+      "acceptance": "Module contract and stage deliverable verified; see module source and DEFINITION_OF_DONE.md"
+    },
+    {
+      "id": "M08-01",
+      "module": "M08",
+      "title": "Review baseline, ADRs and schema gaps; write failing contract/security tests",
+      "source": "modules/GIS_POI_MANAGEMENT.md",
+      "source_dependency": "G0 + M04,M09 (POI only)",
+      "depends_on": [
+        "G0",
+        "M04-05",
+        "M09-05"
+      ],
+      "wave": 4,
+      "priority": "P0",
+      "role": "ARCH",
+      "review_role": "REVIEW",
+      "status": "not_started",
+      "assignee": null,
+      "estimate": null,
+      "requirements": [
+        "M08-R01",
+        "M08-R02",
+        "M08-R03",
+        "M08-R04",
+        "M08-R05"
+      ],
+      "tests": [
+        "M08-A01",
+        "M08-A02",
+        "M08-A03",
+        "M08-A04",
+        "M08-A05",
+        "M08-NEG",
+        "M08-RACE"
+      ],
+      "evidence_required": [
+        "commit_sha",
+        "test_results",
+        "review_record"
+      ],
+      "acceptance": "Module contract and stage deliverable verified; see module source and DEFINITION_OF_DONE.md"
+    },
+    {
+      "id": "M08-02",
+      "module": "M08",
+      "title": "Implement domain rules, migrations if approved, repositories and transaction tests",
+      "source": "modules/GIS_POI_MANAGEMENT.md",
+      "source_dependency": "M08-01",
+      "depends_on": [
+        "M08-01"
+      ],
+      "wave": 4,
+      "priority": "P0",
+      "role": "DOMAIN",
+      "review_role": "REVIEW",
+      "status": "not_started",
+      "assignee": null,
+      "estimate": null,
+      "requirements": [
+        "M08-R01",
+        "M08-R02",
+        "M08-R03",
+        "M08-R04",
+        "M08-R05"
+      ],
+      "tests": [
+        "M08-A01",
+        "M08-A02",
+        "M08-A03",
+        "M08-A04",
+        "M08-A05",
+        "M08-NEG",
+        "M08-RACE"
+      ],
+      "evidence_required": [
+        "commit_sha",
+        "test_results",
+        "review_record"
+      ],
+      "acceptance": "Module contract and stage deliverable verified; see module source and DEFINITION_OF_DONE.md"
+    },
+    {
+      "id": "M08-03",
+      "module": "M08",
+      "title": "Implement API, authorization, negative tests and event integration",
+      "source": "modules/GIS_POI_MANAGEMENT.md",
+      "source_dependency": "M08-02",
+      "depends_on": [
+        "M08-02"
+      ],
+      "wave": 4,
+      "priority": "P0",
+      "role": "API",
+      "review_role": "REVIEW",
+      "status": "not_started",
+      "assignee": null,
+      "estimate": null,
+      "requirements": [
+        "M08-R01",
+        "M08-R02",
+        "M08-R03",
+        "M08-R04",
+        "M08-R05"
+      ],
+      "tests": [
+        "M08-A01",
+        "M08-A02",
+        "M08-A03",
+        "M08-A04",
+        "M08-A05",
+        "M08-NEG",
+        "M08-RACE"
+      ],
+      "evidence_required": [
+        "commit_sha",
+        "test_results",
+        "review_record"
+      ],
+      "acceptance": "Module contract and stage deliverable verified; see module source and DEFINITION_OF_DONE.md"
+    },
+    {
+      "id": "M08-04",
+      "module": "M08",
+      "title": "Implement mapped UX or restricted operations interface, accessibility and integration tests",
+      "source": "modules/GIS_POI_MANAGEMENT.md",
+      "source_dependency": "M08-03",
+      "depends_on": [
+        "M08-03"
+      ],
+      "wave": 4,
+      "priority": "P0",
+      "role": "UX",
+      "review_role": "REVIEW",
+      "status": "not_started",
+      "assignee": null,
+      "estimate": null,
+      "requirements": [
+        "M08-R01",
+        "M08-R02",
+        "M08-R03",
+        "M08-R04",
+        "M08-R05"
+      ],
+      "tests": [
+        "M08-A01",
+        "M08-A02",
+        "M08-A03",
+        "M08-A04",
+        "M08-A05",
+        "M08-NEG",
+        "M08-RACE"
+      ],
+      "evidence_required": [
+        "commit_sha",
+        "test_results",
+        "review_record"
+      ],
+      "acceptance": "Module contract and stage deliverable verified; see module source and DEFINITION_OF_DONE.md"
+    },
+    {
+      "id": "M08-05",
+      "module": "M08",
+      "title": "Independent review, evidence bundle, rollback and documentation",
+      "source": "modules/GIS_POI_MANAGEMENT.md",
+      "source_dependency": "M08-04",
+      "depends_on": [
+        "M08-04"
+      ],
+      "wave": 4,
+      "priority": "P0",
+      "role": "REVIEW",
+      "review_role": "RELEASE",
+      "status": "not_started",
+      "assignee": null,
+      "estimate": null,
+      "requirements": [
+        "M08-R01",
+        "M08-R02",
+        "M08-R03",
+        "M08-R04",
+        "M08-R05"
+      ],
+      "tests": [
+        "M08-A01",
+        "M08-A02",
+        "M08-A03",
+        "M08-A04",
+        "M08-A05",
+        "M08-NEG",
+        "M08-RACE"
+      ],
+      "evidence_required": [
+        "commit_sha",
+        "test_results",
+        "review_record"
+      ],
+      "acceptance": "Module contract and stage deliverable verified; see module source and DEFINITION_OF_DONE.md"
+    },
+    {
+      "id": "M09-01",
+      "module": "M09",
+      "title": "Review baseline, ADRs and schema gaps; write failing contract/security tests",
+      "source": "modules/ADMINISTRATIVE_DIRECTORY.md",
+      "source_dependency": "G0 + G0,M03",
+      "depends_on": [
+        "G0",
+        "M03-05"
+      ],
+      "wave": 3,
+      "priority": "P0",
+      "role": "ARCH",
+      "review_role": "REVIEW",
+      "status": "not_started",
+      "assignee": null,
+      "estimate": null,
+      "requirements": [
+        "M09-R01",
+        "M09-R02",
+        "M09-R03",
+        "M09-R04",
+        "M09-R05"
+      ],
+      "tests": [
+        "M09-A01",
+        "M09-A02",
+        "M09-A03",
+        "M09-A04",
+        "M09-A05",
+        "M09-NEG",
+        "M09-RACE"
+      ],
+      "evidence_required": [
+        "commit_sha",
+        "test_results",
+        "review_record"
+      ],
+      "acceptance": "Module contract and stage deliverable verified; see module source and DEFINITION_OF_DONE.md"
+    },
+    {
+      "id": "M09-02",
+      "module": "M09",
+      "title": "Implement domain rules, migrations if approved, repositories and transaction tests",
+      "source": "modules/ADMINISTRATIVE_DIRECTORY.md",
+      "source_dependency": "M09-01",
+      "depends_on": [
+        "M09-01"
+      ],
+      "wave": 3,
+      "priority": "P0",
+      "role": "DOMAIN",
+      "review_role": "REVIEW",
+      "status": "not_started",
+      "assignee": null,
+      "estimate": null,
+      "requirements": [
+        "M09-R01",
+        "M09-R02",
+        "M09-R03",
+        "M09-R04",
+        "M09-R05"
+      ],
+      "tests": [
+        "M09-A01",
+        "M09-A02",
+        "M09-A03",
+        "M09-A04",
+        "M09-A05",
+        "M09-NEG",
+        "M09-RACE"
+      ],
+      "evidence_required": [
+        "commit_sha",
+        "test_results",
+        "review_record"
+      ],
+      "acceptance": "Module contract and stage deliverable verified; see module source and DEFINITION_OF_DONE.md"
+    },
+    {
+      "id": "M09-03",
+      "module": "M09",
+      "title": "Implement API, authorization, negative tests and event integration",
+      "source": "modules/ADMINISTRATIVE_DIRECTORY.md",
+      "source_dependency": "M09-02",
+      "depends_on": [
+        "M09-02"
+      ],
+      "wave": 3,
+      "priority": "P0",
+      "role": "API",
+      "review_role": "REVIEW",
+      "status": "not_started",
+      "assignee": null,
+      "estimate": null,
+      "requirements": [
+        "M09-R01",
+        "M09-R02",
+        "M09-R03",
+        "M09-R04",
+        "M09-R05"
+      ],
+      "tests": [
+        "M09-A01",
+        "M09-A02",
+        "M09-A03",
+        "M09-A04",
+        "M09-A05",
+        "M09-NEG",
+        "M09-RACE"
+      ],
+      "evidence_required": [
+        "commit_sha",
+        "test_results",
+        "review_record"
+      ],
+      "acceptance": "Module contract and stage deliverable verified; see module source and DEFINITION_OF_DONE.md"
+    },
+    {
+      "id": "M09-04",
+      "module": "M09",
+      "title": "Implement mapped UX or restricted operations interface, accessibility and integration tests",
+      "source": "modules/ADMINISTRATIVE_DIRECTORY.md",
+      "source_dependency": "M09-03",
+      "depends_on": [
+        "M09-03"
+      ],
+      "wave": 3,
+      "priority": "P0",
+      "role": "UX",
+      "review_role": "REVIEW",
+      "status": "not_started",
+      "assignee": null,
+      "estimate": null,
+      "requirements": [
+        "M09-R01",
+        "M09-R02",
+        "M09-R03",
+        "M09-R04",
+        "M09-R05"
+      ],
+      "tests": [
+        "M09-A01",
+        "M09-A02",
+        "M09-A03",
+        "M09-A04",
+        "M09-A05",
+        "M09-NEG",
+        "M09-RACE"
+      ],
+      "evidence_required": [
+        "commit_sha",
+        "test_results",
+        "review_record"
+      ],
+      "acceptance": "Module contract and stage deliverable verified; see module source and DEFINITION_OF_DONE.md"
+    },
+    {
+      "id": "M09-05",
+      "module": "M09",
+      "title": "Independent review, evidence bundle, rollback and documentation",
+      "source": "modules/ADMINISTRATIVE_DIRECTORY.md",
+      "source_dependency": "M09-04",
+      "depends_on": [
+        "M09-04"
+      ],
+      "wave": 3,
+      "priority": "P0",
+      "role": "REVIEW",
+      "review_role": "RELEASE",
+      "status": "not_started",
+      "assignee": null,
+      "estimate": null,
+      "requirements": [
+        "M09-R01",
+        "M09-R02",
+        "M09-R03",
+        "M09-R04",
+        "M09-R05"
+      ],
+      "tests": [
+        "M09-A01",
+        "M09-A02",
+        "M09-A03",
+        "M09-A04",
+        "M09-A05",
+        "M09-NEG",
+        "M09-RACE"
+      ],
+      "evidence_required": [
+        "commit_sha",
+        "test_results",
+        "review_record"
+      ],
+      "acceptance": "Module contract and stage deliverable verified; see module source and DEFINITION_OF_DONE.md"
+    },
+    {
+      "id": "M10-01",
+      "module": "M10",
+      "title": "Review baseline, ADRs and schema gaps; write failing contract/security tests",
+      "source": "modules/LAND_TAX_MANAGEMENT.md",
+      "source_dependency": "G0 + M04,M06,M09",
+      "depends_on": [
+        "G0",
+        "M04-05",
+        "M06-05",
+        "M09-05"
+      ],
+      "wave": 5,
+      "priority": "P0",
+      "role": "ARCH",
+      "review_role": "REVIEW",
+      "status": "not_started",
+      "assignee": null,
+      "estimate": null,
+      "requirements": [
+        "M10-R01",
+        "M10-R02",
+        "M10-R03",
+        "M10-R04",
+        "M10-R05",
+        "M10-R06"
+      ],
+      "tests": [
+        "M10-A01",
+        "M10-A02",
+        "M10-A03",
+        "M10-A04",
+        "M10-A05",
+        "M10-A06",
+        "M10-NEG",
+        "M10-RACE"
+      ],
+      "evidence_required": [
+        "commit_sha",
+        "test_results",
+        "review_record"
+      ],
+      "acceptance": "Module contract and stage deliverable verified; see module source and DEFINITION_OF_DONE.md"
+    },
+    {
+      "id": "M10-02",
+      "module": "M10",
+      "title": "Implement domain rules, migrations if approved, repositories and transaction tests",
+      "source": "modules/LAND_TAX_MANAGEMENT.md",
+      "source_dependency": "M10-01",
+      "depends_on": [
+        "M10-01"
+      ],
+      "wave": 5,
+      "priority": "P0",
+      "role": "DOMAIN",
+      "review_role": "REVIEW",
+      "status": "not_started",
+      "assignee": null,
+      "estimate": null,
+      "requirements": [
+        "M10-R01",
+        "M10-R02",
+        "M10-R03",
+        "M10-R04",
+        "M10-R05",
+        "M10-R06"
+      ],
+      "tests": [
+        "M10-A01",
+        "M10-A02",
+        "M10-A03",
+        "M10-A04",
+        "M10-A05",
+        "M10-A06",
+        "M10-NEG",
+        "M10-RACE"
+      ],
+      "evidence_required": [
+        "commit_sha",
+        "test_results",
+        "review_record"
+      ],
+      "acceptance": "Module contract and stage deliverable verified; see module source and DEFINITION_OF_DONE.md"
+    },
+    {
+      "id": "M10-03",
+      "module": "M10",
+      "title": "Implement API, authorization, negative tests and event integration",
+      "source": "modules/LAND_TAX_MANAGEMENT.md",
+      "source_dependency": "M10-02",
+      "depends_on": [
+        "M10-02"
+      ],
+      "wave": 5,
+      "priority": "P0",
+      "role": "API",
+      "review_role": "REVIEW",
+      "status": "not_started",
+      "assignee": null,
+      "estimate": null,
+      "requirements": [
+        "M10-R01",
+        "M10-R02",
+        "M10-R03",
+        "M10-R04",
+        "M10-R05",
+        "M10-R06"
+      ],
+      "tests": [
+        "M10-A01",
+        "M10-A02",
+        "M10-A03",
+        "M10-A04",
+        "M10-A05",
+        "M10-A06",
+        "M10-NEG",
+        "M10-RACE"
+      ],
+      "evidence_required": [
+        "commit_sha",
+        "test_results",
+        "review_record"
+      ],
+      "acceptance": "Module contract and stage deliverable verified; see module source and DEFINITION_OF_DONE.md"
+    },
+    {
+      "id": "M10-04",
+      "module": "M10",
+      "title": "Implement mapped UX or restricted operations interface, accessibility and integration tests",
+      "source": "modules/LAND_TAX_MANAGEMENT.md",
+      "source_dependency": "M10-03",
+      "depends_on": [
+        "M10-03"
+      ],
+      "wave": 5,
+      "priority": "P0",
+      "role": "UX",
+      "review_role": "REVIEW",
+      "status": "not_started",
+      "assignee": null,
+      "estimate": null,
+      "requirements": [
+        "M10-R01",
+        "M10-R02",
+        "M10-R03",
+        "M10-R04",
+        "M10-R05",
+        "M10-R06"
+      ],
+      "tests": [
+        "M10-A01",
+        "M10-A02",
+        "M10-A03",
+        "M10-A04",
+        "M10-A05",
+        "M10-A06",
+        "M10-NEG",
+        "M10-RACE"
+      ],
+      "evidence_required": [
+        "commit_sha",
+        "test_results",
+        "review_record"
+      ],
+      "acceptance": "Module contract and stage deliverable verified; see module source and DEFINITION_OF_DONE.md"
+    },
+    {
+      "id": "M10-05",
+      "module": "M10",
+      "title": "Independent review, evidence bundle, rollback and documentation",
+      "source": "modules/LAND_TAX_MANAGEMENT.md",
+      "source_dependency": "M10-04",
+      "depends_on": [
+        "M10-04"
+      ],
+      "wave": 5,
+      "priority": "P0",
+      "role": "REVIEW",
+      "review_role": "RELEASE",
+      "status": "not_started",
+      "assignee": null,
+      "estimate": null,
+      "requirements": [
+        "M10-R01",
+        "M10-R02",
+        "M10-R03",
+        "M10-R04",
+        "M10-R05",
+        "M10-R06"
+      ],
+      "tests": [
+        "M10-A01",
+        "M10-A02",
+        "M10-A03",
+        "M10-A04",
+        "M10-A05",
+        "M10-A06",
+        "M10-NEG",
+        "M10-RACE"
+      ],
+      "evidence_required": [
+        "commit_sha",
+        "test_results",
+        "review_record"
+      ],
+      "acceptance": "Module contract and stage deliverable verified; see module source and DEFINITION_OF_DONE.md"
+    },
+    {
+      "id": "M11-01",
+      "module": "M11",
+      "title": "Review baseline, ADRs and schema gaps; write failing contract/security tests",
+      "source": "modules/PROPERTY_SHARING.md",
+      "source_dependency": "G0 + M04,M06,M08,M14",
+      "depends_on": [
+        "G0",
+        "M04-05",
+        "M06-05",
+        "M08-05",
+        "M14-05"
+      ],
+      "wave": 5,
+      "priority": "P0",
+      "role": "ARCH",
+      "review_role": "REVIEW",
+      "status": "not_started",
+      "assignee": null,
+      "estimate": null,
+      "requirements": [
+        "M11-R01",
+        "M11-R02",
+        "M11-R03",
+        "M11-R04",
+        "M11-R05",
+        "M11-R06"
+      ],
+      "tests": [
+        "M11-A01",
+        "M11-A02",
+        "M11-A03",
+        "M11-A04",
+        "M11-A05",
+        "M11-A06",
+        "M11-NEG",
+        "M11-RACE"
+      ],
+      "evidence_required": [
+        "commit_sha",
+        "test_results",
+        "review_record"
+      ],
+      "acceptance": "Module contract and stage deliverable verified; see module source and DEFINITION_OF_DONE.md"
+    },
+    {
+      "id": "M11-02",
+      "module": "M11",
+      "title": "Implement domain rules, migrations if approved, repositories and transaction tests",
+      "source": "modules/PROPERTY_SHARING.md",
+      "source_dependency": "M11-01",
+      "depends_on": [
+        "M11-01"
+      ],
+      "wave": 5,
+      "priority": "P0",
+      "role": "DOMAIN",
+      "review_role": "REVIEW",
+      "status": "not_started",
+      "assignee": null,
+      "estimate": null,
+      "requirements": [
+        "M11-R01",
+        "M11-R02",
+        "M11-R03",
+        "M11-R04",
+        "M11-R05",
+        "M11-R06"
+      ],
+      "tests": [
+        "M11-A01",
+        "M11-A02",
+        "M11-A03",
+        "M11-A04",
+        "M11-A05",
+        "M11-A06",
+        "M11-NEG",
+        "M11-RACE"
+      ],
+      "evidence_required": [
+        "commit_sha",
+        "test_results",
+        "review_record"
+      ],
+      "acceptance": "Module contract and stage deliverable verified; see module source and DEFINITION_OF_DONE.md"
+    },
+    {
+      "id": "M11-03",
+      "module": "M11",
+      "title": "Implement API, authorization, negative tests and event integration",
+      "source": "modules/PROPERTY_SHARING.md",
+      "source_dependency": "M11-02",
+      "depends_on": [
+        "M11-02"
+      ],
+      "wave": 5,
+      "priority": "P0",
+      "role": "API",
+      "review_role": "REVIEW",
+      "status": "not_started",
+      "assignee": null,
+      "estimate": null,
+      "requirements": [
+        "M11-R01",
+        "M11-R02",
+        "M11-R03",
+        "M11-R04",
+        "M11-R05",
+        "M11-R06"
+      ],
+      "tests": [
+        "M11-A01",
+        "M11-A02",
+        "M11-A03",
+        "M11-A04",
+        "M11-A05",
+        "M11-A06",
+        "M11-NEG",
+        "M11-RACE"
+      ],
+      "evidence_required": [
+        "commit_sha",
+        "test_results",
+        "review_record"
+      ],
+      "acceptance": "Module contract and stage deliverable verified; see module source and DEFINITION_OF_DONE.md"
+    },
+    {
+      "id": "M11-04",
+      "module": "M11",
+      "title": "Implement mapped UX or restricted operations interface, accessibility and integration tests",
+      "source": "modules/PROPERTY_SHARING.md",
+      "source_dependency": "M11-03",
+      "depends_on": [
+        "M11-03"
+      ],
+      "wave": 5,
+      "priority": "P0",
+      "role": "UX",
+      "review_role": "REVIEW",
+      "status": "not_started",
+      "assignee": null,
+      "estimate": null,
+      "requirements": [
+        "M11-R01",
+        "M11-R02",
+        "M11-R03",
+        "M11-R04",
+        "M11-R05",
+        "M11-R06"
+      ],
+      "tests": [
+        "M11-A01",
+        "M11-A02",
+        "M11-A03",
+        "M11-A04",
+        "M11-A05",
+        "M11-A06",
+        "M11-NEG",
+        "M11-RACE"
+      ],
+      "evidence_required": [
+        "commit_sha",
+        "test_results",
+        "review_record"
+      ],
+      "acceptance": "Module contract and stage deliverable verified; see module source and DEFINITION_OF_DONE.md"
+    },
+    {
+      "id": "M11-05",
+      "module": "M11",
+      "title": "Independent review, evidence bundle, rollback and documentation",
+      "source": "modules/PROPERTY_SHARING.md",
+      "source_dependency": "M11-04",
+      "depends_on": [
+        "M11-04"
+      ],
+      "wave": 5,
+      "priority": "P0",
+      "role": "REVIEW",
+      "review_role": "RELEASE",
+      "status": "not_started",
+      "assignee": null,
+      "estimate": null,
+      "requirements": [
+        "M11-R01",
+        "M11-R02",
+        "M11-R03",
+        "M11-R04",
+        "M11-R05",
+        "M11-R06"
+      ],
+      "tests": [
+        "M11-A01",
+        "M11-A02",
+        "M11-A03",
+        "M11-A04",
+        "M11-A05",
+        "M11-A06",
+        "M11-NEG",
+        "M11-RACE"
+      ],
+      "evidence_required": [
+        "commit_sha",
+        "test_results",
+        "review_record"
+      ],
+      "acceptance": "Module contract and stage deliverable verified; see module source and DEFINITION_OF_DONE.md"
+    },
+    {
+      "id": "M12-01",
+      "module": "M12",
+      "title": "Review baseline, ADRs and schema gaps; write failing contract/security tests",
+      "source": "modules/PDF_QR_GENERATION.md",
+      "source_dependency": "G0 + M11,M06",
+      "depends_on": [
+        "G0",
+        "M06-05",
+        "M11-05"
+      ],
+      "wave": 6,
+      "priority": "P0",
+      "role": "ARCH",
+      "review_role": "REVIEW",
+      "status": "not_started",
+      "assignee": null,
+      "estimate": null,
+      "requirements": [
+        "M12-R01",
+        "M12-R02",
+        "M12-R03",
+        "M12-R04",
+        "M12-R05",
+        "M12-R06"
+      ],
+      "tests": [
+        "M12-A01",
+        "M12-A02",
+        "M12-A03",
+        "M12-A04",
+        "M12-A05",
+        "M12-A06",
+        "M12-NEG",
+        "M12-RACE"
+      ],
+      "evidence_required": [
+        "commit_sha",
+        "test_results",
+        "review_record"
+      ],
+      "acceptance": "Module contract and stage deliverable verified; see module source and DEFINITION_OF_DONE.md"
+    },
+    {
+      "id": "M12-02",
+      "module": "M12",
+      "title": "Implement domain rules, migrations if approved, repositories and transaction tests",
+      "source": "modules/PDF_QR_GENERATION.md",
+      "source_dependency": "M12-01",
+      "depends_on": [
+        "M12-01"
+      ],
+      "wave": 6,
+      "priority": "P0",
+      "role": "DOMAIN",
+      "review_role": "REVIEW",
+      "status": "not_started",
+      "assignee": null,
+      "estimate": null,
+      "requirements": [
+        "M12-R01",
+        "M12-R02",
+        "M12-R03",
+        "M12-R04",
+        "M12-R05",
+        "M12-R06"
+      ],
+      "tests": [
+        "M12-A01",
+        "M12-A02",
+        "M12-A03",
+        "M12-A04",
+        "M12-A05",
+        "M12-A06",
+        "M12-NEG",
+        "M12-RACE"
+      ],
+      "evidence_required": [
+        "commit_sha",
+        "test_results",
+        "review_record"
+      ],
+      "acceptance": "Module contract and stage deliverable verified; see module source and DEFINITION_OF_DONE.md"
+    },
+    {
+      "id": "M12-03",
+      "module": "M12",
+      "title": "Implement API, authorization, negative tests and event integration",
+      "source": "modules/PDF_QR_GENERATION.md",
+      "source_dependency": "M12-02",
+      "depends_on": [
+        "M12-02"
+      ],
+      "wave": 6,
+      "priority": "P0",
+      "role": "API",
+      "review_role": "REVIEW",
+      "status": "not_started",
+      "assignee": null,
+      "estimate": null,
+      "requirements": [
+        "M12-R01",
+        "M12-R02",
+        "M12-R03",
+        "M12-R04",
+        "M12-R05",
+        "M12-R06"
+      ],
+      "tests": [
+        "M12-A01",
+        "M12-A02",
+        "M12-A03",
+        "M12-A04",
+        "M12-A05",
+        "M12-A06",
+        "M12-NEG",
+        "M12-RACE"
+      ],
+      "evidence_required": [
+        "commit_sha",
+        "test_results",
+        "review_record"
+      ],
+      "acceptance": "Module contract and stage deliverable verified; see module source and DEFINITION_OF_DONE.md"
+    },
+    {
+      "id": "M12-04",
+      "module": "M12",
+      "title": "Implement mapped UX or restricted operations interface, accessibility and integration tests",
+      "source": "modules/PDF_QR_GENERATION.md",
+      "source_dependency": "M12-03",
+      "depends_on": [
+        "M12-03"
+      ],
+      "wave": 6,
+      "priority": "P0",
+      "role": "UX",
+      "review_role": "REVIEW",
+      "status": "not_started",
+      "assignee": null,
+      "estimate": null,
+      "requirements": [
+        "M12-R01",
+        "M12-R02",
+        "M12-R03",
+        "M12-R04",
+        "M12-R05",
+        "M12-R06"
+      ],
+      "tests": [
+        "M12-A01",
+        "M12-A02",
+        "M12-A03",
+        "M12-A04",
+        "M12-A05",
+        "M12-A06",
+        "M12-NEG",
+        "M12-RACE"
+      ],
+      "evidence_required": [
+        "commit_sha",
+        "test_results",
+        "review_record"
+      ],
+      "acceptance": "Module contract and stage deliverable verified; see module source and DEFINITION_OF_DONE.md"
+    },
+    {
+      "id": "M12-05",
+      "module": "M12",
+      "title": "Independent review, evidence bundle, rollback and documentation",
+      "source": "modules/PDF_QR_GENERATION.md",
+      "source_dependency": "M12-04",
+      "depends_on": [
+        "M12-04"
+      ],
+      "wave": 6,
+      "priority": "P0",
+      "role": "REVIEW",
+      "review_role": "RELEASE",
+      "status": "not_started",
+      "assignee": null,
+      "estimate": null,
+      "requirements": [
+        "M12-R01",
+        "M12-R02",
+        "M12-R03",
+        "M12-R04",
+        "M12-R05",
+        "M12-R06"
+      ],
+      "tests": [
+        "M12-A01",
+        "M12-A02",
+        "M12-A03",
+        "M12-A04",
+        "M12-A05",
+        "M12-A06",
+        "M12-NEG",
+        "M12-RACE"
+      ],
+      "evidence_required": [
+        "commit_sha",
+        "test_results",
+        "review_record"
+      ],
+      "acceptance": "Module contract and stage deliverable verified; see module source and DEFINITION_OF_DONE.md"
+    },
+    {
+      "id": "M13-01",
+      "module": "M13",
+      "title": "Review baseline, ADRs and schema gaps; write failing contract/security tests",
+      "source": "modules/PRICE_OBSERVATION.md",
+      "source_dependency": "G0 + M04",
+      "depends_on": [
+        "G0",
+        "M04-05"
+      ],
+      "wave": 4,
+      "priority": "P1",
+      "role": "ARCH",
+      "review_role": "REVIEW",
+      "status": "not_started",
+      "assignee": null,
+      "estimate": null,
+      "requirements": [
+        "M13-R01",
+        "M13-R02",
+        "M13-R03",
+        "M13-R04",
+        "M13-R05"
+      ],
+      "tests": [
+        "M13-A01",
+        "M13-A02",
+        "M13-A03",
+        "M13-A04",
+        "M13-A05",
+        "M13-NEG",
+        "M13-RACE"
+      ],
+      "evidence_required": [
+        "commit_sha",
+        "test_results",
+        "review_record"
+      ],
+      "acceptance": "Module contract and stage deliverable verified; see module source and DEFINITION_OF_DONE.md"
+    },
+    {
+      "id": "M13-02",
+      "module": "M13",
+      "title": "Implement domain rules, migrations if approved, repositories and transaction tests",
+      "source": "modules/PRICE_OBSERVATION.md",
+      "source_dependency": "M13-01",
+      "depends_on": [
+        "M13-01"
+      ],
+      "wave": 4,
+      "priority": "P1",
+      "role": "DOMAIN",
+      "review_role": "REVIEW",
+      "status": "not_started",
+      "assignee": null,
+      "estimate": null,
+      "requirements": [
+        "M13-R01",
+        "M13-R02",
+        "M13-R03",
+        "M13-R04",
+        "M13-R05"
+      ],
+      "tests": [
+        "M13-A01",
+        "M13-A02",
+        "M13-A03",
+        "M13-A04",
+        "M13-A05",
+        "M13-NEG",
+        "M13-RACE"
+      ],
+      "evidence_required": [
+        "commit_sha",
+        "test_results",
+        "review_record"
+      ],
+      "acceptance": "Module contract and stage deliverable verified; see module source and DEFINITION_OF_DONE.md"
+    },
+    {
+      "id": "M13-03",
+      "module": "M13",
+      "title": "Implement API, authorization, negative tests and event integration",
+      "source": "modules/PRICE_OBSERVATION.md",
+      "source_dependency": "M13-02",
+      "depends_on": [
+        "M13-02"
+      ],
+      "wave": 4,
+      "priority": "P1",
+      "role": "API",
+      "review_role": "REVIEW",
+      "status": "not_started",
+      "assignee": null,
+      "estimate": null,
+      "requirements": [
+        "M13-R01",
+        "M13-R02",
+        "M13-R03",
+        "M13-R04",
+        "M13-R05"
+      ],
+      "tests": [
+        "M13-A01",
+        "M13-A02",
+        "M13-A03",
+        "M13-A04",
+        "M13-A05",
+        "M13-NEG",
+        "M13-RACE"
+      ],
+      "evidence_required": [
+        "commit_sha",
+        "test_results",
+        "review_record"
+      ],
+      "acceptance": "Module contract and stage deliverable verified; see module source and DEFINITION_OF_DONE.md"
+    },
+    {
+      "id": "M13-04",
+      "module": "M13",
+      "title": "Implement mapped UX or restricted operations interface, accessibility and integration tests",
+      "source": "modules/PRICE_OBSERVATION.md",
+      "source_dependency": "M13-03",
+      "depends_on": [
+        "M13-03"
+      ],
+      "wave": 4,
+      "priority": "P1",
+      "role": "UX",
+      "review_role": "REVIEW",
+      "status": "not_started",
+      "assignee": null,
+      "estimate": null,
+      "requirements": [
+        "M13-R01",
+        "M13-R02",
+        "M13-R03",
+        "M13-R04",
+        "M13-R05"
+      ],
+      "tests": [
+        "M13-A01",
+        "M13-A02",
+        "M13-A03",
+        "M13-A04",
+        "M13-A05",
+        "M13-NEG",
+        "M13-RACE"
+      ],
+      "evidence_required": [
+        "commit_sha",
+        "test_results",
+        "review_record"
+      ],
+      "acceptance": "Module contract and stage deliverable verified; see module source and DEFINITION_OF_DONE.md"
+    },
+    {
+      "id": "M13-05",
+      "module": "M13",
+      "title": "Independent review, evidence bundle, rollback and documentation",
+      "source": "modules/PRICE_OBSERVATION.md",
+      "source_dependency": "M13-04",
+      "depends_on": [
+        "M13-04"
+      ],
+      "wave": 4,
+      "priority": "P1",
+      "role": "REVIEW",
+      "review_role": "RELEASE",
+      "status": "not_started",
+      "assignee": null,
+      "estimate": null,
+      "requirements": [
+        "M13-R01",
+        "M13-R02",
+        "M13-R03",
+        "M13-R04",
+        "M13-R05"
+      ],
+      "tests": [
+        "M13-A01",
+        "M13-A02",
+        "M13-A03",
+        "M13-A04",
+        "M13-A05",
+        "M13-NEG",
+        "M13-RACE"
+      ],
+      "evidence_required": [
+        "commit_sha",
+        "test_results",
+        "review_record"
+      ],
+      "acceptance": "Module contract and stage deliverable verified; see module source and DEFINITION_OF_DONE.md"
+    },
+    {
+      "id": "M14-01",
+      "module": "M14",
+      "title": "Review baseline, ADRs and schema gaps; write failing contract/security tests",
+      "source": "modules/INTELLIGENCE_GATEWAY.md",
+      "source_dependency": "G0 + M03,M15 (foundation); M04 (projection)",
+      "depends_on": [
+        "G0",
+        "M03-05",
+        "M04-05",
+        "M15-05"
+      ],
+      "wave": 3,
+      "priority": "P0",
+      "role": "ARCH",
+      "review_role": "REVIEW",
+      "status": "not_started",
+      "assignee": null,
+      "estimate": null,
+      "requirements": [
+        "M14-R01",
+        "M14-R02",
+        "M14-R03",
+        "M14-R04",
+        "M14-R05"
+      ],
+      "tests": [
+        "M14-A01",
+        "M14-A02",
+        "M14-A03",
+        "M14-A04",
+        "M14-A05",
+        "M14-NEG",
+        "M14-RACE"
+      ],
+      "evidence_required": [
+        "commit_sha",
+        "test_results",
+        "review_record"
+      ],
+      "acceptance": "Module contract and stage deliverable verified; see module source and DEFINITION_OF_DONE.md"
+    },
+    {
+      "id": "M14-02",
+      "module": "M14",
+      "title": "Implement domain rules, migrations if approved, repositories and transaction tests",
+      "source": "modules/INTELLIGENCE_GATEWAY.md",
+      "source_dependency": "M14-01",
+      "depends_on": [
+        "M14-01"
+      ],
+      "wave": 3,
+      "priority": "P0",
+      "role": "DOMAIN",
+      "review_role": "REVIEW",
+      "status": "not_started",
+      "assignee": null,
+      "estimate": null,
+      "requirements": [
+        "M14-R01",
+        "M14-R02",
+        "M14-R03",
+        "M14-R04",
+        "M14-R05"
+      ],
+      "tests": [
+        "M14-A01",
+        "M14-A02",
+        "M14-A03",
+        "M14-A04",
+        "M14-A05",
+        "M14-NEG",
+        "M14-RACE"
+      ],
+      "evidence_required": [
+        "commit_sha",
+        "test_results",
+        "review_record"
+      ],
+      "acceptance": "Module contract and stage deliverable verified; see module source and DEFINITION_OF_DONE.md"
+    },
+    {
+      "id": "M14-03",
+      "module": "M14",
+      "title": "Implement API, authorization, negative tests and event integration",
+      "source": "modules/INTELLIGENCE_GATEWAY.md",
+      "source_dependency": "M14-02",
+      "depends_on": [
+        "M04-03",
+        "M14-02"
+      ],
+      "wave": 3,
+      "priority": "P0",
+      "role": "API",
+      "review_role": "REVIEW",
+      "status": "not_started",
+      "assignee": null,
+      "estimate": null,
+      "requirements": [
+        "M14-R01",
+        "M14-R02",
+        "M14-R03",
+        "M14-R04",
+        "M14-R05"
+      ],
+      "tests": [
+        "M14-A01",
+        "M14-A02",
+        "M14-A03",
+        "M14-A04",
+        "M14-A05",
+        "M14-NEG",
+        "M14-RACE"
+      ],
+      "evidence_required": [
+        "commit_sha",
+        "test_results",
+        "review_record"
+      ],
+      "acceptance": "Module contract and stage deliverable verified; see module source and DEFINITION_OF_DONE.md"
+    },
+    {
+      "id": "M14-04",
+      "module": "M14",
+      "title": "Implement mapped UX or restricted operations interface, accessibility and integration tests",
+      "source": "modules/INTELLIGENCE_GATEWAY.md",
+      "source_dependency": "M14-03",
+      "depends_on": [
+        "M14-03"
+      ],
+      "wave": 3,
+      "priority": "P0",
+      "role": "UX",
+      "review_role": "REVIEW",
+      "status": "not_started",
+      "assignee": null,
+      "estimate": null,
+      "requirements": [
+        "M14-R01",
+        "M14-R02",
+        "M14-R03",
+        "M14-R04",
+        "M14-R05"
+      ],
+      "tests": [
+        "M14-A01",
+        "M14-A02",
+        "M14-A03",
+        "M14-A04",
+        "M14-A05",
+        "M14-NEG",
+        "M14-RACE"
+      ],
+      "evidence_required": [
+        "commit_sha",
+        "test_results",
+        "review_record"
+      ],
+      "acceptance": "Module contract and stage deliverable verified; see module source and DEFINITION_OF_DONE.md"
+    },
+    {
+      "id": "M14-05",
+      "module": "M14",
+      "title": "Independent review, evidence bundle, rollback and documentation",
+      "source": "modules/INTELLIGENCE_GATEWAY.md",
+      "source_dependency": "M14-04",
+      "depends_on": [
+        "M14-04"
+      ],
+      "wave": 3,
+      "priority": "P0",
+      "role": "REVIEW",
+      "review_role": "RELEASE",
+      "status": "not_started",
+      "assignee": null,
+      "estimate": null,
+      "requirements": [
+        "M14-R01",
+        "M14-R02",
+        "M14-R03",
+        "M14-R04",
+        "M14-R05"
+      ],
+      "tests": [
+        "M14-A01",
+        "M14-A02",
+        "M14-A03",
+        "M14-A04",
+        "M14-A05",
+        "M14-NEG",
+        "M14-RACE"
+      ],
+      "evidence_required": [
+        "commit_sha",
+        "test_results",
+        "review_record"
+      ],
+      "acceptance": "Module contract and stage deliverable verified; see module source and DEFINITION_OF_DONE.md"
+    },
+    {
+      "id": "M15-01",
+      "module": "M15",
+      "title": "Review baseline, ADRs and schema gaps; write failing contract/security tests",
+      "source": "modules/AUDIT_MANAGEMENT.md",
+      "source_dependency": "G0 + M01 (foundation)",
+      "depends_on": [
+        "G0",
+        "M01-05"
+      ],
+      "wave": 1,
+      "priority": "P0",
+      "role": "ARCH",
+      "review_role": "REVIEW",
+      "status": "not_started",
+      "assignee": null,
+      "estimate": null,
+      "requirements": [
+        "M15-R01",
+        "M15-R02",
+        "M15-R03",
+        "M15-R04",
+        "M15-R05"
+      ],
+      "tests": [
+        "M15-A01",
+        "M15-A02",
+        "M15-A03",
+        "M15-A04",
+        "M15-A05",
+        "M15-NEG",
+        "M15-RACE"
+      ],
+      "evidence_required": [
+        "commit_sha",
+        "test_results",
+        "review_record"
+      ],
+      "acceptance": "Module contract and stage deliverable verified; see module source and DEFINITION_OF_DONE.md"
+    },
+    {
+      "id": "M15-02",
+      "module": "M15",
+      "title": "Implement domain rules, migrations if approved, repositories and transaction tests",
+      "source": "modules/AUDIT_MANAGEMENT.md",
+      "source_dependency": "M15-01",
+      "depends_on": [
+        "M15-01"
+      ],
+      "wave": 1,
+      "priority": "P0",
+      "role": "DOMAIN",
+      "review_role": "REVIEW",
+      "status": "not_started",
+      "assignee": null,
+      "estimate": null,
+      "requirements": [
+        "M15-R01",
+        "M15-R02",
+        "M15-R03",
+        "M15-R04",
+        "M15-R05"
+      ],
+      "tests": [
+        "M15-A01",
+        "M15-A02",
+        "M15-A03",
+        "M15-A04",
+        "M15-A05",
+        "M15-NEG",
+        "M15-RACE"
+      ],
+      "evidence_required": [
+        "commit_sha",
+        "test_results",
+        "review_record"
+      ],
+      "acceptance": "Module contract and stage deliverable verified; see module source and DEFINITION_OF_DONE.md"
+    },
+    {
+      "id": "M15-03",
+      "module": "M15",
+      "title": "Implement API, authorization, negative tests and event integration",
+      "source": "modules/AUDIT_MANAGEMENT.md",
+      "source_dependency": "M15-02",
+      "depends_on": [
+        "M15-02"
+      ],
+      "wave": 1,
+      "priority": "P0",
+      "role": "API",
+      "review_role": "REVIEW",
+      "status": "not_started",
+      "assignee": null,
+      "estimate": null,
+      "requirements": [
+        "M15-R01",
+        "M15-R02",
+        "M15-R03",
+        "M15-R04",
+        "M15-R05"
+      ],
+      "tests": [
+        "M15-A01",
+        "M15-A02",
+        "M15-A03",
+        "M15-A04",
+        "M15-A05",
+        "M15-NEG",
+        "M15-RACE"
+      ],
+      "evidence_required": [
+        "commit_sha",
+        "test_results",
+        "review_record"
+      ],
+      "acceptance": "Module contract and stage deliverable verified; see module source and DEFINITION_OF_DONE.md"
+    },
+    {
+      "id": "M15-04",
+      "module": "M15",
+      "title": "Implement mapped UX or restricted operations interface, accessibility and integration tests",
+      "source": "modules/AUDIT_MANAGEMENT.md",
+      "source_dependency": "M15-03",
+      "depends_on": [
+        "M15-03"
+      ],
+      "wave": 1,
+      "priority": "P0",
+      "role": "UX",
+      "review_role": "REVIEW",
+      "status": "not_started",
+      "assignee": null,
+      "estimate": null,
+      "requirements": [
+        "M15-R01",
+        "M15-R02",
+        "M15-R03",
+        "M15-R04",
+        "M15-R05"
+      ],
+      "tests": [
+        "M15-A01",
+        "M15-A02",
+        "M15-A03",
+        "M15-A04",
+        "M15-A05",
+        "M15-NEG",
+        "M15-RACE"
+      ],
+      "evidence_required": [
+        "commit_sha",
+        "test_results",
+        "review_record"
+      ],
+      "acceptance": "Module contract and stage deliverable verified; see module source and DEFINITION_OF_DONE.md"
+    },
+    {
+      "id": "M15-05",
+      "module": "M15",
+      "title": "Independent review, evidence bundle, rollback and documentation",
+      "source": "modules/AUDIT_MANAGEMENT.md",
+      "source_dependency": "M15-04",
+      "depends_on": [
+        "M15-04"
+      ],
+      "wave": 1,
+      "priority": "P0",
+      "role": "REVIEW",
+      "review_role": "RELEASE",
+      "status": "not_started",
+      "assignee": null,
+      "estimate": null,
+      "requirements": [
+        "M15-R01",
+        "M15-R02",
+        "M15-R03",
+        "M15-R04",
+        "M15-R05"
+      ],
+      "tests": [
+        "M15-A01",
+        "M15-A02",
+        "M15-A03",
+        "M15-A04",
+        "M15-A05",
+        "M15-NEG",
+        "M15-RACE"
+      ],
+      "evidence_required": [
+        "commit_sha",
+        "test_results",
+        "review_record"
+      ],
+      "acceptance": "Module contract and stage deliverable verified; see module source and DEFINITION_OF_DONE.md"
+    },
+    {
+      "id": "M16-01",
+      "module": "M16",
+      "title": "Review baseline, ADRs and schema gaps; write failing contract/security tests",
+      "source": "modules/PLATFORM_ADMINISTRATION.md",
+      "source_dependency": "G0 + M03,M15",
+      "depends_on": [
+        "G0",
+        "M03-05",
+        "M15-05"
+      ],
+      "wave": 6,
+      "priority": "P0",
+      "role": "ARCH",
+      "review_role": "REVIEW",
+      "status": "not_started",
+      "assignee": null,
+      "estimate": null,
+      "requirements": [
+        "M16-R01",
+        "M16-R02",
+        "M16-R03",
+        "M16-R04",
+        "M16-R05"
+      ],
+      "tests": [
+        "M16-A01",
+        "M16-A02",
+        "M16-A03",
+        "M16-A04",
+        "M16-A05",
+        "M16-NEG",
+        "M16-RACE"
+      ],
+      "evidence_required": [
+        "commit_sha",
+        "test_results",
+        "review_record"
+      ],
+      "acceptance": "Module contract and stage deliverable verified; see module source and DEFINITION_OF_DONE.md"
+    },
+    {
+      "id": "M16-02",
+      "module": "M16",
+      "title": "Implement domain rules, migrations if approved, repositories and transaction tests",
+      "source": "modules/PLATFORM_ADMINISTRATION.md",
+      "source_dependency": "M16-01",
+      "depends_on": [
+        "M16-01"
+      ],
+      "wave": 6,
+      "priority": "P0",
+      "role": "DOMAIN",
+      "review_role": "REVIEW",
+      "status": "not_started",
+      "assignee": null,
+      "estimate": null,
+      "requirements": [
+        "M16-R01",
+        "M16-R02",
+        "M16-R03",
+        "M16-R04",
+        "M16-R05"
+      ],
+      "tests": [
+        "M16-A01",
+        "M16-A02",
+        "M16-A03",
+        "M16-A04",
+        "M16-A05",
+        "M16-NEG",
+        "M16-RACE"
+      ],
+      "evidence_required": [
+        "commit_sha",
+        "test_results",
+        "review_record"
+      ],
+      "acceptance": "Module contract and stage deliverable verified; see module source and DEFINITION_OF_DONE.md"
+    },
+    {
+      "id": "M16-03",
+      "module": "M16",
+      "title": "Implement API, authorization, negative tests and event integration",
+      "source": "modules/PLATFORM_ADMINISTRATION.md",
+      "source_dependency": "M16-02",
+      "depends_on": [
+        "M16-02"
+      ],
+      "wave": 6,
+      "priority": "P0",
+      "role": "API",
+      "review_role": "REVIEW",
+      "status": "not_started",
+      "assignee": null,
+      "estimate": null,
+      "requirements": [
+        "M16-R01",
+        "M16-R02",
+        "M16-R03",
+        "M16-R04",
+        "M16-R05"
+      ],
+      "tests": [
+        "M16-A01",
+        "M16-A02",
+        "M16-A03",
+        "M16-A04",
+        "M16-A05",
+        "M16-NEG",
+        "M16-RACE"
+      ],
+      "evidence_required": [
+        "commit_sha",
+        "test_results",
+        "review_record"
+      ],
+      "acceptance": "Module contract and stage deliverable verified; see module source and DEFINITION_OF_DONE.md"
+    },
+    {
+      "id": "M16-04",
+      "module": "M16",
+      "title": "Implement mapped UX or restricted operations interface, accessibility and integration tests",
+      "source": "modules/PLATFORM_ADMINISTRATION.md",
+      "source_dependency": "M16-03",
+      "depends_on": [
+        "M16-03",
+        "M17-05"
+      ],
+      "wave": 6,
+      "priority": "P0",
+      "role": "UX",
+      "review_role": "REVIEW",
+      "status": "not_started",
+      "assignee": null,
+      "estimate": null,
+      "requirements": [
+        "M16-R01",
+        "M16-R02",
+        "M16-R03",
+        "M16-R04",
+        "M16-R05"
+      ],
+      "tests": [
+        "M16-A01",
+        "M16-A02",
+        "M16-A03",
+        "M16-A04",
+        "M16-A05",
+        "M16-NEG",
+        "M16-RACE"
+      ],
+      "evidence_required": [
+        "commit_sha",
+        "test_results",
+        "review_record"
+      ],
+      "acceptance": "Module contract and stage deliverable verified; see module source and DEFINITION_OF_DONE.md"
+    },
+    {
+      "id": "M16-05",
+      "module": "M16",
+      "title": "Independent review, evidence bundle, rollback and documentation",
+      "source": "modules/PLATFORM_ADMINISTRATION.md",
+      "source_dependency": "M16-04",
+      "depends_on": [
+        "M16-04"
+      ],
+      "wave": 6,
+      "priority": "P0",
+      "role": "REVIEW",
+      "review_role": "RELEASE",
+      "status": "not_started",
+      "assignee": null,
+      "estimate": null,
+      "requirements": [
+        "M16-R01",
+        "M16-R02",
+        "M16-R03",
+        "M16-R04",
+        "M16-R05"
+      ],
+      "tests": [
+        "M16-A01",
+        "M16-A02",
+        "M16-A03",
+        "M16-A04",
+        "M16-A05",
+        "M16-NEG",
+        "M16-RACE"
+      ],
+      "evidence_required": [
+        "commit_sha",
+        "test_results",
+        "review_record"
+      ],
+      "acceptance": "Module contract and stage deliverable verified; see module source and DEFINITION_OF_DONE.md"
+    },
+    {
+      "id": "M17-01",
+      "module": "M17",
+      "title": "Review baseline, ADRs and schema gaps; write failing contract/security tests",
+      "source": "modules/SUBSCRIPTION_ENTITLEMENTS.md",
+      "source_dependency": "G0 + M02,M03,M15",
+      "depends_on": [
+        "G0",
+        "M02-05",
+        "M03-05",
+        "M15-05"
+      ],
+      "wave": 2,
+      "priority": "P0",
+      "role": "ARCH",
+      "review_role": "REVIEW",
+      "status": "not_started",
+      "assignee": null,
+      "estimate": null,
+      "requirements": [
+        "M17-R01",
+        "M17-R02",
+        "M17-R03",
+        "M17-R04"
+      ],
+      "tests": [
+        "M17-A01",
+        "M17-A02",
+        "M17-A03",
+        "M17-A04",
+        "M17-NEG",
+        "M17-RACE"
+      ],
+      "evidence_required": [
+        "commit_sha",
+        "test_results",
+        "review_record"
+      ],
+      "acceptance": "Module contract and stage deliverable verified; see module source and DEFINITION_OF_DONE.md"
+    },
+    {
+      "id": "M17-02",
+      "module": "M17",
+      "title": "Implement domain rules, migrations if approved, repositories and transaction tests",
+      "source": "modules/SUBSCRIPTION_ENTITLEMENTS.md",
+      "source_dependency": "M17-01",
+      "depends_on": [
+        "M17-01"
+      ],
+      "wave": 2,
+      "priority": "P0",
+      "role": "DOMAIN",
+      "review_role": "REVIEW",
+      "status": "not_started",
+      "assignee": null,
+      "estimate": null,
+      "requirements": [
+        "M17-R01",
+        "M17-R02",
+        "M17-R03",
+        "M17-R04"
+      ],
+      "tests": [
+        "M17-A01",
+        "M17-A02",
+        "M17-A03",
+        "M17-A04",
+        "M17-NEG",
+        "M17-RACE"
+      ],
+      "evidence_required": [
+        "commit_sha",
+        "test_results",
+        "review_record"
+      ],
+      "acceptance": "Module contract and stage deliverable verified; see module source and DEFINITION_OF_DONE.md"
+    },
+    {
+      "id": "M17-03",
+      "module": "M17",
+      "title": "Implement API, authorization, negative tests and event integration",
+      "source": "modules/SUBSCRIPTION_ENTITLEMENTS.md",
+      "source_dependency": "M17-02",
+      "depends_on": [
+        "M17-02"
+      ],
+      "wave": 2,
+      "priority": "P0",
+      "role": "API",
+      "review_role": "REVIEW",
+      "status": "not_started",
+      "assignee": null,
+      "estimate": null,
+      "requirements": [
+        "M17-R01",
+        "M17-R02",
+        "M17-R03",
+        "M17-R04"
+      ],
+      "tests": [
+        "M17-A01",
+        "M17-A02",
+        "M17-A03",
+        "M17-A04",
+        "M17-NEG",
+        "M17-RACE"
+      ],
+      "evidence_required": [
+        "commit_sha",
+        "test_results",
+        "review_record"
+      ],
+      "acceptance": "Module contract and stage deliverable verified; see module source and DEFINITION_OF_DONE.md"
+    },
+    {
+      "id": "M17-04",
+      "module": "M17",
+      "title": "Implement mapped UX or restricted operations interface, accessibility and integration tests",
+      "source": "modules/SUBSCRIPTION_ENTITLEMENTS.md",
+      "source_dependency": "M17-03",
+      "depends_on": [
+        "M17-03"
+      ],
+      "wave": 2,
+      "priority": "P0",
+      "role": "UX",
+      "review_role": "REVIEW",
+      "status": "not_started",
+      "assignee": null,
+      "estimate": null,
+      "requirements": [
+        "M17-R01",
+        "M17-R02",
+        "M17-R03",
+        "M17-R04"
+      ],
+      "tests": [
+        "M17-A01",
+        "M17-A02",
+        "M17-A03",
+        "M17-A04",
+        "M17-NEG",
+        "M17-RACE"
+      ],
+      "evidence_required": [
+        "commit_sha",
+        "test_results",
+        "review_record"
+      ],
+      "acceptance": "Module contract and stage deliverable verified; see module source and DEFINITION_OF_DONE.md"
+    },
+    {
+      "id": "M17-05",
+      "module": "M17",
+      "title": "Independent review, evidence bundle, rollback and documentation",
+      "source": "modules/SUBSCRIPTION_ENTITLEMENTS.md",
+      "source_dependency": "M17-04",
+      "depends_on": [
+        "M17-04"
+      ],
+      "wave": 2,
+      "priority": "P0",
+      "role": "REVIEW",
+      "review_role": "RELEASE",
+      "status": "not_started",
+      "assignee": null,
+      "estimate": null,
+      "requirements": [
+        "M17-R01",
+        "M17-R02",
+        "M17-R03",
+        "M17-R04"
+      ],
+      "tests": [
+        "M17-A01",
+        "M17-A02",
+        "M17-A03",
+        "M17-A04",
+        "M17-NEG",
+        "M17-RACE"
+      ],
+      "evidence_required": [
+        "commit_sha",
+        "test_results",
+        "review_record"
+      ],
+      "acceptance": "Module contract and stage deliverable verified; see module source and DEFINITION_OF_DONE.md"
+    }
+  ]
+}
