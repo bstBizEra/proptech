@@ -1,0 +1,75 @@
+{
+  "status": "proposed; no dates or capacity commitments",
+  "cadence": "two weeks suggested; re-estimate after G0",
+  "sprints": [
+    {
+      "id": "S00",
+      "modules": [],
+      "goal": "G0 discovery and approvals"
+    },
+    {
+      "id": "S01",
+      "modules": [
+        "M01",
+        "M15"
+      ],
+      "goal": "Identity and audit"
+    },
+    {
+      "id": "S02",
+      "modules": [
+        "M02",
+        "M03",
+        "M17"
+      ],
+      "goal": "Workspace, authority and entitlements"
+    },
+    {
+      "id": "S03",
+      "modules": [
+        "M04",
+        "M09",
+        "M14"
+      ],
+      "goal": "Registry and governance interfaces"
+    },
+    {
+      "id": "S04",
+      "modules": [
+        "M05",
+        "M06",
+        "M07",
+        "M08",
+        "M13"
+      ],
+      "goal": "Property workflows; optional M13"
+    },
+    {
+      "id": "S05",
+      "modules": [
+        "M10",
+        "M11"
+      ],
+      "goal": "Tax and publication"
+    },
+    {
+      "id": "S06",
+      "modules": [
+        "M12",
+        "M16",
+        "M14"
+      ],
+      "goal": "Exports, ops and projection"
+    },
+    {
+      "id": "S07",
+      "modules": [],
+      "goal": "Pilot readiness"
+    }
+  ],
+  "rules": [
+    "Cohorts not fixed time commitments; carry dependent work across sprints.",
+    "G1 M14 policy and M16 controls require early interface checkpoint; M05 aggregate waits for later tabs.",
+    "Estimate by task after discovery; plan within demonstrated capacity; prioritize P0."
+  ]
+}

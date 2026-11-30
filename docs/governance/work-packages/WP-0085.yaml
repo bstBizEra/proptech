@@ -1,0 +1,52 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0085
+stage: 7
+objective: The operator's BPP-ENG-001 v0.5.0-draft engineering execution package is in the repository as an unchanged, hash-checked reference, with a gap analysis comparing its process rules with the repository's governance and its 85-task registry with what is already built.
+outcome: docs/spec/BPP-ENG-001/ holds the package's documents, assets and templates, identical to the source, with its AGENTS.md stored as PACKAGE-AGENTS.md so it cannot act as live agent instructions; docs/backlog/BPP-ENG-001-gap-analysis.md rates each process rule and each module's tasks as BUILT, PARTLY, MISSING or CONFLICTS with repository evidence and lists the decisions it raises.
+problem: 'Operator request 2026-12-01: update with BPP-ENG-001 v0.5.0-draft. The package proposes its own agent instructions, gates G0-G7 and an 85-task registry, written without knowledge of this repository''s AGENTS.md mandate, Work Package admission and the work already merged.'
+scope:
+  in:
+  - docs/spec/BPP-ENG-001/ (imported unchanged; AGENTS.md renamed PACKAGE-AGENTS.md) and its README.md (provenance)
+  - docs/backlog/BPP-ENG-001-gap-analysis.md (new)
+  - docs/governance/work-packages/WP-0085.yaml
+  out:
+  - Changing the root AGENTS.md, CI, the Work Package schema or any process
+  - Opening any of the package's tasks as Work Packages
+  - Importing BPP-MOD-001 (the registry's module source; a separate Work Package)
+  - The package's baseline/ archives
+requirements: []
+risks:
+- 'RISK: an imported AGENTS.md would be read by coding agents as instructions for its folder; it is stored as PACKAGE-AGENTS.md'
+- 'RISK: the module documents the task registry cites (BPP-MOD-001) are not in the repository, so task-level judgements are made from task titles and ids and marked UNVERIFIED where unsure'
+authority:
+  risk_class: R0
+  grant: 'Operator request 2026-12-01 in this session: ''update D:\Works\BizProp+\BizProp+ Platform\System Architecture Design\BizProp_BPP-ENG-001_v0.5.0-draft\BPP-ENG-001''.'
+  protected_surfaces_touched: []
+roles:
+  proposer: Planning Agent (this runtime), from the operator's ENG package
+  implementer: Implementation Agent (this runtime) with two read-only comparison agents
+  reviewer: Operator, through the pull request
+  verifier: CI on the pushed revision (WP admission); manifest hash check of the imported files
+  conflict_analysis: Documentation only; the operator's review and merge are the independent check.
+dependencies:
+- ref: WP-0077 and WP-0078 SDD and UX imports (merged)
+  status: MET
+budget:
+  timebox: one round
+  retry_limit: 1
+  circuit_breaker: If CI fails because of this change and one fix does not clear it, stop and report
+acceptance_criteria:
+- Every imported file matches the SHA-256 in the package's MANIFEST.json
+- No file named AGENTS.md or CLAUDE.md is added under docs/spec/
+- Every ENG process document and every module in the task registry has a row in the gap analysis with repository evidence or UNVERIFIED
+- Conflicts with the root AGENTS.md, ADRs or the technology freeze are listed as operator decisions, not resolved
+- All CI jobs green on the pushed revision
+evidence_obligations:
+- Manifest hash check output (28 files match; baseline/ not imported)
+- CI run id on the pushed revision
+rollback: git revert of the WP-0085 commit
+completion_conditions:
+- The pull request is merged by the operator
+invalidation_conditions:
+- The operator issues a newer ENG-001 version before merge
+status: IN_PROGRESS
