@@ -718,7 +718,10 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** Put Title */
+        /**
+         * Put Title
+         * @description The deed is part of the asset, so a save names the asset's record_version it read (WP-0068).
+         */
         put: operations["put_title_api_v1_assets__asset_id__title_put"];
         post?: never;
         delete?: never;
@@ -5372,6 +5375,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
+                "If-Match"?: string | null;
                 "x-correlation-id"?: string | null;
                 authorization?: string | null;
             };
@@ -5395,6 +5399,20 @@ export interface operations {
                     "application/json": components["schemas"]["AssetDetail"];
                 };
             };
+            /** @description ASSET_ARCHIVED, TITLE_LOCKED or TITLE_ALREADY_REGISTERED */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description ASSET_VERSION_CONFLICT: If-Match is stale */
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
             /** @description Validation Error */
             422: {
                 headers: {
@@ -5403,6 +5421,13 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
+            };
+            /** @description ASSET_VERSION_REQUIRED: If-Match is missing */
+            428: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

@@ -161,6 +161,33 @@ def _flag_duplicates(conn: Connection, c: Caller, title_id: uuid.UUID) -> list[d
     return flags
 
 
+# WP-0068: the stored columns behind each verification domain; a correction resets only the domains it changes.
+DOMAIN_COLUMNS = {
+    "TITLE_IDENTITY": "t.ltd_number, t.barcode, p.cadastral_ref",
+    "LOCATION": "p.province_id, p.district_id, p.village_id, p.village_missing_reason",
+    "ISSUE_AUTHORITY": "t.issue_number, t.issue_revision, t.issue_date, t.issue_place_lo, t.authority_name_lo, "
+                       "t.department_name_lo, t.office_name_lo",
+    "RIGHTS": "r.right_type, r.acquisition_method, r.acquired_on, r.term_end",
+    "PARCEL_REGISTRY": "p.registration_book_no, p.sheet_no, p.land_map_no, p.plot_no, p.land_type_printed_lo, "
+                       "p.deed_area_sqm",
+    "SURVEY": "p.survey_area_sqm, p.map_scale_denominator, p.boundary_description_lo",
+    "CERTIFICATION": "t.certification_date, t.certifying_officer_name_lo",
+}
+
+
+def _domain_snapshot(conn: Connection, title_id: uuid.UUID) -> dict[str, object]:
+    """What each domain holds right now, read back from the tables so typing and trimming compare as stored."""
+    cols = ", ".join(f'ROW({c})::text AS "{d}"' for d, c in DOMAIN_COLUMNS.items())
+    snap: dict[str, object] = dict(conn.execute(text(f"""
+        SELECT {cols} FROM registry.land_title t JOIN registry.land_parcel p ON p.id = t.parcel_id
+        LEFT JOIN registry.land_right r ON r.title_id = t.id WHERE t.id = :t"""), {"t": title_id}).one()._mapping)
+    parties = [tuple(r) for r in conn.execute(text("""SELECT role, name_lo, name_en, party_id, share_pct
+        FROM registry.title_party WHERE title_id = :t ORDER BY position"""), {"t": title_id})]
+    snap["TITLEHOLDER"] = [p for p in parties if p[0] == "TITLEHOLDER"]
+    snap["SPOUSE_CO_OWNERS"] = [p for p in parties if p[0] != "TITLEHOLDER"]
+    return snap
+
+
 def _write_title(conn: Connection, c: Caller, *, ltd: str, body: a.TitleIn, loc, holder: uuid.UUID,
                  existing: uuid.UUID | None) -> uuid.UUID:
     """Insert or (while unverified) rewrite the deed: parcel + title + parties + rights + domain states."""
@@ -189,6 +216,7 @@ def _write_title(conn: Connection, c: Caller, *, ltd: str, body: a.TitleIn, loc,
                     :warn, :acct) RETURNING id"""), {**title_values, "parcel": parcel_id}).scalar()
     else:
         title_id = existing
+        before = _domain_snapshot(conn, title_id)
         parcel_id = conn.execute(text("SELECT parcel_id FROM registry.land_title WHERE id = :t"), {"t": title_id}).scalar()
         conn.execute(text("""
             UPDATE registry.land_parcel SET province_id = :prov, district_id = :dist, village_id = :vil,
@@ -202,7 +230,7 @@ def _write_title(conn: Connection, c: Caller, *, ltd: str, body: a.TitleIn, loc,
                 office_name_lo = :office, certification_date = :cdate, certifying_officer_name_lo = :officer,
                 consistency_warnings = :warn, updated_at = now(), record_version = record_version + 1
             WHERE id = :t"""), {**title_values, "t": title_id})
-        for table in ("title_party", "land_right", "title_field_verification"):
+        for table in ("title_party", "land_right"):
             conn.execute(text(f"DELETE FROM registry.{table} WHERE title_id = :t"), {"t": title_id})
 
     named = [("TITLEHOLDER", body.titleholder), *[(p.role, p) for p in body.others]]
@@ -215,10 +243,15 @@ def _write_title(conn: Connection, c: Caller, *, ltd: str, body: a.TitleIn, loc,
                          VALUES (:t, :rt, :am, :on, :end)"""),
                  {"t": title_id, "rt": body.right_type, "am": body.acquisition_method, "on": body.acquired_on,
                   "end": body.term_end})
+    after = _domain_snapshot(conn, title_id) if existing else None
     for domain in a.DOMAINS:
+        if existing and before[domain] == after[domain]:  # type: ignore[index]
+            continue  # unchanged: a reviewer's REJECTED or REVIEW_REQUIRED stays
         # Customer-entered data starts UNVERIFIED; a number that disagrees with its location needs review.
         status = "REVIEW_REQUIRED" if domain == "TITLE_IDENTITY" and warnings else DOMAIN_DEFAULT
-        conn.execute(text("INSERT INTO registry.title_field_verification (title_id, domain, status) VALUES (:t, :d, :s)"),
+        conn.execute(text("""INSERT INTO registry.title_field_verification (title_id, domain, status) VALUES (:t, :d, :s)
+                             ON CONFLICT (title_id, domain) DO UPDATE SET status = EXCLUDED.status,
+                                 decided_by_account = NULL, updated_at = now()"""),
                      {"t": title_id, "d": domain, "s": status})
     _flag_duplicates(conn, c, title_id)
     return title_id
@@ -433,16 +466,22 @@ def put_site_facts(asset_id: uuid.UUID, body: a.SiteFacts, response: Response,
     return detail
 
 
-@router.put("/assets/{asset_id}/title", response_model=a.AssetDetail)
-def put_title(asset_id: uuid.UUID, body: a.TitleIn, c: Caller = Depends(caller),
-              conn: Connection = Depends(get_connection)):
+@router.put("/assets/{asset_id}/title", response_model=a.AssetDetail,
+            responses={409: {"description": "ASSET_ARCHIVED, TITLE_LOCKED or TITLE_ALREADY_REGISTERED"},
+                       412: {"description": "ASSET_VERSION_CONFLICT: If-Match is stale"},
+                       428: {"description": "ASSET_VERSION_REQUIRED: If-Match is missing"}})
+def put_title(asset_id: uuid.UUID, body: a.TitleIn, response: Response,
+              if_match: str | None = Header(default=None, alias="If-Match"),
+              c: Caller = Depends(caller), conn: Connection = Depends(get_connection)):
+    """The deed is part of the asset, so a save names the asset's record_version it read (WP-0068)."""
     ltd = _ltd_or_422(body.ltd_number)
     duplicate = False
     with transaction(conn):
         _require_asset(conn, c, asset_id)
+        asset = conn.execute(text("""SELECT province_id, district_id, village_id, village_missing_reason, record_version
+                                     FROM asset.asset WHERE id = :a FOR UPDATE"""), {"a": asset_id}).one()
+        require_version(if_match, asset.record_version)
         require_active(conn, asset_id)
-        asset = conn.execute(text("""SELECT province_id, district_id, village_id, village_missing_reason
-                                     FROM asset.asset WHERE id = :a"""), {"a": asset_id}).one()
         existing = current_title_id(conn, asset_id)
         if existing and conn.execute(text("""SELECT 1 FROM registry.title_field_verification
                                              WHERE title_id = :t AND status = 'VERIFIED' LIMIT 1"""),
@@ -465,12 +504,16 @@ def put_title(asset_id: uuid.UUID, body: a.TitleIn, c: Caller = Depends(caller),
                                       {"t": title_id}).scalar()
                 conn.execute(text("INSERT INTO asset.asset_parcel (asset_id, parcel_id) VALUES (:a, :p)"),
                              {"a": asset_id, "p": parcel})
+            conn.execute(text("UPDATE asset.asset SET record_version = record_version + 1, updated_at = now() WHERE id = :a"),
+                         {"a": asset_id})
             c.audit(conn, "TITLE_CAPTURED" if existing is None else "TITLE_CORRECTED", "title", title_id,
                     before=json.loads(before.model_dump_json()) if before else None,
                     after=json.loads(body.model_dump_json()))
     if duplicate:
         return JSONResponse(status_code=409, content={"detail": DUPLICATE_LTD})
-    return load_asset(conn, c, asset_id)
+    detail = load_asset(conn, c, asset_id)
+    response.headers["ETag"] = etag(detail.record_version)
+    return detail
 
 
 # --- reading -------------------------------------------------------------------------

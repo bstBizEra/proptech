@@ -11194,6 +11194,7 @@
     },
     "/api/v1/assets/{asset_id}/title": {
       "put": {
+        "description": "The deed is part of the asset, so a save names the asset's record_version it read (WP-0068).",
         "operationId": "put_title_api_v1_assets__asset_id__title_put",
         "parameters": [
           {
@@ -11204,6 +11205,22 @@
               "format": "uuid",
               "title": "Asset Id",
               "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "If-Match",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "If-Match"
             }
           },
           {
@@ -11260,6 +11277,12 @@
             },
             "description": "Successful Response"
           },
+          "409": {
+            "description": "ASSET_ARCHIVED, TITLE_LOCKED or TITLE_ALREADY_REGISTERED"
+          },
+          "412": {
+            "description": "ASSET_VERSION_CONFLICT: If-Match is stale"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -11269,6 +11292,9 @@
               }
             },
             "description": "Validation Error"
+          },
+          "428": {
+            "description": "ASSET_VERSION_REQUIRED: If-Match is missing"
           }
         },
         "summary": "Put Title",

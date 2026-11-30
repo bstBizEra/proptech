@@ -42,7 +42,8 @@ export default function AssetPage() {
   useEffect(() => { void load(); }, [load]);
 
   const save = async () => {
-    const r = await bff<AssetDetail>(`assets/${id}/title`, { method: "PUT", body: toPayload(draft) });
+    const r = await bff<AssetDetail>(`assets/${id}/title`, { method: "PUT",
+      headers: { "If-Match": `"${asset!.record_version}"` }, body: toPayload(draft) });
     if (r.ok) { setAsset(r.data); setEditing(false); setMessage({ kind: "ok", key: "saved" }); }
     else setMessage({ kind: "error", key: errorKey(r.status, r.data) });
   };

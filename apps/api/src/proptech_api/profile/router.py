@@ -93,15 +93,18 @@ def put_profile(body: s.PersonIn, c: Caller = Depends(caller),
             """), {"pid": party_id, "a": c.account.id, **values})
             c.audit(conn, "PERSON_PROFILE_CREATED", "party", party_id, after=json.loads(body.model_dump_json()))
         else:
+            # WP-0068: an update writes only the fields the client sent; a field left out keeps its value,
+            # an explicit null clears it. name_lo is required, so the SET list is never empty.
+            sent = [f for f in PERSON_FIELDS if f in body.model_fields_set]
             party_id = existing.party_id
             conn.execute(text(f"""
-                UPDATE customer.person SET {", ".join(f"{f} = :{f}" for f in PERSON_FIELDS)} WHERE party_id = :pid
-            """), {"pid": party_id, **values})
+                UPDATE customer.person SET {", ".join(f"{f} = :{f}" for f in sent)} WHERE party_id = :pid
+            """), {"pid": party_id, **{f: values[f] for f in sent}})
             conn.execute(text("""UPDATE customer.party SET updated_at = now(), record_version = record_version + 1
                                  WHERE id = :pid"""), {"pid": party_id})
-            before = json.loads(existing.model_dump_json(include=set(PERSON_FIELDS)))
             c.audit(conn, "PERSON_PROFILE_UPDATED", "party", party_id,
-                    before=before, after=json.loads(body.model_dump_json()))
+                    before=json.loads(existing.model_dump_json(include=set(sent))),
+                    after=json.loads(body.model_dump_json(include=set(sent))))
     return _load_person(conn, c.account.id)  # type: ignore[return-value]
 
 

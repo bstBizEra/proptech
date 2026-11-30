@@ -44,6 +44,23 @@ def test_lao_name_round_trips_byte_exact_and_changes_are_audited(noy, conn) -> N
     assert audit(conn, "CONSENT_ACCEPTED") == 2
 
 
+def test_a_save_keeps_the_fields_it_did_not_send(noy, conn) -> None:
+    """WP-0068 (gap G1): the web and phone forms send four fields; the other five must survive a save."""
+    noy.onboard(name_lo="ນາງ ນ້ອຍ")
+    full = {"name_lo": "ນາງ ນ້ອຍ", "date_of_birth": "1990-05-01", "nationality": "LA",
+            "id_document_type": "LAO_ID_CARD", "id_document_ref": "ID-1", "email": "noy@example.la"}
+    assert noy.put("/api/v1/profile", json=full).status_code == 200
+    form = {"name_lo": "ນາງ ນ້ອຍ ໃໝ່", "name_en": "Noy", "occupation": "ຄູ", "phone": "+856 20 1111 1111"}
+    after = noy.put("/api/v1/profile", json=form).json()
+    assert {k: after[k] for k in full} == {**full, "name_lo": "ນາງ ນ້ອຍ ໃໝ່"}
+    assert after["occupation"] == "ຄູ"
+    logged = conn.execute(text("""SELECT after FROM audit.audit_event WHERE action = 'PERSON_PROFILE_UPDATED'
+                                  ORDER BY occurred_at DESC LIMIT 1""")).scalar()
+    assert set(logged) == set(form)                                                       # only what changed hands
+    cleared = noy.put("/api/v1/profile", json={"name_lo": "ນາງ ນ້ອຍ ໃໝ່", "email": None}).json()
+    assert cleared["email"] is None and cleared["nationality"] == "LA"                    # explicit null clears
+
+
 @pytest.mark.parametrize("field", [{"verification_level": "ENHANCED_DUE_DILIGENCE"}, {"party_id": "x"}])
 def test_profile_edit_cannot_self_escalate(noy, field) -> None:
     noy.onboard()

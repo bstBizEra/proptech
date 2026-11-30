@@ -344,8 +344,10 @@ export function createPropertyApi(
     assets: () => run(client.GET("/api/v1/assets")),
     asset: (id: string) => run(client.GET("/api/v1/assets/{asset_id}", { params: { path: { asset_id: id } } })),
     createAsset: (body: AssetIn) => run(client.POST("/api/v1/assets", { body })),
-    saveTitle: (id: string, body: TitleIn) =>
-      run(client.PUT("/api/v1/assets/{asset_id}/title", { params: { path: { asset_id: id } }, body })),
+    // WP-0068: names the asset record_version this client read; a stale one fails with errVersionConflict.
+    saveTitle: (id: string, body: TitleIn, recordVersion: number) =>
+      run(client.PUT("/api/v1/assets/{asset_id}/title", {
+        params: { path: { asset_id: id }, header: { "If-Match": `"${recordVersion}"` } }, body })),
     // Requests to be linked to an already-registered deed (FR-AST-02 claim path)
     assetRequests: () => run(client.GET("/api/v1/asset-claims")),
     requestLink: (body: ClaimRequestIn) => run(client.POST("/api/v1/asset-claims", { body })),
