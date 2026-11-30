@@ -1,0 +1,50 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0074
+stage: 8
+objective: "A party has at most one live request or relationship with an asset, whatever the role, even when two of its representatives ask at the same moment (WP-0071 finding P3)."
+outcome: "The unique index asset_relationship_live_once covers (asset_id, party_id) for live rows (REQUESTED, CLAIMED, VERIFIED) instead of (asset_id, party_id, role), so the database refuses a second live row for a party. request_link answers 409 ALREADY_LINKED when its insert hits that index. The TLA+ model's main variant holds OneLiveLinkPerParty (PASS)."
+problem: "request_link checks for a live row with a plain SELECT, then inserts. Two verified representatives of one company asking at once both pass the check, and the index is per role, so different roles both insert (reproduced on PostgreSQL: a company ended with BORROWER and BENEFICIAL_OWNER live, the second request answered 201). Requests from one account are serialized only by accident: the paused request's foreign keys hold a key-share lock on the account row that the next request's sync_account reads FOR UPDATE."
+scope:
+  in:
+    - "database/migrations/versions/0022: asset_relationship_live_once on (asset_id, party_id) WHERE status IN ('REQUESTED','CLAIMED','VERIFIED'); stops with a clear message if existing rows break it; downgrade restores the per-role index"
+    - "apps/api/src/proptech_api/asset/requests.py request_link: a violation of asset_relationship_live_once on insert answers 409 ALREADY_LINKED"
+    - "apps/api/tests/test_claim_archive_race_db.py: two representatives of one company race; a fresh database per test"
+    - "apps/api/formal/claim_archive and .claude/skills/verify-claim-archive: the model's insert is unique per party on main; P3 expected PASS"
+  out:
+    - "Merging or ending duplicate live rows in existing data (none in the dev database; the migration stops instead of choosing for a reviewer)"
+requirements:
+  - "WP-0019 acceptance criterion 'one live request per party and asset'; request_link ALREADY_LINKED; WP-0071 finding P3"
+risks:
+  - "RISK: an environment that already holds duplicate live rows cannot migrate until a reviewer ends one of each pair - the dev database has 0 such pairs among 44 live rows"
+  - "RISK: a person and a company they represent are different parties, so both may still link to the same asset (unchanged and intended)"
+authority:
+  risk_class: R2
+  grant: "Operator request 2026-11-30 in this session: '/pstack:poteto-mode Start a Work Package that fixes WP-0071 finding P3 ... and flips main OneLiveLinkPerParty to PASS'. Schema change with a tested downgrade; reversible by git revert and alembic downgrade."
+  protected_surfaces_touched: ["database schema (unique index)"]
+roles:
+  proposer: "Planning Agent (this runtime), from WP-0071 finding P3; domain rule confirmed by an investigation subagent"
+  implementer: "pstack poteto-agent subagent, reviewed by this runtime"
+  reviewer: "Deterministic gates: the race test fails before the fix and passes after; migration upgrade-downgrade-upgrade; TLA+ outcomes match expected.txt; API DB tests on a fresh database"
+  verifier: "CI on the pushed revision (all jobs, including the migration round trip)"
+  conflict_analysis: "Single operator session; the subagent implements, this runtime reviews the diff and reruns every check."
+dependencies:
+  - ref: "WP-0071 (model, race test) and WP-0073 (FOR SHARE in request_link), both merged"
+    status: MET
+budget:
+  timebox: "one round"
+  retry_limit: 2
+  circuit_breaker: "If the index cannot be created because a legitimate path needs two live roles per party, stop and report instead of narrowing the rule"
+acceptance_criteria:
+  - "test_a_company_cannot_keep_two_live_requests_for_one_asset fails before the fix and passes after; the second representative gets 409 ALREADY_LINKED"
+  - "alembic upgrade head, downgrade to 0021, upgrade head all succeed"
+  - "check.sh: main P1, P2, P3 PASS; the pre-fix variant P1, P2, P3 VIOLATED"
+  - "API asset, link-request, valuation and DB-pool tests pass on a fresh migrated database"
+  - "All CI jobs green on the pushed revision"
+evidence_obligations:
+  - "Before the fix: 'AssertionError: live requests from one company for one asset: ['BENEFICIAL_OWNER', 'BORROWER']; second answered 201'"
+rollback: "git revert of the WP-0074 commits and alembic downgrade 0021"
+completion_conditions:
+  - "Acceptance criteria pass on the pushed revision with all CI jobs green"
+invalidation_conditions:
+  - "The product decides one party may hold several live roles on one asset (then restore the per-role index)"
+status: IN_PROGRESS
