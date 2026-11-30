@@ -1,0 +1,58 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0098
+stage: 8
+objective: Background work (malware rescans, contact-message purges) runs from a durable job table with leases, retries and a dead-letter state, by a worker process that stays off until it is explicitly enabled.
+outcome: Migration 0024 adds workflow.job. proptech_api.worker enqueues, claims (FOR UPDATE SKIP LOCKED, with a lease), completes and fails jobs; a failed job is retried with exponential backoff and becomes DEAD after its attempt limit; a job whose lease expired is claimed again. `python -m proptech_api.worker` exits at once unless WORKER_ENABLED=1; enabled, it keeps one scheduled job queued per kind and runs evidence.rescan and contact.purge through the existing functions. apps/worker/README.md says how to run it.
+problem: 'Operator decision B-2 (2026-12-01, docs/backlog/BPP-BE-001-gap-analysis.md): open a worker Work Package now. Today evidence/rescan.py and contact/purge.py run only when someone starts them (cron or by hand); nothing records a failed run, retries it, or shows it never ran. BPP-BE-001 BE-13 asks for durable job records with lease and retry. apps/worker/ is reserved (TF-001 §13).'
+scope:
+  in:
+  - database/migrations/versions/0024_job_queue.py (new table workflow.job)
+  - apps/api/src/proptech_api/worker/ (queue, handlers, loop, __main__)
+  - apps/worker/README.md (how the worker runs; code lives in the API package so it shares the domain code, BE-13)
+  - apps/api/tests/test_worker_db.py and the CI database job list
+  - Regenerated docs/database/data-dictionary.md
+  - docs/governance/work-packages/WP-0098.yaml
+  out:
+  - Deploying or starting the worker anywhere (compose, CI service, production); activation needs its own admission
+  - Moving notification push dispatch onto the queue (it has its own retry state in outbox.push_delivery)
+  - Purging idempotency keys (needs a retention decision first)
+  - Metrics and alerting on queue lag (BE-18, OPS thresholds pending)
+requirements: []
+risks:
+- 'RISK: handlers run outside the claim transaction, so a worker that dies mid-job leaves it RUNNING until the lease expires; handlers must therefore be idempotent (rescan and purge are)'
+- 'RISK: placing the code under apps/api instead of a separate apps/worker project deviates from the literal B-2 wording; chosen so the worker shares the API''s domain code, dependencies, tests and CI without a second package'
+authority:
+  risk_class: R2
+  grant: 'Operator decision B-2 on 2026-12-01 in session: open the Work Package for the worker.'
+  protected_surfaces_touched:
+  - database schema (one new table, additive; downgrade drops it)
+roles:
+  proposer: Planning Agent (this runtime)
+  implementer: Implementation Agent (this runtime)
+  reviewer: Operator, through the pull request
+  verifier: CI on the pushed revision (database job runs the new tests; migration round-trip)
+  conflict_analysis: Additive schema and a process that is off by default and not deployed; the operator's review and merge are the independent check.
+dependencies:
+- ref: 'WP-0089 BE-001 import and decision B-2 (PR #47, merged)'
+  status: MET
+budget:
+  timebox: one round
+  retry_limit: 2
+  circuit_breaker: If CI fails twice on the same cause, stop and report
+acceptance_criteria:
+- Two claims never return the same job; a claimed job carries a lease owner and expiry
+- A job whose lease expired is claimed again and its attempt count rises
+- A failed job is requeued with a later run_after; after max_attempts it is DEAD and no longer claimed
+- Enqueueing a scheduled kind that already has an unfinished job adds no second job
+- The worker exits without touching the database unless WORKER_ENABLED=1
+- One worker pass runs a queued evidence.rescan and contact.purge through the existing functions and marks them DONE
+- Migration upgrade, downgrade and upgrade round-trip passes; all CI jobs green on the pushed revision
+evidence_obligations:
+- Local database test run of test_worker_db.py and the evidence and contact suites
+- CI run id on the pushed revision
+rollback: git revert of the WP-0098 commits; migration 0024 downgrade drops the table
+completion_conditions:
+- The pull request is merged by the operator
+invalidation_conditions:
+- The operator changes decision B-2
+status: IN_PROGRESS
