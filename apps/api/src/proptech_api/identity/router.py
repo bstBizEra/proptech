@@ -86,7 +86,8 @@ def patch_me(
     with conn.begin_nested() if conn.in_transaction() else conn.begin():
         account = sync_account(conn, principal, x_correlation_id)
         if account.status in ("SUSPENDED", "LOCKED", "CLOSED"):
-            raise HTTPException(status_code=403, detail=f"account {account.status.lower()}")
+            raise HTTPException(status_code=403, detail={"code": "ACCOUNT_SUSPENDED", "status": account.status,
+                                                         "detail": f"account {account.status.lower()}"})
         account = set_preferred_language(conn, principal, account, body.preferred_language, x_correlation_id)
         principal = effective_principal(conn, principal, account.id)
     return _me(account, principal)

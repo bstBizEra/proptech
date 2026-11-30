@@ -30,7 +30,8 @@ from tests.profiles_support import (  # noqa: E402,F401  (fixtures are used by n
 def test_profile_requires_current_consents(noy) -> None:
     r = noy.put("/api/v1/profile", json={"name_lo": "ທົດສອບ"})
     assert r.status_code == 428 and set(r.json()["detail"]["documents"]) == {"TERMS", "PRIVACY"}
-    assert noy.post("/api/v1/consents", json={"document": "TERMS", "version": "OLD"}).status_code == 409
+    r = noy.post("/api/v1/consents", json={"document": "TERMS", "version": "OLD"})
+    assert r.status_code == 409 and r.json()["detail"]["code"] == "CONSENT_VERSION_OUTDATED"   # WP-0070
     noy.onboard()
     assert all(c["accepted"] for c in noy.get("/api/v1/consents").json())
 
