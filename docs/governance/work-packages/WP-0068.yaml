@@ -1,0 +1,52 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0068
+stage: 8
+objective: "Saving a profile or correcting a deed no longer destroys data the person did not touch (gaps G1 and G2 of the WP-0067 flow doc)."
+outcome: "PUT /profile updates only the fields the client sent; a field left out keeps its value and an explicit null clears it. PUT /assets/{id}/title requires If-Match with the asset's record_version (428 missing, 412 stale), bumps that version and returns its ETag; a correction resets to UNVERIFIED only the verification domains whose stored values changed, so a reviewer's REJECTED or REVIEW_REQUIRED on an untouched part stays."
+problem: "G1: PersonIn's optional fields default to null and PUT /profile wrote all nine person fields, but the web and mobile forms send four, so every save emptied date of birth, nationality, ID document type and number, and email. G2: PUT /assets/{id}/title had no version check, and _write_title deleted and re-inserted title_field_verification, resetting all nine domains to UNVERIFIED on any correction."
+scope:
+  in:
+    - "apps/api/src/proptech_api/profile/router.py: the update branch writes and audits only model_fields_set"
+    - "apps/api/src/proptech_api/asset/router.py: put_title requires If-Match on the asset record_version and returns ETag; _write_title compares a per-domain snapshot before and after and resets only changed domains (clearing decided_by_account)"
+    - "contracts/openapi/openapi.json and packages/api-client/src/schema.d.ts: the If-Match header and the 409/412/428 responses on PUT title"
+    - "packages/api-client saveTitle takes the record version; web asset page and mobile AssetScreen send it"
+    - "apps/api/tests: a profile save keeps unsent fields; deed save needs the version; a correction keeps the review state of unchanged domains; existing deed tests send If-Match"
+  out:
+    - "Version checks on PUT /profile (no client holds a profile version yet; separate change if wanted)"
+    - "Screens for the five profile fields no form shows (G6-style work)"
+    - "The other gaps G3-G12"
+requirements:
+  - "FR-TTL-07 field verification domains; WP-0062 asset version checks; WP-0067 gaps G1 and G2"
+risks:
+  - "RISK: an older client that saves a deed without If-Match now gets 428 - web and mobile are updated in the same change and map it to the existing version-conflict message"
+  - "RISK: a client that relied on PUT /profile clearing unsent fields - none does; clearing now needs an explicit null"
+authority:
+  risk_class: R2
+  grant: "Operator request 2026-11-30 in this session: 'Yes, fix G1 and G2'. API contract change (new required header) with clients updated together. Reversible: git revert."
+  protected_surfaces_touched: []
+roles:
+  proposer: "Planning Agent (this runtime), from the WP-0067 flow trace"
+  implementer: "Implementation Agent (this runtime)"
+  reviewer: "Deterministic gates: API DB tests (new tests fail on the old code), OpenAPI contract test, workspace typecheck, api-client and mobile unit tests"
+  verifier: "CI on the pushed revision (all five jobs)"
+  conflict_analysis: "Single runtime; CI and the operator's merge stand in for the independent ballot."
+dependencies:
+  - ref: "WP-0062 asset record_version and If-Match; WP-0065 profile package"
+    status: MET
+budget:
+  timebox: "one round"
+  retry_limit: 2
+  circuit_breaker: "If CI fails for a reason the change cannot explain after two fixes, stop and report"
+acceptance_criteria:
+  - "A profile save that sends four fields leaves the other five unchanged; an explicit null clears a field"
+  - "A deed save without If-Match is 428, with a stale one 412, and nothing is overwritten"
+  - "Correcting one deed part leaves another part's REJECTED status in place; changing that part resets it to UNVERIFIED with no decider"
+  - "All five CI jobs green on the pushed revision"
+evidence_obligations:
+  - "Test totals for the API DB, contract, typecheck and client unit runs; CI run id"
+rollback: "git revert of the WP-0068 commit"
+completion_conditions:
+  - "Acceptance criteria pass on the pushed revision with all CI jobs green"
+invalidation_conditions:
+  - "A client found that saves deeds through another path without If-Match"
+status: IN_PROGRESS

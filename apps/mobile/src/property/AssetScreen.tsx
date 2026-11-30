@@ -27,7 +27,7 @@ export function AssetScreen({ id }: { id: string }) {
 
   const save = async () => {
     setMessage(null);
-    try { setAsset(await api.saveTitle(id, toPayload(draft))); setEditing(false); setMessage({ kind: "ok", key: "saved" }); }
+    try { setAsset(await api.saveTitle(id, toPayload(draft), asset!.record_version)); setEditing(false); setMessage({ kind: "ok", key: "saved" }); }
     catch (e) { setMessage({ kind: "error", key: errorKeyOf(e) }); }
   };
 

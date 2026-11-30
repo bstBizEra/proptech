@@ -46,6 +46,13 @@ def onboarded(user, name="ນາງ ນ້ອຍ ທົດສອບ"):
     return user
 
 
+def put_title(user, asset_id, body, version=None):
+    """Save a deed naming the version just read (WP-0068 If-Match), unless a version is given."""
+    if version is None:
+        version = user.get(f"/api/v1/assets/{asset_id}").json()["record_version"]
+    return user.put(f"/api/v1/assets/{asset_id}/title", json=body, headers={"If-Match": f'"{version}"'})
+
+
 # --- model invariants ------------------------------------------------------------------
 
 def test_an_asset_has_no_owner_column(conn) -> None:
@@ -254,22 +261,55 @@ def test_manual_asset_gets_its_deed_later(noy, conn) -> None:
     onboarded(noy)
     asset = register(noy, conn, nickname="ດິນສວນ").json()
     assert asset["onboarding_source"] == "MANUAL" and asset["title"] is None
-    r = noy.put(f"/api/v1/assets/{asset['id']}/title", json=deed())
+    r = put_title(noy, asset["id"], deed())
     assert r.status_code == 200 and r.json()["ltd_display"] == LTD and r.json()["onboarding_source"] == "MANUAL"
 
 
 def test_deed_corrections_are_allowed_until_a_reviewer_verifies_part_of_it(noy, admin, conn) -> None:
     onboarded(noy)
     asset = register(noy, conn, title=deed()).json()
-    r = noy.put(f"/api/v1/assets/{asset['id']}/title", json=deed(deed_area_sqm="620"))
+    r = put_title(noy, asset["id"], deed(deed_area_sqm="620"))
     assert r.status_code == 200 and r.json()["title"]["deed_area_sqm"] == "620.0000"
     assert audit(conn, "TITLE_CORRECTED") == 1
     before = conn.execute(text("SELECT before FROM audit.audit_event WHERE action = 'TITLE_CORRECTED'")).scalar()
     assert before["deed_area_sqm"] == "600.5000"                                          # history kept in the audit log
     admin.post(f"/api/v1/admin/titles/{asset['title']['id']}/verification", json={
         "domain": "PARCEL_REGISTRY", "status": "VERIFIED", "evidence_ref": "Deed seen at counter", "reason": "matches"})
-    r = noy.put(f"/api/v1/assets/{asset['id']}/title", json=deed(deed_area_sqm="999"))
+    r = put_title(noy, asset["id"], deed(deed_area_sqm="999"))
     assert r.status_code == 409 and r.json()["detail"]["code"] == "TITLE_LOCKED"
+
+
+def test_a_deed_save_names_the_version_it_read(noy, conn) -> None:
+    """WP-0068 (gap G2): two editors cannot silently overwrite each other's deed."""
+    onboarded(noy)
+    asset = register(noy, conn, title=deed()).json()
+    url = f"/api/v1/assets/{asset['id']}/title"
+    r = noy.put(url, json=deed(deed_area_sqm="620"))
+    assert (r.status_code, r.json()["detail"]["code"]) == (428, "ASSET_VERSION_REQUIRED")
+    r = put_title(noy, asset["id"], deed(deed_area_sqm="620"), version=asset["record_version"])
+    assert r.status_code == 200 and r.headers["ETag"] == f'"{asset["record_version"] + 1}"'
+    r = put_title(noy, asset["id"], deed(deed_area_sqm="999"), version=asset["record_version"])  # read before the save
+    assert (r.status_code, r.json()["detail"]["code"]) == (412, "ASSET_VERSION_CONFLICT")
+    assert noy.get(f"/api/v1/assets/{asset['id']}").json()["title"]["deed_area_sqm"] == "620.0000"
+
+
+def test_a_correction_keeps_the_review_state_of_parts_it_did_not_change(noy, admin, conn) -> None:
+    """WP-0068 (gap G2): a reviewer's REJECTED stays until the customer changes that part of the deed."""
+    onboarded(noy)
+    asset = register(noy, conn, title=deed()).json()
+    title = asset["title"]["id"]
+    assert admin.post(f"/api/v1/admin/titles/{title}/verification", json={
+        "domain": "SURVEY", "status": "REJECTED", "evidence_ref": "Deed seen at counter",
+        "reason": "survey area misread"}).status_code == 204
+    r = put_title(noy, asset["id"], deed(deed_area_sqm="620"))                            # PARCEL_REGISTRY only
+    assert r.status_code == 200
+    states = r.json()["title"]["verification"]
+    assert states["SURVEY"] == "REJECTED" and states["PARCEL_REGISTRY"] == "UNVERIFIED"
+    r = put_title(noy, asset["id"], deed(deed_area_sqm="620", survey_area_sqm="615"))     # now the rejected part
+    assert r.json()["title"]["verification"]["SURVEY"] == "UNVERIFIED"
+    decided = conn.execute(text("""SELECT decided_by_account FROM registry.title_field_verification
+                                   WHERE title_id = :t AND domain = 'SURVEY'"""), {"t": title}).scalar()
+    assert decided is None
 
 
 def test_a_correction_cannot_take_another_deeds_number(noy, other, conn) -> None:
@@ -277,7 +317,7 @@ def test_a_correction_cannot_take_another_deeds_number(noy, other, conn) -> None
     register(noy, conn, title=deed())
     onboarded(other, "ທ້າວ ສົມໃຈ")
     mine = register(other, conn, title=deed(ltd="000009 01 003 0037")).json()
-    assert other.put(f"/api/v1/assets/{mine['id']}/title", json=deed()).status_code == 409
+    assert put_title(other, mine["id"], deed()).status_code == 409
 
 
 # --- review --------------------------------------------------------------------------------
@@ -395,7 +435,7 @@ def test_an_archived_asset_leaves_the_list_refuses_changes_and_can_be_restored(n
     edit = {"asset_type": "LAND", "nickname": "New name", "source_url": None, "source_note": None}
     r = noy.patch(url, json=edit, headers={"If-Match": '"2"'})
     assert (r.status_code, r.json()["detail"]["code"]) == (409, "ASSET_ARCHIVED")
-    r = noy.put(f"{url}/title", json=deed())
+    r = put_title(noy, asset["id"], deed(), version=2)
     assert (r.status_code, r.json()["detail"]["code"]) == (409, "ASSET_ARCHIVED")
     r = upload(noy, "ASSET", asset["id"], "SITE_PHOTO", PNG, "site.png")
     assert (r.status_code, r.json()["detail"]["code"]) == (409, "ASSET_ARCHIVED")
