@@ -1,0 +1,9 @@
+{
+  "default_deny": true,
+  "synthetic_only": true,
+  "enabled_operations": [],
+  "workers_enabled": false,
+  "arbitrary_sql_allowed": false,
+  "production_admitted": false,
+  "status": "proposed"
+}

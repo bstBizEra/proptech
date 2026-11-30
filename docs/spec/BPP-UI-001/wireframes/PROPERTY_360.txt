@@ -1,0 +1,12 @@
+UI-08 / UX05 — schematic only
+DESKTOP 1440
++---------------- header ----------------+
+| rail if tenant | Property header and tabs | Contextual facts and map |
++----------------------------------------+
+TABLET 1024
+[compact navigation] [main] [secondary drawer]
+MOBILE 390
+[header]
+[Property header and tabs]
+[Contextual facts and map]
+[accessible actions]

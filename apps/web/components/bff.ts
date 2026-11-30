@@ -15,10 +15,10 @@ export async function bff<T = unknown>(path: string, init?: { method?: string; b
 }
 
 /** Raw-body upload (documents): the file's bytes go as-is; metadata travels in the query string. */
-export async function bffUpload<T = unknown>(path: string, file: Blob) {
+export async function bffUpload<T = unknown>(path: string, file: Blob, headers?: Record<string, string>) {
   const r = await fetch(`/bff/${path}`, {
     method: "POST", body: file, cache: "no-store",
-    headers: { "Content-Type": file.type || "application/octet-stream" },
+    headers: { "Content-Type": file.type || "application/octet-stream", ...headers },
   });
   const text = await r.text();
   let data: unknown = null;

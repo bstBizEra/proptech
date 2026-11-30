@@ -1,0 +1,588 @@
+[
+  {
+    "operation_id": "GAP_13",
+    "method": "POST",
+    "path": "/v1/registry/matches/{id}/review",
+    "screen_ids": [],
+    "authority": "registry.match.review",
+    "context": "privileged_broker",
+    "baseline_authority": "property.read,property.create,property.edit,property.archive (action-specific, see rules)",
+    "parameters": [
+      {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      {
+        "name": "X-Workspace-ID",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      {
+        "name": "Idempotency-Key",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 128
+        }
+      }
+    ],
+    "request_body": {
+      "required": true,
+      "content": {
+        "application/json": {
+          "schema": {
+            "$ref": "#/components/schemas/GAP_13Request"
+          }
+        }
+      }
+    },
+    "success_responses": {
+      "200": {
+        "description": "Proposed success",
+        "headers": {
+          "Cache-Control": {
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/GAP_13Response"
+            }
+          }
+        }
+      }
+    },
+    "error_statuses": [
+      "401",
+      "403",
+      "404",
+      "409",
+      "422",
+      "428",
+      "429",
+      "503"
+    ],
+    "disposition": "restricted_unmapped",
+    "blocker": "Restricted identity review UX and broker not approved",
+    "runtime_enabled": false,
+    "source": "BPP-CONTRACT-001/assets/openapi.json#GAP_13",
+    "main": {
+      "relation": "PARTIAL",
+      "operations": [
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/asset-claims/{claim_id}/decision",
+          "operation_id": "decide_claim_api_v1_admin_asset_claims__claim_id__decision_post"
+        }
+      ],
+      "decisions": [
+        "F-2"
+      ],
+      "note": "Staff decide claims."
+    }
+  },
+  {
+    "operation_id": "GAP_24",
+    "method": "POST",
+    "path": "/v1/admin/reference-imports",
+    "screen_ids": [],
+    "authority": "reference.manage",
+    "context": "privileged_broker",
+    "baseline_authority": "reference.read; proposed reference.manage (restricted service) (action-specific, see rules)",
+    "parameters": [
+      {
+        "name": "Idempotency-Key",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 128
+        }
+      }
+    ],
+    "request_body": {
+      "required": true,
+      "content": {
+        "application/json": {
+          "schema": {
+            "$ref": "#/components/schemas/GAP_24Request"
+          }
+        }
+      }
+    },
+    "success_responses": {
+      "201": {
+        "description": "Proposed success",
+        "headers": {
+          "Cache-Control": {
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/GAP_24Response"
+            }
+          }
+        }
+      }
+    },
+    "error_statuses": [
+      "401",
+      "403",
+      "404",
+      "409",
+      "422",
+      "428",
+      "429",
+      "503"
+    ],
+    "disposition": "restricted_unmapped",
+    "blocker": "Restricted reference import UX and persistence pending",
+    "runtime_enabled": false,
+    "source": "BPP-CONTRACT-001/assets/openapi.json#GAP_24",
+    "main": {
+      "relation": "PARTIAL",
+      "operations": [
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/reference/districts/{district_id}/villages",
+          "operation_id": "add_village_api_v1_admin_reference_districts__district_id__villages_post"
+        }
+      ],
+      "decisions": [
+        "F-2"
+      ],
+      "note": "One village at a time; bulk import is a CLI."
+    }
+  },
+  {
+    "operation_id": "GAP_25",
+    "method": "POST",
+    "path": "/v1/admin/reference-imports/{id}/approve",
+    "screen_ids": [],
+    "authority": "reference.manage",
+    "context": "privileged_broker",
+    "baseline_authority": "reference.read; proposed reference.manage (restricted service) (action-specific, see rules)",
+    "parameters": [
+      {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      {
+        "name": "Idempotency-Key",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 128
+        }
+      }
+    ],
+    "request_body": {
+      "required": true,
+      "content": {
+        "application/json": {
+          "schema": {
+            "$ref": "#/components/schemas/GAP_25Request"
+          }
+        }
+      }
+    },
+    "success_responses": {
+      "200": {
+        "description": "Proposed success",
+        "headers": {
+          "Cache-Control": {
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/GAP_25Response"
+            }
+          }
+        }
+      }
+    },
+    "error_statuses": [
+      "401",
+      "403",
+      "404",
+      "409",
+      "422",
+      "428",
+      "429",
+      "503"
+    ],
+    "disposition": "restricted_unmapped",
+    "blocker": "Restricted reference approval UX and persistence pending",
+    "runtime_enabled": false,
+    "source": "BPP-CONTRACT-001/assets/openapi.json#GAP_25",
+    "main": {
+      "relation": "MISSING",
+      "operations": [],
+      "decisions": [
+        "F-2"
+      ],
+      "note": "Reference corrections are verified per unit instead."
+    }
+  },
+  {
+    "operation_id": "GAP_40",
+    "method": "POST",
+    "path": "/v1/ops/support-sessions",
+    "screen_ids": [],
+    "authority": "platform.support",
+    "context": "privileged_broker",
+    "baseline_authority": "proposed platform.support,platform.tenant.manage (separate broker) (action-specific, see rules)",
+    "parameters": [
+      {
+        "name": "Idempotency-Key",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 128
+        }
+      }
+    ],
+    "request_body": {
+      "required": true,
+      "content": {
+        "application/json": {
+          "schema": {
+            "$ref": "#/components/schemas/GAP_40Request"
+          }
+        }
+      }
+    },
+    "success_responses": {
+      "201": {
+        "description": "Proposed success",
+        "headers": {
+          "Cache-Control": {
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/GAP_40Response"
+            }
+          }
+        }
+      }
+    },
+    "error_statuses": [
+      "401",
+      "403",
+      "404",
+      "409",
+      "422",
+      "428",
+      "429",
+      "503"
+    ],
+    "disposition": "restricted_unmapped",
+    "blocker": "UX18 and support persistence pending",
+    "runtime_enabled": false,
+    "source": "BPP-CONTRACT-001/assets/openapi.json#GAP_40",
+    "main": {
+      "relation": "MISSING",
+      "operations": [],
+      "decisions": [
+        "UI-D11"
+      ],
+      "note": "No platform operations."
+    }
+  },
+  {
+    "operation_id": "GAP_41",
+    "method": "POST",
+    "path": "/v1/ops/support-sessions/{id}/approve",
+    "screen_ids": [],
+    "authority": "platform.support.approve",
+    "context": "privileged_broker",
+    "baseline_authority": "proposed platform.support,platform.tenant.manage (separate broker) (action-specific, see rules)",
+    "parameters": [
+      {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      {
+        "name": "Idempotency-Key",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 128
+        }
+      }
+    ],
+    "request_body": {
+      "required": true,
+      "content": {
+        "application/json": {
+          "schema": {
+            "$ref": "#/components/schemas/GAP_41Request"
+          }
+        }
+      }
+    },
+    "success_responses": {
+      "200": {
+        "description": "Proposed success",
+        "headers": {
+          "Cache-Control": {
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/GAP_41Response"
+            }
+          }
+        }
+      }
+    },
+    "error_statuses": [
+      "401",
+      "403",
+      "404",
+      "409",
+      "422",
+      "428",
+      "429",
+      "503"
+    ],
+    "disposition": "restricted_unmapped",
+    "blocker": "UX18 and support persistence pending",
+    "runtime_enabled": false,
+    "source": "BPP-CONTRACT-001/assets/openapi.json#GAP_41",
+    "main": {
+      "relation": "MISSING",
+      "operations": [],
+      "decisions": [
+        "UI-D11"
+      ],
+      "note": "No platform operations."
+    }
+  },
+  {
+    "operation_id": "GAP_42",
+    "method": "POST",
+    "path": "/v1/ops/tenants/{id}/suspend",
+    "screen_ids": [],
+    "authority": "platform.tenant.manage",
+    "context": "privileged_broker",
+    "baseline_authority": "proposed platform.support,platform.tenant.manage (separate broker) (action-specific, see rules)",
+    "parameters": [
+      {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      {
+        "name": "Idempotency-Key",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 128
+        }
+      }
+    ],
+    "request_body": {
+      "required": true,
+      "content": {
+        "application/json": {
+          "schema": {
+            "$ref": "#/components/schemas/GAP_42Request"
+          }
+        }
+      }
+    },
+    "success_responses": {
+      "200": {
+        "description": "Proposed success",
+        "headers": {
+          "Cache-Control": {
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/GAP_42Response"
+            }
+          }
+        }
+      }
+    },
+    "error_statuses": [
+      "401",
+      "403",
+      "404",
+      "409",
+      "422",
+      "428",
+      "429",
+      "503"
+    ],
+    "disposition": "restricted_unmapped",
+    "blocker": "UX18 and service authority pending",
+    "runtime_enabled": false,
+    "source": "BPP-CONTRACT-001/assets/openapi.json#GAP_42",
+    "main": {
+      "relation": "MISSING",
+      "operations": [],
+      "decisions": [
+        "UI-D11"
+      ],
+      "note": "No platform operations."
+    }
+  },
+  {
+    "operation_id": "GAP_44",
+    "method": "PUT",
+    "path": "/v1/ops/tenants/{id}/entitlements",
+    "screen_ids": [],
+    "authority": "entitlement.manage",
+    "context": "privileged_broker",
+    "baseline_authority": "proposed entitlement.manage (restricted broker); membership.read (action-specific, see rules)",
+    "parameters": [
+      {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      {
+        "name": "Idempotency-Key",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 128
+        }
+      },
+      {
+        "name": "If-Match",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "pattern": "^\"[0-9]+\"$"
+        }
+      }
+    ],
+    "request_body": {
+      "required": true,
+      "content": {
+        "application/json": {
+          "schema": {
+            "$ref": "#/components/schemas/GAP_44Request"
+          }
+        }
+      }
+    },
+    "success_responses": {
+      "200": {
+        "description": "Proposed success",
+        "headers": {
+          "Cache-Control": {
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Entitlement"
+            }
+          }
+        }
+      }
+    },
+    "error_statuses": [
+      "401",
+      "403",
+      "404",
+      "409",
+      "422",
+      "428",
+      "429",
+      "503"
+    ],
+    "disposition": "restricted_unmapped",
+    "blocker": "UX18 and entitlement history pending",
+    "runtime_enabled": false,
+    "source": "BPP-CONTRACT-001/assets/openapi.json#GAP_44",
+    "main": {
+      "relation": "MISSING",
+      "operations": [],
+      "decisions": [
+        "UI-D11"
+      ],
+      "note": "No platform operations."
+    }
+  }
+]

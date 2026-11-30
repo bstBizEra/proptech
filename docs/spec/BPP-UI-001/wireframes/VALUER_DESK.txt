@@ -1,0 +1,8 @@
+UI-27 / /valuer — as built, schematic only
+DESKTOP 1440 (Single column)
++------------------- header -------------------+
+| Review queue |
++---------------------------------------------+
+MOBILE 390
+[header]
+[Review queue]

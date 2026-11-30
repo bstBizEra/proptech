@@ -1,0 +1,56 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0100
+stage: 8
+objective: When a person submits a new asset, building, valuation request or document again after a timeout or an error, the web and mobile apps send the same Idempotency-Key, so the API returns the record it already saved instead of making a second one.
+outcome: '@proptech/api-client exports submitKeys(): one key per submission, kept while the payload is unchanged and replaced after a success. The four create methods send it as Idempotency-Key. The web BFF forwards the header. The web forms and mobile screens for a new asset, a building, a valuation request and a document upload use it (four call sites each). The deed upload that follows a registration is not keyed: it has no retry path (the asset page attaches the file again). IDEMPOTENCY_KEY_IN_USE and IDEMPOTENCY_KEY_REUSED get their own Lao and English messages.'
+problem: 'WP-0090 (PR #49) made the four create routes accept Idempotency-Key, but no client sends it, so a retried submit still makes a duplicate. errTimeout already tells people that a save may have gone through; with a key, trying again is safe. The error catalog flags IDEMPOTENCY_KEY_IN_USE as having no message of its own.'
+scope:
+  in:
+  - packages/api-client/src/client.ts and client.test.ts (submitKeys, key header on the four create methods, errorKey)
+  - packages/i18n/src/index.ts (two messages, en and lo) and the regenerated docs/l10n/lao-review package
+  - apps/web/app/bff/[...path]/route.ts (forward Idempotency-Key), apps/web/components/bff.ts (headers on uploads)
+  - The four web call sites and the four mobile call sites
+  - Regenerated docs/api/error-codes.md
+  - docs/governance/work-packages/WP-0100.yaml
+  out:
+  - Retrying POSTs automatically in the client (only the person's own retry reuses the key)
+  - Other write routes
+  - Any API change
+requirements: []
+risks:
+- 'RISK: Lao wording of the two new messages is the implementer''s draft; it enters the Lao review package for the native reviewer like every other string'
+- 'RISK: an upload''s key is bound to subject, type, file name, size and modification time, not the bytes; a different file with all of these equal would get IDEMPOTENCY_KEY_REUSED (shown as its own message), never a wrong replay, because the API digests the bytes'
+- 'RISK: Hermes may lack crypto.randomUUID; the key falls back to getRandomValues, then Math.random. A key is not a secret (it is scoped to one account), so only uniqueness matters'
+authority:
+  risk_class: R1
+  grant: 'Operator request 2026-12-01 in session: open the Work Package for client Idempotency-Key wiring (follow-up named by WP-0090).'
+  protected_surfaces_touched: []
+roles:
+  proposer: Planning Agent (this runtime)
+  implementer: Implementation Agent (this runtime)
+  reviewer: Operator, through the pull request
+  verifier: CI on the pushed revision (client typecheck, unit tests, web build, mobile bundles, Lao review and error catalog freshness)
+  conflict_analysis: Client-only change behind an optional header; the operator's review and merge are the independent check.
+dependencies:
+- ref: 'WP-0090 Idempotency-Key on the API (PR #49, merged)'
+  status: MET
+budget:
+  timebox: one round
+  retry_limit: 2
+  circuit_breaker: If CI fails twice on the same cause, stop and report
+acceptance_criteria:
+- submitKeys returns the same key for the same payload until succeeded() is called, and a new key for a changed payload
+- The four create methods send Idempotency-Key when given a key
+- The BFF forwards Idempotency-Key to the API
+- Every web and mobile call of the four creates passes a key from submitKeys and marks success
+- errorKey maps IDEMPOTENCY_KEY_IN_USE and IDEMPOTENCY_KEY_REUSED to their own catalog keys, present in en and lo
+- Error catalog and Lao review package regenerated; all CI jobs green on the pushed revision
+evidence_obligations:
+- Client unit test run
+- CI run id on the pushed revision
+rollback: git revert of the WP-0100 commit
+completion_conditions:
+- The pull request is merged by the operator
+invalidation_conditions:
+- The API's Idempotency-Key contract changes
+status: IN_PROGRESS

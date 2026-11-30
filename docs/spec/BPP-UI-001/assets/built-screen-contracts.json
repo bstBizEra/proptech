@@ -1,0 +1,181 @@
+{
+  "package": "BPP-UI-001 v1.0.0-rc.8",
+  "repository": "bstBizEra/proptech",
+  "commit": "58a0e3d27bdcf34a62397171f21be38ca2c41008",
+  "note": "Built pages with no BPP-UX-001 screen ID. screen_id is null on purpose: these documents add no screen ID.",
+  "pages": [
+    {
+      "document": "UI-21",
+      "file": "ACCOUNT.md",
+      "screen_id": null,
+      "route_on_main": "/account",
+      "page": "apps/web/app/account/page.tsx",
+      "label_key": "account",
+      "label_lo": "ບັນຊີຂອງຂ້ອຍ",
+      "layout": {
+        "desktop": "Single column",
+        "mobile": "Single column",
+        "regions": "Account status, reference, roles and language"
+      },
+      "operations": [
+        "GET /api/v1/me",
+        "PATCH /api/v1/me"
+      ],
+      "status": "as_built",
+      "runtime_enabled": "built on main; this contract changes nothing"
+    },
+    {
+      "document": "UI-22",
+      "file": "NOTIFICATIONS.md",
+      "screen_id": null,
+      "route_on_main": "/notifications",
+      "page": "apps/web/app/notifications/page.tsx",
+      "label_key": "notificationsTitle",
+      "label_lo": "ການແຈ້ງເຕືອນ",
+      "layout": {
+        "desktop": "Single column",
+        "mobile": "Single column",
+        "regions": "Inbox list with mark-all"
+      },
+      "operations": [
+        "GET /api/v1/notifications",
+        "POST /api/v1/notifications/read-all",
+        "POST /api/v1/notifications/{notification_id}/read"
+      ],
+      "status": "as_built",
+      "runtime_enabled": "built on main; this contract changes nothing"
+    },
+    {
+      "document": "UI-23",
+      "file": "LINK_REQUESTS.md",
+      "screen_id": null,
+      "route_on_main": "/assets/requests",
+      "page": "apps/web/app/assets/requests/page.tsx",
+      "label_key": "requestsTitle",
+      "label_lo": "ຄຳຂໍເຊື່ອມໂຍງກັບໃບຕາດິນທີ່ລົງທະບຽນແລ້ວ",
+      "layout": {
+        "desktop": "Single column",
+        "mobile": "Single column",
+        "regions": "New request form and my requests"
+      },
+      "operations": [
+        "GET /api/v1/asset-claims",
+        "GET /api/v1/documents",
+        "GET /api/v1/organizations",
+        "GET /api/v1/profile",
+        "POST /api/v1/admin/asset-claims/{claim_id}/decision",
+        "POST /api/v1/asset-claims",
+        "POST /api/v1/asset-claims/{request_id}/withdraw",
+        "POST /api/v1/documents",
+        "POST /api/v1/documents/{document_id}/url"
+      ],
+      "status": "as_built",
+      "runtime_enabled": "built on main; this contract changes nothing"
+    },
+    {
+      "document": "UI-24",
+      "file": "INVITATION_ACCEPT.md",
+      "screen_id": null,
+      "route_on_main": "/invitations/accept",
+      "page": "apps/web/app/invitations/accept/page.tsx",
+      "label_key": "acceptTitle",
+      "label_lo": "ເຂົ້າຮ່ວມບໍລິສັດດ້ວຍລະຫັດເຊີນ",
+      "layout": {
+        "desktop": "Single column",
+        "mobile": "Single column",
+        "regions": "Invitation code form"
+      },
+      "operations": [
+        "GET /api/v1/me",
+        "POST /api/v1/invitations/accept"
+      ],
+      "status": "as_built",
+      "runtime_enabled": "built on main; this contract changes nothing"
+    },
+    {
+      "document": "UI-25",
+      "file": "ORGANIZATIONS.md",
+      "screen_id": null,
+      "route_on_main": "/organizations",
+      "page": "apps/web/app/organizations/page.tsx",
+      "label_key": "navOrganizations",
+      "label_lo": "ບໍລິສັດ",
+      "layout": {
+        "desktop": "Two columns from md, one below",
+        "mobile": "Single column",
+        "regions": "Company list | Register a company"
+      },
+      "operations": [
+        "GET /api/v1/organizations",
+        "POST /api/v1/organizations"
+      ],
+      "status": "as_built",
+      "runtime_enabled": "built on main; this contract changes nothing"
+    },
+    {
+      "document": "UI-26",
+      "file": "VALUATION_RESULT.md",
+      "screen_id": null,
+      "route_on_main": "/valuations/{id}",
+      "page": "apps/web/app/valuations/[id]/page.tsx",
+      "label_key": "valuationTitle",
+      "label_lo": "ການປະເມີນມູນຄ່າແບບຊີ້ບອກ",
+      "layout": {
+        "desktop": "Single column",
+        "mobile": "Single column",
+        "regions": "Disclaimer, result, method, limitations, versions"
+      },
+      "operations": [
+        "GET /api/v1/valuations/{evaluation_id}",
+        "POST /api/v1/assets/{asset_id}/valuations"
+      ],
+      "status": "as_built",
+      "runtime_enabled": "built on main; this contract changes nothing"
+    },
+    {
+      "document": "UI-27",
+      "file": "VALUER_DESK.md",
+      "screen_id": null,
+      "route_on_main": "/valuer",
+      "page": "apps/web/app/valuer/page.tsx",
+      "label_key": "valuerTitle",
+      "label_lo": "ໂຕະປະເມີນມູນຄ່າ",
+      "layout": {
+        "desktop": "Single column",
+        "mobile": "Single column",
+        "regions": "Review queue"
+      },
+      "operations": [
+        "GET /api/v1/admin/valuations",
+        "GET /api/v1/me"
+      ],
+      "status": "as_built",
+      "runtime_enabled": "built on main; this contract changes nothing"
+    },
+    {
+      "document": "UI-28",
+      "file": "VALUER_CASE.md",
+      "screen_id": null,
+      "route_on_main": "/valuer/cases/{id}",
+      "page": "apps/web/app/valuer/cases/[id]/page.tsx",
+      "label_key": "reviewDesk",
+      "label_lo": "ການກວດໂດຍຜູ້ຊ່ຽວຊານ",
+      "layout": {
+        "desktop": "Single column",
+        "mobile": "Single column",
+        "regions": "Valuation view, then review desk"
+      },
+      "operations": [
+        "GET /api/v1/admin/documents",
+        "GET /api/v1/admin/valuations/{evaluation_id}",
+        "GET /api/v1/admin/valuations/{evaluation_id}/review",
+        "POST /api/v1/admin/valuation-proposals/{proposal_id}/decision",
+        "POST /api/v1/admin/valuations/{evaluation_id}/proposals",
+        "POST /api/v1/documents",
+        "POST /api/v1/documents/{document_id}/url"
+      ],
+      "status": "as_built",
+      "runtime_enabled": "built on main; this contract changes nothing"
+    }
+  ]
+}

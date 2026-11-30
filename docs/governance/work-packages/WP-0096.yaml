@@ -1,0 +1,51 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0096
+stage: 5
+objective: The repository's reference copy of BPP-UI-001 is the operator's v1.0.0-rc.8, which adds as-built specifications for the 8 built pages earlier releases did not design.
+outcome: docs/spec/BPP-UI-001/ holds MANIFEST.json and the 84 rc.8 package files outside baseline/, identical to the source (README.md stored as PACKAGE-README.md); its README.md records the new provenance; the WP-0091 gap analysis gains one line pointing to rc.8.
+problem: 'Operator request 2026-12-01: after PR #50 merges, update docs/spec/BPP-UI-001 to rc.8. PR #50 (WP-0092) merged as 0d8bcb6 with rc.7; rc.8 was built the same day from rc.7 and adds UI-21 to UI-28 (candidate C-UI-2 of the gap analysis).'
+scope:
+  in:
+  - docs/spec/BPP-UI-001/ (replaced with rc.8 unchanged; 18 files added, 27 changed, none removed) and its README.md (provenance)
+  - docs/backlog/BPP-UI-001-gap-analysis.md (one added line)
+  - docs/governance/work-packages/WP-0096.yaml
+  out:
+  - The package's baseline/ archives
+  - Fixing the gaps UI-21 to UI-28 record (WP-0094 fixes two of them)
+  - Any UI, token, route, API, schema or test change
+  - Adopting UI-21 to UI-28 as approved designs (package decision UI-D19)
+requirements: []
+risks:
+- 'RISK: readers may take the as-built specifications as approved designs; the README says they describe the build at 58a0e3d, gaps included, and are not approved'
+- 'RISK: rc.8 was built by the same runtime that imports it; the manifest check binds the bytes, and the operator''s review is the independent check'
+authority:
+  risk_class: R0
+  grant: 'Operator request 2026-12-01 in this session: ''After PR #50 merges, update docs/spec/BPP-UI-001 to rc.8''.'
+  protected_surfaces_touched: []
+roles:
+  proposer: Planning Agent (this runtime)
+  implementer: Implementation Agent (this runtime)
+  reviewer: Operator, through the pull request
+  verifier: CI on the pushed revision (WP admission); manifest hash check of the committed blobs
+  conflict_analysis: Documentation only; the operator's review and merge are the independent check.
+dependencies:
+- ref: 'WP-0092 (PR #50, merged as 0d8bcb6): the rc.7 copy this replaces'
+  status: MET
+budget:
+  timebox: one round
+  retry_limit: 1
+  circuit_breaker: If CI fails because of this change and one fix does not clear it, stop and report
+acceptance_criteria:
+- Every imported file matches its rc.8 MANIFEST.json SHA-256 on the committed bytes, checked with git cat-file
+- No file from the rc.7 copy is left that rc.8 does not list
+- No file outside docs/spec/BPP-UI-001/, the gap-analysis line and this record changes
+- All CI jobs green on the pushed revision
+evidence_obligations:
+- Manifest check of committed blobs for BPP-UI-001 rc.8
+- CI run id on the pushed revision
+rollback: git revert of the WP-0096 commit
+completion_conditions:
+- The pull request is merged by the operator
+invalidation_conditions:
+- The operator issues a newer UI-001 version before merge
+status: IN_PROGRESS

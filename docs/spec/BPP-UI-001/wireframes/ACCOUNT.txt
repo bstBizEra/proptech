@@ -1,0 +1,8 @@
+UI-21 / /account — as built, schematic only
+DESKTOP 1440 (Single column)
++------------------- header -------------------+
+| Account status, reference, roles and language |
++---------------------------------------------+
+MOBILE 390
+[header]
+[Account status, reference, roles and language]

@@ -1,0 +1,15 @@
+{
+  "name": "bizprop",
+  "private": true,
+  "version": "0.1.0-alpha.1",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "check:contracts": "node scripts/check-contracts.mjs"
+  },
+  "devDependencies": {
+    "typescript": "G0_SELECT_EXACT_VERSION"
+  }
+}

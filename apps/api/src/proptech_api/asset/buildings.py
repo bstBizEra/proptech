@@ -20,6 +20,7 @@ from sqlalchemy import Connection, text
 from proptech_api.asset.router import _require_asset, etag, require_active, require_version
 from proptech_api.asset.schemas import AssetLifecycleIn
 from proptech_api.identity.access import Caller, caller, transaction
+from proptech_api.shared_kernel import idempotency as idem
 from proptech_api.shared_kernel.schemas import Strict
 from proptech_api.reference.db import get_connection
 
@@ -100,11 +101,22 @@ def list_buildings(asset_id: uuid.UUID, include_removed: bool = False, c: Caller
     return [Building(**r._mapping) for r in rows]
 
 
-@router.post("/assets/{asset_id}/buildings", response_model=Building, status_code=201, responses=WRITES)
-def add_building(asset_id: uuid.UUID, body: BuildingIn, response: Response, c: Caller = Depends(caller),
+@router.post("/assets/{asset_id}/buildings", response_model=Building, status_code=201,
+             responses={**WRITES, 409: {"description": "ASSET_ARCHIVED, or IDEMPOTENCY_KEY_IN_USE"},
+                        422: {"description": "ASSET_TYPE_HAS_NO_BUILDINGS, IDEMPOTENCY_KEY_REUSED, or invalid values"}})
+def add_building(asset_id: uuid.UUID, body: BuildingIn, response: Response,
+                 idempotency_key: idem.IdempotencyKey = None, c: Caller = Depends(caller),
                  conn: Connection = Depends(get_connection)):
+    request_digest = idem.digest(asset_id, body.model_dump_json())
     with transaction(conn):
         _require_asset(conn, c, asset_id)
+        if replay := idem.replayed(conn, c.account.id, idempotency_key, "add_building", request_digest):
+            row = conn.execute(text(f"SELECT {COLUMNS} FROM asset.building WHERE id = :b AND asset_id = :a"),
+                               {"b": replay, "a": asset_id}).one()
+            building = Building(**row._mapping)
+            idem.mark_replayed(response)
+            response.headers["ETag"] = etag(building.record_version)
+            return building
         kind = conn.execute(text("SELECT asset_type FROM asset.asset WHERE id = :a FOR UPDATE"), {"a": asset_id}).scalar()
         require_active(conn, asset_id)
         if kind not in WITH_BUILDINGS:
@@ -116,6 +128,7 @@ def add_building(asset_id: uuid.UUID, body: BuildingIn, response: Response, c: C
                            {**body.model_dump(), "asset": asset_id, "acct": c.account.id}).one()
         building = Building(**row._mapping)
         c.audit(conn, "BUILDING_ADDED", "building", building.id, before=None, after=_snapshot(body))
+        idem.record(conn, c.account.id, idempotency_key, "add_building", request_digest, building.id)
     response.headers["ETag"] = etag(building.record_version)
     return building
 

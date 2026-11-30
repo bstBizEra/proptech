@@ -1,0 +1,8 @@
+UI-28 / /valuer/cases/{id} — as built, schematic only
+DESKTOP 1440 (Single column)
++------------------- header -------------------+
+| Valuation view, then review desk |
++---------------------------------------------+
+MOBILE 390
+[header]
+[Valuation view, then review desk]

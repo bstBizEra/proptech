@@ -1,0 +1,8 @@
+UI-24 / /invitations/accept — as built, schematic only
+DESKTOP 1440 (Single column)
++------------------- header -------------------+
+| Invitation code form |
++---------------------------------------------+
+MOBILE 390
+[header]
+[Invitation code form]

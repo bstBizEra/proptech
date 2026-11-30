@@ -79,6 +79,8 @@ async function handle(request: Request, { params }: { params: Promise<{ path: st
       "Content-Type": request.headers.get("content-type") ?? "application/json",
       "X-Correlation-Id": correlationId,
       ...(request.headers.get("if-match") ? { "If-Match": request.headers.get("if-match")! } : {}),   // WP-0062 version checks
+      // WP-0100: a repeated create with the same key returns the record already saved.
+      ...(request.headers.get("idempotency-key") ? { "Idempotency-Key": request.headers.get("idempotency-key")! } : {}),
     },
     body,
     cache: "no-store",

@@ -1,0 +1,12 @@
+UI-04 / UX01 — schematic only
+DESKTOP 1440
++---------------- header ----------------+
+| rail if tenant | Workspace selection and creation | Membership and invitation summary |
++----------------------------------------+
+TABLET 1024
+[compact navigation] [main] [secondary drawer]
+MOBILE 390
+[header]
+[Workspace selection and creation]
+[Membership and invitation summary]
+[accessible actions]

@@ -1,0 +1,12 @@
+UI-17 / UX11 — schematic only
+DESKTOP 1440
++---------------- header ----------------+
+| rail if tenant | Members and role grants | Scope and entitlement panel |
++----------------------------------------+
+TABLET 1024
+[compact navigation] [main] [secondary drawer]
+MOBILE 390
+[header]
+[Members and role grants]
+[Scope and entitlement panel]
+[accessible actions]

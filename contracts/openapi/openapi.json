@@ -10428,6 +10428,25 @@
         "operationId": "create_asset_api_v1_assets_post",
         "parameters": [
           {
+            "description": "Optional. Repeat a create safely: the same key and request return the first record (Idempotent-Replayed: true) instead of creating another; the same key with a different request is 422 IDEMPOTENCY_KEY_REUSED. 1-100 visible ASCII characters.",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^[!-~]{1,100}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional. Repeat a create safely: the same key and request return the first record (Idempotent-Replayed: true) instead of creating another; the same key with a different request is 422 IDEMPOTENCY_KEY_REUSED. 1-100 visible ASCII characters.",
+              "title": "Idempotency-Key"
+            }
+          },
+          {
             "in": "header",
             "name": "x-correlation-id",
             "required": false,
@@ -10483,6 +10502,9 @@
           },
           "401": {
             "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
+          "409": {
+            "description": "IDEMPOTENCY_KEY_IN_USE: the same key is being used by a concurrent request"
           },
           "422": {
             "content": {
@@ -10929,6 +10951,25 @@
             }
           },
           {
+            "description": "Optional. Repeat a create safely: the same key and request return the first record (Idempotent-Replayed: true) instead of creating another; the same key with a different request is 422 IDEMPOTENCY_KEY_REUSED. 1-100 visible ASCII characters.",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^[!-~]{1,100}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional. Repeat a create safely: the same key and request return the first record (Idempotent-Replayed: true) instead of creating another; the same key with a different request is 422 IDEMPOTENCY_KEY_REUSED. 1-100 visible ASCII characters.",
+              "title": "Idempotency-Key"
+            }
+          },
+          {
             "in": "header",
             "name": "x-correlation-id",
             "required": false,
@@ -10986,13 +11027,13 @@
             "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
           },
           "409": {
-            "description": "ASSET_ARCHIVED"
+            "description": "ASSET_ARCHIVED, or IDEMPOTENCY_KEY_IN_USE"
           },
           "412": {
             "description": "ASSET_VERSION_CONFLICT: If-Match is stale"
           },
           "422": {
-            "description": "ASSET_TYPE_HAS_NO_BUILDINGS, or invalid values"
+            "description": "ASSET_TYPE_HAS_NO_BUILDINGS, IDEMPOTENCY_KEY_REUSED, or invalid values"
           },
           "428": {
             "description": "ASSET_VERSION_REQUIRED: If-Match is missing"
@@ -11782,6 +11823,25 @@
             }
           },
           {
+            "description": "Optional. Repeat a create safely: the same key and request return the first record (Idempotent-Replayed: true) instead of creating another; the same key with a different request is 422 IDEMPOTENCY_KEY_REUSED. 1-100 visible ASCII characters.",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^[!-~]{1,100}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional. Repeat a create safely: the same key and request return the first record (Idempotent-Replayed: true) instead of creating another; the same key with a different request is 422 IDEMPOTENCY_KEY_REUSED. 1-100 visible ASCII characters.",
+              "title": "Idempotency-Key"
+            }
+          },
+          {
             "in": "header",
             "name": "x-correlation-id",
             "required": false,
@@ -11837,6 +11897,9 @@
           },
           "401": {
             "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
+          "409": {
+            "description": "IDEMPOTENCY_KEY_IN_USE: the same key is being used by a concurrent request"
           },
           "422": {
             "content": {
@@ -12219,6 +12282,25 @@
             }
           },
           {
+            "description": "Optional. Repeat a create safely: the same key and request return the first record (Idempotent-Replayed: true) instead of creating another; the same key with a different request is 422 IDEMPOTENCY_KEY_REUSED. 1-100 visible ASCII characters.",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^[!-~]{1,100}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional. Repeat a create safely: the same key and request return the first record (Idempotent-Replayed: true) instead of creating another; the same key with a different request is 422 IDEMPOTENCY_KEY_REUSED. 1-100 visible ASCII characters.",
+              "title": "Idempotency-Key"
+            }
+          },
+          {
             "in": "header",
             "name": "x-correlation-id",
             "required": false,
@@ -12275,6 +12357,9 @@
           },
           "401": {
             "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
+          "409": {
+            "description": "IDEMPOTENCY_KEY_IN_USE: the same key is being used by a concurrent request"
           },
           "422": {
             "content": {

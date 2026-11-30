@@ -5379,6 +5379,8 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
+                /** @description Optional. Repeat a create safely: the same key and request return the first record (Idempotent-Replayed: true) instead of creating another; the same key with a different request is 422 IDEMPOTENCY_KEY_REUSED. 1-100 visible ASCII characters. */
+                "Idempotency-Key"?: string | null;
                 "x-correlation-id"?: string | null;
                 authorization?: string | null;
             };
@@ -5402,6 +5404,13 @@ export interface operations {
             };
             /** @description Sign-in required: the bearer token is missing or invalid (WWW-Authenticate) */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description IDEMPOTENCY_KEY_IN_USE: the same key is being used by a concurrent request */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -5682,6 +5691,8 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
+                /** @description Optional. Repeat a create safely: the same key and request return the first record (Idempotent-Replayed: true) instead of creating another; the same key with a different request is 422 IDEMPOTENCY_KEY_REUSED. 1-100 visible ASCII characters. */
+                "Idempotency-Key"?: string | null;
                 "x-correlation-id"?: string | null;
                 authorization?: string | null;
             };
@@ -5712,7 +5723,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description ASSET_ARCHIVED */
+            /** @description ASSET_ARCHIVED, or IDEMPOTENCY_KEY_IN_USE */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -5726,7 +5737,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description ASSET_TYPE_HAS_NO_BUILDINGS, or invalid values */
+            /** @description ASSET_TYPE_HAS_NO_BUILDINGS, IDEMPOTENCY_KEY_REUSED, or invalid values */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -6231,6 +6242,8 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
+                /** @description Optional. Repeat a create safely: the same key and request return the first record (Idempotent-Replayed: true) instead of creating another; the same key with a different request is 422 IDEMPOTENCY_KEY_REUSED. 1-100 visible ASCII characters. */
+                "Idempotency-Key"?: string | null;
                 "x-correlation-id"?: string | null;
                 authorization?: string | null;
             };
@@ -6256,6 +6269,13 @@ export interface operations {
             };
             /** @description Sign-in required: the bearer token is missing or invalid (WWW-Authenticate) */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description IDEMPOTENCY_KEY_IN_USE: the same key is being used by a concurrent request */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -6485,6 +6505,8 @@ export interface operations {
                 filename?: string;
             };
             header?: {
+                /** @description Optional. Repeat a create safely: the same key and request return the first record (Idempotent-Replayed: true) instead of creating another; the same key with a different request is 422 IDEMPOTENCY_KEY_REUSED. 1-100 visible ASCII characters. */
+                "Idempotency-Key"?: string | null;
                 "x-correlation-id"?: string | null;
                 authorization?: string | null;
             };
@@ -6508,6 +6530,13 @@ export interface operations {
             };
             /** @description Sign-in required: the bearer token is missing or invalid (WWW-Authenticate) */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description IDEMPOTENCY_KEY_IN_USE: the same key is being used by a concurrent request */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

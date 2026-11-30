@@ -1,9 +1,9 @@
 "use client";
 
-import type { EvaluationSummary, ValuationEligibility } from "@proptech/api-client";
+import { submitKeys, type EvaluationSummary, type ValuationEligibility } from "@proptech/api-client";
 import { t, type Lang, type MessageKey } from "@proptech/i18n";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { bff, errorKey, type ErrorKey } from "@/components/bff";
 import { when } from "@/components/DocumentsPanel";
@@ -26,6 +26,7 @@ export function ValuationPanel({ assetId, lang, readOnly }: { assetId: string; l
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<MessageKey | null>(null);
   const [failed, setFailed] = useState<ErrorKey | null>(null);
+  const keys = useRef(submitKeys()).current;   // WP-0100: a retried request cannot start a second valuation
 
   const load = useCallback(async () => {
     const [e, h] = await Promise.all([bff<ValuationEligibility>(`assets/${assetId}/valuation-eligibility`),
@@ -42,8 +43,11 @@ export function ValuationPanel({ assetId, lang, readOnly }: { assetId: string; l
   const complete = codes.every((c) => answers[c]);
   const submit = async () => {
     setBusy(true); setError(null);
-    const r = await bff<{ id: string }>(`assets/${assetId}/valuations`, { method: "POST", body: { party_id: party, criteria: answers } });
+    const body = { party_id: party, criteria: answers };
+    const r = await bff<{ id: string }>(`assets/${assetId}/valuations`, { method: "POST", body,
+      headers: { "Idempotency-Key": keys.keyFor(body) } });
     setBusy(false);
+    if (r.ok) keys.succeeded();
     if (r.ok) router.push(`/valuations/${r.data.id}`); else setError(errorKey(r.status, r.data));
   };
 

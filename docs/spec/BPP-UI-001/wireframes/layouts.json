@@ -1,0 +1,762 @@
+[
+  {
+    "document": "UI-02",
+    "screen_id": "UX13",
+    "layouts": {
+      "desktop": {
+        "viewport": [
+          1440,
+          900
+        ],
+        "rail_px": 0,
+        "header_px": 64,
+        "grid": "8/4",
+        "main": "Hero and service cards",
+        "secondary": "Trust and service information"
+      },
+      "tablet": {
+        "viewport": [
+          1024,
+          768
+        ],
+        "rail_px": 0,
+        "header_px": 64,
+        "grid": "1 column + drawer",
+        "main": "Hero and service cards",
+        "secondary": "Trust and service information"
+      },
+      "mobile": {
+        "viewport": [
+          390,
+          844
+        ],
+        "rail_px": 0,
+        "header_px": 56,
+        "grid": "1 column",
+        "main": "Hero and service cards",
+        "secondary": "Trust and service information",
+        "actions": "sticky footer only if focus is not obscured"
+      }
+    }
+  },
+  {
+    "document": "UI-03",
+    "screen_id": "UX01",
+    "layouts": {
+      "desktop": {
+        "viewport": [
+          1440,
+          900
+        ],
+        "rail_px": 0,
+        "header_px": 64,
+        "grid": "8/4",
+        "main": "Sign-in panel",
+        "secondary": "Product and privacy information"
+      },
+      "tablet": {
+        "viewport": [
+          1024,
+          768
+        ],
+        "rail_px": 0,
+        "header_px": 64,
+        "grid": "1 column + drawer",
+        "main": "Sign-in panel",
+        "secondary": "Product and privacy information"
+      },
+      "mobile": {
+        "viewport": [
+          390,
+          844
+        ],
+        "rail_px": 0,
+        "header_px": 56,
+        "grid": "1 column",
+        "main": "Sign-in panel",
+        "secondary": "Product and privacy information",
+        "actions": "sticky footer only if focus is not obscured"
+      }
+    }
+  },
+  {
+    "document": "UI-04",
+    "screen_id": "UX01",
+    "layouts": {
+      "desktop": {
+        "viewport": [
+          1440,
+          900
+        ],
+        "rail_px": 0,
+        "header_px": 64,
+        "grid": "8/4",
+        "main": "Workspace selection and creation",
+        "secondary": "Membership and invitation summary"
+      },
+      "tablet": {
+        "viewport": [
+          1024,
+          768
+        ],
+        "rail_px": 0,
+        "header_px": 64,
+        "grid": "1 column + drawer",
+        "main": "Workspace selection and creation",
+        "secondary": "Membership and invitation summary"
+      },
+      "mobile": {
+        "viewport": [
+          390,
+          844
+        ],
+        "rail_px": 0,
+        "header_px": 56,
+        "grid": "1 column",
+        "main": "Workspace selection and creation",
+        "secondary": "Membership and invitation summary",
+        "actions": "sticky footer only if focus is not obscured"
+      }
+    }
+  },
+  {
+    "document": "UI-05",
+    "screen_id": "UX02",
+    "layouts": {
+      "desktop": {
+        "viewport": [
+          1440,
+          900
+        ],
+        "rail_px": 248,
+        "header_px": 64,
+        "grid": "8/4",
+        "main": "KPI cards and authorized property activity",
+        "secondary": "Tasks and alerts"
+      },
+      "tablet": {
+        "viewport": [
+          1024,
+          768
+        ],
+        "rail_px": 72,
+        "header_px": 64,
+        "grid": "1 column + drawer",
+        "main": "KPI cards and authorized property activity",
+        "secondary": "Tasks and alerts"
+      },
+      "mobile": {
+        "viewport": [
+          390,
+          844
+        ],
+        "rail_px": 0,
+        "header_px": 56,
+        "grid": "1 column",
+        "main": "KPI cards and authorized property activity",
+        "secondary": "Tasks and alerts",
+        "actions": "sticky footer only if focus is not obscured"
+      }
+    }
+  },
+  {
+    "document": "UI-06",
+    "screen_id": "UX03",
+    "layouts": {
+      "desktop": {
+        "viewport": [
+          1440,
+          900
+        ],
+        "rail_px": 248,
+        "header_px": 64,
+        "grid": "8/4",
+        "main": "Property table and map",
+        "secondary": "Filter panel"
+      },
+      "tablet": {
+        "viewport": [
+          1024,
+          768
+        ],
+        "rail_px": 72,
+        "header_px": 64,
+        "grid": "1 column + drawer",
+        "main": "Property table and map",
+        "secondary": "Filter panel"
+      },
+      "mobile": {
+        "viewport": [
+          390,
+          844
+        ],
+        "rail_px": 0,
+        "header_px": 56,
+        "grid": "1 column",
+        "main": "Property table and map",
+        "secondary": "Filter panel",
+        "actions": "sticky footer only if focus is not obscured"
+      }
+    }
+  },
+  {
+    "document": "UI-07",
+    "screen_id": "UX04",
+    "layouts": {
+      "desktop": {
+        "viewport": [
+          1440,
+          900
+        ],
+        "rail_px": 248,
+        "header_px": 64,
+        "grid": "8/4",
+        "main": "Stepper and form",
+        "secondary": "Review summary"
+      },
+      "tablet": {
+        "viewport": [
+          1024,
+          768
+        ],
+        "rail_px": 72,
+        "header_px": 64,
+        "grid": "1 column + drawer",
+        "main": "Stepper and form",
+        "secondary": "Review summary"
+      },
+      "mobile": {
+        "viewport": [
+          390,
+          844
+        ],
+        "rail_px": 0,
+        "header_px": 56,
+        "grid": "1 column",
+        "main": "Stepper and form",
+        "secondary": "Review summary",
+        "actions": "sticky footer only if focus is not obscured"
+      }
+    }
+  },
+  {
+    "document": "UI-08",
+    "screen_id": "UX05",
+    "layouts": {
+      "desktop": {
+        "viewport": [
+          1440,
+          900
+        ],
+        "rail_px": 248,
+        "header_px": 64,
+        "grid": "8/4",
+        "main": "Property header and tabs",
+        "secondary": "Contextual facts and map"
+      },
+      "tablet": {
+        "viewport": [
+          1024,
+          768
+        ],
+        "rail_px": 72,
+        "header_px": 64,
+        "grid": "1 column + drawer",
+        "main": "Property header and tabs",
+        "secondary": "Contextual facts and map"
+      },
+      "mobile": {
+        "viewport": [
+          390,
+          844
+        ],
+        "rail_px": 0,
+        "header_px": 56,
+        "grid": "1 column",
+        "main": "Property header and tabs",
+        "secondary": "Contextual facts and map",
+        "actions": "sticky footer only if focus is not obscured"
+      }
+    }
+  },
+  {
+    "document": "UI-09",
+    "screen_id": "UX06",
+    "layouts": {
+      "desktop": {
+        "viewport": [
+          1440,
+          900
+        ],
+        "rail_px": 248,
+        "header_px": 64,
+        "grid": "8/4",
+        "main": "Document versions and review",
+        "secondary": "Metadata and preview"
+      },
+      "tablet": {
+        "viewport": [
+          1024,
+          768
+        ],
+        "rail_px": 72,
+        "header_px": 64,
+        "grid": "1 column + drawer",
+        "main": "Document versions and review",
+        "secondary": "Metadata and preview"
+      },
+      "mobile": {
+        "viewport": [
+          390,
+          844
+        ],
+        "rail_px": 0,
+        "header_px": 56,
+        "grid": "1 column",
+        "main": "Document versions and review",
+        "secondary": "Metadata and preview",
+        "actions": "sticky footer only if focus is not obscured"
+      }
+    }
+  },
+  {
+    "document": "UI-10",
+    "screen_id": "UX07",
+    "layouts": {
+      "desktop": {
+        "viewport": [
+          1440,
+          900
+        ],
+        "rail_px": 248,
+        "header_px": 64,
+        "grid": "8/4",
+        "main": "Map canvas and tools",
+        "secondary": "Coordinate and POI panel"
+      },
+      "tablet": {
+        "viewport": [
+          1024,
+          768
+        ],
+        "rail_px": 72,
+        "header_px": 64,
+        "grid": "1 column + drawer",
+        "main": "Map canvas and tools",
+        "secondary": "Coordinate and POI panel"
+      },
+      "mobile": {
+        "viewport": [
+          390,
+          844
+        ],
+        "rail_px": 0,
+        "header_px": 56,
+        "grid": "1 column",
+        "main": "Map canvas and tools",
+        "secondary": "Coordinate and POI panel",
+        "actions": "sticky footer only if focus is not obscured"
+      }
+    }
+  },
+  {
+    "document": "UI-11",
+    "screen_id": "UX05",
+    "layouts": {
+      "desktop": {
+        "viewport": [
+          1440,
+          900
+        ],
+        "rail_px": 248,
+        "header_px": 64,
+        "grid": "8/4",
+        "main": "Building list and editor",
+        "secondary": "Property facts and condition summary"
+      },
+      "tablet": {
+        "viewport": [
+          1024,
+          768
+        ],
+        "rail_px": 72,
+        "header_px": 64,
+        "grid": "1 column + drawer",
+        "main": "Building list and editor",
+        "secondary": "Property facts and condition summary"
+      },
+      "mobile": {
+        "viewport": [
+          390,
+          844
+        ],
+        "rail_px": 0,
+        "header_px": 56,
+        "grid": "1 column",
+        "main": "Building list and editor",
+        "secondary": "Property facts and condition summary",
+        "actions": "sticky footer only if focus is not obscured"
+      }
+    }
+  },
+  {
+    "document": "UI-12",
+    "screen_id": "UX08",
+    "layouts": {
+      "desktop": {
+        "viewport": [
+          1440,
+          900
+        ],
+        "rail_px": 248,
+        "header_px": 64,
+        "grid": "8/4",
+        "main": "Obligations and payment ledger",
+        "secondary": "Balance and approval summary"
+      },
+      "tablet": {
+        "viewport": [
+          1024,
+          768
+        ],
+        "rail_px": 72,
+        "header_px": 64,
+        "grid": "1 column + drawer",
+        "main": "Obligations and payment ledger",
+        "secondary": "Balance and approval summary"
+      },
+      "mobile": {
+        "viewport": [
+          390,
+          844
+        ],
+        "rail_px": 0,
+        "header_px": 56,
+        "grid": "1 column",
+        "main": "Obligations and payment ledger",
+        "secondary": "Balance and approval summary",
+        "actions": "sticky footer only if focus is not obscured"
+      }
+    }
+  },
+  {
+    "document": "UI-13",
+    "screen_id": "UX09",
+    "layouts": {
+      "desktop": {
+        "viewport": [
+          1440,
+          900
+        ],
+        "rail_px": 248,
+        "header_px": 64,
+        "grid": "8/4",
+        "main": "Disclosure form and preview",
+        "secondary": "Audience and risk summary"
+      },
+      "tablet": {
+        "viewport": [
+          1024,
+          768
+        ],
+        "rail_px": 72,
+        "header_px": 64,
+        "grid": "1 column + drawer",
+        "main": "Disclosure form and preview",
+        "secondary": "Audience and risk summary"
+      },
+      "mobile": {
+        "viewport": [
+          390,
+          844
+        ],
+        "rail_px": 0,
+        "header_px": 56,
+        "grid": "1 column",
+        "main": "Disclosure form and preview",
+        "secondary": "Audience and risk summary",
+        "actions": "sticky footer only if focus is not obscured"
+      }
+    }
+  },
+  {
+    "document": "UI-14",
+    "screen_id": "UX10",
+    "layouts": {
+      "desktop": {
+        "viewport": [
+          1440,
+          900
+        ],
+        "rail_px": 0,
+        "header_px": 64,
+        "grid": "8/4",
+        "main": "Approved public projection",
+        "secondary": "Location and permitted contact details"
+      },
+      "tablet": {
+        "viewport": [
+          1024,
+          768
+        ],
+        "rail_px": 0,
+        "header_px": 64,
+        "grid": "1 column + drawer",
+        "main": "Approved public projection",
+        "secondary": "Location and permitted contact details"
+      },
+      "mobile": {
+        "viewport": [
+          390,
+          844
+        ],
+        "rail_px": 0,
+        "header_px": 56,
+        "grid": "1 column",
+        "main": "Approved public projection",
+        "secondary": "Location and permitted contact details",
+        "actions": "sticky footer only if focus is not obscured"
+      }
+    }
+  },
+  {
+    "document": "UI-15",
+    "screen_id": "UX14",
+    "layouts": {
+      "desktop": {
+        "viewport": [
+          1440,
+          900
+        ],
+        "rail_px": 248,
+        "header_px": 64,
+        "grid": "8/4",
+        "main": "Administrative hierarchy and office list",
+        "secondary": "Map and source provenance"
+      },
+      "tablet": {
+        "viewport": [
+          1024,
+          768
+        ],
+        "rail_px": 72,
+        "header_px": 64,
+        "grid": "1 column + drawer",
+        "main": "Administrative hierarchy and office list",
+        "secondary": "Map and source provenance"
+      },
+      "mobile": {
+        "viewport": [
+          390,
+          844
+        ],
+        "rail_px": 0,
+        "header_px": 56,
+        "grid": "1 column",
+        "main": "Administrative hierarchy and office list",
+        "secondary": "Map and source provenance",
+        "actions": "sticky footer only if focus is not obscured"
+      }
+    }
+  },
+  {
+    "document": "UI-16",
+    "screen_id": "UX15",
+    "layouts": {
+      "desktop": {
+        "viewport": [
+          1440,
+          900
+        ],
+        "rail_px": 248,
+        "header_px": 64,
+        "grid": "8/4",
+        "main": "Survey steps and evidence checklist",
+        "secondary": "Map and progress summary"
+      },
+      "tablet": {
+        "viewport": [
+          1024,
+          768
+        ],
+        "rail_px": 72,
+        "header_px": 64,
+        "grid": "1 column + drawer",
+        "main": "Survey steps and evidence checklist",
+        "secondary": "Map and progress summary"
+      },
+      "mobile": {
+        "viewport": [
+          390,
+          844
+        ],
+        "rail_px": 0,
+        "header_px": 56,
+        "grid": "1 column",
+        "main": "Survey steps and evidence checklist",
+        "secondary": "Map and progress summary",
+        "actions": "sticky footer only if focus is not obscured"
+      }
+    }
+  },
+  {
+    "document": "UI-17",
+    "screen_id": "UX11",
+    "layouts": {
+      "desktop": {
+        "viewport": [
+          1440,
+          900
+        ],
+        "rail_px": 248,
+        "header_px": 64,
+        "grid": "8/4",
+        "main": "Members and role grants",
+        "secondary": "Scope and entitlement panel"
+      },
+      "tablet": {
+        "viewport": [
+          1024,
+          768
+        ],
+        "rail_px": 72,
+        "header_px": 64,
+        "grid": "1 column + drawer",
+        "main": "Members and role grants",
+        "secondary": "Scope and entitlement panel"
+      },
+      "mobile": {
+        "viewport": [
+          390,
+          844
+        ],
+        "rail_px": 0,
+        "header_px": 56,
+        "grid": "1 column",
+        "main": "Members and role grants",
+        "secondary": "Scope and entitlement panel",
+        "actions": "sticky footer only if focus is not obscured"
+      }
+    }
+  },
+  {
+    "document": "UI-18",
+    "screen_id": "UX12",
+    "layouts": {
+      "desktop": {
+        "viewport": [
+          1440,
+          900
+        ],
+        "rail_px": 248,
+        "header_px": 64,
+        "grid": "8/4",
+        "main": "Policies, contributions and audit tabs",
+        "secondary": "Purpose and provenance panel"
+      },
+      "tablet": {
+        "viewport": [
+          1024,
+          768
+        ],
+        "rail_px": 72,
+        "header_px": 64,
+        "grid": "1 column + drawer",
+        "main": "Policies, contributions and audit tabs",
+        "secondary": "Purpose and provenance panel"
+      },
+      "mobile": {
+        "viewport": [
+          390,
+          844
+        ],
+        "rail_px": 0,
+        "header_px": 56,
+        "grid": "1 column",
+        "main": "Policies, contributions and audit tabs",
+        "secondary": "Purpose and provenance panel",
+        "actions": "sticky footer only if focus is not obscured"
+      }
+    }
+  },
+  {
+    "document": "UI-19",
+    "screen_id": "UX16",
+    "layouts": {
+      "desktop": {
+        "viewport": [
+          1440,
+          900
+        ],
+        "rail_px": 248,
+        "header_px": 64,
+        "grid": "8/4",
+        "main": "Export job state and metadata",
+        "secondary": "Approved disclosure summary"
+      },
+      "tablet": {
+        "viewport": [
+          1024,
+          768
+        ],
+        "rail_px": 72,
+        "header_px": 64,
+        "grid": "1 column + drawer",
+        "main": "Export job state and metadata",
+        "secondary": "Approved disclosure summary"
+      },
+      "mobile": {
+        "viewport": [
+          390,
+          844
+        ],
+        "rail_px": 0,
+        "header_px": 56,
+        "grid": "1 column",
+        "main": "Export job state and metadata",
+        "secondary": "Approved disclosure summary",
+        "actions": "sticky footer only if focus is not obscured"
+      }
+    }
+  },
+  {
+    "document": "UI-20",
+    "screen_id": "UX17",
+    "layouts": {
+      "desktop": {
+        "viewport": [
+          1440,
+          900
+        ],
+        "rail_px": 248,
+        "header_px": 64,
+        "grid": "8/4",
+        "main": "Observation list and correction form",
+        "secondary": "Source and unit price summary"
+      },
+      "tablet": {
+        "viewport": [
+          1024,
+          768
+        ],
+        "rail_px": 72,
+        "header_px": 64,
+        "grid": "1 column + drawer",
+        "main": "Observation list and correction form",
+        "secondary": "Source and unit price summary"
+      },
+      "mobile": {
+        "viewport": [
+          390,
+          844
+        ],
+        "rail_px": 0,
+        "header_px": 56,
+        "grid": "1 column",
+        "main": "Observation list and correction form",
+        "secondary": "Source and unit price summary",
+        "actions": "sticky footer only if focus is not obscured"
+      }
+    }
+  }
+]

@@ -1,0 +1,12 @@
+UI-07 / UX04 — schematic only
+DESKTOP 1440
++---------------- header ----------------+
+| rail if tenant | Stepper and form | Review summary |
++----------------------------------------+
+TABLET 1024
+[compact navigation] [main] [secondary drawer]
+MOBILE 390
+[header]
+[Stepper and form]
+[Review summary]
+[accessible actions]

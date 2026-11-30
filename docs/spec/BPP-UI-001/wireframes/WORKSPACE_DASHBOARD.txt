@@ -1,0 +1,12 @@
+UI-05 / UX02 — schematic only
+DESKTOP 1440
++---------------- header ----------------+
+| rail if tenant | KPI cards and authorized property activity | Tasks and alerts |
++----------------------------------------+
+TABLET 1024
+[compact navigation] [main] [secondary drawer]
+MOBILE 390
+[header]
+[KPI cards and authorized property activity]
+[Tasks and alerts]
+[accessible actions]

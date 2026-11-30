@@ -1,0 +1,12 @@
+UI-13 / UX09 — schematic only
+DESKTOP 1440
++---------------- header ----------------+
+| rail if tenant | Disclosure form and preview | Audience and risk summary |
++----------------------------------------+
+TABLET 1024
+[compact navigation] [main] [secondary drawer]
+MOBILE 390
+[header]
+[Disclosure form and preview]
+[Audience and risk summary]
+[accessible actions]

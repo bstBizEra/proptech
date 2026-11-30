@@ -1,9 +1,9 @@
 import {
-  BUILDING_CONDITIONS, BUILDING_NUMBERS, BUILDING_TYPES, buildingDraft, buildingPayload, emptyBuilding, errorKeyOf,
+  BUILDING_CONDITIONS, BUILDING_NUMBERS, BUILDING_TYPES, buildingDraft, buildingPayload, emptyBuilding, errorKeyOf, submitKeys,
   type Building, type BuildingDraft, type BuildingKey,
 } from "@proptech/api-client";
 import type { MessageKey } from "@proptech/i18n";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { View } from "react-native";
 import { Text } from "../BrandText";
 
@@ -22,6 +22,7 @@ export function BuildingsPanel({ assetId, readOnly }: { assetId: string; readOnl
   const [error, setError] = useState<MessageKey | null>(null);
   const [notice, setNotice] = useState<MessageKey | null>(null);
   const [busy, setBusy] = useState(false);
+  const keys = useRef(submitKeys()).current;   // WP-0100: a retried "add" cannot add the building twice
 
   const load = useCallback(async () => {
     try { setList(await api.buildings(assetId)); setFailed(null); } catch (e) { setFailed(errorKeyOf(e)); }
@@ -39,7 +40,7 @@ export function BuildingsPanel({ assetId, readOnly }: { assetId: string; readOnl
     } finally { setBusy(false); }
   };
   const save = () => run(() => editing === "new"
-    ? api.addBuilding(assetId, buildingPayload(draft))
+    ? api.addBuilding(assetId, buildingPayload(draft), keys.keyFor(buildingPayload(draft))).then((b) => { keys.succeeded(); return b; })
     : api.saveBuilding(assetId, (editing as Building).id, buildingPayload(draft), (editing as Building).record_version));
   const remove = () => run(() => api.removeBuilding(assetId, removing!.id, reason.trim(), removing!.record_version));
 

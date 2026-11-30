@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { ApiError, createAccountApi, createCustomerApi, createPropertyApi, createReferenceApi, errorKey, errorKeyOf, retryingFetch } from "./client";
+import { ApiError, createAccountApi, createCustomerApi, createPropertyApi, createReferenceApi, errorKey, errorKeyOf, newIdempotencyKey, retryingFetch, submitKeys } from "./client";
 import { money } from "./money";
 
 const respond = (status: number, body: unknown) =>
@@ -367,5 +367,46 @@ describe("archive and restore (WP-0075)", () => {
       ["GET", "http://api.test/api/v1/assets?status=ARCHIVED", null, ""],
       ["GET", "http://api.test/api/v1/assets", null, ""],
     ]);
+  });
+});
+
+describe("Idempotency-Key on create submissions (WP-0100)", () => {
+  it("keeps one key while the payload is unchanged, and starts a new one after a change or a success", () => {
+    const keys = submitKeys();
+    const first = keys.keyFor({ a: 1 });
+    expect(keys.keyFor({ a: 1 })).toBe(first);        // retry after an error or timeout: same key, the API replays
+    const changed = keys.keyFor({ a: 2 });
+    expect(changed).not.toBe(first);                   // edited form: a new submission
+    keys.succeeded();
+    expect(keys.keyFor({ a: 2 })).not.toBe(changed);   // after a success the same content is a new record
+  });
+
+  it("makes keys the API accepts (1-100 visible ASCII characters), unique per call", () => {
+    const made = new Set(Array.from({ length: 50 }, newIdempotencyKey));
+    expect(made.size).toBe(50);
+    for (const k of made) expect(k).toMatch(/^[!-~]{1,100}$/);
+  });
+
+  it("sends the key on the four creates, and nothing when none is given", async () => {
+    const seen: string[] = [];
+    const fetchImpl = (async (req: Request) => {
+      seen.push(`${req.method} ${new URL(req.url).pathname} ${req.headers.get("Idempotency-Key")}`);
+      return new Response(JSON.stringify({ id: "x1" }), { status: 201, headers: { "Content-Type": "application/json" } });
+    }) as unknown as typeof fetch;
+    const api = createPropertyApi("http://api.test", async () => "tok", fetchImpl);
+    await api.createAsset({} as never, "k1");
+    await api.addBuilding("a1", { building_type: "HOUSE" } as never, "k2");
+    await api.requestValuation("a1", { party_id: "p1", criteria: {} }, "k3");
+    await api.uploadDocument("PARTY", "p1", "PERSONAL_ID", "id.pdf", new Uint8Array([1]), "k4");
+    await api.createAsset({} as never);
+    expect(seen).toEqual([
+      "POST /api/v1/assets k1", "POST /api/v1/assets/a1/buildings k2", "POST /api/v1/assets/a1/valuations k3",
+      "POST /api/v1/documents k4", "POST /api/v1/assets null",
+    ]);
+  });
+
+  it("gives the two key refusals their own messages", () => {
+    expect(errorKey(409, { detail: { code: "IDEMPOTENCY_KEY_IN_USE" } })).toBe("errSubmitInProgress");
+    expect(errorKey(422, { detail: { code: "IDEMPOTENCY_KEY_REUSED" } })).toBe("errSubmitChanged");
   });
 });

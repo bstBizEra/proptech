@@ -1,0 +1,47 @@
+{
+  "status": "proposed",
+  "color": {
+    "light": {
+      "canvas": "#F5F7F8",
+      "surface": "#FFFFFF",
+      "text": "#172B32",
+      "muted": "#50636B",
+      "primary": "#146B60",
+      "onPrimary": "#FFFFFF",
+      "border": "#CBD5D8",
+      "danger": "#A62236",
+      "warning": "#805511"
+    },
+    "dark": {
+      "canvas": "#121C22",
+      "surface": "#1C2A32",
+      "text": "#F2F6F5",
+      "muted": "#B4C4C9",
+      "primary": "#78D5BE",
+      "onPrimary": "#102C26",
+      "border": "#50636B",
+      "danger": "#FF9DA9",
+      "warning": "#FFD28A"
+    }
+  },
+  "spacing": [
+    4,
+    8,
+    12,
+    16,
+    24,
+    32,
+    48
+  ],
+  "radius": [
+    6,
+    10,
+    16
+  ],
+  "breakpoints": [
+    480,
+    768,
+    1200
+  ],
+  "minTarget": 44
+}

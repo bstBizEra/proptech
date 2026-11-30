@@ -1,0 +1,24 @@
+{
+  "status": "proposed",
+  "base": "design-tokens.json",
+  "layout": {
+    "railExpanded": 248,
+    "railCollapsed": 72,
+    "headerDesktop": 64,
+    "headerMobile": 56,
+    "gutterDesktop": 24,
+    "gutterMobile": 16
+  },
+  "typography": {
+    "body": 16,
+    "metadata": 14,
+    "heading": 28,
+    "section": 20,
+    "bodyLineHeight": 1.6
+  },
+  "fontFamily": [
+    "Noto Sans Lao",
+    "Noto Sans",
+    "sans-serif"
+  ]
+}
