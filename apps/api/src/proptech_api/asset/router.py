@@ -29,6 +29,7 @@ from proptech_api.asset import schemas as a
 from proptech_api.asset.domain import (
     Fingerprint, InvalidLtd, canonical_ltd, classify, consistency_warnings, display_ltd,
 )
+from proptech_api.shared_kernel import idempotency as idem
 from proptech_api.shared_kernel.codes import ALPHABET
 from proptech_api.identity.access import Caller, _person_party_id, _require_consents, caller, transaction
 from proptech_api.reference.db import get_connection
@@ -283,13 +284,19 @@ def _new_asset_code(conn: Connection) -> str:
 
 # --- endpoints ---------------------------------------------------------------------------
 
-@router.post("/assets", response_model=a.AssetDetail, status_code=201)
-def create_asset(body: a.AssetIn, c: Caller = Depends(caller), conn: Connection = Depends(get_connection)):
+@router.post("/assets", response_model=a.AssetDetail, status_code=201, responses=idem.RESPONSES)
+def create_asset(body: a.AssetIn, response: Response, idempotency_key: idem.IdempotencyKey = None,
+                 c: Caller = Depends(caller), conn: Connection = Depends(get_connection)):
     if c.account.status != "ACTIVE":
         raise HTTPException(status_code=403, detail="verify your email or phone before registering an asset")
     ltd = _ltd_or_422(body.title.ltd_number) if body.title else None
     duplicate = False
+    request_digest = idem.digest(body.model_dump_json())
     with transaction(conn):
+        if replay := idem.replayed(conn, c.account.id, idempotency_key, "create_asset", request_digest):
+            _require_asset(conn, c, replay)
+            idem.mark_replayed(response)
+            return load_asset(conn, c, replay)
         _require_consents(conn, c)
         _require_holder(conn, c, body.holder_party_id)
         _check_location(conn, body.location)
@@ -341,6 +348,7 @@ def create_asset(body: a.AssetIn, c: Caller = Depends(caller), conn: Connection 
             c.audit(conn, "ASSET_RELATIONSHIP_CLAIMED", "asset_relationship", rel,
                     after={"asset_id": str(asset_id), "party_id": str(body.holder_party_id), "role": body.my_role,
                            "status": "CLAIMED"})
+            idem.record(conn, c.account.id, idempotency_key, "create_asset", request_digest, asset_id)
     if duplicate:
         return JSONResponse(status_code=409, content={"detail": DUPLICATE_LTD})  # attempt audit committed above
     return load_asset(conn, c, asset_id)
