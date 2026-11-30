@@ -1,0 +1,49 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0071
+stage: 8
+objective: "Check, for every interleaving, that nobody joins an archived asset when link requests, reviewer decisions and archive/restore run at the same time, and leave a project skill that rechecks it on every relevant change."
+outcome: "A TLA+ model (apps/api/formal/claim_archive/ClaimArchive.tla) of request_link, withdraw_request, decide_claim, require_active and _set_status at PostgreSQL READ COMMITTED; check.sh runs TLC per property and compares each outcome with expected.txt; .claude/skills/verify-claim-archive/SKILL.md tells the next agent when and how to run it, how to read results, and records coverage and the sync commit 2926fab."
+problem: "decide_claim checks WP-0062 with require_active, a plain SELECT that does not wait for an owner's uncommitted archive (FOR UPDATE), and request_link checks the status in one transaction and inserts in another. Tests run one request at a time, so they cannot see these races."
+scope:
+  in:
+    - "apps/api/formal/claim_archive/: model, check script, expected outcomes"
+    - ".claude/skills/verify-claim-archive/SKILL.md: project-local verify skill"
+  out:
+    - "Fixing the races in product code (findings are reported; the model carries a proposed FOR SHARE fix as the 'fix' variant)"
+    - "Running the check in CI (needs a JDK and the pinned tla2tools.jar on the runner)"
+    - "A live two-connection reproduction against Postgres"
+requirements:
+  - "WP-0062 archived assets refuse new relationships; WP-0069 TITLE_ARCHIVED; FR-AST-02 claim path"
+risks:
+  - "RISK: the model can drift from the code; the skill records covered functions and the sync commit, and a git diff command that shows drift"
+  - "RISK: the findings are model results, not yet reproduced on a live database"
+authority:
+  risk_class: R1
+  grant: "Operator request 2026-11-30 in this session: '/create-formal-verification-skill' after 'Yes, generate it'. No product code changed. Reversible: git revert."
+  protected_surfaces_touched: []
+roles:
+  proposer: "Planning Agent (this runtime), from the /setup-pstack offer"
+  implementer: "Implementation Agent (this runtime)"
+  reviewer: "Deterministic gate: TLC outcomes match expected.txt; each property shown failing on a broken variant"
+  verifier: "Dry run of the skill on a scratch change that removed require_active from decide_claim: the check reported MISMATCH; after reverting, all outcomes matched again"
+  conflict_analysis: "Single runtime; the operator's review stands in for an independent ballot (R1)."
+dependencies:
+  - ref: "WP-0019 link requests; WP-0062 archived assets; WP-0069 TITLE_ARCHIVED"
+    status: MET
+budget:
+  timebox: "one round"
+  retry_limit: 2
+  circuit_breaker: "If the model cannot be made to mirror the code statement for statement, stop and report"
+acceptance_criteria:
+  - "check.sh exits 0 at the sync commit, with each outcome equal to expected.txt"
+  - "Each property is shown failing on a broken variant of the code it guards"
+  - "The skill caught a scratch break of decide_claim and the check returned to baseline after the revert"
+evidence_obligations:
+  - "TLC 2.19 (tla2tools.jar v1.7.4, sha256 936a2620...0e88) on Temurin JDK 21.0.13.1: main P1/P2/P3 VIOLATED; fix P1/P2 PASS over 1,471 distinct states, fix P3 VIOLATED"
+  - "Broken variants: fix without require_active -> P1 VIOLATED; fix without both archived checks -> P2 VIOLATED; main with check+insert serialized -> P3 PASS (2,084 states)"
+rollback: "git revert of the WP-0071 commit"
+completion_conditions:
+  - "Acceptance criteria pass and the operator accepts the findings report"
+invalidation_conditions:
+  - "The covered functions change without the model being updated (see the skill's coverage record)"
+status: IN_PROGRESS
