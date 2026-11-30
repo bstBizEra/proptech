@@ -46,9 +46,11 @@ acceptance_criteria:
 evidence_obligations:
 - Path check of every repository path cited in the gap analysis
 - CI run id on the pushed revision
+- "Closure 2026-12-01: delivered in PR #48, merged into main as 0cbdf1d (merge commit), head a5b8e23. The merge happened before the PR's CI finished: auto-merge was enabled and main does not require checks, so GitHub merged at once (only API tests had passed). CI on the merge commit 0cbdf1d then passed all five jobs (run 46497859316), Web E2E and Android emulator included."
+- "Follow-up: the package was imported as docs/spec/BPP-UI-001/ by WP-0092 (PR #50)."
 rollback: git revert of the WP-0091 commit
 completion_conditions:
 - The pull request is merged by the operator
 invalidation_conditions:
 - The operator issues a newer UI-001 version before merge
-status: IN_PROGRESS
+status: DONE

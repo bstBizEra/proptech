@@ -1,0 +1,800 @@
+[
+  {
+    "id": "P1:ADR01",
+    "source": "BizProp_Phase1/docs/DECISIONS.md",
+    "original_fields": [
+      "Modular monolith, PostgreSQL/PostGIS, transactional outbox",
+      "Architect",
+      "G0"
+    ],
+    "status": "open"
+  },
+  {
+    "id": "P1:ADR02",
+    "source": "BizProp_Phase1/docs/DECISIONS.md",
+    "original_fields": [
+      "OIDC provider and existing BizEra tenant reuse subject to compatibility review",
+      "Architect",
+      "G0"
+    ],
+    "status": "open"
+  },
+  {
+    "id": "P1:ADR03",
+    "source": "BizProp_Phase1/docs/DECISIONS.md",
+    "original_fields": [
+      "Tenant-qualified FKs, RLS and application authorization",
+      "Security",
+      "G1"
+    ],
+    "status": "open"
+  },
+  {
+    "id": "P1:ADR04",
+    "source": "BizProp_Phase1/docs/DECISIONS.md",
+    "original_fields": [
+      "Public projection separate from private records",
+      "Security/Product",
+      "G5"
+    ],
+    "status": "open"
+  },
+  {
+    "id": "P1:ADR05",
+    "source": "BizProp_Phase1/docs/DECISIONS.md",
+    "original_fields": [
+      "Authorized analytics only; training separately permitted",
+      "Data steward/Legal",
+      "G6"
+    ],
+    "status": "open"
+  },
+  {
+    "id": "P1:D01",
+    "source": "BizProp_Phase1/docs/DECISIONS.md",
+    "original_fields": [
+      "Actual repository, technology versions, migrations and branch policy unknown",
+      "Engineering",
+      "G0"
+    ],
+    "status": "open"
+  },
+  {
+    "id": "P1:D02",
+    "source": "BizProp_Phase1/docs/DECISIONS.md",
+    "original_fields": [
+      "Lao administrative terminology, land title types and official registry access",
+      "Legal/land specialist",
+      "Before official labels/integration"
+    ],
+    "status": "open"
+  },
+  {
+    "id": "P1:D03",
+    "source": "BizProp_Phase1/docs/DECISIONS.md",
+    "original_fields": [
+      "Tax rates, due dates, payment evidence and official confirmation",
+      "Tax specialist",
+      "Before automatic calculation/payment claims"
+    ],
+    "status": "open"
+  },
+  {
+    "id": "P1:D04",
+    "source": "BizProp_Phase1/docs/DECISIONS.md",
+    "original_fields": [
+      "Data privacy, hosting/residency, retention, financial sector rules",
+      "Legal/Security",
+      "Before real-data pilot"
+    ],
+    "status": "open"
+  },
+  {
+    "id": "P1:D05",
+    "source": "BizProp_Phase1/docs/DECISIONS.md",
+    "original_fields": [
+      "Map tiles, geodata, OCR and source licensing",
+      "Procurement/Legal",
+      "Before provider use"
+    ],
+    "status": "open"
+  },
+  {
+    "id": "P1:D06",
+    "source": "BizProp_Phase1/docs/DECISIONS.md",
+    "original_fields": [
+      "Professional valuation requirements and social media reuse rights",
+      "Legal/Product",
+      "Before Phase 2/4"
+    ],
+    "status": "open"
+  },
+  {
+    "id": "P1:D07",
+    "source": "BizProp_Phase1/docs/DECISIONS.md",
+    "original_fields": [
+      "Pricing, quotas, pilot partners, team and workload",
+      "Product",
+      "Before commercial launch"
+    ],
+    "status": "open"
+  },
+  {
+    "id": "SDD:D01",
+    "source": "BPP-SDD-001/docs/SYSTEM_DESIGN.md",
+    "original_fields": [
+      "Repository, stack versions, branch policy, deployment topology",
+      "Engineering",
+      "G0"
+    ],
+    "status": "open"
+  },
+  {
+    "id": "SDD:D02",
+    "source": "BPP-SDD-001/docs/SYSTEM_DESIGN.md",
+    "original_fields": [
+      "Lao title types, administrative terminology and registry rights",
+      "Legal/land specialist",
+      "Before official claims"
+    ],
+    "status": "open"
+  },
+  {
+    "id": "SDD:D03",
+    "source": "BPP-SDD-001/docs/SYSTEM_DESIGN.md",
+    "original_fields": [
+      "Tax rules, official payment confirmation",
+      "Tax specialist",
+      "Before automation"
+    ],
+    "status": "open"
+  },
+  {
+    "id": "SDD:D04",
+    "source": "BPP-SDD-001/docs/SYSTEM_DESIGN.md",
+    "original_fields": [
+      "Privacy, residency, retention, financial secrecy",
+      "Legal/security",
+      "Before real-data pilot"
+    ],
+    "status": "open"
+  },
+  {
+    "id": "SDD:D05",
+    "source": "BPP-SDD-001/docs/SYSTEM_DESIGN.md",
+    "original_fields": [
+      "Map, OCR, tiles, reference data licensing",
+      "Procurement",
+      "Before provider use"
+    ],
+    "status": "open"
+  },
+  {
+    "id": "SDD:D06",
+    "source": "BPP-SDD-001/docs/SYSTEM_DESIGN.md",
+    "original_fields": [
+      "Valuation standards and social data reuse rights",
+      "Legal/product",
+      "Before P2/P4"
+    ],
+    "status": "open"
+  },
+  {
+    "id": "SDD:D07",
+    "source": "BPP-SDD-001/docs/SYSTEM_DESIGN.md",
+    "original_fields": [
+      "Pricing, quotas, pilot partners, workload and budget",
+      "Product",
+      "Before commercial release"
+    ],
+    "status": "open"
+  },
+  {
+    "id": "SDD:D08",
+    "source": "BPP-SDD-001/docs/SYSTEM_DESIGN.md",
+    "original_fields": [
+      "Identity/tenant broker design, service roles, secret provisioning",
+      "Security/architect",
+      "G1"
+    ],
+    "status": "open"
+  },
+  {
+    "id": "SDD:D09",
+    "source": "BPP-SDD-001/docs/SYSTEM_DESIGN.md",
+    "original_fields": [
+      "Token lookup broker, revocation and storage deletion procedure",
+      "Security",
+      "G5"
+    ],
+    "status": "open"
+  },
+  {
+    "id": "SDD:D10",
+    "source": "BPP-SDD-001/docs/SYSTEM_DESIGN.md",
+    "original_fields": [
+      "Sparse cohort threshold, location generalization, training withdrawal",
+      "Data steward/legal",
+      "G6"
+    ],
+    "status": "open"
+  },
+  {
+    "id": "SDD:D11",
+    "source": "BPP-SDD-001/docs/SYSTEM_DESIGN.md",
+    "original_fields": [
+      "Tax revision carry-forward, reversal approval rules",
+      "Product/tax specialist",
+      "G4"
+    ],
+    "status": "open"
+  },
+  {
+    "id": "SDD:D12",
+    "source": "BPP-SDD-001/docs/SYSTEM_DESIGN.md",
+    "original_fields": [
+      "Branch/province/team scope extension, dual-control exceptions",
+      "Product/security",
+      "G1"
+    ],
+    "status": "open"
+  },
+  {
+    "id": "SDD:D13",
+    "source": "BPP-SDD-001/docs/SYSTEM_DESIGN.md",
+    "original_fields": [
+      "SQL engine version, PostGIS installation, migration and test harness",
+      "Engineering",
+      "G0"
+    ],
+    "status": "open"
+  },
+  {
+    "id": "SDD:D14",
+    "source": "BPP-SDD-001/docs/SYSTEM_DESIGN.md",
+    "original_fields": [
+      "Backup retention, audit retention and lawful purge exceptions",
+      "Legal/operations",
+      "G7"
+    ],
+    "status": "open"
+  },
+  {
+    "id": "MOD:MOD-D01",
+    "source": "BPP-MOD-001/DECISIONS.md",
+    "original_fields": [
+      "Existing stack, auth, migration runtime",
+      "No implementation",
+      "Architect G0"
+    ],
+    "status": "open"
+  },
+  {
+    "id": "MOD:MOD-D02",
+    "source": "BPP-MOD-001/DECISIONS.md",
+    "original_fields": [
+      "Lao land/title and official registry rights",
+      "Self-declared only",
+      "Legal G7"
+    ],
+    "status": "open"
+  },
+  {
+    "id": "MOD:MOD-D03",
+    "source": "BPP-MOD-001/DECISIONS.md",
+    "original_fields": [
+      "Tax rules and revision carry-forward",
+      "Manual amounts; block revision with ledger",
+      "Finance/legal G4"
+    ],
+    "status": "open"
+  },
+  {
+    "id": "MOD:MOD-D04",
+    "source": "BPP-MOD-001/DECISIONS.md",
+    "original_fields": [
+      "Data residency, retention and third-party reuse",
+      "Synthetic only; no shared projection",
+      "Legal G6/G7"
+    ],
+    "status": "open"
+  },
+  {
+    "id": "MOD:MOD-D05",
+    "source": "BPP-MOD-001/DECISIONS.md",
+    "original_fields": [
+      "GIS provider rights and admin source",
+      "Manual geometry, sourced reference",
+      "GIS/legal G0"
+    ],
+    "status": "open"
+  },
+  {
+    "id": "MOD:MOD-D06",
+    "source": "BPP-MOD-001/DECISIONS.md",
+    "original_fields": [
+      "Valuation licensing and standards",
+      "No formal valuation",
+      "Product/legal Phase 2"
+    ],
+    "status": "open"
+  },
+  {
+    "id": "MOD:MOD-D07",
+    "source": "BPP-MOD-001/DECISIONS.md",
+    "original_fields": [
+      "One-person workspace independent approval",
+      "Sensitive approval unavailable unless independent authorized reviewer",
+      "Governance G1"
+    ],
+    "status": "open"
+  },
+  {
+    "id": "MOD:MOD-D08",
+    "source": "BPP-MOD-001/DECISIONS.md",
+    "original_fields": [
+      "New roles and permission seeds, delegation ceiling",
+      "Default deny",
+      "Security G1"
+    ],
+    "status": "open"
+  },
+  {
+    "id": "MOD:MOD-D09",
+    "source": "BPP-MOD-001/DECISIONS.md",
+    "original_fields": [
+      "Missing physical states/versions and metadata",
+      "Proposed routes disabled pending migration",
+      "DBA G0"
+    ],
+    "status": "open"
+  },
+  {
+    "id": "MOD:MOD-D10",
+    "source": "BPP-MOD-001/DECISIONS.md",
+    "original_fields": [
+      "Entitlement quotas and commercial terms",
+      "No payment; approved manual seed only",
+      "Product G1"
+    ],
+    "status": "open"
+  },
+  {
+    "id": "MOD:MOD-D11",
+    "source": "BPP-MOD-001/DECISIONS.md",
+    "original_fields": [
+      "Upload scanning, limits and object store",
+      "Quarantine fail closed",
+      "Security G3"
+    ],
+    "status": "open"
+  },
+  {
+    "id": "MOD:MOD-D12",
+    "source": "BPP-MOD-001/DECISIONS.md",
+    "original_fields": [
+      "Support broker, approval, session expiry",
+      "No cross-tenant support access",
+      "Security G7"
+    ],
+    "status": "open"
+  },
+  {
+    "id": "MOD:MOD-D13",
+    "source": "BPP-MOD-001/DECISIONS.md",
+    "original_fields": [
+      "Disclosure precision, suppression, withdrawal",
+      "No public/shared data without approved policy",
+      "Steward G5/G6"
+    ],
+    "status": "open"
+  },
+  {
+    "id": "MOD:MOD-D14",
+    "source": "BPP-MOD-001/DECISIONS.md",
+    "original_fields": [
+      "Reference/POI/building lifecycle enums, source dates",
+      "No destructive removal",
+      "Product G2/G3"
+    ],
+    "status": "open"
+  },
+  {
+    "id": "MOD:MOD-D15",
+    "source": "BPP-MOD-001/DECISIONS.md",
+    "original_fields": [
+      "API schema and compatibility tests",
+      "Draft only; generate OpenAPI after ADR",
+      "API lead G0"
+    ],
+    "status": "open"
+  },
+  {
+    "id": "MOD:MOD-D16",
+    "source": "BPP-MOD-001/DECISIONS.md",
+    "original_fields": [
+      "Accessibility and Lao translation",
+      "UX targets, not verified compliance",
+      "UX G7"
+    ],
+    "status": "open"
+  },
+  {
+    "id": "ENG:ENG-ADR-001",
+    "source": "BPP-ENG-001/ADR_INDEX.md",
+    "original_fields": [
+      "Modular monolith and stack compatibility",
+      "Proposed",
+      "Architect"
+    ],
+    "status": "open"
+  },
+  {
+    "id": "ENG:ENG-ADR-002",
+    "source": "BPP-ENG-001/ADR_INDEX.md",
+    "original_fields": [
+      "Trusted tenant context and RLS runtime roles",
+      "Proposed",
+      "Security/DBA"
+    ],
+    "status": "open"
+  },
+  {
+    "id": "ENG:ENG-ADR-003",
+    "source": "BPP-ENG-001/ADR_INDEX.md",
+    "original_fields": [
+      "Additive migration and API gap approvals",
+      "Proposed",
+      "Architect/DBA"
+    ],
+    "status": "open"
+  },
+  {
+    "id": "ENG:ENG-ADR-004",
+    "source": "BPP-ENG-001/ADR_INDEX.md",
+    "original_fields": [
+      "Agent execution isolation, Windows/WSL boundaries",
+      "Proposed",
+      "Operator/security"
+    ],
+    "status": "open"
+  },
+  {
+    "id": "ENG:ENG-ADR-005",
+    "source": "BPP-ENG-001/ADR_INDEX.md",
+    "original_fields": [
+      "Task dependency split checkpoints M14/M05/M16",
+      "Proposed",
+      "Architect"
+    ],
+    "status": "open"
+  },
+  {
+    "id": "ENG:ENG-ADR-006",
+    "source": "BPP-ENG-001/ADR_INDEX.md",
+    "original_fields": [
+      "Git integration, reviewers and merge authority",
+      "Proposed",
+      "Operator"
+    ],
+    "status": "open"
+  },
+  {
+    "id": "ENG:ENG-ADR-007",
+    "source": "BPP-ENG-001/ADR_INDEX.md",
+    "original_fields": [
+      "Test environment and evidence retention",
+      "Proposed",
+      "QA/security"
+    ],
+    "status": "open"
+  },
+  {
+    "id": "ENG:ENG-ADR-008",
+    "source": "BPP-ENG-001/ADR_INDEX.md",
+    "original_fields": [
+      "Sprint estimates and staffing",
+      "Proposed",
+      "Product"
+    ],
+    "status": "open"
+  },
+  {
+    "id": "OPS:C01",
+    "source": "BPP-OPS-001/docs/COMPLIANCE_REGISTER.md",
+    "original_fields": [
+      "Lao land title/registration",
+      "applicable law, official authority and access agreement",
+      "self-declared; no official verification / G7"
+    ],
+    "status": "open"
+  },
+  {
+    "id": "OPS:C02",
+    "source": "BPP-OPS-001/docs/COMPLIANCE_REGISTER.md",
+    "original_fields": [
+      "land taxation",
+      "current rules, rates, due dates, revision handling",
+      "manual amounts only / G4"
+    ],
+    "status": "open"
+  },
+  {
+    "id": "OPS:C03",
+    "source": "BPP-OPS-001/docs/COMPLIANCE_REGISTER.md",
+    "original_fields": [
+      "privacy, data residency, transfer",
+      "legal basis, contracts, hosting jurisdiction, retention",
+      "synthetic only until approved / G7"
+    ],
+    "status": "open"
+  },
+  {
+    "id": "OPS:C04",
+    "source": "BPP-OPS-001/docs/COMPLIANCE_REGISTER.md",
+    "original_fields": [
+      "geospatial licensing",
+      "tile/provider terms, administrative source rights",
+      "manual geometry, licensed data only / G0"
+    ],
+    "status": "open"
+  },
+  {
+    "id": "OPS:C05",
+    "source": "BPP-OPS-001/docs/COMPLIANCE_REGISTER.md",
+    "original_fields": [
+      "valuation standards/licensing",
+      "applicable professional rules",
+      "formal valuation disabled / Phase 2"
+    ],
+    "status": "open"
+  },
+  {
+    "id": "OPS:C06",
+    "source": "BPP-OPS-001/docs/COMPLIANCE_REGISTER.md",
+    "original_fields": [
+      "social media/data collection",
+      "permitted access, reuse and terms",
+      "scraping disabled / Phase 4"
+    ],
+    "status": "open"
+  },
+  {
+    "id": "OPS:C07",
+    "source": "BPP-OPS-001/docs/COMPLIANCE_REGISTER.md",
+    "original_fields": [
+      "AI/analytics rights",
+      "purpose, consent/contract, withdrawal, training separation",
+      "contribution default deny / G6"
+    ],
+    "status": "open"
+  },
+  {
+    "id": "OPS:C08",
+    "source": "BPP-OPS-001/docs/COMPLIANCE_REGISTER.md",
+    "original_fields": [
+      "bank/MFI confidentiality",
+      "institutional and regulatory approval",
+      "no lending workflows / Phase 3"
+    ],
+    "status": "open"
+  },
+  {
+    "id": "OPS:C09",
+    "source": "BPP-OPS-001/docs/COMPLIANCE_REGISTER.md",
+    "original_fields": [
+      "PDF/QR disclosure",
+      "recipient policy, masking, retention and legal review",
+      "publication restricted / G5"
+    ],
+    "status": "open"
+  },
+  {
+    "id": "OPS:C10",
+    "source": "BPP-OPS-001/docs/COMPLIANCE_REGISTER.md",
+    "original_fields": [
+      "accessibility/localization",
+      "Lao language review and accessibility evidence",
+      "no compliance claim / G7"
+    ],
+    "status": "open"
+  },
+  {
+    "id": "OPS:C11",
+    "source": "BPP-OPS-001/docs/COMPLIANCE_REGISTER.md",
+    "original_fields": [
+      "vendor/security terms",
+      "processor agreements, license/SBOM, incident terms",
+      "no unapproved vendor / G0/G7"
+    ],
+    "status": "open"
+  },
+  {
+    "id": "OPS:C12",
+    "source": "BPP-OPS-001/docs/COMPLIANCE_REGISTER.md",
+    "original_fields": [
+      "tax receipt/document retention",
+      "retention/deletion and legal hold policy",
+      "no automated deletion until approved / G7"
+    ],
+    "status": "open"
+  },
+  {
+    "id": "RC01",
+    "source": "SDD SYSTEM_DESIGN 4h vs OPS BACKUP_DISASTER_RECOVERY 8h",
+    "original_fields": [
+      "RTO conflict",
+      "Use stricter 4h planning target until owner approves; no SLA claim",
+      "OPS/PRODUCT G7"
+    ],
+    "status": "open"
+  },
+  {
+    "id": "RC02",
+    "source": "SDD IDENTITY_ACCESS personal nonsensitive exception vs MOD-D07 and S19 independent approval",
+    "original_fields": [
+      "Self approval",
+      "Deny sensitive self-approval; no exception until exact allowlist approved",
+      "SEC G1/G5"
+    ],
+    "status": "open"
+  },
+  {
+    "id": "RC03",
+    "source": "SDD matrix excludes membership.read, workspace.create, reference.read; MOD gap authorities sometimes list whole module",
+    "original_fields": [
+      "Permission seed gap",
+      "Default deny; define bootstrap broker and per-operation permission mapping; no OR/AND inference",
+      "SEC G1"
+    ],
+    "status": "open"
+  },
+  {
+    "id": "RC04",
+    "source": "MOD GAP approval section requires invitation binding, versioning, reviewer metadata, draft rules, archive/correction/import/support history",
+    "original_fields": [
+      "Physical schema drift",
+      "Keep original SQL unchanged; additive reviewed migrations before affected routes",
+      "DBA G0/G1"
+    ],
+    "status": "open"
+  },
+  {
+    "id": "RC05",
+    "source": "SDD current_tenant reads caller-settable GUC; runtime grants broad; OPS SEC-01/02",
+    "original_fields": [
+      "Tenant context trust",
+      "No direct SQL from users; trusted middleware, restricted service roles, pool tests; assess compromised runtime",
+      "SEC G1"
+    ],
+    "status": "open"
+  },
+  {
+    "id": "RC06",
+    "source": "SDD SQL intentionally lacks global token lookup and broker grants; OPS requires hashed token and current audience",
+    "original_fields": [
+      "Publication broker",
+      "Disable public route until broker and revocation design tested",
+      "SEC G5"
+    ],
+    "status": "open"
+  },
+  {
+    "id": "RC07",
+    "source": "UX registry 17 screens, MOD M16 proposes UX18; M17 settings extension",
+    "original_fields": [
+      "UX contract gaps",
+      "Keep UX18 unregistered pending separate restricted UX approval; no tenant admin escalation",
+      "UX/SEC G0"
+    ],
+    "status": "open"
+  },
+  {
+    "id": "RC08",
+    "source": "ENG waves differ from conservative DAG; M14 policy needed G1 but module wave 3; M05/M16 checkpoints",
+    "original_fields": [
+      "Dependency ordering",
+      "Approve split interface checkpoints before task claim; do not reorder original IDs",
+      "ARCH G0"
+    ],
+    "status": "open"
+  },
+  {
+    "id": "RC09",
+    "source": "SDD 34 and MOD 44 paths have draft payloads, grouped permissions, success codes and version semantics",
+    "original_fields": [
+      "HTTP contract ambiguity",
+      "Inventory OpenAPI only; require exact schemas, response codes, per-route idempotency and scope tests",
+      "API G0"
+    ],
+    "status": "open"
+  },
+  {
+    "id": "RC10",
+    "source": "OPS security notes signed URLs retain TTL and downloaded PDFs cannot be recalled",
+    "original_fields": [
+      "PDF revocation",
+      "Broker streaming or approved residual TTL; distinguish online revoke from downloaded copy",
+      "SEC G5"
+    ],
+    "status": "open"
+  },
+  {
+    "id": "RC11",
+    "source": "SDD D11 and MOD-D03 unresolved carry-forward; physical ledger constraints insufficient for full semantics",
+    "original_fields": [
+      "Tax revision",
+      "Manual amounts only; block revision with ledger until approved; reversal tests",
+      "PRODUCT/DBA G4"
+    ],
+    "status": "open"
+  },
+  {
+    "id": "RC12",
+    "source": "UX Lao/English P0 Thai follow-on; earlier design language ambitions not approved",
+    "original_fields": [
+      "Scope and localization",
+      "Lao/English candidate, Thai deferred; native review",
+      "UX G7"
+    ],
+    "status": "open"
+  },
+  {
+    "id": "RC13",
+    "source": "OPS smoke probe only checks limited property visibility and insert/FK; FORCE RLS owner setup may need privileged fixture role",
+    "original_fields": [
+      "SQL probe coverage",
+      "Run disposable cluster with approved fixture role; add update, pool, jobs, scope, revoke and broker tests",
+      "DBA/QA G1"
+    ],
+    "status": "open"
+  },
+  {
+    "id": "RC14",
+    "source": "SDD 99.5% candidate and OPS performance hypotheses not measured; no capacity sizing",
+    "original_fields": [
+      "Availability and workload",
+      "Approve load profile and SLOs at G0/G7; no contractual promise",
+      "OPS G7"
+    ],
+    "status": "open"
+  },
+  {
+    "id": "RC15",
+    "source": "SDD SQL creates NOLOGIN roles, no identity bootstrap or publication grants; production provisioning unspecified",
+    "original_fields": [
+      "Global role grants",
+      "No production migration until approved least-privilege broker grants and migration rehearsal",
+      "DBA/SEC G0"
+    ],
+    "status": "open"
+  },
+  {
+    "id": "RC16",
+    "source": "OPS C01–C12 and MOD-D02–D06 unresolved",
+    "original_fields": [
+      "Legal and data rights",
+      "Synthetic only; no real data, official verification, collection or training until authorization",
+      "LEGAL G7"
+    ],
+    "status": "open"
+  },
+  {
+    "id": "RC17",
+    "source": "M04 archive triggers publication review; snapshot immutable and share revoke separate",
+    "original_fields": [
+      "Archived property sharing",
+      "Decide immediate suspend versus independent review; fail closed for archived source until approved",
+      "PRODUCT/SEC G5"
+    ],
+    "status": "open"
+  },
+  {
+    "id": "UX:OPEN",
+    "source": "BPP-UX-001/docs/LOCALIZATION.md",
+    "original_fields": [
+      "Brand approval, locale glossary and native review, accessibility audit, actual stack/repo inspection, map licensing and data residency, privacy/consent/retention, exact API gaps, scope and role seed approval, offline device security, public recipient mechanism, PDF template approval, tax rules, official registry and valuation standards all remain unresolved. No real customer data or official claims until relevant gates clear."
+    ],
+    "status": "open"
+  }
+]

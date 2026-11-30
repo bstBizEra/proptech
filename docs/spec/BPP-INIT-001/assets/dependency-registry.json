@@ -1,0 +1,104 @@
+[
+  {
+    "component": "runtime",
+    "candidate": "Node LTS",
+    "version": null,
+    "status": "pending_g0"
+  },
+  {
+    "component": "package manager",
+    "candidate": "npm or pnpm",
+    "version": null,
+    "status": "pending_g0"
+  },
+  {
+    "component": "frontend",
+    "candidate": "Next.js / React",
+    "version": null,
+    "status": "pending_g0"
+  },
+  {
+    "component": "language",
+    "candidate": "TypeScript",
+    "version": null,
+    "status": "pending_g0"
+  },
+  {
+    "component": "api",
+    "candidate": "HTTP framework TBD",
+    "version": null,
+    "status": "pending_g0"
+  },
+  {
+    "component": "database",
+    "candidate": "PostgreSQL 16 / PostGIS 3.4 candidate",
+    "version": null,
+    "status": "pending_g0"
+  },
+  {
+    "component": "driver",
+    "candidate": "pg-compatible driver",
+    "version": null,
+    "status": "pending_g0"
+  },
+  {
+    "component": "orm",
+    "candidate": "TBD",
+    "version": null,
+    "status": "pending_g0"
+  },
+  {
+    "component": "storage",
+    "candidate": "S3-compatible",
+    "version": null,
+    "status": "pending_g0"
+  },
+  {
+    "component": "map",
+    "candidate": "MapLibre",
+    "version": null,
+    "status": "pending_g0"
+  },
+  {
+    "component": "identity",
+    "candidate": "OIDC / Logto candidate",
+    "version": null,
+    "status": "pending_g0"
+  },
+  {
+    "component": "validation",
+    "candidate": "JSON Schema 2020-12 validator",
+    "version": null,
+    "status": "pending_g0"
+  },
+  {
+    "component": "generator",
+    "candidate": "OpenAPI 3.1 compatible",
+    "version": null,
+    "status": "pending_g0"
+  },
+  {
+    "component": "test",
+    "candidate": "Vitest or Jest / Playwright",
+    "version": null,
+    "status": "pending_g0"
+  },
+  {
+    "component": "scanner",
+    "candidate": "ClamAV candidate",
+    "version": null,
+    "status": "pending_g0"
+  },
+  {
+    "component": "worker",
+    "candidate": "PostgreSQL outbox",
+    "version": null,
+    "status": "pending_g0"
+  },
+  {
+    "component": "CI",
+    "candidate": "GitHub Actions candidate",
+    "version": null,
+    "status": "pending_g0"
+  }
+]

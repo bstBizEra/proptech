@@ -1,0 +1,110 @@
+{
+  "default": "deny",
+  "adapters": {
+    "INT-02": {
+      "enabled": false,
+      "provider": null,
+      "allowed_hosts": [],
+      "secret_ref": null,
+      "approved_purposes": []
+    },
+    "INT-03": {
+      "enabled": false,
+      "provider": null,
+      "allowed_hosts": [],
+      "secret_ref": null,
+      "approved_purposes": []
+    },
+    "INT-04": {
+      "enabled": false,
+      "provider": null,
+      "allowed_hosts": [],
+      "secret_ref": null,
+      "approved_purposes": []
+    },
+    "INT-05": {
+      "enabled": false,
+      "provider": null,
+      "allowed_hosts": [],
+      "secret_ref": null,
+      "approved_purposes": []
+    },
+    "INT-06": {
+      "enabled": false,
+      "provider": null,
+      "allowed_hosts": [],
+      "secret_ref": null,
+      "approved_purposes": []
+    },
+    "INT-07": {
+      "enabled": false,
+      "provider": null,
+      "allowed_hosts": [],
+      "secret_ref": null,
+      "approved_purposes": []
+    },
+    "INT-08": {
+      "enabled": false,
+      "provider": null,
+      "allowed_hosts": [],
+      "secret_ref": null,
+      "approved_purposes": []
+    },
+    "INT-09": {
+      "enabled": false,
+      "provider": null,
+      "allowed_hosts": [],
+      "secret_ref": null,
+      "approved_purposes": []
+    },
+    "INT-10": {
+      "enabled": false,
+      "provider": null,
+      "allowed_hosts": [],
+      "secret_ref": null,
+      "approved_purposes": []
+    },
+    "INT-11": {
+      "enabled": false,
+      "provider": null,
+      "allowed_hosts": [],
+      "secret_ref": null,
+      "approved_purposes": []
+    },
+    "INT-12": {
+      "enabled": false,
+      "provider": null,
+      "allowed_hosts": [],
+      "secret_ref": null,
+      "approved_purposes": []
+    },
+    "INT-13": {
+      "enabled": false,
+      "provider": null,
+      "allowed_hosts": [],
+      "secret_ref": null,
+      "approved_purposes": []
+    },
+    "INT-14": {
+      "enabled": false,
+      "provider": null,
+      "allowed_hosts": [],
+      "secret_ref": null,
+      "approved_purposes": []
+    },
+    "INT-15": {
+      "enabled": false,
+      "provider": null,
+      "allowed_hosts": [],
+      "secret_ref": null,
+      "approved_purposes": []
+    },
+    "INT-16": {
+      "enabled": false,
+      "provider": null,
+      "allowed_hosts": [],
+      "secret_ref": null,
+      "approved_purposes": []
+    }
+  }
+}

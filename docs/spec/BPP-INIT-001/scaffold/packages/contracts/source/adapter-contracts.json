@@ -1,0 +1,678 @@
+[
+  {
+    "id": "INT-02",
+    "name": "oidc_identity_provider",
+    "title": "OIDC identity provider",
+    "modules": [
+      "M01",
+      "M02",
+      "M03"
+    ],
+    "operation_ids": [
+      "SDD_01",
+      "SDD_02",
+      "GAP_01",
+      "GAP_02"
+    ],
+    "task_ids": [
+      "M01-01",
+      "M01-02",
+      "M01-03",
+      "M01-04",
+      "M01-05",
+      "M02-01",
+      "M02-02",
+      "M02-03",
+      "M02-04",
+      "M02-05",
+      "M03-01",
+      "M03-02",
+      "M03-03",
+      "M03-04",
+      "M03-05"
+    ],
+    "phase": "phase_1_candidate",
+    "runtime_enabled": false,
+    "provider_candidate": "Logto / standards-compliant OIDC",
+    "input_fields": [
+      "issuer",
+      "authorization_code",
+      "verifier",
+      "state",
+      "nonce"
+    ],
+    "output_fields": [
+      "verified_issuer",
+      "subject",
+      "expires_at"
+    ],
+    "retry_policy": "no automatic retry for ambiguous side effect; reconcile first",
+    "authority": "verified service identity, current tenant/resource scope and purpose; global reference imports separately authorized",
+    "failure_behavior": "Invalid token/state: deny; provider outage: fail closed for new sessions; no stale privilege extension. Never replay authorization code; restart login.",
+    "source": "BPP-BE-001 service/handler registry; BPP-CONTRACT-001 OpenAPI; BPP-FE-001 and BPP-UI-001 screen mappings"
+  },
+  {
+    "id": "INT-03",
+    "name": "bizera_tenant_integration",
+    "title": "BizEra Tenant integration",
+    "modules": [
+      "M02",
+      "M03",
+      "M17"
+    ],
+    "operation_ids": [
+      "SDD_02",
+      "SDD_03",
+      "GAP_02",
+      "GAP_03",
+      "GAP_04",
+      "GAP_43",
+      "GAP_44"
+    ],
+    "task_ids": [
+      "M02-01",
+      "M02-02",
+      "M02-03",
+      "M02-04",
+      "M02-05",
+      "M03-01",
+      "M03-02",
+      "M03-03",
+      "M03-04",
+      "M03-05",
+      "M17-01",
+      "M17-02",
+      "M17-03",
+      "M17-04",
+      "M17-05"
+    ],
+    "phase": "phase_1_candidate",
+    "runtime_enabled": false,
+    "provider_candidate": "Existing BizEra Tenant (interface unverified)",
+    "input_fields": [
+      "external_workspace_ref",
+      "membership_ref",
+      "revision"
+    ],
+    "output_fields": [
+      "local_tenant_ref",
+      "sync_status",
+      "source_revision"
+    ],
+    "retry_policy": "no automatic retry for ambiguous side effect; reconcile first",
+    "authority": "verified service identity, current tenant/resource scope and purpose; global reference imports separately authorized",
+    "failure_behavior": "Timeout after create: reconcile by stable external reference, do not blindly create again. Stale or conflicting revision: quarantine sync and fail closed on privileged access.",
+    "source": "BPP-BE-001 service/handler registry; BPP-CONTRACT-001 OpenAPI; BPP-FE-001 and BPP-UI-001 screen mappings"
+  },
+  {
+    "id": "INT-04",
+    "name": "gis_map_provider",
+    "title": "GIS map provider",
+    "modules": [
+      "M08",
+      "M05"
+    ],
+    "operation_ids": [
+      "SDD_04",
+      "SDD_13",
+      "GAP_21",
+      "SDD_10"
+    ],
+    "task_ids": [
+      "M05-01",
+      "M05-02",
+      "M05-03",
+      "M05-04",
+      "M05-05",
+      "M08-01",
+      "M08-02",
+      "M08-03",
+      "M08-04",
+      "M08-05"
+    ],
+    "phase": "phase_1_candidate",
+    "runtime_enabled": false,
+    "provider_candidate": "MapLibre + licensed tile service or self-hosted tiles",
+    "input_fields": [
+      "approved_style_id",
+      "locale",
+      "zoom",
+      "tile_coordinate"
+    ],
+    "output_fields": [
+      "tile_or_style_reference",
+      "attribution"
+    ],
+    "retry_policy": "bounded retry for transient failures only; recheck authority before effect",
+    "authority": "verified service identity, current tenant/resource scope and purpose; global reference imports separately authorized",
+    "failure_behavior": "Tile unavailable: show authorized list/manual coordinate editor; never substitute approximate boundary. Retry only safe tile reads within budget.",
+    "source": "BPP-BE-001 service/handler registry; BPP-CONTRACT-001 OpenAPI; BPP-FE-001 and BPP-UI-001 screen mappings"
+  },
+  {
+    "id": "INT-05",
+    "name": "geocoding_services",
+    "title": "Geocoding services",
+    "modules": [
+      "M08",
+      "M09"
+    ],
+    "operation_ids": [
+      "SDD_11",
+      "SDD_12",
+      "SDD_13",
+      "SDD_14"
+    ],
+    "task_ids": [
+      "M08-01",
+      "M08-02",
+      "M08-03",
+      "M08-04",
+      "M08-05",
+      "M09-01",
+      "M09-02",
+      "M09-03",
+      "M09-04",
+      "M09-05"
+    ],
+    "phase": "phase_1_candidate",
+    "runtime_enabled": false,
+    "provider_candidate": "Licensed geocoder / self-hosted candidate",
+    "input_fields": [
+      "query_or_point",
+      "locale",
+      "country_hint"
+    ],
+    "output_fields": [
+      "candidates",
+      "source",
+      "confidence",
+      "retrieved_at"
+    ],
+    "retry_policy": "bounded retry for transient failures only; recheck authority before effect",
+    "authority": "verified service identity, current tenant/resource scope and purpose; global reference imports separately authorized",
+    "failure_behavior": "Zero results is valid; timeout/429 yields manual entry and bounded retry. No fabricated coordinates or administrative codes.",
+    "source": "BPP-BE-001 service/handler registry; BPP-CONTRACT-001 OpenAPI; BPP-FE-001 and BPP-UI-001 screen mappings"
+  },
+  {
+    "id": "INT-06",
+    "name": "administrative_data_sources",
+    "title": "Administrative data sources",
+    "modules": [
+      "M09"
+    ],
+    "operation_ids": [
+      "SDD_11",
+      "SDD_12",
+      "GAP_24",
+      "GAP_25"
+    ],
+    "task_ids": [
+      "M09-01",
+      "M09-02",
+      "M09-03",
+      "M09-04",
+      "M09-05"
+    ],
+    "phase": "phase_1_candidate",
+    "runtime_enabled": false,
+    "provider_candidate": "Authorized Lao administrative dataset / licensed open data",
+    "input_fields": [
+      "dataset_ref",
+      "source_version",
+      "checksum",
+      "license_ref"
+    ],
+    "output_fields": [
+      "staged_import_ref",
+      "validation_summary"
+    ],
+    "retry_policy": "bounded retry for transient failures only; recheck authority before effect",
+    "authority": "verified service identity, current tenant/resource scope and purpose; global reference imports separately authorized",
+    "failure_behavior": "Invalid rows quarantine; partial import not published; repeat checksum is no-op; rollback publication pointer not historical records.",
+    "source": "BPP-BE-001 service/handler registry; BPP-CONTRACT-001 OpenAPI; BPP-FE-001 and BPP-UI-001 screen mappings"
+  },
+  {
+    "id": "INT-07",
+    "name": "object_storage_integration",
+    "title": "Private object storage",
+    "modules": [
+      "M06",
+      "M12"
+    ],
+    "operation_ids": [
+      "SDD_15",
+      "SDD_16",
+      "GAP_15",
+      "SDD_17",
+      "GAP_32"
+    ],
+    "task_ids": [
+      "M06-01",
+      "M06-02",
+      "M06-03",
+      "M06-04",
+      "M06-05",
+      "M12-01",
+      "M12-02",
+      "M12-03",
+      "M12-04",
+      "M12-05"
+    ],
+    "phase": "phase_1_candidate",
+    "runtime_enabled": false,
+    "provider_candidate": "S3-compatible private storage",
+    "input_fields": [
+      "resource_ref",
+      "generation",
+      "media_type",
+      "byte_length",
+      "sha256"
+    ],
+    "output_fields": [
+      "upload_slot_ref",
+      "expiry",
+      "object_generation"
+    ],
+    "retry_policy": "no automatic retry for ambiguous side effect; reconcile first",
+    "authority": "verified service identity, current tenant/resource scope and purpose; global reference imports separately authorized",
+    "failure_behavior": "Expired slot: reauthorize new slot; hash mismatch quarantine; timeout after upload verify object state before retry; no public fallback.",
+    "source": "BPP-BE-001 service/handler registry; BPP-CONTRACT-001 OpenAPI; BPP-FE-001 and BPP-UI-001 screen mappings"
+  },
+  {
+    "id": "INT-08",
+    "name": "document_malware_scanning",
+    "title": "Document malware scanning",
+    "modules": [
+      "M06"
+    ],
+    "operation_ids": [
+      "GAP_15",
+      "GAP_17",
+      "SDD_17"
+    ],
+    "task_ids": [
+      "M06-01",
+      "M06-02",
+      "M06-03",
+      "M06-04",
+      "M06-05"
+    ],
+    "phase": "phase_1_candidate",
+    "runtime_enabled": false,
+    "provider_candidate": "ClamAV / approved isolated scanner",
+    "input_fields": [
+      "document_version_ref",
+      "object_generation",
+      "sha256"
+    ],
+    "output_fields": [
+      "verdict",
+      "scanner_version",
+      "signature_version",
+      "scanned_at"
+    ],
+    "retry_policy": "bounded retry for transient failures only; recheck authority before effect",
+    "authority": "verified service identity, current tenant/resource scope and purpose; global reference imports separately authorized",
+    "failure_behavior": "Timeout or stale signatures => failed/quarantine; infected => restricted incident workflow; no repeated retry on confirmed infection.",
+    "source": "BPP-BE-001 service/handler registry; BPP-CONTRACT-001 OpenAPI; BPP-FE-001 and BPP-UI-001 screen mappings"
+  },
+  {
+    "id": "INT-09",
+    "name": "ocr_ai_document_extraction",
+    "title": "OCR and AI document extraction",
+    "modules": [
+      "M06",
+      "M14"
+    ],
+    "operation_ids": [
+      "SDD_18",
+      "GAP_17"
+    ],
+    "task_ids": [
+      "M06-01",
+      "M06-02",
+      "M06-03",
+      "M06-04",
+      "M06-05",
+      "M14-01",
+      "M14-02",
+      "M14-03",
+      "M14-04",
+      "M14-05"
+    ],
+    "phase": "phase_1_candidate",
+    "runtime_enabled": false,
+    "provider_candidate": "Local OCR / approved restricted AI processor",
+    "input_fields": [
+      "clean_document_version_ref",
+      "allowed_fields",
+      "purpose"
+    ],
+    "output_fields": [
+      "field_candidates",
+      "confidence",
+      "source_page",
+      "processor_version"
+    ],
+    "retry_policy": "bounded retry for transient failures only; recheck authority before effect",
+    "authority": "verified service identity, current tenant/resource scope and purpose; global reference imports separately authorized",
+    "failure_behavior": "Low confidence => manual review; timeout => bounded retry; purpose withdrawal before dispatch or commit cancels output.",
+    "source": "BPP-BE-001 service/handler registry; BPP-CONTRACT-001 OpenAPI; BPP-FE-001 and BPP-UI-001 screen mappings"
+  },
+  {
+    "id": "INT-10",
+    "name": "pdf_rendering_service",
+    "title": "PDF rendering service",
+    "modules": [
+      "M12",
+      "M11"
+    ],
+    "operation_ids": [
+      "SDD_27",
+      "SDD_28",
+      "GAP_32",
+      "GAP_33"
+    ],
+    "task_ids": [
+      "M11-01",
+      "M11-02",
+      "M11-03",
+      "M11-04",
+      "M11-05",
+      "M12-01",
+      "M12-02",
+      "M12-03",
+      "M12-04",
+      "M12-05"
+    ],
+    "phase": "phase_1_candidate",
+    "runtime_enabled": false,
+    "provider_candidate": "Isolated HTML-to-PDF renderer",
+    "input_fields": [
+      "approved_snapshot_ref",
+      "template_version",
+      "locale"
+    ],
+    "output_fields": [
+      "artifact_ref",
+      "sha256",
+      "page_count"
+    ],
+    "retry_policy": "bounded retry for transient failures only; recheck authority before effect",
+    "authority": "verified service identity, current tenant/resource scope and purpose; global reference imports separately authorized",
+    "failure_behavior": "Render failure => controlled job failure/retry only if safe; stale snapshot or revoked share => withhold artifact; no raw document fallback.",
+    "source": "BPP-BE-001 service/handler registry; BPP-CONTRACT-001 OpenAPI; BPP-FE-001 and BPP-UI-001 screen mappings"
+  },
+  {
+    "id": "INT-11",
+    "name": "qr_verification_service",
+    "title": "QR verification service",
+    "modules": [
+      "M11",
+      "M12"
+    ],
+    "operation_ids": [
+      "SDD_24",
+      "SDD_25",
+      "SDD_26",
+      "SDD_27"
+    ],
+    "task_ids": [
+      "M11-01",
+      "M11-02",
+      "M11-03",
+      "M11-04",
+      "M11-05",
+      "M12-01",
+      "M12-02",
+      "M12-03",
+      "M12-04",
+      "M12-05"
+    ],
+    "phase": "phase_1_candidate",
+    "runtime_enabled": false,
+    "provider_candidate": "Local QR encoder + BizProp publication broker",
+    "input_fields": [
+      "approved_public_origin",
+      "share_token",
+      "snapshot_ref"
+    ],
+    "output_fields": [
+      "qr_image_ref",
+      "verification_url"
+    ],
+    "retry_policy": "bounded retry for transient failures only; recheck authority before effect",
+    "authority": "verified service identity, current tenant/resource scope and purpose; global reference imports separately authorized",
+    "failure_behavior": "Invalid/expired/revoked token returns generic unavailable; no offline authorization fallback; token replay semantics require approval.",
+    "source": "BPP-BE-001 service/handler registry; BPP-CONTRACT-001 OpenAPI; BPP-FE-001 and BPP-UI-001 screen mappings"
+  },
+  {
+    "id": "INT-12",
+    "name": "notification_services",
+    "title": "Notification services",
+    "modules": [
+      "M02",
+      "M10",
+      "M15"
+    ],
+    "operation_ids": [
+      "SDD_03",
+      "GAP_28"
+    ],
+    "task_ids": [
+      "M02-01",
+      "M02-02",
+      "M02-03",
+      "M02-04",
+      "M02-05",
+      "M10-01",
+      "M10-02",
+      "M10-03",
+      "M10-04",
+      "M10-05",
+      "M15-01",
+      "M15-02",
+      "M15-03",
+      "M15-04",
+      "M15-05"
+    ],
+    "phase": "phase_1_candidate",
+    "runtime_enabled": false,
+    "provider_candidate": "SMTP / approved email provider; SMS future",
+    "input_fields": [
+      "template_id",
+      "recipient_ref",
+      "locale",
+      "effect_key"
+    ],
+    "output_fields": [
+      "delivery_ref",
+      "delivery_status"
+    ],
+    "retry_policy": "no automatic retry for ambiguous side effect; reconcile first",
+    "authority": "verified service identity, current tenant/resource scope and purpose; global reference imports separately authorized",
+    "failure_behavior": "429/5xx bounded retry; permanent invalid recipient suppress; ambiguous send reconcile provider receipt or manual review; no duplicate reminder effect.",
+    "source": "BPP-BE-001 service/handler registry; BPP-CONTRACT-001 OpenAPI; BPP-FE-001 and BPP-UI-001 screen mappings"
+  },
+  {
+    "id": "INT-13",
+    "name": "social_media_data_adapters",
+    "title": "Authorized social media data adapters",
+    "modules": [
+      "M13",
+      "M14"
+    ],
+    "operation_ids": [
+      "SDD_29",
+      "GAP_34",
+      "GAP_35"
+    ],
+    "task_ids": [
+      "M13-01",
+      "M13-02",
+      "M13-03",
+      "M13-04",
+      "M13-05",
+      "M14-01",
+      "M14-02",
+      "M14-03",
+      "M14-04",
+      "M14-05"
+    ],
+    "phase": "future",
+    "runtime_enabled": false,
+    "provider_candidate": "Licensed feeds / approved social APIs",
+    "input_fields": [
+      "licensed_source_ref",
+      "query_scope",
+      "collection_purpose"
+    ],
+    "output_fields": [
+      "observation_candidates",
+      "source_url",
+      "observed_at",
+      "rights_ref"
+    ],
+    "retry_policy": "bounded retry for transient failures only; recheck authority before effect",
+    "authority": "verified service identity, current tenant/resource scope and purpose; global reference imports separately authorized",
+    "failure_behavior": "Revoked license or auth => stop ingestion; 429 respect rate limit; removed listing retains only rights-permitted history; no fake comparable data.",
+    "source": "BPP-BE-001 service/handler registry; BPP-CONTRACT-001 OpenAPI; BPP-FE-001 and BPP-UI-001 screen mappings"
+  },
+  {
+    "id": "INT-14",
+    "name": "payment_integration_roadmap",
+    "title": "Payment integration roadmap",
+    "modules": [
+      "M10",
+      "M17"
+    ],
+    "operation_ids": [],
+    "task_ids": [
+      "M10-01",
+      "M10-02",
+      "M10-03",
+      "M10-04",
+      "M10-05",
+      "M17-01",
+      "M17-02",
+      "M17-03",
+      "M17-04",
+      "M17-05"
+    ],
+    "phase": "future",
+    "runtime_enabled": false,
+    "provider_candidate": "Licensed payment gateway / Lao QR candidate",
+    "input_fields": [
+      "future_payment_intent_ref",
+      "amount_decimal",
+      "currency"
+    ],
+    "output_fields": [
+      "provider_reference",
+      "reconciled_status"
+    ],
+    "retry_policy": "no automatic retry for ambiguous side effect; reconcile first",
+    "authority": "verified service identity, current tenant/resource scope and purpose; global reference imports separately authorized",
+    "failure_behavior": "Ambiguous payment outcome => pending reconciliation, no automatic second debit. Invalid webhook signature denied.",
+    "source": "BPP-BE-001 service/handler registry; BPP-CONTRACT-001 OpenAPI; BPP-FE-001 and BPP-UI-001 screen mappings"
+  },
+  {
+    "id": "INT-15",
+    "name": "government_integration_roadmap",
+    "title": "Government integration roadmap",
+    "modules": [
+      "M04",
+      "M06",
+      "M09",
+      "M10"
+    ],
+    "operation_ids": [],
+    "task_ids": [
+      "M04-01",
+      "M04-02",
+      "M04-03",
+      "M04-04",
+      "M04-05",
+      "M06-01",
+      "M06-02",
+      "M06-03",
+      "M06-04",
+      "M06-05",
+      "M09-01",
+      "M09-02",
+      "M09-03",
+      "M09-04",
+      "M09-05",
+      "M10-01",
+      "M10-02",
+      "M10-03",
+      "M10-04",
+      "M10-05"
+    ],
+    "phase": "future",
+    "runtime_enabled": false,
+    "provider_candidate": "Authorized land/tax authority channels, not selected",
+    "input_fields": [
+      "authorized_case_ref",
+      "jurisdiction",
+      "legal_basis_ref"
+    ],
+    "output_fields": [
+      "official_reference",
+      "verification_status",
+      "provenance"
+    ],
+    "retry_policy": "bounded retry for transient failures only; recheck authority before effect",
+    "authority": "verified service identity, current tenant/resource scope and purpose; global reference imports separately authorized",
+    "failure_behavior": "No access or unverifiable response => remain self-declared; never infer official verification.",
+    "source": "BPP-BE-001 service/handler registry; BPP-CONTRACT-001 OpenAPI; BPP-FE-001 and BPP-UI-001 screen mappings"
+  },
+  {
+    "id": "INT-16",
+    "name": "intelligence_platform_integration",
+    "title": "Intelligence platform integration",
+    "modules": [
+      "M14",
+      "M15"
+    ],
+    "operation_ids": [
+      "SDD_30",
+      "SDD_31",
+      "SDD_32",
+      "SDD_33",
+      "GAP_36",
+      "GAP_37",
+      "GAP_38"
+    ],
+    "task_ids": [
+      "M14-01",
+      "M14-02",
+      "M14-03",
+      "M14-04",
+      "M14-05",
+      "M15-01",
+      "M15-02",
+      "M15-03",
+      "M15-04",
+      "M15-05"
+    ],
+    "phase": "phase_1_candidate",
+    "runtime_enabled": false,
+    "provider_candidate": "Isolated analytical destination; vendor undecided",
+    "input_fields": [
+      "contribution_ref",
+      "source_version",
+      "policy_version",
+      "purpose"
+    ],
+    "output_fields": [
+      "projection_ref",
+      "lineage_receipt",
+      "policy_version"
+    ],
+    "retry_policy": "no automatic retry for ambiguous side effect; reconcile first",
+    "authority": "verified service identity, current tenant/resource scope and purpose; global reference imports separately authorized",
+    "failure_behavior": "Withdrawn or stale policy cancels job; ambiguous delivery reconcile receipt; isolated destination failure retries bounded, never bypass gateway.",
+    "source": "BPP-BE-001 service/handler registry; BPP-CONTRACT-001 OpenAPI; BPP-FE-001 and BPP-UI-001 screen mappings"
+  }
+]
