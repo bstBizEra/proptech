@@ -1,0 +1,52 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0088
+stage: 8
+objective: "The generated OpenAPI contract declares the 401, 429 and 503 responses the API already returns, and a test keeps it that way."
+outcome: "Every operation that signs the caller in declares 401; every operation that takes a database connection, the identity verifier or the document store declares 503 (SERVICE_BUSY or not configured); the eight rate-limited operations declare 429; OCR, upload and maps-link declare their own 503. A contract test walks each route's handler, its dependencies and the same-module helpers they name, and fails when one of them raises 401, 429 or 503 that the contract does not declare. No runtime behaviour changes."
+problem: "The API returns 401 (identity/router.py), 429 (eight rate limits) and 503 (SERVICE_BUSY from the connection gate, OCR, storage, maps link), but the contract declared none of them, so generated clients and readers of the contract could not know these answers exist. Found while reconciling BPP-CONTRACT-001 rc.3, which declares them."
+scope:
+  in:
+    - "apps/api/src/proptech_api/openapi_responses.py: walks each route's dependency tree once at start-up and adds 401 (require_principal) and 503 (get_connection, get_verifier, get_store)"
+    - "apps/api/src/proptech_api/main.py: calls it after the routers are mounted"
+    - "responses= on the routes that raise their own 429 or 503: asset-claims, organization invitations, invitations/accept, contact, documents upload, ocr/deed, maps-link, price-observations, valuations"
+    - "apps/api/tests/test_openapi_contract.py: test that every 401, 429 and 503 a route can raise is declared"
+    - "contracts/openapi/openapi.json and packages/api-client/src/schema.d.ts regenerated; docs/api/error-codes.md regenerated (line numbers moved)"
+  out:
+    - "Other statuses a route raises but does not declare (403, 404, 409, 415, 422): a later Work Package if wanted"
+    - "Any change to when or how these statuses are returned"
+    - "Idempotency keys (also suggested by BPP-CONTRACT-001 rc.3)"
+requirements:
+  - "TF-001 §8 contract fitness; BPP-CONTRACT-001 rc.3.1 REPOSITORY_RECONCILIATION item 1"
+risks:
+  - "RISK: the test finds raises by reading source for status_code=NNN; a raise written another way (a constant, a helper in another module) would be missed - the dependency walker in main.py does not depend on this"
+authority:
+  risk_class: R1
+  grant: "Operator request 2026-12-01 in this session: 'Start a Work Package to declare 401, 429 and 503 in the generated OpenAPI contract'. Reversible: git revert."
+  protected_surfaces_touched:
+    - "contracts/openapi/openapi.json (responses added; no path, schema or request change)"
+roles:
+  proposer: "Planning Agent (this runtime), from the BPP-CONTRACT-001 rc.3 reconciliation"
+  implementer: "Implementation Agent (this runtime)"
+  reviewer: "Deterministic gates: new contract test (shown failing first with 177 undeclared statuses), contract drift test, error-catalogue test, API suite, workspace typecheck, api-client tests"
+  verifier: "CI on the pushed revision (all five jobs)"
+  conflict_analysis: "Single runtime; CI and the operator's merge stand in for an independent ballot (R1)."
+dependencies:
+  - ref: "WP-0081 error catalogue; WP-0046 SERVICE_BUSY gate"
+    status: MET
+budget:
+  timebox: "one round"
+  retry_limit: 2
+  circuit_breaker: "If a CI job fails on this change for a reason one fix does not clear, stop and report"
+acceptance_criteria:
+  - "The contract declares 401 on every operation that depends on require_principal, 503 on every operation that depends on get_connection, get_verifier or get_store, and 429 on the eight rate-limited operations"
+  - "The new test fails when such a status is raised but not declared"
+  - "No request, path or schema in the contract changes; runtime behaviour is unchanged"
+  - "All five CI jobs green on the pushed revision"
+evidence_obligations:
+  - "Test totals; the new test's failure on main's code; declared counts per status; CI run id"
+rollback: "git revert of the WP-0088 commit"
+completion_conditions:
+  - "Acceptance criteria pass on the pushed revision with all CI jobs green"
+invalidation_conditions:
+  - "A route's rate limit or dependency changes before merge"
+status: IN_PROGRESS

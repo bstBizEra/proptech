@@ -220,7 +220,8 @@ def boundaries(
     ]}
 
 
-@router.get("/maps-link", response_model=MapsLinkPoint)
+@router.get("/maps-link", response_model=MapsLinkPoint,
+            responses={503: {"description": "MAPS_LINK_UNAVAILABLE: the short link could not be opened right now"}})
 def maps_link_point(url: str = Query(min_length=10, max_length=maps_link.MAX_URL_LEN),
                     _: Principal = Depends(require_principal)) -> MapsLinkPoint:
     """Coordinates from a Google Maps link (WP-0051); short links are followed on the server.

@@ -188,7 +188,8 @@ def _load(conn: Connection, c: Caller, only: uuid.UUID | None = None, district_i
     return [PriceObservation(**{k: v for k, v in r._mapping.items() if k in PriceObservation.model_fields}) for r in rows]
 
 
-@router.post("/price-observations", response_model=PriceObservation, status_code=201)
+@router.post("/price-observations", response_model=PriceObservation, status_code=201,
+             responses={429: {"description": "Too many requests: price observations per hour; try again later"}})
 def record_observation(body: PriceObservationIn, c: Caller = Depends(caller), conn: Connection = Depends(get_connection)):
     _require_valuer(c)
     with transaction(conn):
