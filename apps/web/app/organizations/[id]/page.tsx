@@ -1,17 +1,17 @@
 "use client";
 
-import { isoToDmy, type ConfirmedLocation } from "@proptech/api-client";
-import { displayName, t, type MessageKey } from "@proptech/i18n";
+import { isoToDmy } from "@proptech/api-client";
+import { t, type MessageKey } from "@proptech/i18n";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 
+import { AddressCard } from "@/components/AddressCard";
 import { bff, errorKey, type ErrorKey } from "@/components/bff";
 import { Field, inputClass, Notice } from "@/components/Field";
 import { DateInput } from "@/components/DateInput";
 import { DocumentsPanel } from "@/components/DocumentsPanel";
 import { InvitationsPanel } from "@/components/company/InvitationsPanel";
 import { LoadFailed } from "@/components/LoadFailed";
-import { LocationPicker } from "@/components/LocationPicker";
 import { ENTERPRISE_FORMS, type Organization, type Representative } from "@/components/orgTypes";
 import { useLang } from "@/components/useLang";
 
@@ -25,8 +25,6 @@ export default function OrganizationPage() {
   const [reps, setReps] = useState<Representative[]>([]);
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState<Draft>(toDraft(null));
-  const [pickingAddress, setPickingAddress] = useState(false);
-  const [addressLine, setAddressLine] = useState("");
   const [message, setMessage] = useState<{ kind: "error" | "ok"; key: MessageKey } | null>(null);
 
   const load = useCallback(async () => {
@@ -37,7 +35,6 @@ export default function OrganizationPage() {
     }
     setOrg(r.data);
     setDraft(toDraft(r.data));
-    setAddressLine(r.data.registered_address?.address_line ?? "");
     const reps = await bff<Representative[]>(`organizations/${id}/representatives`);
     setFailed(reps.ok ? null : errorKey(reps.status, reps.data));
     if (reps.ok) setReps(reps.data);
@@ -55,23 +52,16 @@ export default function OrganizationPage() {
     else setMessage({ kind: "error", key: errorKey(r.status, r.data) });
   };
 
-  const saveAddress = useCallback(async (loc: ConfirmedLocation) => {
-    const r = await bff(`organizations/${id}/registered-address`, { method: "PUT", body: {
-      province_id: loc.province_id, district_id: loc.district_id, village_id: loc.village_id,
-      village_missing_reason: loc.village_missing_reason, address_line: addressLine || null,
-      point: loc.point, point_source: loc.point_source,
-    } });
-    if (r.ok) { setPickingAddress(false); setMessage({ kind: "ok", key: "saved" }); await load(); }
-    else setMessage({ kind: "error", key: errorKey(r.status, r.data) });
-  }, [id, addressLine, load]);
+  const addressSaved = useCallback(async (ok: boolean, error?: ErrorKey) => {
+    setMessage(ok ? { kind: "ok", key: "saved" } : { kind: "error", key: error! });
+    if (ok) await load();
+  }, [load]);
 
   if (notFound) return <main className="mx-auto max-w-3xl px-4 py-6"><Notice kind="error" testId="org-not-found">404</Notice></main>;
   if (!org) return <main className="mx-auto max-w-3xl px-4 py-6">
     {failed ? <LoadFailed lang={lang} error={failed} onRetry={() => void load()} testId="org-load-error" /> : m("loading")}</main>;
-  const addr = org.registered_address;
   const locked = org.verification_level !== "BASIC"; // mirrors the API lock on registration details
   const edit = (k: keyof Draft) => (e: { target: { value: string } }) => setDraft({ ...draft, [k]: e.target.value });
-  const name = (u: { name_lo: string | null; name_en: string | null }) => displayName(u, lang).text;
 
   return (
     <main className="mx-auto flex max-w-5xl flex-col gap-4 px-4 py-6">
@@ -139,27 +129,8 @@ export default function OrganizationPage() {
         </div>
       </section>
 
-      <section aria-labelledby="addr-h" className="flex flex-col gap-3 rounded-lg border border-[var(--pt-line)] bg-[var(--pt-surface)] p-4">
-        <h2 id="addr-h" className="font-semibold">{m("registeredAddress")}</h2>
-        {addr ? (
-          <p data-testid="org-address">
-            {addr.address_line ? `${addr.address_line}, ` : ""}
-            {addr.village ? `${name(addr.village)}, ` : ""}{name(addr.district)}, {name(addr.province)}
-          </p>
-        ) : <p className="text-[var(--pt-muted)]">{m("noAddress")}</p>}
-        {!pickingAddress ? (
-          <button type="button" onClick={() => setPickingAddress(true)} className="self-start rounded-md border border-[var(--pt-brand)] px-3 py-1.5 text-[var(--pt-brand)]">
-            {m("setAddress")}
-          </button>
-        ) : (
-          <>
-            <Field id="address_line" label={m("addressLine")}>
-              <input id="address_line" className={inputClass} value={addressLine} onChange={(e) => setAddressLine(e.target.value)} />
-            </Field>
-            <LocationPicker embedded onConfirm={saveAddress} />
-          </>
-        )}
-      </section>
+      <AddressCard lang={lang} title="registeredAddress" address={org.registered_address} testId="org-address"
+        putPath={`organizations/${id}/registered-address`} onResult={addressSaved} />
 
       <section className="grid gap-4 md:grid-cols-2">
         <DocumentsPanel subjectType="PARTY" subjectId={org.id} lang={lang} testId="org-docs"

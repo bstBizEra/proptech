@@ -119,7 +119,9 @@ def test_suspended_account_is_not_reactivated_by_login_and_cannot_change_prefs(c
                  {"id": me["account_id"]})
     assert client.get("/api/v1/me", headers=auth(idp.token(sub="u-3"))).json()["status"] == "SUSPENDED"
     r = client.patch("/api/v1/me", json={"preferred_language": "en"}, headers=auth(idp.token(sub="u-3")))
-    assert r.status_code == 403
+    assert r.status_code == 403 and r.json()["detail"]["code"] == "ACCOUNT_SUSPENDED"   # WP-0070: its own message
+    r = client.get("/api/v1/profile", headers=auth(idp.token(sub="u-3")))                 # every caller() endpoint too
+    assert (r.status_code, r.json()["detail"]["code"], r.json()["detail"]["status"]) == (403, "ACCOUNT_SUSPENDED", "SUSPENDED")
 
 
 def test_language_preference_change_is_audited(client, conn, idp) -> None:

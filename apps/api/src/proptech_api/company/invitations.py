@@ -85,7 +85,8 @@ class AcceptIn(s.Strict):
 def _require_verified_member(conn: Connection, c: Caller, org_id: uuid.UUID) -> s.Mandate:
     _, mandate = _require_member(conn, c, org_id)
     if mandate.status != "VERIFIED":
-        raise HTTPException(status_code=403, detail="only a verified representative can manage invitations")
+        raise HTTPException(status_code=403, detail={"code": "INVITE_NEEDS_VERIFIED_REP",
+                            "detail": "only a verified representative can manage invitations"})
     return mandate
 
 

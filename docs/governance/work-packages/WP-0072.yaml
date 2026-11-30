@@ -1,0 +1,55 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0072
+stage: 8
+objective: "A person can set and see their home address on the profile page, on web and on mobile (gap G6 of the WP-0067 flow doc: the API existed, no screen did)."
+outcome: "The web profile page shows a Home address card: the current address or 'No address yet', and a Set address flow with a free-text line and the shared location picker, saved with PUT /profile/address. Before a profile exists the card is disabled with a hint, because the API answers 409. The mobile profile screen has the same card; Set address opens the existing location picker screen and returns. The company page's registered-address card and the profile card are one shared web component."
+problem: "GET/PUT /api/v1/profile/address (RESIDENTIAL address) had no client method and no screen on web or mobile, so the feature was unreachable."
+scope:
+  in:
+    - "apps/web/components/AddressCard.tsx: the address card and set-address flow, taken out of the company page"
+    - "apps/web/app/organizations/[id]/page.tsx: uses AddressCard; messages unchanged (org-message, org-address)"
+    - "apps/web/app/profile/page.tsx: loads the home address (404 = none), shows AddressCard, disabled until the profile is saved"
+    - "packages/api-client: Address and AddressIn types; homeAddress() (null on 404) and saveHomeAddress() on the profile API"
+    - "apps/mobile/src/profile/ProfileScreen.tsx: home address card, address line, location picker step"
+    - "packages/i18n: homeAddress and homeAddressNeedsProfile in English and Lao; docs/l10n/lao-review updated"
+    - "Tests: mobile test (no profile: no address form and no request; with profile: set through the picker, exact PUT body, address shown); web e2e step setting the home address in the organizations spec"
+  out:
+    - "API changes (the endpoints already exist and are tested)"
+    - "Version checks on the address (the API has none yet)"
+    - "The five profile fields no form shows (date of birth, nationality, ID document, email)"
+requirements:
+  - "WP-0067 gap G6; customer.address RESIDENTIAL purpose"
+risks:
+  - "RISK: the company page's address card moved into a shared component - the organizations e2e drives it by label and test id, both kept"
+  - "RISK: the Lao strings are drafted by the agent - queued in the Lao review package"
+authority:
+  risk_class: R1
+  grant: "Operator request 2026-11-30 in this session: 'Start WP-0072 for G6'. Reversible: git revert."
+  protected_surfaces_touched: []
+roles:
+  proposer: "Planning Agent (this runtime), from the WP-0067 flow trace"
+  implementer: "Implementation Agent (this runtime)"
+  reviewer: "Deterministic gates: workspace typecheck, web production build, mobile tests (new test), web, api-client and i18n tests, Lao review --check; Web E2E in CI"
+  verifier: "CI on the pushed revision (all five jobs)"
+  conflict_analysis: "Single runtime; CI and the operator's merge stand in for an independent ballot (R1)."
+dependencies:
+  - ref: "WP-0065 profile area; WP-0067 flow doc; existing /profile/address endpoints"
+    status: MET
+budget:
+  timebox: "one round"
+  retry_limit: 2
+  circuit_breaker: "If Web E2E fails on this change for a reason one fix does not clear, stop and report"
+acceptance_criteria:
+  - "Web and mobile profile show the home address or 'No address yet'"
+  - "Setting it sends the province, district, village (or missing reason), line and point to PUT /profile/address and shows the result"
+  - "Without a saved profile the address cannot be set and no address request is made on mobile"
+  - "The company registered-address flow behaves as before"
+  - "All five CI jobs green on the pushed revision"
+evidence_obligations:
+  - "Test totals for typecheck, build, mobile, web, api-client and i18n; CI run id (Web E2E covers the web flow)"
+rollback: "git revert of the WP-0072 commit"
+completion_conditions:
+  - "Acceptance criteria pass on the pushed revision with all CI jobs green"
+invalidation_conditions:
+  - "The address API changes shape before merge"
+status: IN_PROGRESS

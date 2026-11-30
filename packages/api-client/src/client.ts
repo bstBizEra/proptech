@@ -17,6 +17,8 @@ export type Me = components["schemas"]["Me"];
 export type ConsentStatus = components["schemas"]["ConsentStatus"];
 export type Person = components["schemas"]["Person"];
 export type PersonIn = components["schemas"]["PersonIn"];
+export type Address = components["schemas"]["Address"];
+export type AddressIn = components["schemas"]["AddressIn"];
 export type Organization = components["schemas"]["Organization"];
 export type OrganizationIn = components["schemas"]["OrganizationIn"];
 export type OrganizationSummary = components["schemas"]["OrganizationSummary"];
@@ -114,7 +116,9 @@ export type ErrorKey =
   | "errProposalPending" | "errReviewNeedsDocument" | "errBuildingValueMismatch" | "errCaseClosed"
   | "errSelfGrant" | "errGrantOpen" | "errAccountNotReady"
   | "errUnitRetired" | "errVillageExists" | "errRetireBeforeStart" | "errLocationVillagesOnly" | "errBusy"
-  | "errMapsLink" | "errMapsLinkDown" | "errOcrDown" | "errVersionConflict" | "errAssetArchived" | "errOpenValuation" | "errNoBuildingsOnLand" | "errOwnersOnly" | "errHasBuildings";
+  | "errMapsLink" | "errMapsLinkDown" | "errOcrDown" | "errVersionConflict" | "errAssetArchived" | "errOpenValuation" | "errNoBuildingsOnLand" | "errOwnersOnly" | "errHasBuildings"
+  | "errAccountSuspended" | "errCompanyRepNotVerified" | "errRelatedToAsset" | "errValuationSuperseded"
+  | "errConsentOutdated" | "errNotArchived" | "errTypeNotAllowed" | "errEmptyFile" | "errCriteriaIncomplete";
 
 /** Map an API refusal (status + parsed body) to the message the user should see. */
 export function errorKey(status: number | undefined, data: unknown): ErrorKey {
@@ -157,7 +161,18 @@ export function errorKey(status: number | undefined, data: unknown): ErrorKey {
   if (code === "LOCATION_VILLAGES_ONLY") return "errLocationVillagesOnly";
   if (code === "ALREADY_DECIDED" || code === "NOT_ACTIVE") return "errStale";
   // WP-0062: someone saved after this client read the record (412), or an old client sent no version (428).
-  if (code === "ASSET_VERSION_CONFLICT" || code === "ASSET_VERSION_REQUIRED" || code === "ASSET_NOT_ARCHIVED") return "errVersionConflict";
+  if (code === "ASSET_VERSION_CONFLICT" || code === "ASSET_VERSION_REQUIRED") return "errVersionConflict";
+  // WP-0070 (gap G5): each refusal gets its own message instead of a neighbour's or "network error".
+  if (code === "ASSET_NOT_ARCHIVED") return "errNotArchived";
+  if (code === "ACCOUNT_SUSPENDED") return "errAccountSuspended";
+  if (code === "COMPANY_REP_NOT_VERIFIED") return "errCompanyRepNotVerified";
+  if (code === "INVITE_NEEDS_VERIFIED_REP") return "invitationOnlyVerified";
+  if (code === "RELATED_TO_ASSET") return "errRelatedToAsset";
+  if (code === "VALUATION_SUPERSEDED") return "errValuationSuperseded";
+  if (code === "CONSENT_VERSION_OUTDATED") return "errConsentOutdated";
+  if (code === "TYPE_NOT_ALLOWED") return "errTypeNotAllowed";
+  if (code === "EMPTY") return "errEmptyFile";
+  if (code === "CRITERIA_INCOMPLETE") return "errCriteriaIncomplete";
   if (code === "ASSET_ARCHIVED") return "errAssetArchived";
   if (code === "ASSET_HAS_OPEN_VALUATION") return "errOpenValuation";
   if (code === "ASSET_TYPE_HAS_NO_BUILDINGS") return "errNoBuildingsOnLand";
@@ -307,6 +322,14 @@ export function createProfileApi(
       }
     },
     saveProfile: (body: PersonIn) => run(client.PUT("/api/v1/profile", { body })),
+    /** Home address (WP-0072); `null` when none is set (the API answers 404). */
+    homeAddress: async (): Promise<Address | null> => {
+      try { return await run(client.GET("/api/v1/profile/address")); } catch (e) {
+        if (e instanceof ApiError && e.status === 404) return null;
+        throw e;
+      }
+    },
+    saveHomeAddress: (body: AddressIn) => runVoid(client.PUT("/api/v1/profile/address", { body })),
   };
 }
 

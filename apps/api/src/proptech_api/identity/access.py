@@ -52,7 +52,8 @@ def caller(
         account = sync_account(conn, principal, x_correlation_id)
         principal = effective_principal(conn, principal, account.id)
     if account.status in ("SUSPENDED", "LOCKED", "CLOSED"):
-        raise HTTPException(status_code=403, detail=f"account {account.status.lower()}")
+        raise HTTPException(status_code=403, detail={"code": "ACCOUNT_SUSPENDED", "status": account.status,
+                                                     "detail": f"account {account.status.lower()}"})
     return Caller(principal, account, x_correlation_id)
 
 

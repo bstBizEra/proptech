@@ -1,0 +1,55 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0070
+stage: 8
+objective: "Every API refusal named in gap G5 of the WP-0067 flow doc shows its own message in Lao and English instead of a neighbour's message or 'Could not reach the server'."
+outcome: "The API gives stable codes to refusals that were plain text, and the shared client maps each code to its own message. A suspended, locked or closed account sees 'This account is suspended' (not 'Verify your email or phone'); a company holder whose role is not yet verified sees that, not the invitation text; an admin or valuer related to an asset sees an asset-worded conflict; valuation races, already-decided proposals and outdated consent versions get their own messages instead of 'network error'; ASSET_NOT_ARCHIVED, TYPE_NOT_ALLOWED, EMPTY and CRITERIA_INCOMPLETE get specific messages; the maker-checker message no longer talks only about prices."
+problem: "errorKey in packages/api-client matched several refusals by text or by HTTP status alone: any 403 without a known code became errNeedVerified, any unmatched 409 became networkError, and some codes shared a neighbour's message (WP-0067 trace, Part C gap G5)."
+scope:
+  in:
+    - "API codes: ACCOUNT_SUSPENDED (identity/access.py caller, identity/router.py PATCH /me, with the status), COMPANY_REP_NOT_VERIFIED (asset/router.py), INVITE_NEEDS_VERIFIED_REP (company/invitations.py), RELATED_TO_ASSET (asset/admin.py, valuation/review.py), ALREADY_DECIDED and VALUATION_SUPERSEDED (valuation/review.py, valuation/router.py), CONSENT_VERSION_OUTDATED (profile/router.py); contact's empty-fields code renamed EMPTY to FIELDS_REQUIRED so EMPTY means an empty file"
+    - "packages/api-client errorKey and ErrorKey: the new codes; ASSET_NOT_ARCHIVED, TYPE_NOT_ALLOWED, EMPTY, CRITERIA_INCOMPLETE mapped to their own keys"
+    - "packages/i18n: nine new messages in English and Lao; errMakerChecker reworded to cover prices, valuations, staff roles and reference data"
+    - "Tests: client mapping rows for every new code; API tests assert ACCOUNT_SUSPENDED and CONSENT_VERSION_OUTDATED"
+    - "docs/l10n/lao-review: new and changed Lao strings queued for native review"
+  out:
+    - "UI states for LOCKED and CLOSED on the account page (the message now covers all three)"
+    - "The generic auth_error banner and mobile '404' for any load error (gap G10)"
+    - "Highlighting fields for errInvalid"
+requirements:
+  - "WP-0067 gap G5; stable error codes mapped to Lao and English messages (BPP-DEV-001 gap analysis §4.2)"
+risks:
+  - "RISK: a refusal's detail changes from a string to an object - clients match codes first; the old text is kept inside detail.detail; API tests that compare whole detail strings for these refusals: none found"
+  - "RISK: the Lao text is drafted by the agent - queued in the Lao review package for native review"
+authority:
+  risk_class: R1
+  grant: "Operator request 2026-11-30 in this session: 'Start a new Work Package for G5: map each API error code to its own Lao and English message.' Reversible: git revert."
+  protected_surfaces_touched: []
+roles:
+  proposer: "Planning Agent (this runtime), from the WP-0067 flow trace"
+  implementer: "Implementation Agent (this runtime)"
+  reviewer: "Deterministic gates: api-client mapping tests, API DB tests, workspace typecheck, i18n tests, Lao review --check"
+  verifier: "CI on the pushed revision (all five jobs)"
+  conflict_analysis: "Single runtime; CI and the operator's merge stand in for an independent ballot (R1)."
+dependencies:
+  - ref: "WP-0067 flow doc; WP-0069 (TITLE_ARCHIVED already mapped)"
+    status: MET
+budget:
+  timebox: "one round"
+  retry_limit: 2
+  circuit_breaker: "If CI fails for a reason the change cannot explain after two fixes, stop and report"
+acceptance_criteria:
+  - "Each code listed in scope maps to its own message key, proven by a client test row"
+  - "A suspended account and an outdated consent version answer with their codes (API tests)"
+  - "No refusal named in G5 falls through to networkError or errNeedVerified"
+  - "All five CI jobs green on the pushed revision"
+evidence_obligations:
+  - "Test totals for client, i18n and API DB runs; CI run id"
+  - "Closure 2026-11-30: delivered in PR #19, merged into main as e3ea2a0 (merge commit) by the operator's instruction, pinned to head b33f9c1; CI all five jobs green on b33f9c1 (run 46383154170)"
+  - "Local: API DB tests 163 passed (identity, profiles, invitations, assets, link requests, valuation, valuation review, contact, staff grants, contract); workspace typecheck clean; unit tests api-client 142, i18n 3, mobile 84, web 24 passed"
+  - "Open at closure: nine new Lao strings and the reworded maker-checker message await native review; no LOCKED or CLOSED account-page states; generic sign-in error banner (G10)"
+rollback: "git revert of the WP-0070 commit"
+completion_conditions:
+  - "Acceptance criteria pass on the pushed revision with all CI jobs green"
+invalidation_conditions:
+  - "A client found that depends on the refusal detail being a plain string for one of these refusals"
+status: DONE

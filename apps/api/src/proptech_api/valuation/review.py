@@ -163,7 +163,8 @@ def _is_open(case) -> bool:
 
 def _require_independent(conn: Connection, c: Caller, case) -> None:
     if case.asset_id in _conflicted_assets(conn, c) or case.requesting_party_id in _admin_parties(conn, c):
-        raise HTTPException(status_code=403, detail="you cannot decide on a valuation of an asset you or your company are related to")
+        raise HTTPException(status_code=403, detail={"code": "RELATED_TO_ASSET",
+                            "detail": "you cannot decide on a valuation of an asset you or your company are related to"})
 
 
 def _pending(conn: Connection, evaluation_id: uuid.UUID):
@@ -245,7 +246,7 @@ def decide(proposal_id: uuid.UUID, body: DecisionIn, c: Caller = Depends(caller)
             raise HTTPException(status_code=404, detail="proposal not found")
         case = _case(conn, p.evaluation_id, lock=True)
         if conn.execute(text("SELECT 1 FROM valuation.review_decision WHERE proposal_id = :p"), {"p": proposal_id}).first():
-            raise HTTPException(status_code=409, detail="this proposal was already decided")
+            raise HTTPException(status_code=409, detail={"code": "ALREADY_DECIDED", "detail": "this proposal was already decided"})
         if p.proposed_by_account == c.account.id:
             raise HTTPException(status_code=403, detail={"code": "MAKER_CHECKER",
                                                          "detail": "another reviewer must decide your proposal"})
@@ -315,4 +316,5 @@ def _issue(conn: Connection, case, p) -> uuid.UUID:
                 RETURNING id
             """), record).scalar_one()
     except IntegrityError:
-        raise HTTPException(status_code=409, detail="this valuation was just superseded; reload")
+        raise HTTPException(status_code=409, detail={"code": "VALUATION_SUPERSEDED",
+                                                     "detail": "this valuation was just superseded; reload"})
