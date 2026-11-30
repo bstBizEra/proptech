@@ -41,9 +41,12 @@ acceptance_criteria:
   - "All five CI jobs green on the pushed revision"
 evidence_obligations:
   - "The failed runs' evidence (screen showed coordinates and 'Locating…'; no /reference/locate in the API log); api-client test totals with the new tests failing on the old code; CI run id"
+  - "Closure 2026-11-30: delivered in PR #12 (commit 6aa31e2), merged into main as c2dd030 (merge commit) on 2026-11-30 by the operator's instruction, pinned to head 6aa31e2"
+  - "CI run 46302174753 on 6aa31e2: all five jobs green, Android emulator included; api-client 130 tests, the three new tests failing on the old code"
+  - "Android emulator job green on the next three runs that carried it: 46304316671 (main c2dd030), 46304667677 (PR #13, 4e44ca2), 46355099553 (PR #14, fe60e68). Three green runs make the flake less likely but cannot prove it gone; the invalidation condition stays watched"
 rollback: "git revert of the WP-0066 commit"
 completion_conditions:
   - "Acceptance criteria pass on the pushed revision with all CI jobs green"
 invalidation_conditions:
   - "The Android GPS step fails again with the lookup request reaching the API (a different cause)"
-status: IN_PROGRESS
+status: DONE

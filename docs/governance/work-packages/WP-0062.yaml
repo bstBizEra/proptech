@@ -64,10 +64,16 @@ acceptance_criteria:
   - "Contract drift check, Lao review --check and all five CI jobs green on the pushed revision"
 evidence_obligations:
   - "API and DB test totals per slice; e2e screenshots of the asset page (Lao and English, 1440 and 390); CI run id on the final head"
-rollback: "git revert of the WP-0062 commits; alembic downgrade of migration 0019 (drops the added columns and asset.building)"
+  - "Closure 2026-11-30: delivered in PR #7, merged into main as 586474d (merge commit) on 2026-11-29 by the operator's instruction, pinned to head 42a152b"
+  - "Commits: 62d1b28 slice 1, 2d36df7 Lao review fix, 591b70b slice 2 (migration 0019), 06e2e69 slice 3, 3dcd907 slice 4 (migration 0020), c03be89 slice 5 (migration 0021), f53d4cd review fixes, 42a152b review nits"
+  - "CI all five jobs green: 591b70b, 06e2e69, 3dcd907, c03be89, f53d4cd (run 46290834964), 42a152b (run 46292776925); 62d1b28 failed API tests on a stale Lao review file, fixed by 2d36df7"
+  - "Review: whole-branch code review of PR #7 (high) found 4 important findings and 4 nits; all fixed in f53d4cd and 42a152b, with tests"
+  - "Local: full web e2e on a production build 89/89 across runs (86 in the full run; the reference-data village tests needed the CI village fixture loaded); per-slice DB, client and e2e totals in each commit message"
+  - "Open at closure: mobile parity (site facts, buildings, archive/restore) not in scope; new Lao labels await native review; decision C6 still unconfirmed (the archive rule for open valuations works either way); main CI run 46278200721 on ef88256 (docs-only PR #6) failed one Android emulator smoke step on a 90 s GPS timeout, not related to this Work Package"
+rollback: "git revert of the WP-0062 commits; alembic downgrade to 0018 (0021 drops asset.building, 0020 the site facts columns, 0019 record_version and updated_at)"
 completion_conditions:
   - "All acceptance criteria pass on the pushed revision with all CI jobs green, and the PR is merged by the operator"
 invalidation_conditions:
   - "A tenancy decision replaces ADR-0002 before merge (new tables would need tenant_id)"
   - "BPP-DEV-001 is revised in a way that changes PROP-01 to PROP-03"
-status: IN_PROGRESS
+status: DONE
