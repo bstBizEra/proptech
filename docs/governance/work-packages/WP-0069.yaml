@@ -1,0 +1,52 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0069
+stage: 8
+objective: "A person whose deed is on an archived asset is no longer sent in a loop between 'request link' and 'register instead' (gap G3 of the WP-0067 flow doc)."
+outcome: "POST /asset-claims for a deed number whose only asset is ARCHIVED answers 409 TITLE_ARCHIVED ('contact support with your deed so a reviewer can help') instead of 404 NO_SUCH_TITLE. Web and mobile show that message in Lao and English, and the 'request link' button disappears, so the journey ends at support. The attempt still counts toward the hourly limit and is audited with archived: true."
+problem: "Link requests matched only ACTIVE assets, so an archived deed answered NO_SUCH_TITLE ('register instead'), while registration answered TITLE_ALREADY_REGISTERED and offered 'request link'. WP-0062 deliberately lets nobody join an archived asset, so matching archived assets in link requests would only create a request no reviewer could approve."
+scope:
+  in:
+    - "apps/api/src/proptech_api/asset/requests.py: request_link finds the deed's asset of any status, prefers an ACTIVE one, and answers TITLE_ARCHIVED when only an archived one exists"
+    - "packages/api-client: TITLE_ARCHIVED maps to errTitleArchived; packages/i18n: errTitleArchived in English and Lao"
+    - "contracts/openapi/openapi.json and schema.d.ts: the 404/409 responses on POST /asset-claims"
+    - "docs/l10n/lao-review: the new Lao string added for native review"
+    - "apps/api/tests/test_asset_requests_db.py: an archived deed answers TITLE_ARCHIVED, creates no request, reveals no record and is audited; registration still answers TITLE_ALREADY_REGISTERED"
+  out:
+    - "Letting people join archived assets, or reopening them on request (WP-0062 decision; a reviewer decides case by case)"
+    - "A support ticket or contact form prefilled from this screen"
+    - "The other gaps G4-G12"
+requirements:
+  - "FR-AST-02 claim path; WP-0062 archived assets refuse new relationships; WP-0067 gap G3"
+risks:
+  - "RISK: the new answer tells a prober that a number exists on an archived record - registration already reveals that the number is taken, and the hourly limit counts every attempt"
+  - "RISK: the Lao text is machine-drafted - added to the Lao review package for native review like other new strings"
+authority:
+  risk_class: R1
+  grant: "Operator request 2026-11-30 in this session: 'Start WP for G3'. Reversible: git revert."
+  protected_surfaces_touched: []
+roles:
+  proposer: "Planning Agent (this runtime), from the WP-0067 flow trace"
+  implementer: "Implementation Agent (this runtime)"
+  reviewer: "Deterministic gates: API DB tests (the new test fails on the old code), OpenAPI contract test, workspace typecheck, api-client and i18n unit tests, Lao review --check"
+  verifier: "CI on the pushed revision (all five jobs)"
+  conflict_analysis: "Single runtime; CI and the operator's merge stand in for an independent ballot (R1)."
+dependencies:
+  - ref: "WP-0019 link requests; WP-0062 archived assets"
+    status: MET
+budget:
+  timebox: "one round"
+  retry_limit: 2
+  circuit_breaker: "If CI fails for a reason the change cannot explain after two fixes, stop and report"
+acceptance_criteria:
+  - "A link request for a deed whose asset is archived answers 409 TITLE_ARCHIVED, creates no request and reveals no asset id or code"
+  - "A deed on an ACTIVE asset and an unknown number behave as before (REQUESTED; 404 NO_SUCH_TITLE)"
+  - "Web and mobile show the support message and no longer offer 'request link' after it"
+  - "All five CI jobs green on the pushed revision"
+evidence_obligations:
+  - "Test totals for API DB, contract, typecheck and client unit runs; CI run id"
+rollback: "git revert of the WP-0069 commit"
+completion_conditions:
+  - "Acceptance criteria pass on the pushed revision with all CI jobs green"
+invalidation_conditions:
+  - "The operator decides archived assets may take new relationships (then match them instead)"
+status: IN_PROGRESS

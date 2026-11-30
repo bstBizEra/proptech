@@ -10022,6 +10022,12 @@
             },
             "description": "Successful Response"
           },
+          "404": {
+            "description": "NO_SUCH_TITLE"
+          },
+          "409": {
+            "description": "TITLE_ARCHIVED or ALREADY_LINKED"
+          },
           "422": {
             "content": {
               "application/json": {

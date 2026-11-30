@@ -4752,6 +4752,20 @@ export interface operations {
                     "application/json": components["schemas"]["ClaimRequest"];
                 };
             };
+            /** @description NO_SUCH_TITLE */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description TITLE_ARCHIVED or ALREADY_LINKED */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
             /** @description Validation Error */
             422: {
                 headers: {

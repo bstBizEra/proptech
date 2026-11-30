@@ -532,6 +532,7 @@ app:req_VERIFIED,app,mobile AssetRequestsScreen (as req_…); web /assets/reques
 app:req_REJECTED,app,mobile AssetRequestsScreen (as req_…); web /assets/requests (as req_…),Not accepted,ບໍ່ໄດ້ຮັບການອະນຸມັດ,,,,,,
 app:req_ENDED,app,mobile AssetRequestsScreen (as req_…); web /assets/requests (as req_…),Withdrawn,ຖອນແລ້ວ,,,,,,
 app:errNoSuchTitle,app,error message after a failed request (any screen),No deed with this number is registered on BizProp+. Register the asset instead.,ບໍ່ມີໃບຕາດິນເລກນີ້ໃນ BizProp+. ກະລຸນາລົງທະບຽນຊັບສິນແທນ.,,deed; asset,Latin text: BizProp,,,
+app:errTitleArchived,app,error message after a failed request (any screen),This deed is on an archived record on BizProp+. Contact support with your deed so a reviewer can help.,ໃບຕາດິນນີ້ຢູ່ໃນບັນທຶກທີ່ເກັບໄວ້ແລ້ວໃນ BizProp+. ກະລຸນາຕິດຕໍ່ຝ່າຍບໍລິການພ້ອມໃບຕາດິນ ເພື່ອໃຫ້ຜູ້ກວດສອບຊ່ວຍ.,,deed,Latin text: BizProp,,,
 app:errAlreadyLinked,app,error message after a failed request (any screen),You already have a request or a link for this deed.,ທ່ານມີຄຳຂໍ ຫຼື ການເຊື່ອມໂຍງກັບໃບຕາດິນນີ້ແລ້ວ.,,deed,,,,
 app:queueAssetRequests,app,web AdminAssetClaims,Requests to join a registered asset,ຄຳຂໍເຂົ້າຮ່ວມຊັບສິນທີ່ລົງທະບຽນແລ້ວ,,asset,,,,
 app:originRequest,app,web AdminAssetClaims,Request on an existing asset,ຄຳຂໍຕໍ່ຊັບສິນທີ່ມີຢູ່ແລ້ວ,,asset,,,,
