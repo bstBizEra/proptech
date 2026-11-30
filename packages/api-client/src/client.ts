@@ -109,7 +109,7 @@ export type ErrorKey =
   | "errTooMany" | "errInvalidCode" | "errAlreadyMember" | "errConflictOfInterest" | "errStale"
   | "invitationOnlyVerified" | "networkError" | "signInRequired"
   | "errUnsupportedFile" | "errFileTooLarge" | "errMalware" | "errNotScanned" | "errNotCitable" | "errStorage" | "errTimeout"
-  | "errTitleTaken" | "errInvalidLtd" | "errTitleLocked" | "errOwnershipNeedsDocument" | "errNoSuchTitle"
+  | "errTitleTaken" | "errInvalidLtd" | "errTitleLocked" | "errOwnershipNeedsDocument" | "errNoSuchTitle" | "errTitleArchived"
   | "errAlreadyLinked" | "errNotEligible" | "errMakerChecker" | "errPriceNeedsDocument" | "errListingNotRedacted"
   | "errProposalPending" | "errReviewNeedsDocument" | "errBuildingValueMismatch" | "errCaseClosed"
   | "errSelfGrant" | "errGrantOpen" | "errAccountNotReady"
@@ -138,6 +138,7 @@ export function errorKey(status: number | undefined, data: unknown): ErrorKey {
   if (code === "TITLE_LOCKED") return "errTitleLocked";
   if (code === "OWNERSHIP_NEEDS_DOCUMENTS") return "errOwnershipNeedsDocument";
   if (code === "NO_SUCH_TITLE") return "errNoSuchTitle";
+  if (code === "TITLE_ARCHIVED") return "errTitleArchived";
   if (code === "ALREADY_LINKED") return "errAlreadyLinked";
   if (code === "NOT_ELIGIBLE") return "errNotEligible";
   if (code === "MAKER_CHECKER") return "errMakerChecker";

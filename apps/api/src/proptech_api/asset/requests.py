@@ -30,6 +30,10 @@ router = APIRouter(prefix="/api/v1", tags=["asset-requests"])
 
 REQUESTS_PER_HOUR = 5
 NO_SUCH_TITLE = {"code": "NO_SUCH_TITLE", "detail": "No deed with this number is registered on BizProp+; register the asset instead."}
+# WP-0069 (gap G3): the deed is on an archived asset, which nobody may join (WP-0062) and which registration refuses
+# as a duplicate; a reviewer has to sort it out, so the answer ends at support instead of sending the person back.
+TITLE_ARCHIVED = {"code": "TITLE_ARCHIVED", "detail": "This deed is on an archived record on BizProp+; contact support "
+                  "with your deed so a reviewer can help."}
 
 
 class ClaimRequestIn(Strict):
@@ -69,7 +73,8 @@ def _my_requests(conn: Connection, account_id: uuid.UUID, only: uuid.UUID | None
                          asset_id=r.asset_id if r.status == "VERIFIED" else None) for r in rows]
 
 
-@router.post("/asset-claims", response_model=ClaimRequest, status_code=201)
+@router.post("/asset-claims", response_model=ClaimRequest, status_code=201,
+             responses={404: {"description": "NO_SUCH_TITLE"}, 409: {"description": "TITLE_ARCHIVED or ALREADY_LINKED"}})
 def request_link(body: ClaimRequestIn, c: Caller = Depends(caller), conn: Connection = Depends(get_connection)):
     if c.account.status != "ACTIVE":
         raise HTTPException(status_code=403, detail="verify your email or phone before requesting access to an asset")
@@ -83,15 +88,19 @@ def request_link(body: ClaimRequestIn, c: Caller = Depends(caller), conn: Connec
                               {"a": c.account.id}).scalar()
         if recent >= REQUESTS_PER_HOUR:
             raise HTTPException(status_code=429, detail="too many requests; try again later")
-        asset_id = conn.execute(text("""
-            SELECT ap.asset_id FROM registry.land_title t
+        match = conn.execute(text("""
+            SELECT ap.asset_id, x.status FROM registry.land_title t
             JOIN asset.asset_parcel ap ON ap.parcel_id = t.parcel_id AND ap.relationship = 'PRIMARY' AND ap.effective_to IS NULL
-            JOIN asset.asset x ON x.id = ap.asset_id AND x.status = 'ACTIVE'
-            WHERE t.ltd_number = :l AND t.record_status = 'CURRENT' ORDER BY x.created_at LIMIT 1
-        """), {"l": ltd}).scalar()
-        c.audit(conn, "ASSET_LINK_REQUESTED", "asset", asset_id,
+            JOIN asset.asset x ON x.id = ap.asset_id
+            WHERE t.ltd_number = :l AND t.record_status = 'CURRENT' ORDER BY x.status = 'ACTIVE' DESC, x.created_at LIMIT 1
+        """), {"l": ltd}).first()
+        archived = match is not None and match.status != "ACTIVE"
+        asset_id = match.asset_id if match and not archived else None
+        c.audit(conn, "ASSET_LINK_REQUESTED", "asset", match.asset_id if match else None,
                 after={"ltd_number": ltd, "party_id": str(body.holder_party_id), "role": body.my_role,
-                       "matched": asset_id is not None})
+                       "matched": asset_id is not None, "archived": archived})
+    if archived:
+        raise HTTPException(status_code=409, detail=TITLE_ARCHIVED)
     if asset_id is None:
         raise HTTPException(status_code=404, detail=NO_SUCH_TITLE)
     with transaction(conn):
