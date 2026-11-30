@@ -326,7 +326,8 @@ def request_valuation(asset_id: uuid.UUID, body: EvaluationIn, c: Caller = Depen
                     RETURNING id
                 """), record).scalar_one()
         except IntegrityError:
-            raise HTTPException(status_code=409, detail="another valuation of this asset was just issued; reload and retry")
+            raise HTTPException(status_code=409, detail={"code": "VALUATION_SUPERSEDED",
+                                "detail": "another valuation of this asset was just issued; reload and retry"})
         c.audit(conn, "VALUATION_REQUESTED", "evaluation", eid,
                 after={"asset_id": str(asset_id), "party_id": str(body.party_id), "outcome": record["outcome"],
                        "review_reason": review_reason, "result_digest": record["result_digest"]})

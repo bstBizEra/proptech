@@ -97,7 +97,8 @@ def decide_claim(claim_id: uuid.UUID, body: ClaimDecisionIn, c: Caller = Depends
             raise HTTPException(status_code=404, detail="claim not found")
         # Own claim or request (any status, incl. REQUESTED), or any asset the admin is related to.
         if row.party_id in _admin_parties(conn, c) or row.asset_id in _conflicted_assets(conn, c):
-            raise HTTPException(status_code=403, detail="you cannot decide on an asset you or your company are related to")
+            raise HTTPException(status_code=403, detail={"code": "RELATED_TO_ASSET",
+                                "detail": "you cannot decide on an asset you or your company are related to"})
         new_status = TRANSITIONS.get((row.status, body.decision))
         if new_status is None:
             raise HTTPException(status_code=409, detail=f"cannot {body.decision.lower()} a {row.status.lower()} claim")

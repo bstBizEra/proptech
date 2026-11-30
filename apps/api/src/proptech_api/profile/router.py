@@ -38,7 +38,8 @@ def consents(c: Caller = Depends(caller), conn: Connection = Depends(get_connect
 def accept_consent(body: s.ConsentIn, c: Caller = Depends(caller),
                    conn: Connection = Depends(get_connection)) -> Response:
     if CURRENT_DOCUMENTS[body.document] != body.version:
-        raise HTTPException(status_code=409, detail="not the current document version")
+        raise HTTPException(status_code=409, detail={"code": "CONSENT_VERSION_OUTDATED",
+                                                     "detail": "not the current document version"})
     with transaction(conn):
         inserted = conn.execute(text("""
             INSERT INTO customer.consent (account_id, document, document_version)

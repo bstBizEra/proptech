@@ -90,7 +90,8 @@ def _require_holder(conn: Connection, c: Caller, holder: uuid.UUID) -> None:
     if mandate is None:
         raise HTTPException(status_code=404, detail="party not found")
     if mandate != "VERIFIED":
-        raise HTTPException(status_code=403, detail="registering a company asset needs a verified representative")
+        raise HTTPException(status_code=403, detail={"code": "COMPANY_REP_NOT_VERIFIED",
+                            "detail": "registering a company asset needs a verified representative"})
 
 
 def related_asset_ids(conn: Connection, account_id: uuid.UUID) -> list[uuid.UUID]:

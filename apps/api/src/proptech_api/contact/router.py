@@ -98,7 +98,7 @@ def send_enquiry(body: EnquiryIn, request: Request, conn: Connection = Depends(g
         return EnquiryReceived()    # a bot filled the hidden field: accept quietly, keep nothing
     name, reach, message = body.name.strip(), body.reach.strip(), body.message.strip()
     if not name or len(reach) < 3 or len(message) < 10:
-        raise HTTPException(status_code=422, detail={"code": "EMPTY", "detail": "name, reach and message are required"})
+        raise HTTPException(status_code=422, detail={"code": "FIELDS_REQUIRED", "detail": "name, reach and message are required"})
     if not _allow_source(_source(request)):
         raise HTTPException(status_code=429, detail={"code": "TOO_MANY", "detail": "too many messages; try again later"})
     with transaction(conn):
