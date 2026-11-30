@@ -47,9 +47,11 @@ evidence_obligations:
   - "check.sh: main P1, P2, P3 PASS (1,192 distinct states); old P1, P2, P3 VIOLATED; the lock alone (UniqueLivePerParty FALSE) -> P3 VIOLATED; exit 0"
   - "Fresh migrated database: asset, link-request, valuation, valuation-review, DB-pool, race, OpenAPI contract, CI-suite, governance and WP-admission tests: 192 passed, exit 0"
   - "Dev database before the change: 44 live rows, 0 party and asset pairs with more than one"
+  - "Closure 2026-11-30: delivered in PR #26, merged into main as 4928517 (merge commit) by the operator's instruction, pinned to head f719edd; CI all five jobs green on f719edd (run 46462883797), including the migration upgrade-downgrade-upgrade in the database job"
+  - "Open at closure: a live PostgreSQL test for finding P2 (WP-0076)"
 rollback: "git revert of the WP-0074 commits and alembic downgrade 0021"
 completion_conditions:
   - "Acceptance criteria pass on the pushed revision with all CI jobs green"
 invalidation_conditions:
   - "The product decides one party may hold several live roles on one asset (then restore the per-role index)"
-status: IN_PROGRESS
+status: DONE
