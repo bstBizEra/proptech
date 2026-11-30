@@ -24,6 +24,11 @@
 # merged in (1c057a0, run 46481956285) one Web E2E sign-in test timed out while its browser context was being set
 # up; every other recent run, on main and other branches, was green. Benefit of round 5: the cached terrain stays
 # for real visitors. Expected outcome: automated browsers get the final frame, as reduced motion does.
+# Change note (2026-12-01, round 7) - reason: the operator chose to get CI's still frame through the standard
+# reduced-motion preference (Playwright reducedMotion: 'reduce') instead of detecting navigator.webdriver in the
+# page. Benefit of round 6: it proved the still frame fixes CI's cost. Expected outcome: the page responds only to
+# prefers-reduced-motion, CI asks for it, and E2E time returns near main's (4.3 min in run 46482148092, against
+# 11.3 min in run 46481956285).
 id: WP-0063
 stage: 8
 objective: "The BizProp+ sign-in page carries the landing hero's topographic contour animation as its background and presents the platform services, without hurting the sign-in form, Lao text or accessibility."
@@ -41,6 +46,7 @@ scope:
     - "Round 4 (impeccable polish) - side layout breakpoint 1180 -> 1280 px (at 1200 px the list started at x = -24, off screen); list heading styled as a sentence-case heading instead of an uppercase eyebrow (DESIGN.md bans eyebrow labels); Coming badge neutral instead of gold (Gold Is Jewellery Rule); list entrance animation removed (one authored moment: the map story); canvas brand, brand-ink and gold read from the theme tokens; the phone story map redraws once Montserrat loads"
     - "Round 5 (CI performance) - login-terrain.js: from 5.2 s the terrain layer is drawn once into a bitmap and only moved by the camera; the parcel clearing (6-7 s) draws live, then caches again; the veils' blur is computed once per layout; the terrain morph rebuilds in 30 steps instead of every frame; playback draws at most 30 frames a second"
     - "Round 6 (CI) - login-terrain.js: when navigator.webdriver is true (automated browsers such as CI's Playwright) the story shows its final frame at once, as under reduced motion; visitors' browsers are unchanged"
+    - "Round 7 (operator decision) - login-terrain.js drops the navigator.webdriver check and responds only to prefers-reduced-motion; apps/web/playwright.config.ts sets reducedMotion: 'reduce' for every project, so CI's E2E gets the final frame the way a motion-sensitive visitor does"
   out:
     - "Overriding Keycloak FTL templates (the list is added by the script, so Keycloak upgrades keep the stock templates)"
     - "A shared module between the web app and the theme: HeroTerrain.tsx and login-terrain.js are kept in step by hand"
@@ -58,6 +64,7 @@ risks:
   - "DECISION (operator, 2026-11-30): the full 14 s story replays on every sign-in, a deliberate exception to the DESIGN.md guidance against animating screens used dozens of times a day; playing it only on a browser's first visit was offered and declined. Reduced motion still shows the final frame at once."
   - "RISK (round 5): sign-in under slow rendering - Web E2E failed on 0369278 with two sign-in timeouts after durations rose to 17 min; drawing cost cut about 3x (14 s of frames, 1280x720, local: 6.0 s -> 2.0 s; acts 17.3 -> 2.2 ms a frame) plus the 30 fps cap; the 3.5-5.2 s stretch (labels fading in) still draws live at about 17 ms a frame locally"
   - "RISK (round 6): E2E no longer plays the acts - automated runs see only the final frame (the script still runs and draws once, so script errors still surface); the acts are checked by hand in a normal browser"
+  - "RISK (round 7): any other automation that does not ask for reduced motion (for example a manual Playwright script) plays the full story again and pays its cost under software rendering"
 authority:
   risk_class: R1
   grant: "Operator request 2026-11-30 (this session): extract the hero background animation and redesign it as the login background presenting the platform services; operator chose a new branch and Work Package for the commit. Reversible: git revert."
@@ -95,6 +102,7 @@ evidence_obligations:
   - "Open at closure: merge is the operator's; reduced motion not exercised live (final-frame path unchanged since round 1); wide but short windows can still push the side list past the window bottom; the terrain code and journey copy are hand-kept copies of HeroTerrain.tsx and packages/i18n"
   - "Reopened 2026-11-30: Web E2E failed on 0369278 (run 46300369040; admin-assets 'two customers register deeds that share a barcode' and auth 'five wrong passwords lock the account' timed out); Web E2E on this branch took 10, 14, 14, 13 and 17 min against 6-10 min elsewhere. After round 5: frames at 5.0 s (live) and 5.6 s (cached) match, final frames at 1280x720 and 375x812 unchanged, no console errors. Closure waits for all five CI jobs green on the new head"
   - "Round 6: after main was merged in (1c057a0), Web E2E failed in run 46481956285: 88 passed, 1 failed (mobile-web login-language 'sign-in opens in English', test timeout of 60 s while setting up the browser context). Local check after the fix: headless Chrome under Playwright (navigator.webdriver true) at 1280x720 shows the final frame with 4 steps lit 0.3 s after load, no console errors"
+  - "Round 7: the 1c057a0 run's suite took 11.3 min against main's 4.3 min (run 46482148092); on mobile-web the sign-in tests took 6.2-22.8 s against 0.5-1.0 s on main. Evidence for this round: the Web E2E duration and result on the pushed revision"
 rollback: "git revert of the WP-0063 commit"
 completion_conditions:
   - "Acceptance criteria pass on the pushed revision with all CI jobs green"
