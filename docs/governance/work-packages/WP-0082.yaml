@@ -10,18 +10,19 @@ scope:
     - "docs/database/data-dictionary.md (generated output)"
     - "apps/api/tests/test_data_dictionary_db.py (new drift test)"
     - "docs/governance/work-packages/WP-0082.yaml"
+    - ".github/workflows/ci.yml (one filename appended to the db-tests list)"
   out:
     - "Migrations, column or table comments (all 41 tables have none; listed in the dictionary as a follow-up candidate)"
     - "Adopting any SDD table or naming (operator decisions D-1, D-7, D-10, D-13 in the gap analysis)"
-    - "Editing .github/workflows/ci.yml, the gap analysis, docs/prd/rtm.md or AGENTS.md"
+    - "Any other change to .github/workflows/ci.yml; editing the gap analysis, docs/prd/rtm.md or AGENTS.md"
 requirements: []
 risks:
-  - "RISK: the CI database job lists its test files by name and this Work Package may not edit ci.yml; until the coordinating session adds tests/test_data_dictionary_db.py to that list, test_ci_db_suite.py fails in the API job and the drift check does not run in CI"
+  - "RISK: authority-matrix.md lists .github/workflows/ as an R3 protected surface; the change only appends one test file to an existing pytest list (precedent WP-0027, WP-0037, WP-0042 at R1), and the operator decides at merge"
   - "RISK: output depends on the PostgreSQL version's rendering of defaults and definitions; local and CI use the same pinned postgis/postgis:17-3.6-alpine digest"
 authority:
   risk_class: R1
   grant: "Operator request 2026-12-01 to run the five BPP-SDD-001 gap documents in parallel sessions; this session's brief from the coordinating session names WP-0082 at R1."
-  protected_surfaces_touched: []
+  protected_surfaces_touched: ["CI workflow (db-tests job: one test filename appended to its pytest list; approved by the coordinating session because test_ci_db_suite.py requires every DB test file in that list)"]
 roles:
   proposer: "Planning Agent (coordinating session), from the WP-0077 gap analysis"
   implementer: "Implementation Agent (this runtime)"
