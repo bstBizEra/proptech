@@ -145,6 +145,8 @@ def _require_subject(conn: Connection, c: Caller, subject_type: str, subject_id:
 
 
 @router.post("/documents", response_model=Document, status_code=201,
+             responses={429: {"description": "Too many requests: uploads per account; try again later"},
+                        503: {"description": "Document storage is unavailable or not configured, or SERVICE_BUSY"}},
              openapi_extra={"requestBody": {"required": True, "content": {
                  "application/octet-stream": {"schema": {"type": "string", "format": "binary"}}}}})
 async def upload_document(

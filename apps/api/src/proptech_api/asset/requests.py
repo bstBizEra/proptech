@@ -76,7 +76,8 @@ def _my_requests(conn: Connection, account_id: uuid.UUID, only: uuid.UUID | None
 
 
 @router.post("/asset-claims", response_model=ClaimRequest, status_code=201,
-             responses={404: {"description": "NO_SUCH_TITLE"}, 409: {"description": "TITLE_ARCHIVED or ALREADY_LINKED"}})
+             responses={404: {"description": "NO_SUCH_TITLE"}, 409: {"description": "TITLE_ARCHIVED or ALREADY_LINKED"},
+                        429: {"description": "Too many requests: link requests per account; try again later"}})
 def request_link(body: ClaimRequestIn, c: Caller = Depends(caller), conn: Connection = Depends(get_connection)):
     if c.account.status != "ACTIVE":
         raise HTTPException(status_code=403, detail="verify your email or phone before requesting access to an asset")

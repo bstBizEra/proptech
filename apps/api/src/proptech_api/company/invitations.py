@@ -90,7 +90,8 @@ def _require_verified_member(conn: Connection, c: Caller, org_id: uuid.UUID) -> 
     return mandate
 
 
-@router.post("/organizations/{org_id}/invitations", response_model=InvitationCreated, status_code=201)
+@router.post("/organizations/{org_id}/invitations", response_model=InvitationCreated, status_code=201,
+             responses={429: {"description": "Too many requests: open invitations per organization; try again later"}})
 def create_invitation(org_id: uuid.UUID, body: InvitationIn, c: Caller = Depends(caller),
                       conn: Connection = Depends(get_connection)) -> InvitationCreated:
     with transaction(conn):
@@ -144,7 +145,8 @@ def revoke_invitation(org_id: uuid.UUID, invitation_id: uuid.UUID, c: Caller = D
     return Response(status_code=204)
 
 
-@router.post("/invitations/accept", response_model=s.OrganizationSummary)
+@router.post("/invitations/accept", response_model=s.OrganizationSummary,
+             responses={429: {"description": "Too many requests: invalid invitation codes; try again later"}})
 def accept_invitation(body: AcceptIn, c: Caller = Depends(caller), conn: Connection = Depends(get_connection)):
     failed = False
     with transaction(conn):

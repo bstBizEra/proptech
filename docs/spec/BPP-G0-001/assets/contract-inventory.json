@@ -1,0 +1,748 @@
+[
+  {
+    "id": "SDD-01",
+    "method": "GET",
+    "path": "/me/workspaces",
+    "authority": "membership.read",
+    "description": "active memberships only",
+    "source": "SDD-11",
+    "status": "proposed"
+  },
+  {
+    "id": "SDD-02",
+    "method": "POST",
+    "path": "/workspaces",
+    "authority": "workspace.create",
+    "description": "bootstrap owner and roles atomically",
+    "source": "SDD-11",
+    "status": "proposed"
+  },
+  {
+    "id": "SDD-03",
+    "method": "POST",
+    "path": "/workspaces/{id}/invitations",
+    "authority": "membership.manage",
+    "description": "expiry and role ceiling",
+    "source": "SDD-11",
+    "status": "proposed"
+  },
+  {
+    "id": "SDD-04",
+    "method": "GET",
+    "path": "/properties",
+    "authority": "property.read",
+    "description": "scoped filters and cursor",
+    "source": "SDD-11",
+    "status": "proposed"
+  },
+  {
+    "id": "SDD-05",
+    "method": "POST",
+    "path": "/properties",
+    "authority": "property.create",
+    "description": "draft record",
+    "source": "SDD-11",
+    "status": "proposed"
+  },
+  {
+    "id": "SDD-06",
+    "method": "GET",
+    "path": "/properties/{id}",
+    "authority": "property.read",
+    "description": "field-filtered Property 360",
+    "source": "SDD-11",
+    "status": "proposed"
+  },
+  {
+    "id": "SDD-07",
+    "method": "PATCH",
+    "path": "/properties/{id}",
+    "authority": "property.edit",
+    "description": "If-Match required",
+    "source": "SDD-11",
+    "status": "proposed"
+  },
+  {
+    "id": "SDD-08",
+    "method": "POST",
+    "path": "/properties/{id}/archive",
+    "authority": "property.archive",
+    "description": "state transition",
+    "source": "SDD-11",
+    "status": "proposed"
+  },
+  {
+    "id": "SDD-09",
+    "method": "POST",
+    "path": "/properties/{id}/buildings",
+    "authority": "property.edit",
+    "description": "positive dimensions",
+    "source": "SDD-11",
+    "status": "proposed"
+  },
+  {
+    "id": "SDD-10",
+    "method": "PUT",
+    "path": "/properties/{id}/geometry",
+    "authority": "geometry.edit",
+    "description": "versioned WGS84",
+    "source": "SDD-11",
+    "status": "proposed"
+  },
+  {
+    "id": "SDD-11",
+    "method": "GET",
+    "path": "/admin-units",
+    "authority": "reference.read",
+    "description": "versioned administrative data",
+    "source": "SDD-11",
+    "status": "proposed"
+  },
+  {
+    "id": "SDD-12",
+    "method": "GET",
+    "path": "/offices",
+    "authority": "reference.read",
+    "description": "source and verification",
+    "source": "SDD-11",
+    "status": "proposed"
+  },
+  {
+    "id": "SDD-13",
+    "method": "GET",
+    "path": "/pois",
+    "authority": "property.read",
+    "description": "scoped radius search",
+    "source": "SDD-11",
+    "status": "proposed"
+  },
+  {
+    "id": "SDD-14",
+    "method": "POST",
+    "path": "/pois",
+    "authority": "poi.edit",
+    "description": "private default",
+    "source": "SDD-11",
+    "status": "proposed"
+  },
+  {
+    "id": "SDD-15",
+    "method": "POST",
+    "path": "/properties/{id}/documents",
+    "authority": "document.upload",
+    "description": "quarantine upload slot",
+    "source": "SDD-11",
+    "status": "proposed"
+  },
+  {
+    "id": "SDD-16",
+    "method": "POST",
+    "path": "/documents/{id}/versions",
+    "authority": "document.upload",
+    "description": "new immutable content",
+    "source": "SDD-11",
+    "status": "proposed"
+  },
+  {
+    "id": "SDD-17",
+    "method": "GET",
+    "path": "/documents/{id}/versions/{version}/download",
+    "authority": "document.original.read",
+    "description": "clean and scoped only",
+    "source": "SDD-11",
+    "status": "proposed"
+  },
+  {
+    "id": "SDD-18",
+    "method": "POST",
+    "path": "/documents/{id}/fields/review",
+    "authority": "document.review",
+    "description": "review metadata",
+    "source": "SDD-11",
+    "status": "proposed"
+  },
+  {
+    "id": "SDD-19",
+    "method": "GET",
+    "path": "/properties/{id}/tax-obligations",
+    "authority": "tax.read",
+    "description": "obligations and balances",
+    "source": "SDD-11",
+    "status": "proposed"
+  },
+  {
+    "id": "SDD-20",
+    "method": "POST",
+    "path": "/properties/{id}/tax-obligations",
+    "authority": "tax.entry.record",
+    "description": "manual assessed amount",
+    "source": "SDD-11",
+    "status": "proposed"
+  },
+  {
+    "id": "SDD-21",
+    "method": "POST",
+    "path": "/tax-obligations/{id}/entries",
+    "authority": "tax.entry.record",
+    "description": "idempotent ledger entry",
+    "source": "SDD-11",
+    "status": "proposed"
+  },
+  {
+    "id": "SDD-22",
+    "method": "POST",
+    "path": "/tax-entries/{id}/accept",
+    "authority": "tax.entry.approve",
+    "description": "review and reconcile",
+    "source": "SDD-11",
+    "status": "proposed"
+  },
+  {
+    "id": "SDD-23",
+    "method": "POST",
+    "path": "/properties/{id}/shares",
+    "authority": "share.draft",
+    "description": "audience and allowlist",
+    "source": "SDD-11",
+    "status": "proposed"
+  },
+  {
+    "id": "SDD-24",
+    "method": "POST",
+    "path": "/shares/{id}/publish",
+    "authority": "share.publish",
+    "description": "freeze approved projection",
+    "source": "SDD-11",
+    "status": "proposed"
+  },
+  {
+    "id": "SDD-25",
+    "method": "POST",
+    "path": "/shares/{id}/revoke",
+    "authority": "share.revoke",
+    "description": "disable online access",
+    "source": "SDD-11",
+    "status": "proposed"
+  },
+  {
+    "id": "SDD-26",
+    "method": "GET",
+    "path": "/public/shares/{token}",
+    "authority": "public projection",
+    "description": "token/audience/expiry check",
+    "source": "SDD-11",
+    "status": "proposed"
+  },
+  {
+    "id": "SDD-27",
+    "method": "POST",
+    "path": "/shares/{id}/exports",
+    "authority": "export.pdf",
+    "description": "snapshot-based PDF job",
+    "source": "SDD-11",
+    "status": "proposed"
+  },
+  {
+    "id": "SDD-28",
+    "method": "GET",
+    "path": "/exports/{id}",
+    "authority": "export.pdf",
+    "description": "authorized job and download",
+    "source": "SDD-11",
+    "status": "proposed"
+  },
+  {
+    "id": "SDD-29",
+    "method": "POST",
+    "path": "/properties/{id}/price-observations",
+    "authority": "price.observe",
+    "description": "owner estimate optional P1",
+    "source": "SDD-11",
+    "status": "proposed"
+  },
+  {
+    "id": "SDD-30",
+    "method": "POST",
+    "path": "/governance/policies",
+    "authority": "policy.draft",
+    "description": "versioned policy",
+    "source": "SDD-11",
+    "status": "proposed"
+  },
+  {
+    "id": "SDD-31",
+    "method": "POST",
+    "path": "/governance/policies/{id}/approve",
+    "authority": "policy.approve",
+    "description": "review rights",
+    "source": "SDD-11",
+    "status": "proposed"
+  },
+  {
+    "id": "SDD-32",
+    "method": "POST",
+    "path": "/governance/contributions",
+    "authority": "contribution.request",
+    "description": "purpose-scoped request",
+    "source": "SDD-11",
+    "status": "proposed"
+  },
+  {
+    "id": "SDD-33",
+    "method": "POST",
+    "path": "/governance/contributions/{id}/withdraw",
+    "authority": "contribution.withdraw",
+    "description": "withdraw and impact review",
+    "source": "SDD-11",
+    "status": "proposed"
+  },
+  {
+    "id": "SDD-34",
+    "method": "GET",
+    "path": "/audit-events",
+    "authority": "audit.read",
+    "description": "safe metadata only",
+    "source": "SDD-11",
+    "status": "proposed"
+  },
+  {
+    "id": "GAP-01",
+    "module": "M01",
+    "method": "GET",
+    "path": "/me/capabilities",
+    "authority": "membership.read (action-specific, see rules)",
+    "description": "none -> workspace_id, actions[], scope summary, policy_version",
+    "source": "MOD/API_GAP_RESOLUTIONS",
+    "status": "blocked_pending_contract_approval"
+  },
+  {
+    "id": "GAP-02",
+    "module": "M02",
+    "method": "POST",
+    "path": "/invitations/accept",
+    "authority": "workspace.create,membership.manage,membership.read (action-specific, see rules)",
+    "description": "invite token -> membership_id, status; recipient identity from verified session",
+    "source": "MOD/API_GAP_RESOLUTIONS",
+    "status": "blocked_pending_contract_approval"
+  },
+  {
+    "id": "GAP-03",
+    "module": "M02",
+    "method": "GET",
+    "path": "/workspaces/{id}/members",
+    "authority": "workspace.create,membership.manage,membership.read (action-specific, see rules)",
+    "description": "cursor -> members[] with scoped safe identity labels",
+    "source": "MOD/API_GAP_RESOLUTIONS",
+    "status": "blocked_pending_contract_approval"
+  },
+  {
+    "id": "GAP-04",
+    "module": "M02",
+    "method": "POST",
+    "path": "/memberships/{id}/revoke",
+    "authority": "workspace.create,membership.manage,membership.read (action-specific, see rules)",
+    "description": "reason, version -> revoked membership status",
+    "source": "MOD/API_GAP_RESOLUTIONS",
+    "status": "blocked_pending_contract_approval"
+  },
+  {
+    "id": "GAP-05",
+    "module": "M03",
+    "method": "GET",
+    "path": "/roles",
+    "authority": "roles.manage,membership.manage (action-specific, see rules)",
+    "description": "cursor -> roles[]",
+    "source": "MOD/API_GAP_RESOLUTIONS",
+    "status": "blocked_pending_contract_approval"
+  },
+  {
+    "id": "GAP-06",
+    "module": "M03",
+    "method": "POST",
+    "path": "/roles",
+    "authority": "roles.manage,membership.manage (action-specific, see rules)",
+    "description": "name -> role_id, version",
+    "source": "MOD/API_GAP_RESOLUTIONS",
+    "status": "blocked_pending_contract_approval"
+  },
+  {
+    "id": "GAP-07",
+    "module": "M03",
+    "method": "PUT",
+    "path": "/roles/{id}/permissions",
+    "authority": "roles.manage,membership.manage (action-specific, see rules)",
+    "description": "permissions[{code,effect}], version -> role version",
+    "source": "MOD/API_GAP_RESOLUTIONS",
+    "status": "blocked_pending_contract_approval"
+  },
+  {
+    "id": "GAP-08",
+    "module": "M03",
+    "method": "POST",
+    "path": "/role-grants",
+    "authority": "roles.manage,membership.manage (action-specific, see rules)",
+    "description": "membership_id, role_id, scope_type, property_id?, valid_from, valid_to -> grant_id",
+    "source": "MOD/API_GAP_RESOLUTIONS",
+    "status": "blocked_pending_contract_approval"
+  },
+  {
+    "id": "GAP-09",
+    "module": "M03",
+    "method": "POST",
+    "path": "/role-grants/{id}/revoke",
+    "authority": "roles.manage,membership.manage (action-specific, see rules)",
+    "description": "reason -> revoked grant status",
+    "source": "MOD/API_GAP_RESOLUTIONS",
+    "status": "blocked_pending_contract_approval"
+  },
+  {
+    "id": "GAP-10",
+    "module": "M04",
+    "method": "POST",
+    "path": "/properties/{id}/activate",
+    "authority": "property.read,property.create,property.edit,property.archive (action-specific, see rules)",
+    "description": "version -> active property version",
+    "source": "MOD/API_GAP_RESOLUTIONS",
+    "status": "blocked_pending_contract_approval"
+  },
+  {
+    "id": "GAP-11",
+    "module": "M04",
+    "method": "GET",
+    "path": "/properties/{id}/interests",
+    "authority": "property.read,property.create,property.edit,property.archive (action-specific, see rules)",
+    "description": "cursor -> scoped interests[]",
+    "source": "MOD/API_GAP_RESOLUTIONS",
+    "status": "blocked_pending_contract_approval"
+  },
+  {
+    "id": "GAP-12",
+    "module": "M04",
+    "method": "POST",
+    "path": "/properties/{id}/interests",
+    "authority": "property.read,property.create,property.edit,property.archive (action-specific, see rules)",
+    "description": "party_id, kind, valid_from, valid_to, evidence_ref -> interest_id",
+    "source": "MOD/API_GAP_RESOLUTIONS",
+    "status": "blocked_pending_contract_approval"
+  },
+  {
+    "id": "GAP-13",
+    "module": "M04",
+    "method": "POST",
+    "path": "/registry/matches/{id}/review",
+    "authority": "property.read,property.create,property.edit,property.archive (action-specific, see rules)",
+    "description": "decision, evidence_ref, reason -> link state (restricted broker)",
+    "source": "MOD/API_GAP_RESOLUTIONS",
+    "status": "blocked_pending_contract_approval"
+  },
+  {
+    "id": "GAP-14",
+    "module": "M05",
+    "method": "GET",
+    "path": "/workspace/dashboard",
+    "authority": "property.read (plus per-tab permissions) (action-specific, see rules)",
+    "description": "filters -> scoped totals, as_of, currency-separated values",
+    "source": "MOD/API_GAP_RESOLUTIONS",
+    "status": "blocked_pending_contract_approval"
+  },
+  {
+    "id": "GAP-15",
+    "module": "M06",
+    "method": "POST",
+    "path": "/documents/{id}/versions/{version}/complete",
+    "authority": "document.upload,document.original.read,document.review (action-specific, see rules)",
+    "description": "checksum, size_bytes -> scan job state",
+    "source": "MOD/API_GAP_RESOLUTIONS",
+    "status": "blocked_pending_contract_approval"
+  },
+  {
+    "id": "GAP-16",
+    "module": "M06",
+    "method": "GET",
+    "path": "/properties/{id}/documents",
+    "authority": "document.upload,document.original.read,document.review (action-specific, see rules)",
+    "description": "cursor -> document summaries[] (no extracted values)",
+    "source": "MOD/API_GAP_RESOLUTIONS",
+    "status": "blocked_pending_contract_approval"
+  },
+  {
+    "id": "GAP-17",
+    "module": "M06",
+    "method": "GET",
+    "path": "/documents/{id}/versions/{version}",
+    "authority": "document.upload,document.original.read,document.review (action-specific, see rules)",
+    "description": "none -> version metadata, scan_status",
+    "source": "MOD/API_GAP_RESOLUTIONS",
+    "status": "blocked_pending_contract_approval"
+  },
+  {
+    "id": "GAP-18",
+    "module": "M07",
+    "method": "GET",
+    "path": "/properties/{id}/buildings",
+    "authority": "property.read,property.edit (action-specific, see rules)",
+    "description": "cursor -> buildings[]",
+    "source": "MOD/API_GAP_RESOLUTIONS",
+    "status": "blocked_pending_contract_approval"
+  },
+  {
+    "id": "GAP-19",
+    "module": "M07",
+    "method": "PATCH",
+    "path": "/buildings/{id}",
+    "authority": "property.read,property.edit (action-specific, see rules)",
+    "description": "allowlisted building fields, version -> updated record",
+    "source": "MOD/API_GAP_RESOLUTIONS",
+    "status": "blocked_pending_contract_approval"
+  },
+  {
+    "id": "GAP-20",
+    "module": "M07",
+    "method": "POST",
+    "path": "/buildings/{id}/archive",
+    "authority": "property.read,property.edit (action-specific, see rules)",
+    "description": "reason, version -> archived state",
+    "source": "MOD/API_GAP_RESOLUTIONS",
+    "status": "blocked_pending_contract_approval"
+  },
+  {
+    "id": "GAP-21",
+    "module": "M08",
+    "method": "GET",
+    "path": "/properties/{id}/geometry",
+    "authority": "geometry.edit,poi.edit,property.read,reference.read (action-specific, see rules)",
+    "description": "none -> current geometry with permitted precision",
+    "source": "MOD/API_GAP_RESOLUTIONS",
+    "status": "blocked_pending_contract_approval"
+  },
+  {
+    "id": "GAP-22",
+    "module": "M08",
+    "method": "PATCH",
+    "path": "/pois/{id}",
+    "authority": "geometry.edit,poi.edit,property.read,reference.read (action-specific, see rules)",
+    "description": "name/category/point/visibility, version -> POI version",
+    "source": "MOD/API_GAP_RESOLUTIONS",
+    "status": "blocked_pending_contract_approval"
+  },
+  {
+    "id": "GAP-23",
+    "module": "M08",
+    "method": "POST",
+    "path": "/pois/{id}/archive",
+    "authority": "geometry.edit,poi.edit,property.read,reference.read (action-specific, see rules)",
+    "description": "reason, version -> archived POI state",
+    "source": "MOD/API_GAP_RESOLUTIONS",
+    "status": "blocked_pending_contract_approval"
+  },
+  {
+    "id": "GAP-24",
+    "module": "M09",
+    "method": "POST",
+    "path": "/admin/reference-imports",
+    "authority": "reference.read; proposed reference.manage (restricted service) (action-specific, see rules)",
+    "description": "source, checksum, staged artifact ref -> import_id",
+    "source": "MOD/API_GAP_RESOLUTIONS",
+    "status": "blocked_pending_contract_approval"
+  },
+  {
+    "id": "GAP-25",
+    "module": "M09",
+    "method": "POST",
+    "path": "/admin/reference-imports/{id}/approve",
+    "authority": "reference.read; proposed reference.manage (restricted service) (action-specific, see rules)",
+    "description": "reason, reviewed checksum -> effective reference revision",
+    "source": "MOD/API_GAP_RESOLUTIONS",
+    "status": "blocked_pending_contract_approval"
+  },
+  {
+    "id": "GAP-26",
+    "module": "M10",
+    "method": "GET",
+    "path": "/tax-obligations/{id}/entries",
+    "authority": "tax.read,tax.entry.record,tax.entry.approve (action-specific, see rules)",
+    "description": "cursor -> ledger entries and balance",
+    "source": "MOD/API_GAP_RESOLUTIONS",
+    "status": "blocked_pending_contract_approval"
+  },
+  {
+    "id": "GAP-27",
+    "module": "M10",
+    "method": "POST",
+    "path": "/tax-entries/{id}/reject",
+    "authority": "tax.read,tax.entry.record,tax.entry.approve (action-specific, see rules)",
+    "description": "reason -> rejected state",
+    "source": "MOD/API_GAP_RESOLUTIONS",
+    "status": "blocked_pending_contract_approval"
+  },
+  {
+    "id": "GAP-28",
+    "module": "M10",
+    "method": "POST",
+    "path": "/tax-obligations/{id}/reminders",
+    "authority": "tax.read,tax.entry.record,tax.entry.approve (action-specific, see rules)",
+    "description": "scheduled_at -> reminder_id",
+    "source": "MOD/API_GAP_RESOLUTIONS",
+    "status": "blocked_pending_contract_approval"
+  },
+  {
+    "id": "GAP-29",
+    "module": "M11",
+    "method": "POST",
+    "path": "/shares/{id}/preview",
+    "authority": "share.draft,share.publish,share.revoke (action-specific, see rules)",
+    "description": "fields, precision, audience, recipients -> server projection and validation warnings; no live token",
+    "source": "MOD/API_GAP_RESOLUTIONS",
+    "status": "blocked_pending_contract_approval"
+  },
+  {
+    "id": "GAP-30",
+    "module": "M11",
+    "method": "GET",
+    "path": "/properties/{id}/shares",
+    "authority": "share.draft,share.publish,share.revoke (action-specific, see rules)",
+    "description": "cursor -> share summaries, no token",
+    "source": "MOD/API_GAP_RESOLUTIONS",
+    "status": "blocked_pending_contract_approval"
+  },
+  {
+    "id": "GAP-31",
+    "module": "M11",
+    "method": "PATCH",
+    "path": "/shares/{id}",
+    "authority": "share.draft,share.publish,share.revoke (action-specific, see rules)",
+    "description": "allowlisted draft fields, version -> draft version",
+    "source": "MOD/API_GAP_RESOLUTIONS",
+    "status": "blocked_pending_contract_approval"
+  },
+  {
+    "id": "GAP-32",
+    "module": "M12",
+    "method": "GET",
+    "path": "/exports/{id}/download",
+    "authority": "export.pdf (action-specific, see rules)",
+    "description": "none -> authorized short-lived download or stream",
+    "source": "MOD/API_GAP_RESOLUTIONS",
+    "status": "blocked_pending_contract_approval"
+  },
+  {
+    "id": "GAP-33",
+    "module": "M12",
+    "method": "POST",
+    "path": "/exports/{id}/cancel",
+    "authority": "export.pdf (action-specific, see rules)",
+    "description": "reason -> cancelled job or 409 if terminal",
+    "source": "MOD/API_GAP_RESOLUTIONS",
+    "status": "blocked_pending_contract_approval"
+  },
+  {
+    "id": "GAP-34",
+    "module": "M13",
+    "method": "GET",
+    "path": "/properties/{id}/price-observations",
+    "authority": "price.observe,property.read (action-specific, see rules)",
+    "description": "cursor -> observations[] with decimal strings",
+    "source": "MOD/API_GAP_RESOLUTIONS",
+    "status": "blocked_pending_contract_approval"
+  },
+  {
+    "id": "GAP-35",
+    "module": "M13",
+    "method": "POST",
+    "path": "/price-observations/{id}/correct",
+    "authority": "price.observe,property.read (action-specific, see rules)",
+    "description": "amount, currency, observed_on, source, reason -> new observation_id referencing prior",
+    "source": "MOD/API_GAP_RESOLUTIONS",
+    "status": "blocked_pending_contract_approval"
+  },
+  {
+    "id": "GAP-36",
+    "module": "M14",
+    "method": "GET",
+    "path": "/governance/policies",
+    "authority": "policy.draft,policy.approve,contribution.request,contribution.withdraw (action-specific, see rules)",
+    "description": "cursor -> policies[]",
+    "source": "MOD/API_GAP_RESOLUTIONS",
+    "status": "blocked_pending_contract_approval"
+  },
+  {
+    "id": "GAP-37",
+    "module": "M14",
+    "method": "GET",
+    "path": "/governance/contributions",
+    "authority": "policy.draft,policy.approve,contribution.request,contribution.withdraw (action-specific, see rules)",
+    "description": "cursor -> contributions[]",
+    "source": "MOD/API_GAP_RESOLUTIONS",
+    "status": "blocked_pending_contract_approval"
+  },
+  {
+    "id": "GAP-38",
+    "module": "M14",
+    "method": "POST",
+    "path": "/governance/policies/{id}/withdraw",
+    "authority": "policy.draft,policy.approve,contribution.request,contribution.withdraw (action-specific, see rules)",
+    "description": "reason -> withdrawn policy and impact job",
+    "source": "MOD/API_GAP_RESOLUTIONS",
+    "status": "blocked_pending_contract_approval"
+  },
+  {
+    "id": "GAP-39",
+    "module": "M15",
+    "method": "GET",
+    "path": "/audit-events/{id}",
+    "authority": "audit.read (action-specific, see rules)",
+    "description": "none -> safe event detail",
+    "source": "MOD/API_GAP_RESOLUTIONS",
+    "status": "blocked_pending_contract_approval"
+  },
+  {
+    "id": "GAP-40",
+    "module": "M16",
+    "method": "POST",
+    "path": "/ops/support-sessions",
+    "authority": "proposed platform.support,platform.tenant.manage (separate broker) (action-specific, see rules)",
+    "description": "tenant_id, reason, scope, expires_at -> pending support request",
+    "source": "MOD/API_GAP_RESOLUTIONS",
+    "status": "blocked_pending_contract_approval"
+  },
+  {
+    "id": "GAP-41",
+    "module": "M16",
+    "method": "POST",
+    "path": "/ops/support-sessions/{id}/approve",
+    "authority": "proposed platform.support,platform.tenant.manage (separate broker) (action-specific, see rules)",
+    "description": "reason -> approved session (independent operator)",
+    "source": "MOD/API_GAP_RESOLUTIONS",
+    "status": "blocked_pending_contract_approval"
+  },
+  {
+    "id": "GAP-42",
+    "module": "M16",
+    "method": "POST",
+    "path": "/ops/tenants/{id}/suspend",
+    "authority": "proposed platform.support,platform.tenant.manage (separate broker) (action-specific, see rules)",
+    "description": "reason -> suspended tenant state",
+    "source": "MOD/API_GAP_RESOLUTIONS",
+    "status": "blocked_pending_contract_approval"
+  },
+  {
+    "id": "GAP-43",
+    "module": "M17",
+    "method": "GET",
+    "path": "/workspaces/{id}/entitlements",
+    "authority": "proposed entitlement.manage (restricted broker); membership.read (action-specific, see rules)",
+    "description": "none -> effective entitlement list (no grant expansion)",
+    "source": "MOD/API_GAP_RESOLUTIONS",
+    "status": "blocked_pending_contract_approval"
+  },
+  {
+    "id": "GAP-44",
+    "module": "M17",
+    "method": "PUT",
+    "path": "/ops/tenants/{id}/entitlements",
+    "authority": "proposed entitlement.manage (restricted broker); membership.read (action-specific, see rules)",
+    "description": "module, state, quota, reason -> entitlement version",
+    "source": "MOD/API_GAP_RESOLUTIONS",
+    "status": "blocked_pending_contract_approval"
+  }
+]

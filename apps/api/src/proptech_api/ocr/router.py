@@ -59,6 +59,8 @@ def _allow(account_id: uuid.UUID) -> bool:
 
 
 @router.post("/deed", response_model=DeedOcrResult,
+             responses={429: {"description": "Too many requests: deed readings per account; try again later"},
+                        503: {"description": "OCR_UNAVAILABLE: reading deeds is not available right now"}},
              openapi_extra={"requestBody": {"required": True, "content": {
                  "application/octet-stream": {"schema": {"type": "string", "format": "binary"}}}}})
 async def read_deed(
