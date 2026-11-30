@@ -92,7 +92,8 @@ class Enquiry(BaseModel):
     handled_at: datetime | None
 
 
-@router.post("/api/v1/contact", response_model=EnquiryReceived, status_code=202)
+@router.post("/api/v1/contact", response_model=EnquiryReceived, status_code=202,
+             responses={429: {"description": "TOO_MANY: too many messages; try again later"}})
 def send_enquiry(body: EnquiryIn, request: Request, conn: Connection = Depends(get_connection)) -> EnquiryReceived:
     if body.website:
         return EnquiryReceived()    # a bot filled the hidden field: accept quietly, keep nothing
