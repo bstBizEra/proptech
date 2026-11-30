@@ -1,0 +1,56 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0073
+stage: 8
+objective: "Nobody joins an archived asset, even when a reviewer's decision or a link request runs while the owner's archive is still in flight (WP-0071 findings P1 and P2)."
+outcome: "require_active reads asset.status FOR SHARE, so every write it guards waits for an uncommitted archive and then answers 409 ASSET_ARCHIVED. request_link's second transaction re-reads the status FOR SHARE before inserting and answers 409 TITLE_ARCHIVED if the asset was archived in between. The race test runs without its xfail mark, and the TLA+ model's expected outcomes for P1 and P2 are PASS on the code."
+problem: "require_active was a plain SELECT, which at READ COMMITTED does not wait for archive_asset's FOR UPDATE lock, so decide_claim could commit VERIFIED after the archive committed (reproduced on PostgreSQL by test_claim_archive_race_db.py). request_link checked the status in one transaction and inserted in another, so a request could land on an asset archived in between (TLA+ model)."
+scope:
+  in:
+    - "apps/api/src/proptech_api/asset/router.py require_active: SELECT status ... FOR SHARE"
+    - "apps/api/src/proptech_api/asset/requests.py request_link: the insert transaction re-reads asset.status FOR SHARE and answers TITLE_ARCHIVED"
+    - "apps/api/src/proptech_api/asset/buildings.py add_building: lock the asset row FOR UPDATE before require_active (the order update_asset, put_site_facts and put_title already use), so FOR SHARE cannot be upgraded to an exclusive lock"
+    - "apps/api/tests/test_claim_archive_race_db.py: xfail mark removed"
+    - "apps/api/formal/claim_archive: the model's main variant describes the fixed code; P1 and P2 expected PASS; the pre-fix code kept as the 'nolock' variant, expected VIOLATED"
+    - ".claude/skills/verify-claim-archive/SKILL.md: findings, variants and sync commit updated"
+  out:
+    - "Finding P3 (two live requests from one party with different roles)"
+    - "A live PostgreSQL test for P2 (covered by the model)"
+requirements:
+  - "WP-0062 archived assets refuse new relationships and changes; WP-0069 TITLE_ARCHIVED; WP-0071 findings P1 and P2"
+risks:
+  - "RISK: every write guarded by require_active now holds a share lock on the asset row until commit, so an archive waits for those writes to finish - the writes are short single-request transactions"
+  - "RISK: a caller that asks for an exclusive lock on the asset row after require_active would deadlock with a concurrent copy of itself (measured: two add_building-shaped transactions with FOR SHARE then FOR UPDATE -> DeadlockDetected). update_asset, put_site_facts, put_title and now add_building lock FOR UPDATE before require_active, so FOR SHARE takes no new lock there; decide_claim, update_building, remove_building and request_valuation take no later lock on asset.asset"
+authority:
+  risk_class: R1
+  grant: "Operator request 2026-11-30 in this session: '/poteto-mode Start a Work Package that fixes WP-0071 findings P1 and P2 with a FOR SHARE read of asset.status'. Reversible: git revert."
+  protected_surfaces_touched: []
+roles:
+  proposer: "Planning Agent (this runtime), from WP-0071 findings"
+  implementer: "Implementation subagent (bug-fix model), reviewed by this runtime"
+  reviewer: "Deterministic gates: the race test fails before the fix and passes after; TLA+ outcomes match expected.txt; API DB tests on a fresh database"
+  verifier: "CI on the pushed revision (all jobs)"
+  conflict_analysis: "Single operator session; the subagent implements, this runtime reviews the diff and reruns every check."
+dependencies:
+  - ref: "WP-0071 (PR #21: model, check script, race test) - this branch is stacked on it"
+    status: PENDING
+budget:
+  timebox: "one round"
+  retry_limit: 2
+  circuit_breaker: "If the race test still fails after the FOR SHARE change, stop and re-examine the lock order instead of adding guards"
+acceptance_criteria:
+  - "test_claim_archive_race_db.py fails on the code before the fix and passes after, without an xfail mark"
+  - "check.sh: main P1 and P2 PASS, P3 VIOLATED; nolock P1 and P2 VIOLATED"
+  - "API asset, link-request, valuation and DB-pool tests pass on a fresh migrated database"
+  - "All CI jobs green on the pushed revision"
+evidence_obligations:
+  - "Failing-then-passing output of the race test; check.sh output; test totals; CI run id"
+  - "Before the fix (commit d200798): 'AssertionError: joined an archived asset: decide_claim answered 200, asset ARCHIVED, request VERIFIED'. After: PASSED, and decide_claim answers 409 ASSET_ARCHIVED"
+  - "check.sh: main P1 PASS, P2 PASS (1,471 distinct states), P3 VIOLATED; nolock P1, P2, P3 VIOLATED; exit 0"
+  - "Fresh migrated database: test_assets_db, test_asset_requests_db, test_valuation_db, test_valuation_review_db, test_db_pool_db, test_claim_archive_race_db, test_openapi_contract, test_ci_db_suite: 96 passed, exit 0"
+  - "Lock order on PostgreSQL (scratch script, two concurrent add_building-shaped transactions): FOR SHARE then FOR UPDATE -> DeadlockDetected; FOR UPDATE then FOR SHARE -> ok, ok"
+rollback: "git revert of the WP-0073 commits"
+completion_conditions:
+  - "Acceptance criteria pass on the pushed revision with all CI jobs green"
+invalidation_conditions:
+  - "archive_asset stops taking FOR UPDATE on the asset row (then the share lock no longer waits for it)"
+status: IN_PROGRESS

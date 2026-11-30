@@ -82,8 +82,6 @@ def api(race_db, monkeypatch):
     eng.dispose()
 
 
-@pytest.mark.xfail(strict=True, reason="WP-0071 finding P1: require_active does not wait for an in-flight archive. "
-                                       "When fixed, remove this mark and flip P1 in apps/api/formal/claim_archive/expected.txt.")
 def test_a_request_cannot_be_verified_while_the_asset_is_being_archived(api, monkeypatch) -> None:
     client, idp, conn, eng = api
     noy, other = User(client, idp, "noy"), User(client, idp, "somchai")
@@ -130,3 +128,5 @@ def test_a_request_cannot_be_verified_while_the_asset_is_being_archived(api, mon
     assert request_status != "VERIFIED", (
         f"joined an archived asset: decide_claim answered {answers['decide'].status_code}, "
         f"asset {asset_status}, request {request_status}")
+    assert answers["decide"].status_code == 409, answers["decide"].text   # the reviewer is told the asset is archived
+    assert answers["decide"].json()["detail"]["code"] == "ASSET_ARCHIVED"

@@ -49,8 +49,12 @@ ARCHIVED = {"code": "ASSET_ARCHIVED", "detail": "This asset is archived; restore
 
 
 def require_active(conn: Connection, asset_id: uuid.UUID) -> None:
-    """WP-0062: an archived asset stays readable but refuses changes (deed, details, documents, valuations)."""
-    status = conn.execute(text("SELECT status FROM asset.asset WHERE id = :a"), {"a": asset_id}).scalar()
+    """WP-0062: an archived asset stays readable but refuses changes (deed, details, documents, valuations).
+
+    WP-0073: FOR SHARE holds until commit, so a write waits for an archive in flight. A caller that locks the row
+    FOR UPDATE must do so before this call; locking it after would deadlock with a concurrent copy of itself.
+    """
+    status = conn.execute(text("SELECT status FROM asset.asset WHERE id = :a FOR SHARE"), {"a": asset_id}).scalar()
     if status == "ARCHIVED":
         raise HTTPException(status_code=409, detail=ARCHIVED)
 

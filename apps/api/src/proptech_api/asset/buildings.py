@@ -105,8 +105,8 @@ def add_building(asset_id: uuid.UUID, body: BuildingIn, response: Response, c: C
                  conn: Connection = Depends(get_connection)):
     with transaction(conn):
         _require_asset(conn, c, asset_id)
-        require_active(conn, asset_id)
         kind = conn.execute(text("SELECT asset_type FROM asset.asset WHERE id = :a FOR UPDATE"), {"a": asset_id}).scalar()
+        require_active(conn, asset_id)
         if kind not in WITH_BUILDINGS:
             raise HTTPException(status_code=422, detail={"code": "ASSET_TYPE_HAS_NO_BUILDINGS",
                                 "detail": "Change the asset type to land with buildings, or a condominium, first."})

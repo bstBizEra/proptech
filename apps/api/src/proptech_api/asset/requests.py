@@ -104,6 +104,9 @@ def request_link(body: ClaimRequestIn, c: Caller = Depends(caller), conn: Connec
     if asset_id is None:
         raise HTTPException(status_code=404, detail=NO_SUCH_TITLE)
     with transaction(conn):
+        # WP-0073: the asset may have been archived since the first transaction; hold it until the insert commits.
+        if conn.execute(text("SELECT status FROM asset.asset WHERE id = :a FOR SHARE"), {"a": asset_id}).scalar() != "ACTIVE":
+            raise HTTPException(status_code=409, detail=TITLE_ARCHIVED)
         live = conn.execute(text("""SELECT 1 FROM asset.party_relationship WHERE asset_id = :a AND party_id = :p
                                     AND status IN ('REQUESTED', 'CLAIMED', 'VERIFIED')"""),
                             {"a": asset_id, "p": body.holder_party_id}).first()
