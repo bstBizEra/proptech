@@ -124,3 +124,5 @@ Kept as is: DB schema `customer` holds person and company tables (renaming schem
 `createCustomerApi` still returns all areas in one object so existing screens keep working (marked as a shortcut in the code).
 `/admin` shows three headed sections: Company profile, Property and assets, Platform.
 `apps/api/tests/test_area_boundaries.py` fails if property or shared code imports `profile` or `company`, or if `customer` comes back.
+
+Step-by-step UX and data flow for the User Profile and Property & Asset modules: [profile-and-property-flows.md](profile-and-property-flows.md) (WP-0067).
