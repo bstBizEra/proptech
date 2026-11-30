@@ -46,9 +46,10 @@ acceptance_criteria:
   - "All CI jobs green on the pushed revision"
 evidence_obligations:
   - "Builder output (code, row and uncoded counts), --check pass and fail-after-edit output, admission output, CI run id"
+  - "Closure 2026-12-01: delivered in PR #35, merged into main as b3483e5 (merge commit) on 2026-11-30 UTC by the operator's instruction, pinned to head a3f421e; CI run 46477136227 on a3f421e: all five jobs green. Each PR in the WP-0077 to WP-0083 batch was tested on its own base; the combined main run on 233f0ca is recorded in the close-out PR."
 rollback: "git revert of the WP-0081 commit"
 completion_conditions:
   - "Acceptance criteria pass on the pushed revision with all CI jobs green"
 invalidation_conditions:
   - "The API moves refusals to a shape the builder does not read, without the builder being updated"
-status: IN_PROGRESS
+status: DONE

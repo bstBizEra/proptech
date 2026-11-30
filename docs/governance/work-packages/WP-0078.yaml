@@ -29,7 +29,7 @@ roles:
   conflict_analysis: Documentation only; the operator's review and merge are the independent check.
 dependencies:
 - ref: 'WP-0077 BPP-SDD-001 import (PR #31), linked from the README and gap analysis'
-  status: PENDING
+  status: MET
 budget:
   timebox: one round
   retry_limit: 1
@@ -43,9 +43,10 @@ acceptance_criteria:
 evidence_obligations:
 - Manifest hash check output (17 files match; baseline/ not imported)
 - CI run id on the pushed revision
+- "Closure 2026-12-01: delivered in PR #33, merged into main as 33b1a66 (merge commit) on 2026-11-30 UTC by the operator's instruction, pinned to head cb3c69c; CI run 46476457221 on cb3c69c: all five jobs green. Each PR in the WP-0077 to WP-0083 batch was tested on its own base; the combined main run on 233f0ca is recorded in the close-out PR."
 rollback: git revert of the WP-0078 commit
 completion_conditions:
 - 'The pull request is merged by the operator, after PR #31'
 invalidation_conditions:
 - The operator issues a newer UX-001 version before merge
-status: IN_PROGRESS
+status: DONE

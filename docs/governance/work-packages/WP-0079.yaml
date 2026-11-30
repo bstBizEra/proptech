@@ -44,10 +44,11 @@ acceptance_criteria:
 evidence_obligations:
   - "Local run at base 8f278f8: uv run --offline pytest tests/test_deed_ocr.py tests/test_maps_link.py tests/test_identity_tokens.py tests/test_request_log.py tests/test_evidence_metadata.py tests/test_evidence_integration.py -> 63 passed, 9 skipped (need DB, S3, clamd)"
   - "CI run on the PR head (db-tests, clients, web-e2e) for the remaining cited tests"
+  - "Closure 2026-12-01: delivered in PR #36, merged into main as 89070ac (merge commit) on 2026-11-30 UTC by the operator's instruction, pinned to head 4cee9bc; CI run 46477142905 on 4cee9bc: all five jobs green. Each PR in the WP-0077 to WP-0083 batch was tested on its own base; the combined main run on 233f0ca is recorded in the close-out PR."
 rollback: "git revert of the WP-0079 commit"
 completion_conditions:
   - "Acceptance criteria met on the pushed revision and the PR merged by the operator"
 invalidation_conditions:
   - "A cited control or test is removed or renamed without the document being updated"
   - "The operator decides D-1 (tenancy) away from ADR-0002, which reopens D-2 and section 11"
-status: IN_PROGRESS
+status: DONE

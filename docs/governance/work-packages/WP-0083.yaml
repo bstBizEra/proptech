@@ -38,9 +38,10 @@ acceptance_criteria:
   - "The document is under about 150 lines; WP admission passes; all CI jobs green on the pushed revision"
 evidence_obligations:
   - "Cited test names and paths checked against the tree at the commit; WP admission output; CI run on the pull request"
+  - "Closure 2026-12-01: delivered in PR #34, merged into main as 3ac46a1 (merge commit) on 2026-11-30 UTC by the operator's instruction, pinned to head 8b94b79; CI run 46476582110 on 8b94b79: all five jobs green. Each PR in the WP-0077 to WP-0083 batch was tested on its own base; the combined main run on 233f0ca is recorded in the close-out PR."
 rollback: "git revert of the WP-0083 commit"
 completion_conditions:
   - "Acceptance criteria pass on the pushed revision with all CI jobs green"
 invalidation_conditions:
   - "Deed uniqueness, duplicate classification, link requests or relationship uniqueness change after 8f278f8"
-status: IN_PROGRESS
+status: DONE

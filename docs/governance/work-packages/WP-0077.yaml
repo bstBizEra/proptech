@@ -43,9 +43,10 @@ acceptance_criteria:
 evidence_obligations:
   - "Manifest hash check output (15 documents and the SQL match; baseline/ not imported)"
   - "CI run id on the pushed revision"
+  - "Closure 2026-12-01: delivered in PR #31, merged into main as a928f32 (merge commit) on 2026-11-30 UTC by the operator's instruction, pinned to head 541d7c3; CI run 46473155438 on 541d7c3: all five jobs green. Each PR in the WP-0077 to WP-0083 batch was tested on its own base; the combined main run on 233f0ca is recorded in the close-out PR."
 rollback: "git revert of the WP-0077 commit"
 completion_conditions:
   - "The pull request is merged by the operator"
 invalidation_conditions:
   - "The operator issues a newer SDD-001 version before merge"
-status: IN_PROGRESS
+status: DONE
