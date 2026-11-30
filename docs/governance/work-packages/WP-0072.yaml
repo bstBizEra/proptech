@@ -47,9 +47,12 @@ acceptance_criteria:
   - "All five CI jobs green on the pushed revision"
 evidence_obligations:
   - "Test totals for typecheck, build, mobile, web, api-client and i18n; CI run id (Web E2E covers the web flow)"
+  - "Closure 2026-11-30: delivered in PR #22, merged into main as f340579 (merge commit) by the operator's instruction, pinned to head 952c6f0; CI all five jobs green on 952c6f0 (run 46432891141), Web E2E including the new home-address step"
+  - "Local: workspace typecheck clean; web production build passed; unit tests mobile 85 (new home-address test), web 24, api-client 142, i18n 3 passed"
+  - "Open at closure: the two new Lao strings await native review; no version check on the address; the five profile fields no form shows"
 rollback: "git revert of the WP-0072 commit"
 completion_conditions:
   - "Acceptance criteria pass on the pushed revision with all CI jobs green"
 invalidation_conditions:
   - "The address API changes shape before merge"
-status: IN_PROGRESS
+status: DONE
