@@ -8,15 +8,17 @@ scope:
   in:
     - "apps/api/formal/claim_archive/: model, check script, expected outcomes"
     - ".claude/skills/verify-claim-archive/SKILL.md: project-local verify skill"
+    - "apps/api/tests/test_claim_archive_race_db.py: finding P1 reproduced on real PostgreSQL through the real endpoints, marked xfail(strict) until fixed; listed in the CI database job"
   out:
     - "Fixing the races in product code (findings are reported; the model carries a proposed FOR SHARE fix as the 'fix' variant)"
-    - "Running the check in CI (needs a JDK and the pinned tla2tools.jar on the runner)"
-    - "A live two-connection reproduction against Postgres"
+    - "Running the TLA+ check in CI (needs a JDK and the pinned tla2tools.jar on the runner)"
+    - "Live reproductions of findings P2 and P3"
 requirements:
   - "WP-0062 archived assets refuse new relationships; WP-0069 TITLE_ARCHIVED; FR-AST-02 claim path"
 risks:
   - "RISK: the model can drift from the code; the skill records covered functions and the sync commit, and a git diff command that shows drift"
-  - "RISK: the findings are model results, not yet reproduced on a live database"
+  - "RISK: findings P2 and P3 are model results, not yet reproduced on a live database (P1 is)"
+  - "RISK: the race test builds and drops its own database, so CI's database role must be allowed to CREATE DATABASE (the CI postgres user is a superuser)"
 authority:
   risk_class: R1
   grant: "Operator request 2026-11-30 in this session: '/create-formal-verification-skill' after 'Yes, generate it'. No product code changed. Reversible: git revert."
@@ -41,6 +43,8 @@ acceptance_criteria:
 evidence_obligations:
   - "TLC 2.19 (tla2tools.jar v1.7.4, sha256 936a2620...0e88) on Temurin JDK 21.0.13.1: main P1/P2/P3 VIOLATED; fix P1/P2 PASS over 1,471 distinct states, fix P3 VIOLATED"
   - "Broken variants: fix without require_active -> P1 VIOLATED; fix without both archived checks -> P2 VIOLATED; main with check+insert serialized -> P3 PASS (2,084 states)"
+  - "Live P1 on local PostgreSQL 5433: with archive_asset paused after its UPDATE, decide_claim VERIFY answered 200; afterwards asset ARCHIVED and request VERIFIED. With a scratch FOR SHARE in require_active the same test passed (and the strict xfail mark reported it), then the scratch change was reverted"
+  - "Fresh migrated database: test_assets_db, test_asset_requests_db, test_db_pool_db, test_claim_archive_race_db (1 xfail) and test_ci_db_suite all pass; no _race_ database left behind"
 rollback: "git revert of the WP-0071 commit"
 completion_conditions:
   - "Acceptance criteria pass and the operator accepts the findings report"

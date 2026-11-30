@@ -67,11 +67,11 @@ Read every trace with the pstack `/statechart` skill. It tells a violation as it
 
 These are real on the code at the sync commit. Do not weaken a property or the model to make them pass.
 
-1. **P1, a person can join an archived asset.** Owner starts `archive_asset` (row locked, not yet committed) -> a request is filed -> reviewer opens it in `decide_claim` and `require_active` reads ACTIVE (a plain SELECT does not wait for the owner's lock) -> owner commits ARCHIVED -> reviewer commits VERIFIED. 10 steps.
+1. **P1, a person can join an archived asset.** Owner starts `archive_asset` (row locked, not yet committed) -> a request is filed -> reviewer opens it in `decide_claim` and `require_active` reads ACTIVE (a plain SELECT does not wait for the owner's lock) -> owner commits ARCHIVED -> reviewer commits VERIFIED. 10 steps. **Reproduced on real PostgreSQL** by `apps/api/tests/test_claim_archive_race_db.py` (runs in the CI database job, marked `xfail(strict=True)`): it pauses the real `archive_asset` after its UPDATE, sends the real VERIFY, and finds the asset ARCHIVED with the request VERIFIED.
 2. **P2, a request lands on an archived asset.** `request_link` transaction 1 sees ACTIVE -> owner commits ARCHIVED -> transaction 2 inserts REQUESTED without looking at the status again. 7 steps.
 3. **P3, two live requests from one party.** Two `request_link` calls with roles CO_OWNER and BORROWER both pass the ALREADY_LINKED SELECT before either inserts; the unique index is per role, so both inserts succeed. 9 steps. The `fix` variant does not address this (still VIOLATED); serializing the check and insert (for example an index on (asset_id, party_id) for live rows) would.
 
-When product code fixes one of these, change the model to describe the new code, run it, and flip that line of `expected.txt` to PASS in the same change.
+When product code fixes one of these, change the model to describe the new code, run it, and flip that line of `expected.txt` to PASS in the same change. For P1, also remove the `xfail` mark from `test_claim_archive_race_db.py`: once fixed it passes, and the strict mark turns that pass into a failure so the mark cannot be forgotten.
 
 ## Real bug or modelling error?
 
