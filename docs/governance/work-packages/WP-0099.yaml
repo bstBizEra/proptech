@@ -16,6 +16,7 @@ scope:
   - Image signing, provenance attestation and release SBOMs (Stage 10–11)
   - Licence policy enforcement (gap I-9 / D7)
   - Changing the other CI jobs or their action pins
+  - 'Secret scanning: frozen in the same TF-001 §2 row but not part of gap I-2; no secret-scanning job exists either, so it needs its own Work Package'
 requirements: []
 risks:
 - 'RISK: a gate that fails on first run blocks every open pull request; the first run must be report-only, its findings triaged, and the threshold turned on only with the operator''s decision'
@@ -31,7 +32,7 @@ roles:
   implementer: Implementation Agent (a later round)
   reviewer: Operator, through the pull request (R3 decision)
   verifier: CI on the pushed revision, including one deliberately vulnerable fixture run on a scratch branch that the gate must fail
-  conflict_analysis: The implementer cannot approve its own gate; the operator decides S-1 to S-3 and merges.
+  conflict_analysis: The implementer cannot approve its own gate; the scanner is fixed by TF-001 §2, the operator decides S-2 and S-3 and merges.
 dependencies:
 - ref: 'WP-0095 / PR #55 (BPP-INIT-001 import), which adds docs/backlog/BPP-INIT-001-gap-analysis.md'
   status: PENDING
@@ -42,7 +43,7 @@ budget:
   retry_limit: 2
   circuit_breaker: If the job adds more than 5 minutes to CI or its result differs between two runs on the same commit and the same advisory database, stop and report
 acceptance_criteria:
-- 'Operator decision S-1 recorded before merge: the scanner (candidates Trivy, Grype with Syft, OSV-Scanner; the implementer compares them on the three lockfiles and seven images and recommends one)'
+- 'S-1 is fixed, not an operator choice: TF-001 §2 (docs/technology-freeze.md) freezes security scanning as "Trivy + dependency audit + secret scanning". The job uses Trivy for both the CycloneDX SBOMs and the advisory scan. The implementer confirms Trivy reads the three lockfiles and seven images; any gap it cannot cover goes to a TECH_CHANGE_PROPOSAL under TF-001 §18, not to a different scanner'
 - 'Operator decision S-2 recorded before merge: the failure threshold (recommended: fail on CRITICAL and HIGH with a known fix; report the rest)'
 - 'Operator decision S-3 recorded before merge: whether a scheduled run on main is wanted, so new advisories are seen between pull requests'
 - One SBOM per lockfile and per image is produced as a run artifact on every pull request
@@ -53,10 +54,10 @@ acceptance_criteria:
 evidence_obligations:
 - Report-only run output with findings and their triage
 - Failing run id on the scratch branch, passing run id on the pull request
-- Operator decision record for S-1 to S-3
+- Operator decision record for S-2 and S-3; Trivy coverage check for S-1
 rollback: git revert of the WP-0099 commit removes the job; no other job depends on it
 completion_conditions:
-- The pull request carrying the ci.yml change is merged by the operator after deciding S-1 to S-3
+- The pull request carrying the ci.yml change is merged by the operator after deciding S-2 and S-3
 invalidation_conditions:
 - The operator moves supply-chain scanning to a platform service outside CI
 status: READY
