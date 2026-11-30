@@ -103,9 +103,11 @@ evidence_obligations:
   - "Reopened 2026-11-30: Web E2E failed on 0369278 (run 46300369040; admin-assets 'two customers register deeds that share a barcode' and auth 'five wrong passwords lock the account' timed out); Web E2E on this branch took 10, 14, 14, 13 and 17 min against 6-10 min elsewhere. After round 5: frames at 5.0 s (live) and 5.6 s (cached) match, final frames at 1280x720 and 375x812 unchanged, no console errors. Closure waits for all five CI jobs green on the new head"
   - "Round 6: after main was merged in (1c057a0), Web E2E failed in run 46481956285: 88 passed, 1 failed (mobile-web login-language 'sign-in opens in English', test timeout of 60 s while setting up the browser context). Local check after the fix: headless Chrome under Playwright (navigator.webdriver true) at 1280x720 shows the final frame with 4 steps lit 0.3 s after load, no console errors"
   - "Round 7: the 1c057a0 run's suite took 11.3 min against main's 4.3 min (run 46482148092); on mobile-web the sign-in tests took 6.2-22.8 s against 0.5-1.0 s on main. Evidence for this round: the Web E2E duration and result on the pushed revision"
+  - "Round 7 result: CI all five jobs green on 7dc72a4 (run 46487986345); Web E2E 89 passed in 6.4 min (against 11.3 min with the story animating on 1c057a0 and 7.3 min with round 6's webdriver check on 22f23bf, run 46486595732; main 4.3 min). The remaining gap to main comes from the sign-in pages still loading and drawing the scene once"
+  - "Closure 2026-12-01: delivered in PR #9, merged into main as 5199fb4 (merge commit) by the operator's instruction, pinned to head 7dc72a4; main's commits since the branch point touched none of the PR's files and no E2E, Playwright or Keycloak file"
 rollback: "git revert of the WP-0063 commit"
 completion_conditions:
   - "Acceptance criteria pass on the pushed revision with all CI jobs green"
 invalidation_conditions:
   - "The sign-in page presents a service the platform does not offer, or the services copy disagrees with the Services page"
-status: IN_PROGRESS
+status: DONE
