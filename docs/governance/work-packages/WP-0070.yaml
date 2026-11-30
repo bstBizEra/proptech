@@ -44,9 +44,12 @@ acceptance_criteria:
   - "All five CI jobs green on the pushed revision"
 evidence_obligations:
   - "Test totals for client, i18n and API DB runs; CI run id"
+  - "Closure 2026-11-30: delivered in PR #19, merged into main as e3ea2a0 (merge commit) by the operator's instruction, pinned to head b33f9c1; CI all five jobs green on b33f9c1 (run 46383154170)"
+  - "Local: API DB tests 163 passed (identity, profiles, invitations, assets, link requests, valuation, valuation review, contact, staff grants, contract); workspace typecheck clean; unit tests api-client 142, i18n 3, mobile 84, web 24 passed"
+  - "Open at closure: nine new Lao strings and the reworded maker-checker message await native review; no LOCKED or CLOSED account-page states; generic sign-in error banner (G10)"
 rollback: "git revert of the WP-0070 commit"
 completion_conditions:
   - "Acceptance criteria pass on the pushed revision with all CI jobs green"
 invalidation_conditions:
   - "A client found that depends on the refusal detail being a plain string for one of these refusals"
-status: IN_PROGRESS
+status: DONE
