@@ -1,0 +1,52 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0080
+stage: 6
+objective: "Every API operation has a written, test-enforced permission row, so authorization is a checked record instead of knowledge spread across routers."
+outcome: "docs/security/permission-matrix.yaml lists all 90 operations of contracts/openapi/openapi.json with a cell for anonymous, customer, owner, valuation_officer and platform_admin (allow / deny / scoped), the nearest BPP-SDD-001 action and the gate in code; docs/security/permission-matrix.md defines the columns and records suspicious gates as follow-up candidates; apps/api/tests/test_permission_matrix.py fails when a route and the matrix disagree, or when a denied anonymous or staff caller gets through."
+problem: "NFR-SEC-02 is PARTIAL in docs/prd/rtm.md: 'authz PLANNED'. The gates exist (identity/access.py, per-record checks in each router) but no document lists who may call what, and nothing fails when a new route ships without a decision. Gap analysis BPP-SDD-001 section 4, candidate 2 (WP-0077)."
+scope:
+  in:
+    - "docs/security/permission-matrix.yaml (new)"
+    - "docs/security/permission-matrix.md (new)"
+    - "apps/api/tests/test_permission_matrix.py (new)"
+    - "docs/governance/work-packages/WP-0080.yaml"
+  out:
+    - "Changing any gate: suspicious gates are follow-up candidates in the doc"
+    - "Adopting the SDD's ten seed roles or workspace scope (ADR-0002 stands)"
+    - "Database-backed owner and scoped checks (already in the *_db.py suites)"
+    - "docs/prd/rtm.md, .github/workflows/ci.yml, AGENTS.md and the gap analysis"
+requirements:
+  - "NFR-SEC-02"
+risks:
+  - "RISK: the matrix was filled by reading code; a scoped or owner cell can be wrong without a test failing. Mitigation: each row names its gate, and the DB suites cover those cells"
+  - "RISK: the role test calls endpoints directly with a mocked connection; a gate placed after a database read could pass or fail for the wrong reason. Mitigation: the negative control below shows a removed gate is caught"
+authority:
+  risk_class: R1
+  grant: "Operator request 2026-12-01, relayed by the coordinating session: five parallel sessions on the BPP-SDD-001 gap documents; this session writes the permission matrix (WP-0080)."
+  protected_surfaces_touched: []
+roles:
+  proposer: "Planning Agent (coordinating session), from gap analysis section 4 candidate 2"
+  implementer: "Implementation Agent (this runtime)"
+  reviewer: "Coordinating session, then the operator through the pull request"
+  verifier: "CI on the pushed revision (API tests, WP admission)"
+  conflict_analysis: "Documentation plus one test file; no gate changes. The coordinating session's review and the operator's merge are the independent check."
+dependencies:
+  - ref: "WP-0077 (BPP-SDD-001 import and gap analysis, PR #31)"
+    status: MET
+budget:
+  timebox: "one round"
+  retry_limit: 1
+  circuit_breaker: "If CI fails because of this change and one fix does not clear it, stop and report"
+acceptance_criteria:
+  - "Every FastAPI route and every committed OpenAPI operation has exactly one matrix row, and no row names a missing route"
+  - "The test fails when a row is removed (negative control shown) and when a role gate is removed (negative control shown)"
+  - "uv run --offline pytest apps/api/tests/test_permission_matrix.py passes; WP admission passes; all CI jobs green"
+evidence_obligations:
+  - "Test output: passing run and the two negative-control failures"
+  - "CI run id on the pushed revision"
+rollback: "git revert of the WP-0080 commit"
+completion_conditions:
+  - "The pull request is merged by the operator"
+invalidation_conditions:
+  - "A route is added, removed or regated before merge without updating the matrix"
+status: IN_PROGRESS
