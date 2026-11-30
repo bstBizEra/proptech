@@ -1,0 +1,46 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0083
+stage: 8
+objective: "One short document states how bProp+ identifies a property and detects duplicates today, with the SDD's global BPID as the proposed target (BPP-SDD-001 gap analysis section 4, candidate 5)."
+outcome: "docs/architecture/property-identity.md cites each current rule with its file and test (or says it is not tested), and lists each gap to the target as a follow-up candidate."
+problem: "Identity rules are spread over migrations 0007, 0008 and 0022 and the asset module, and the gap to PROP-04 and the SDD identity protocol is not stated in one place."
+scope:
+  in:
+    - "docs/architecture/property-identity.md"
+    - "docs/governance/work-packages/WP-0083.yaml"
+  out:
+    - "Product code, migrations, tests and CI changes (weaknesses found are recorded as candidates, not fixed)"
+    - "Decisions D-1 (tenancy) and D-7 (property model); adopting any part of BPP-SDD-001"
+requirements:
+  - "BPP-DEV-001 PROP-04; BPP-SDD-001 gap analysis sections 2.12, 3 and 4"
+risks:
+  - "RISK: the document goes stale when the asset module changes; it names the commit it describes"
+authority:
+  risk_class: R0
+  grant: "Operator request 2026-12-01 to run agents in parallel on the gap documents; this session was assigned WP-0083 by the coordinating session. Documents only. Reversible: git revert."
+  protected_surfaces_touched: []
+roles:
+  proposer: "Coordinating session, from the WP-0077 gap analysis candidate 5"
+  implementer: "Implementation Agent (this session)"
+  reviewer: "Coordinating session reviews the pull request; the operator merges"
+  verifier: "WP admission check and CI on the pushed revision"
+  conflict_analysis: "Author does not review or merge its own pull request."
+dependencies:
+  - ref: "WP-0077 (PR #31: BPP-SDD-001 import and gap analysis), read from its branch; the cited SDD paths resolve on main once it merges"
+    status: PENDING
+budget:
+  timebox: "one round"
+  retry_limit: 2
+  circuit_breaker: "If a rule cannot be traced to code, state it as unverified instead of asserting it"
+acceptance_criteria:
+  - "Each rule in section 1 names its file and a test that exists, or says it is not tested"
+  - "Each gap to the SDD protocol and PROP-04 is a follow-up candidate, with its dependency on D-1 or D-7 stated"
+  - "The document is under about 150 lines; WP admission passes; all CI jobs green on the pushed revision"
+evidence_obligations:
+  - "Cited test names and paths checked against the tree at the commit; WP admission output; CI run on the pull request"
+rollback: "git revert of the WP-0083 commit"
+completion_conditions:
+  - "Acceptance criteria pass on the pushed revision with all CI jobs green"
+invalidation_conditions:
+  - "Deed uniqueness, duplicate classification, link requests or relationship uniqueness change after 8f278f8"
+status: IN_PROGRESS
