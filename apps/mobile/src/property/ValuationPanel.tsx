@@ -12,7 +12,8 @@ import { useCustomer } from "../useCustomer";
  * Indicative valuation on an asset (VS-2, FR-VAL), same rules as the web panel: what is still
  * missing before one can be calculated, the six site questions, and earlier results (never overwritten).
  */
-export function ValuationPanel({ assetId, lang }: { assetId: string; lang: Lang }) {
+/** `readOnly`: history only, no new request (WP-0075: an archived asset is not valued). */
+export function ValuationPanel({ assetId, lang, readOnly = false }: { assetId: string; lang: Lang; readOnly?: boolean }) {
   const { api, m } = useCustomer();
   const router = useRouter();
   const [elig, setElig] = useState<ValuationEligibility | null>(null);
@@ -46,7 +47,7 @@ export function ValuationPanel({ assetId, lang }: { assetId: string; lang: Lang 
       <Text style={styles.h2} accessibilityRole="header">{m("valuationTitle")}</Text>
       <Text style={styles.small} testID="valuation-disclaimer">{elig.disclaimer[lang]}</Text>
 
-      {elig.eligible_parties.length === 0 ? (
+      {readOnly ? null : elig.eligible_parties.length === 0 ? (
         <View testID="valuation-blocked" style={{ gap: 4 }}>
           <Text>{m("valuationNeeds")}</Text>
           {[...new Set(elig.blocked_parties.flatMap((p) => p.missing))].map((x) => (

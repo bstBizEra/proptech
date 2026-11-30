@@ -365,13 +365,21 @@ export function createPropertyApi(
   const client = authedClient(baseUrl, getAccessToken, fetchImpl);
   return {
     // Assets and land title deeds (FR-AST, FR-TTL)
-    assets: () => run(client.GET("/api/v1/assets")),
+    /** WP-0062: archived assets only when asked for. */
+    assets: (status?: "ARCHIVED") => run(client.GET("/api/v1/assets", status ? { params: { query: { status } } } : {})),
     asset: (id: string) => run(client.GET("/api/v1/assets/{asset_id}", { params: { path: { asset_id: id } } })),
     createAsset: (body: AssetIn) => run(client.POST("/api/v1/assets", { body })),
     // WP-0068: names the asset record_version this client read; a stale one fails with errVersionConflict.
     saveTitle: (id: string, body: TitleIn, recordVersion: number) =>
       run(client.PUT("/api/v1/assets/{asset_id}/title", {
         params: { path: { asset_id: id }, header: { "If-Match": `"${recordVersion}"` } }, body })),
+    // WP-0062 archive / restore (owners); the reason is kept in the audit record.
+    archiveAsset: (id: string, reason: string, recordVersion: number) =>
+      run(client.POST("/api/v1/assets/{asset_id}/archive", {
+        params: { path: { asset_id: id }, header: { "If-Match": `"${recordVersion}"` } }, body: { reason } })),
+    restoreAsset: (id: string, reason: string, recordVersion: number) =>
+      run(client.POST("/api/v1/assets/{asset_id}/restore", {
+        params: { path: { asset_id: id }, header: { "If-Match": `"${recordVersion}"` } }, body: { reason } })),
     // Requests to be linked to an already-registered deed (FR-AST-02 claim path)
     assetRequests: () => run(client.GET("/api/v1/asset-claims")),
     requestLink: (body: ClaimRequestIn) => run(client.POST("/api/v1/asset-claims", { body })),

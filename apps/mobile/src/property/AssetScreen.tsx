@@ -6,6 +6,7 @@ import { Text } from "../BrandText";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { DeedFields } from "./DeedFields";
+import { AssetLifecycle } from "./AssetLifecycle";
 import { DocumentsList } from "./DocumentsList";
 import { Button, Card, colors, Notice, styles } from "../ui";
 import { ValuationPanel } from "./ValuationPanel";
@@ -38,7 +39,13 @@ export function AssetScreen({ id }: { id: string }) {
   if (!asset) return <SafeAreaView style={[styles.screen, styles.content]}><Text>{m("loading")}</Text></SafeAreaView>;
 
   const ti = asset.title;
-  const locked = !!ti && Object.values(ti.verification).includes("VERIFIED");   // reviewed deeds are corrected by a reviewer
+  const archived = asset.status === "ARCHIVED";                                // WP-0075: kept with its history, read-only
+  // Archive and restore are for owners (the API refuses others with OWNERS_ONLY); same rule as web.
+  const owner = asset.my_relationships.some((r) => ["OWNER", "CO_OWNER", "BENEFICIAL_OWNER"].includes(r.role)
+    && ["CLAIMED", "VERIFIED"].includes(r.status));
+  const locked = archived || (!!ti && Object.values(ti.verification).includes("VERIFIED"));   // reviewed deeds are corrected by a reviewer
+  const lifecycle = <AssetLifecycle asset={asset} canChange={owner} onReload={() => void load()}
+    onChanged={(a) => { setAsset(a); setMessage({ kind: "ok", key: "saved" }); }} />;
   const row = (label: MessageKey, value: unknown, testID?: string) => (
     <View style={{ flexDirection: "row", gap: 8 }}>
       <Text style={[styles.small, { width: 140 }]}>{m(label)}</Text>
@@ -60,6 +67,7 @@ export function AssetScreen({ id }: { id: string }) {
           <Text style={[styles.small, { marginTop: 4 }]}>{m("registryDisclaimer")}</Text>
         </View>
         {message && <Notice kind={message.kind} testID="asset-message">{m(message.key)}</Notice>}
+        {archived && lifecycle}
 
         <Card testID="relationships">
           <Text style={styles.h2}>{m("parties")}</Text>
@@ -70,7 +78,7 @@ export function AssetScreen({ id }: { id: string }) {
           ))}
         </Card>
 
-        {!ti && !editing && (
+        {!ti && !editing && !archived && (
           <Card>
             <Text style={styles.small}>{m("noDeedYet")}</Text>
             <Button testID="add-deed" kind="secondary" title={m("addDeed")} onPress={() => { setDraft(emptyDeed()); setEditing(true); }} />
@@ -122,11 +130,12 @@ export function AssetScreen({ id }: { id: string }) {
           </>
         )}
 
-        {ti && !editing && <ValuationPanel assetId={asset.id} lang={lang} />}
+        {ti && !editing && <ValuationPanel key={asset.status} assetId={asset.id} lang={lang} readOnly={archived} />}
         {ti && <DocumentsList subjectType="TITLE" subjectId={ti.id} lang={lang} testID="deed-docs" title="deedDocuments" hint="deedDocumentsHint"
-          types={["LAND_TITLE_DEED", "OTHER"]} />}
+          types={archived ? undefined : ["LAND_TITLE_DEED", "OTHER"]} />}
         <DocumentsList subjectType="ASSET" subjectId={asset.id} lang={lang} testID="asset-docs" title="sitePhotos" hint="sitePhotosHint"
-          types={["SITE_PHOTO", "OTHER"]} />
+          types={archived ? undefined : ["SITE_PHOTO", "OTHER"]} />
+        {!archived && owner && !editing && lifecycle}
       </ScrollView>
     </SafeAreaView>
   );

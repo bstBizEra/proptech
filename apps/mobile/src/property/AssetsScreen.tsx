@@ -15,9 +15,12 @@ export function AssetsScreen() {
   const router = useRouter();
   const [assets, setAssets] = useState<AssetSummary[] | null>(null);
   const [error, setError] = useState<MessageKey | null>(null);
+  const [showArchived, setShowArchived] = useState(false);   // WP-0075: archived assets on request
   useEffect(() => {
-    if (status === "signedIn") api.assets().then(setAssets).catch((e: unknown) => { setAssets([]); setError(errorKeyOf(e)); });
-  }, [api, status]);
+    if (status !== "signedIn") return;
+    setError(null);
+    api.assets(showArchived ? "ARCHIVED" : undefined).then(setAssets).catch((e: unknown) => { setAssets([]); setError(errorKeyOf(e)); });
+  }, [api, status, showArchived]);
 
   if (status === "signedOut") {
     return <SafeAreaView style={[styles.screen, styles.content]}><Notice kind="error" testID="signed-out">{m("signInRequired")}</Notice></SafeAreaView>;
@@ -31,13 +34,17 @@ export function AssetsScreen() {
         <Pressable testID="my-requests" accessibilityRole="link" onPress={() => router.push("/assets/requests")}>
           <Text style={styles.link}>{m("myRequests")}</Text>
         </Pressable>
+        <Pressable testID="toggle-archived" accessibilityRole="button" onPress={() => { setAssets(null); setShowArchived((v) => !v); }}>
+          <Text style={styles.link}>{m(showArchived ? "showCurrentAssets" : "showArchivedAssets")}</Text>
+        </Pressable>
         {error && <Notice kind="error">{m(error)}</Notice>}
-        {assets?.length === 0 && !error && <Text testID="no-assets" style={styles.small}>{m("noAssets")}</Text>}
+        {assets?.length === 0 && !error && <Text testID="no-assets" style={styles.small}>{m(showArchived ? "noArchivedAssets" : "noAssets")}</Text>}
         <View testID="asset-list" style={{ gap: 8 }}>
           {assets?.map((a) => (
             <Pressable key={a.id} testID={`asset-${a.asset_code}`} accessibilityRole="button" style={styles.card}
               onPress={() => router.push(`/assets/${a.id}`)}>
-              <Text style={styles.label}>{a.nickname || a.asset_code} · {m(`atype_${a.asset_type}` as MessageKey)}</Text>
+              <Text style={styles.label}>{a.nickname || a.asset_code} · {m(`atype_${a.asset_type}` as MessageKey)}
+                {a.status === "ARCHIVED" ? ` · ${m("archivedLabel")}` : ""}</Text>
               <Text>{a.ltd_display ? `${m("ltdNumber")} ${a.ltd_display}` : m("noDeedYet")}
                 {a.deed_area_sqm ? ` · ${Number(a.deed_area_sqm).toLocaleString()} m²` : ""}</Text>
               <Text style={styles.small}>
