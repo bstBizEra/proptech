@@ -72,8 +72,13 @@ html:root {
 }
 
 /* Calm Stone ground instead of Keycloak's dark polygon artwork. */
-html, body, .pf-v5-c-login, .pf-v5-c-login__container {
+html, body {
   background: var(--bp-bg) none !important;
+  color: var(--bp-ink);
+}
+/* Transparent above the body so the background map (js/login-terrain.js) shows through. */
+.pf-v5-c-login, .pf-v5-c-login__container {
+  background: transparent none !important;
   color: var(--bp-ink);
 }
 .pf-v5-c-login::before, .pf-v5-c-login::after { display: none !important; }
@@ -165,3 +170,101 @@ html[lang="lo"] body { line-height: 1.7; }
 
 /* The page title in the brand's bold, not PatternFly's light heading weight (WP-0054). */
 #kc-page-title { font-weight: 700; letter-spacing: -0.01em; }
+
+/* Background map (js/login-terrain.js): the landing hero's contour animation, behind everything. */
+.pf-v5-c-login { position: relative; isolation: isolate; }
+.bp-terrain {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  user-select: none;
+}
+.pf-v5-c-login__container { position: relative; }
+
+/* The journey (from land to completion): under the card on small screens, beside it on wide ones, where each
+   step lights as its act plays on the map. */
+.bp-svc {
+  grid-column: 1 / -1;
+  max-width: 34rem;
+  margin: 1.5rem auto 2rem;
+  padding: 1rem;
+  border-radius: 8px;
+  /* Under the card the map runs behind the text; a near-opaque Stone backing keeps it readable. */
+  background: color-mix(in srgb, var(--bp-bg) 90%, transparent);
+  color: var(--bp-ink);
+}
+.bp-svc__title {
+  margin: 0 0 1rem;
+  font-size: 1.125rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.35;
+  color: var(--bp-ink);
+}
+html[lang="lo"] .bp-svc__title { letter-spacing: 0; line-height: 1.7; }
+.bp-svc__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.875rem; }
+.bp-svc__item {
+  display: grid;
+  grid-template-columns: 1.5rem 1fr;
+  gap: 0.75rem;
+  align-items: start;
+}
+.bp-svc__num {
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-top: 0.0625rem;
+  border-radius: 50%;
+  border: 1.5px solid var(--bp-control);
+  color: var(--bp-muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+  transition: background-color 240ms ease, border-color 240ms ease, color 240ms ease;
+}
+/* Lit when the matching stop lands on the map. */
+.bp-svc__item.is-reached .bp-svc__num { background: var(--bp-brand); border-color: var(--bp-brand); color: var(--bp-brand-ink); }
+.bp-svc__name { margin: 0; font-size: 0.9375rem; font-weight: 700; line-height: 1.35; }
+.bp-svc__body { margin: 0.125rem 0 0; font-size: 0.8125rem; line-height: 1.5; color: var(--bp-muted); }
+html[lang="lo"] .bp-svc__name, html[lang="lo"] .bp-svc__body { line-height: 1.7; }
+/* Narrow screens: the four-act story in a small map above the steps (beside-the-card layouts hide it). */
+.bp-svc__map {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  margin: 0 0 1rem;
+  border: 1px solid var(--bp-line);
+  border-radius: 8px;
+  background: var(--bp-surface);
+}
+/* Steps or parts the platform does not offer yet. */
+.bp-svc__soon {
+  display: inline-block;
+  padding: 0 0.4rem;
+  border-radius: 999px;
+  border: 1px solid var(--bp-control);
+  color: var(--bp-muted);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1.5;
+  vertical-align: 0.1em;
+}
+
+/* From 1280 px the 19rem list plus its 3rem gap fits left of the 34rem card. */
+@media (min-width: 1280px) {
+  .bp-svc {
+    position: absolute;
+    right: calc(100% + 3rem);
+    width: 19rem;
+    margin: 0;
+    padding: 0;
+    background: none;   /* the canvas draws its own soft veil here */
+  }
+  .bp-svc__map { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bp-svc__num { transition: none; }
+}
