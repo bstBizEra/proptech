@@ -7,7 +7,7 @@ Each refusal the API sends with a `code` in its body. *Message* is the `@proptec
 `errorKey` in `packages/api-client/src/client.ts` shows for that code and status; the English and Lao
 texts are that key's catalog entries. A code sent with two statuses has one row per status.
 
-55 codes, 55 rows, 79 refusals without a code.
+57 codes, 57 rows, 81 refusals without a code.
 
 | Code | Status | Message | English | Lao | Endpoints |
 | --- | --- | --- | --- | --- | --- |
@@ -34,6 +34,8 @@ texts are that key's catalog entries. A code sent with two statuses has one row 
 | `EMPTY` | 422 | `errEmptyFile` | The file is empty. Choose another file. | ໄຟລ໌ນີ້ຫວ່າງເປົ່າ. ກະລຸນາເລືອກໄຟລ໌ອື່ນ. | 2 |
 | `FIELDS_REQUIRED` | 422 | `errInvalid` | Please check the highlighted fields. | ກະລຸນາກວດກາຂໍ້ມູນທີ່ປ້ອນ. | 1 |
 | `GRANT_OPEN` | 409 | `errGrantOpen` | This person already has this role or a proposal waiting for a decision. | ບຸກຄົນນີ້ມີບົດບາດນີ້ແລ້ວ ຫຼື ມີຂໍ້ສະເໜີທີ່ລໍຖ້າການຕັດສິນ. | 1 |
+| `IDEMPOTENCY_KEY_IN_USE` | 409 | `networkError` | Could not reach the server. Try again. | ບໍ່ສາມາດເຊື່ອມຕໍ່ເຊີບເວີໄດ້. ກະລຸນາລອງໃໝ່. | 4 |
+| `IDEMPOTENCY_KEY_REUSED` | 422 | `errInvalid` | Please check the highlighted fields. | ກະລຸນາກວດກາຂໍ້ມູນທີ່ປ້ອນ. | 4 |
 | `INVALID_INVITATION` | 404 | `errInvalidCode` | This code is not valid. It may be mistyped, used, cancelled or expired. | ລະຫັດນີ້ບໍ່ຖືກຕ້ອງ. ອາດພິມຜິດ, ຖືກໃຊ້ແລ້ວ, ຖືກຍົກເລີກ ຫຼື ໝົດອາຍຸ. | 1 |
 | `INVALID_LTD` | 422 | `errInvalidLtd` | A land title number has 15 digits: XXXXXX PP DDD VVVV. | ເລກທີໃບຕາດິນມີ 15 ຕົວເລກ: XXXXXX PP DDD VVVV. | 3 |
 | `INVITE_NEEDS_VERIFIED_REP` | 403 | `invitationOnlyVerified` | Only a verified representative can invite others. | ມີແຕ່ຜູ້ຕາງໜ້າທີ່ກວດສອບແລ້ວເທົ່ານັ້ນທີ່ສາມາດເຊີນຄົນອື່ນໄດ້. | 2 |
@@ -71,8 +73,8 @@ texts are that key's catalog entries. A code sent with two statuses has one row 
 
 Recorded for follow-up, not fixed here.
 
-- **no own message** (0): none
-- **message from status only** (5): `ACTIVE_CONTENT (415 -> errUnsupportedFile)`, `CONSENT_REQUIRED (428 -> errNeedConsent)`, `FIELDS_REQUIRED (422 -> errInvalid)`, `TOO_MANY (429 -> errTooMany)`, `UNSUPPORTED_TYPE (415 -> errUnsupportedFile)`
+- **no own message** (1): `IDEMPOTENCY_KEY_IN_USE (409)`
+- **message from status only** (6): `ACTIVE_CONTENT (415 -> errUnsupportedFile)`, `CONSENT_REQUIRED (428 -> errNeedConsent)`, `FIELDS_REQUIRED (422 -> errInvalid)`, `IDEMPOTENCY_KEY_REUSED (422 -> errInvalid)`, `TOO_MANY (429 -> errTooMany)`, `UNSUPPORTED_TYPE (415 -> errUnsupportedFile)`
 - **more than one status** (0): none
 - **client maps a code the API never sends** (0): none
 
@@ -90,7 +92,7 @@ Recorded for follow-up, not fixed here.
 
 ### `ACTIVE_CONTENT`
 
-- Raised at: `apps/api/src/proptech_api/evidence/router.py:199`, `apps/api/src/proptech_api/ocr/router.py:89`
+- Raised at: `apps/api/src/proptech_api/evidence/router.py:217`, `apps/api/src/proptech_api/ocr/router.py:89`
 - Endpoints: `POST /api/v1/documents`, `POST /api/v1/ocr/deed`
 
 ### `ALREADY_DECIDED`
@@ -105,37 +107,37 @@ Recorded for follow-up, not fixed here.
 
 ### `ASSET_ARCHIVED`
 
-- Raised at: `apps/api/src/proptech_api/asset/router.py:59`, `apps/api/src/proptech_api/asset/router.py:410`, `apps/api/src/proptech_api/evidence/router.py:185`
+- Raised at: `apps/api/src/proptech_api/asset/router.py:60`, `apps/api/src/proptech_api/asset/router.py:418`, `apps/api/src/proptech_api/evidence/router.py:203`
 - Endpoints: `PATCH /api/v1/assets/{asset_id}`, `POST /api/v1/admin/asset-claims/{claim_id}/decision`, `POST /api/v1/assets/{asset_id}/archive`, `POST /api/v1/assets/{asset_id}/buildings`, `POST /api/v1/assets/{asset_id}/buildings/{building_id}/remove`, `POST /api/v1/assets/{asset_id}/restore`, `POST /api/v1/assets/{asset_id}/valuations`, `POST /api/v1/documents`, `PUT /api/v1/assets/{asset_id}/buildings/{building_id}`, `PUT /api/v1/assets/{asset_id}/site-facts`, `PUT /api/v1/assets/{asset_id}/title`
 
 ### `ASSET_HAS_BUILDINGS`
 
-- Raised at: `apps/api/src/proptech_api/asset/router.py:383`
+- Raised at: `apps/api/src/proptech_api/asset/router.py:391`
 - Endpoints: `PATCH /api/v1/assets/{asset_id}`
 
 ### `ASSET_HAS_OPEN_VALUATION`
 
-- Raised at: `apps/api/src/proptech_api/asset/router.py:416`
+- Raised at: `apps/api/src/proptech_api/asset/router.py:424`
 - Endpoints: `POST /api/v1/assets/{asset_id}/archive`, `POST /api/v1/assets/{asset_id}/restore`
 
 ### `ASSET_NOT_ARCHIVED`
 
-- Raised at: `apps/api/src/proptech_api/asset/router.py:410`
+- Raised at: `apps/api/src/proptech_api/asset/router.py:418`
 - Endpoints: `POST /api/v1/assets/{asset_id}/archive`, `POST /api/v1/assets/{asset_id}/restore`
 
 ### `ASSET_TYPE_HAS_NO_BUILDINGS`
 
-- Raised at: `apps/api/src/proptech_api/asset/buildings.py:111`
+- Raised at: `apps/api/src/proptech_api/asset/buildings.py:123`
 - Endpoints: `POST /api/v1/assets/{asset_id}/buildings`
 
 ### `ASSET_VERSION_CONFLICT`
 
-- Raised at: `apps/api/src/proptech_api/asset/router.py:69`
+- Raised at: `apps/api/src/proptech_api/asset/router.py:70`
 - Endpoints: `PATCH /api/v1/assets/{asset_id}`, `POST /api/v1/assets/{asset_id}/archive`, `POST /api/v1/assets/{asset_id}/buildings/{building_id}/remove`, `POST /api/v1/assets/{asset_id}/restore`, `PUT /api/v1/assets/{asset_id}/buildings/{building_id}`, `PUT /api/v1/assets/{asset_id}/site-facts`, `PUT /api/v1/assets/{asset_id}/title`
 
 ### `ASSET_VERSION_REQUIRED`
 
-- Raised at: `apps/api/src/proptech_api/asset/router.py:65`
+- Raised at: `apps/api/src/proptech_api/asset/router.py:66`
 - Endpoints: `PATCH /api/v1/assets/{asset_id}`, `POST /api/v1/assets/{asset_id}/archive`, `POST /api/v1/assets/{asset_id}/buildings/{building_id}/remove`, `POST /api/v1/assets/{asset_id}/restore`, `PUT /api/v1/assets/{asset_id}/buildings/{building_id}`, `PUT /api/v1/assets/{asset_id}/site-facts`, `PUT /api/v1/assets/{asset_id}/title`
 
 ### `BUILDING_VALUE_MISMATCH`
@@ -150,7 +152,7 @@ Recorded for follow-up, not fixed here.
 
 ### `COMPANY_REP_NOT_VERIFIED`
 
-- Raised at: `apps/api/src/proptech_api/asset/router.py:97`
+- Raised at: `apps/api/src/proptech_api/asset/router.py:98`
 - Endpoints: `POST /api/v1/asset-claims`, `POST /api/v1/assets`
 
 ### `CONSENT_REQUIRED`
@@ -165,7 +167,7 @@ Recorded for follow-up, not fixed here.
 
 ### `CRITERIA_INCOMPLETE`
 
-- Raised at: `apps/api/src/proptech_api/valuation/router.py:239`
+- Raised at: `apps/api/src/proptech_api/valuation/router.py:241`
 - Endpoints: `POST /api/v1/assets/{asset_id}/valuations`
 
 ### `DOCUMENT_NOT_CITABLE`
@@ -180,7 +182,7 @@ Recorded for follow-up, not fixed here.
 
 ### `EMPTY`
 
-- Raised at: `apps/api/src/proptech_api/evidence/router.py:195`, `apps/api/src/proptech_api/ocr/router.py:85`
+- Raised at: `apps/api/src/proptech_api/evidence/router.py:213`, `apps/api/src/proptech_api/ocr/router.py:85`
 - Endpoints: `POST /api/v1/documents`, `POST /api/v1/ocr/deed`
 
 ### `FIELDS_REQUIRED`
@@ -193,6 +195,16 @@ Recorded for follow-up, not fixed here.
 - Raised at: `apps/api/src/proptech_api/staff/router.py:125`
 - Endpoints: `POST /api/v1/admin/staff-roles`
 
+### `IDEMPOTENCY_KEY_IN_USE`
+
+- Raised at: `apps/api/src/proptech_api/shared_kernel/idempotency.py:70`
+- Endpoints: `POST /api/v1/assets`, `POST /api/v1/assets/{asset_id}/buildings`, `POST /api/v1/assets/{asset_id}/valuations`, `POST /api/v1/documents`
+
+### `IDEMPOTENCY_KEY_REUSED`
+
+- Raised at: `apps/api/src/proptech_api/shared_kernel/idempotency.py:54`
+- Endpoints: `POST /api/v1/assets`, `POST /api/v1/assets/{asset_id}/buildings`, `POST /api/v1/assets/{asset_id}/valuations`, `POST /api/v1/documents`
+
 ### `INVALID_INVITATION`
 
 - Raised at: `apps/api/src/proptech_api/company/invitations.py:201`
@@ -200,7 +212,7 @@ Recorded for follow-up, not fixed here.
 
 ### `INVALID_LTD`
 
-- Raised at: `apps/api/src/proptech_api/asset/router.py:269`
+- Raised at: `apps/api/src/proptech_api/asset/router.py:270`
 - Endpoints: `POST /api/v1/asset-claims`, `POST /api/v1/assets`, `PUT /api/v1/assets/{asset_id}/title`
 
 ### `INVITE_NEEDS_VERIFIED_REP`
@@ -225,7 +237,7 @@ Recorded for follow-up, not fixed here.
 
 ### `MALWARE_DETECTED`
 
-- Raised at: `apps/api/src/proptech_api/evidence/router.py:258`, `apps/api/src/proptech_api/ocr/router.py:101`
+- Raised at: `apps/api/src/proptech_api/evidence/router.py:193`, `apps/api/src/proptech_api/evidence/router.py:277`, `apps/api/src/proptech_api/ocr/router.py:101`
 - Endpoints: `POST /api/v1/documents`, `POST /api/v1/ocr/deed`
 
 ### `MAPS_LINK_UNAVAILABLE`
@@ -245,12 +257,12 @@ Recorded for follow-up, not fixed here.
 
 ### `NOT_ELIGIBLE`
 
-- Raised at: `apps/api/src/proptech_api/valuation/router.py:250`
+- Raised at: `apps/api/src/proptech_api/valuation/router.py:258`
 - Endpoints: `POST /api/v1/assets/{asset_id}/valuations`
 
 ### `NOT_SCANNED`
 
-- Raised at: `apps/api/src/proptech_api/evidence/router.py:302`
+- Raised at: `apps/api/src/proptech_api/evidence/router.py:320`
 - Endpoints: `POST /api/v1/documents/{document_id}/url`
 
 ### `NO_SUCH_TITLE`
@@ -270,7 +282,7 @@ Recorded for follow-up, not fixed here.
 
 ### `OWNERS_ONLY`
 
-- Raised at: `apps/api/src/proptech_api/asset/router.py:404`
+- Raised at: `apps/api/src/proptech_api/asset/router.py:412`
 - Endpoints: `POST /api/v1/assets/{asset_id}/archive`, `POST /api/v1/assets/{asset_id}/restore`
 
 ### `PRICE_NEEDS_DOCUMENT`
@@ -310,7 +322,7 @@ Recorded for follow-up, not fixed here.
 
 ### `TITLE_ALREADY_REGISTERED`
 
-- Raised at: `apps/api/src/proptech_api/asset/router.py:327`, `apps/api/src/proptech_api/asset/router.py:345`, `apps/api/src/proptech_api/asset/router.py:518`
+- Raised at: `apps/api/src/proptech_api/asset/router.py:334`, `apps/api/src/proptech_api/asset/router.py:353`, `apps/api/src/proptech_api/asset/router.py:526`
 - Endpoints: `POST /api/v1/assets`, `PUT /api/v1/assets/{asset_id}/title`
 
 ### `TITLE_ARCHIVED`
@@ -320,7 +332,7 @@ Recorded for follow-up, not fixed here.
 
 ### `TITLE_LOCKED`
 
-- Raised at: `apps/api/src/proptech_api/asset/router.py:494`
+- Raised at: `apps/api/src/proptech_api/asset/router.py:502`
 - Endpoints: `PUT /api/v1/assets/{asset_id}/title`
 
 ### `TOO_MANY`
@@ -330,7 +342,7 @@ Recorded for follow-up, not fixed here.
 
 ### `TYPE_NOT_ALLOWED`
 
-- Raised at: `apps/api/src/proptech_api/evidence/router.py:187`
+- Raised at: `apps/api/src/proptech_api/evidence/router.py:205`
 - Endpoints: `POST /api/v1/documents`
 
 ### `UNIT_RETIRED`
@@ -340,12 +352,12 @@ Recorded for follow-up, not fixed here.
 
 ### `UNSUPPORTED_TYPE`
 
-- Raised at: `apps/api/src/proptech_api/evidence/router.py:199`, `apps/api/src/proptech_api/ocr/router.py:89`
+- Raised at: `apps/api/src/proptech_api/evidence/router.py:217`, `apps/api/src/proptech_api/ocr/router.py:89`
 - Endpoints: `POST /api/v1/documents`, `POST /api/v1/ocr/deed`
 
 ### `VALUATION_SUPERSEDED`
 
-- Raised at: `apps/api/src/proptech_api/valuation/review.py:319`, `apps/api/src/proptech_api/valuation/router.py:329`
+- Raised at: `apps/api/src/proptech_api/valuation/review.py:319`, `apps/api/src/proptech_api/valuation/router.py:337`
 - Endpoints: `POST /api/v1/admin/valuation-proposals/{proposal_id}/decision`, `POST /api/v1/assets/{asset_id}/valuations`
 
 ### `VILLAGE_EXISTS`
@@ -378,14 +390,14 @@ These send a `detail` string, so `errorKey` falls back to the status or to text 
 - `apps/api/src/proptech_api/asset/requests.py:146 (404)`
 - `apps/api/src/proptech_api/asset/requests.py:82 (403)`
 - `apps/api/src/proptech_api/asset/requests.py:92 (429)`
-- `apps/api/src/proptech_api/asset/router.py:112 (404)`
-- `apps/api/src/proptech_api/asset/router.py:119 (422)`
-- `apps/api/src/proptech_api/asset/router.py:121 (422)`
-- `apps/api/src/proptech_api/asset/router.py:125 (422)`
-- `apps/api/src/proptech_api/asset/router.py:289 (403)`
-- `apps/api/src/proptech_api/asset/router.py:319 (422)`
-- `apps/api/src/proptech_api/asset/router.py:88 (409)`
-- `apps/api/src/proptech_api/asset/router.py:95 (404)`
+- `apps/api/src/proptech_api/asset/router.py:113 (404)`
+- `apps/api/src/proptech_api/asset/router.py:120 (422)`
+- `apps/api/src/proptech_api/asset/router.py:122 (422)`
+- `apps/api/src/proptech_api/asset/router.py:126 (422)`
+- `apps/api/src/proptech_api/asset/router.py:291 (403)`
+- `apps/api/src/proptech_api/asset/router.py:326 (422)`
+- `apps/api/src/proptech_api/asset/router.py:89 (409)`
+- `apps/api/src/proptech_api/asset/router.py:96 (404)`
 - `apps/api/src/proptech_api/company/invitations.py:103 (429)`
 - `apps/api/src/proptech_api/company/invitations.py:142 (404)`
 - `apps/api/src/proptech_api/company/invitations.py:157 (429)`
@@ -402,13 +414,14 @@ These send a `detail` string, so `errorKey` falls back to the status or to text 
 - `apps/api/src/proptech_api/company/router.py:332 (403)`
 - `apps/api/src/proptech_api/company/router.py:55 (404)`
 - `apps/api/src/proptech_api/contact/router.py:149 (404)`
-- `apps/api/src/proptech_api/evidence/router.py:143 (404)`
-- `apps/api/src/proptech_api/evidence/router.py:163 (413)`
-- `apps/api/src/proptech_api/evidence/router.py:168 (413)`
-- `apps/api/src/proptech_api/evidence/router.py:176 (403)`
-- `apps/api/src/proptech_api/evidence/router.py:193 (429)`
-- `apps/api/src/proptech_api/evidence/router.py:250 (503)`
-- `apps/api/src/proptech_api/evidence/router.py:299 (404)`
+- `apps/api/src/proptech_api/evidence/router.py:144 (404)`
+- `apps/api/src/proptech_api/evidence/router.py:166 (413)`
+- `apps/api/src/proptech_api/evidence/router.py:171 (413)`
+- `apps/api/src/proptech_api/evidence/router.py:183 (403)`
+- `apps/api/src/proptech_api/evidence/router.py:188 (404)`
+- `apps/api/src/proptech_api/evidence/router.py:211 (429)`
+- `apps/api/src/proptech_api/evidence/router.py:269 (503)`
+- `apps/api/src/proptech_api/evidence/router.py:317 (404)`
 - `apps/api/src/proptech_api/evidence/storage.py:77 (503)`
 - `apps/api/src/proptech_api/identity/access.py:79 (403)`
 - `apps/api/src/proptech_api/identity/access.py:85 (403)`
@@ -442,10 +455,11 @@ These send a `detail` string, so `errorKey` falls back to the status or to text 
 - `apps/api/src/proptech_api/valuation/market.py:237 (409)`
 - `apps/api/src/proptech_api/valuation/review.py:156 (404)`
 - `apps/api/src/proptech_api/valuation/review.py:246 (404)`
-- `apps/api/src/proptech_api/valuation/router.py:138 (404)`
-- `apps/api/src/proptech_api/valuation/router.py:237 (403)`
-- `apps/api/src/proptech_api/valuation/router.py:243 (422)`
-- `apps/api/src/proptech_api/valuation/router.py:256 (429)`
-- `apps/api/src/proptech_api/valuation/router.py:423 (404)`
-- `apps/api/src/proptech_api/valuation/router.py:431 (404)`
-- `apps/api/src/proptech_api/valuation/router.py:449 (404)`
+- `apps/api/src/proptech_api/valuation/router.py:139 (404)`
+- `apps/api/src/proptech_api/valuation/router.py:239 (403)`
+- `apps/api/src/proptech_api/valuation/router.py:245 (422)`
+- `apps/api/src/proptech_api/valuation/router.py:250 (404)`
+- `apps/api/src/proptech_api/valuation/router.py:264 (429)`
+- `apps/api/src/proptech_api/valuation/router.py:432 (404)`
+- `apps/api/src/proptech_api/valuation/router.py:440 (404)`
+- `apps/api/src/proptech_api/valuation/router.py:458 (404)`

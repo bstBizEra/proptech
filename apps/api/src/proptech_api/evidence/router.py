@@ -24,7 +24,7 @@ import uuid
 from datetime import datetime
 from typing import Literal
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
@@ -37,6 +37,7 @@ from proptech_api.evidence.metadata import strip_location
 from proptech_api.evidence.scanner import Scanner, ScannerUnavailable, get_scanner
 from proptech_api.evidence.storage import URL_TTL_SECONDS, ObjectStore, get_store
 from proptech_api.reference.db import get_connection
+from proptech_api.shared_kernel import idempotency as idem
 
 router = APIRouter(prefix="/api/v1", tags=["documents"])
 
@@ -144,15 +145,17 @@ def _require_subject(conn: Connection, c: Caller, subject_type: str, subject_id:
     return kind
 
 
-@router.post("/documents", response_model=Document, status_code=201,
+@router.post("/documents", response_model=Document, status_code=201, responses=idem.RESPONSES,
              openapi_extra={"requestBody": {"required": True, "content": {
                  "application/octet-stream": {"schema": {"type": "string", "format": "binary"}}}}})
 async def upload_document(
     request: Request,
+    response: Response,
     subject_type: SubjectType,
     subject_id: uuid.UUID,
     document_type: DocumentType,
     filename: str = Query(default="document", max_length=255),
+    idempotency_key: idem.IdempotencyKey = None,
     c: Caller = Depends(caller),
     conn: Connection = Depends(get_connection),
     store: ObjectStore = Depends(get_store),
@@ -167,14 +170,29 @@ async def upload_document(
         if len(body) > MAX_BYTES:
             raise HTTPException(status_code=413, detail=f"files are limited to {MAX_BYTES // (1024 * 1024)} MB")
     return await run_in_threadpool(_store_document, bytes(body), subject_type, subject_id, document_type,
-                                   filename, c, conn, store, scanner)
+                                   filename, c, conn, store, scanner, idempotency_key, response)
+
+
+MALWARE = {"code": "MALWARE_DETECTED", "detail": "the file failed the security scan and was not stored"}
 
 
 def _store_document(data: bytes, subject_type: str, subject_id: uuid.UUID, document_type: str, filename: str,
-                    c: Caller, conn: Connection, store: ObjectStore, scanner: Scanner | None):
+                    c: Caller, conn: Connection, store: ObjectStore, scanner: Scanner | None,
+                    idempotency_key: str | None = None, response: Response | None = None):
     if c.account.status != "ACTIVE":
         raise HTTPException(status_code=403, detail="verify your email or phone before uploading documents")
+    request_digest = idem.digest(subject_type, subject_id, document_type, filename, data)
     with transaction(conn):
+        if replay := idem.replayed(conn, c.account.id, idempotency_key, "upload_document", request_digest):
+            if _readable(conn, c, replay) is None:
+                raise HTTPException(status_code=404, detail="document not found")
+            doc = conn.execute(text("""SELECT id, document_type, media_type, size_bytes, sha256, original_filename,
+                                              uploaded_at, scan_status, true AS uploaded_by_me
+                                       FROM evidence.document WHERE id = :d"""), {"d": replay}).one()
+            if doc.scan_status == "INFECTED":
+                return JSONResponse(status_code=422, content={"detail": MALWARE}, headers={idem.REPLAY_HEADER: "true"})
+            idem.mark_replayed(response)
+            return Document(**doc._mapping)
         kind = _require_subject(conn, c, subject_type, subject_id)
         if subject_type in ("ASSET", "TITLE") and conn.execute(text("""
                 SELECT 1 FROM asset.asset x LEFT JOIN asset.asset_parcel ap ON ap.asset_id = x.id
@@ -237,7 +255,8 @@ def _store_document(data: bytes, subject_type: str, subject_id: uuid.UUID, docum
             if infected:
                 c.audit(conn, "DOCUMENT_REJECTED_MALWARE", "document", doc_id,
                         after={**audit, "signature": verdict.signature})
-            else:
+            idem.record(conn, c.account.id, idempotency_key, "upload_document", request_digest, doc_id)
+            if not infected:
                 c.audit(conn, "DOCUMENT_UPLOADED", "document", doc_id, after=audit)
                 if reused:
                     c.audit(conn, "DOCUMENT_DIGEST_REUSED", "document", doc_id, after={"sha256": digest})
@@ -255,8 +274,7 @@ def _store_document(data: bytes, subject_type: str, subject_id: uuid.UUID, docum
             store.delete(key)  # compensate: the row did not commit, so the object must not survive
         raise
     if infected:
-        return JSONResponse(status_code=422, content={"detail": {
-            "code": "MALWARE_DETECTED", "detail": "the file failed the security scan and was not stored"}})
+        return JSONResponse(status_code=422, content={"detail": MALWARE})
     return Document(id=doc_id, document_type=document_type, media_type=media_type, size_bytes=len(data),
                     sha256=digest, original_filename=row["name"], uploaded_at=uploaded_at, scan_status=row["status"],
                     uploaded_by_me=True)

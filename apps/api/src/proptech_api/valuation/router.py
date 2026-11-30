@@ -24,12 +24,13 @@ from datetime import date, datetime, timezone
 from decimal import Decimal
 from typing import Literal
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Response
 from pydantic import BaseModel
 from sqlalchemy import Connection, text
 from sqlalchemy.exc import IntegrityError
 
 from proptech_api.asset.router import current_title_id, my_parties, related_asset_ids, require_active
+from proptech_api.shared_kernel import idempotency as idem
 from proptech_api.shared_kernel.codes import ALPHABET
 from proptech_api.identity.access import Caller, _require_consents, _require_valuer, caller, transaction
 from proptech_api.shared_kernel.schemas import Strict
@@ -230,8 +231,9 @@ def _engine_input(area: Decimal, unit_price: Decimal, currency: str, adjustments
                                  ruleset_version=crit.CRITERIA_RULESET_VERSION, market_dataset_version=dataset_version)
 
 
-@router.post("/assets/{asset_id}/valuations", response_model=Evaluation, status_code=201)
-def request_valuation(asset_id: uuid.UUID, body: EvaluationIn, c: Caller = Depends(caller),
+@router.post("/assets/{asset_id}/valuations", response_model=Evaluation, status_code=201, responses=idem.RESPONSES)
+def request_valuation(asset_id: uuid.UUID, body: EvaluationIn, response: Response,
+                      idempotency_key: idem.IdempotencyKey = None, c: Caller = Depends(caller),
                       conn: Connection = Depends(get_connection)):
     if c.account.status != "ACTIVE":
         raise HTTPException(status_code=403, detail="verify your email or phone before requesting a valuation")
@@ -241,7 +243,13 @@ def request_valuation(asset_id: uuid.UUID, body: EvaluationIn, c: Caller = Depen
     for code, level in body.criteria.items():
         if level not in crit.CRITERIA[code]:
             raise HTTPException(status_code=422, detail=f"unknown level {level!r} for {code}")
+    request_digest = idem.digest(asset_id, body.model_dump_json())
     with transaction(conn):
+        if replay := idem.replayed(conn, c.account.id, idempotency_key, "request_valuation", request_digest):
+            if not _visible(conn, c, replay):
+                raise HTTPException(status_code=404, detail="valuation not found")
+            idem.mark_replayed(response)
+            return _load(conn, replay)
         _require_consents(conn, c)
         eligible, blocked = _eligibility(conn, c, asset_id)
         require_active(conn, asset_id)                     # WP-0062: no new valuation of an archived asset
@@ -331,6 +339,7 @@ def request_valuation(asset_id: uuid.UUID, body: EvaluationIn, c: Caller = Depen
         c.audit(conn, "VALUATION_REQUESTED", "evaluation", eid,
                 after={"asset_id": str(asset_id), "party_id": str(body.party_id), "outcome": record["outcome"],
                        "review_reason": review_reason, "result_digest": record["result_digest"]})
+        idem.record(conn, c.account.id, idempotency_key, "request_valuation", request_digest, eid)
     return _load(conn, eid)
 
 

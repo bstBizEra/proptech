@@ -58,6 +58,7 @@ SDD_GROUPS = {
     "reference": "`ref.admin_units`, `property.pois`",
     "registry": "`registry.identity_links`, `property.interests`, `docs.extracted_fields`",
     "valuation": "`property.price_observations` (phase 2 to 5 valuation model)",
+    "workflow": "none (Idempotency-Key records, WP-0090; the SDD leaves their storage open, BPP-BE-001 BE-D06)",
 }
 
 
