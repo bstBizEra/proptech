@@ -32,7 +32,7 @@ roles:
   conflict_analysis: "Single operator session; the subagent implements, this runtime reviews the diff and reruns every check."
 dependencies:
   - ref: "WP-0071 (PR #21: model, check script, race test) - this branch is stacked on it"
-    status: PENDING
+    status: MET
 budget:
   timebox: "one round"
   retry_limit: 2
@@ -48,9 +48,11 @@ evidence_obligations:
   - "check.sh: main P1 PASS, P2 PASS (1,471 distinct states), P3 VIOLATED; nolock P1, P2, P3 VIOLATED; exit 0"
   - "Fresh migrated database: test_assets_db, test_asset_requests_db, test_valuation_db, test_valuation_review_db, test_db_pool_db, test_claim_archive_race_db, test_openapi_contract, test_ci_db_suite: 96 passed, exit 0"
   - "Lock order on PostgreSQL (scratch script, two concurrent add_building-shaped transactions): FOR SHARE then FOR UPDATE -> DeadlockDetected; FOR UPDATE then FOR SHARE -> ok, ok"
+  - "Closure 2026-11-30: delivered in PR #23 (retargeted to main after PR #21 merged, branch updated with main as a54a111), merged into main as 8fe2c2a (merge commit) by the operator's instruction, pinned to head a54a111; CI all five jobs green on a54a111 (run 46443026985)"
+  - "Open at closure: finding P3 (two live requests from one party with different roles); no live PostgreSQL test for P2"
 rollback: "git revert of the WP-0073 commits"
 completion_conditions:
   - "Acceptance criteria pass on the pushed revision with all CI jobs green"
 invalidation_conditions:
   - "archive_asset stops taking FOR UPDATE on the asset row (then the share lock no longer waits for it)"
-status: IN_PROGRESS
+status: DONE
