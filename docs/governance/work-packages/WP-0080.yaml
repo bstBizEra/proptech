@@ -44,9 +44,10 @@ acceptance_criteria:
 evidence_obligations:
   - "Test output: passing run and the two negative-control failures"
   - "CI run id on the pushed revision"
+  - "Closure 2026-12-01: delivered in PR #38, merged into main as 233f0ca (merge commit) on 2026-11-30 UTC by the operator's instruction, pinned to head 0a6b9ed; CI run 46477640320 on 0a6b9ed: all five jobs green. Each PR in the WP-0077 to WP-0083 batch was tested on its own base; the combined main run on 233f0ca is recorded in the close-out PR."
 rollback: "git revert of the WP-0080 commit"
 completion_conditions:
   - "The pull request is merged by the operator"
 invalidation_conditions:
   - "A route is added, removed or regated before merge without updating the matrix"
-status: IN_PROGRESS
+status: DONE

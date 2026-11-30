@@ -44,9 +44,10 @@ acceptance_criteria:
 evidence_obligations:
   - "Local run: drift test passes, fails with a diff after editing one column type, passes after restoring"
   - "CI run id on the pushed revision"
+  - "Closure 2026-12-01: delivered in PR #37, merged into main as 2b62903 (merge commit) on 2026-11-30 UTC by the operator's instruction, pinned to head b660d58; CI run 46477467164 on b660d58: all five jobs green. Each PR in the WP-0077 to WP-0083 batch was tested on its own base; the combined main run on 233f0ca is recorded in the close-out PR. The one-line ci.yml change (db-tests list) was approved by the coordinating session."
 rollback: "git revert of the WP-0082 commit"
 completion_conditions:
   - "The pull request is merged by the operator"
 invalidation_conditions:
   - "A migration after 0022 merges before this pull request without regenerating the dictionary"
-status: IN_PROGRESS
+status: DONE
