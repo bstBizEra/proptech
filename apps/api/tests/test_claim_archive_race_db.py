@@ -128,3 +128,5 @@ def test_a_request_cannot_be_verified_while_the_asset_is_being_archived(api, mon
     assert request_status != "VERIFIED", (
         f"joined an archived asset: decide_claim answered {answers['decide'].status_code}, "
         f"asset {asset_status}, request {request_status}")
+    assert answers["decide"].status_code == 409, answers["decide"].text   # the reviewer is told the asset is archived
+    assert answers["decide"].json()["detail"]["code"] == "ASSET_ARCHIVED"

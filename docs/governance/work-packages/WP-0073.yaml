@@ -8,6 +8,7 @@ scope:
   in:
     - "apps/api/src/proptech_api/asset/router.py require_active: SELECT status ... FOR SHARE"
     - "apps/api/src/proptech_api/asset/requests.py request_link: the insert transaction re-reads asset.status FOR SHARE and answers TITLE_ARCHIVED"
+    - "apps/api/src/proptech_api/asset/buildings.py add_building: lock the asset row FOR UPDATE before require_active (the order update_asset, put_site_facts and put_title already use), so FOR SHARE cannot be upgraded to an exclusive lock"
     - "apps/api/tests/test_claim_archive_race_db.py: xfail mark removed"
     - "apps/api/formal/claim_archive: the model's main variant describes the fixed code; P1 and P2 expected PASS; the pre-fix code kept as the 'nolock' variant, expected VIOLATED"
     - ".claude/skills/verify-claim-archive/SKILL.md: findings, variants and sync commit updated"
@@ -18,7 +19,7 @@ requirements:
   - "WP-0062 archived assets refuse new relationships and changes; WP-0069 TITLE_ARCHIVED; WP-0071 findings P1 and P2"
 risks:
   - "RISK: every write guarded by require_active now holds a share lock on the asset row until commit, so an archive waits for those writes to finish - the writes are short single-request transactions"
-  - "RISK: update_asset, put_site_facts and put_title already lock the row FOR UPDATE before require_active, so FOR SHARE there takes no new lock; the other callers do not update asset.asset afterwards, so no share-to-exclusive upgrade can deadlock"
+  - "RISK: a caller that asks for an exclusive lock on the asset row after require_active would deadlock with a concurrent copy of itself (measured: two add_building-shaped transactions with FOR SHARE then FOR UPDATE -> DeadlockDetected). update_asset, put_site_facts, put_title and now add_building lock FOR UPDATE before require_active, so FOR SHARE takes no new lock there; decide_claim, update_building, remove_building and request_valuation take no later lock on asset.asset"
 authority:
   risk_class: R1
   grant: "Operator request 2026-11-30 in this session: '/poteto-mode Start a Work Package that fixes WP-0071 findings P1 and P2 with a FOR SHARE read of asset.status'. Reversible: git revert."
@@ -43,6 +44,10 @@ acceptance_criteria:
   - "All CI jobs green on the pushed revision"
 evidence_obligations:
   - "Failing-then-passing output of the race test; check.sh output; test totals; CI run id"
+  - "Before the fix (commit d200798): 'AssertionError: joined an archived asset: decide_claim answered 200, asset ARCHIVED, request VERIFIED'. After: PASSED, and decide_claim answers 409 ASSET_ARCHIVED"
+  - "check.sh: main P1 PASS, P2 PASS (1,471 distinct states), P3 VIOLATED; nolock P1, P2, P3 VIOLATED; exit 0"
+  - "Fresh migrated database: test_assets_db, test_asset_requests_db, test_valuation_db, test_valuation_review_db, test_db_pool_db, test_claim_archive_race_db, test_openapi_contract, test_ci_db_suite: 96 passed, exit 0"
+  - "Lock order on PostgreSQL (scratch script, two concurrent add_building-shaped transactions): FOR SHARE then FOR UPDATE -> DeadlockDetected; FOR UPDATE then FOR SHARE -> ok, ok"
 rollback: "git revert of the WP-0073 commits"
 completion_conditions:
   - "Acceptance criteria pass on the pushed revision with all CI jobs green"

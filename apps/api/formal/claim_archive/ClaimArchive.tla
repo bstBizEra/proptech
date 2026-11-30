@@ -18,9 +18,10 @@ EXTENDS Naturals, FiniteSets
 
 CONSTANTS
     MaxToggles,      \* bound on archive/restore calls by the owner
-    LockAssetOnJoin  \* FALSE = code on main. TRUE = proposed fix: decide_claim
-                     \* and request_link read asset.status FOR SHARE in the
-                     \* transaction that writes the relationship.
+    LockAssetOnJoin  \* TRUE = the code since WP-0073: require_active (used by
+                     \* decide_claim) and request_link's insert transaction read
+                     \* asset.status FOR SHARE. FALSE = the code before WP-0073
+                     \* (plain SELECT), kept to show the check catches the race.
 
 \* Two link requests from the same party for the same deed, with different
 \* roles (POST /asset-claims, ClaimRequestIn.my_role).
@@ -85,8 +86,8 @@ ReqMatch(r) ==
     /\ UNCHANGED <<asset, assetLock, assetShare, ownerPc, ownerTo, toggles, rel, relLock,
                    revPc, revDecision, joinedArchived, requestedArchived>>
 
-\* Transaction 2 begins. With the fix it first reads asset.status FOR SHARE
-\* (waits for the owner's FOR UPDATE) and stops if archived.
+\* Transaction 2 begins: SELECT status FROM asset.asset ... FOR SHARE (waits
+\* for the owner's FOR UPDATE) -> 409 TITLE_ARCHIVED. Absent before WP-0073.
 ReqBegin(r) ==
     /\ reqPc[r] = "matched"
     /\ IF LockAssetOnJoin
@@ -143,8 +144,8 @@ RevLock(r, d) ==
     /\ UNCHANGED <<asset, assetLock, assetShare, ownerPc, ownerTo, toggles, rel,
                    reqPc, joinedArchived, requestedArchived>>
 
-\* if new_status == "VERIFIED": require_active(conn, asset_id) -- on main a
-\* plain SELECT status FROM asset.asset; with the fix, FOR SHARE.
+\* if new_status == "VERIFIED": require_active(conn, asset_id) -- SELECT status
+\* FROM asset.asset ... FOR SHARE (a plain SELECT before WP-0073).
 RevCheckActive(r) ==
     /\ revPc[r] = "locked"
     /\ IF revDecision[r] = "VERIFY"

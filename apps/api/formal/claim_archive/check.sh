@@ -28,14 +28,15 @@ WORK="$(mktemp -d)"
 cp "$HERE/ClaimArchive.tla" "$WORK/"
 status=0
 while read -r variant prop want; do
+  want="${want%$'\r'}"                       # a Windows checkout may give expected.txt CRLF line ends
   case "$variant" in ''|\#*) continue;; esac
   [ -n "${1:-}" ] && [ "$1" != "$variant" ] && continue
   [ -n "${2:-}" ] && [ "$2" != "$prop" ] && continue
-  fix=FALSE; [ "$variant" = fix ] && fix=TRUE
+  lock=TRUE; [ "$variant" = nolock ] && lock=FALSE
   cat > "$WORK/run.cfg" <<EOF
 SPECIFICATION Spec
 CONSTANTS MaxToggles = 2
-          LockAssetOnJoin = $fix
+          LockAssetOnJoin = $lock
 INVARIANT TypeOK
 INVARIANT $prop
 EOF
