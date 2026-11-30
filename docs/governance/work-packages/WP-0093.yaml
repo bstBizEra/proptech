@@ -1,0 +1,52 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0093
+stage: 9
+objective: Every owner-only route that takes a record id refuses a stranger and a former member the same way it refuses an unknown id, and changes nothing, checked by one database test that fails when a new owner-only route is added without a case.
+outcome: apps/api/tests/test_record_access_matrix_db.py builds one owner's records (organization, two assets, building, document, valuation, notification, claim) and calls each of the 24 non-admin per-record routes whose permission-matrix row is customer deny and owner allow or scoped, as an unrelated customer and, for asset and organization routes, as the owner after their relationship ended and mandate was revoked. Each answer must equal the answer for a random id and be 403 or 404, and no table outside identity_projection may change. The BPP-BE-001 gap analysis records which of the package's negative, race and security cases this and earlier tests cover.
+problem: 'Operator decision B-4 (2026-12-01, docs/backlog/BPP-BE-001-gap-analysis.md): convert the matching negative and race cases. Reading the source showed that all 34 module NEG and RACE cases in BPP-MOD-001 are one template sentence each ("foreign tenant, revoked member, missing context; no existence leak or side effect" and "simultaneous mutation or replay; no duplicated effect"), and the concrete cases are the 26 rows of the security test matrix. Anonymous 401 and staff 403 are already checked for every route by test_permission_matrix.py; its own docstring says the owner and customer cells are only covered piecemeal by the *_db.py suites.'
+scope:
+  in:
+  - apps/api/tests/test_record_access_matrix_db.py (new) and the CI database job list
+  - docs/backlog/BPP-BE-001-gap-analysis.md (appended B-4 mapping section)
+  - docs/governance/work-packages/WP-0093.yaml
+  out:
+  - Any change to application code, migrations or the contract; a failing case is reported as a finding, not fixed here
+  - Security cases for features not built (publication, tax ledger, intelligence, restore drills, multi-tenancy, client caching)
+  - Admin routes (role gating is covered by test_permission_matrix.py)
+requirements: []
+risks:
+- 'RISK: a former member is simulated by setting the relationship to ENDED and the mandate to REVOKED in the test transaction, not through the decision flows; the flows themselves are covered by their own suites'
+- 'RISK: the same-answer check compares status codes only, not response bodies; bodies of 403 and 404 refusals carry no record data in this codebase'
+authority:
+  risk_class: R1
+  grant: 'Operator decision B-4 on 2026-12-01 in session: open the Work Package for the negative tests.'
+  protected_surfaces_touched: []
+roles:
+  proposer: Planning Agent (this runtime)
+  implementer: Implementation Agent (this runtime)
+  reviewer: Operator, through the pull request
+  verifier: CI on the pushed revision (database job runs the new test)
+  conflict_analysis: Test and documentation only; the operator's review and merge are the independent check.
+dependencies:
+- ref: 'WP-0089 BE-001 import and decision B-4 (PR #47, merged)'
+  status: MET
+budget:
+  timebox: one round
+  retry_limit: 2
+  circuit_breaker: If CI fails twice on the same cause, stop and report
+acceptance_criteria:
+- The test covers exactly the permission-matrix rows that are non-admin, per-record, customer deny and owner allow or scoped, and fails if one has no case
+- For each covered route, a stranger's status on the owner's real record equals the status on a random id and is 403 or 404
+- No table outside identity_projection changes during the stranger calls
+- After the owner's relationship is ENDED and mandate REVOKED, asset and organization routes answer them as for a random id
+- The gap analysis lists each applicable security matrix row with the test that covers it, or why it does not apply
+- All CI jobs green on the pushed revision
+evidence_obligations:
+- Local database test run
+- CI run id on the pushed revision
+rollback: git revert of the WP-0093 commit
+completion_conditions:
+- The pull request is merged by the operator
+invalidation_conditions:
+- The operator changes decision B-4
+status: IN_PROGRESS
