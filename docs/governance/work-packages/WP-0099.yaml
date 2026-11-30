@@ -1,0 +1,62 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0099
+stage: 7
+objective: CI records a software bill of materials for every dependency set and container image the build uses, and checks them against public vulnerability advisories on every pull request.
+outcome: .github/workflows/ci.yml has one new job that produces CycloneDX SBOMs for pnpm-lock.yaml, apps/api/uv.lock, database/uv.lock and the images in infrastructure/compose (including the locally built bst-ocr), keeps them as a run artifact, and fails at a severity threshold the operator chose, with a recorded exception path.
+problem: 'Gap I-2 of the BPP-INIT-001 gap analysis (WP-0095, PR #55): no SBOM or dependency-advisory scan exists. ci.yml says so itself ("security scans, image/SBOM ... arrive with their surfaces"). The surfaces exist now: three lockfiles, six digest-pinned images and one locally built image. A published advisory against any of them would go unnoticed.'
+scope:
+  in:
+  - .github/workflows/ci.yml (one new job; existing jobs unchanged)
+  - .github/workflows/README.md (one line naming the new gate)
+  - docs/governance/exceptions/ (an exception record only if a finding must be accepted to turn the gate on)
+  - docs/backlog/BPP-INIT-001-gap-analysis.md (mark I-2 when done)
+  - docs/governance/work-packages/WP-0099.yaml
+  out:
+  - Upgrading or replacing any dependency to clear a finding (each such change is its own Work Package, R2)
+  - Image signing, provenance attestation and release SBOMs (Stage 10–11)
+  - Licence policy enforcement (gap I-9 / D7)
+  - Changing the other CI jobs or their action pins
+requirements: []
+risks:
+- 'RISK: a gate that fails on first run blocks every open pull request; the first run must be report-only, its findings triaged, and the threshold turned on only with the operator''s decision'
+- 'RISK: the scanner and its advisory database are new supply-chain inputs; the tool must be pinned by commit SHA or image digest like every other CI input (TF-001 §3), and the job keeps permissions: contents: read'
+- 'RISK: advisory databases change daily, so a pull request can fail for a finding it did not introduce; the exception path and a clear job log must make that cheap to handle'
+authority:
+  risk_class: R3
+  grant: 'Operator request 2026-12-01 in this session: open a Work Package for gap I-2 of the BPP-INIT-001 gap analysis. Opening this record is R1; the ci.yml change touches a protected surface (authority-matrix.md: .github/workflows/ is R3) and needs the operator decisions listed below before it may merge.'
+  protected_surfaces_touched:
+  - .github/workflows/
+roles:
+  proposer: Planning Agent (this runtime)
+  implementer: Implementation Agent (a later round)
+  reviewer: Operator, through the pull request (R3 decision)
+  verifier: CI on the pushed revision, including one deliberately vulnerable fixture run on a scratch branch that the gate must fail
+  conflict_analysis: The implementer cannot approve its own gate; the operator decides S-1 to S-3 and merges.
+dependencies:
+- ref: 'WP-0095 / PR #55 (BPP-INIT-001 import), which adds docs/backlog/BPP-INIT-001-gap-analysis.md'
+  status: PENDING
+- ref: 'WP-0097 (OCR packages pinned), so the bst-ocr SBOM is stable between runs'
+  status: PENDING
+budget:
+  timebox: two rounds (report-only, then gate)
+  retry_limit: 2
+  circuit_breaker: If the job adds more than 5 minutes to CI or its result differs between two runs on the same commit and the same advisory database, stop and report
+acceptance_criteria:
+- 'Operator decision S-1 recorded before merge: the scanner (candidates Trivy, Grype with Syft, OSV-Scanner; the implementer compares them on the three lockfiles and seven images and recommends one)'
+- 'Operator decision S-2 recorded before merge: the failure threshold (recommended: fail on CRITICAL and HIGH with a known fix; report the rest)'
+- 'Operator decision S-3 recorded before merge: whether a scheduled run on main is wanted, so new advisories are seen between pull requests'
+- One SBOM per lockfile and per image is produced as a run artifact on every pull request
+- The scanner is pinned by commit SHA or image digest; the job has permissions contents read only
+- 'A scratch branch with one known-vulnerable pin fails the gate; main passes, or every finding is covered by a dated exception record'
+- The threshold in ci.yml matches the operator's decision S-2
+- All CI jobs green on the pushed revision
+evidence_obligations:
+- Report-only run output with findings and their triage
+- Failing run id on the scratch branch, passing run id on the pull request
+- Operator decision record for S-1 to S-3
+rollback: git revert of the WP-0099 commit removes the job; no other job depends on it
+completion_conditions:
+- The pull request carrying the ci.yml change is merged by the operator after deciding S-1 to S-3
+invalidation_conditions:
+- The operator moves supply-chain scanning to a platform service outside CI
+status: READY
