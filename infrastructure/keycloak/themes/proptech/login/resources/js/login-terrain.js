@@ -568,7 +568,9 @@
     return aside;
   }
 
-  var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches, darkQ = matchMedia("(prefers-color-scheme: dark)");
+  // Automated browsers (navigator.webdriver: CI's E2E sign-ins) get the final frame too: the live acts starve
+  // software rendering of the CPU the sign-in form needs.
+  var reduce = navigator.webdriver || matchMedia("(prefers-reduced-motion: reduce)").matches, darkQ = matchMedia("(prefers-color-scheme: dark)");
 
   /** One canvas playing the timeline once: layoutFn sizes it and returns the world's layout (or null to stay blank). */
   function player(cv, layoutFn, onFrame) {
