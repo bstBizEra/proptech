@@ -29,8 +29,8 @@ roles:
   verifier: Two clean builds compared by installed-package list; CI on the pushed revision
   conflict_analysis: Local development image only; the operator's review and merge are the independent check.
 dependencies:
-- ref: 'WP-0095 / PR #55 (BPP-INIT-001 import), which adds docs/backlog/BPP-INIT-001-gap-analysis.md'
-  status: PENDING
+- ref: 'WP-0095 / PR #55 (BPP-INIT-001 import), which adds docs/backlog/BPP-INIT-001-gap-analysis.md (merged as 56485b8)'
+  status: MET
 budget:
   timebox: one round
   retry_limit: 2
