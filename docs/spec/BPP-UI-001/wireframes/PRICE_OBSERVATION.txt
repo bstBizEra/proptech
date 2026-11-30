@@ -1,0 +1,12 @@
+UI-20 / UX17 — schematic only
+DESKTOP 1440
++---------------- header ----------------+
+| rail if tenant | Observation list and correction form | Source and unit price summary |
++----------------------------------------+
+TABLET 1024
+[compact navigation] [main] [secondary drawer]
+MOBILE 390
+[header]
+[Observation list and correction form]
+[Source and unit price summary]
+[accessible actions]

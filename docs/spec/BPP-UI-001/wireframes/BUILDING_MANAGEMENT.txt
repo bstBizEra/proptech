@@ -1,0 +1,12 @@
+UI-11 / UX05 — schematic only
+DESKTOP 1440
++---------------- header ----------------+
+| rail if tenant | Building list and editor | Property facts and condition summary |
++----------------------------------------+
+TABLET 1024
+[compact navigation] [main] [secondary drawer]
+MOBILE 390
+[header]
+[Building list and editor]
+[Property facts and condition summary]
+[accessible actions]

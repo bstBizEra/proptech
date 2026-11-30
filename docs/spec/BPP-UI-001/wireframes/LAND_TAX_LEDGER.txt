@@ -1,0 +1,12 @@
+UI-12 / UX08 — schematic only
+DESKTOP 1440
++---------------- header ----------------+
+| rail if tenant | Obligations and payment ledger | Balance and approval summary |
++----------------------------------------+
+TABLET 1024
+[compact navigation] [main] [secondary drawer]
+MOBILE 390
+[header]
+[Obligations and payment ledger]
+[Balance and approval summary]
+[accessible actions]

@@ -1,0 +1,12 @@
+UI-14 / UX10 — schematic only
+DESKTOP 1440
++---------------- header ----------------+
+| rail if tenant | Approved public projection | Location and permitted contact details |
++----------------------------------------+
+TABLET 1024
+[compact navigation] [main] [secondary drawer]
+MOBILE 390
+[header]
+[Approved public projection]
+[Location and permitted contact details]
+[accessible actions]
