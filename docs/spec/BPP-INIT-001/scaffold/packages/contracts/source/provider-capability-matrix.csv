@@ -1,0 +1,16 @@
+adapter_id,candidate,required_capability,phase,verified,selection,license,residency,sandbox,runtime_enabled
+INT-02,Logto / standards-compliant OIDC,"verified_issuer, subject, expires_at",phase_1_candidate,no,pending,pending,pending,pending,false
+INT-03,Existing BizEra Tenant (interface unverified),"local_tenant_ref, sync_status, source_revision",phase_1_candidate,no,pending,pending,pending,pending,false
+INT-04,MapLibre + licensed tile service or self-hosted tiles,"tile_or_style_reference, attribution",phase_1_candidate,no,pending,pending,pending,pending,false
+INT-05,Licensed geocoder / self-hosted candidate,"candidates, source, confidence, retrieved_at",phase_1_candidate,no,pending,pending,pending,pending,false
+INT-06,Authorized Lao administrative dataset / licensed open data,"staged_import_ref, validation_summary",phase_1_candidate,no,pending,pending,pending,pending,false
+INT-07,S3-compatible private storage,"upload_slot_ref, expiry, object_generation",phase_1_candidate,no,pending,pending,pending,pending,false
+INT-08,ClamAV / approved isolated scanner,"verdict, scanner_version, signature_version, scanned_at",phase_1_candidate,no,pending,pending,pending,pending,false
+INT-09,Local OCR / approved restricted AI processor,"field_candidates, confidence, source_page, processor_version",phase_1_candidate,no,pending,pending,pending,pending,false
+INT-10,Isolated HTML-to-PDF renderer,"artifact_ref, sha256, page_count",phase_1_candidate,no,pending,pending,pending,pending,false
+INT-11,Local QR encoder + BizProp publication broker,"qr_image_ref, verification_url",phase_1_candidate,no,pending,pending,pending,pending,false
+INT-12,SMTP / approved email provider; SMS future,"delivery_ref, delivery_status",phase_1_candidate,no,pending,pending,pending,pending,false
+INT-13,Licensed feeds / approved social APIs,"observation_candidates, source_url, observed_at, rights_ref",future,no,pending,pending,pending,pending,false
+INT-14,Licensed payment gateway / Lao QR candidate,"provider_reference, reconciled_status",future,no,pending,pending,pending,pending,false
+INT-15,"Authorized land/tax authority channels, not selected","official_reference, verification_status, provenance",future,no,pending,pending,pending,pending,false
+INT-16,Isolated analytical destination; vendor undecided,"projection_ref, lineage_receipt, policy_version",phase_1_candidate,no,pending,pending,pending,pending,false

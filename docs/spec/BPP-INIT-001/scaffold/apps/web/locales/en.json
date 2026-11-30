@@ -1,0 +1,12 @@
+{
+  "property.title": "Property",
+  "property.land": "Land",
+  "document.deed": "Land title deed",
+  "property.area": "Land area",
+  "tax.title": "Land tax",
+  "location.title": "Location",
+  "share.private": "Private",
+  "common.save": "Save",
+  "common.unknown": "Not recorded",
+  "common.unavailable": "Unavailable"
+}
