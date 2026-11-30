@@ -50,6 +50,17 @@ test("a customer's asset list that cannot be reached is not shown as 'no assets'
   await expect(error).toHaveCount(0);
 });
 
+test("a company list that cannot be reached says so and recovers, instead of breaking the page (WP-0103)", async ({ page }) => {
+  await failOnce(page, /\/bff\/organizations$/, DOWN);
+  await signIn(page, "noy.test", "/organizations");
+  const error = page.getByTestId("orgs-load-error");
+  await expect(error).toContainText("ບໍ່ສາມາດເຊື່ອມຕໍ່ເຊີບເວີໄດ້");           // networkError (BFF 502)
+  await expect(page.getByTestId("no-orgs")).toHaveCount(0);                // not "no companies"
+  await expect(page.locator("#legal_name_lo")).toBeVisible();              // the register form still works
+  await error.getByTestId("orgs-load-error-retry").click();
+  await expect(error).toHaveCount(0);
+});
+
 test("the profile form cannot be saved over a profile that failed to load", async ({ page }) => {
   await failOnce(page, /\/bff\/profile$/, TIMEOUT);
   await signIn(page, "noy.test", "/profile");

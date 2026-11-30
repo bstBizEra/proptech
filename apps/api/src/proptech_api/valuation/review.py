@@ -174,7 +174,8 @@ def _pending(conn: Connection, evaluation_id: uuid.UUID):
     """), {"e": evaluation_id}).first()
 
 
-@router.get("/valuations/{evaluation_id}/review", response_model=ReviewCase)
+@router.get("/valuations/{evaluation_id}/review", response_model=ReviewCase,
+            responses={404: {"description": "Valuation not found"}})
 def review_case(evaluation_id: uuid.UUID, c: Caller = Depends(caller), conn: Connection = Depends(get_connection)):
     _require_valuer(c)
     case = _case(conn, evaluation_id)

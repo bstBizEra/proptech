@@ -1,0 +1,56 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0103
+stage: 8
+objective: The three UI-D20 gaps left after WP-0094 are closed - /organizations shows a failed list load, issuing a reviewed valuation takes a deliberate second click, and the 404s the UI pages meet are declared in the contract, with a test that stops new undeclared 404s.
+outcome: apps/web/app/organizations/page.tsx shows LoadFailed with Try again instead of handing an error body to the list; apps/web/components/property/ReviewDesk.tsx asks for confirmation before "Approve and issue"; POST /api/v1/invitations/accept, GET /api/v1/valuations/{evaluation_id}, GET /api/v1/admin/valuations/{evaluation_id} and GET /api/v1/admin/valuations/{evaluation_id}/review declare 404; a contract test fails on any new route that raises 404 without declaring it.
+problem: 'Operator request 2026-12-01: open one Work Package for the remaining UI-D20 gaps (BPP-UI-001 rc.8 UI-24, UI-25, UI-26, UI-28). /organizations passed a failed load''s error body to setOrgs; "Approve and issue" published a new valuation to the customer in one click; the contract omitted 404s the API returns. A scan found 50 routes that raise 404 without declaring it.'
+scope:
+  in:
+  - apps/web/app/organizations/page.tsx (load-failure state)
+  - apps/web/components/property/ReviewDesk.tsx (confirmation before issuing)
+  - 'apps/api/src/proptech_api/company/invitations.py, valuation/router.py, valuation/review.py (404 declared on four routes; responses only, runtime unchanged)'
+  - apps/api/tests/test_openapi_contract.py (404 ratchet with a shrink-only backlog of the other 46 routes)
+  - contracts/openapi/openapi.json, packages/api-client/src/schema.d.ts, docs/api/error-codes.md (regenerated)
+  - 'packages/i18n: issueConfirm and issueConfirmYes (Lao and English) and the completeness test; docs/l10n/lao-review/ regenerated'
+  - apps/web/e2e/load-errors.spec.ts (one test), apps/web/e2e/valuation-review.spec.ts (confirm step in the two approvals; Cancel decides nothing)
+  - docs/governance/work-packages/WP-0103.yaml
+  out:
+  - Declaring 404 on the 46 backlog routes (listed in the test; each removal is a later change)
+  - The /account load failure that reads as signed out; the mobile screens
+  - Any change to what the API returns or who may call it
+requirements: []
+risks:
+- 'RISK: the new Lao strings issueConfirm and issueConfirmYes need native review; they are in the Lao review package'
+- 'RISK: PR #56 (WP-0094) also adds a key to packages/i18n/src/index.test.ts and regenerates docs/l10n/lao-review/; whichever merges second resolves one line and regenerates the CSV'
+- 'RISK: the Playwright tests run only in CI (Keycloak and the API); locally they are skipped'
+authority:
+  risk_class: R1
+  grant: 'Operator request 2026-12-01 in this session: ''Open one WP for the remaining UI-D20 gaps''.'
+  protected_surfaces_touched: []
+roles:
+  proposer: Planning Agent (this runtime), from BPP-UI-001 rc.8 UI-D20
+  implementer: Implementation Agent (this runtime)
+  reviewer: Operator, through the pull request
+  verifier: CI on the pushed revision (API tests incl. contract drift and the 404 ratchet, client typecheck and generated-types drift, Playwright E2E, WP admission)
+  conflict_analysis: Two client components, four response declarations and one test; the operator's review and CI are the independent check.
+dependencies:
+- ref: 'WP-0096 (PR #57, merged as 0c1571a): BPP-UI-001 rc.8, which records UI-D20'
+  status: MET
+budget:
+  timebox: one round
+  retry_limit: 1
+  circuit_breaker: If CI fails because of this change and one fix does not clear it, stop and report
+acceptance_criteria:
+- A failed GET /api/v1/organizations other than 401 shows LoadFailed with Try again; the list is not shown as empty and the register form stays usable
+- '"Approve and issue" opens a confirmation with focus on "Yes, issue it"; Cancel decides nothing; Return stays one click'
+- The four routes declare 404 in contracts/openapi/openapi.json; a new route that raises 404 undeclared fails test_openapi_contract.py, and a backlog route that becomes declared must leave the backlog
+- Contract and generated client types are regenerated and unchanged by a second run; all CI jobs green on the pushed revision
+evidence_obligations:
+- Local contract tests, API suite, workspace typecheck and unit-test output
+- CI run id on the pushed revision, Web E2E included
+rollback: git revert of the WP-0103 commit
+completion_conditions:
+- The pull request is merged by the operator
+invalidation_conditions:
+- Another Work Package rewrites the organizations page or the review desk before merge
+status: IN_PROGRESS

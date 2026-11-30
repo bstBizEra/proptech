@@ -2,7 +2,7 @@
 
 import type { Evaluation, ReviewCase } from "@proptech/api-client";
 import { t, type Lang, type MessageKey } from "@proptech/i18n";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { bff, errorKey, type ErrorKey } from "@/components/bff";
 import { DocumentsPanel, openDocument, when } from "@/components/DocumentsPanel";
@@ -34,6 +34,9 @@ export function ReviewDesk({ evaluation, lang }: { evaluation: Evaluation; lang:
   const [cited, setCited] = useState<string[]>([]);
   const [reason, setReason] = useState("");
   const [decisionReason, setDecisionReason] = useState("");
+  const [confirming, setConfirming] = useState(false);
+  const confirmRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => { if (confirming) confirmRef.current?.focus(); }, [confirming]);
   const [message, setMessage] = useState<Message>(null);
   const [failed, setFailed] = useState<ErrorKey | null>(null);
 
@@ -120,10 +123,23 @@ export function ReviewDesk({ evaluation, lang }: { evaluation: Evaluation; lang:
           <Field id="dec-why" label={`${m("decisionReason")} *`}>
             <input id="dec-why" className={inputClass} value={decisionReason} onChange={(e) => setDecisionReason(e.target.value)} />
           </Field>
-          <div className="flex gap-2">
-            <button type="button" className={primary} disabled={decisionReason.trim().length < 3} onClick={() => void decide("APPROVE")}>{m("approve")}</button>
-            <button type="button" className={secondary} disabled={decisionReason.trim().length < 3} onClick={() => void decide("RETURN")}>{m("returnProposal")}</button>
-          </div>
+          {confirming ? (
+            // Issuing publishes to the customer, so it takes a second, deliberate click (WP-0103).
+            <div role="group" aria-labelledby="issue-confirm-text" data-testid="issue-confirm"
+              className="flex flex-col gap-2 rounded-md bg-[var(--pt-warn-bg)] p-3 text-sm">
+              <p id="issue-confirm-text">{m("issueConfirm")}</p>
+              <div className="flex gap-2">
+                <button type="button" ref={confirmRef} className={primary}
+                  onClick={() => { setConfirming(false); void decide("APPROVE"); }}>{m("issueConfirmYes")}</button>
+                <button type="button" className={secondary} onClick={() => setConfirming(false)}>{m("cancel")}</button>
+              </div>
+            </div>
+          ) : (
+            <div className="flex gap-2">
+              <button type="button" className={primary} disabled={decisionReason.trim().length < 3} onClick={() => setConfirming(true)}>{m("approve")}</button>
+              <button type="button" className={secondary} disabled={decisionReason.trim().length < 3} onClick={() => void decide("RETURN")}>{m("returnProposal")}</button>
+            </div>
+          )}
         </div>
       ))}
 
