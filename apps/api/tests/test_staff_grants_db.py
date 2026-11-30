@@ -162,7 +162,7 @@ def test_the_database_enforces_the_grant_rules(conn) -> None:
                        VALUES (:a, 'platform_admin', :m, 'promote')""", {"a": who, "m": maker}, "role_check")
     grant = _proposed(conn, who, maker)
     approve = """UPDATE identity_projection.staff_role_grant SET status = 'ACTIVE', decided_by_account = :d,
-                 decided_at = now(), decision_reason = 'approved' WHERE id = :g"""
+                 decided_at = now(), decision_reason = 'approved', expires_at = now() + interval '1 month' WHERE id = :g"""
     _rejected(conn, approve, {"d": maker, "g": grant}, "staff_grant_maker_checker")
     _rejected(conn, approve, {"d": who, "g": grant}, "staff_grant_maker_checker")
     _rejected(conn, """INSERT INTO identity_projection.staff_role_grant (account_id, role, proposed_by_account, proposal_reason)
@@ -255,3 +255,87 @@ def test_the_grant_and_its_notification_commit_together(admin, admin2, candidate
     monkeypatch.undo()
     assert "valuation_officer" not in roles(candidate)                     # no role without its notification
     assert admin.get(URL).json()[0]["status"] == "PROPOSED"
+
+
+# --- WP-0102: grants expire at most 12 months after approval --------------------------------------
+
+def _approve_backdated(conn, grant_id, checker, months_ago, valid_months=12):
+    """Approve as if the decision was `months_ago` months ago, so the expiry may already have passed."""
+    conn.execute(text("""UPDATE identity_projection.staff_role_grant
+                         SET status = 'ACTIVE', decided_by_account = :c, decision_reason = 'approved then',
+                             decided_at = now() - make_interval(months => :ago),
+                             expires_at = now() - make_interval(months => :ago) + make_interval(months => :v)
+                         WHERE id = :g"""), {"c": checker, "ago": months_ago, "v": valid_months, "g": grant_id})
+
+
+def test_an_approval_expires_after_the_months_proposed(admin, admin2, candidate, conn) -> None:
+    g = propose(admin, candidate).json()
+    assert g["valid_months"] == 12 and g["expires_at"] is None
+    approved = decide(admin2, g["id"]).json()
+    span = conn.execute(text("""SELECT expires_at = decided_at + interval '12 months'
+                                FROM identity_projection.staff_role_grant WHERE id = :g"""), {"g": g["id"]}).scalar()
+    assert approved["status"] == "ACTIVE" and approved["expires_at"] and span is True
+
+
+def test_a_shorter_term_can_be_proposed_but_never_more_than_twelve_months(admin, admin2, candidate) -> None:
+    for months in (0, 13):
+        r = admin.post(URL, json={"account_id": account(candidate), "role": "valuation_officer",
+                                  "reason": "appointed", "valid_months": months})
+        assert r.status_code == 422, months
+    r = admin.post(URL, json={"account_id": account(candidate), "role": "valuation_officer",
+                              "reason": "three-month pilot", "valid_months": 3})
+    assert r.status_code == 201 and r.json()["valid_months"] == 3
+
+
+def test_an_expired_grant_gives_no_role_and_the_person_can_be_approved_again(admin, admin2, candidate, conn) -> None:
+    g = propose(admin, candidate).json()
+    checker = account(admin2)
+    _approve_backdated(conn, g["id"], checker, months_ago=13)
+    assert "valuation_officer" not in roles(candidate)
+    assert candidate.get(DESK).status_code == 403
+    listed = {x["id"]: x["status"] for x in admin.get(URL).json()}
+    assert listed[g["id"]] == "EXPIRED"
+    assert [x["id"] for x in admin.get(URL, params={"status": "EXPIRED"}).json()] == [g["id"]]
+    assert admin.get(URL, params={"status": "ACTIVE"}).json() == []
+    again = propose(admin, candidate, reason="re-appointed for another year")
+    assert again.status_code == 201, again.text
+    assert conn.execute(text("SELECT status FROM identity_projection.staff_role_grant WHERE id = :g"),
+                        {"g": g["id"]}).scalar() == "EXPIRED"
+    assert audit(conn, "STAFF_ROLE_EXPIRED") == 1
+    assert decide(admin2, again.json()["id"]).status_code == 200
+    assert "valuation_officer" in roles(candidate)
+
+
+def test_a_grant_from_before_expiry_existed_keeps_working(admin, admin2, candidate, conn) -> None:
+    g = propose(admin, candidate).json()
+    with conn.begin_nested():
+        conn.execute(text("SET LOCAL session_replication_role = replica"))       # a row as migration 0013 left it
+        conn.execute(text("""UPDATE identity_projection.staff_role_grant SET status = 'ACTIVE', decided_by_account = :c,
+                             decided_at = now() - interval '2 years', decision_reason = 'before WP-0102' WHERE id = :g"""),
+                     {"c": account(admin2), "g": g["id"]})
+    assert "valuation_officer" in roles(candidate)
+
+
+def test_the_database_enforces_expiry(conn) -> None:
+    who, maker, checker = _accounts(conn, 3)
+    grant = _proposed(conn, who, maker)
+    decide_sql = """UPDATE identity_projection.staff_role_grant SET status = 'ACTIVE', decided_by_account = :c,
+                    decided_at = now(), decision_reason = 'okay', expires_at = {expiry} WHERE id = :g"""
+    _rejected(conn, decide_sql.format(expiry="NULL"), {"c": checker, "g": grant}, "not allowed")
+    _rejected(conn, decide_sql.format(expiry="now() + interval '13 months'"), {"c": checker, "g": grant}, "not allowed")
+    _rejected(conn, decide_sql.format(expiry="now() - interval '1 day'"), {"c": checker, "g": grant}, "not allowed")
+    _rejected(conn, """INSERT INTO identity_projection.staff_role_grant
+                           (account_id, role, proposed_by_account, proposal_reason, valid_months)
+                       VALUES (:a, 'valuation_officer', :c, 'too long', 13)""", {"a": checker, "c": maker}, "valid_months")
+    _rejected(conn, """INSERT INTO identity_projection.staff_role_grant
+                           (account_id, role, proposed_by_account, proposal_reason, expires_at)
+                       VALUES (:a, 'valuation_officer', :c, 'preset', now())""", {"a": checker, "c": maker}, "without an expiry")
+    conn.execute(text(decide_sql.format(expiry="now() + interval '6 months'")), {"c": checker, "g": grant})
+    expire = "UPDATE identity_projection.staff_role_grant SET status = 'EXPIRED' WHERE id = :g"
+    _rejected(conn, expire, {"g": grant}, "not allowed")                     # not yet expired
+    _rejected(conn, "UPDATE identity_projection.staff_role_grant SET expires_at = now() + interval '1 year' WHERE id = :g",
+              {"g": grant}, "not allowed")                                 # an approval's expiry cannot be extended
+    old = _proposed(conn, checker, maker)
+    _approve_backdated(conn, old, who, months_ago=13)
+    conn.execute(text(expire), {"g": old})
+    _rejected(conn, "UPDATE identity_projection.staff_role_grant SET status = 'ACTIVE' WHERE id = :g", {"g": old}, "not allowed")
