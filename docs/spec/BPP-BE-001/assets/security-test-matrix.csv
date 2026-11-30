@@ -1,0 +1,27 @@
+id,gate,expected,fixture,severity_if_failed,status,reviewer
+T01,G1,"Same user personal/bank switch: isolated data, roles and cache",two synthetic tenants; scoped actor and negative control,high,not_run,SEC + QA
+T02,G1,"Foreign tenant direct API, search, file, export and FK: denied",two synthetic tenants; scoped actor and negative control,high,not_run,SEC + QA
+T03,G1,Revoked member token/job: rejected at policy recheck,two synthetic tenants; scoped actor and negative control,high,not_run,SEC + QA
+T06,G2,"Duplicate candidate: restricted review, no foreign disclosure",two synthetic tenants; scoped actor and negative control,high,not_run,SEC + QA
+T07,G3,Unscanned/infected: no preview or download,two synthetic tenants; scoped actor and negative control,high,not_run,SEC + QA
+T08,G5,"Extract PDF text, pixels, attachments, metadata: no forbidden data",two synthetic tenants; scoped actor and negative control,high,not_run,SEC + QA
+T09,G5,Source changes: published snapshot unchanged,two synthetic tenants; scoped actor and negative control,high,not_run,SEC + QA
+T10,G5,Expired/revoked token and export: online denied,two synthetic tenants; scoped actor and negative control,high,not_run,SEC + QA
+T12,G4,Retried ledger same key: one entry; different payload 409,two synthetic tenants; scoped actor and negative control,high,not_run,SEC + QA
+T13,G4,Foreign private POI query: no geometry/count leak,two synthetic tenants; scoped actor and negative control,high,not_run,SEC + QA
+T14,G6,No approved policy: no shared projection,two synthetic tenants; scoped actor and negative control,high,not_run,SEC + QA
+T15,G6,Replay event: one contribution,two synthetic tenants; scoped actor and negative control,high,not_run,SEC + QA
+T16,G6,Withdrawal: future use blocked and impact review logged,two synthetic tenants; scoped actor and negative control,high,not_run,SEC + QA
+T17,G7,Isolated restore preserves integrity and policies,two synthetic tenants; scoped actor and negative control,high,not_run,SEC + QA
+S19,G1,"Missing context, expired grant, explicit deny and self-approval: denied",two synthetic tenants; scoped actor and negative control,high,not_run,SEC + QA
+S20,G5,Private recipient mismatch: generic 404; raw URL not exposed,two synthetic tenants; scoped actor and negative control,high,not_run,SEC + QA
+S21,G6,Analytics-only authorization: training denied,two synthetic tenants; scoped actor and negative control,high,not_run,SEC + QA
+S22,G2,Cross-tenant FK and duplicate current geometry: constraint violation,two synthetic tenants; scoped actor and negative control,high,not_run,SEC + QA
+S23,G4,Currency mismatch and over-reversal: rejected,two synthetic tenants; scoped actor and negative control,high,not_run,SEC + QA
+S24,G5,Snapshot and audit mutation: rejected,two synthetic tenants; scoped actor and negative control,high,not_run,SEC + QA
+S25,G7,No critical/high unresolved security defects; signed UAT/legal gates,two synthetic tenants; scoped actor and negative control,high,not_run,SEC + QA
+UX-Q04,G7,"Tenant switch clears cached data, filters, pending requests and stale responses; two synthetic tenants, delayed response race",two synthetic tenants; scoped actor and negative control,high,not_run,SEC + QA
+UX-Q06,G7,"Publication preview equals server projection, no unauthorized original image; compare approved fields and PDF extraction T08",two synthetic tenants; scoped actor and negative control,high,not_run,SEC + QA
+UX-Q09,G7,Network failure retains safe draft only; no sensitive browser cache; storage inspection and offline test,two synthetic tenants; scoped actor and negative control,high,not_run,SEC + QA
+UX-Q10,G7,"Public token excluded from telemetry/referrer and revoked URL denied; network/log inspection, T10/S20",two synthetic tenants; scoped actor and negative control,high,not_run,SEC + QA
+UX-Q11,G7,Policy training separate from analytics; no self-approval; S19/S21,two synthetic tenants; scoped actor and negative control,high,not_run,SEC + QA

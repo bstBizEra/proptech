@@ -1,0 +1,645 @@
+[
+  {
+    "id": "M09",
+    "name": "Administrative Directory",
+    "source": "ADMINISTRATIVE_DIRECTORY.md",
+    "referenced_tables": [
+      "ref.admin_units",
+      "ref.offices"
+    ],
+    "source_dependencies": "G0,M03",
+    "rules": [
+      "M09-R01",
+      "M09-R02",
+      "M09-R03",
+      "M09-R04",
+      "M09-R05"
+    ],
+    "tasks": [
+      "M09-01",
+      "M09-02",
+      "M09-03",
+      "M09-04",
+      "M09-05"
+    ],
+    "owned_tables": [
+      "ref.admin_units",
+      "ref.offices"
+    ],
+    "handlers": [
+      "SDD_11",
+      "SDD_12",
+      "GAP_24",
+      "GAP_25"
+    ],
+    "boundary": "public typed ports; no direct writes to other owners",
+    "status": "proposed"
+  },
+  {
+    "id": "M15",
+    "name": "Audit Management",
+    "source": "AUDIT_MANAGEMENT.md",
+    "referenced_tables": [
+      "governance.audit_events",
+      "integration.outbox",
+      "integration.idempotency",
+      "integration.consumer_receipts"
+    ],
+    "source_dependencies": "M01 (foundation)",
+    "rules": [
+      "M15-R01",
+      "M15-R02",
+      "M15-R03",
+      "M15-R04",
+      "M15-R05"
+    ],
+    "tasks": [
+      "M15-01",
+      "M15-02",
+      "M15-03",
+      "M15-04",
+      "M15-05"
+    ],
+    "owned_tables": [
+      "governance.audit_events",
+      "integration.outbox",
+      "integration.idempotency",
+      "integration.consumer_receipts"
+    ],
+    "handlers": [
+      "SDD_34",
+      "GAP_39"
+    ],
+    "boundary": "public typed ports; no direct writes to other owners",
+    "status": "proposed"
+  },
+  {
+    "id": "M07",
+    "name": "Building Management",
+    "source": "BUILDING_MANAGEMENT.md",
+    "referenced_tables": [
+      "property.buildings"
+    ],
+    "source_dependencies": "M04",
+    "rules": [
+      "M07-R01",
+      "M07-R02",
+      "M07-R03",
+      "M07-R04",
+      "M07-R05"
+    ],
+    "tasks": [
+      "M07-01",
+      "M07-02",
+      "M07-03",
+      "M07-04",
+      "M07-05"
+    ],
+    "owned_tables": [
+      "property.buildings"
+    ],
+    "handlers": [
+      "SDD_09",
+      "GAP_18",
+      "GAP_19",
+      "GAP_20"
+    ],
+    "boundary": "public typed ports; no direct writes to other owners",
+    "status": "proposed"
+  },
+  {
+    "id": "M08",
+    "name": "Gis Poi Management",
+    "source": "GIS_POI_MANAGEMENT.md",
+    "referenced_tables": [
+      "property.geometries",
+      "property.pois"
+    ],
+    "source_dependencies": "M04,M09 (POI only)",
+    "rules": [
+      "M08-R01",
+      "M08-R02",
+      "M08-R03",
+      "M08-R04",
+      "M08-R05"
+    ],
+    "tasks": [
+      "M08-01",
+      "M08-02",
+      "M08-03",
+      "M08-04",
+      "M08-05"
+    ],
+    "owned_tables": [
+      "property.geometries",
+      "property.pois"
+    ],
+    "handlers": [
+      "SDD_10",
+      "SDD_13",
+      "SDD_14",
+      "GAP_21",
+      "GAP_22",
+      "GAP_23"
+    ],
+    "boundary": "public typed ports; no direct writes to other owners",
+    "status": "proposed"
+  },
+  {
+    "id": "M01",
+    "name": "Identity Management",
+    "source": "IDENTITY_MANAGEMENT.md",
+    "referenced_tables": [
+      "iam.identities"
+    ],
+    "source_dependencies": "G0",
+    "rules": [
+      "M01-R01",
+      "M01-R02",
+      "M01-R03"
+    ],
+    "tasks": [
+      "M01-01",
+      "M01-02",
+      "M01-03",
+      "M01-04",
+      "M01-05"
+    ],
+    "owned_tables": [
+      "iam.identities"
+    ],
+    "handlers": [
+      "SDD_01"
+    ],
+    "boundary": "public typed ports; no direct writes to other owners",
+    "status": "proposed"
+  },
+  {
+    "id": "M14",
+    "name": "Intelligence Gateway",
+    "source": "INTELLIGENCE_GATEWAY.md",
+    "referenced_tables": [
+      "governance.policies",
+      "governance.contributions",
+      "integration.outbox",
+      "integration.consumer_receipts"
+    ],
+    "source_dependencies": "M03,M15 (foundation); M04 (projection)",
+    "rules": [
+      "M14-R01",
+      "M14-R02",
+      "M14-R03",
+      "M14-R04",
+      "M14-R05"
+    ],
+    "tasks": [
+      "M14-01",
+      "M14-02",
+      "M14-03",
+      "M14-04",
+      "M14-05"
+    ],
+    "owned_tables": [
+      "governance.policies",
+      "governance.contributions"
+    ],
+    "handlers": [
+      "SDD_30",
+      "SDD_31",
+      "SDD_32",
+      "SDD_33",
+      "GAP_36",
+      "GAP_37",
+      "GAP_38"
+    ],
+    "boundary": "public typed ports; no direct writes to other owners",
+    "status": "proposed"
+  },
+  {
+    "id": "M10",
+    "name": "Land Tax Management",
+    "source": "LAND_TAX_MANAGEMENT.md",
+    "referenced_tables": [
+      "tax.obligations",
+      "tax.entries",
+      "tax.reminders"
+    ],
+    "source_dependencies": "M04,M06,M09",
+    "rules": [
+      "M10-R01",
+      "M10-R02",
+      "M10-R03",
+      "M10-R04",
+      "M10-R05",
+      "M10-R06"
+    ],
+    "tasks": [
+      "M10-01",
+      "M10-02",
+      "M10-03",
+      "M10-04",
+      "M10-05"
+    ],
+    "owned_tables": [
+      "tax.obligations",
+      "tax.entries",
+      "tax.reminders"
+    ],
+    "handlers": [
+      "SDD_19",
+      "SDD_20",
+      "SDD_21",
+      "SDD_22",
+      "GAP_26",
+      "GAP_27",
+      "GAP_28"
+    ],
+    "boundary": "public typed ports; no direct writes to other owners",
+    "status": "proposed"
+  },
+  {
+    "id": "M06",
+    "name": "Land Title Management",
+    "source": "LAND_TITLE_MANAGEMENT.md",
+    "referenced_tables": [
+      "docs.documents",
+      "docs.versions",
+      "docs.extracted_fields"
+    ],
+    "source_dependencies": "M04",
+    "rules": [
+      "M06-R01",
+      "M06-R02",
+      "M06-R03",
+      "M06-R04",
+      "M06-R05"
+    ],
+    "tasks": [
+      "M06-01",
+      "M06-02",
+      "M06-03",
+      "M06-04",
+      "M06-05"
+    ],
+    "owned_tables": [
+      "docs.documents",
+      "docs.versions",
+      "docs.extracted_fields"
+    ],
+    "handlers": [
+      "SDD_15",
+      "SDD_16",
+      "SDD_17",
+      "SDD_18",
+      "GAP_15",
+      "GAP_16",
+      "GAP_17"
+    ],
+    "boundary": "public typed ports; no direct writes to other owners",
+    "status": "proposed"
+  },
+  {
+    "id": "M12",
+    "name": "Pdf Qr Generation",
+    "source": "PDF_QR_GENERATION.md",
+    "referenced_tables": [
+      "publication.exports",
+      "publication.snapshots"
+    ],
+    "source_dependencies": "M11,M06",
+    "rules": [
+      "M12-R01",
+      "M12-R02",
+      "M12-R03",
+      "M12-R04",
+      "M12-R05",
+      "M12-R06"
+    ],
+    "tasks": [
+      "M12-01",
+      "M12-02",
+      "M12-03",
+      "M12-04",
+      "M12-05"
+    ],
+    "owned_tables": [
+      "publication.exports"
+    ],
+    "handlers": [
+      "SDD_27",
+      "SDD_28",
+      "GAP_32",
+      "GAP_33"
+    ],
+    "boundary": "public typed ports; no direct writes to other owners",
+    "status": "proposed"
+  },
+  {
+    "id": "M16",
+    "name": "Platform Administration",
+    "source": "PLATFORM_ADMINISTRATION.md",
+    "referenced_tables": [
+      "iam.tenants",
+      "iam.memberships",
+      "governance.audit_events"
+    ],
+    "source_dependencies": "M03,M15",
+    "rules": [
+      "M16-R01",
+      "M16-R02",
+      "M16-R03",
+      "M16-R04",
+      "M16-R05"
+    ],
+    "tasks": [
+      "M16-01",
+      "M16-02",
+      "M16-03",
+      "M16-04",
+      "M16-05"
+    ],
+    "owned_tables": [],
+    "handlers": [
+      "GAP_40",
+      "GAP_41",
+      "GAP_42"
+    ],
+    "boundary": "public typed ports; no direct writes to other owners",
+    "status": "proposed"
+  },
+  {
+    "id": "M13",
+    "name": "Price Observation",
+    "source": "PRICE_OBSERVATION.md",
+    "referenced_tables": [
+      "property.price_observations"
+    ],
+    "source_dependencies": "M04",
+    "rules": [
+      "M13-R01",
+      "M13-R02",
+      "M13-R03",
+      "M13-R04",
+      "M13-R05"
+    ],
+    "tasks": [
+      "M13-01",
+      "M13-02",
+      "M13-03",
+      "M13-04",
+      "M13-05"
+    ],
+    "owned_tables": [
+      "property.price_observations"
+    ],
+    "handlers": [
+      "SDD_29",
+      "GAP_34",
+      "GAP_35"
+    ],
+    "boundary": "public typed ports; no direct writes to other owners",
+    "status": "proposed"
+  },
+  {
+    "id": "M05",
+    "name": "Property 360",
+    "source": "PROPERTY_360.md",
+    "referenced_tables": [
+      "property.records",
+      "property.buildings",
+      "property.geometries",
+      "docs.documents",
+      "tax.obligations",
+      "publication.shares",
+      "property.price_observations"
+    ],
+    "source_dependencies": "M04",
+    "rules": [
+      "M05-R01",
+      "M05-R02",
+      "M05-R03",
+      "M05-R04",
+      "M05-R05"
+    ],
+    "tasks": [
+      "M05-01",
+      "M05-02",
+      "M05-03",
+      "M05-04",
+      "M05-05"
+    ],
+    "owned_tables": [],
+    "handlers": [
+      "SDD_04",
+      "SDD_06",
+      "GAP_14"
+    ],
+    "boundary": "public typed ports; no direct writes to other owners",
+    "status": "proposed"
+  },
+  {
+    "id": "M04",
+    "name": "Property Registry",
+    "source": "PROPERTY_REGISTRY.md",
+    "referenced_tables": [
+      "property.records",
+      "property.parties",
+      "property.interests",
+      "registry.property_identity",
+      "registry.identity_links",
+      "registry.identity_lineage"
+    ],
+    "source_dependencies": "M02,M03",
+    "rules": [
+      "M04-R01",
+      "M04-R02",
+      "M04-R03",
+      "M04-R04"
+    ],
+    "tasks": [
+      "M04-01",
+      "M04-02",
+      "M04-03",
+      "M04-04",
+      "M04-05"
+    ],
+    "owned_tables": [
+      "registry.property_identity",
+      "registry.identity_lineage",
+      "registry.identity_links",
+      "property.records",
+      "property.parties",
+      "property.interests"
+    ],
+    "handlers": [
+      "SDD_05",
+      "SDD_07",
+      "SDD_08",
+      "GAP_10",
+      "GAP_11",
+      "GAP_12",
+      "GAP_13"
+    ],
+    "boundary": "public typed ports; no direct writes to other owners",
+    "status": "proposed"
+  },
+  {
+    "id": "M11",
+    "name": "Property Sharing",
+    "source": "PROPERTY_SHARING.md",
+    "referenced_tables": [
+      "publication.shares",
+      "publication.share_recipients",
+      "publication.snapshots",
+      "governance.policies"
+    ],
+    "source_dependencies": "M04,M06,M08,M14",
+    "rules": [
+      "M11-R01",
+      "M11-R02",
+      "M11-R03",
+      "M11-R04",
+      "M11-R05",
+      "M11-R06"
+    ],
+    "tasks": [
+      "M11-01",
+      "M11-02",
+      "M11-03",
+      "M11-04",
+      "M11-05"
+    ],
+    "owned_tables": [
+      "publication.shares",
+      "publication.share_recipients",
+      "publication.snapshots"
+    ],
+    "handlers": [
+      "SDD_23",
+      "SDD_24",
+      "SDD_25",
+      "SDD_26",
+      "GAP_29",
+      "GAP_30",
+      "GAP_31"
+    ],
+    "boundary": "public typed ports; no direct writes to other owners",
+    "status": "proposed"
+  },
+  {
+    "id": "M03",
+    "name": "Role Authority Management",
+    "source": "ROLE_AUTHORITY_MANAGEMENT.md",
+    "referenced_tables": [
+      "iam.positions",
+      "iam.member_positions",
+      "iam.roles",
+      "iam.permissions",
+      "iam.role_permissions",
+      "iam.role_grants"
+    ],
+    "source_dependencies": "M01,M02",
+    "rules": [
+      "M03-R01",
+      "M03-R02",
+      "M03-R03",
+      "M03-R04"
+    ],
+    "tasks": [
+      "M03-01",
+      "M03-02",
+      "M03-03",
+      "M03-04",
+      "M03-05"
+    ],
+    "owned_tables": [
+      "iam.positions",
+      "iam.member_positions",
+      "iam.roles",
+      "iam.permissions",
+      "iam.role_permissions",
+      "iam.role_grants"
+    ],
+    "handlers": [
+      "GAP_01",
+      "GAP_05",
+      "GAP_06",
+      "GAP_07",
+      "GAP_08",
+      "GAP_09"
+    ],
+    "boundary": "public typed ports; no direct writes to other owners",
+    "status": "proposed"
+  },
+  {
+    "id": "M17",
+    "name": "Subscription Entitlements",
+    "source": "SUBSCRIPTION_ENTITLEMENTS.md",
+    "referenced_tables": [
+      "iam.entitlements"
+    ],
+    "source_dependencies": "M02,M03,M15",
+    "rules": [
+      "M17-R01",
+      "M17-R02",
+      "M17-R03",
+      "M17-R04"
+    ],
+    "tasks": [
+      "M17-01",
+      "M17-02",
+      "M17-03",
+      "M17-04",
+      "M17-05"
+    ],
+    "owned_tables": [
+      "iam.entitlements"
+    ],
+    "handlers": [
+      "GAP_43",
+      "GAP_44"
+    ],
+    "boundary": "public typed ports; no direct writes to other owners",
+    "status": "proposed"
+  },
+  {
+    "id": "M02",
+    "name": "Workspace Management",
+    "source": "WORKSPACE_MANAGEMENT.md",
+    "referenced_tables": [
+      "iam.tenants",
+      "iam.memberships",
+      "iam.invitations",
+      "iam.roles",
+      "iam.entitlements"
+    ],
+    "source_dependencies": "M01",
+    "rules": [
+      "M02-R01",
+      "M02-R02",
+      "M02-R03",
+      "M02-R04"
+    ],
+    "tasks": [
+      "M02-01",
+      "M02-02",
+      "M02-03",
+      "M02-04",
+      "M02-05"
+    ],
+    "owned_tables": [
+      "iam.tenants",
+      "iam.memberships",
+      "iam.invitations"
+    ],
+    "handlers": [
+      "SDD_02",
+      "SDD_03",
+      "GAP_02",
+      "GAP_03",
+      "GAP_04"
+    ],
+    "boundary": "public typed ports; no direct writes to other owners",
+    "status": "proposed"
+  }
+]

@@ -1,0 +1,5 @@
+# BE-04 — Command and query architecture
+
+> BPP-BE-001 | v1.0.0-rc.5 | Candidate, not approved or runtime verified.
+
+HTTP adapter parses path/headers/body against rc.3, resolves trusted actor and workspace, calls registered use case by fixed operation ID. Commands carry verified context, resource ID, version, idempotency key, correlation and validated DTO; queries carry bounded filter/cursor and capability context. No generic dynamic dispatch from client path. Query projection omits unauthorized fields before serialization; authorize before counts/pagination. Preview GAP_29 is POST but non-mutating; follow its exact header contract. Commands lock aggregate, recheck authority and state, write owner records and audit/outbox atomically. No user-controlled status patch. Return success only after commit. Retry safe transient conflicts only with identical normalized request and original scope; stale versions require refresh. Read-only requests use transaction-local context, bounded query time, no external effects. Acceptance: duplicate POST cannot duplicate writes, stale mutation returns contract error, cross-tenant cursor rejected.

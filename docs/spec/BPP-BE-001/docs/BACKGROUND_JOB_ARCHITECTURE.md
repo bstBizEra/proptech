@@ -1,0 +1,5 @@
+# BE-13 — Background job architecture
+
+> BPP-BE-001 | v1.0.0-rc.5 | Candidate, not approved or runtime verified.
+
+Worker process shares domain code but separate restricted identity. Candidate jobs: document scan, extraction, PDF render, reminder, reference import, intelligence projection/withdrawal impact. Durable job record with tenant, resource, expected version, purpose, attempt, lease owner/expiry, next attempt, correlation and status; existing schema insufficient for several jobs, so no worker starts until migration approved. Claim bounded batches via SKIP LOCKED with lease/fencing token, commit claim, execute external IO outside lock, finalize conditionally with token and rechecked policy. Exponential backoff with jitter, max attempts and authorized dead-letter review; permanent validation denied, transient retry. Idempotent provider calls use stable effect key. Shutdown stops claims and drains bounded work; reclaim expired leases. No raw customer data in job args. Test duplicate dispatch, crash after provider effect, expiry, revocation during work, queue starvation and retry exhaustion.

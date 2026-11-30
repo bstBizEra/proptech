@@ -1,0 +1,525 @@
+[
+  {
+    "table": "iam.identities",
+    "owner": "M01",
+    "referenced_by": [
+      "M01"
+    ],
+    "scope": "restricted global/reference",
+    "repository": "M01.identitiesRepository",
+    "ddl": "id uuid NOT NULL DEFAULT gen_random_uuid(), created_at timestamptz NOT NULL DEFAULT now(),\n  issuer text NOT NULL, subject text NOT NULL, status text NOT NULL DEFAULT 'active' CHECK (status IN ('active','disabled')),\n  PRIMARY KEY(id),\n  UNIQUE(issuer,subject)",
+    "transaction": "caller-owned; no independent commit",
+    "write_policy": "owner commands only; broker approval for global/reference; audit/outbox as applicable",
+    "status": "proposed"
+  },
+  {
+    "table": "iam.tenants",
+    "owner": "M02",
+    "referenced_by": [
+      "M16",
+      "M02"
+    ],
+    "scope": "restricted global/reference",
+    "repository": "M02.tenantsRepository",
+    "ddl": "id uuid NOT NULL DEFAULT gen_random_uuid(), created_at timestamptz NOT NULL DEFAULT now(),\n  kind text NOT NULL CHECK(kind IN ('personal','professional','enterprise')), name text NOT NULL, status text NOT NULL DEFAULT 'active', locale text NOT NULL DEFAULT 'lo',\n  PRIMARY KEY(id)",
+    "transaction": "caller-owned; no independent commit",
+    "write_policy": "owner commands only; broker approval for global/reference; audit/outbox as applicable",
+    "status": "proposed"
+  },
+  {
+    "table": "iam.memberships",
+    "owner": "M02",
+    "referenced_by": [
+      "M16",
+      "M02"
+    ],
+    "scope": "tenant-qualified",
+    "repository": "M02.membershipsRepository",
+    "ddl": "tenant_id uuid NOT NULL REFERENCES iam.tenants(id), id uuid NOT NULL DEFAULT gen_random_uuid(), created_at timestamptz NOT NULL DEFAULT now(),\n  identity_id uuid NOT NULL REFERENCES iam.identities(id), status text NOT NULL DEFAULT 'invited' CHECK(status IN ('invited','active','revoked')), version bigint NOT NULL DEFAULT 1,\n  PRIMARY KEY(tenant_id,id),\n  UNIQUE(tenant_id,identity_id)",
+    "transaction": "caller-owned; no independent commit",
+    "write_policy": "owner commands only; broker approval for global/reference; audit/outbox as applicable",
+    "status": "proposed"
+  },
+  {
+    "table": "iam.positions",
+    "owner": "M03",
+    "referenced_by": [
+      "M03"
+    ],
+    "scope": "tenant-qualified",
+    "repository": "M03.positionsRepository",
+    "ddl": "tenant_id uuid NOT NULL REFERENCES iam.tenants(id), id uuid NOT NULL DEFAULT gen_random_uuid(), created_at timestamptz NOT NULL DEFAULT now(),\n  name text NOT NULL,\n  PRIMARY KEY(tenant_id,id),\n  UNIQUE(tenant_id,name)",
+    "transaction": "caller-owned; no independent commit",
+    "write_policy": "owner commands only; broker approval for global/reference; audit/outbox as applicable",
+    "status": "proposed"
+  },
+  {
+    "table": "iam.member_positions",
+    "owner": "M03",
+    "referenced_by": [
+      "M03"
+    ],
+    "scope": "tenant-qualified",
+    "repository": "M03.member_positionsRepository",
+    "ddl": "tenant_id uuid NOT NULL REFERENCES iam.tenants(id), id uuid NOT NULL DEFAULT gen_random_uuid(), created_at timestamptz NOT NULL DEFAULT now(),\n  membership_id uuid NOT NULL, position_id uuid NOT NULL,\n  PRIMARY KEY(tenant_id,id),\n  FOREIGN KEY (tenant_id, membership_id) REFERENCES iam.memberships(tenant_id,id),FOREIGN KEY (tenant_id, position_id) REFERENCES iam.positions(tenant_id,id),UNIQUE(tenant_id,membership_id,position_id)",
+    "transaction": "caller-owned; no independent commit",
+    "write_policy": "owner commands only; broker approval for global/reference; audit/outbox as applicable",
+    "status": "proposed"
+  },
+  {
+    "table": "iam.roles",
+    "owner": "M03",
+    "referenced_by": [
+      "M03",
+      "M02"
+    ],
+    "scope": "tenant-qualified",
+    "repository": "M03.rolesRepository",
+    "ddl": "tenant_id uuid NOT NULL REFERENCES iam.tenants(id), id uuid NOT NULL DEFAULT gen_random_uuid(), created_at timestamptz NOT NULL DEFAULT now(),\n  name text NOT NULL,\n  PRIMARY KEY(tenant_id,id),\n  UNIQUE(tenant_id,name)",
+    "transaction": "caller-owned; no independent commit",
+    "write_policy": "owner commands only; broker approval for global/reference; audit/outbox as applicable",
+    "status": "proposed"
+  },
+  {
+    "table": "iam.permissions",
+    "owner": "M03",
+    "referenced_by": [
+      "M03"
+    ],
+    "scope": "restricted global/reference",
+    "repository": "M03.permissionsRepository",
+    "ddl": "id uuid NOT NULL DEFAULT gen_random_uuid(), created_at timestamptz NOT NULL DEFAULT now(),\n  code text NOT NULL, module text NOT NULL,\n  PRIMARY KEY(id),\n  UNIQUE(code)",
+    "transaction": "caller-owned; no independent commit",
+    "write_policy": "owner commands only; broker approval for global/reference; audit/outbox as applicable",
+    "status": "proposed"
+  },
+  {
+    "table": "iam.role_permissions",
+    "owner": "M03",
+    "referenced_by": [
+      "M03"
+    ],
+    "scope": "tenant-qualified",
+    "repository": "M03.role_permissionsRepository",
+    "ddl": "tenant_id uuid NOT NULL REFERENCES iam.tenants(id), id uuid NOT NULL DEFAULT gen_random_uuid(), created_at timestamptz NOT NULL DEFAULT now(),\n  role_id uuid NOT NULL, permission_id uuid NOT NULL REFERENCES iam.permissions(id), effect text NOT NULL CHECK(effect IN ('allow','deny')),\n  PRIMARY KEY(tenant_id,id),\n  FOREIGN KEY (tenant_id, role_id) REFERENCES iam.roles(tenant_id,id),UNIQUE(tenant_id,role_id,permission_id)",
+    "transaction": "caller-owned; no independent commit",
+    "write_policy": "owner commands only; broker approval for global/reference; audit/outbox as applicable",
+    "status": "proposed"
+  },
+  {
+    "table": "iam.entitlements",
+    "owner": "M17",
+    "referenced_by": [
+      "M17",
+      "M02"
+    ],
+    "scope": "tenant-qualified",
+    "repository": "M17.entitlementsRepository",
+    "ddl": "tenant_id uuid NOT NULL REFERENCES iam.tenants(id), id uuid NOT NULL DEFAULT gen_random_uuid(), created_at timestamptz NOT NULL DEFAULT now(),\n  module text NOT NULL, state text NOT NULL CHECK(state IN ('active','disabled')), quota bigint CHECK(quota>=0),\n  PRIMARY KEY(tenant_id,id),\n  UNIQUE(tenant_id,module)",
+    "transaction": "caller-owned; no independent commit",
+    "write_policy": "owner commands only; broker approval for global/reference; audit/outbox as applicable",
+    "status": "proposed"
+  },
+  {
+    "table": "iam.invitations",
+    "owner": "M02",
+    "referenced_by": [
+      "M02"
+    ],
+    "scope": "tenant-qualified",
+    "repository": "M02.invitationsRepository",
+    "ddl": "tenant_id uuid NOT NULL REFERENCES iam.tenants(id), id uuid NOT NULL DEFAULT gen_random_uuid(), created_at timestamptz NOT NULL DEFAULT now(),\n  token_hash bytea NOT NULL UNIQUE, expires_at timestamptz NOT NULL, accepted_at timestamptz, email_digest bytea NOT NULL,\n  PRIMARY KEY(tenant_id,id)",
+    "transaction": "caller-owned; no independent commit",
+    "write_policy": "owner commands only; broker approval for global/reference; audit/outbox as applicable",
+    "status": "proposed"
+  },
+  {
+    "table": "ref.admin_units",
+    "owner": "M09",
+    "referenced_by": [
+      "M09"
+    ],
+    "scope": "restricted global/reference",
+    "repository": "M09.admin_unitsRepository",
+    "ddl": "id uuid NOT NULL DEFAULT gen_random_uuid(), created_at timestamptz NOT NULL DEFAULT now(),\n  parent_id uuid REFERENCES ref.admin_units(id), kind text NOT NULL CHECK(kind IN ('province','district','village')), code text NOT NULL, names jsonb NOT NULL, source text NOT NULL, effective_from date NOT NULL, effective_to date,\n  PRIMARY KEY(id),\n  UNIQUE(code,effective_from),CHECK(effective_to IS NULL OR effective_to>=effective_from)",
+    "transaction": "caller-owned; no independent commit",
+    "write_policy": "owner commands only; broker approval for global/reference; audit/outbox as applicable",
+    "status": "proposed"
+  },
+  {
+    "table": "ref.offices",
+    "owner": "M09",
+    "referenced_by": [
+      "M09"
+    ],
+    "scope": "restricted global/reference",
+    "repository": "M09.officesRepository",
+    "ddl": "id uuid NOT NULL DEFAULT gen_random_uuid(), created_at timestamptz NOT NULL DEFAULT now(),\n  admin_unit_id uuid NOT NULL REFERENCES ref.admin_units(id), kind text NOT NULL, names jsonb NOT NULL, point geometry(Point,4326), source text NOT NULL, verified_at timestamptz,\n  PRIMARY KEY(id)",
+    "transaction": "caller-owned; no independent commit",
+    "write_policy": "owner commands only; broker approval for global/reference; audit/outbox as applicable",
+    "status": "proposed"
+  },
+  {
+    "table": "registry.property_identity",
+    "owner": "M04",
+    "referenced_by": [
+      "M04"
+    ],
+    "scope": "restricted global/reference",
+    "repository": "M04.property_identityRepository",
+    "ddl": "id uuid NOT NULL DEFAULT gen_random_uuid(), created_at timestamptz NOT NULL DEFAULT now(),\n  status text NOT NULL DEFAULT 'candidate' CHECK(status IN ('candidate','confirmed','retired')),\n  PRIMARY KEY(id)",
+    "transaction": "caller-owned; no independent commit",
+    "write_policy": "owner commands only; broker approval for global/reference; audit/outbox as applicable",
+    "status": "proposed"
+  },
+  {
+    "table": "registry.identity_lineage",
+    "owner": "M04",
+    "referenced_by": [
+      "M04"
+    ],
+    "scope": "restricted global/reference",
+    "repository": "M04.identity_lineageRepository",
+    "ddl": "id uuid NOT NULL DEFAULT gen_random_uuid(), created_at timestamptz NOT NULL DEFAULT now(),\n  predecessor_id uuid NOT NULL REFERENCES registry.property_identity(id), successor_id uuid NOT NULL REFERENCES registry.property_identity(id), kind text NOT NULL CHECK(kind IN ('split','merge','correction')), reviewed_by uuid NOT NULL REFERENCES iam.identities(id), reason text NOT NULL,\n  PRIMARY KEY(id),\n  CHECK(predecessor_id<>successor_id)",
+    "transaction": "caller-owned; no independent commit",
+    "write_policy": "owner commands only; broker approval for global/reference; audit/outbox as applicable",
+    "status": "proposed"
+  },
+  {
+    "table": "property.records",
+    "owner": "M04",
+    "referenced_by": [
+      "M05",
+      "M04"
+    ],
+    "scope": "tenant-qualified",
+    "repository": "M04.recordsRepository",
+    "ddl": "tenant_id uuid NOT NULL REFERENCES iam.tenants(id), id uuid NOT NULL DEFAULT gen_random_uuid(), created_at timestamptz NOT NULL DEFAULT now(),\n  name text NOT NULL, kind text NOT NULL, admin_unit_id uuid REFERENCES ref.admin_units(id), status text NOT NULL DEFAULT 'draft' CHECK(status IN ('draft','active','archived')), declared_area_m2 numeric(18,3) CHECK(declared_area_m2>0), area_exception text, version bigint NOT NULL DEFAULT 1,\n  PRIMARY KEY(tenant_id,id),\n  CHECK(status<>'active' OR (admin_unit_id IS NOT NULL AND (declared_area_m2 IS NOT NULL OR nullif(trim(area_exception),'') IS NOT NULL)))",
+    "transaction": "caller-owned; no independent commit",
+    "write_policy": "owner commands only; broker approval for global/reference; audit/outbox as applicable",
+    "status": "proposed"
+  },
+  {
+    "table": "iam.role_grants",
+    "owner": "M03",
+    "referenced_by": [
+      "M03"
+    ],
+    "scope": "tenant-qualified",
+    "repository": "M03.role_grantsRepository",
+    "ddl": "tenant_id uuid NOT NULL REFERENCES iam.tenants(id), id uuid NOT NULL DEFAULT gen_random_uuid(), created_at timestamptz NOT NULL DEFAULT now(),\n  membership_id uuid NOT NULL, role_id uuid NOT NULL, scope_type text NOT NULL CHECK(scope_type IN ('tenant','property')), property_id uuid, valid_from timestamptz NOT NULL DEFAULT now(), valid_to timestamptz,\n  PRIMARY KEY(tenant_id,id),\n  FOREIGN KEY (tenant_id, membership_id) REFERENCES iam.memberships(tenant_id,id),FOREIGN KEY (tenant_id, role_id) REFERENCES iam.roles(tenant_id,id),FOREIGN KEY (tenant_id, property_id) REFERENCES property.records(tenant_id,id),CHECK((scope_type='tenant' AND property_id IS NULL) OR (scope_type='property' AND property_id IS NOT NULL)),CHECK(valid_to IS NULL OR valid_to>valid_from)",
+    "transaction": "caller-owned; no independent commit",
+    "write_policy": "owner commands only; broker approval for global/reference; audit/outbox as applicable",
+    "status": "proposed"
+  },
+  {
+    "table": "registry.identity_links",
+    "owner": "M04",
+    "referenced_by": [
+      "M04"
+    ],
+    "scope": "tenant-qualified",
+    "repository": "M04.identity_linksRepository",
+    "ddl": "tenant_id uuid NOT NULL REFERENCES iam.tenants(id), id uuid NOT NULL DEFAULT gen_random_uuid(), created_at timestamptz NOT NULL DEFAULT now(),\n  property_id uuid NOT NULL, canonical_id uuid NOT NULL REFERENCES registry.property_identity(id), state text NOT NULL CHECK(state IN ('candidate','confirmed','rejected','unlinked')), evidence_ref text NOT NULL, reviewed_by uuid REFERENCES iam.identities(id),\n  PRIMARY KEY(tenant_id,id),\n  FOREIGN KEY (tenant_id, property_id) REFERENCES property.records(tenant_id,id)",
+    "transaction": "caller-owned; no independent commit",
+    "write_policy": "owner commands only; broker approval for global/reference; audit/outbox as applicable",
+    "status": "proposed"
+  },
+  {
+    "table": "property.parties",
+    "owner": "M04",
+    "referenced_by": [
+      "M04"
+    ],
+    "scope": "tenant-qualified",
+    "repository": "M04.partiesRepository",
+    "ddl": "tenant_id uuid NOT NULL REFERENCES iam.tenants(id), id uuid NOT NULL DEFAULT gen_random_uuid(), created_at timestamptz NOT NULL DEFAULT now(),\n  name text NOT NULL, contact_ciphertext bytea, kind text NOT NULL,\n  PRIMARY KEY(tenant_id,id)",
+    "transaction": "caller-owned; no independent commit",
+    "write_policy": "owner commands only; broker approval for global/reference; audit/outbox as applicable",
+    "status": "proposed"
+  },
+  {
+    "table": "property.interests",
+    "owner": "M04",
+    "referenced_by": [
+      "M04"
+    ],
+    "scope": "tenant-qualified",
+    "repository": "M04.interestsRepository",
+    "ddl": "tenant_id uuid NOT NULL REFERENCES iam.tenants(id), id uuid NOT NULL DEFAULT gen_random_uuid(), created_at timestamptz NOT NULL DEFAULT now(),\n  property_id uuid NOT NULL, party_id uuid NOT NULL, kind text NOT NULL, valid_from date, valid_to date, evidence_ref text,\n  PRIMARY KEY(tenant_id,id),\n  FOREIGN KEY (tenant_id, property_id) REFERENCES property.records(tenant_id,id),FOREIGN KEY (tenant_id, party_id) REFERENCES property.parties(tenant_id,id),CHECK(valid_to IS NULL OR valid_from IS NULL OR valid_to>=valid_from)",
+    "transaction": "caller-owned; no independent commit",
+    "write_policy": "owner commands only; broker approval for global/reference; audit/outbox as applicable",
+    "status": "proposed"
+  },
+  {
+    "table": "property.buildings",
+    "owner": "M07",
+    "referenced_by": [
+      "M07",
+      "M05"
+    ],
+    "scope": "tenant-qualified",
+    "repository": "M07.buildingsRepository",
+    "ddl": "tenant_id uuid NOT NULL REFERENCES iam.tenants(id), id uuid NOT NULL DEFAULT gen_random_uuid(), created_at timestamptz NOT NULL DEFAULT now(),\n  property_id uuid NOT NULL, kind text NOT NULL, construction_year integer CHECK(construction_year>=1), floor_area_m2 numeric(18,3) CHECK(floor_area_m2>0), width_m numeric(12,3) CHECK(width_m>0), length_m numeric(12,3) CHECK(length_m>0), floors integer CHECK(floors>0), condition text, structure text,\n  PRIMARY KEY(tenant_id,id),\n  FOREIGN KEY (tenant_id, property_id) REFERENCES property.records(tenant_id,id)",
+    "transaction": "caller-owned; no independent commit",
+    "write_policy": "owner commands only; broker approval for global/reference; audit/outbox as applicable",
+    "status": "proposed"
+  },
+  {
+    "table": "property.geometries",
+    "owner": "M08",
+    "referenced_by": [
+      "M08",
+      "M05"
+    ],
+    "scope": "tenant-qualified",
+    "repository": "M08.geometriesRepository",
+    "ddl": "tenant_id uuid NOT NULL REFERENCES iam.tenants(id), id uuid NOT NULL DEFAULT gen_random_uuid(), created_at timestamptz NOT NULL DEFAULT now(),\n  property_id uuid NOT NULL, version integer NOT NULL CHECK(version>0), pin geometry(Point,4326), boundary geometry(MultiPolygon,4326), source text NOT NULL, accuracy_m numeric CHECK(accuracy_m>0), captured_at timestamptz NOT NULL, is_current boolean NOT NULL DEFAULT true,\n  PRIMARY KEY(tenant_id,id),\n  FOREIGN KEY (tenant_id, property_id) REFERENCES property.records(tenant_id,id),UNIQUE(tenant_id,property_id,version),CHECK(pin IS NOT NULL OR boundary IS NOT NULL),CHECK(boundary IS NULL OR (ST_IsValid(boundary) AND NOT ST_IsEmpty(boundary) AND ST_CoveredBy(boundary,ST_MakeEnvelope(-180,-90,180,90,4326)))),CHECK(pin IS NULL OR (NOT ST_IsEmpty(pin) AND ST_X(pin) BETWEEN -180 AND 180 AND ST_Y(pin) BETWEEN -90 AND 90))",
+    "transaction": "caller-owned; no independent commit",
+    "write_policy": "owner commands only; broker approval for global/reference; audit/outbox as applicable",
+    "status": "proposed"
+  },
+  {
+    "table": "property.pois",
+    "owner": "M08",
+    "referenced_by": [
+      "M08"
+    ],
+    "scope": "tenant-qualified",
+    "repository": "M08.poisRepository",
+    "ddl": "tenant_id uuid NOT NULL REFERENCES iam.tenants(id), id uuid NOT NULL DEFAULT gen_random_uuid(), created_at timestamptz NOT NULL DEFAULT now(),\n  property_id uuid, name text NOT NULL, category text NOT NULL, point geometry(Point,4326) NOT NULL, visibility text NOT NULL DEFAULT 'private' CHECK(visibility IN ('private','internal','publication_candidate')), source text NOT NULL, verified_at timestamptz,\n  PRIMARY KEY(tenant_id,id),\n  FOREIGN KEY (tenant_id, property_id) REFERENCES property.records(tenant_id,id),CHECK(NOT ST_IsEmpty(point) AND ST_X(point) BETWEEN -180 AND 180 AND ST_Y(point) BETWEEN -90 AND 90)",
+    "transaction": "caller-owned; no independent commit",
+    "write_policy": "owner commands only; broker approval for global/reference; audit/outbox as applicable",
+    "status": "proposed"
+  },
+  {
+    "table": "property.price_observations",
+    "owner": "M13",
+    "referenced_by": [
+      "M13",
+      "M05"
+    ],
+    "scope": "tenant-qualified",
+    "repository": "M13.price_observationsRepository",
+    "ddl": "tenant_id uuid NOT NULL REFERENCES iam.tenants(id), id uuid NOT NULL DEFAULT gen_random_uuid(), created_at timestamptz NOT NULL DEFAULT now(),\n  property_id uuid NOT NULL, kind text NOT NULL CHECK(kind IN ('owner_estimate','acquisition','asking')), amount numeric(20,4) NOT NULL CHECK(amount>=0), currency char(3) NOT NULL CHECK(currency ~ '^[A-Z]{3}$'), observed_on date NOT NULL, source text NOT NULL,\n  PRIMARY KEY(tenant_id,id),\n  FOREIGN KEY (tenant_id, property_id) REFERENCES property.records(tenant_id,id)",
+    "transaction": "caller-owned; no independent commit",
+    "write_policy": "owner commands only; broker approval for global/reference; audit/outbox as applicable",
+    "status": "proposed"
+  },
+  {
+    "table": "docs.documents",
+    "owner": "M06",
+    "referenced_by": [
+      "M06",
+      "M05"
+    ],
+    "scope": "tenant-qualified",
+    "repository": "M06.documentsRepository",
+    "ddl": "tenant_id uuid NOT NULL REFERENCES iam.tenants(id), id uuid NOT NULL DEFAULT gen_random_uuid(), created_at timestamptz NOT NULL DEFAULT now(),\n  property_id uuid NOT NULL, category text NOT NULL, classification text NOT NULL DEFAULT 'restricted' CHECK(classification IN ('public','internal','confidential','restricted')),\n  PRIMARY KEY(tenant_id,id),\n  FOREIGN KEY (tenant_id, property_id) REFERENCES property.records(tenant_id,id)",
+    "transaction": "caller-owned; no independent commit",
+    "write_policy": "owner commands only; broker approval for global/reference; audit/outbox as applicable",
+    "status": "proposed"
+  },
+  {
+    "table": "docs.versions",
+    "owner": "M06",
+    "referenced_by": [
+      "M06"
+    ],
+    "scope": "tenant-qualified",
+    "repository": "M06.versionsRepository",
+    "ddl": "tenant_id uuid NOT NULL REFERENCES iam.tenants(id), id uuid NOT NULL DEFAULT gen_random_uuid(), created_at timestamptz NOT NULL DEFAULT now(),\n  document_id uuid NOT NULL, version integer NOT NULL CHECK(version>0), storage_key text NOT NULL UNIQUE, checksum bytea NOT NULL CHECK(octet_length(checksum)=32), scan_status text NOT NULL DEFAULT 'quarantine' CHECK(scan_status IN ('quarantine','clean','infected','failed')), uploaded_by uuid NOT NULL REFERENCES iam.identities(id), mime_type text NOT NULL, size_bytes bigint NOT NULL CHECK(size_bytes>0),\n  PRIMARY KEY(tenant_id,id),\n  FOREIGN KEY (tenant_id, document_id) REFERENCES docs.documents(tenant_id,id),UNIQUE(tenant_id,document_id,version)",
+    "transaction": "caller-owned; no independent commit",
+    "write_policy": "owner commands only; broker approval for global/reference; audit/outbox as applicable",
+    "status": "proposed"
+  },
+  {
+    "table": "docs.extracted_fields",
+    "owner": "M06",
+    "referenced_by": [
+      "M06"
+    ],
+    "scope": "tenant-qualified",
+    "repository": "M06.extracted_fieldsRepository",
+    "ddl": "tenant_id uuid NOT NULL REFERENCES iam.tenants(id), id uuid NOT NULL DEFAULT gen_random_uuid(), created_at timestamptz NOT NULL DEFAULT now(),\n  version_id uuid NOT NULL, field_code text NOT NULL, value_ciphertext bytea NOT NULL, confidence numeric CHECK(confidence BETWEEN 0 AND 1), state text NOT NULL CHECK(state IN ('unreviewed','reviewed','rejected')), reviewed_by uuid REFERENCES iam.identities(id),\n  PRIMARY KEY(tenant_id,id),\n  FOREIGN KEY (tenant_id, version_id) REFERENCES docs.versions(tenant_id,id),UNIQUE(tenant_id,version_id,field_code)",
+    "transaction": "caller-owned; no independent commit",
+    "write_policy": "owner commands only; broker approval for global/reference; audit/outbox as applicable",
+    "status": "proposed"
+  },
+  {
+    "table": "tax.obligations",
+    "owner": "M10",
+    "referenced_by": [
+      "M10",
+      "M05"
+    ],
+    "scope": "tenant-qualified",
+    "repository": "M10.obligationsRepository",
+    "ddl": "tenant_id uuid NOT NULL REFERENCES iam.tenants(id), id uuid NOT NULL DEFAULT gen_random_uuid(), created_at timestamptz NOT NULL DEFAULT now(),\n  property_id uuid NOT NULL, tax_year integer NOT NULL CHECK(tax_year BETWEEN 1900 AND 9999), kind text NOT NULL, revision integer NOT NULL CHECK(revision>0), currency char(3) NOT NULL CHECK(currency ~ '^[A-Z]{3}$'), amount numeric(20,4) NOT NULL CHECK(amount>=0), due_at date, source text NOT NULL, is_current boolean NOT NULL DEFAULT true,\n  PRIMARY KEY(tenant_id,id),\n  FOREIGN KEY (tenant_id, property_id) REFERENCES property.records(tenant_id,id),UNIQUE(tenant_id,property_id,tax_year,kind,revision),UNIQUE(tenant_id,id,currency)",
+    "transaction": "caller-owned; no independent commit",
+    "write_policy": "owner commands only; broker approval for global/reference; audit/outbox as applicable",
+    "status": "proposed"
+  },
+  {
+    "table": "tax.entries",
+    "owner": "M10",
+    "referenced_by": [
+      "M10"
+    ],
+    "scope": "tenant-qualified",
+    "repository": "M10.entriesRepository",
+    "ddl": "tenant_id uuid NOT NULL REFERENCES iam.tenants(id), id uuid NOT NULL DEFAULT gen_random_uuid(), created_at timestamptz NOT NULL DEFAULT now(),\n  obligation_id uuid NOT NULL, kind text NOT NULL CHECK(kind IN ('charge','payment','reverse_charge','reverse_payment')), amount numeric(20,4) NOT NULL CHECK(amount>0), currency char(3) NOT NULL, status text NOT NULL CHECK(status IN ('pending','accepted','rejected')), reversal_of uuid, external_ref text, receipt_version_id uuid, idempotency_key text NOT NULL,\n  PRIMARY KEY(tenant_id,id),\n  FOREIGN KEY(tenant_id,obligation_id,currency) REFERENCES tax.obligations(tenant_id,id,currency),FOREIGN KEY (tenant_id, receipt_version_id) REFERENCES docs.versions(tenant_id,id),UNIQUE(tenant_id,idempotency_key),UNIQUE(tenant_id,obligation_id,id),CHECK((kind IN ('reverse_charge','reverse_payment'))=(reversal_of IS NOT NULL))",
+    "transaction": "caller-owned; no independent commit",
+    "write_policy": "owner commands only; broker approval for global/reference; audit/outbox as applicable",
+    "status": "proposed"
+  },
+  {
+    "table": "tax.reminders",
+    "owner": "M10",
+    "referenced_by": [
+      "M10"
+    ],
+    "scope": "tenant-qualified",
+    "repository": "M10.remindersRepository",
+    "ddl": "tenant_id uuid NOT NULL REFERENCES iam.tenants(id), id uuid NOT NULL DEFAULT gen_random_uuid(), created_at timestamptz NOT NULL DEFAULT now(),\n  obligation_id uuid NOT NULL, scheduled_at timestamptz NOT NULL, state text NOT NULL DEFAULT 'pending',\n  PRIMARY KEY(tenant_id,id),\n  FOREIGN KEY (tenant_id, obligation_id) REFERENCES tax.obligations(tenant_id,id)",
+    "transaction": "caller-owned; no independent commit",
+    "write_policy": "owner commands only; broker approval for global/reference; audit/outbox as applicable",
+    "status": "proposed"
+  },
+  {
+    "table": "governance.policies",
+    "owner": "M14",
+    "referenced_by": [
+      "M14",
+      "M11"
+    ],
+    "scope": "tenant-qualified",
+    "repository": "M14.policiesRepository",
+    "ddl": "tenant_id uuid NOT NULL REFERENCES iam.tenants(id), id uuid NOT NULL DEFAULT gen_random_uuid(), created_at timestamptz NOT NULL DEFAULT now(),\n  purpose text NOT NULL CHECK(purpose IN ('publication','analytics','training','internal')), version integer NOT NULL CHECK(version>0), field_rules jsonb NOT NULL, legal_basis text, rights_evidence text, state text NOT NULL DEFAULT 'draft' CHECK(state IN ('draft','approved','withdrawn')), effective_from timestamptz, effective_to timestamptz, approved_by uuid REFERENCES iam.identities(id), retention_days integer CHECK(retention_days>0),\n  PRIMARY KEY(tenant_id,id),\n  UNIQUE(tenant_id,purpose,version),CHECK(state<>'approved' OR (legal_basis IS NOT NULL AND rights_evidence IS NOT NULL AND approved_by IS NOT NULL AND effective_from IS NOT NULL AND retention_days IS NOT NULL)),CHECK(effective_to IS NULL OR effective_from IS NULL OR effective_to>effective_from)",
+    "transaction": "caller-owned; no independent commit",
+    "write_policy": "owner commands only; broker approval for global/reference; audit/outbox as applicable",
+    "status": "proposed"
+  },
+  {
+    "table": "publication.shares",
+    "owner": "M11",
+    "referenced_by": [
+      "M05",
+      "M11"
+    ],
+    "scope": "tenant-qualified",
+    "repository": "M11.sharesRepository",
+    "ddl": "tenant_id uuid NOT NULL REFERENCES iam.tenants(id), id uuid NOT NULL DEFAULT gen_random_uuid(), created_at timestamptz NOT NULL DEFAULT now(),\n  property_id uuid NOT NULL, token_hash bytea NOT NULL UNIQUE CHECK(octet_length(token_hash)=32), audience text NOT NULL CHECK(audience IN ('public','private','internal')), state text NOT NULL DEFAULT 'draft' CHECK(state IN ('draft','published','revoked')), expires_at timestamptz, created_by uuid NOT NULL REFERENCES iam.identities(id),\n  PRIMARY KEY(tenant_id,id),\n  FOREIGN KEY (tenant_id, property_id) REFERENCES property.records(tenant_id,id)",
+    "transaction": "caller-owned; no independent commit",
+    "write_policy": "owner commands only; broker approval for global/reference; audit/outbox as applicable",
+    "status": "proposed"
+  },
+  {
+    "table": "publication.share_recipients",
+    "owner": "M11",
+    "referenced_by": [
+      "M11"
+    ],
+    "scope": "tenant-qualified",
+    "repository": "M11.share_recipientsRepository",
+    "ddl": "tenant_id uuid NOT NULL REFERENCES iam.tenants(id), id uuid NOT NULL DEFAULT gen_random_uuid(), created_at timestamptz NOT NULL DEFAULT now(),\n  share_id uuid NOT NULL, identity_id uuid NOT NULL REFERENCES iam.identities(id),\n  PRIMARY KEY(tenant_id,id),\n  FOREIGN KEY (tenant_id, share_id) REFERENCES publication.shares(tenant_id,id),UNIQUE(tenant_id,share_id,identity_id)",
+    "transaction": "caller-owned; no independent commit",
+    "write_policy": "owner commands only; broker approval for global/reference; audit/outbox as applicable",
+    "status": "proposed"
+  },
+  {
+    "table": "publication.snapshots",
+    "owner": "M11",
+    "referenced_by": [
+      "M12",
+      "M11"
+    ],
+    "scope": "tenant-qualified",
+    "repository": "M11.snapshotsRepository",
+    "ddl": "tenant_id uuid NOT NULL REFERENCES iam.tenants(id), id uuid NOT NULL DEFAULT gen_random_uuid(), created_at timestamptz NOT NULL DEFAULT now(),\n  share_id uuid NOT NULL, version integer NOT NULL CHECK(version>0), projection jsonb NOT NULL, policy_id uuid NOT NULL, approved_by uuid NOT NULL REFERENCES iam.identities(id),\n  PRIMARY KEY(tenant_id,id),\n  FOREIGN KEY (tenant_id, share_id) REFERENCES publication.shares(tenant_id,id),FOREIGN KEY (tenant_id, policy_id) REFERENCES governance.policies(tenant_id,id),UNIQUE(tenant_id,share_id,version)",
+    "transaction": "caller-owned; no independent commit",
+    "write_policy": "owner commands only; broker approval for global/reference; audit/outbox as applicable",
+    "status": "proposed"
+  },
+  {
+    "table": "publication.exports",
+    "owner": "M12",
+    "referenced_by": [
+      "M12"
+    ],
+    "scope": "tenant-qualified",
+    "repository": "M12.exportsRepository",
+    "ddl": "tenant_id uuid NOT NULL REFERENCES iam.tenants(id), id uuid NOT NULL DEFAULT gen_random_uuid(), created_at timestamptz NOT NULL DEFAULT now(),\n  snapshot_id uuid NOT NULL, checksum bytea, storage_key text UNIQUE, purpose text NOT NULL, created_by uuid NOT NULL REFERENCES iam.identities(id), state text NOT NULL DEFAULT 'queued' CHECK(state IN ('queued','ready','failed','revoked')),\n  PRIMARY KEY(tenant_id,id),\n  FOREIGN KEY (tenant_id, snapshot_id) REFERENCES publication.snapshots(tenant_id,id)",
+    "transaction": "caller-owned; no independent commit",
+    "write_policy": "owner commands only; broker approval for global/reference; audit/outbox as applicable",
+    "status": "proposed"
+  },
+  {
+    "table": "governance.contributions",
+    "owner": "M14",
+    "referenced_by": [
+      "M14"
+    ],
+    "scope": "tenant-qualified",
+    "repository": "M14.contributionsRepository",
+    "ddl": "tenant_id uuid NOT NULL REFERENCES iam.tenants(id), id uuid NOT NULL DEFAULT gen_random_uuid(), created_at timestamptz NOT NULL DEFAULT now(),\n  property_id uuid NOT NULL, policy_id uuid NOT NULL, purpose text NOT NULL CHECK(purpose IN ('analytics','training')), source_version bigint NOT NULL, state text NOT NULL DEFAULT 'pending' CHECK(state IN ('pending','authorized','rejected','withdrawn')), lineage jsonb NOT NULL, projected_at timestamptz, withdrawn_at timestamptz,\n  PRIMARY KEY(tenant_id,id),\n  FOREIGN KEY (tenant_id, property_id) REFERENCES property.records(tenant_id,id),FOREIGN KEY (tenant_id, policy_id) REFERENCES governance.policies(tenant_id,id),UNIQUE(tenant_id,property_id,policy_id,purpose,source_version)",
+    "transaction": "caller-owned; no independent commit",
+    "write_policy": "owner commands only; broker approval for global/reference; audit/outbox as applicable",
+    "status": "proposed"
+  },
+  {
+    "table": "governance.audit_events",
+    "owner": "M15",
+    "referenced_by": [
+      "M15",
+      "M16"
+    ],
+    "scope": "tenant-qualified",
+    "repository": "M15.audit_eventsRepository",
+    "ddl": "tenant_id uuid NOT NULL REFERENCES iam.tenants(id), id uuid NOT NULL DEFAULT gen_random_uuid(), created_at timestamptz NOT NULL DEFAULT now(),\n  actor_id uuid REFERENCES iam.identities(id), action text NOT NULL, resource_type text NOT NULL, resource_id uuid, correlation_id uuid NOT NULL, safe_metadata jsonb NOT NULL DEFAULT '{}',\n  PRIMARY KEY(tenant_id,id)",
+    "transaction": "caller-owned; no independent commit",
+    "write_policy": "owner commands only; broker approval for global/reference; audit/outbox as applicable",
+    "status": "proposed"
+  },
+  {
+    "table": "integration.outbox",
+    "owner": "M15",
+    "referenced_by": [
+      "M15",
+      "M14"
+    ],
+    "scope": "tenant-qualified",
+    "repository": "M15.outboxRepository",
+    "ddl": "tenant_id uuid NOT NULL REFERENCES iam.tenants(id), id uuid NOT NULL DEFAULT gen_random_uuid(), created_at timestamptz NOT NULL DEFAULT now(),\n  event_type text NOT NULL, schema_version integer NOT NULL CHECK(schema_version>0), resource_id uuid NOT NULL, actor_id uuid REFERENCES iam.identities(id), correlation_id uuid NOT NULL, delivery_state text NOT NULL DEFAULT 'pending', attempts integer NOT NULL DEFAULT 0 CHECK(attempts>=0), next_attempt_at timestamptz NOT NULL DEFAULT now(),\n  PRIMARY KEY(tenant_id,id)",
+    "transaction": "caller-owned; no independent commit",
+    "write_policy": "owner commands only; broker approval for global/reference; audit/outbox as applicable",
+    "status": "proposed"
+  },
+  {
+    "table": "integration.idempotency",
+    "owner": "M15",
+    "referenced_by": [
+      "M15"
+    ],
+    "scope": "tenant-qualified",
+    "repository": "M15.idempotencyRepository",
+    "ddl": "tenant_id uuid NOT NULL REFERENCES iam.tenants(id), id uuid NOT NULL DEFAULT gen_random_uuid(), created_at timestamptz NOT NULL DEFAULT now(),\n  actor_id uuid NOT NULL REFERENCES iam.identities(id), route text NOT NULL, key text NOT NULL, request_hash bytea NOT NULL, resource_id uuid, expires_at timestamptz NOT NULL,\n  PRIMARY KEY(tenant_id,id),\n  UNIQUE(tenant_id,actor_id,route,key)",
+    "transaction": "caller-owned; no independent commit",
+    "write_policy": "owner commands only; broker approval for global/reference; audit/outbox as applicable",
+    "status": "proposed"
+  },
+  {
+    "table": "integration.consumer_receipts",
+    "owner": "M15",
+    "referenced_by": [
+      "M15",
+      "M14"
+    ],
+    "scope": "tenant-qualified",
+    "repository": "M15.consumer_receiptsRepository",
+    "ddl": "tenant_id uuid NOT NULL REFERENCES iam.tenants(id), id uuid NOT NULL DEFAULT gen_random_uuid(), created_at timestamptz NOT NULL DEFAULT now(),\n  consumer text NOT NULL, event_id uuid NOT NULL,\n  PRIMARY KEY(tenant_id,id),\n  UNIQUE(tenant_id,consumer,event_id)",
+    "transaction": "caller-owned; no independent commit",
+    "write_policy": "owner commands only; broker approval for global/reference; audit/outbox as applicable",
+    "status": "proposed"
+  }
+]

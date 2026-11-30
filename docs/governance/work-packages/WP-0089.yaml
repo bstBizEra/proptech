@@ -1,0 +1,52 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0089
+stage: 5
+objective: The operator's BPP-BE-001 v1.0.0-rc.5.1 backend architecture is in the repository as an unchanged, hash-checked reference with a gap analysis against the API service, migrations, contract and worker.
+outcome: docs/spec/BPP-BE-001/ holds the package's documents, assets, config examples and repository reconciliation, identical to the source; docs/backlog/BPP-BE-001-gap-analysis.md rates each of BE-01 to BE-18 BUILT, PARTLY, MISSING or CONFLICTS with repository evidence and lists operator decisions B-1 to B-4.
+problem: 'Operator request 2026-12-01: import BPP-BE-001 rc.5.1 into bprop as the next Work Package. The package was written without the repository: it proposes a TypeScript backend with multi-tenant RLS, while the build is Python/FastAPI and single-tenant (ADR-0002), and none of its 78 operations matches a repository route.'
+scope:
+  in:
+  - docs/spec/BPP-BE-001/ (imported unchanged; README.md renamed PACKAGE-README.md) and its README.md (provenance)
+  - docs/backlog/BPP-BE-001-gap-analysis.md (new)
+  - '.gitattributes (one rule: docs/spec/** -text, identical to the rule in WP-0087 / PR #45)'
+  - docs/governance/work-packages/WP-0089.yaml
+  out:
+  - Any API, migration, contract, configuration or test change
+  - Using the package's proposed openapi.json, SQL files or config examples in the build
+  - The package's baseline/ archives
+  - Closing any BE-D, RC, FE-D, D-n or E-n decision
+requirements: []
+risks:
+- 'RISK: the comparison was made by reading code and comparing files, not running the service; rows without a repository path are UNVERIFIED'
+- 'RISK: the package''s REPOSITORY_RECONCILIATION.md and this gap analysis were written by the same runtime; the operator''s review is the independent check'
+authority:
+  risk_class: R1
+  grant: 'Operator request 2026-12-01 in this session: import BPP-BE-001 rc.5.1 into bprop as the next Work Package.'
+  protected_surfaces_touched: []
+roles:
+  proposer: Planning Agent (this runtime)
+  implementer: Implementation Agent (this runtime)
+  reviewer: Operator, through the pull request
+  verifier: CI on the pushed revision (WP admission); manifest hash check of the imported package on the committed bytes
+  conflict_analysis: Documentation only; the operator's review and merge are the independent check.
+dependencies:
+- ref: 'WP-0085 ENG import (merged), which this gap analysis builds on'
+  status: MET
+budget:
+  timebox: one round
+  retry_limit: 1
+  circuit_breaker: If CI fails because of this change and one fix does not clear it, stop and report
+acceptance_criteria:
+- Every imported file matches its manifest SHA-256 on the committed bytes, checked with git show
+- Each of BE-01 to BE-18 has a rating with a repository path, or is marked UNVERIFIED
+- Conflicts with ADR-0001, ADR-0002 or the technology freeze are listed as operator decisions, not resolved
+- All CI jobs green on the pushed revision
+evidence_obligations:
+- Manifest check of committed blobs for BPP-BE-001
+- CI run id on the pushed revision
+rollback: git revert of the WP-0089 commit
+completion_conditions:
+- The pull request is merged by the operator
+invalidation_conditions:
+- The operator issues a newer BE-001 version before merge
+status: IN_PROGRESS
