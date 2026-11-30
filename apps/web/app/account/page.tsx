@@ -3,8 +3,10 @@
 import { t, type MessageKey } from "@proptech/i18n";
 import { useState } from "react";
 
+import { bff, errorKey, type ErrorKey } from "@/components/bff";
+import { Notice } from "@/components/Field";
 import { useLang } from "@/components/useLang";
-import { useMe } from "@/components/useMe";
+import { type Me, useMe } from "@/components/useMe";
 
 const STATUS: Record<string, MessageKey> = {
   ACTIVE: "statusActive",
@@ -16,16 +18,16 @@ export default function AccountPage() {
   const [lang] = useLang();
   const { me, setMe } = useMe();
   const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState<ErrorKey | null>(null);
   const m = (k: MessageKey) => t(lang, k);
 
+  // A refused save keeps the previous language selected and says why (WP-0094).
   const setPreferred = async (preferred_language: "lo" | "en") => {
     setSaving(true);
-    const r = await fetch("/bff/me", {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ preferred_language }),
-    });
-    if (r.ok) setMe(await r.json());
+    setSaveError(null);
+    const r = await bff<Me>("me", { method: "PATCH", body: { preferred_language } });
+    if (r.ok) setMe(r.data);
+    else setSaveError(errorKey(r.status, r.data));
     setSaving(false);
   };
 
@@ -60,6 +62,11 @@ export default function AccountPage() {
             ))}
           </dd>
         </dl>
+      )}
+      {saveError && (
+        <div className="mt-3">
+          <Notice kind="error" testId="language-save-error">{m("notSaved")} {m(saveError as MessageKey)}</Notice>
+        </div>
       )}
       {me?.status === "PENDING_VERIFICATION" && (
         <p role="status" className="mt-3 rounded-md bg-[var(--pt-warn-bg)] p-3 text-sm">{m("pendingHelp")}</p>
