@@ -10,3 +10,8 @@ Not executed: application build, browser rendering, accessibility audit, OIDC, S
 Passed: all 78 operations carry a `main` block; every cited repository operation exists in `contracts/openapi/openapi.json` v0.11.0 on `5199fb4`; EXACT holds for exactly 1 operation and for no other; MISSING has no repository operation and every other relation has at least one; all 17 screens and 5 auxiliary routes carry a `main` block whose files exist on `5199fb4`; all 12 cited decisions were found where `REPOSITORY_RECONCILIATION.md` says; every file not listed in CHANGELOG.md is byte-identical to rc.6.
 
 Not executed: field-level contract comparison, application build, browser rendering, accessibility audit, API calls.
+
+## v1.0.0-rc.8 checks (tools/build_rc8_from_rc7.py)
+Passed on bprop `58a0e3d`: each of the 8 new documents names an existing page file; every repository path it cites exists; every `METHOD /api/v1/...` it cites is an operation in `contracts/openapi/openapi.json`; every Lao label matches its key in `packages/i18n/src/index.ts`; every file not listed in CHANGELOG.md is byte-identical to rc.7.
+
+Not executed: browser rendering, screenshots, accessibility audit. Layout widths beyond what the code states were not measured.

@@ -1,6 +1,6 @@
 # UI-15 — Administrative Directory
 
-> BPP-UI-001 | v1.0.0-rc.7 | Proposed, not approved | Synthetic data only
+> BPP-UI-001 | v1.0.0-rc.8 | Proposed, not approved | Synthetic data only
 
 ## Screen identity
 Original ID: `UX14`; route: `/w/{w}/directory`; priority: P0; access: tenant. Lao draft label: ລາຍຊື່ສຳນັກງານ. This document is a view/subview, not a new screen ID.

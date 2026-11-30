@@ -1,6 +1,6 @@
 # UI-02 — Public Homepage
 
-> BPP-UI-001 | v1.0.0-rc.7 | Proposed, not approved | Synthetic data only
+> BPP-UI-001 | v1.0.0-rc.8 | Proposed, not approved | Synthetic data only
 
 ## Screen identity
 Original ID: `UX13`; route: `/`; priority: P0; access: public_static. Lao draft label: ໜ້າຫຼັກ. This document is a view/subview, not a new screen ID.

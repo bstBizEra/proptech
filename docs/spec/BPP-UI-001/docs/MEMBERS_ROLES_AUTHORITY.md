@@ -1,6 +1,6 @@
 # UI-17 — Members Roles Authority
 
-> BPP-UI-001 | v1.0.0-rc.7 | Proposed, not approved | Synthetic data only
+> BPP-UI-001 | v1.0.0-rc.8 | Proposed, not approved | Synthetic data only
 
 ## Screen identity
 Original ID: `UX11`; route: `/w/{w}/settings/members`; priority: P0; access: tenant. Lao draft label: ສະມາຊິກ ແລະ ສິດ. This document is a view/subview, not a new screen ID.

@@ -1,6 +1,6 @@
 # BPP-UI-001 — Detailed UI Design & Screen Specifications
 
-Version: v1.0.0-rc.7 (candidate). Start with docs/VISUAL_DESIGN_SYSTEM.md and assets/ui-screen-contracts.json. 20 documents cover 17 existing screens; UX01 and UX05 have split views. Wireframes are schematic layout specifications, not rendered mockups. See OPEN_DECISIONS.md and STATIC_VALIDATION.md. Prior releases are immutable references. No application implementation, deployment or approval.
+Version: v1.0.0-rc.8 (candidate). Start with docs/VISUAL_DESIGN_SYSTEM.md and assets/ui-screen-contracts.json. 20 documents cover 17 existing screens; UX01 and UX05 have split views. Wireframes are schematic layout specifications, not rendered mockups. See OPEN_DECISIONS.md and STATIC_VALIDATION.md. Prior releases are immutable references. No application implementation, deployment or approval.
 
 - [ADMINISTRATIVE_DIRECTORY.md](docs/ADMINISTRATIVE_DIRECTORY.md)
 - [BUILDING_MANAGEMENT.md](docs/BUILDING_MANAGEMENT.md)
@@ -25,3 +25,15 @@ Version: v1.0.0-rc.7 (candidate). Start with docs/VISUAL_DESIGN_SYSTEM.md and as
 
 ## v1.0.0-rc.7
 Reconciled with bprop `5199fb4`: see [REPOSITORY_RECONCILIATION.md](REPOSITORY_RECONCILIATION.md), [CHANGELOG.md](CHANGELOG.md) and `assets/repo-reconciliation.json`. Layouts, controls and wireframes are unchanged from rc.6.
+
+## v1.0.0-rc.8
+Adds as-built specifications for the 8 built pages rc.7 found unspecified (UI-21 to UI-28), checked against bprop `58a0e3d`; see [CHANGELOG.md](CHANGELOG.md).
+
+- [ACCOUNT.md](docs/ACCOUNT.md) — `/account`
+- [NOTIFICATIONS.md](docs/NOTIFICATIONS.md) — `/notifications`
+- [LINK_REQUESTS.md](docs/LINK_REQUESTS.md) — `/assets/requests`
+- [INVITATION_ACCEPT.md](docs/INVITATION_ACCEPT.md) — `/invitations/accept`
+- [ORGANIZATIONS.md](docs/ORGANIZATIONS.md) — `/organizations`
+- [VALUATION_RESULT.md](docs/VALUATION_RESULT.md) — `/valuations/{id}`
+- [VALUER_DESK.md](docs/VALUER_DESK.md) — `/valuer`
+- [VALUER_CASE.md](docs/VALUER_CASE.md) — `/valuer/cases/{id}`
