@@ -213,7 +213,7 @@ stateDiagram-v2
 | List assets / archived list | yes / yes | yes / yes (WP-0075) |
 | Register (holder, location, deed, OCR) | yes | yes |
 | Source URL and note | yes | **no** |
-| Edit details, site facts, buildings | yes | **no** |
+| Edit details, site facts, buildings | yes | yes (WP-0084) |
 | Edit deed | yes | yes |
 | Documents (open my own pending file) | yes (yes) | yes (**no**) |
 | Archive / restore; read-only when archived | yes | yes (WP-0075) |
@@ -225,7 +225,7 @@ stateDiagram-v2
 
 ## Part C — Gaps found, ranked
 
-Status of each: `truth_status: verified_true` where a lead checked the code directly (marked ✔), otherwise read by the tracing agent from the cited code. Nothing here is changed by WP-0067. **Fixed since:** G1 and G2 by WP-0068 (PR #14, merged as `e1dc08c`); G3 by WP-0069 (PR #17, merged as `de622a7`): an archived deed now ends at support; G5 by WP-0070 (PR #19, merged as `e3ea2a0`): each API refusal has its own code and message; G6 by WP-0072 (PR #22, merged as `f340579`): the home address is on the profile page, web and mobile; the first half of G7 by WP-0075 (PR #28, merged as `1d73a0a`): on mobile an archived asset is read-only, owners archive and restore, and archived assets can be listed. The rest of G7 (details, site facts, buildings, source URL and note on mobile) is still open.
+Status of each: `truth_status: verified_true` where a lead checked the code directly (marked ✔), otherwise read by the tracing agent from the cited code. Nothing here is changed by WP-0067. **Fixed since:** G1 and G2 by WP-0068 (PR #14, merged as `e1dc08c`); G3 by WP-0069 (PR #17, merged as `de622a7`): an archived deed now ends at support; G5 by WP-0070 (PR #19, merged as `e3ea2a0`): each API refusal has its own code and message; G6 by WP-0072 (PR #22, merged as `f340579`): the home address is on the profile page, web and mobile; the first half of G7 by WP-0075 (PR #28, merged as `1d73a0a`): on mobile an archived asset is read-only, owners archive and restore, and archived assets can be listed. The rest of G7 by WP-0084 (PR #40, merged as `a0ad59e`): details with the source link and note, site facts and buildings on mobile, with the form rules shared with web. Still open from the coverage table: the source link and note on the mobile registration form, and opening my own pending document on mobile.
 
 | # | Gap | Effect | Severity | Suggested fix |
 |---|---|---|---|---|
@@ -235,7 +235,7 @@ Status of each: `truth_status: verified_true` where a lead checked the code dire
 | G4 | No way to ask for a deed correction once a domain is VERIFIED; location can never change after creation | Dead end for real errors | Medium | A "request correction" action creating a review item |
 | G5 fixed (WP-0070) | Wrong messages: CLAIMED-mandate company holder sees "Only a verified representative can invite others"; suspended account sees "Verify your email or phone first"; several 409s show "network error"; MAKER_CHECKER text is about prices | Confusing, wrong next step | Medium | Map the API codes to their own messages (Lao and English) |
 | G6 fixed (WP-0072) | Home address: API exists, no web or mobile screen | Feature unreachable | Medium | Add the address step to `/profile` (reuse `LocationPicker`) |
-| G7 half fixed (WP-0075) | Mobile lacks details, site facts, buildings, archive/restore and archived list; offers edits on archived assets | Phone users blocked or refused | Medium | Read-only handling for archived first; then the missing panels |
+| G7 fixed (WP-0075, WP-0084) | Mobile lacks details, site facts, buildings, archive/restore and archived list; offers edits on archived assets | Phone users blocked or refused | Medium | Read-only handling for archived first; then the missing panels |
 | G8 | Two language settings on web (localStorage vs account) | Language "resets" between devices | Low | Initialise `useLang` from `me.preferred_language` and save both |
 | G9 | Valuation asks road access and utilities again and ignores site facts and buildings | Duplicate entry; non-LAND always goes to review | Low | Prefill criteria from site facts |
 | G10 | Silent failures and missing states: deed file upload after registration ignored; web language save; mobile profile load does not block Save; no loading on web asset list; "404" shown for any error on mobile asset/valuation | Users miss failures | Low | Show errors; add loading and retry states |

@@ -46,9 +46,12 @@ acceptance_criteria:
   - "Web behaviour unchanged; all five CI jobs green on the pushed revision"
 evidence_obligations:
   - "Test totals for typecheck, build, mobile, web and api-client; the new tests shown failing on main's code; CI run id"
+  - "Closure 2026-12-01: delivered in PR #40, merged into main as a0ad59e (merge commit) by the operator's instruction, pinned to head fe64f86; CI all five jobs green on fe64f86 (run 46482933919), Web E2E and Android emulator included"
+  - "Local: workspace typecheck clean; web production build passed; mobile 96 passed (6 new, all failing with main's AssetScreen first), web 24, api-client 143; WP admission PASS; Lao review --check up to date (no new strings)"
+  - "Open at closure: source link and note on the mobile registration form; the map location panel on mobile; opening my own pending document on mobile"
 rollback: "git revert of the WP-0084 commit"
 completion_conditions:
   - "Acceptance criteria pass on the pushed revision with all CI jobs green"
 invalidation_conditions:
   - "The details, site facts or buildings API changes shape before merge"
-status: IN_PROGRESS
+status: DONE
