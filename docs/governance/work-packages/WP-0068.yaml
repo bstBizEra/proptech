@@ -44,9 +44,12 @@ acceptance_criteria:
   - "All five CI jobs green on the pushed revision"
 evidence_obligations:
   - "Test totals for the API DB, contract, typecheck and client unit runs; CI run id"
+  - "Closure 2026-11-30: delivered in PR #14, merged into main as e1dc08c (merge commit) by the operator's instruction, pinned to head fe60e68; CI all five jobs green on fe60e68 (run 46355099553)"
+  - "Local: API asset, profile, contract and boundary tests 69 passed, and the three new tests failed on main's code; workspace typecheck clean; api-client 130 and mobile asset 11 unit tests passed"
+  - "Open at closure: PUT /profile has no version check; the five profile fields no form shows still have no screen"
 rollback: "git revert of the WP-0068 commit"
 completion_conditions:
   - "Acceptance criteria pass on the pushed revision with all CI jobs green"
 invalidation_conditions:
   - "A client found that saves deeds through another path without If-Match"
-status: IN_PROGRESS
+status: DONE
