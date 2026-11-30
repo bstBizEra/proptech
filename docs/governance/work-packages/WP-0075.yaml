@@ -45,9 +45,12 @@ acceptance_criteria:
   - "All five CI jobs green on the pushed revision"
 evidence_obligations:
   - "Test totals for typecheck, mobile and api-client; the new tests shown failing on main's code; CI run id"
+  - "Closure 2026-12-01: delivered in PR #28, merged into main as 1d73a0a (merge commit) by the operator's instruction, pinned to head a3cced2; CI all five jobs green on a3cced2 (run 46468076627), Android emulator included"
+  - "Local: workspace typecheck clean; mobile 90 passed (5 new, all failing on main's code first), api-client 143 passed (1 new); WP admission PASS; Lao review --check up to date (no new strings)"
+  - "Open at closure: the second half of G7 (details, site facts, buildings, source URL and note on mobile); opening my own pending document on mobile"
 rollback: "git revert of the WP-0075 commit"
 completion_conditions:
   - "Acceptance criteria pass on the pushed revision with all CI jobs green"
 invalidation_conditions:
   - "The archive API changes shape before merge"
-status: IN_PROGRESS
+status: DONE
