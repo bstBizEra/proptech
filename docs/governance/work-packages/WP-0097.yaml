@@ -24,7 +24,7 @@ authority:
   protected_surfaces_touched: []
 roles:
   proposer: Planning Agent (this runtime)
-  implementer: Implementation Agent (a later round)
+  implementer: Implementation Agent (this runtime)
   reviewer: Operator, through the pull request
   verifier: Two clean builds compared by installed-package list; CI on the pushed revision
   conflict_analysis: Local development image only; the operator's review and merge are the independent check.
@@ -50,4 +50,10 @@ completion_conditions:
 - The pull request carrying the Dockerfile change is merged by the operator
 invalidation_conditions:
 - The operator moves OCR to a registry-published image, which replaces this approach
-status: READY
+status: IN_PROGRESS
+# Evidence 2026-12-01 (Docker Desktop, Windows): snapshot 20261201T000000Z serves the same five
+# versions as deb.debian.org on that day, so OCR output does not change. Two --no-cache builds:
+# dpkg-query -W lists 171 packages, identical. API tests/test_deed_ocr.py: 11 passed. The landing
+# page's synthetic deed (apps/web/public/landing/screen-deed.png) read through both images:
+# byte-identical JSON, engine "tesseract 5.3.0 lao+eng", 177 Lao characters. Image IDs differ
+# (build timestamps); that is expected and not covered by this Work Package.
