@@ -1,9 +1,9 @@
 "use client";
 
-import { applyDeedSuggestions, type AssetDetail, type ConfirmedLocation, type DeedOcrResult } from "@proptech/api-client";
+import { applyDeedSuggestions, submitKeys, type AssetDetail, type ConfirmedLocation, type DeedOcrResult } from "@proptech/api-client";
 import { t, type MessageKey } from "@proptech/i18n";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { bff, bffUpload, errorKey } from "@/components/bff";
 import { DeedForm, deedReady, emptyDeed, toPayload } from "@/components/property/DeedForm";
@@ -50,6 +50,7 @@ export default function NewAssetPage() {
   };
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<MessageKey | null>(null);
+  const keys = useRef(submitKeys()).current;   // WP-0100: trying again after an error cannot register the asset twice
 
   useEffect(() => {
     if (holders?.length === 0) setError("errNeedProfile");
@@ -60,13 +61,15 @@ export default function NewAssetPage() {
   const submit = async () => {
     if (!location) return;
     setBusy(true); setError(null);
-    const r = await bff<AssetDetail>("assets", { method: "POST", body: {
+    const body = {
       holder_party_id: holder, my_role: role, asset_type: assetType, nickname: nickname.trim() || null,
       location: { province_id: location.province_id, district_id: location.district_id, village_id: location.village_id,
         village_missing_reason: location.village_missing_reason, point: location.point, point_source: location.point_source },
       title: withDeed ? toPayload(deed) : null, ...sourcePayload(source),
-    } });
+    };
+    const r = await bff<AssetDetail>("assets", { method: "POST", body, headers: { "Idempotency-Key": keys.keyFor(body) } });
     if (!r.ok) { setBusy(false); setError(errorKey(r.status, r.data)); return; }
+    keys.succeeded();
     // Attach the scanned deed file to the new deed (same checks as any document upload). A failure here
     // does not undo the registration: the asset page lets the person attach it again.
     if (withDeed && deedFile && r.data.title) {

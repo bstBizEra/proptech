@@ -1,7 +1,7 @@
-import { errorKeyOf, money, type EvaluationSummary, type ValuationEligibility } from "@proptech/api-client";
+import { errorKeyOf, money, submitKeys, type EvaluationSummary, type ValuationEligibility } from "@proptech/api-client";
 import { type Lang, type MessageKey } from "@proptech/i18n";
 import { useRouter } from "expo-router";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Pressable, View } from "react-native";
 import { Text } from "../BrandText";
 
@@ -22,6 +22,7 @@ export function ValuationPanel({ assetId, lang, readOnly = false }: { assetId: s
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<MessageKey | null>(null);
+  const keys = useRef(submitKeys()).current;   // WP-0100: a retried request cannot start a second valuation
 
   const load = useCallback(async () => {
     const [e, h] = await Promise.allSettled([api.valuationEligibility(assetId), api.valuations(assetId)]);
@@ -36,7 +37,9 @@ export function ValuationPanel({ assetId, lang, readOnly = false }: { assetId: s
   const submit = async () => {
     setBusy(true); setError(null);
     try {
-      const v = await api.requestValuation(assetId, { party_id: party, criteria: answers });
+      const body = { party_id: party, criteria: answers };
+      const v = await api.requestValuation(assetId, body, keys.keyFor(body));
+      keys.succeeded();
       router.push(`/valuations/${v.id}`);
     } catch (e) { setError(errorKeyOf(e)); }
     finally { setBusy(false); }

@@ -1,6 +1,6 @@
 "use client";
 
-import { formatDateTime } from "@proptech/api-client";
+import { formatDateTime, submitKeys } from "@proptech/api-client";
 import { t, type Lang, type MessageKey } from "@proptech/i18n";
 import { useCallback, useEffect, useRef, useState } from "react";
 
@@ -44,6 +44,7 @@ export function DocumentsPanel({ subjectType, subjectId, types, title, hint, lan
   const input = useRef<HTMLInputElement>(null);
   const query = `subject_type=${subjectType}&subject_id=${subjectId}`;
   const [failed, setFailed] = useState<ErrorKey | null>(null);
+  const keys = useRef(submitKeys()).current;   // WP-0100: a retried upload of the same file is not stored twice
 
   const load = useCallback(async () => {
     const r = await bff<StoredDocument[]>(`documents?${query}`);
@@ -55,9 +56,12 @@ export function DocumentsPanel({ subjectType, subjectId, types, title, hint, lan
   const upload = async () => {
     if (!file) return;
     setBusy(true); setMessage(null);
-    const r = await bffUpload(`documents?${query}&document_type=${docType}&filename=${encodeURIComponent(file.name)}`, file);
+    const key = keys.keyFor([query, docType, file.name, file.size, file.lastModified]);
+    const r = await bffUpload(`documents?${query}&document_type=${docType}&filename=${encodeURIComponent(file.name)}`, file,
+      { "Idempotency-Key": key });
     setBusy(false);
     if (r.ok) {
+      keys.succeeded();
       setMessage({ kind: "ok", key: "uploaded" }); setFile(null);
       if (input.current) input.current.value = "";
       onUploaded?.();
