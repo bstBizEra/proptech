@@ -66,6 +66,19 @@ New:
 | B-3 | **Idempotency first or events first.** Both are missing and independent of tenancy | Sequence one of them as the next backend Work Package |
 | B-4 | **Negative tests.** The package's NEG/RACE cases could seed tests for existing features | Convert the matching ones into a test Work Package, or leave as reference |
 
+### Operator decisions (2026-12-01)
+
+Decided by the operator in session on 2026-12-01, choosing the recommended option each time. Recorded by Claude (Motor Agent), WP-0089; the agent recommended, the operator decided.
+
+| Id | Decision | Consequence |
+|---|---|---|
+| B-1 | **Keep Python/FastAPI.** The technology freeze stands; BPP-BE-001 is read as language-neutral guidance. | BE-01 and BE-02 stay CONFLICTS as reference only; no rewrite and no freeze review. BE-D01 is answered by the existing build for this repository. |
+| B-2 | **Open a worker Work Package now.** | A Work Package for a job and lease table (Alembic migration, D-13) and a worker on the existing codebase in `apps/worker/`, disabled by default until admitted. |
+| B-3 | **Idempotency first.** | The next backend Work Package adds `Idempotency-Key` handling to unsafe writes; its conventions settle the idempotency part of D-8. The general event outbox (D-9) follows later. |
+| B-4 | **Convert the matching negative tests.** | A test-only Work Package converts the NEG/RACE cases from `assets/business-rule-registry.json` and `assets/contract-test-matrix.csv` that map to features the repository already has (for example version conflict, duplicate submit, stale scan). |
+
+None of these Work Packages is opened by this record; each needs its own Work Package before work starts.
+
 ## 4. What this import does not do
 
 It changes no code, migration, contract, configuration or test. It does not import `baseline/`. It closes no BE-D, RC or FE-D decision.
