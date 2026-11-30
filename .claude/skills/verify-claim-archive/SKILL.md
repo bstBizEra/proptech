@@ -19,7 +19,7 @@ Files: `apps/api/formal/claim_archive/` has `ClaimArchive.tla` (the model), `che
 
 ## Coverage record
 
-The model describes these, as of **sync commit `ccdc577`** (the WP-0073 fix):
+The model describes these, as of **sync commit `2924c5e`** (the WP-0074 fix):
 
 | Code | Model action |
 |---|---|
@@ -35,7 +35,7 @@ The model describes these, as of **sync commit `ccdc577`** (the WP-0073 fix):
 To see whether a change touches covered code:
 
 ```bash
-git diff --stat ccdc577 -- apps/api/src/proptech_api/asset/requests.py apps/api/src/proptech_api/asset/admin.py apps/api/src/proptech_api/asset/router.py apps/api/src/proptech_api/identity/access.py database/migrations/versions
+git diff --stat 2924c5e -- apps/api/src/proptech_api/asset/requests.py apps/api/src/proptech_api/asset/admin.py apps/api/src/proptech_api/asset/router.py apps/api/src/proptech_api/identity/access.py database/migrations/versions
 ```
 
 Then open the diff of each listed function above. A change to other functions in these files does not need the model.
