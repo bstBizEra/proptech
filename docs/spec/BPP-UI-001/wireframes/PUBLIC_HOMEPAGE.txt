@@ -1,0 +1,12 @@
+UI-02 / UX13 — schematic only
+DESKTOP 1440
++---------------- header ----------------+
+| rail if tenant | Hero and service cards | Trust and service information |
++----------------------------------------+
+TABLET 1024
+[compact navigation] [main] [secondary drawer]
+MOBILE 390
+[header]
+[Hero and service cards]
+[Trust and service information]
+[accessible actions]

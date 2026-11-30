@@ -1,0 +1,4103 @@
+[
+  {
+    "document": "UI-02",
+    "file": "PUBLIC_HOMEPAGE.md",
+    "screen_id": "UX13",
+    "route": "/",
+    "label_en": "Public Homepage",
+    "label_lo_draft": "ໜ້າຫຼັກ",
+    "priority": "P0",
+    "components": [
+      "MarketingLanding",
+      "ErrorBoundary"
+    ],
+    "operations": [],
+    "authority": [],
+    "forms": [],
+    "layout": {
+      "desktop": {
+        "viewport": [
+          1440,
+          900
+        ],
+        "rail_px": 0,
+        "header_px": 64,
+        "grid": "8/4",
+        "main": "Hero and service cards",
+        "secondary": "Trust and service information"
+      },
+      "tablet": {
+        "viewport": [
+          1024,
+          768
+        ],
+        "rail_px": 0,
+        "header_px": 64,
+        "grid": "1 column + drawer",
+        "main": "Hero and service cards",
+        "secondary": "Trust and service information"
+      },
+      "mobile": {
+        "viewport": [
+          390,
+          844
+        ],
+        "rail_px": 0,
+        "header_px": 56,
+        "grid": "1 column",
+        "main": "Hero and service cards",
+        "secondary": "Trust and service information",
+        "actions": "sticky footer only if focus is not obscured"
+      }
+    },
+    "states": [
+      "loading",
+      "empty",
+      "error",
+      "forbidden",
+      "conflict",
+      "offline",
+      "success",
+      "blocked"
+    ],
+    "workflow": "Read service overview → compare workspace types → sign in",
+    "controls": "Language selector; service cards; sign-in link",
+    "constraints": "No real market statistics or government endorsement; no private API calls",
+    "acceptance": "Anonymous visitor sees marketing only; sign-in links preserve safe destination",
+    "task_ids": [],
+    "runtime_enabled": false,
+    "main": {
+      "screen_status": "BUILT",
+      "routes": [
+        "/",
+        "/services",
+        "/about",
+        "/projects",
+        "/contact"
+      ],
+      "operations": {},
+      "backed_operations": 0
+    }
+  },
+  {
+    "document": "UI-03",
+    "file": "LOGIN_REGISTRATION.md",
+    "screen_id": "UX01",
+    "route": "/onboarding",
+    "label_en": "Login Registration",
+    "label_lo_draft": "ເຂົ້າລະບົບ",
+    "priority": "P0",
+    "components": [
+      "WorkspaceSwitcher",
+      "OnboardingForm",
+      "ErrorBoundary"
+    ],
+    "operations": [],
+    "authority": [],
+    "forms": [],
+    "layout": {
+      "desktop": {
+        "viewport": [
+          1440,
+          900
+        ],
+        "rail_px": 0,
+        "header_px": 64,
+        "grid": "8/4",
+        "main": "Sign-in panel",
+        "secondary": "Product and privacy information"
+      },
+      "tablet": {
+        "viewport": [
+          1024,
+          768
+        ],
+        "rail_px": 0,
+        "header_px": 64,
+        "grid": "1 column + drawer",
+        "main": "Sign-in panel",
+        "secondary": "Product and privacy information"
+      },
+      "mobile": {
+        "viewport": [
+          390,
+          844
+        ],
+        "rail_px": 0,
+        "header_px": 56,
+        "grid": "1 column",
+        "main": "Sign-in panel",
+        "secondary": "Product and privacy information",
+        "actions": "sticky footer only if focus is not obscured"
+      }
+    },
+    "states": [
+      "loading",
+      "empty",
+      "error",
+      "forbidden",
+      "conflict",
+      "offline",
+      "success",
+      "blocked"
+    ],
+    "workflow": "Start OIDC → callback → session → onboarding",
+    "controls": "Sign-in button; locale; retry; privacy link",
+    "constraints": "No password capture; invalid callback returns generic error; invitation tokens not logged",
+    "acceptance": "OIDC errors never display tokens; keyboard can reach sign-in and language controls",
+    "task_ids": [],
+    "runtime_enabled": false,
+    "main": {
+      "screen_status": "PARTLY",
+      "routes": [
+        "/auth/login",
+        "/profile"
+      ],
+      "operations": {},
+      "backed_operations": 0
+    }
+  },
+  {
+    "document": "UI-04",
+    "file": "WORKSPACE_ONBOARDING.md",
+    "screen_id": "UX01",
+    "route": "/onboarding",
+    "label_en": "Workspace Onboarding",
+    "label_lo_draft": "ສ້າງພື້ນທີ່ເຮັດວຽກ",
+    "priority": "P0",
+    "components": [
+      "WorkspaceSwitcher",
+      "OnboardingForm",
+      "ErrorBoundary"
+    ],
+    "operations": [
+      "SDD_01",
+      "SDD_02",
+      "GAP_02"
+    ],
+    "authority": [
+      {
+        "operation": "SDD_01",
+        "permission": "identity.self",
+        "disposition": "candidate",
+        "runtime_enabled": false
+      },
+      {
+        "operation": "SDD_02",
+        "permission": "workspace.create",
+        "disposition": "candidate",
+        "runtime_enabled": false
+      },
+      {
+        "operation": "GAP_02",
+        "permission": "identity.invitation.accept",
+        "disposition": "candidate",
+        "runtime_enabled": false
+      }
+    ],
+    "forms": [
+      {
+        "operation_id": "SDD_02",
+        "schema_ref": "#/components/schemas/SDD_02Request",
+        "required": [
+          "name",
+          "kind",
+          "locale"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "personal",
+              "professional",
+              "enterprise"
+            ]
+          },
+          "locale": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          }
+        }
+      },
+      {
+        "operation_id": "GAP_02",
+        "schema_ref": "#/components/schemas/GAP_02Request",
+        "required": [
+          "token"
+        ],
+        "properties": {
+          "token": {
+            "type": "string",
+            "minLength": 32,
+            "maxLength": 512
+          }
+        }
+      }
+    ],
+    "layout": {
+      "desktop": {
+        "viewport": [
+          1440,
+          900
+        ],
+        "rail_px": 0,
+        "header_px": 64,
+        "grid": "8/4",
+        "main": "Workspace selection and creation",
+        "secondary": "Membership and invitation summary"
+      },
+      "tablet": {
+        "viewport": [
+          1024,
+          768
+        ],
+        "rail_px": 0,
+        "header_px": 64,
+        "grid": "1 column + drawer",
+        "main": "Workspace selection and creation",
+        "secondary": "Membership and invitation summary"
+      },
+      "mobile": {
+        "viewport": [
+          390,
+          844
+        ],
+        "rail_px": 0,
+        "header_px": 56,
+        "grid": "1 column",
+        "main": "Workspace selection and creation",
+        "secondary": "Membership and invitation summary",
+        "actions": "sticky footer only if focus is not obscured"
+      }
+    },
+    "states": [
+      "loading",
+      "empty",
+      "error",
+      "forbidden",
+      "conflict",
+      "offline",
+      "success",
+      "blocked"
+    ],
+    "workflow": "List memberships → choose existing or create → confirm → enter workspace",
+    "controls": "Workspace name; type; invitation acceptance; confirmation",
+    "constraints": "Reject expired invitation; duplicate submit uses same idempotency key; no implicit role assignment",
+    "acceptance": "Successful create refreshes membership before navigation; rejected invite reveals no tenant details",
+    "task_ids": [
+      "M01-01",
+      "M01-02",
+      "M01-03",
+      "M01-04",
+      "M01-05",
+      "M02-01",
+      "M02-02",
+      "M02-03",
+      "M02-04",
+      "M02-05"
+    ],
+    "runtime_enabled": false,
+    "main": {
+      "screen_status": "PARTLY",
+      "routes": [
+        "/auth/login",
+        "/profile"
+      ],
+      "operations": {
+        "SDD_01": "PARTIAL",
+        "SDD_02": "CONFLICTS",
+        "GAP_02": "EXACT"
+      },
+      "backed_operations": 2
+    }
+  },
+  {
+    "document": "UI-05",
+    "file": "WORKSPACE_DASHBOARD.md",
+    "screen_id": "UX02",
+    "route": "/w/{w}/",
+    "label_en": "Workspace Dashboard",
+    "label_lo_draft": "ໜ້າສະຫຼຸບ",
+    "priority": "P0",
+    "components": [
+      "WorkspaceShell",
+      "WorkspaceSwitcher",
+      "CapabilityGate",
+      "DashboardMetrics",
+      "ErrorBoundary"
+    ],
+    "operations": [
+      "GAP_14",
+      "GAP_01",
+      "GAP_43"
+    ],
+    "authority": [
+      {
+        "operation": "GAP_14",
+        "permission": "property.read",
+        "disposition": "candidate",
+        "runtime_enabled": false
+      },
+      {
+        "operation": "GAP_01",
+        "permission": "membership.read",
+        "disposition": "candidate",
+        "runtime_enabled": false
+      },
+      {
+        "operation": "GAP_43",
+        "permission": "membership.read",
+        "disposition": "candidate",
+        "runtime_enabled": false
+      }
+    ],
+    "forms": [],
+    "layout": {
+      "desktop": {
+        "viewport": [
+          1440,
+          900
+        ],
+        "rail_px": 248,
+        "header_px": 64,
+        "grid": "8/4",
+        "main": "KPI cards and authorized property activity",
+        "secondary": "Tasks and alerts"
+      },
+      "tablet": {
+        "viewport": [
+          1024,
+          768
+        ],
+        "rail_px": 72,
+        "header_px": 64,
+        "grid": "1 column + drawer",
+        "main": "KPI cards and authorized property activity",
+        "secondary": "Tasks and alerts"
+      },
+      "mobile": {
+        "viewport": [
+          390,
+          844
+        ],
+        "rail_px": 0,
+        "header_px": 56,
+        "grid": "1 column",
+        "main": "KPI cards and authorized property activity",
+        "secondary": "Tasks and alerts",
+        "actions": "sticky footer only if focus is not obscured"
+      }
+    },
+    "states": [
+      "loading",
+      "empty",
+      "error",
+      "forbidden",
+      "conflict",
+      "offline",
+      "success",
+      "blocked"
+    ],
+    "workflow": "Resolve capabilities → fetch scoped aggregates → drill into allowed lists",
+    "controls": "Workspace switcher; date filter only if contract supports it; refresh",
+    "constraints": "Unknown counts displayed unavailable, never zero; stale responses discarded",
+    "acceptance": "Switch A to B during fetch; A metrics never appear in B",
+    "task_ids": [
+      "M03-01",
+      "M03-02",
+      "M03-03",
+      "M03-04",
+      "M03-05",
+      "M05-01",
+      "M05-02",
+      "M05-03",
+      "M05-04",
+      "M05-05",
+      "M17-01",
+      "M17-02",
+      "M17-03",
+      "M17-04",
+      "M17-05"
+    ],
+    "runtime_enabled": false,
+    "main": {
+      "screen_status": "MISSING",
+      "routes": [],
+      "operations": {
+        "GAP_14": "MISSING",
+        "GAP_01": "PARTIAL",
+        "GAP_43": "MISSING"
+      },
+      "backed_operations": 1
+    }
+  },
+  {
+    "document": "UI-06",
+    "file": "PROPERTY_LIST_MAP.md",
+    "screen_id": "UX03",
+    "route": "/w/{w}/properties",
+    "label_en": "Property List Map",
+    "label_lo_draft": "ລາຍການຊັບສິນ",
+    "priority": "P0",
+    "components": [
+      "WorkspaceShell",
+      "WorkspaceSwitcher",
+      "CapabilityGate",
+      "PropertyTable",
+      "ParcelMap",
+      "ErrorBoundary"
+    ],
+    "operations": [
+      "SDD_04"
+    ],
+    "authority": [
+      {
+        "operation": "SDD_04",
+        "permission": "property.read",
+        "disposition": "candidate",
+        "runtime_enabled": false
+      }
+    ],
+    "forms": [],
+    "layout": {
+      "desktop": {
+        "viewport": [
+          1440,
+          900
+        ],
+        "rail_px": 248,
+        "header_px": 64,
+        "grid": "8/4",
+        "main": "Property table and map",
+        "secondary": "Filter panel"
+      },
+      "tablet": {
+        "viewport": [
+          1024,
+          768
+        ],
+        "rail_px": 72,
+        "header_px": 64,
+        "grid": "1 column + drawer",
+        "main": "Property table and map",
+        "secondary": "Filter panel"
+      },
+      "mobile": {
+        "viewport": [
+          390,
+          844
+        ],
+        "rail_px": 0,
+        "header_px": 56,
+        "grid": "1 column",
+        "main": "Property table and map",
+        "secondary": "Filter panel",
+        "actions": "sticky footer only if focus is not obscured"
+      }
+    },
+    "states": [
+      "loading",
+      "empty",
+      "error",
+      "forbidden",
+      "conflict",
+      "offline",
+      "success",
+      "blocked"
+    ],
+    "workflow": "Fetch authorized page → filter supported fields → select row or pin → detail",
+    "controls": "Search; kind/status filters if supported; cursor navigation; map/list toggle",
+    "constraints": "No foreign totals; map not populated from unapproved coordinates; preserve filters in current workspace only",
+    "acceptance": "Keyboard list supports all pin selections; no foreign property appears in results",
+    "task_ids": [
+      "M05-01",
+      "M05-02",
+      "M05-03",
+      "M05-04",
+      "M05-05"
+    ],
+    "runtime_enabled": false,
+    "main": {
+      "screen_status": "PARTLY",
+      "routes": [
+        "/assets"
+      ],
+      "operations": {
+        "SDD_04": "RENAMED"
+      },
+      "backed_operations": 1
+    }
+  },
+  {
+    "document": "UI-07",
+    "file": "PROPERTY_CREATE_WIZARD.md",
+    "screen_id": "UX04",
+    "route": "/w/{w}/properties/new",
+    "label_en": "Property Create Wizard",
+    "label_lo_draft": "ເພີ່ມຊັບສິນ",
+    "priority": "P0",
+    "components": [
+      "WorkspaceShell",
+      "WorkspaceSwitcher",
+      "CapabilityGate",
+      "PropertyWizard",
+      "GeometryEditor",
+      "ErrorBoundary"
+    ],
+    "operations": [
+      "SDD_05",
+      "SDD_07",
+      "SDD_10",
+      "GAP_10",
+      "SDD_15"
+    ],
+    "authority": [
+      {
+        "operation": "SDD_05",
+        "permission": "property.create",
+        "disposition": "candidate",
+        "runtime_enabled": false
+      },
+      {
+        "operation": "SDD_07",
+        "permission": "property.edit",
+        "disposition": "candidate",
+        "runtime_enabled": false
+      },
+      {
+        "operation": "SDD_10",
+        "permission": "geometry.edit",
+        "disposition": "blocked_pending_contract",
+        "runtime_enabled": false
+      },
+      {
+        "operation": "GAP_10",
+        "permission": "property.edit",
+        "disposition": "candidate",
+        "runtime_enabled": false
+      },
+      {
+        "operation": "SDD_15",
+        "permission": "document.upload",
+        "disposition": "blocked_pending_contract",
+        "runtime_enabled": false
+      }
+    ],
+    "forms": [
+      {
+        "operation_id": "SDD_05",
+        "schema_ref": "#/components/schemas/SDD_05Request",
+        "required": [
+          "name",
+          "kind"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "kind": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "admin_unit_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "declared_area_m2": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,14})(\\.[0-9]{1,3})?$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "area_exception": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 512
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "operation_id": "SDD_07",
+        "schema_ref": "#/components/schemas/SDD_07Request",
+        "required": [],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "kind": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "admin_unit_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "declared_area_m2": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,14})(\\.[0-9]{1,3})?$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "area_exception": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 512
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "operation_id": "SDD_10",
+        "schema_ref": "#/components/schemas/SDD_10Request",
+        "required": [
+          "source",
+          "captured_at"
+        ],
+        "properties": {
+          "pin": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Point"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "boundary": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MultiPolygon"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "source": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "accuracy_m": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "captured_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      {
+        "operation_id": "SDD_15",
+        "schema_ref": "#/components/schemas/SDD_15Request",
+        "required": [
+          "category",
+          "mime_type",
+          "size_bytes",
+          "sha256"
+        ],
+        "properties": {
+          "category": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "mime_type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "size_bytes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-fA-F0-9]{64}$"
+          }
+        }
+      }
+    ],
+    "layout": {
+      "desktop": {
+        "viewport": [
+          1440,
+          900
+        ],
+        "rail_px": 248,
+        "header_px": 64,
+        "grid": "8/4",
+        "main": "Stepper and form",
+        "secondary": "Review summary"
+      },
+      "tablet": {
+        "viewport": [
+          1024,
+          768
+        ],
+        "rail_px": 72,
+        "header_px": 64,
+        "grid": "1 column + drawer",
+        "main": "Stepper and form",
+        "secondary": "Review summary"
+      },
+      "mobile": {
+        "viewport": [
+          390,
+          844
+        ],
+        "rail_px": 0,
+        "header_px": 56,
+        "grid": "1 column",
+        "main": "Stepper and form",
+        "secondary": "Review summary",
+        "actions": "sticky footer only if focus is not obscured"
+      }
+    },
+    "states": [
+      "loading",
+      "empty",
+      "error",
+      "forbidden",
+      "conflict",
+      "offline",
+      "success",
+      "blocked"
+    ],
+    "workflow": "Create draft → edit facts → optional geometry/documents → review → activate",
+    "controls": "Name; kind; admin unit; declared area; save draft; next/back; activate",
+    "constraints": "Blocked geometry/upload shown unavailable; draft persists on activation failure; no official status claims",
+    "acceptance": "Retry create with same key returns same draft; activation rejection preserves input",
+    "task_ids": [
+      "M04-01",
+      "M04-02",
+      "M04-03",
+      "M04-04",
+      "M04-05",
+      "M06-01",
+      "M06-02",
+      "M06-03",
+      "M06-04",
+      "M06-05",
+      "M08-01",
+      "M08-02",
+      "M08-03",
+      "M08-04",
+      "M08-05"
+    ],
+    "runtime_enabled": false,
+    "main": {
+      "screen_status": "PARTLY",
+      "routes": [
+        "/assets/new"
+      ],
+      "operations": {
+        "SDD_05": "RENAMED",
+        "SDD_07": "RENAMED",
+        "SDD_10": "MISSING",
+        "GAP_10": "MISSING",
+        "SDD_15": "RENAMED"
+      },
+      "backed_operations": 3
+    }
+  },
+  {
+    "document": "UI-08",
+    "file": "PROPERTY_360.md",
+    "screen_id": "UX05",
+    "route": "/w/{w}/properties/{id}",
+    "label_en": "Property 360",
+    "label_lo_draft": "ລາຍລະອຽດຊັບສິນ",
+    "priority": "P0",
+    "components": [
+      "WorkspaceShell",
+      "WorkspaceSwitcher",
+      "CapabilityGate",
+      "PropertyTabs",
+      "BuildingEditor",
+      "InterestEditor",
+      "ErrorBoundary"
+    ],
+    "operations": [
+      "SDD_06",
+      "SDD_07",
+      "SDD_08",
+      "GAP_10",
+      "GAP_11",
+      "GAP_12",
+      "GAP_21"
+    ],
+    "authority": [
+      {
+        "operation": "SDD_06",
+        "permission": "property.read",
+        "disposition": "candidate",
+        "runtime_enabled": false
+      },
+      {
+        "operation": "SDD_07",
+        "permission": "property.edit",
+        "disposition": "candidate",
+        "runtime_enabled": false
+      },
+      {
+        "operation": "SDD_08",
+        "permission": "property.archive",
+        "disposition": "candidate",
+        "runtime_enabled": false
+      },
+      {
+        "operation": "GAP_10",
+        "permission": "property.edit",
+        "disposition": "candidate",
+        "runtime_enabled": false
+      },
+      {
+        "operation": "GAP_11",
+        "permission": "property.read",
+        "disposition": "candidate",
+        "runtime_enabled": false
+      },
+      {
+        "operation": "GAP_12",
+        "permission": "property.edit",
+        "disposition": "candidate",
+        "runtime_enabled": false
+      },
+      {
+        "operation": "GAP_21",
+        "permission": "property.read",
+        "disposition": "candidate",
+        "runtime_enabled": false
+      }
+    ],
+    "forms": [
+      {
+        "operation_id": "SDD_07",
+        "schema_ref": "#/components/schemas/SDD_07Request",
+        "required": [],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "kind": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "admin_unit_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "declared_area_m2": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,14})(\\.[0-9]{1,3})?$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "area_exception": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 512
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "operation_id": "SDD_08",
+        "schema_ref": "#/components/schemas/SDD_08Request",
+        "required": [
+          "reason"
+        ],
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          }
+        }
+      },
+      {
+        "operation_id": "GAP_12",
+        "schema_ref": "#/components/schemas/GAP_12Request",
+        "required": [
+          "party_id",
+          "kind"
+        ],
+        "properties": {
+          "party_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "valid_from": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "valid_to": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "evidence_ref": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          }
+        }
+      }
+    ],
+    "layout": {
+      "desktop": {
+        "viewport": [
+          1440,
+          900
+        ],
+        "rail_px": 248,
+        "header_px": 64,
+        "grid": "8/4",
+        "main": "Property header and tabs",
+        "secondary": "Contextual facts and map"
+      },
+      "tablet": {
+        "viewport": [
+          1024,
+          768
+        ],
+        "rail_px": 72,
+        "header_px": 64,
+        "grid": "1 column + drawer",
+        "main": "Property header and tabs",
+        "secondary": "Contextual facts and map"
+      },
+      "mobile": {
+        "viewport": [
+          390,
+          844
+        ],
+        "rail_px": 0,
+        "header_px": 56,
+        "grid": "1 column",
+        "main": "Property header and tabs",
+        "secondary": "Contextual facts and map",
+        "actions": "sticky footer only if focus is not obscured"
+      }
+    },
+    "states": [
+      "loading",
+      "empty",
+      "error",
+      "forbidden",
+      "conflict",
+      "offline",
+      "success",
+      "blocked"
+    ],
+    "workflow": "Load scoped detail → select authorized tab → edit with version → refresh",
+    "controls": "Overview; buildings; interests; geometry; links to evidence/tax/sharing/history",
+    "constraints": "No hidden tab prefetch; archive confirmation warns about publication impact; history gaps shown unavailable",
+    "acceptance": "Unauthorized tab has no request; stale edit receives conflict and reload option",
+    "task_ids": [
+      "M04-01",
+      "M04-02",
+      "M04-03",
+      "M04-04",
+      "M04-05",
+      "M05-01",
+      "M05-02",
+      "M05-03",
+      "M05-04",
+      "M05-05",
+      "M08-01",
+      "M08-02",
+      "M08-03",
+      "M08-04",
+      "M08-05"
+    ],
+    "runtime_enabled": false,
+    "main": {
+      "screen_status": "PARTLY",
+      "routes": [
+        "/assets/{id}"
+      ],
+      "operations": {
+        "SDD_06": "RENAMED",
+        "SDD_07": "RENAMED",
+        "SDD_08": "RENAMED",
+        "GAP_10": "MISSING",
+        "GAP_11": "PARTIAL",
+        "GAP_12": "PARTIAL",
+        "GAP_21": "MISSING"
+      },
+      "backed_operations": 5
+    }
+  },
+  {
+    "document": "UI-09",
+    "file": "LAND_TITLE_DOCUMENT_CENTER.md",
+    "screen_id": "UX06",
+    "route": "/w/{w}/properties/{id}/documents",
+    "label_en": "Land Title Document Center",
+    "label_lo_draft": "ເອກະສານທີ່ດິນ",
+    "priority": "P0",
+    "components": [
+      "WorkspaceShell",
+      "WorkspaceSwitcher",
+      "CapabilityGate",
+      "DocumentCenter",
+      "ErrorBoundary"
+    ],
+    "operations": [
+      "SDD_15",
+      "SDD_16",
+      "SDD_17",
+      "SDD_18",
+      "GAP_15",
+      "GAP_16",
+      "GAP_17"
+    ],
+    "authority": [
+      {
+        "operation": "SDD_15",
+        "permission": "document.upload",
+        "disposition": "blocked_pending_contract",
+        "runtime_enabled": false
+      },
+      {
+        "operation": "SDD_16",
+        "permission": "document.upload",
+        "disposition": "blocked_pending_contract",
+        "runtime_enabled": false
+      },
+      {
+        "operation": "SDD_17",
+        "permission": "document.original.read",
+        "disposition": "blocked_pending_contract",
+        "runtime_enabled": false
+      },
+      {
+        "operation": "SDD_18",
+        "permission": "document.review",
+        "disposition": "candidate",
+        "runtime_enabled": false
+      },
+      {
+        "operation": "GAP_15",
+        "permission": "document.upload",
+        "disposition": "blocked_pending_contract",
+        "runtime_enabled": false
+      },
+      {
+        "operation": "GAP_16",
+        "permission": "document.upload",
+        "disposition": "candidate",
+        "runtime_enabled": false
+      },
+      {
+        "operation": "GAP_17",
+        "permission": "document.upload",
+        "disposition": "candidate",
+        "runtime_enabled": false
+      }
+    ],
+    "forms": [
+      {
+        "operation_id": "SDD_15",
+        "schema_ref": "#/components/schemas/SDD_15Request",
+        "required": [
+          "category",
+          "mime_type",
+          "size_bytes",
+          "sha256"
+        ],
+        "properties": {
+          "category": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "mime_type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "size_bytes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-fA-F0-9]{64}$"
+          }
+        }
+      },
+      {
+        "operation_id": "SDD_16",
+        "schema_ref": "#/components/schemas/SDD_16Request",
+        "required": [
+          "mime_type",
+          "size_bytes",
+          "sha256"
+        ],
+        "properties": {
+          "mime_type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "size_bytes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-fA-F0-9]{64}$"
+          }
+        }
+      },
+      {
+        "operation_id": "SDD_18",
+        "schema_ref": "#/components/schemas/SDD_18Request",
+        "required": [
+          "version_id",
+          "field_code",
+          "decision",
+          "reason"
+        ],
+        "properties": {
+          "version_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "field_code": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "decision": {
+            "type": "string",
+            "enum": [
+              "reviewed",
+              "rejected"
+            ]
+          },
+          "corrected_value": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          }
+        }
+      },
+      {
+        "operation_id": "GAP_15",
+        "schema_ref": "#/components/schemas/GAP_15Request",
+        "required": [
+          "checksum",
+          "size_bytes"
+        ],
+        "properties": {
+          "checksum": {
+            "type": "string",
+            "pattern": "^[a-fA-F0-9]{64}$"
+          },
+          "size_bytes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          }
+        }
+      }
+    ],
+    "layout": {
+      "desktop": {
+        "viewport": [
+          1440,
+          900
+        ],
+        "rail_px": 248,
+        "header_px": 64,
+        "grid": "8/4",
+        "main": "Document versions and review",
+        "secondary": "Metadata and preview"
+      },
+      "tablet": {
+        "viewport": [
+          1024,
+          768
+        ],
+        "rail_px": 72,
+        "header_px": 64,
+        "grid": "1 column + drawer",
+        "main": "Document versions and review",
+        "secondary": "Metadata and preview"
+      },
+      "mobile": {
+        "viewport": [
+          390,
+          844
+        ],
+        "rail_px": 0,
+        "header_px": 56,
+        "grid": "1 column",
+        "main": "Document versions and review",
+        "secondary": "Metadata and preview",
+        "actions": "sticky footer only if focus is not obscured"
+      }
+    },
+    "states": [
+      "loading",
+      "empty",
+      "error",
+      "forbidden",
+      "conflict",
+      "offline",
+      "success",
+      "blocked"
+    ],
+    "workflow": "List → request slot → upload → confirm → quarantine → scan → review",
+    "controls": "File picker; version list; checksum status; field review; download",
+    "constraints": "Upload/download disabled pending broker; never preview quarantined bytes; do not claim official verification",
+    "acceptance": "Infected or failed file has no preview/download; masking never exposes original bytes",
+    "task_ids": [
+      "M06-01",
+      "M06-02",
+      "M06-03",
+      "M06-04",
+      "M06-05"
+    ],
+    "runtime_enabled": false,
+    "main": {
+      "screen_status": "PANEL",
+      "routes": [
+        "/assets/{id}"
+      ],
+      "operations": {
+        "SDD_15": "RENAMED",
+        "SDD_16": "MISSING",
+        "SDD_17": "RENAMED",
+        "SDD_18": "CONFLICTS",
+        "GAP_15": "MISSING",
+        "GAP_16": "RENAMED",
+        "GAP_17": "MISSING"
+      },
+      "backed_operations": 3
+    }
+  },
+  {
+    "document": "UI-10",
+    "file": "GIS_PROPERTY_EDITOR.md",
+    "screen_id": "UX07",
+    "route": "/w/{w}/properties/{id}/geometry",
+    "label_en": "Gis Property Editor",
+    "label_lo_draft": "ແຜນທີ່ຊັບສິນ",
+    "priority": "P0",
+    "components": [
+      "WorkspaceShell",
+      "WorkspaceSwitcher",
+      "CapabilityGate",
+      "ParcelMap",
+      "GeometryEditor",
+      "POIEditor",
+      "DirectoryLookup",
+      "ErrorBoundary"
+    ],
+    "operations": [
+      "SDD_10",
+      "SDD_11",
+      "SDD_12",
+      "SDD_13",
+      "SDD_14",
+      "GAP_21",
+      "GAP_22",
+      "GAP_23"
+    ],
+    "authority": [
+      {
+        "operation": "SDD_10",
+        "permission": "geometry.edit",
+        "disposition": "blocked_pending_contract",
+        "runtime_enabled": false
+      },
+      {
+        "operation": "SDD_11",
+        "permission": "reference.read",
+        "disposition": "candidate",
+        "runtime_enabled": false
+      },
+      {
+        "operation": "SDD_12",
+        "permission": "reference.read",
+        "disposition": "candidate",
+        "runtime_enabled": false
+      },
+      {
+        "operation": "SDD_13",
+        "permission": "property.read",
+        "disposition": "candidate",
+        "runtime_enabled": false
+      },
+      {
+        "operation": "SDD_14",
+        "permission": "poi.edit",
+        "disposition": "candidate",
+        "runtime_enabled": false
+      },
+      {
+        "operation": "GAP_21",
+        "permission": "property.read",
+        "disposition": "candidate",
+        "runtime_enabled": false
+      },
+      {
+        "operation": "GAP_22",
+        "permission": "poi.edit",
+        "disposition": "candidate",
+        "runtime_enabled": false
+      },
+      {
+        "operation": "GAP_23",
+        "permission": "poi.edit",
+        "disposition": "candidate",
+        "runtime_enabled": false
+      }
+    ],
+    "forms": [
+      {
+        "operation_id": "SDD_10",
+        "schema_ref": "#/components/schemas/SDD_10Request",
+        "required": [
+          "source",
+          "captured_at"
+        ],
+        "properties": {
+          "pin": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Point"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "boundary": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MultiPolygon"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "source": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "accuracy_m": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "captured_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      {
+        "operation_id": "SDD_14",
+        "schema_ref": "#/components/schemas/SDD_14Request",
+        "required": [
+          "name",
+          "category",
+          "point",
+          "source"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "category": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "point": {
+            "$ref": "#/components/schemas/Point"
+          },
+          "visibility": {
+            "type": "string",
+            "enum": [
+              "private",
+              "internal",
+              "publication_candidate"
+            ]
+          },
+          "property_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "source": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          }
+        }
+      },
+      {
+        "operation_id": "GAP_22",
+        "schema_ref": "#/components/schemas/GAP_22Request",
+        "required": [],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "category": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "point": {
+            "$ref": "#/components/schemas/Point"
+          },
+          "visibility": {
+            "type": "string",
+            "enum": [
+              "private",
+              "internal",
+              "publication_candidate"
+            ]
+          }
+        }
+      },
+      {
+        "operation_id": "GAP_23",
+        "schema_ref": "#/components/schemas/GAP_23Request",
+        "required": [
+          "reason"
+        ],
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          }
+        }
+      }
+    ],
+    "layout": {
+      "desktop": {
+        "viewport": [
+          1440,
+          900
+        ],
+        "rail_px": 248,
+        "header_px": 64,
+        "grid": "8/4",
+        "main": "Map canvas and tools",
+        "secondary": "Coordinate and POI panel"
+      },
+      "tablet": {
+        "viewport": [
+          1024,
+          768
+        ],
+        "rail_px": 72,
+        "header_px": 64,
+        "grid": "1 column + drawer",
+        "main": "Map canvas and tools",
+        "secondary": "Coordinate and POI panel"
+      },
+      "mobile": {
+        "viewport": [
+          390,
+          844
+        ],
+        "rail_px": 0,
+        "header_px": 56,
+        "grid": "1 column",
+        "main": "Map canvas and tools",
+        "secondary": "Coordinate and POI panel",
+        "actions": "sticky footer only if focus is not obscured"
+      }
+    },
+    "states": [
+      "loading",
+      "empty",
+      "error",
+      "forbidden",
+      "conflict",
+      "offline",
+      "success",
+      "blocked"
+    ],
+    "workflow": "Load geometry → edit draft polygon → validate → save if admitted; manage POIs",
+    "controls": "Pin; polygon vertices; undo; manual longitude/latitude; POI visibility",
+    "constraints": "Invalid polygons not silently repaired; initial geometry version unresolved; tile failure offers coordinate form",
+    "acceptance": "Keyboard manual coordinates work without map; foreign private POI absent from map and counts",
+    "task_ids": [
+      "M08-01",
+      "M08-02",
+      "M08-03",
+      "M08-04",
+      "M08-05",
+      "M09-01",
+      "M09-02",
+      "M09-03",
+      "M09-04",
+      "M09-05"
+    ],
+    "runtime_enabled": false,
+    "main": {
+      "screen_status": "PANEL",
+      "routes": [
+        "/locate"
+      ],
+      "operations": {
+        "SDD_10": "MISSING",
+        "SDD_11": "RENAMED",
+        "SDD_12": "MISSING",
+        "SDD_13": "PARTIAL",
+        "SDD_14": "MISSING",
+        "GAP_21": "MISSING",
+        "GAP_22": "MISSING",
+        "GAP_23": "MISSING"
+      },
+      "backed_operations": 2
+    }
+  },
+  {
+    "document": "UI-11",
+    "file": "BUILDING_MANAGEMENT.md",
+    "screen_id": "UX05",
+    "route": "/w/{w}/properties/{id}",
+    "label_en": "Building Management",
+    "label_lo_draft": "ອາຄານ",
+    "priority": "P0",
+    "components": [
+      "WorkspaceShell",
+      "WorkspaceSwitcher",
+      "CapabilityGate",
+      "PropertyTabs",
+      "BuildingEditor",
+      "InterestEditor",
+      "ErrorBoundary"
+    ],
+    "operations": [
+      "SDD_09",
+      "GAP_18",
+      "GAP_19",
+      "GAP_20"
+    ],
+    "authority": [
+      {
+        "operation": "SDD_09",
+        "permission": "property.edit",
+        "disposition": "candidate",
+        "runtime_enabled": false
+      },
+      {
+        "operation": "GAP_18",
+        "permission": "property.read",
+        "disposition": "candidate",
+        "runtime_enabled": false
+      },
+      {
+        "operation": "GAP_19",
+        "permission": "property.edit",
+        "disposition": "candidate",
+        "runtime_enabled": false
+      },
+      {
+        "operation": "GAP_20",
+        "permission": "property.edit",
+        "disposition": "candidate",
+        "runtime_enabled": false
+      }
+    ],
+    "forms": [
+      {
+        "operation_id": "SDD_09",
+        "schema_ref": "#/components/schemas/SDD_09Request",
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "construction_year": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "floor_area_m2": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,14})(\\.[0-9]{1,3})?$"
+          },
+          "width_m": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,14})(\\.[0-9]{1,3})?$"
+          },
+          "length_m": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,14})(\\.[0-9]{1,3})?$"
+          },
+          "floors": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "condition": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "structure": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          }
+        }
+      },
+      {
+        "operation_id": "GAP_19",
+        "schema_ref": "#/components/schemas/GAP_19Request",
+        "required": [],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "construction_year": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "floor_area_m2": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,14})(\\.[0-9]{1,3})?$"
+          },
+          "width_m": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,14})(\\.[0-9]{1,3})?$"
+          },
+          "length_m": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,14})(\\.[0-9]{1,3})?$"
+          },
+          "floors": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "condition": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "structure": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          }
+        }
+      },
+      {
+        "operation_id": "GAP_20",
+        "schema_ref": "#/components/schemas/GAP_20Request",
+        "required": [
+          "reason"
+        ],
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          }
+        }
+      }
+    ],
+    "layout": {
+      "desktop": {
+        "viewport": [
+          1440,
+          900
+        ],
+        "rail_px": 248,
+        "header_px": 64,
+        "grid": "8/4",
+        "main": "Building list and editor",
+        "secondary": "Property facts and condition summary"
+      },
+      "tablet": {
+        "viewport": [
+          1024,
+          768
+        ],
+        "rail_px": 72,
+        "header_px": 64,
+        "grid": "1 column + drawer",
+        "main": "Building list and editor",
+        "secondary": "Property facts and condition summary"
+      },
+      "mobile": {
+        "viewport": [
+          390,
+          844
+        ],
+        "rail_px": 0,
+        "header_px": 56,
+        "grid": "1 column",
+        "main": "Building list and editor",
+        "secondary": "Property facts and condition summary",
+        "actions": "sticky footer only if focus is not obscured"
+      }
+    },
+    "states": [
+      "loading",
+      "empty",
+      "error",
+      "forbidden",
+      "conflict",
+      "offline",
+      "success",
+      "blocked"
+    ],
+    "workflow": "List → add/edit → save version → archive",
+    "controls": "Name/type; dimensions; area; year; condition; archive confirmation",
+    "constraints": "Unknown is null not zero; no formal valuation; conflicting version refresh",
+    "acceptance": "Archived building retained in history; stale edit does not overwrite newer version",
+    "task_ids": [
+      "M07-01",
+      "M07-02",
+      "M07-03",
+      "M07-04",
+      "M07-05"
+    ],
+    "runtime_enabled": false,
+    "main": {
+      "screen_status": "PARTLY",
+      "routes": [
+        "/assets/{id}"
+      ],
+      "operations": {
+        "SDD_09": "RENAMED",
+        "GAP_18": "RENAMED",
+        "GAP_19": "RENAMED",
+        "GAP_20": "RENAMED"
+      },
+      "backed_operations": 4
+    }
+  },
+  {
+    "document": "UI-12",
+    "file": "LAND_TAX_LEDGER.md",
+    "screen_id": "UX08",
+    "route": "/w/{w}/properties/{id}/tax",
+    "label_en": "Land Tax Ledger",
+    "label_lo_draft": "ອາກອນທີ່ດິນ",
+    "priority": "P0",
+    "components": [
+      "WorkspaceShell",
+      "WorkspaceSwitcher",
+      "CapabilityGate",
+      "TaxLedger",
+      "ErrorBoundary"
+    ],
+    "operations": [
+      "SDD_19",
+      "SDD_20",
+      "SDD_21",
+      "SDD_22",
+      "GAP_26",
+      "GAP_27",
+      "GAP_28"
+    ],
+    "authority": [
+      {
+        "operation": "SDD_19",
+        "permission": "tax.read",
+        "disposition": "candidate",
+        "runtime_enabled": false
+      },
+      {
+        "operation": "SDD_20",
+        "permission": "tax.entry.record",
+        "disposition": "candidate",
+        "runtime_enabled": false
+      },
+      {
+        "operation": "SDD_21",
+        "permission": "tax.entry.record",
+        "disposition": "candidate",
+        "runtime_enabled": false
+      },
+      {
+        "operation": "SDD_22",
+        "permission": "tax.entry.approve",
+        "disposition": "candidate",
+        "runtime_enabled": false
+      },
+      {
+        "operation": "GAP_26",
+        "permission": "tax.read",
+        "disposition": "candidate",
+        "runtime_enabled": false
+      },
+      {
+        "operation": "GAP_27",
+        "permission": "tax.entry.approve",
+        "disposition": "candidate",
+        "runtime_enabled": false
+      },
+      {
+        "operation": "GAP_28",
+        "permission": "tax.entry.record",
+        "disposition": "blocked_pending_contract",
+        "runtime_enabled": false
+      }
+    ],
+    "forms": [
+      {
+        "operation_id": "SDD_20",
+        "schema_ref": "#/components/schemas/SDD_20Request",
+        "required": [
+          "tax_year",
+          "kind",
+          "amount",
+          "currency",
+          "source"
+        ],
+        "properties": {
+          "tax_year": {
+            "type": "integer",
+            "minimum": 1900,
+            "maximum": 9999
+          },
+          "kind": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "amount": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,15})(\\.[0-9]{1,4})?$"
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
+          },
+          "due_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "source": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          }
+        }
+      },
+      {
+        "operation_id": "SDD_21",
+        "schema_ref": "#/components/schemas/SDD_21Request",
+        "required": [
+          "kind",
+          "amount",
+          "currency"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "charge",
+              "payment",
+              "reverse_charge",
+              "reverse_payment"
+            ]
+          },
+          "amount": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,15})(\\.[0-9]{1,4})?$"
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
+          },
+          "reversal_of": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "external_ref": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "receipt_version_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      {
+        "operation_id": "SDD_22",
+        "schema_ref": "#/components/schemas/SDD_22Request",
+        "required": [
+          "reason"
+        ],
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          }
+        }
+      },
+      {
+        "operation_id": "GAP_27",
+        "schema_ref": "#/components/schemas/GAP_27Request",
+        "required": [
+          "reason"
+        ],
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          }
+        }
+      },
+      {
+        "operation_id": "GAP_28",
+        "schema_ref": "#/components/schemas/GAP_28Request",
+        "required": [
+          "scheduled_at"
+        ],
+        "properties": {
+          "scheduled_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      }
+    ],
+    "layout": {
+      "desktop": {
+        "viewport": [
+          1440,
+          900
+        ],
+        "rail_px": 248,
+        "header_px": 64,
+        "grid": "8/4",
+        "main": "Obligations and payment ledger",
+        "secondary": "Balance and approval summary"
+      },
+      "tablet": {
+        "viewport": [
+          1024,
+          768
+        ],
+        "rail_px": 72,
+        "header_px": 64,
+        "grid": "1 column + drawer",
+        "main": "Obligations and payment ledger",
+        "secondary": "Balance and approval summary"
+      },
+      "mobile": {
+        "viewport": [
+          390,
+          844
+        ],
+        "rail_px": 0,
+        "header_px": 56,
+        "grid": "1 column",
+        "main": "Obligations and payment ledger",
+        "secondary": "Balance and approval summary",
+        "actions": "sticky footer only if focus is not obscured"
+      }
+    },
+    "states": [
+      "loading",
+      "empty",
+      "error",
+      "forbidden",
+      "conflict",
+      "offline",
+      "success",
+      "blocked"
+    ],
+    "workflow": "List → create obligation → record entry → independent accept/reject → refresh",
+    "controls": "Tax year; amount; currency; receipt reference; approval reason",
+    "constraints": "Manual assessment only; no mixed currency totals; no self-approval; reminders blocked",
+    "acceptance": "Pending entry does not reduce balance; duplicate submission not counted twice",
+    "task_ids": [
+      "M10-01",
+      "M10-02",
+      "M10-03",
+      "M10-04",
+      "M10-05"
+    ],
+    "runtime_enabled": false,
+    "main": {
+      "screen_status": "MISSING",
+      "routes": [],
+      "operations": {
+        "SDD_19": "MISSING",
+        "SDD_20": "MISSING",
+        "SDD_21": "MISSING",
+        "SDD_22": "MISSING",
+        "GAP_26": "MISSING",
+        "GAP_27": "MISSING",
+        "GAP_28": "MISSING"
+      },
+      "backed_operations": 0
+    }
+  },
+  {
+    "document": "UI-13",
+    "file": "PROPERTY_SHARE_BUILDER.md",
+    "screen_id": "UX09",
+    "route": "/w/{w}/properties/{id}/sharing",
+    "label_en": "Property Share Builder",
+    "label_lo_draft": "ແບ່ງປັນຊັບສິນ",
+    "priority": "P0",
+    "components": [
+      "WorkspaceShell",
+      "WorkspaceSwitcher",
+      "CapabilityGate",
+      "ShareBuilder",
+      "ExportStatus",
+      "ErrorBoundary"
+    ],
+    "operations": [
+      "SDD_23",
+      "SDD_24",
+      "SDD_25",
+      "SDD_27",
+      "SDD_28",
+      "GAP_29",
+      "GAP_30",
+      "GAP_31"
+    ],
+    "authority": [
+      {
+        "operation": "SDD_23",
+        "permission": "share.draft",
+        "disposition": "candidate",
+        "runtime_enabled": false
+      },
+      {
+        "operation": "SDD_24",
+        "permission": "share.publish",
+        "disposition": "blocked_pending_contract",
+        "runtime_enabled": false
+      },
+      {
+        "operation": "SDD_25",
+        "permission": "share.revoke",
+        "disposition": "candidate",
+        "runtime_enabled": false
+      },
+      {
+        "operation": "SDD_27",
+        "permission": "export.pdf",
+        "disposition": "blocked_pending_contract",
+        "runtime_enabled": false
+      },
+      {
+        "operation": "SDD_28",
+        "permission": "export.pdf",
+        "disposition": "candidate",
+        "runtime_enabled": false
+      },
+      {
+        "operation": "GAP_29",
+        "permission": "share.draft",
+        "disposition": "candidate",
+        "runtime_enabled": false
+      },
+      {
+        "operation": "GAP_30",
+        "permission": "share.draft",
+        "disposition": "candidate",
+        "runtime_enabled": false
+      },
+      {
+        "operation": "GAP_31",
+        "permission": "share.draft",
+        "disposition": "candidate",
+        "runtime_enabled": false
+      }
+    ],
+    "forms": [
+      {
+        "operation_id": "SDD_23",
+        "schema_ref": "#/components/schemas/SDD_23Request",
+        "required": [
+          "audience",
+          "fields",
+          "precision",
+          "recipient_ids"
+        ],
+        "properties": {
+          "audience": {
+            "type": "string",
+            "enum": [
+              "public",
+              "private",
+              "internal"
+            ]
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            },
+            "maxItems": 100
+          },
+          "precision": {
+            "type": "string",
+            "enum": [
+              "none",
+              "village",
+              "district",
+              "exact"
+            ]
+          },
+          "expires_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "recipient_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "maxItems": 100
+          }
+        }
+      },
+      {
+        "operation_id": "SDD_24",
+        "schema_ref": "#/components/schemas/SDD_24Request",
+        "required": [
+          "policy_id",
+          "reason"
+        ],
+        "properties": {
+          "policy_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          }
+        }
+      },
+      {
+        "operation_id": "SDD_25",
+        "schema_ref": "#/components/schemas/SDD_25Request",
+        "required": [
+          "reason"
+        ],
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          }
+        }
+      },
+      {
+        "operation_id": "SDD_27",
+        "schema_ref": "#/components/schemas/SDD_27Request",
+        "required": [
+          "purpose",
+          "locale"
+        ],
+        "properties": {
+          "purpose": {
+            "type": "string",
+            "enum": [
+              "advertisement",
+              "property_summary"
+            ]
+          },
+          "locale": {
+            "type": "string",
+            "enum": [
+              "lo",
+              "en"
+            ]
+          }
+        }
+      },
+      {
+        "operation_id": "GAP_29",
+        "schema_ref": "#/components/schemas/GAP_29Request",
+        "required": [
+          "audience",
+          "fields",
+          "precision",
+          "recipient_ids"
+        ],
+        "properties": {
+          "audience": {
+            "type": "string",
+            "enum": [
+              "public",
+              "private",
+              "internal"
+            ]
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            },
+            "maxItems": 100
+          },
+          "precision": {
+            "type": "string",
+            "enum": [
+              "none",
+              "village",
+              "district",
+              "exact"
+            ]
+          },
+          "expires_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "recipient_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "maxItems": 100
+          }
+        }
+      },
+      {
+        "operation_id": "GAP_31",
+        "schema_ref": "#/components/schemas/GAP_31Request",
+        "required": [],
+        "properties": {
+          "audience": {
+            "type": "string",
+            "enum": [
+              "public",
+              "private",
+              "internal"
+            ]
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            },
+            "maxItems": 100
+          },
+          "precision": {
+            "type": "string",
+            "enum": [
+              "none",
+              "village",
+              "district",
+              "exact"
+            ]
+          },
+          "expires_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "recipient_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "maxItems": 100
+          }
+        }
+      }
+    ],
+    "layout": {
+      "desktop": {
+        "viewport": [
+          1440,
+          900
+        ],
+        "rail_px": 248,
+        "header_px": 64,
+        "grid": "8/4",
+        "main": "Disclosure form and preview",
+        "secondary": "Audience and risk summary"
+      },
+      "tablet": {
+        "viewport": [
+          1024,
+          768
+        ],
+        "rail_px": 72,
+        "header_px": 64,
+        "grid": "1 column + drawer",
+        "main": "Disclosure form and preview",
+        "secondary": "Audience and risk summary"
+      },
+      "mobile": {
+        "viewport": [
+          390,
+          844
+        ],
+        "rail_px": 0,
+        "header_px": 56,
+        "grid": "1 column",
+        "main": "Disclosure form and preview",
+        "secondary": "Audience and risk summary",
+        "actions": "sticky footer only if focus is not obscured"
+      }
+    },
+    "states": [
+      "loading",
+      "empty",
+      "error",
+      "forbidden",
+      "conflict",
+      "offline",
+      "success",
+      "blocked"
+    ],
+    "workflow": "Create draft → select fields/audience → server preview → publish if admitted → revoke",
+    "controls": "Audience; allowlisted fields; precision; expiry; preview; publish; revoke",
+    "constraints": "No client-only masking; publication and export blocked; archived property fails closed",
+    "acceptance": "Preview contains only server projection; unauthorized publish cannot be triggered by keyboard or direct API",
+    "task_ids": [
+      "M11-01",
+      "M11-02",
+      "M11-03",
+      "M11-04",
+      "M11-05",
+      "M12-01",
+      "M12-02",
+      "M12-03",
+      "M12-04",
+      "M12-05"
+    ],
+    "runtime_enabled": false,
+    "main": {
+      "screen_status": "MISSING",
+      "routes": [],
+      "operations": {
+        "SDD_23": "MISSING",
+        "SDD_24": "MISSING",
+        "SDD_25": "MISSING",
+        "SDD_27": "MISSING",
+        "SDD_28": "MISSING",
+        "GAP_29": "MISSING",
+        "GAP_30": "MISSING",
+        "GAP_31": "MISSING"
+      },
+      "backed_operations": 0
+    }
+  },
+  {
+    "document": "UI-14",
+    "file": "PUBLIC_PROPERTY_PROFILE.md",
+    "screen_id": "UX10",
+    "route": "/p/{token}",
+    "label_en": "Public Property Profile",
+    "label_lo_draft": "ຂໍ້ມູນຊັບສິນທີ່ແບ່ງປັນ",
+    "priority": "P0",
+    "components": [
+      "PublicProjection",
+      "ErrorBoundary"
+    ],
+    "operations": [
+      "SDD_26"
+    ],
+    "authority": [
+      {
+        "operation": "SDD_26",
+        "permission": "publication.resolve",
+        "disposition": "blocked_pending_contract",
+        "runtime_enabled": false
+      }
+    ],
+    "forms": [],
+    "layout": {
+      "desktop": {
+        "viewport": [
+          1440,
+          900
+        ],
+        "rail_px": 0,
+        "header_px": 64,
+        "grid": "8/4",
+        "main": "Approved public projection",
+        "secondary": "Location and permitted contact details"
+      },
+      "tablet": {
+        "viewport": [
+          1024,
+          768
+        ],
+        "rail_px": 0,
+        "header_px": 64,
+        "grid": "1 column + drawer",
+        "main": "Approved public projection",
+        "secondary": "Location and permitted contact details"
+      },
+      "mobile": {
+        "viewport": [
+          390,
+          844
+        ],
+        "rail_px": 0,
+        "header_px": 56,
+        "grid": "1 column",
+        "main": "Approved public projection",
+        "secondary": "Location and permitted contact details",
+        "actions": "sticky footer only if focus is not obscured"
+      }
+    },
+    "states": [
+      "loading",
+      "empty",
+      "error",
+      "forbidden",
+      "conflict",
+      "offline",
+      "success",
+      "blocked"
+    ],
+    "workflow": "Resolve token through broker → render allowlisted projection → generic unavailable on denial",
+    "controls": "Locale; permitted map link; accessible property facts",
+    "constraints": "Broker disabled; no token in analytics or referrer; no tenant detail fallback",
+    "acceptance": "Revoked/expired/unknown token has generic unavailable page; no private fields in HTML",
+    "task_ids": [
+      "M11-01",
+      "M11-02",
+      "M11-03",
+      "M11-04",
+      "M11-05"
+    ],
+    "runtime_enabled": false,
+    "main": {
+      "screen_status": "MISSING",
+      "routes": [],
+      "operations": {
+        "SDD_26": "MISSING"
+      },
+      "backed_operations": 0
+    }
+  },
+  {
+    "document": "UI-15",
+    "file": "ADMINISTRATIVE_DIRECTORY.md",
+    "screen_id": "UX14",
+    "route": "/w/{w}/directory",
+    "label_en": "Administrative Directory",
+    "label_lo_draft": "ລາຍຊື່ສຳນັກງານ",
+    "priority": "P0",
+    "components": [
+      "WorkspaceShell",
+      "WorkspaceSwitcher",
+      "CapabilityGate",
+      "DirectoryLookup",
+      "ErrorBoundary"
+    ],
+    "operations": [
+      "SDD_11",
+      "SDD_12"
+    ],
+    "authority": [
+      {
+        "operation": "SDD_11",
+        "permission": "reference.read",
+        "disposition": "candidate",
+        "runtime_enabled": false
+      },
+      {
+        "operation": "SDD_12",
+        "permission": "reference.read",
+        "disposition": "candidate",
+        "runtime_enabled": false
+      }
+    ],
+    "forms": [],
+    "layout": {
+      "desktop": {
+        "viewport": [
+          1440,
+          900
+        ],
+        "rail_px": 248,
+        "header_px": 64,
+        "grid": "8/4",
+        "main": "Administrative hierarchy and office list",
+        "secondary": "Map and source provenance"
+      },
+      "tablet": {
+        "viewport": [
+          1024,
+          768
+        ],
+        "rail_px": 72,
+        "header_px": 64,
+        "grid": "1 column + drawer",
+        "main": "Administrative hierarchy and office list",
+        "secondary": "Map and source provenance"
+      },
+      "mobile": {
+        "viewport": [
+          390,
+          844
+        ],
+        "rail_px": 0,
+        "header_px": 56,
+        "grid": "1 column",
+        "main": "Administrative hierarchy and office list",
+        "secondary": "Map and source provenance",
+        "actions": "sticky footer only if focus is not obscured"
+      }
+    },
+    "states": [
+      "loading",
+      "empty",
+      "error",
+      "forbidden",
+      "conflict",
+      "offline",
+      "success",
+      "blocked"
+    ],
+    "workflow": "Choose province → district → village → inspect office",
+    "controls": "Hierarchy selectors; search; source date; office location",
+    "constraints": "Unknown or stale office marked unverified; no official boundary claims",
+    "acceptance": "Changing parent clears child selections; no unauthorized reference import controls",
+    "task_ids": [
+      "M09-01",
+      "M09-02",
+      "M09-03",
+      "M09-04",
+      "M09-05"
+    ],
+    "runtime_enabled": false,
+    "main": {
+      "screen_status": "PANEL",
+      "routes": [
+        "/admin"
+      ],
+      "operations": {
+        "SDD_11": "RENAMED",
+        "SDD_12": "MISSING"
+      },
+      "backed_operations": 1
+    }
+  },
+  {
+    "document": "UI-16",
+    "file": "MOBILE_FIELD_SURVEY.md",
+    "screen_id": "UX15",
+    "route": "/w/{w}/properties/{id}/survey",
+    "label_en": "Mobile Field Survey",
+    "label_lo_draft": "ສຳຫຼວດພາກສະໜາມ",
+    "priority": "P0",
+    "components": [
+      "WorkspaceShell",
+      "WorkspaceSwitcher",
+      "CapabilityGate",
+      "DocumentCenter",
+      "ParcelMap",
+      "GeometryEditor",
+      "POIEditor",
+      "FieldSurvey",
+      "ErrorBoundary"
+    ],
+    "operations": [
+      "SDD_06",
+      "SDD_07",
+      "SDD_10",
+      "GAP_21",
+      "SDD_13",
+      "SDD_14",
+      "GAP_22",
+      "SDD_15",
+      "SDD_16",
+      "GAP_15",
+      "GAP_17"
+    ],
+    "authority": [
+      {
+        "operation": "SDD_06",
+        "permission": "property.read",
+        "disposition": "candidate",
+        "runtime_enabled": false
+      },
+      {
+        "operation": "SDD_07",
+        "permission": "property.edit",
+        "disposition": "candidate",
+        "runtime_enabled": false
+      },
+      {
+        "operation": "SDD_10",
+        "permission": "geometry.edit",
+        "disposition": "blocked_pending_contract",
+        "runtime_enabled": false
+      },
+      {
+        "operation": "GAP_21",
+        "permission": "property.read",
+        "disposition": "candidate",
+        "runtime_enabled": false
+      },
+      {
+        "operation": "SDD_13",
+        "permission": "property.read",
+        "disposition": "candidate",
+        "runtime_enabled": false
+      },
+      {
+        "operation": "SDD_14",
+        "permission": "poi.edit",
+        "disposition": "candidate",
+        "runtime_enabled": false
+      },
+      {
+        "operation": "GAP_22",
+        "permission": "poi.edit",
+        "disposition": "candidate",
+        "runtime_enabled": false
+      },
+      {
+        "operation": "SDD_15",
+        "permission": "document.upload",
+        "disposition": "blocked_pending_contract",
+        "runtime_enabled": false
+      },
+      {
+        "operation": "SDD_16",
+        "permission": "document.upload",
+        "disposition": "blocked_pending_contract",
+        "runtime_enabled": false
+      },
+      {
+        "operation": "GAP_15",
+        "permission": "document.upload",
+        "disposition": "blocked_pending_contract",
+        "runtime_enabled": false
+      },
+      {
+        "operation": "GAP_17",
+        "permission": "document.upload",
+        "disposition": "candidate",
+        "runtime_enabled": false
+      }
+    ],
+    "forms": [
+      {
+        "operation_id": "SDD_07",
+        "schema_ref": "#/components/schemas/SDD_07Request",
+        "required": [],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "kind": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "admin_unit_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "declared_area_m2": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,14})(\\.[0-9]{1,3})?$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "area_exception": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 512
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "operation_id": "SDD_10",
+        "schema_ref": "#/components/schemas/SDD_10Request",
+        "required": [
+          "source",
+          "captured_at"
+        ],
+        "properties": {
+          "pin": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Point"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "boundary": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MultiPolygon"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "source": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "accuracy_m": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "captured_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      {
+        "operation_id": "SDD_14",
+        "schema_ref": "#/components/schemas/SDD_14Request",
+        "required": [
+          "name",
+          "category",
+          "point",
+          "source"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "category": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "point": {
+            "$ref": "#/components/schemas/Point"
+          },
+          "visibility": {
+            "type": "string",
+            "enum": [
+              "private",
+              "internal",
+              "publication_candidate"
+            ]
+          },
+          "property_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "source": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          }
+        }
+      },
+      {
+        "operation_id": "GAP_22",
+        "schema_ref": "#/components/schemas/GAP_22Request",
+        "required": [],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "category": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "point": {
+            "$ref": "#/components/schemas/Point"
+          },
+          "visibility": {
+            "type": "string",
+            "enum": [
+              "private",
+              "internal",
+              "publication_candidate"
+            ]
+          }
+        }
+      },
+      {
+        "operation_id": "SDD_15",
+        "schema_ref": "#/components/schemas/SDD_15Request",
+        "required": [
+          "category",
+          "mime_type",
+          "size_bytes",
+          "sha256"
+        ],
+        "properties": {
+          "category": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "mime_type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "size_bytes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-fA-F0-9]{64}$"
+          }
+        }
+      },
+      {
+        "operation_id": "SDD_16",
+        "schema_ref": "#/components/schemas/SDD_16Request",
+        "required": [
+          "mime_type",
+          "size_bytes",
+          "sha256"
+        ],
+        "properties": {
+          "mime_type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "size_bytes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-fA-F0-9]{64}$"
+          }
+        }
+      },
+      {
+        "operation_id": "GAP_15",
+        "schema_ref": "#/components/schemas/GAP_15Request",
+        "required": [
+          "checksum",
+          "size_bytes"
+        ],
+        "properties": {
+          "checksum": {
+            "type": "string",
+            "pattern": "^[a-fA-F0-9]{64}$"
+          },
+          "size_bytes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          }
+        }
+      }
+    ],
+    "layout": {
+      "desktop": {
+        "viewport": [
+          1440,
+          900
+        ],
+        "rail_px": 248,
+        "header_px": 64,
+        "grid": "8/4",
+        "main": "Survey steps and evidence checklist",
+        "secondary": "Map and progress summary"
+      },
+      "tablet": {
+        "viewport": [
+          1024,
+          768
+        ],
+        "rail_px": 72,
+        "header_px": 64,
+        "grid": "1 column + drawer",
+        "main": "Survey steps and evidence checklist",
+        "secondary": "Map and progress summary"
+      },
+      "mobile": {
+        "viewport": [
+          390,
+          844
+        ],
+        "rail_px": 0,
+        "header_px": 56,
+        "grid": "1 column",
+        "main": "Survey steps and evidence checklist",
+        "secondary": "Map and progress summary",
+        "actions": "sticky footer only if focus is not obscured"
+      }
+    },
+    "states": [
+      "loading",
+      "empty",
+      "error",
+      "forbidden",
+      "conflict",
+      "offline",
+      "success",
+      "blocked"
+    ],
+    "workflow": "Load property → update facts → capture location/POI → attach evidence if admitted → confirm",
+    "controls": "GPS consent; manual pin; camera/file picker; save; retry",
+    "constraints": "No persistent offline private cache; denied GPS uses manual input; uploads blocked",
+    "acceptance": "Network interruption leaves clear unsaved state; workspace switch clears sensitive drafts",
+    "task_ids": [
+      "M04-01",
+      "M04-02",
+      "M04-03",
+      "M04-04",
+      "M04-05",
+      "M05-01",
+      "M05-02",
+      "M05-03",
+      "M05-04",
+      "M05-05",
+      "M06-01",
+      "M06-02",
+      "M06-03",
+      "M06-04",
+      "M06-05",
+      "M08-01",
+      "M08-02",
+      "M08-03",
+      "M08-04",
+      "M08-05"
+    ],
+    "runtime_enabled": false,
+    "main": {
+      "screen_status": "CONFLICTS",
+      "routes": [],
+      "operations": {
+        "SDD_06": "RENAMED",
+        "SDD_07": "RENAMED",
+        "SDD_10": "MISSING",
+        "GAP_21": "MISSING",
+        "SDD_13": "PARTIAL",
+        "SDD_14": "MISSING",
+        "GAP_22": "MISSING",
+        "SDD_15": "RENAMED",
+        "SDD_16": "MISSING",
+        "GAP_15": "MISSING",
+        "GAP_17": "MISSING"
+      },
+      "backed_operations": 4
+    }
+  },
+  {
+    "document": "UI-17",
+    "file": "MEMBERS_ROLES_AUTHORITY.md",
+    "screen_id": "UX11",
+    "route": "/w/{w}/settings/members",
+    "label_en": "Members Roles Authority",
+    "label_lo_draft": "ສະມາຊິກ ແລະ ສິດ",
+    "priority": "P0",
+    "components": [
+      "WorkspaceShell",
+      "WorkspaceSwitcher",
+      "CapabilityGate",
+      "MemberRoleEditor",
+      "ErrorBoundary"
+    ],
+    "operations": [
+      "SDD_03",
+      "GAP_03",
+      "GAP_04",
+      "GAP_05",
+      "GAP_06",
+      "GAP_07",
+      "GAP_08",
+      "GAP_09",
+      "GAP_43"
+    ],
+    "authority": [
+      {
+        "operation": "SDD_03",
+        "permission": "membership.manage",
+        "disposition": "candidate",
+        "runtime_enabled": false
+      },
+      {
+        "operation": "GAP_03",
+        "permission": "membership.manage",
+        "disposition": "candidate",
+        "runtime_enabled": false
+      },
+      {
+        "operation": "GAP_04",
+        "permission": "membership.manage",
+        "disposition": "candidate",
+        "runtime_enabled": false
+      },
+      {
+        "operation": "GAP_05",
+        "permission": "roles.manage",
+        "disposition": "candidate",
+        "runtime_enabled": false
+      },
+      {
+        "operation": "GAP_06",
+        "permission": "roles.manage",
+        "disposition": "candidate",
+        "runtime_enabled": false
+      },
+      {
+        "operation": "GAP_07",
+        "permission": "roles.manage",
+        "disposition": "candidate",
+        "runtime_enabled": false
+      },
+      {
+        "operation": "GAP_08",
+        "permission": "roles.manage",
+        "disposition": "candidate",
+        "runtime_enabled": false
+      },
+      {
+        "operation": "GAP_09",
+        "permission": "roles.manage",
+        "disposition": "candidate",
+        "runtime_enabled": false
+      },
+      {
+        "operation": "GAP_43",
+        "permission": "membership.read",
+        "disposition": "candidate",
+        "runtime_enabled": false
+      }
+    ],
+    "forms": [
+      {
+        "operation_id": "SDD_03",
+        "schema_ref": "#/components/schemas/SDD_03Request",
+        "required": [
+          "email",
+          "role_ids",
+          "expires_at"
+        ],
+        "properties": {
+          "email": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "role_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "maxItems": 100
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      {
+        "operation_id": "GAP_04",
+        "schema_ref": "#/components/schemas/GAP_04Request",
+        "required": [
+          "reason"
+        ],
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          }
+        }
+      },
+      {
+        "operation_id": "GAP_06",
+        "schema_ref": "#/components/schemas/GAP_06Request",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          }
+        }
+      },
+      {
+        "operation_id": "GAP_07",
+        "schema_ref": "#/components/schemas/GAP_07Request",
+        "required": [
+          "permissions"
+        ],
+        "properties": {
+          "permissions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Permission"
+            },
+            "maxItems": 100
+          }
+        }
+      },
+      {
+        "operation_id": "GAP_08",
+        "schema_ref": "#/components/schemas/GAP_08Request",
+        "required": [
+          "membership_id",
+          "role_id",
+          "scope_type",
+          "valid_from"
+        ],
+        "properties": {
+          "membership_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "role_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "scope_type": {
+            "type": "string",
+            "enum": [
+              "tenant",
+              "property"
+            ]
+          },
+          "property_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "valid_from": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "valid_to": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "operation_id": "GAP_09",
+        "schema_ref": "#/components/schemas/GAP_09Request",
+        "required": [
+          "reason"
+        ],
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          }
+        }
+      }
+    ],
+    "layout": {
+      "desktop": {
+        "viewport": [
+          1440,
+          900
+        ],
+        "rail_px": 248,
+        "header_px": 64,
+        "grid": "8/4",
+        "main": "Members and role grants",
+        "secondary": "Scope and entitlement panel"
+      },
+      "tablet": {
+        "viewport": [
+          1024,
+          768
+        ],
+        "rail_px": 72,
+        "header_px": 64,
+        "grid": "1 column + drawer",
+        "main": "Members and role grants",
+        "secondary": "Scope and entitlement panel"
+      },
+      "mobile": {
+        "viewport": [
+          390,
+          844
+        ],
+        "rail_px": 0,
+        "header_px": 56,
+        "grid": "1 column",
+        "main": "Members and role grants",
+        "secondary": "Scope and entitlement panel",
+        "actions": "sticky footer only if focus is not obscured"
+      }
+    },
+    "states": [
+      "loading",
+      "empty",
+      "error",
+      "forbidden",
+      "conflict",
+      "offline",
+      "success",
+      "blocked"
+    ],
+    "workflow": "List → invite → define role/grant → review scope → revoke",
+    "controls": "Invitation; role name; permissions; resource scope; revoke",
+    "constraints": "No self-escalation; no last-admin lockout without approved policy; position grants no access",
+    "acceptance": "Revocation invalidates stale capabilities; unauthorized grant rejected server-side",
+    "task_ids": [
+      "M02-01",
+      "M02-02",
+      "M02-03",
+      "M02-04",
+      "M02-05",
+      "M03-01",
+      "M03-02",
+      "M03-03",
+      "M03-04",
+      "M03-05",
+      "M17-01",
+      "M17-02",
+      "M17-03",
+      "M17-04",
+      "M17-05"
+    ],
+    "runtime_enabled": false,
+    "main": {
+      "screen_status": "CONFLICTS",
+      "routes": [
+        "/organizations/{id}"
+      ],
+      "operations": {
+        "SDD_03": "RENAMED",
+        "GAP_03": "PARTIAL",
+        "GAP_04": "MISSING",
+        "GAP_05": "MISSING",
+        "GAP_06": "MISSING",
+        "GAP_07": "MISSING",
+        "GAP_08": "CONFLICTS",
+        "GAP_09": "CONFLICTS",
+        "GAP_43": "MISSING"
+      },
+      "backed_operations": 2
+    }
+  },
+  {
+    "document": "UI-18",
+    "file": "GOVERNANCE_AUDIT.md",
+    "screen_id": "UX12",
+    "route": "/w/{w}/settings/governance",
+    "label_en": "Governance Audit",
+    "label_lo_draft": "ການຄຸ້ມຄອງຂໍ້ມູນ",
+    "priority": "P0",
+    "components": [
+      "WorkspaceShell",
+      "WorkspaceSwitcher",
+      "CapabilityGate",
+      "GovernancePanel",
+      "AuditTable",
+      "ErrorBoundary"
+    ],
+    "operations": [
+      "SDD_30",
+      "SDD_31",
+      "SDD_32",
+      "SDD_33",
+      "SDD_34",
+      "GAP_36",
+      "GAP_37",
+      "GAP_38",
+      "GAP_39"
+    ],
+    "authority": [
+      {
+        "operation": "SDD_30",
+        "permission": "policy.draft",
+        "disposition": "candidate",
+        "runtime_enabled": false
+      },
+      {
+        "operation": "SDD_31",
+        "permission": "policy.approve",
+        "disposition": "candidate",
+        "runtime_enabled": false
+      },
+      {
+        "operation": "SDD_32",
+        "permission": "contribution.request",
+        "disposition": "blocked_pending_contract",
+        "runtime_enabled": false
+      },
+      {
+        "operation": "SDD_33",
+        "permission": "contribution.withdraw",
+        "disposition": "blocked_pending_contract",
+        "runtime_enabled": false
+      },
+      {
+        "operation": "SDD_34",
+        "permission": "audit.read",
+        "disposition": "candidate",
+        "runtime_enabled": false
+      },
+      {
+        "operation": "GAP_36",
+        "permission": "policy.draft",
+        "disposition": "candidate",
+        "runtime_enabled": false
+      },
+      {
+        "operation": "GAP_37",
+        "permission": "contribution.request",
+        "disposition": "candidate",
+        "runtime_enabled": false
+      },
+      {
+        "operation": "GAP_38",
+        "permission": "policy.approve",
+        "disposition": "blocked_pending_contract",
+        "runtime_enabled": false
+      },
+      {
+        "operation": "GAP_39",
+        "permission": "audit.read",
+        "disposition": "candidate",
+        "runtime_enabled": false
+      }
+    ],
+    "forms": [
+      {
+        "operation_id": "SDD_30",
+        "schema_ref": "#/components/schemas/SDD_30Request",
+        "required": [
+          "purpose",
+          "field_rules"
+        ],
+        "properties": {
+          "purpose": {
+            "type": "string",
+            "enum": [
+              "publication",
+              "analytics",
+              "training",
+              "internal"
+            ]
+          },
+          "field_rules": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FieldRule"
+            },
+            "maxItems": 100
+          },
+          "legal_basis": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "rights_evidence": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "retention_days": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "effective_from": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      {
+        "operation_id": "SDD_31",
+        "schema_ref": "#/components/schemas/SDD_31Request",
+        "required": [
+          "reason"
+        ],
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          }
+        }
+      },
+      {
+        "operation_id": "SDD_32",
+        "schema_ref": "#/components/schemas/SDD_32Request",
+        "required": [
+          "property_id",
+          "policy_id",
+          "purpose",
+          "source_version"
+        ],
+        "properties": {
+          "property_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "policy_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "purpose": {
+            "type": "string",
+            "enum": [
+              "analytics",
+              "training"
+            ]
+          },
+          "source_version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        }
+      },
+      {
+        "operation_id": "SDD_33",
+        "schema_ref": "#/components/schemas/SDD_33Request",
+        "required": [
+          "reason"
+        ],
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          }
+        }
+      },
+      {
+        "operation_id": "GAP_38",
+        "schema_ref": "#/components/schemas/GAP_38Request",
+        "required": [
+          "reason"
+        ],
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          }
+        }
+      }
+    ],
+    "layout": {
+      "desktop": {
+        "viewport": [
+          1440,
+          900
+        ],
+        "rail_px": 248,
+        "header_px": 64,
+        "grid": "8/4",
+        "main": "Policies, contributions and audit tabs",
+        "secondary": "Purpose and provenance panel"
+      },
+      "tablet": {
+        "viewport": [
+          1024,
+          768
+        ],
+        "rail_px": 72,
+        "header_px": 64,
+        "grid": "1 column + drawer",
+        "main": "Policies, contributions and audit tabs",
+        "secondary": "Purpose and provenance panel"
+      },
+      "mobile": {
+        "viewport": [
+          390,
+          844
+        ],
+        "rail_px": 0,
+        "header_px": 56,
+        "grid": "1 column",
+        "main": "Policies, contributions and audit tabs",
+        "secondary": "Purpose and provenance panel",
+        "actions": "sticky footer only if focus is not obscured"
+      }
+    },
+    "states": [
+      "loading",
+      "empty",
+      "error",
+      "forbidden",
+      "conflict",
+      "offline",
+      "success",
+      "blocked"
+    ],
+    "workflow": "Draft policy → independent approval → contribution if admitted → withdrawal review",
+    "controls": "Purpose; classification; allowed fields; approve; withdraw; audit filters",
+    "constraints": "Analytics is not training consent; no raw private values in audit; contribution/withdrawal blocked",
+    "acceptance": "Unapproved purpose cannot contribute; audit read scope applied independently",
+    "task_ids": [
+      "M14-01",
+      "M14-02",
+      "M14-03",
+      "M14-04",
+      "M14-05",
+      "M15-01",
+      "M15-02",
+      "M15-03",
+      "M15-04",
+      "M15-05"
+    ],
+    "runtime_enabled": false,
+    "main": {
+      "screen_status": "MISSING",
+      "routes": [],
+      "operations": {
+        "SDD_30": "MISSING",
+        "SDD_31": "MISSING",
+        "SDD_32": "MISSING",
+        "SDD_33": "MISSING",
+        "SDD_34": "PARTIAL",
+        "GAP_36": "MISSING",
+        "GAP_37": "MISSING",
+        "GAP_38": "MISSING",
+        "GAP_39": "MISSING"
+      },
+      "backed_operations": 1
+    }
+  },
+  {
+    "document": "UI-19",
+    "file": "PDF_EXPORT_CENTER.md",
+    "screen_id": "UX16",
+    "route": "/w/{w}/exports/{id}",
+    "label_en": "Pdf Export Center",
+    "label_lo_draft": "ສົ່ງອອກ PDF",
+    "priority": "P0",
+    "components": [
+      "WorkspaceShell",
+      "WorkspaceSwitcher",
+      "CapabilityGate",
+      "ExportStatus",
+      "ErrorBoundary"
+    ],
+    "operations": [
+      "SDD_28",
+      "GAP_32",
+      "GAP_33"
+    ],
+    "authority": [
+      {
+        "operation": "SDD_28",
+        "permission": "export.pdf",
+        "disposition": "candidate",
+        "runtime_enabled": false
+      },
+      {
+        "operation": "GAP_32",
+        "permission": "export.pdf",
+        "disposition": "blocked_pending_contract",
+        "runtime_enabled": false
+      },
+      {
+        "operation": "GAP_33",
+        "permission": "export.pdf",
+        "disposition": "blocked_pending_contract",
+        "runtime_enabled": false
+      }
+    ],
+    "forms": [
+      {
+        "operation_id": "GAP_33",
+        "schema_ref": "#/components/schemas/GAP_33Request",
+        "required": [
+          "reason"
+        ],
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          }
+        }
+      }
+    ],
+    "layout": {
+      "desktop": {
+        "viewport": [
+          1440,
+          900
+        ],
+        "rail_px": 248,
+        "header_px": 64,
+        "grid": "8/4",
+        "main": "Export job state and metadata",
+        "secondary": "Approved disclosure summary"
+      },
+      "tablet": {
+        "viewport": [
+          1024,
+          768
+        ],
+        "rail_px": 72,
+        "header_px": 64,
+        "grid": "1 column + drawer",
+        "main": "Export job state and metadata",
+        "secondary": "Approved disclosure summary"
+      },
+      "mobile": {
+        "viewport": [
+          390,
+          844
+        ],
+        "rail_px": 0,
+        "header_px": 56,
+        "grid": "1 column",
+        "main": "Export job state and metadata",
+        "secondary": "Approved disclosure summary",
+        "actions": "sticky footer only if focus is not obscured"
+      }
+    },
+    "states": [
+      "loading",
+      "empty",
+      "error",
+      "forbidden",
+      "conflict",
+      "offline",
+      "success",
+      "blocked"
+    ],
+    "workflow": "Load job → bounded polling → ready → download if admitted; cancel if admitted",
+    "controls": "Refresh; retry status; cancel; download",
+    "constraints": "No raw title PDF; blocked download/cancel; no indefinite polling; revocation rechecked",
+    "acceptance": "Ready job does not imply download permission; expired or revoked job never delivers bytes",
+    "task_ids": [
+      "M12-01",
+      "M12-02",
+      "M12-03",
+      "M12-04",
+      "M12-05"
+    ],
+    "runtime_enabled": false,
+    "main": {
+      "screen_status": "MISSING",
+      "routes": [],
+      "operations": {
+        "SDD_28": "MISSING",
+        "GAP_32": "MISSING",
+        "GAP_33": "MISSING"
+      },
+      "backed_operations": 0
+    }
+  },
+  {
+    "document": "UI-20",
+    "file": "PRICE_OBSERVATION.md",
+    "screen_id": "UX17",
+    "route": "/w/{w}/properties/{id}/prices",
+    "label_en": "Price Observation",
+    "label_lo_draft": "ຂໍ້ມູນລາຄາ",
+    "priority": "P1",
+    "components": [
+      "WorkspaceShell",
+      "WorkspaceSwitcher",
+      "CapabilityGate",
+      "PriceObservationForm",
+      "ErrorBoundary"
+    ],
+    "operations": [
+      "SDD_29",
+      "GAP_34",
+      "GAP_35"
+    ],
+    "authority": [
+      {
+        "operation": "SDD_29",
+        "permission": "price.observe",
+        "disposition": "candidate",
+        "runtime_enabled": false
+      },
+      {
+        "operation": "GAP_34",
+        "permission": "property.read",
+        "disposition": "candidate",
+        "runtime_enabled": false
+      },
+      {
+        "operation": "GAP_35",
+        "permission": "price.observe",
+        "disposition": "candidate",
+        "runtime_enabled": false
+      }
+    ],
+    "forms": [
+      {
+        "operation_id": "SDD_29",
+        "schema_ref": "#/components/schemas/SDD_29Request",
+        "required": [
+          "kind",
+          "amount",
+          "currency",
+          "observed_on",
+          "source"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "owner_estimate",
+              "acquisition",
+              "asking"
+            ]
+          },
+          "amount": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,15})(\\.[0-9]{1,4})?$"
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
+          },
+          "observed_on": {
+            "type": "string",
+            "format": "date"
+          },
+          "source": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          }
+        }
+      },
+      {
+        "operation_id": "GAP_35",
+        "schema_ref": "#/components/schemas/GAP_35Request",
+        "required": [
+          "amount",
+          "currency",
+          "observed_on",
+          "source",
+          "reason"
+        ],
+        "properties": {
+          "amount": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,15})(\\.[0-9]{1,4})?$"
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
+          },
+          "observed_on": {
+            "type": "string",
+            "format": "date"
+          },
+          "source": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          }
+        }
+      }
+    ],
+    "layout": {
+      "desktop": {
+        "viewport": [
+          1440,
+          900
+        ],
+        "rail_px": 248,
+        "header_px": 64,
+        "grid": "8/4",
+        "main": "Observation list and correction form",
+        "secondary": "Source and unit price summary"
+      },
+      "tablet": {
+        "viewport": [
+          1024,
+          768
+        ],
+        "rail_px": 72,
+        "header_px": 64,
+        "grid": "1 column + drawer",
+        "main": "Observation list and correction form",
+        "secondary": "Source and unit price summary"
+      },
+      "mobile": {
+        "viewport": [
+          390,
+          844
+        ],
+        "rail_px": 0,
+        "header_px": 56,
+        "grid": "1 column",
+        "main": "Observation list and correction form",
+        "secondary": "Source and unit price summary",
+        "actions": "sticky footer only if focus is not obscured"
+      }
+    },
+    "states": [
+      "loading",
+      "empty",
+      "error",
+      "forbidden",
+      "conflict",
+      "offline",
+      "success",
+      "blocked"
+    ],
+    "workflow": "List → record observation → append correction → refresh",
+    "controls": "Amount; currency; date; source; area; correction reason",
+    "constraints": "P1; asking price not transaction or appraisal; decimals not floats; unknown unit price unavailable",
+    "acceptance": "Correction preserves prior record; source and currency visible; no formal valuation label",
+    "task_ids": [
+      "M13-01",
+      "M13-02",
+      "M13-03",
+      "M13-04",
+      "M13-05"
+    ],
+    "runtime_enabled": false,
+    "main": {
+      "screen_status": "CONFLICTS",
+      "routes": [
+        "/valuer/market"
+      ],
+      "operations": {
+        "SDD_29": "CONFLICTS",
+        "GAP_34": "CONFLICTS",
+        "GAP_35": "CONFLICTS"
+      },
+      "backed_operations": 0
+    }
+  }
+]

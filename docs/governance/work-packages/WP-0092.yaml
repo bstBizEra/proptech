@@ -1,0 +1,53 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0092
+stage: 5
+objective: The operator's BPP-UI-001 v1.0.0-rc.7 UI design package is in the repository as an unchanged, hash-checked reference beside the gap analysis that compares it with the build.
+outcome: docs/spec/BPP-UI-001/ holds MANIFEST.json and the 66 package files outside baseline/, identical to the source (README.md stored as PACKAGE-README.md), with a README.md that records provenance and the package's standing; the WP-0091 gap analysis links to the imported copy.
+problem: 'Operator request 2026-12-01: import BPP-UI-001 rc.7 into docs/spec after PR #45 merges (candidate C-UI-1 in the WP-0091 gap analysis). PR #45 merged as 649ceb9 with the docs/spec/** -text rule, so the files can now be stored byte for byte.'
+scope:
+  in:
+  - docs/spec/BPP-UI-001/ (imported unchanged; README.md renamed PACKAGE-README.md) and its README.md (provenance)
+  - docs/backlog/BPP-UI-001-gap-analysis.md (one added line pointing to the imported copy)
+  - docs/governance/work-packages/WP-0092.yaml
+  out:
+  - The package's baseline/ archives
+  - Any UI, token, route, API, schema or test change
+  - Adopting the package as binding over DESIGN.md, PRODUCT.md, the PRD, ADR-0001, ADR-0002 or TCP-0001
+  - Closing any decision the gap analysis lists
+requirements: []
+risks:
+- 'RISK: readers may take the imported tokens, routes or proposed openapi.json as approved; the README states the package is a proposal and names the repository contract'
+- 'RISK: the package was built by the same runtime that imports it; the manifest check binds the bytes, and the operator''s review is the independent check'
+authority:
+  risk_class: R0
+  grant: 'Operator request 2026-12-01 in this session: ''Import BPP-UI-001 rc.7 into docs/spec after #45 merges''.'
+  protected_surfaces_touched: []
+roles:
+  proposer: Planning Agent (this runtime), candidate C-UI-1 of the WP-0091 gap analysis
+  implementer: Implementation Agent (this runtime)
+  reviewer: Operator, through the pull request
+  verifier: CI on the pushed revision (WP admission); manifest hash check of the committed blobs
+  conflict_analysis: Documentation only; the operator's review and merge are the independent check.
+dependencies:
+- ref: 'WP-0087 (PR #45, merged as 649ceb9): the docs/spec/** -text rule in .gitattributes'
+  status: MET
+- ref: 'WP-0091 (PR #48, merged as 0cbdf1d): the gap analysis this copy backs'
+  status: MET
+budget:
+  timebox: one round
+  retry_limit: 1
+  circuit_breaker: If CI fails because of this change and one fix does not clear it, stop and report
+acceptance_criteria:
+- Every imported file matches its MANIFEST.json SHA-256 on the committed bytes, checked with git cat-file
+- MANIFEST.json matches the hash the WP-0091 gap analysis cites
+- No file outside docs/spec/BPP-UI-001/, the gap-analysis link line and this record changes
+- All CI jobs green on the pushed revision
+evidence_obligations:
+- Manifest check of committed blobs for BPP-UI-001
+- CI run id on the pushed revision
+rollback: git revert of the WP-0092 commit
+completion_conditions:
+- The pull request is merged by the operator
+invalidation_conditions:
+- The operator issues a newer UI-001 version before merge
+status: IN_PROGRESS

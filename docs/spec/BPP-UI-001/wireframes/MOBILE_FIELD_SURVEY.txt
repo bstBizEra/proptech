@@ -1,0 +1,12 @@
+UI-16 / UX15 — schematic only
+DESKTOP 1440
++---------------- header ----------------+
+| rail if tenant | Survey steps and evidence checklist | Map and progress summary |
++----------------------------------------+
+TABLET 1024
+[compact navigation] [main] [secondary drawer]
+MOBILE 390
+[header]
+[Survey steps and evidence checklist]
+[Map and progress summary]
+[accessible actions]

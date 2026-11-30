@@ -10,6 +10,8 @@
 
 Provenance: source — the UI package (manifest hash above) and the repository above. Timestamp — 2026-12-01. Agent — Claude (Motor Agent), WP-0091.
 
+Imported copy: the package is now in the repository at [`docs/spec/BPP-UI-001/`](../spec/BPP-UI-001/README.md) (WP-0092, candidate C-UI-1), with the same manifest hash.
+
 ---
 
 ## 1. Summary

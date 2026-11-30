@@ -1,0 +1,615 @@
+[
+  {
+    "id": "WorkspaceShell",
+    "screens": [
+      "UX02",
+      "UX03",
+      "UX04",
+      "UX05",
+      "UX06",
+      "UX07",
+      "UX08",
+      "UX09",
+      "UX11",
+      "UX12",
+      "UX14",
+      "UX15",
+      "UX16",
+      "UX17"
+    ],
+    "boundary": "server shell + client navigation",
+    "modules": [
+      "M02"
+    ],
+    "contract": "Resolve verified workspace; keyed subtree; clear on switch",
+    "states": [
+      "loading",
+      "empty",
+      "error",
+      "disabled",
+      "focus",
+      "ready"
+    ],
+    "accessibility": "Accessible name, keyboard operation, visible focus, status announcement where applicable",
+    "runtime_enabled": false
+  },
+  {
+    "id": "WorkspaceSwitcher",
+    "screens": [
+      "UX01",
+      "UX02",
+      "UX03",
+      "UX04",
+      "UX05",
+      "UX06",
+      "UX07",
+      "UX08",
+      "UX09",
+      "UX11",
+      "UX12",
+      "UX14",
+      "UX15",
+      "UX16",
+      "UX17"
+    ],
+    "boundary": "client",
+    "modules": [
+      "M02"
+    ],
+    "contract": "Confirm dirty changes; cancel old requests; server verify target",
+    "states": [
+      "loading",
+      "empty",
+      "error",
+      "disabled",
+      "focus",
+      "ready"
+    ],
+    "accessibility": "Accessible name, keyboard operation, visible focus, status announcement where applicable",
+    "runtime_enabled": false
+  },
+  {
+    "id": "CapabilityGate",
+    "screens": [
+      "UX02",
+      "UX03",
+      "UX04",
+      "UX05",
+      "UX06",
+      "UX07",
+      "UX08",
+      "UX09",
+      "UX11",
+      "UX12",
+      "UX14",
+      "UX15",
+      "UX16",
+      "UX17"
+    ],
+    "boundary": "server + client",
+    "modules": [
+      "M03"
+    ],
+    "contract": "Deny unknown; UI hint only; never replace API auth",
+    "states": [
+      "loading",
+      "empty",
+      "error",
+      "disabled",
+      "focus",
+      "ready"
+    ],
+    "accessibility": "Accessible name, keyboard operation, visible focus, status announcement where applicable",
+    "runtime_enabled": false
+  },
+  {
+    "id": "OnboardingForm",
+    "screens": [
+      "UX01"
+    ],
+    "boundary": "client",
+    "modules": [
+      "M01",
+      "M02"
+    ],
+    "contract": "Invitation token never persisted; validate bootstrap",
+    "states": [
+      "loading",
+      "empty",
+      "error",
+      "disabled",
+      "focus",
+      "ready"
+    ],
+    "accessibility": "Accessible name, keyboard operation, visible focus, status announcement where applicable",
+    "runtime_enabled": false
+  },
+  {
+    "id": "DashboardMetrics",
+    "screens": [
+      "UX02"
+    ],
+    "boundary": "server",
+    "modules": [
+      "M05"
+    ],
+    "contract": "Only authorized aggregates; no fabricated zero",
+    "states": [
+      "loading",
+      "empty",
+      "error",
+      "disabled",
+      "focus",
+      "ready"
+    ],
+    "accessibility": "Accessible name, keyboard operation, visible focus, status announcement where applicable",
+    "runtime_enabled": false
+  },
+  {
+    "id": "PropertyTable",
+    "screens": [
+      "UX03"
+    ],
+    "boundary": "client",
+    "modules": [
+      "M04"
+    ],
+    "contract": "Cursor paging; safe columns; no foreign totals",
+    "states": [
+      "loading",
+      "empty",
+      "error",
+      "disabled",
+      "focus",
+      "ready"
+    ],
+    "accessibility": "Accessible name, keyboard operation, visible focus, status announcement where applicable",
+    "runtime_enabled": false
+  },
+  {
+    "id": "PropertyWizard",
+    "screens": [
+      "UX04"
+    ],
+    "boundary": "client",
+    "modules": [
+      "M04"
+    ],
+    "contract": "Draft creation then independently authorized steps",
+    "states": [
+      "loading",
+      "empty",
+      "error",
+      "disabled",
+      "focus",
+      "ready"
+    ],
+    "accessibility": "Accessible name, keyboard operation, visible focus, status announcement where applicable",
+    "runtime_enabled": false
+  },
+  {
+    "id": "PropertyTabs",
+    "screens": [
+      "UX05"
+    ],
+    "boundary": "client",
+    "modules": [
+      "M05"
+    ],
+    "contract": "Per-tab read capability; no hidden fetched data",
+    "states": [
+      "loading",
+      "empty",
+      "error",
+      "disabled",
+      "focus",
+      "ready"
+    ],
+    "accessibility": "Accessible name, keyboard operation, visible focus, status announcement where applicable",
+    "runtime_enabled": false
+  },
+  {
+    "id": "BuildingEditor",
+    "screens": [
+      "UX05"
+    ],
+    "boundary": "client",
+    "modules": [
+      "M07"
+    ],
+    "contract": "Versioned save/archive; preserve decimal text",
+    "states": [
+      "loading",
+      "empty",
+      "error",
+      "disabled",
+      "focus",
+      "ready"
+    ],
+    "accessibility": "Accessible name, keyboard operation, visible focus, status announcement where applicable",
+    "runtime_enabled": false
+  },
+  {
+    "id": "InterestEditor",
+    "screens": [
+      "UX05"
+    ],
+    "boundary": "client",
+    "modules": [
+      "M04"
+    ],
+    "contract": "Restricted party data; ownership claims not official",
+    "states": [
+      "loading",
+      "empty",
+      "error",
+      "disabled",
+      "focus",
+      "ready"
+    ],
+    "accessibility": "Accessible name, keyboard operation, visible focus, status announcement where applicable",
+    "runtime_enabled": false
+  },
+  {
+    "id": "DocumentCenter",
+    "screens": [
+      "UX06",
+      "UX15"
+    ],
+    "boundary": "client",
+    "modules": [
+      "M06"
+    ],
+    "contract": "Quarantine status; no original preview until clean and authorized",
+    "states": [
+      "loading",
+      "empty",
+      "error",
+      "disabled",
+      "focus",
+      "ready"
+    ],
+    "accessibility": "Accessible name, keyboard operation, visible focus, status announcement where applicable",
+    "runtime_enabled": false
+  },
+  {
+    "id": "ParcelMap",
+    "screens": [
+      "UX03",
+      "UX07",
+      "UX15"
+    ],
+    "boundary": "client lazy",
+    "modules": [
+      "M08"
+    ],
+    "contract": "WGS84; keyboard alternative; private coordinates not sent to telemetry",
+    "states": [
+      "loading",
+      "empty",
+      "error",
+      "disabled",
+      "focus",
+      "ready"
+    ],
+    "accessibility": "Accessible name, keyboard operation, visible focus, status announcement where applicable",
+    "runtime_enabled": false
+  },
+  {
+    "id": "GeometryEditor",
+    "screens": [
+      "UX07",
+      "UX15",
+      "UX04"
+    ],
+    "boundary": "client lazy",
+    "modules": [
+      "M08"
+    ],
+    "contract": "Explicit save; server topology validation; initial write blocked",
+    "states": [
+      "loading",
+      "empty",
+      "error",
+      "disabled",
+      "focus",
+      "ready"
+    ],
+    "accessibility": "Accessible name, keyboard operation, visible focus, status announcement where applicable",
+    "runtime_enabled": false
+  },
+  {
+    "id": "POIEditor",
+    "screens": [
+      "UX07",
+      "UX15"
+    ],
+    "boundary": "client",
+    "modules": [
+      "M08"
+    ],
+    "contract": "Visibility default private; scoped search",
+    "states": [
+      "loading",
+      "empty",
+      "error",
+      "disabled",
+      "focus",
+      "ready"
+    ],
+    "accessibility": "Accessible name, keyboard operation, visible focus, status announcement where applicable",
+    "runtime_enabled": false
+  },
+  {
+    "id": "TaxLedger",
+    "screens": [
+      "UX08"
+    ],
+    "boundary": "client",
+    "modules": [
+      "M10"
+    ],
+    "contract": "Separate recorder/approver; accepted ledger only",
+    "states": [
+      "loading",
+      "empty",
+      "error",
+      "disabled",
+      "focus",
+      "ready"
+    ],
+    "accessibility": "Accessible name, keyboard operation, visible focus, status announcement where applicable",
+    "runtime_enabled": false
+  },
+  {
+    "id": "ShareBuilder",
+    "screens": [
+      "UX09"
+    ],
+    "boundary": "client",
+    "modules": [
+      "M11"
+    ],
+    "contract": "Allowlisted fields; server preview; disabled publication",
+    "states": [
+      "loading",
+      "empty",
+      "error",
+      "disabled",
+      "focus",
+      "ready"
+    ],
+    "accessibility": "Accessible name, keyboard operation, visible focus, status announcement where applicable",
+    "runtime_enabled": false
+  },
+  {
+    "id": "PublicProjection",
+    "screens": [
+      "UX10"
+    ],
+    "boundary": "server",
+    "modules": [
+      "M11"
+    ],
+    "contract": "No private shell; no-store; disabled until broker",
+    "states": [
+      "loading",
+      "empty",
+      "error",
+      "disabled",
+      "focus",
+      "ready"
+    ],
+    "accessibility": "Accessible name, keyboard operation, visible focus, status announcement where applicable",
+    "runtime_enabled": false
+  },
+  {
+    "id": "ExportStatus",
+    "screens": [
+      "UX09",
+      "UX16"
+    ],
+    "boundary": "client",
+    "modules": [
+      "M12"
+    ],
+    "contract": "Bounded polling; stop on terminal or tenant change",
+    "states": [
+      "loading",
+      "empty",
+      "error",
+      "disabled",
+      "focus",
+      "ready"
+    ],
+    "accessibility": "Accessible name, keyboard operation, visible focus, status announcement where applicable",
+    "runtime_enabled": false
+  },
+  {
+    "id": "MemberRoleEditor",
+    "screens": [
+      "UX11"
+    ],
+    "boundary": "client",
+    "modules": [
+      "M02",
+      "M03"
+    ],
+    "contract": "Role ceiling and revocation; server enforced",
+    "states": [
+      "loading",
+      "empty",
+      "error",
+      "disabled",
+      "focus",
+      "ready"
+    ],
+    "accessibility": "Accessible name, keyboard operation, visible focus, status announcement where applicable",
+    "runtime_enabled": false
+  },
+  {
+    "id": "GovernancePanel",
+    "screens": [
+      "UX12"
+    ],
+    "boundary": "client",
+    "modules": [
+      "M14"
+    ],
+    "contract": "Separate purposes; default deny; withdrawal status",
+    "states": [
+      "loading",
+      "empty",
+      "error",
+      "disabled",
+      "focus",
+      "ready"
+    ],
+    "accessibility": "Accessible name, keyboard operation, visible focus, status announcement where applicable",
+    "runtime_enabled": false
+  },
+  {
+    "id": "AuditTable",
+    "screens": [
+      "UX12"
+    ],
+    "boundary": "server + client",
+    "modules": [
+      "M15"
+    ],
+    "contract": "Safe events only; no raw sensitive metadata",
+    "states": [
+      "loading",
+      "empty",
+      "error",
+      "disabled",
+      "focus",
+      "ready"
+    ],
+    "accessibility": "Accessible name, keyboard operation, visible focus, status announcement where applicable",
+    "runtime_enabled": false
+  },
+  {
+    "id": "MarketingLanding",
+    "screens": [
+      "UX13"
+    ],
+    "boundary": "server static",
+    "modules": [
+      "M17"
+    ],
+    "contract": "No private data or official claims",
+    "states": [
+      "loading",
+      "empty",
+      "error",
+      "disabled",
+      "focus",
+      "ready"
+    ],
+    "accessibility": "Accessible name, keyboard operation, visible focus, status announcement where applicable",
+    "runtime_enabled": false
+  },
+  {
+    "id": "DirectoryLookup",
+    "screens": [
+      "UX14",
+      "UX07"
+    ],
+    "boundary": "client",
+    "modules": [
+      "M09"
+    ],
+    "contract": "Versioned sourced locations; no official claims",
+    "states": [
+      "loading",
+      "empty",
+      "error",
+      "disabled",
+      "focus",
+      "ready"
+    ],
+    "accessibility": "Accessible name, keyboard operation, visible focus, status announcement where applicable",
+    "runtime_enabled": false
+  },
+  {
+    "id": "FieldSurvey",
+    "screens": [
+      "UX15"
+    ],
+    "boundary": "client",
+    "modules": [
+      "M08",
+      "M06"
+    ],
+    "contract": "Explicit geolocation consent; online only",
+    "states": [
+      "loading",
+      "empty",
+      "error",
+      "disabled",
+      "focus",
+      "ready"
+    ],
+    "accessibility": "Accessible name, keyboard operation, visible focus, status announcement where applicable",
+    "runtime_enabled": false
+  },
+  {
+    "id": "PriceObservationForm",
+    "screens": [
+      "UX17"
+    ],
+    "boundary": "client",
+    "modules": [
+      "M13"
+    ],
+    "contract": "P1; declared price not appraisal",
+    "states": [
+      "loading",
+      "empty",
+      "error",
+      "disabled",
+      "focus",
+      "ready"
+    ],
+    "accessibility": "Accessible name, keyboard operation, visible focus, status announcement where applicable",
+    "runtime_enabled": false
+  },
+  {
+    "id": "ErrorBoundary",
+    "screens": [
+      "UX01",
+      "UX02",
+      "UX03",
+      "UX04",
+      "UX05",
+      "UX06",
+      "UX07",
+      "UX08",
+      "UX09",
+      "UX10",
+      "UX11",
+      "UX12",
+      "UX13",
+      "UX14",
+      "UX15",
+      "UX16",
+      "UX17"
+    ],
+    "boundary": "server + client",
+    "modules": [
+      "M05"
+    ],
+    "contract": "Safe error codes; focus recovery; no sensitive details",
+    "states": [
+      "loading",
+      "empty",
+      "error",
+      "disabled",
+      "focus",
+      "ready"
+    ],
+    "accessibility": "Accessible name, keyboard operation, visible focus, status announcement where applicable",
+    "runtime_enabled": false
+  }
+]

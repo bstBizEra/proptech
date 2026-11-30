@@ -1,0 +1,12 @@
+UI-19 / UX16 — schematic only
+DESKTOP 1440
++---------------- header ----------------+
+| rail if tenant | Export job state and metadata | Approved disclosure summary |
++----------------------------------------+
+TABLET 1024
+[compact navigation] [main] [secondary drawer]
+MOBILE 390
+[header]
+[Export job state and metadata]
+[Approved disclosure summary]
+[accessible actions]

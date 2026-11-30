@@ -1,0 +1,1948 @@
+{
+  "package": "BPP-UI-001 v1.0.0-rc.7",
+  "repository": "bstBizEra/proptech",
+  "ref": "origin/main",
+  "commit": "5199fb448c2f6ae4d1a25217cd03853828445d19",
+  "contract": "contracts/openapi/openapi.json v0.11.0",
+  "aligned": "2026-12-01",
+  "relations": {
+    "EXACT": "Same method and path once the /api prefix and parameter names are removed.",
+    "RENAMED": "Same intent on a differently named resource or path. Fields were not compared.",
+    "PARTIAL": "The repository covers part of the intent.",
+    "CONFLICTS": "The repository does it under a different model or authority.",
+    "MISSING": "Nothing on main."
+  },
+  "summary": {
+    "screens": {
+      "PARTLY": 4,
+      "MISSING": 6,
+      "PANEL": 3,
+      "CONFLICTS": 3,
+      "BUILT": 1
+    },
+    "operations": {
+      "EXACT": 1,
+      "RENAMED": 14,
+      "PARTIAL": 9,
+      "CONFLICTS": 7,
+      "MISSING": 47
+    },
+    "repository_operations": 90,
+    "repository_operations_not_paired": 58
+  },
+  "screens": [
+    {
+      "screen_id": "UX01",
+      "status": "PARTLY",
+      "routes": [
+        "/auth/login",
+        "/profile"
+      ],
+      "files": [
+        "apps/web/app/auth/login/route.ts",
+        "apps/web/app/profile/page.tsx"
+      ],
+      "decisions": [
+        "F-1"
+      ]
+    },
+    {
+      "screen_id": "UX02",
+      "status": "MISSING",
+      "routes": [],
+      "files": [],
+      "decisions": [
+        "U-11"
+      ]
+    },
+    {
+      "screen_id": "UX03",
+      "status": "PARTLY",
+      "routes": [
+        "/assets"
+      ],
+      "files": [
+        "apps/web/app/assets/page.tsx"
+      ],
+      "decisions": [
+        "F-11"
+      ]
+    },
+    {
+      "screen_id": "UX04",
+      "status": "PARTLY",
+      "routes": [
+        "/assets/new"
+      ],
+      "files": [
+        "apps/web/app/assets/new/page.tsx"
+      ],
+      "decisions": [
+        "F-11"
+      ]
+    },
+    {
+      "screen_id": "UX05",
+      "status": "PARTLY",
+      "routes": [
+        "/assets/{id}"
+      ],
+      "files": [
+        "apps/web/app/assets/[id]/page.tsx"
+      ],
+      "decisions": [
+        "F-11"
+      ]
+    },
+    {
+      "screen_id": "UX06",
+      "status": "PANEL",
+      "routes": [
+        "/assets/{id}"
+      ],
+      "files": [
+        "apps/web/app/assets/[id]/page.tsx",
+        "apps/web/components/DocumentsPanel.tsx"
+      ],
+      "decisions": [
+        "D-5"
+      ]
+    },
+    {
+      "screen_id": "UX07",
+      "status": "PANEL",
+      "routes": [
+        "/locate"
+      ],
+      "files": [
+        "apps/web/app/locate/page.tsx",
+        "apps/web/components/LocationPicker.tsx"
+      ],
+      "decisions": [
+        "U-11"
+      ]
+    },
+    {
+      "screen_id": "UX08",
+      "status": "MISSING",
+      "routes": [],
+      "files": [],
+      "decisions": [
+        "U-11"
+      ]
+    },
+    {
+      "screen_id": "UX09",
+      "status": "MISSING",
+      "routes": [],
+      "files": [],
+      "decisions": [
+        "U-11",
+        "FE-D06"
+      ]
+    },
+    {
+      "screen_id": "UX10",
+      "status": "MISSING",
+      "routes": [],
+      "files": [],
+      "decisions": [
+        "FE-D06"
+      ]
+    },
+    {
+      "screen_id": "UX11",
+      "status": "CONFLICTS",
+      "routes": [
+        "/organizations/{id}"
+      ],
+      "files": [
+        "apps/web/app/organizations/[id]/page.tsx",
+        "apps/web/components/AdminStaffRoles.tsx"
+      ],
+      "decisions": [
+        "F-1",
+        "F-6"
+      ]
+    },
+    {
+      "screen_id": "UX12",
+      "status": "MISSING",
+      "routes": [],
+      "files": [],
+      "decisions": [
+        "U-11"
+      ]
+    },
+    {
+      "screen_id": "UX13",
+      "status": "BUILT",
+      "routes": [
+        "/",
+        "/services",
+        "/about",
+        "/projects",
+        "/contact"
+      ],
+      "files": [
+        "apps/web/app/page.tsx",
+        "apps/web/app/services/page.tsx",
+        "apps/web/app/about/page.tsx",
+        "apps/web/app/projects/page.tsx",
+        "apps/web/app/contact/page.tsx"
+      ],
+      "decisions": []
+    },
+    {
+      "screen_id": "UX14",
+      "status": "PANEL",
+      "routes": [
+        "/admin"
+      ],
+      "files": [
+        "apps/web/app/admin/page.tsx",
+        "apps/web/components/AdminReferenceData.tsx"
+      ],
+      "decisions": [
+        "U-11"
+      ]
+    },
+    {
+      "screen_id": "UX15",
+      "status": "CONFLICTS",
+      "routes": [],
+      "files": [
+        "apps/mobile/src/property/NewAssetScreen.tsx"
+      ],
+      "decisions": [
+        "U-10"
+      ]
+    },
+    {
+      "screen_id": "UX16",
+      "status": "MISSING",
+      "routes": [],
+      "files": [],
+      "decisions": [
+        "FE-D16",
+        "U-11"
+      ]
+    },
+    {
+      "screen_id": "UX17",
+      "status": "CONFLICTS",
+      "routes": [
+        "/valuer/market"
+      ],
+      "files": [
+        "apps/web/app/valuer/market/page.tsx"
+      ],
+      "decisions": [
+        "F-18"
+      ]
+    }
+  ],
+  "operations": [
+    {
+      "operation_id": "SDD_01",
+      "method": "GET",
+      "path": "/v1/me/workspaces",
+      "screen_ids": [
+        "UX01"
+      ],
+      "disposition": "candidate",
+      "relation": "PARTIAL",
+      "operations": [
+        {
+          "method": "GET",
+          "path": "/api/v1/me",
+          "operation_id": "get_me_api_v1_me_get"
+        }
+      ],
+      "decisions": [
+        "F-1"
+      ],
+      "note": "Caller and roles only; no workspace list (ADR-0002)."
+    },
+    {
+      "operation_id": "SDD_02",
+      "method": "POST",
+      "path": "/v1/workspaces",
+      "screen_ids": [
+        "UX01"
+      ],
+      "disposition": "candidate",
+      "relation": "CONFLICTS",
+      "operations": [
+        {
+          "method": "POST",
+          "path": "/api/v1/organizations",
+          "operation_id": "create_organization_api_v1_organizations_post"
+        }
+      ],
+      "decisions": [
+        "F-1"
+      ],
+      "note": "Organizations are parties, not tenants."
+    },
+    {
+      "operation_id": "SDD_03",
+      "method": "POST",
+      "path": "/v1/workspaces/{id}/invitations",
+      "screen_ids": [
+        "UX11"
+      ],
+      "disposition": "candidate",
+      "relation": "RENAMED",
+      "operations": [
+        {
+          "method": "POST",
+          "path": "/api/v1/organizations/{org_id}/invitations",
+          "operation_id": "create_invitation_api_v1_organizations__org_id__invitations_post"
+        }
+      ],
+      "decisions": [
+        "F-1",
+        "F-2"
+      ],
+      "note": "Invites into an organization."
+    },
+    {
+      "operation_id": "SDD_04",
+      "method": "GET",
+      "path": "/v1/properties",
+      "screen_ids": [
+        "UX03"
+      ],
+      "disposition": "candidate",
+      "relation": "RENAMED",
+      "operations": [
+        {
+          "method": "GET",
+          "path": "/api/v1/assets",
+          "operation_id": "list_assets_api_v1_assets_get"
+        }
+      ],
+      "decisions": [
+        "F-2",
+        "F-11"
+      ],
+      "note": ""
+    },
+    {
+      "operation_id": "SDD_05",
+      "method": "POST",
+      "path": "/v1/properties",
+      "screen_ids": [
+        "UX04"
+      ],
+      "disposition": "candidate",
+      "relation": "RENAMED",
+      "operations": [
+        {
+          "method": "POST",
+          "path": "/api/v1/assets",
+          "operation_id": "create_asset_api_v1_assets_post"
+        }
+      ],
+      "decisions": [
+        "F-2",
+        "F-11"
+      ],
+      "note": ""
+    },
+    {
+      "operation_id": "SDD_06",
+      "method": "GET",
+      "path": "/v1/properties/{id}",
+      "screen_ids": [
+        "UX05",
+        "UX15"
+      ],
+      "disposition": "candidate",
+      "relation": "RENAMED",
+      "operations": [
+        {
+          "method": "GET",
+          "path": "/api/v1/assets/{asset_id}",
+          "operation_id": "get_asset_api_v1_assets__asset_id__get"
+        }
+      ],
+      "decisions": [
+        "F-2",
+        "F-11"
+      ],
+      "note": ""
+    },
+    {
+      "operation_id": "SDD_07",
+      "method": "PATCH",
+      "path": "/v1/properties/{id}",
+      "screen_ids": [
+        "UX04",
+        "UX05",
+        "UX15"
+      ],
+      "disposition": "candidate",
+      "relation": "RENAMED",
+      "operations": [
+        {
+          "method": "PATCH",
+          "path": "/api/v1/assets/{asset_id}",
+          "operation_id": "update_asset_api_v1_assets__asset_id__patch"
+        }
+      ],
+      "decisions": [
+        "F-2",
+        "F-11"
+      ],
+      "note": "If-Match; stale version is 412, not 409."
+    },
+    {
+      "operation_id": "SDD_08",
+      "method": "POST",
+      "path": "/v1/properties/{id}/archive",
+      "screen_ids": [
+        "UX05"
+      ],
+      "disposition": "candidate",
+      "relation": "RENAMED",
+      "operations": [
+        {
+          "method": "POST",
+          "path": "/api/v1/assets/{asset_id}/archive",
+          "operation_id": "archive_asset_api_v1_assets__asset_id__archive_post"
+        }
+      ],
+      "decisions": [
+        "F-2",
+        "F-11"
+      ],
+      "note": "Main also has restore."
+    },
+    {
+      "operation_id": "SDD_09",
+      "method": "POST",
+      "path": "/v1/properties/{id}/buildings",
+      "screen_ids": [
+        "UX05"
+      ],
+      "disposition": "candidate",
+      "relation": "RENAMED",
+      "operations": [
+        {
+          "method": "POST",
+          "path": "/api/v1/assets/{asset_id}/buildings",
+          "operation_id": "add_building_api_v1_assets__asset_id__buildings_post"
+        }
+      ],
+      "decisions": [
+        "F-2",
+        "F-11"
+      ],
+      "note": ""
+    },
+    {
+      "operation_id": "GAP_18",
+      "method": "GET",
+      "path": "/v1/properties/{id}/buildings",
+      "screen_ids": [
+        "UX05"
+      ],
+      "disposition": "candidate",
+      "relation": "RENAMED",
+      "operations": [
+        {
+          "method": "GET",
+          "path": "/api/v1/assets/{asset_id}/buildings",
+          "operation_id": "list_buildings_api_v1_assets__asset_id__buildings_get"
+        }
+      ],
+      "decisions": [
+        "F-2",
+        "F-11"
+      ],
+      "note": ""
+    },
+    {
+      "operation_id": "SDD_10",
+      "method": "PUT",
+      "path": "/v1/properties/{id}/geometry",
+      "screen_ids": [
+        "UX04",
+        "UX07",
+        "UX15"
+      ],
+      "disposition": "blocked_pending_contract",
+      "relation": "MISSING",
+      "operations": [],
+      "decisions": [
+        "U-11"
+      ],
+      "note": "Point location only; no polygon geometry."
+    },
+    {
+      "operation_id": "GAP_21",
+      "method": "GET",
+      "path": "/v1/properties/{id}/geometry",
+      "screen_ids": [
+        "UX05",
+        "UX07",
+        "UX15"
+      ],
+      "disposition": "candidate",
+      "relation": "MISSING",
+      "operations": [],
+      "decisions": [
+        "U-11"
+      ],
+      "note": "Point location only; no polygon geometry."
+    },
+    {
+      "operation_id": "SDD_11",
+      "method": "GET",
+      "path": "/v1/admin-units",
+      "screen_ids": [
+        "UX07",
+        "UX14"
+      ],
+      "disposition": "candidate",
+      "relation": "RENAMED",
+      "operations": [
+        {
+          "method": "GET",
+          "path": "/api/v1/reference/provinces",
+          "operation_id": "list_provinces_api_v1_reference_provinces_get"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/reference/provinces/{province_id}/districts",
+          "operation_id": "list_districts_api_v1_reference_provinces__province_id__districts_get"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/reference/districts/{district_id}/villages",
+          "operation_id": "list_villages_api_v1_reference_districts__district_id__villages_get"
+        }
+      ],
+      "decisions": [
+        "F-2"
+      ],
+      "note": "One call per level."
+    },
+    {
+      "operation_id": "SDD_12",
+      "method": "GET",
+      "path": "/v1/offices",
+      "screen_ids": [
+        "UX07",
+        "UX14"
+      ],
+      "disposition": "candidate",
+      "relation": "MISSING",
+      "operations": [],
+      "decisions": [
+        "U-11"
+      ],
+      "note": "No offices."
+    },
+    {
+      "operation_id": "SDD_13",
+      "method": "GET",
+      "path": "/v1/pois",
+      "screen_ids": [
+        "UX07",
+        "UX15"
+      ],
+      "disposition": "candidate",
+      "relation": "PARTIAL",
+      "operations": [
+        {
+          "method": "GET",
+          "path": "/api/v1/reference/poi-proximity",
+          "operation_id": "poi_proximity_api_v1_reference_poi_proximity_get"
+        }
+      ],
+      "decisions": [
+        "U-11"
+      ],
+      "note": "Proximity query only; no POI list."
+    },
+    {
+      "operation_id": "SDD_14",
+      "method": "POST",
+      "path": "/v1/pois",
+      "screen_ids": [
+        "UX07",
+        "UX15"
+      ],
+      "disposition": "candidate",
+      "relation": "MISSING",
+      "operations": [],
+      "decisions": [
+        "U-11"
+      ],
+      "note": ""
+    },
+    {
+      "operation_id": "SDD_15",
+      "method": "POST",
+      "path": "/v1/properties/{id}/documents",
+      "screen_ids": [
+        "UX04",
+        "UX06",
+        "UX15"
+      ],
+      "disposition": "blocked_pending_contract",
+      "relation": "RENAMED",
+      "operations": [
+        {
+          "method": "POST",
+          "path": "/api/v1/documents",
+          "operation_id": "upload_document_api_v1_documents_post"
+        }
+      ],
+      "decisions": [
+        "F-2",
+        "D-5"
+      ],
+      "note": "Single-request upload; scan state PENDING/CLEAN/INFECTED."
+    },
+    {
+      "operation_id": "GAP_16",
+      "method": "GET",
+      "path": "/v1/properties/{id}/documents",
+      "screen_ids": [
+        "UX06"
+      ],
+      "disposition": "candidate",
+      "relation": "RENAMED",
+      "operations": [
+        {
+          "method": "GET",
+          "path": "/api/v1/documents",
+          "operation_id": "list_documents_api_v1_documents_get"
+        }
+      ],
+      "decisions": [
+        "F-2",
+        "D-5"
+      ],
+      "note": ""
+    },
+    {
+      "operation_id": "SDD_16",
+      "method": "POST",
+      "path": "/v1/documents/{id}/versions",
+      "screen_ids": [
+        "UX06",
+        "UX15"
+      ],
+      "disposition": "blocked_pending_contract",
+      "relation": "MISSING",
+      "operations": [],
+      "decisions": [
+        "F-7"
+      ],
+      "note": "No document versions."
+    },
+    {
+      "operation_id": "SDD_17",
+      "method": "GET",
+      "path": "/v1/documents/{id}/versions/{version}/download",
+      "screen_ids": [
+        "UX06"
+      ],
+      "disposition": "blocked_pending_contract",
+      "relation": "RENAMED",
+      "operations": [
+        {
+          "method": "POST",
+          "path": "/api/v1/documents/{document_id}/url",
+          "operation_id": "document_url_api_v1_documents__document_id__url_post"
+        }
+      ],
+      "decisions": [
+        "F-2",
+        "D-5"
+      ],
+      "note": "POST returns a short-lived URL."
+    },
+    {
+      "operation_id": "SDD_18",
+      "method": "POST",
+      "path": "/v1/documents/{id}/fields/review",
+      "screen_ids": [
+        "UX06"
+      ],
+      "disposition": "candidate",
+      "relation": "CONFLICTS",
+      "operations": [
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/titles/{title_id}/verification",
+          "operation_id": "verify_field_api_v1_admin_titles__title_id__verification_post"
+        }
+      ],
+      "decisions": [
+        "F-6"
+      ],
+      "note": "Staff verify title fields; not a workspace action."
+    },
+    {
+      "operation_id": "SDD_19",
+      "method": "GET",
+      "path": "/v1/properties/{id}/tax-obligations",
+      "screen_ids": [
+        "UX08"
+      ],
+      "disposition": "candidate",
+      "relation": "MISSING",
+      "operations": [],
+      "decisions": [
+        "U-11"
+      ],
+      "note": "No tax."
+    },
+    {
+      "operation_id": "SDD_20",
+      "method": "POST",
+      "path": "/v1/properties/{id}/tax-obligations",
+      "screen_ids": [
+        "UX08"
+      ],
+      "disposition": "candidate",
+      "relation": "MISSING",
+      "operations": [],
+      "decisions": [
+        "U-11"
+      ],
+      "note": "No tax."
+    },
+    {
+      "operation_id": "SDD_21",
+      "method": "POST",
+      "path": "/v1/tax-obligations/{id}/entries",
+      "screen_ids": [
+        "UX08"
+      ],
+      "disposition": "candidate",
+      "relation": "MISSING",
+      "operations": [],
+      "decisions": [
+        "U-11"
+      ],
+      "note": "No tax."
+    },
+    {
+      "operation_id": "GAP_26",
+      "method": "GET",
+      "path": "/v1/tax-obligations/{id}/entries",
+      "screen_ids": [
+        "UX08"
+      ],
+      "disposition": "candidate",
+      "relation": "MISSING",
+      "operations": [],
+      "decisions": [
+        "U-11"
+      ],
+      "note": "No tax."
+    },
+    {
+      "operation_id": "SDD_22",
+      "method": "POST",
+      "path": "/v1/tax-entries/{id}/accept",
+      "screen_ids": [
+        "UX08"
+      ],
+      "disposition": "candidate",
+      "relation": "MISSING",
+      "operations": [],
+      "decisions": [
+        "U-11"
+      ],
+      "note": "No tax."
+    },
+    {
+      "operation_id": "SDD_23",
+      "method": "POST",
+      "path": "/v1/properties/{id}/shares",
+      "screen_ids": [
+        "UX09"
+      ],
+      "disposition": "candidate",
+      "relation": "MISSING",
+      "operations": [],
+      "decisions": [
+        "U-11",
+        "FE-D06"
+      ],
+      "note": "No sharing."
+    },
+    {
+      "operation_id": "GAP_30",
+      "method": "GET",
+      "path": "/v1/properties/{id}/shares",
+      "screen_ids": [
+        "UX09"
+      ],
+      "disposition": "candidate",
+      "relation": "MISSING",
+      "operations": [],
+      "decisions": [
+        "U-11",
+        "FE-D06"
+      ],
+      "note": "No sharing."
+    },
+    {
+      "operation_id": "SDD_24",
+      "method": "POST",
+      "path": "/v1/shares/{id}/publish",
+      "screen_ids": [
+        "UX09"
+      ],
+      "disposition": "blocked_pending_contract",
+      "relation": "MISSING",
+      "operations": [],
+      "decisions": [
+        "U-11",
+        "FE-D06"
+      ],
+      "note": "No sharing."
+    },
+    {
+      "operation_id": "SDD_25",
+      "method": "POST",
+      "path": "/v1/shares/{id}/revoke",
+      "screen_ids": [
+        "UX09"
+      ],
+      "disposition": "candidate",
+      "relation": "MISSING",
+      "operations": [],
+      "decisions": [
+        "U-11",
+        "FE-D06"
+      ],
+      "note": "No sharing."
+    },
+    {
+      "operation_id": "SDD_26",
+      "method": "GET",
+      "path": "/v1/public/shares/{token}",
+      "screen_ids": [
+        "UX10"
+      ],
+      "disposition": "blocked_pending_contract",
+      "relation": "MISSING",
+      "operations": [],
+      "decisions": [
+        "U-11",
+        "FE-D06"
+      ],
+      "note": "No public profile."
+    },
+    {
+      "operation_id": "SDD_27",
+      "method": "POST",
+      "path": "/v1/shares/{id}/exports",
+      "screen_ids": [
+        "UX09"
+      ],
+      "disposition": "blocked_pending_contract",
+      "relation": "MISSING",
+      "operations": [],
+      "decisions": [
+        "U-11",
+        "FE-D16"
+      ],
+      "note": "No exports."
+    },
+    {
+      "operation_id": "SDD_28",
+      "method": "GET",
+      "path": "/v1/exports/{id}",
+      "screen_ids": [
+        "UX09",
+        "UX16"
+      ],
+      "disposition": "candidate",
+      "relation": "MISSING",
+      "operations": [],
+      "decisions": [
+        "U-11",
+        "FE-D16"
+      ],
+      "note": "No exports."
+    },
+    {
+      "operation_id": "SDD_29",
+      "method": "POST",
+      "path": "/v1/properties/{id}/price-observations",
+      "screen_ids": [
+        "UX17"
+      ],
+      "disposition": "candidate",
+      "relation": "CONFLICTS",
+      "operations": [
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/price-observations",
+          "operation_id": "record_observation_api_v1_admin_price_observations_post"
+        }
+      ],
+      "decisions": [
+        "F-18"
+      ],
+      "note": "Staff-recorded market evidence, not owner observations."
+    },
+    {
+      "operation_id": "GAP_34",
+      "method": "GET",
+      "path": "/v1/properties/{id}/price-observations",
+      "screen_ids": [
+        "UX17"
+      ],
+      "disposition": "candidate",
+      "relation": "CONFLICTS",
+      "operations": [
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/price-observations",
+          "operation_id": "list_observations_api_v1_admin_price_observations_get"
+        }
+      ],
+      "decisions": [
+        "F-18"
+      ],
+      "note": "Staff-recorded market evidence."
+    },
+    {
+      "operation_id": "SDD_30",
+      "method": "POST",
+      "path": "/v1/governance/policies",
+      "screen_ids": [
+        "UX12"
+      ],
+      "disposition": "candidate",
+      "relation": "MISSING",
+      "operations": [],
+      "decisions": [
+        "U-11"
+      ],
+      "note": "No governance policies."
+    },
+    {
+      "operation_id": "GAP_36",
+      "method": "GET",
+      "path": "/v1/governance/policies",
+      "screen_ids": [
+        "UX12"
+      ],
+      "disposition": "candidate",
+      "relation": "MISSING",
+      "operations": [],
+      "decisions": [
+        "U-11"
+      ],
+      "note": "No governance policies."
+    },
+    {
+      "operation_id": "SDD_31",
+      "method": "POST",
+      "path": "/v1/governance/policies/{id}/approve",
+      "screen_ids": [
+        "UX12"
+      ],
+      "disposition": "candidate",
+      "relation": "MISSING",
+      "operations": [],
+      "decisions": [
+        "U-11"
+      ],
+      "note": "No governance policies."
+    },
+    {
+      "operation_id": "SDD_32",
+      "method": "POST",
+      "path": "/v1/governance/contributions",
+      "screen_ids": [
+        "UX12"
+      ],
+      "disposition": "blocked_pending_contract",
+      "relation": "MISSING",
+      "operations": [],
+      "decisions": [
+        "U-11"
+      ],
+      "note": "No contributions."
+    },
+    {
+      "operation_id": "GAP_37",
+      "method": "GET",
+      "path": "/v1/governance/contributions",
+      "screen_ids": [
+        "UX12"
+      ],
+      "disposition": "candidate",
+      "relation": "MISSING",
+      "operations": [],
+      "decisions": [
+        "U-11"
+      ],
+      "note": "No contributions."
+    },
+    {
+      "operation_id": "SDD_33",
+      "method": "POST",
+      "path": "/v1/governance/contributions/{id}/withdraw",
+      "screen_ids": [
+        "UX12"
+      ],
+      "disposition": "blocked_pending_contract",
+      "relation": "MISSING",
+      "operations": [],
+      "decisions": [
+        "U-11"
+      ],
+      "note": "No contributions."
+    },
+    {
+      "operation_id": "SDD_34",
+      "method": "GET",
+      "path": "/v1/audit-events",
+      "screen_ids": [
+        "UX12"
+      ],
+      "disposition": "candidate",
+      "relation": "PARTIAL",
+      "operations": [
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/decisions",
+          "operation_id": "admin_list_decisions_api_v1_admin_decisions_get"
+        }
+      ],
+      "decisions": [
+        "U-11"
+      ],
+      "note": "Verification decisions for one party only; audit events are written but no API reads them."
+    },
+    {
+      "operation_id": "GAP_01",
+      "method": "GET",
+      "path": "/v1/me/capabilities",
+      "screen_ids": [
+        "UX02"
+      ],
+      "disposition": "candidate",
+      "relation": "PARTIAL",
+      "operations": [
+        {
+          "method": "GET",
+          "path": "/api/v1/me",
+          "operation_id": "get_me_api_v1_me_get"
+        }
+      ],
+      "decisions": [
+        "F-6"
+      ],
+      "note": "Fixed roles, not capabilities."
+    },
+    {
+      "operation_id": "GAP_02",
+      "method": "POST",
+      "path": "/v1/invitations/accept",
+      "screen_ids": [
+        "UX01"
+      ],
+      "disposition": "candidate",
+      "relation": "EXACT",
+      "operations": [
+        {
+          "method": "POST",
+          "path": "/api/v1/invitations/accept",
+          "operation_id": "accept_invitation_api_v1_invitations_accept_post"
+        }
+      ],
+      "decisions": [
+        "F-2"
+      ],
+      "note": "Fields not compared."
+    },
+    {
+      "operation_id": "GAP_03",
+      "method": "GET",
+      "path": "/v1/workspaces/{id}/members",
+      "screen_ids": [
+        "UX11"
+      ],
+      "disposition": "candidate",
+      "relation": "PARTIAL",
+      "operations": [
+        {
+          "method": "GET",
+          "path": "/api/v1/organizations/{org_id}/representatives",
+          "operation_id": "list_representatives_api_v1_organizations__org_id__representatives_get"
+        }
+      ],
+      "decisions": [
+        "F-1"
+      ],
+      "note": "Representatives of an organization."
+    },
+    {
+      "operation_id": "GAP_04",
+      "method": "POST",
+      "path": "/v1/memberships/{id}/revoke",
+      "screen_ids": [
+        "UX11"
+      ],
+      "disposition": "candidate",
+      "relation": "MISSING",
+      "operations": [],
+      "decisions": [
+        "F-1"
+      ],
+      "note": "No membership revoke; invitations can be revoked."
+    },
+    {
+      "operation_id": "GAP_05",
+      "method": "GET",
+      "path": "/v1/roles",
+      "screen_ids": [
+        "UX11"
+      ],
+      "disposition": "candidate",
+      "relation": "MISSING",
+      "operations": [],
+      "decisions": [
+        "F-6"
+      ],
+      "note": "Fixed roles."
+    },
+    {
+      "operation_id": "GAP_06",
+      "method": "POST",
+      "path": "/v1/roles",
+      "screen_ids": [
+        "UX11"
+      ],
+      "disposition": "candidate",
+      "relation": "MISSING",
+      "operations": [],
+      "decisions": [
+        "F-6"
+      ],
+      "note": "Fixed roles."
+    },
+    {
+      "operation_id": "GAP_07",
+      "method": "PUT",
+      "path": "/v1/roles/{id}/permissions",
+      "screen_ids": [
+        "UX11"
+      ],
+      "disposition": "candidate",
+      "relation": "MISSING",
+      "operations": [],
+      "decisions": [
+        "F-6"
+      ],
+      "note": "Fixed roles."
+    },
+    {
+      "operation_id": "GAP_08",
+      "method": "POST",
+      "path": "/v1/role-grants",
+      "screen_ids": [
+        "UX11"
+      ],
+      "disposition": "candidate",
+      "relation": "CONFLICTS",
+      "operations": [
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/staff-roles",
+          "operation_id": "propose_api_v1_admin_staff_roles_post"
+        }
+      ],
+      "decisions": [
+        "F-6"
+      ],
+      "note": "Staff grants with maker-checker."
+    },
+    {
+      "operation_id": "GAP_09",
+      "method": "POST",
+      "path": "/v1/role-grants/{id}/revoke",
+      "screen_ids": [
+        "UX11"
+      ],
+      "disposition": "candidate",
+      "relation": "CONFLICTS",
+      "operations": [
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/staff-roles/{grant_id}/revoke",
+          "operation_id": "revoke_api_v1_admin_staff_roles__grant_id__revoke_post"
+        }
+      ],
+      "decisions": [
+        "F-6"
+      ],
+      "note": "Staff grants."
+    },
+    {
+      "operation_id": "GAP_10",
+      "method": "POST",
+      "path": "/v1/properties/{id}/activate",
+      "screen_ids": [
+        "UX04",
+        "UX05"
+      ],
+      "disposition": "candidate",
+      "relation": "MISSING",
+      "operations": [],
+      "decisions": [
+        "F-11"
+      ],
+      "note": "No draft state; assets are created ACTIVE."
+    },
+    {
+      "operation_id": "GAP_11",
+      "method": "GET",
+      "path": "/v1/properties/{id}/interests",
+      "screen_ids": [
+        "UX05"
+      ],
+      "disposition": "candidate",
+      "relation": "PARTIAL",
+      "operations": [
+        {
+          "method": "GET",
+          "path": "/api/v1/asset-claims",
+          "operation_id": "list_my_requests_api_v1_asset_claims_get"
+        }
+      ],
+      "decisions": [
+        "F-2"
+      ],
+      "note": "Claims to link a party to an asset."
+    },
+    {
+      "operation_id": "GAP_12",
+      "method": "POST",
+      "path": "/v1/properties/{id}/interests",
+      "screen_ids": [
+        "UX05"
+      ],
+      "disposition": "candidate",
+      "relation": "PARTIAL",
+      "operations": [
+        {
+          "method": "POST",
+          "path": "/api/v1/asset-claims",
+          "operation_id": "request_link_api_v1_asset_claims_post"
+        }
+      ],
+      "decisions": [
+        "F-2"
+      ],
+      "note": "Claims to link a party to an asset."
+    },
+    {
+      "operation_id": "GAP_13",
+      "method": "POST",
+      "path": "/v1/registry/matches/{id}/review",
+      "screen_ids": [],
+      "disposition": "restricted_unmapped",
+      "relation": "PARTIAL",
+      "operations": [
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/asset-claims/{claim_id}/decision",
+          "operation_id": "decide_claim_api_v1_admin_asset_claims__claim_id__decision_post"
+        }
+      ],
+      "decisions": [
+        "F-2"
+      ],
+      "note": "Staff decide claims."
+    },
+    {
+      "operation_id": "GAP_14",
+      "method": "GET",
+      "path": "/v1/workspace/dashboard",
+      "screen_ids": [
+        "UX02"
+      ],
+      "disposition": "candidate",
+      "relation": "MISSING",
+      "operations": [],
+      "decisions": [
+        "U-11"
+      ],
+      "note": "No dashboard."
+    },
+    {
+      "operation_id": "GAP_15",
+      "method": "POST",
+      "path": "/v1/documents/{id}/versions/{version}/complete",
+      "screen_ids": [
+        "UX06",
+        "UX15"
+      ],
+      "disposition": "blocked_pending_contract",
+      "relation": "MISSING",
+      "operations": [],
+      "decisions": [
+        "F-7"
+      ],
+      "note": "Upload is one request."
+    },
+    {
+      "operation_id": "GAP_17",
+      "method": "GET",
+      "path": "/v1/documents/{id}/versions/{version}",
+      "screen_ids": [
+        "UX06",
+        "UX15"
+      ],
+      "disposition": "candidate",
+      "relation": "MISSING",
+      "operations": [],
+      "decisions": [
+        "F-7"
+      ],
+      "note": "No document versions."
+    },
+    {
+      "operation_id": "GAP_19",
+      "method": "PATCH",
+      "path": "/v1/buildings/{id}",
+      "screen_ids": [
+        "UX05"
+      ],
+      "disposition": "candidate",
+      "relation": "RENAMED",
+      "operations": [
+        {
+          "method": "PUT",
+          "path": "/api/v1/assets/{asset_id}/buildings/{building_id}",
+          "operation_id": "update_building_api_v1_assets__asset_id__buildings__building_id__put"
+        }
+      ],
+      "decisions": [
+        "F-2"
+      ],
+      "note": "PUT, not PATCH."
+    },
+    {
+      "operation_id": "GAP_20",
+      "method": "POST",
+      "path": "/v1/buildings/{id}/archive",
+      "screen_ids": [
+        "UX05"
+      ],
+      "disposition": "candidate",
+      "relation": "RENAMED",
+      "operations": [
+        {
+          "method": "POST",
+          "path": "/api/v1/assets/{asset_id}/buildings/{building_id}/remove",
+          "operation_id": "remove_building_api_v1_assets__asset_id__buildings__building_id__remove_post"
+        }
+      ],
+      "decisions": [
+        "F-2"
+      ],
+      "note": "Remove with a reason."
+    },
+    {
+      "operation_id": "GAP_22",
+      "method": "PATCH",
+      "path": "/v1/pois/{id}",
+      "screen_ids": [
+        "UX07",
+        "UX15"
+      ],
+      "disposition": "candidate",
+      "relation": "MISSING",
+      "operations": [],
+      "decisions": [
+        "U-11"
+      ],
+      "note": ""
+    },
+    {
+      "operation_id": "GAP_23",
+      "method": "POST",
+      "path": "/v1/pois/{id}/archive",
+      "screen_ids": [
+        "UX07"
+      ],
+      "disposition": "candidate",
+      "relation": "MISSING",
+      "operations": [],
+      "decisions": [
+        "U-11"
+      ],
+      "note": ""
+    },
+    {
+      "operation_id": "GAP_24",
+      "method": "POST",
+      "path": "/v1/admin/reference-imports",
+      "screen_ids": [],
+      "disposition": "restricted_unmapped",
+      "relation": "PARTIAL",
+      "operations": [
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/reference/districts/{district_id}/villages",
+          "operation_id": "add_village_api_v1_admin_reference_districts__district_id__villages_post"
+        }
+      ],
+      "decisions": [
+        "F-2"
+      ],
+      "note": "One village at a time; bulk import is a CLI."
+    },
+    {
+      "operation_id": "GAP_25",
+      "method": "POST",
+      "path": "/v1/admin/reference-imports/{id}/approve",
+      "screen_ids": [],
+      "disposition": "restricted_unmapped",
+      "relation": "MISSING",
+      "operations": [],
+      "decisions": [
+        "F-2"
+      ],
+      "note": "Reference corrections are verified per unit instead."
+    },
+    {
+      "operation_id": "GAP_27",
+      "method": "POST",
+      "path": "/v1/tax-entries/{id}/reject",
+      "screen_ids": [
+        "UX08"
+      ],
+      "disposition": "candidate",
+      "relation": "MISSING",
+      "operations": [],
+      "decisions": [
+        "U-11"
+      ],
+      "note": "No tax."
+    },
+    {
+      "operation_id": "GAP_28",
+      "method": "POST",
+      "path": "/v1/tax-obligations/{id}/reminders",
+      "screen_ids": [
+        "UX08"
+      ],
+      "disposition": "blocked_pending_contract",
+      "relation": "MISSING",
+      "operations": [],
+      "decisions": [
+        "U-11"
+      ],
+      "note": "No tax."
+    },
+    {
+      "operation_id": "GAP_29",
+      "method": "POST",
+      "path": "/v1/shares/{id}/preview",
+      "screen_ids": [
+        "UX09"
+      ],
+      "disposition": "candidate",
+      "relation": "MISSING",
+      "operations": [],
+      "decisions": [
+        "U-11",
+        "FE-D06"
+      ],
+      "note": "No sharing."
+    },
+    {
+      "operation_id": "GAP_31",
+      "method": "PATCH",
+      "path": "/v1/shares/{id}",
+      "screen_ids": [
+        "UX09"
+      ],
+      "disposition": "candidate",
+      "relation": "MISSING",
+      "operations": [],
+      "decisions": [
+        "U-11",
+        "FE-D06"
+      ],
+      "note": "No sharing."
+    },
+    {
+      "operation_id": "GAP_32",
+      "method": "GET",
+      "path": "/v1/exports/{id}/download",
+      "screen_ids": [
+        "UX16"
+      ],
+      "disposition": "blocked_pending_contract",
+      "relation": "MISSING",
+      "operations": [],
+      "decisions": [
+        "U-11",
+        "FE-D16"
+      ],
+      "note": "No exports."
+    },
+    {
+      "operation_id": "GAP_33",
+      "method": "POST",
+      "path": "/v1/exports/{id}/cancel",
+      "screen_ids": [
+        "UX16"
+      ],
+      "disposition": "blocked_pending_contract",
+      "relation": "MISSING",
+      "operations": [],
+      "decisions": [
+        "U-11",
+        "FE-D16"
+      ],
+      "note": "No exports."
+    },
+    {
+      "operation_id": "GAP_35",
+      "method": "POST",
+      "path": "/v1/price-observations/{id}/correct",
+      "screen_ids": [
+        "UX17"
+      ],
+      "disposition": "candidate",
+      "relation": "CONFLICTS",
+      "operations": [
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/price-observations/{observation_id}/decision",
+          "operation_id": "decide_observation_api_v1_admin_price_observations__observation_id__decision_post"
+        }
+      ],
+      "decisions": [
+        "F-18"
+      ],
+      "note": "Maker-checker decision, not a correction."
+    },
+    {
+      "operation_id": "GAP_38",
+      "method": "POST",
+      "path": "/v1/governance/policies/{id}/withdraw",
+      "screen_ids": [
+        "UX12"
+      ],
+      "disposition": "blocked_pending_contract",
+      "relation": "MISSING",
+      "operations": [],
+      "decisions": [
+        "U-11"
+      ],
+      "note": "No governance policies."
+    },
+    {
+      "operation_id": "GAP_39",
+      "method": "GET",
+      "path": "/v1/audit-events/{id}",
+      "screen_ids": [
+        "UX12"
+      ],
+      "disposition": "candidate",
+      "relation": "MISSING",
+      "operations": [],
+      "decisions": [
+        "U-11"
+      ],
+      "note": ""
+    },
+    {
+      "operation_id": "GAP_40",
+      "method": "POST",
+      "path": "/v1/ops/support-sessions",
+      "screen_ids": [],
+      "disposition": "restricted_unmapped",
+      "relation": "MISSING",
+      "operations": [],
+      "decisions": [
+        "UI-D11"
+      ],
+      "note": "No platform operations."
+    },
+    {
+      "operation_id": "GAP_41",
+      "method": "POST",
+      "path": "/v1/ops/support-sessions/{id}/approve",
+      "screen_ids": [],
+      "disposition": "restricted_unmapped",
+      "relation": "MISSING",
+      "operations": [],
+      "decisions": [
+        "UI-D11"
+      ],
+      "note": "No platform operations."
+    },
+    {
+      "operation_id": "GAP_42",
+      "method": "POST",
+      "path": "/v1/ops/tenants/{id}/suspend",
+      "screen_ids": [],
+      "disposition": "restricted_unmapped",
+      "relation": "MISSING",
+      "operations": [],
+      "decisions": [
+        "UI-D11"
+      ],
+      "note": "No platform operations."
+    },
+    {
+      "operation_id": "GAP_43",
+      "method": "GET",
+      "path": "/v1/workspaces/{id}/entitlements",
+      "screen_ids": [
+        "UX02",
+        "UX11"
+      ],
+      "disposition": "candidate",
+      "relation": "MISSING",
+      "operations": [],
+      "decisions": [
+        "F-1"
+      ],
+      "note": "No entitlements."
+    },
+    {
+      "operation_id": "GAP_44",
+      "method": "PUT",
+      "path": "/v1/ops/tenants/{id}/entitlements",
+      "screen_ids": [],
+      "disposition": "restricted_unmapped",
+      "relation": "MISSING",
+      "operations": [],
+      "decisions": [
+        "UI-D11"
+      ],
+      "note": "No platform operations."
+    }
+  ],
+  "repository_operations_not_paired": [
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/asset-claims",
+      "operation_id": "list_claims_api_v1_admin_asset_claims_get"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/contact",
+      "operation_id": "list_enquiries_api_v1_admin_contact_get"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/documents",
+      "operation_id": "admin_documents_api_v1_admin_documents_get"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/mandates",
+      "operation_id": "admin_list_mandates_api_v1_admin_mandates_get"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/market/zone",
+      "operation_id": "zone_preview_api_v1_admin_market_zone_get"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/organizations",
+      "operation_id": "admin_list_organizations_api_v1_admin_organizations_get"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/reference/districts/{district_id}/villages",
+      "operation_id": "list_district_villages_api_v1_admin_reference_districts__district_id__villages_get"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/reference/villages",
+      "operation_id": "search_villages_api_v1_admin_reference_villages_get"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/reference/{level}/{unit_id}",
+      "operation_id": "get_unit_api_v1_admin_reference__level___unit_id__get"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/reference/{level}/{unit_id}/revisions",
+      "operation_id": "revisions_api_v1_admin_reference__level___unit_id__revisions_get"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/staff-roles",
+      "operation_id": "list_grants_api_v1_admin_staff_roles_get"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/titles/{title_id}",
+      "operation_id": "admin_title_api_v1_admin_titles__title_id__get"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/valuations",
+      "operation_id": "admin_valuations_api_v1_admin_valuations_get"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/valuations/{evaluation_id}",
+      "operation_id": "admin_valuation_api_v1_admin_valuations__evaluation_id__get"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/valuations/{evaluation_id}/review",
+      "operation_id": "review_case_api_v1_admin_valuations__evaluation_id__review_get"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/assets/{asset_id}/valuation-eligibility",
+      "operation_id": "valuation_eligibility_api_v1_assets__asset_id__valuation_eligibility_get"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/assets/{asset_id}/valuations",
+      "operation_id": "list_valuations_api_v1_assets__asset_id__valuations_get"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/consents",
+      "operation_id": "consents_api_v1_consents_get"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/notifications",
+      "operation_id": "inbox_api_v1_notifications_get"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/organizations",
+      "operation_id": "list_organizations_api_v1_organizations_get"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/organizations/{org_id}",
+      "operation_id": "get_organization_api_v1_organizations__org_id__get"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/organizations/{org_id}/invitations",
+      "operation_id": "list_invitations_api_v1_organizations__org_id__invitations_get"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/profile",
+      "operation_id": "get_profile_api_v1_profile_get"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/profile/address",
+      "operation_id": "get_profile_address_api_v1_profile_address_get"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/reference/boundaries",
+      "operation_id": "boundaries_api_v1_reference_boundaries_get"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/reference/districts/{district_id}/subdistricts",
+      "operation_id": "list_subdistricts_api_v1_reference_districts__district_id__subdistricts_get"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/reference/locate",
+      "operation_id": "locate_api_v1_reference_locate_get"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/reference/maps-link",
+      "operation_id": "maps_link_point_api_v1_reference_maps_link_get"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/reference/{level}/{unit_id}/boundary",
+      "operation_id": "boundary_api_v1_reference__level___unit_id__boundary_get"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/valuations/{evaluation_id}",
+      "operation_id": "get_valuation_api_v1_valuations__evaluation_id__get"
+    },
+    {
+      "method": "GET",
+      "path": "/health",
+      "operation_id": "health_health_get"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/admin/reference/{level}/{unit_id}",
+      "operation_id": "correct_api_v1_admin_reference__level___unit_id__patch"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/me",
+      "operation_id": "patch_me_api_v1_me_patch"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/organizations/{org_id}",
+      "operation_id": "patch_organization_api_v1_organizations__org_id__patch"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/contact/{enquiry_id}/handled",
+      "operation_id": "mark_handled_api_v1_admin_contact__enquiry_id__handled_post"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/mandates/{mandate_id}/decision",
+      "operation_id": "admin_decide_mandate_api_v1_admin_mandates__mandate_id__decision_post"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/parties/{party_id}/verification-level",
+      "operation_id": "admin_set_verification_level_api_v1_admin_parties__party_id__verification_level_post"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/reference/villages/{village_id}/retire",
+      "operation_id": "retire_api_v1_admin_reference_villages__village_id__retire_post"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/reference/{level}/{unit_id}/verification",
+      "operation_id": "verify_api_v1_admin_reference__level___unit_id__verification_post"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/staff-roles/{grant_id}/decision",
+      "operation_id": "decide_api_v1_admin_staff_roles__grant_id__decision_post"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/valuation-proposals/{proposal_id}/decision",
+      "operation_id": "decide_api_v1_admin_valuation_proposals__proposal_id__decision_post"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/valuations/{evaluation_id}/proposals",
+      "operation_id": "propose_api_v1_admin_valuations__evaluation_id__proposals_post"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/asset-claims/{request_id}/withdraw",
+      "operation_id": "withdraw_request_api_v1_asset_claims__request_id__withdraw_post"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/assets/{asset_id}/restore",
+      "operation_id": "restore_asset_api_v1_assets__asset_id__restore_post"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/assets/{asset_id}/valuations",
+      "operation_id": "request_valuation_api_v1_assets__asset_id__valuations_post"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/consents",
+      "operation_id": "accept_consent_api_v1_consents_post"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/contact",
+      "operation_id": "send_enquiry_api_v1_contact_post"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/notifications/read-all",
+      "operation_id": "mark_all_read_api_v1_notifications_read_all_post"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/notifications/{notification_id}/read",
+      "operation_id": "mark_read_api_v1_notifications__notification_id__read_post"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/ocr/deed",
+      "operation_id": "read_deed_api_v1_ocr_deed_post"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/organizations/{org_id}/invitations/{invitation_id}/revoke",
+      "operation_id": "revoke_invitation_api_v1_organizations__org_id__invitations__invitation_id__revoke_post"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/push-devices",
+      "operation_id": "register_device_api_v1_push_devices_post"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/push-devices/unregister",
+      "operation_id": "unregister_device_api_v1_push_devices_unregister_post"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/assets/{asset_id}/site-facts",
+      "operation_id": "put_site_facts_api_v1_assets__asset_id__site_facts_put"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/assets/{asset_id}/title",
+      "operation_id": "put_title_api_v1_assets__asset_id__title_put"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/organizations/{org_id}/registered-address",
+      "operation_id": "put_registered_address_api_v1_organizations__org_id__registered_address_put"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/profile",
+      "operation_id": "put_profile_api_v1_profile_put"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/profile/address",
+      "operation_id": "put_profile_address_api_v1_profile_address_put"
+    }
+  ],
+  "decisions": {
+    "D-5": "docs/backlog/BPP-SDD-001-gap-analysis.md on bprop 5199fb4",
+    "F-1": "BPP-FE-001 v1.0.0-rc.5 OPEN_DECISIONS.md",
+    "F-11": "BPP-FE-001 v1.0.0-rc.5 OPEN_DECISIONS.md",
+    "F-18": "BPP-FE-001 v1.0.0-rc.5 OPEN_DECISIONS.md",
+    "F-2": "BPP-FE-001 v1.0.0-rc.5 OPEN_DECISIONS.md",
+    "F-6": "BPP-FE-001 v1.0.0-rc.5 OPEN_DECISIONS.md",
+    "F-7": "BPP-FE-001 v1.0.0-rc.5 OPEN_DECISIONS.md",
+    "FE-D06": "BPP-FE-001 v1.0.0-rc.5 OPEN_DECISIONS.md",
+    "FE-D16": "BPP-FE-001 v1.0.0-rc.5 OPEN_DECISIONS.md",
+    "U-10": "docs/backlog/BPP-UX-001-gap-analysis.md on bprop 5199fb4",
+    "U-11": "docs/backlog/BPP-UX-001-gap-analysis.md on bprop 5199fb4",
+    "UI-D11": "OPEN_DECISIONS.md (this package)"
+  },
+  "limits": "Pairing is a judgement recorded in tools/build_from_rc6.py and checked only for existence and the EXACT rule. Request and response fields were not compared. Nothing was run against the API."
+}

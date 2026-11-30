@@ -1,0 +1,12 @@
+UI-10 / UX07 — schematic only
+DESKTOP 1440
++---------------- header ----------------+
+| rail if tenant | Map canvas and tools | Coordinate and POI panel |
++----------------------------------------+
+TABLET 1024
+[compact navigation] [main] [secondary drawer]
+MOBILE 390
+[header]
+[Map canvas and tools]
+[Coordinate and POI panel]
+[accessible actions]

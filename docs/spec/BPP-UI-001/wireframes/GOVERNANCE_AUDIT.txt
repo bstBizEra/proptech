@@ -1,0 +1,12 @@
+UI-18 / UX12 — schematic only
+DESKTOP 1440
++---------------- header ----------------+
+| rail if tenant | Policies, contributions and audit tabs | Purpose and provenance panel |
++----------------------------------------+
+TABLET 1024
+[compact navigation] [main] [secondary drawer]
+MOBILE 390
+[header]
+[Policies, contributions and audit tabs]
+[Purpose and provenance panel]
+[accessible actions]

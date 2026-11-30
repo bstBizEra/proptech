@@ -1,0 +1,12 @@
+UI-03 / UX01 — schematic only
+DESKTOP 1440
++---------------- header ----------------+
+| rail if tenant | Sign-in panel | Product and privacy information |
++----------------------------------------+
+TABLET 1024
+[compact navigation] [main] [secondary drawer]
+MOBILE 390
+[header]
+[Sign-in panel]
+[Product and privacy information]
+[accessible actions]

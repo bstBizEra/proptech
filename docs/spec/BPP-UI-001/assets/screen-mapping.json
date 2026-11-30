@@ -1,0 +1,732 @@
+[
+  {
+    "screen_id": "UX01",
+    "route": "/onboarding",
+    "app_router_path": "app/(identity)/onboarding/page.tsx",
+    "access": "identity",
+    "operations": [
+      "SDD_01",
+      "SDD_02",
+      "GAP_02"
+    ],
+    "components": [
+      "WorkspaceSwitcher",
+      "OnboardingForm",
+      "ErrorBoundary"
+    ],
+    "status": "candidate",
+    "priority": "P0",
+    "source": {
+      "id": "UX01",
+      "name": "Sign in / onboarding",
+      "route": "/onboarding",
+      "permissions": "membership.read; workspace.create",
+      "api": "GET /me/workspaces; POST /workspaces",
+      "journey": "J01",
+      "tests": "T01,T03"
+    },
+    "main": {
+      "status": "PARTLY",
+      "routes": [
+        "/auth/login",
+        "/profile"
+      ],
+      "files": [
+        "apps/web/app/auth/login/route.ts",
+        "apps/web/app/profile/page.tsx"
+      ],
+      "decisions": [
+        "F-1"
+      ]
+    }
+  },
+  {
+    "screen_id": "UX02",
+    "route": "/w/{w}/",
+    "app_router_path": "app/(workspace)/w/[w]/page.tsx",
+    "access": "tenant",
+    "operations": [
+      "GAP_14",
+      "GAP_01",
+      "GAP_43"
+    ],
+    "components": [
+      "WorkspaceShell",
+      "WorkspaceSwitcher",
+      "CapabilityGate",
+      "DashboardMetrics",
+      "ErrorBoundary"
+    ],
+    "status": "candidate",
+    "priority": "P0",
+    "source": {
+      "id": "UX02",
+      "name": "Dashboard",
+      "route": "/w/{w}/",
+      "permissions": "property.read",
+      "api": "GET /properties (scoped); aggregate API pending",
+      "journey": "J01",
+      "tests": "T01,T02"
+    },
+    "main": {
+      "status": "MISSING",
+      "routes": [],
+      "files": [],
+      "decisions": [
+        "U-11"
+      ]
+    }
+  },
+  {
+    "screen_id": "UX03",
+    "route": "/w/{w}/properties",
+    "app_router_path": "app/(workspace)/w/[w]/properties/page.tsx",
+    "access": "tenant",
+    "operations": [
+      "SDD_04"
+    ],
+    "components": [
+      "WorkspaceShell",
+      "WorkspaceSwitcher",
+      "CapabilityGate",
+      "PropertyTable",
+      "ParcelMap",
+      "ErrorBoundary"
+    ],
+    "status": "candidate",
+    "priority": "P0",
+    "source": {
+      "id": "UX03",
+      "name": "Property list/map",
+      "route": "/w/{w}/properties",
+      "permissions": "property.read",
+      "api": "GET /properties",
+      "journey": "J02",
+      "tests": "T02"
+    },
+    "main": {
+      "status": "PARTLY",
+      "routes": [
+        "/assets"
+      ],
+      "files": [
+        "apps/web/app/assets/page.tsx"
+      ],
+      "decisions": [
+        "F-11"
+      ]
+    }
+  },
+  {
+    "screen_id": "UX04",
+    "route": "/w/{w}/properties/new",
+    "app_router_path": "app/(workspace)/w/[w]/properties/new/page.tsx",
+    "access": "tenant",
+    "operations": [
+      "SDD_05",
+      "SDD_07",
+      "SDD_10",
+      "GAP_10",
+      "SDD_15"
+    ],
+    "components": [
+      "WorkspaceShell",
+      "WorkspaceSwitcher",
+      "CapabilityGate",
+      "PropertyWizard",
+      "GeometryEditor",
+      "ErrorBoundary"
+    ],
+    "status": "candidate",
+    "priority": "P0",
+    "source": {
+      "id": "UX04",
+      "name": "Create property",
+      "route": "/w/{w}/properties/new",
+      "permissions": "property.create; property.edit; geometry.edit; document.upload (each step)",
+      "api": "POST /properties; PATCH /properties/{id}; PUT /properties/{id}/geometry",
+      "journey": "J02",
+      "tests": "T04,T05,T06"
+    },
+    "main": {
+      "status": "PARTLY",
+      "routes": [
+        "/assets/new"
+      ],
+      "files": [
+        "apps/web/app/assets/new/page.tsx"
+      ],
+      "decisions": [
+        "F-11"
+      ]
+    }
+  },
+  {
+    "screen_id": "UX05",
+    "route": "/w/{w}/properties/{id}",
+    "app_router_path": "app/(workspace)/w/[w]/properties/[id]/page.tsx",
+    "access": "tenant",
+    "operations": [
+      "SDD_06",
+      "SDD_07",
+      "SDD_08",
+      "GAP_10",
+      "GAP_11",
+      "GAP_12",
+      "SDD_09",
+      "GAP_18",
+      "GAP_19",
+      "GAP_20",
+      "GAP_21"
+    ],
+    "components": [
+      "WorkspaceShell",
+      "WorkspaceSwitcher",
+      "CapabilityGate",
+      "PropertyTabs",
+      "BuildingEditor",
+      "InterestEditor",
+      "ErrorBoundary"
+    ],
+    "status": "candidate",
+    "priority": "P0",
+    "source": {
+      "id": "UX05",
+      "name": "Property 360",
+      "route": "/w/{w}/properties/{id}",
+      "permissions": "property.read; per-tab action grants",
+      "api": "GET /properties/{id}; PATCH /properties/{id}; POST /properties/{id}/archive",
+      "journey": "J02",
+      "tests": "T02,T05"
+    },
+    "main": {
+      "status": "PARTLY",
+      "routes": [
+        "/assets/{id}"
+      ],
+      "files": [
+        "apps/web/app/assets/[id]/page.tsx"
+      ],
+      "decisions": [
+        "F-11"
+      ]
+    }
+  },
+  {
+    "screen_id": "UX06",
+    "route": "/w/{w}/properties/{id}/documents",
+    "app_router_path": "app/(workspace)/w/[w]/properties/[id]/documents/page.tsx",
+    "access": "tenant",
+    "operations": [
+      "SDD_15",
+      "SDD_16",
+      "SDD_17",
+      "SDD_18",
+      "GAP_15",
+      "GAP_16",
+      "GAP_17"
+    ],
+    "components": [
+      "WorkspaceShell",
+      "WorkspaceSwitcher",
+      "CapabilityGate",
+      "DocumentCenter",
+      "ErrorBoundary"
+    ],
+    "status": "candidate",
+    "priority": "P0",
+    "source": {
+      "id": "UX06",
+      "name": "Document center",
+      "route": "/w/{w}/properties/{id}/documents",
+      "permissions": "property.read; document.upload; document.original.read; document.review (separate)",
+      "api": "POST /properties/{id}/documents; POST /documents/{id}/versions; GET /documents/{id}/versions/{version}/download; POST /documents/{id}/fields/review",
+      "journey": "J04",
+      "tests": "T07"
+    },
+    "main": {
+      "status": "PANEL",
+      "routes": [
+        "/assets/{id}"
+      ],
+      "files": [
+        "apps/web/app/assets/[id]/page.tsx",
+        "apps/web/components/DocumentsPanel.tsx"
+      ],
+      "decisions": [
+        "D-5"
+      ]
+    }
+  },
+  {
+    "screen_id": "UX07",
+    "route": "/w/{w}/properties/{id}/geometry",
+    "app_router_path": "app/(workspace)/w/[w]/properties/[id]/geometry/page.tsx",
+    "access": "tenant",
+    "operations": [
+      "SDD_10",
+      "SDD_11",
+      "SDD_12",
+      "SDD_13",
+      "SDD_14",
+      "GAP_21",
+      "GAP_22",
+      "GAP_23"
+    ],
+    "components": [
+      "WorkspaceShell",
+      "WorkspaceSwitcher",
+      "CapabilityGate",
+      "ParcelMap",
+      "GeometryEditor",
+      "POIEditor",
+      "DirectoryLookup",
+      "ErrorBoundary"
+    ],
+    "status": "candidate",
+    "priority": "P0",
+    "source": {
+      "id": "UX07",
+      "name": "GIS editor",
+      "route": "/w/{w}/properties/{id}/geometry",
+      "permissions": "property.read; geometry.edit; poi.edit; reference.read",
+      "api": "PUT /properties/{id}/geometry; GET /pois; POST /pois; GET /offices",
+      "journey": "J03",
+      "tests": "T04,T13,S22"
+    },
+    "main": {
+      "status": "PANEL",
+      "routes": [
+        "/locate"
+      ],
+      "files": [
+        "apps/web/app/locate/page.tsx",
+        "apps/web/components/LocationPicker.tsx"
+      ],
+      "decisions": [
+        "U-11"
+      ]
+    }
+  },
+  {
+    "screen_id": "UX08",
+    "route": "/w/{w}/properties/{id}/tax",
+    "app_router_path": "app/(workspace)/w/[w]/properties/[id]/tax/page.tsx",
+    "access": "tenant",
+    "operations": [
+      "SDD_19",
+      "SDD_20",
+      "SDD_21",
+      "SDD_22",
+      "GAP_26",
+      "GAP_27",
+      "GAP_28"
+    ],
+    "components": [
+      "WorkspaceShell",
+      "WorkspaceSwitcher",
+      "CapabilityGate",
+      "TaxLedger",
+      "ErrorBoundary"
+    ],
+    "status": "candidate",
+    "priority": "P0",
+    "source": {
+      "id": "UX08",
+      "name": "Tax ledger",
+      "route": "/w/{w}/properties/{id}/tax",
+      "permissions": "tax.read; tax.entry.record; tax.entry.approve (separate)",
+      "api": "GET/POST /properties/{id}/tax-obligations; POST /tax-obligations/{id}/entries; POST /tax-entries/{id}/accept",
+      "journey": "J05",
+      "tests": "T11,T12,S23"
+    },
+    "main": {
+      "status": "MISSING",
+      "routes": [],
+      "files": [],
+      "decisions": [
+        "U-11"
+      ]
+    }
+  },
+  {
+    "screen_id": "UX09",
+    "route": "/w/{w}/properties/{id}/sharing",
+    "app_router_path": "app/(workspace)/w/[w]/properties/[id]/sharing/page.tsx",
+    "access": "tenant",
+    "operations": [
+      "SDD_23",
+      "SDD_24",
+      "SDD_25",
+      "SDD_27",
+      "SDD_28",
+      "GAP_29",
+      "GAP_30",
+      "GAP_31"
+    ],
+    "components": [
+      "WorkspaceShell",
+      "WorkspaceSwitcher",
+      "CapabilityGate",
+      "ShareBuilder",
+      "ExportStatus",
+      "ErrorBoundary"
+    ],
+    "status": "candidate",
+    "priority": "P0",
+    "source": {
+      "id": "UX09",
+      "name": "Share builder",
+      "route": "/w/{w}/properties/{id}/sharing",
+      "permissions": "share.draft; share.publish; share.revoke; export.pdf (separate)",
+      "api": "POST /properties/{id}/shares; POST /shares/{id}/publish; POST /shares/{id}/revoke; POST /shares/{id}/exports; GET /exports/{id}",
+      "journey": "J06",
+      "tests": "T08,T09,T10,S24"
+    },
+    "main": {
+      "status": "MISSING",
+      "routes": [],
+      "files": [],
+      "decisions": [
+        "U-11",
+        "FE-D06"
+      ]
+    }
+  },
+  {
+    "screen_id": "UX10",
+    "route": "/p/{token}",
+    "app_router_path": "app/(public)/p/[token]/page.tsx",
+    "access": "public_broker_disabled",
+    "operations": [
+      "SDD_26"
+    ],
+    "components": [
+      "PublicProjection",
+      "ErrorBoundary"
+    ],
+    "status": "candidate_disabled",
+    "priority": "P0",
+    "source": {
+      "id": "UX10",
+      "name": "Public property",
+      "route": "/p/{token}",
+      "permissions": "public projection; recipient/audience policy",
+      "api": "GET /public/shares/{token}",
+      "journey": "J07",
+      "tests": "T10,S20"
+    },
+    "main": {
+      "status": "MISSING",
+      "routes": [],
+      "files": [],
+      "decisions": [
+        "FE-D06"
+      ]
+    }
+  },
+  {
+    "screen_id": "UX11",
+    "route": "/w/{w}/settings/members",
+    "app_router_path": "app/(workspace)/w/[w]/settings/members/page.tsx",
+    "access": "tenant",
+    "operations": [
+      "SDD_03",
+      "GAP_03",
+      "GAP_04",
+      "GAP_05",
+      "GAP_06",
+      "GAP_07",
+      "GAP_08",
+      "GAP_09",
+      "GAP_43"
+    ],
+    "components": [
+      "WorkspaceShell",
+      "WorkspaceSwitcher",
+      "CapabilityGate",
+      "MemberRoleEditor",
+      "ErrorBoundary"
+    ],
+    "status": "candidate",
+    "priority": "P0",
+    "source": {
+      "id": "UX11",
+      "name": "Members and roles",
+      "route": "/w/{w}/settings/members",
+      "permissions": "membership.manage; roles.manage",
+      "api": "POST /workspaces/{id}/invitations; role/revoke APIs pending",
+      "journey": "J08",
+      "tests": "T01,T03,S19"
+    },
+    "main": {
+      "status": "CONFLICTS",
+      "routes": [
+        "/organizations/{id}"
+      ],
+      "files": [
+        "apps/web/app/organizations/[id]/page.tsx",
+        "apps/web/components/AdminStaffRoles.tsx"
+      ],
+      "decisions": [
+        "F-1",
+        "F-6"
+      ]
+    }
+  },
+  {
+    "screen_id": "UX12",
+    "route": "/w/{w}/settings/governance",
+    "app_router_path": "app/(workspace)/w/[w]/settings/governance/page.tsx",
+    "access": "tenant",
+    "operations": [
+      "SDD_30",
+      "SDD_31",
+      "SDD_32",
+      "SDD_33",
+      "SDD_34",
+      "GAP_36",
+      "GAP_37",
+      "GAP_38",
+      "GAP_39"
+    ],
+    "components": [
+      "WorkspaceShell",
+      "WorkspaceSwitcher",
+      "CapabilityGate",
+      "GovernancePanel",
+      "AuditTable",
+      "ErrorBoundary"
+    ],
+    "status": "candidate",
+    "priority": "P0",
+    "source": {
+      "id": "UX12",
+      "name": "Governance and audit",
+      "route": "/w/{w}/settings/governance",
+      "permissions": "policy.draft; policy.approve; contribution.request; contribution.withdraw; audit.read (separate)",
+      "api": "POST /governance/policies; POST /governance/policies/{id}/approve; POST /governance/contributions; POST /governance/contributions/{id}/withdraw; GET /audit-events",
+      "journey": "J09,J10",
+      "tests": "T14–T16,S21,S24"
+    },
+    "main": {
+      "status": "MISSING",
+      "routes": [],
+      "files": [],
+      "decisions": [
+        "U-11"
+      ]
+    }
+  },
+  {
+    "screen_id": "UX13",
+    "route": "/",
+    "app_router_path": "app/(public)/page.tsx",
+    "access": "public_static",
+    "operations": [],
+    "components": [
+      "MarketingLanding",
+      "ErrorBoundary"
+    ],
+    "status": "candidate",
+    "priority": "P0",
+    "source": {
+      "id": "UX13",
+      "name": "Public landing",
+      "route": "/",
+      "permissions": "public marketing only",
+      "api": "static content",
+      "journey": "J01",
+      "tests": "UX-Q03"
+    },
+    "main": {
+      "status": "BUILT",
+      "routes": [
+        "/",
+        "/services",
+        "/about",
+        "/projects",
+        "/contact"
+      ],
+      "files": [
+        "apps/web/app/page.tsx",
+        "apps/web/app/services/page.tsx",
+        "apps/web/app/about/page.tsx",
+        "apps/web/app/projects/page.tsx",
+        "apps/web/app/contact/page.tsx"
+      ],
+      "decisions": []
+    }
+  },
+  {
+    "screen_id": "UX14",
+    "route": "/w/{w}/directory",
+    "app_router_path": "app/(workspace)/w/[w]/directory/page.tsx",
+    "access": "tenant",
+    "operations": [
+      "SDD_11",
+      "SDD_12"
+    ],
+    "components": [
+      "WorkspaceShell",
+      "WorkspaceSwitcher",
+      "CapabilityGate",
+      "DirectoryLookup",
+      "ErrorBoundary"
+    ],
+    "status": "candidate",
+    "priority": "P0",
+    "source": {
+      "id": "UX14",
+      "name": "Administrative directory",
+      "route": "/w/{w}/directory",
+      "permissions": "reference.read",
+      "api": "GET /admin-units; GET /offices",
+      "journey": "J03",
+      "tests": "UX-Q07"
+    },
+    "main": {
+      "status": "PANEL",
+      "routes": [
+        "/admin"
+      ],
+      "files": [
+        "apps/web/app/admin/page.tsx",
+        "apps/web/components/AdminReferenceData.tsx"
+      ],
+      "decisions": [
+        "U-11"
+      ]
+    }
+  },
+  {
+    "screen_id": "UX15",
+    "route": "/w/{w}/properties/{id}/survey",
+    "app_router_path": "app/(workspace)/w/[w]/properties/[id]/survey/page.tsx",
+    "access": "tenant",
+    "operations": [
+      "SDD_06",
+      "SDD_07",
+      "SDD_10",
+      "GAP_21",
+      "SDD_13",
+      "SDD_14",
+      "GAP_22",
+      "SDD_15",
+      "SDD_16",
+      "GAP_15",
+      "GAP_17"
+    ],
+    "components": [
+      "WorkspaceShell",
+      "WorkspaceSwitcher",
+      "CapabilityGate",
+      "DocumentCenter",
+      "ParcelMap",
+      "GeometryEditor",
+      "POIEditor",
+      "FieldSurvey",
+      "ErrorBoundary"
+    ],
+    "status": "candidate",
+    "priority": "P0",
+    "source": {
+      "id": "UX15",
+      "name": "Mobile survey",
+      "route": "/w/{w}/properties/{id}/survey",
+      "permissions": "property.read; property.edit; geometry.edit; poi.edit; document.upload (separate)",
+      "api": "existing property, geometry, POI and upload routes",
+      "journey": "J03,J04",
+      "tests": "T04,T07"
+    },
+    "main": {
+      "status": "CONFLICTS",
+      "routes": [],
+      "files": [
+        "apps/mobile/src/property/NewAssetScreen.tsx"
+      ],
+      "decisions": [
+        "U-10"
+      ]
+    }
+  },
+  {
+    "screen_id": "UX16",
+    "route": "/w/{w}/exports/{id}",
+    "app_router_path": "app/(workspace)/w/[w]/exports/[id]/page.tsx",
+    "access": "tenant",
+    "operations": [
+      "SDD_28",
+      "GAP_32",
+      "GAP_33"
+    ],
+    "components": [
+      "WorkspaceShell",
+      "WorkspaceSwitcher",
+      "CapabilityGate",
+      "ExportStatus",
+      "ErrorBoundary"
+    ],
+    "status": "candidate",
+    "priority": "P0",
+    "source": {
+      "id": "UX16",
+      "name": "Export jobs",
+      "route": "/w/{w}/exports/{id}",
+      "permissions": "export.pdf; current policy",
+      "api": "GET /exports/{id}",
+      "journey": "J06",
+      "tests": "T08,T10"
+    },
+    "main": {
+      "status": "MISSING",
+      "routes": [],
+      "files": [],
+      "decisions": [
+        "FE-D16",
+        "U-11"
+      ]
+    }
+  },
+  {
+    "screen_id": "UX17",
+    "route": "/w/{w}/properties/{id}/prices",
+    "app_router_path": "app/(workspace)/w/[w]/properties/[id]/prices/page.tsx",
+    "access": "tenant",
+    "operations": [
+      "SDD_29",
+      "GAP_34",
+      "GAP_35"
+    ],
+    "components": [
+      "WorkspaceShell",
+      "WorkspaceSwitcher",
+      "CapabilityGate",
+      "PriceObservationForm",
+      "ErrorBoundary"
+    ],
+    "status": "candidate",
+    "priority": "P1",
+    "source": {
+      "id": "UX17",
+      "name": "Price observations (P1)",
+      "route": "/w/{w}/properties/{id}/prices",
+      "permissions": "price.observe; property.read",
+      "api": "POST /properties/{id}/price-observations; read contract pending",
+      "journey": "J02",
+      "tests": "UX-Q08"
+    },
+    "main": {
+      "status": "CONFLICTS",
+      "routes": [
+        "/valuer/market"
+      ],
+      "files": [
+        "apps/web/app/valuer/market/page.tsx"
+      ],
+      "decisions": [
+        "F-18"
+      ]
+    }
+  }
+]
