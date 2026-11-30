@@ -25,3 +25,9 @@ All historical RC, FE and BE decisions remain open; see original archives. No ne
 | UI-D16 | Re-key screen contracts to the repository contract (follows F-2, F-11) | Operation IDs stay rc.3; `main` blocks are advisory | Architecture |
 | UI-D17 | Workspace routes `/w/{w}` (follows F-1, ADR-0002) | Routes kept as designed; main routes recorded beside them | Architecture |
 | UI-D18 | Screens with no backing on main: UX02, UX08, UX09, UX10, UX12, UX16 (follows U-11) | Designs kept; no build implied | Product |
+
+## Added in v1.0.0-rc.8 — all pending
+| ID | Decision | Interim restriction | Owner |
+|---|---|---|---|
+| UI-D19 | Adopt UI-21 to UI-28 as the design baseline for the built pages, or redesign them | Documents describe the build; no change implied | Product |
+| UI-D20 | Fix the gaps they record: silent failures (UI-21 language save, UI-22 mark read), missing load-failure state (UI-25), undeclared 404s (UI-24, UI-26), no confirmation before issuing (UI-28) | Recorded only | Architecture |

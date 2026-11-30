@@ -1,0 +1,8 @@
+UI-22 / /notifications — as built, schematic only
+DESKTOP 1440 (Single column)
++------------------- header -------------------+
+| Inbox list with mark-all |
++---------------------------------------------+
+MOBILE 390
+[header]
+[Inbox list with mark-all]

@@ -1,0 +1,8 @@
+UI-23 / /assets/requests — as built, schematic only
+DESKTOP 1440 (Single column)
++------------------- header -------------------+
+| New request form and my requests |
++---------------------------------------------+
+MOBILE 390
+[header]
+[New request form and my requests]
