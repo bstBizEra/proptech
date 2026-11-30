@@ -61,3 +61,38 @@ test("the profile form cannot be saved over a profile that failed to load", asyn
   await expect(error).toHaveCount(0);
   await expect(page.locator("#name_lo")).not.toHaveValue("");              // the real profile, loaded
 });
+
+// WP-0094: a failed write is said out loud, not dropped (BPP-UI-001 UI-D20).
+test("a language change that is not saved says so and keeps the previous language", async ({ page }) => {
+  let failed = false;
+  await page.route(/\/bff\/me$/, (route: Route) => {
+    if (!failed && route.request().method() === "PATCH") { failed = true; return route.fulfill(TIMEOUT); }
+    return route.continue();
+  });
+  await signIn(page, "noy.test", "/account");
+  const lo = page.getByRole("button", { name: "ລາວ" });
+  const en = page.getByRole("button", { name: "English" });
+  await expect(page.getByTestId("account")).toBeVisible();
+  const before = (await lo.getAttribute("aria-pressed")) === "true" ? lo : en;
+  const other = before === lo ? en : lo;
+  await other.click();
+  const error = page.getByTestId("language-save-error");
+  await expect(error).toContainText("ການປ່ຽນແປງຂອງທ່ານຍັງບໍ່ໄດ້ບັນທຶກ.");   // notSaved
+  await expect(error).toContainText("ເຊີບເວີໃຊ້ເວລາຕອບດົນເກີນໄປ");          // errTimeout (BFF 504)
+  await expect(before).toHaveAttribute("aria-pressed", "true");            // the old value stays selected
+  await expect(other).toBeEnabled();
+});
+
+test("'mark all as read' that is not saved says so and keeps the list unread", async ({ page }) => {
+  const inbox = { unread: 1, items: [{ id: "00000000-0000-4000-8000-000000000001", kind: "ASSET_CLAIM_DECIDED",
+    outcome: "VERIFIED", link_type: null, link_id: null, read: false, created_at: "2026-12-01T00:00:00Z" }] };
+  await page.route(/\/bff\/notifications$/, (route: Route) =>
+    route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(inbox) }));
+  await page.route(/\/bff\/notifications\/read-all$/, (route: Route) => route.fulfill(DOWN));
+  await signIn(page, "noy.test", "/notifications");
+  await page.getByTestId("mark-all-read").click();
+  const error = page.getByTestId("mark-read-error");
+  await expect(error).toContainText("ການປ່ຽນແປງຂອງທ່ານຍັງບໍ່ໄດ້ບັນທຶກ.");   // notSaved
+  await expect(page.getByTestId("notification-ASSET_CLAIM_DECIDED-VERIFIED")).toHaveAttribute("data-read", "false");
+  await expect(page.getByTestId("mark-all-read")).toBeVisible();
+});
