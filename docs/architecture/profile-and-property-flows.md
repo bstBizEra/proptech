@@ -225,7 +225,7 @@ stateDiagram-v2
 
 ## Part C — Gaps found, ranked
 
-Status of each: `truth_status: verified_true` where a lead checked the code directly (marked ✔), otherwise read by the tracing agent from the cited code. Nothing here is changed by WP-0067. **Fixed since:** G1 and G2 by WP-0068 (PR #14, merged as `e1dc08c`); G3 by WP-0069 (PR #17, merged as `de622a7`): an archived deed now ends at support.
+Status of each: `truth_status: verified_true` where a lead checked the code directly (marked ✔), otherwise read by the tracing agent from the cited code. Nothing here is changed by WP-0067. **Fixed since:** G1 and G2 by WP-0068 (PR #14, merged as `e1dc08c`); G3 by WP-0069 (PR #17, merged as `de622a7`): an archived deed now ends at support; G5 by WP-0070 (PR #19, merged as `e3ea2a0`): each API refusal has its own code and message.
 
 | # | Gap | Effect | Severity | Suggested fix |
 |---|---|---|---|---|
@@ -233,7 +233,7 @@ Status of each: `truth_status: verified_true` where a lead checked the code dire
 | G2 ✔ fixed (WP-0068) | Deed `PUT /assets/{id}/title` has no version check and resets all 9 verification domains to UNVERIFIED, dropping REJECTED / REVIEW_REQUIRED | Lost review state; two editors overwrite each other | **High** | Require `If-Match`; keep domain statuses whose fields did not change |
 | G3 fixed (WP-0069) | Archived deed: link request answers NO_SUCH_TITLE ("register instead"), register answers TITLE_ALREADY_REGISTERED ("request link") | User loops with no way out | Medium | Let link requests match archived assets, or show a "contact support" end state |
 | G4 | No way to ask for a deed correction once a domain is VERIFIED; location can never change after creation | Dead end for real errors | Medium | A "request correction" action creating a review item |
-| G5 | Wrong messages: CLAIMED-mandate company holder sees "Only a verified representative can invite others"; suspended account sees "Verify your email or phone first"; several 409s show "network error"; MAKER_CHECKER text is about prices | Confusing, wrong next step | Medium | Map the API codes to their own messages (Lao and English) |
+| G5 fixed (WP-0070) | Wrong messages: CLAIMED-mandate company holder sees "Only a verified representative can invite others"; suspended account sees "Verify your email or phone first"; several 409s show "network error"; MAKER_CHECKER text is about prices | Confusing, wrong next step | Medium | Map the API codes to their own messages (Lao and English) |
 | G6 | Home address: API exists, no web or mobile screen | Feature unreachable | Medium | Add the address step to `/profile` (reuse `LocationPicker`) |
 | G7 | Mobile lacks details, site facts, buildings, archive/restore and archived list; offers edits on archived assets | Phone users blocked or refused | Medium | Read-only handling for archived first; then the missing panels |
 | G8 | Two language settings on web (localStorage vs account) | Language "resets" between devices | Low | Initialise `useLang` from `me.preferred_language` and save both |
