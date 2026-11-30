@@ -1,0 +1,8 @@
+# <variant> <property> <PASS|VIOLATED>. "main" = LockAssetOnJoin FALSE (the code on main);
+# "fix" = LockAssetOnJoin TRUE (proposed FOR SHARE fix). VIOLATED on main = a known finding, see SKILL.md.
+main NoJoinWhileArchived VIOLATED
+main NoRequestOnArchived VIOLATED
+main OneLiveLinkPerParty VIOLATED
+fix NoJoinWhileArchived PASS
+fix NoRequestOnArchived PASS
+fix OneLiveLinkPerParty VIOLATED
