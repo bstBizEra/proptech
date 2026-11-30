@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { ApiError, createAccountApi, createCustomerApi, createReferenceApi, errorKey, errorKeyOf, retryingFetch } from "./client";
+import { ApiError, createAccountApi, createCustomerApi, createPropertyApi, createReferenceApi, errorKey, errorKeyOf, retryingFetch } from "./client";
 import { money } from "./money";
 
 const respond = (status: number, body: unknown) =>
@@ -346,5 +346,26 @@ describe("errorKey", () => {
 
   it("treats non-API errors as network errors", () => {
     expect(errorKeyOf(new TypeError("offline"))).toBe("networkError");
+  });
+});
+
+describe("archive and restore (WP-0075)", () => {
+  it("sends the reason with If-Match on the record version, and asks for archived assets by status", async () => {
+    const seen: { method: string; url: string; ifMatch: string | null; body: string }[] = [];
+    const fetchImpl = (async (req: Request) => {
+      seen.push({ method: req.method, url: req.url, ifMatch: req.headers.get("If-Match"), body: await req.text() });
+      return new Response(JSON.stringify(req.method === "GET" ? [] : { id: "a1" }), { status: 200, headers: { "Content-Type": "application/json" } });
+    }) as unknown as typeof fetch;
+    const api = createPropertyApi("http://api.test", async () => "tok", fetchImpl);
+    await api.archiveAsset("a1", "Sold", 4);
+    await api.restoreAsset("a1", "Bought back", 5);
+    await api.assets("ARCHIVED");
+    await api.assets();
+    expect(seen.map(({ method, url, ifMatch, body }) => [method, url, ifMatch, body])).toEqual([
+      ["POST", "http://api.test/api/v1/assets/a1/archive", '"4"', '{"reason":"Sold"}'],
+      ["POST", "http://api.test/api/v1/assets/a1/restore", '"5"', '{"reason":"Bought back"}'],
+      ["GET", "http://api.test/api/v1/assets?status=ARCHIVED", null, ""],
+      ["GET", "http://api.test/api/v1/assets", null, ""],
+    ]);
   });
 });

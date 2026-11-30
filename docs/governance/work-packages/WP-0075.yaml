@@ -1,0 +1,53 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0075
+stage: 8
+objective: "On mobile, an archived asset is read-only, an owner can archive or restore an asset, and archived assets can be listed (first half of gap G7 of the WP-0067 flow doc)."
+outcome: "The mobile asset screen shows an Archived banner on an archived asset and offers no deed edit, no add-deed, no document upload and no new valuation request; earlier valuations and documents stay readable. Owners (OWNER, CO_OWNER, BENEFICIAL_OWNER, claimed or verified) can archive an active asset or restore an archived one, with a required reason and the asset's record_version as If-Match, as on web. The portfolio screen has a Show archived assets toggle that lists archived assets with an Archived label."
+problem: "Mobile had no archive or restore, no archived list, and still offered edits, uploads and valuation requests on archived assets, which the API then refused with ASSET_ARCHIVED."
+scope:
+  in:
+    - "packages/api-client: assets(status?) and archiveAsset() / restoreAsset() with If-Match on the property API"
+    - "apps/mobile/src/property/AssetLifecycle.tsx: archive / restore card with a reason, version-conflict reload"
+    - "apps/mobile/src/property/AssetScreen.tsx: archived banner, owner-only lifecycle card, read-only deed, documents and valuation when archived"
+    - "apps/mobile/src/property/ValuationPanel.tsx: readOnly (history only)"
+    - "apps/mobile/src/property/AssetsScreen.tsx: archived toggle, Archived label, empty state"
+    - "Tests: mobile tests (archived asset offers no edit, upload or valuation request; owner archives with the exact body and If-Match; restore; non-owner sees no button; archived list); client test for the archive call"
+  out:
+    - "The other half of G7: details, site facts, buildings, source URL and note panels on mobile (a later Work Package)"
+    - "Opening my own pending document on mobile"
+    - "API changes (archive, restore and the status filter already exist and are tested)"
+requirements:
+  - "WP-0067 gap G7 (read-only first); WP-0062 archive rules"
+risks:
+  - "RISK: owner check on the client mirrors web; the API is the control (OWNERS_ONLY) and the client only hides the button"
+authority:
+  risk_class: R1
+  grant: "Operator request 2026-11-30 in this session: 'Start Work Package WP-0075 for G7'. Reversible: git revert."
+  protected_surfaces_touched: []
+roles:
+  proposer: "Planning Agent (this runtime), from the WP-0067 flow trace"
+  implementer: "Implementation Agent (this runtime)"
+  reviewer: "Deterministic gates: workspace typecheck, mobile tests (new tests shown failing first), api-client tests; Android emulator in CI"
+  verifier: "CI on the pushed revision (all five jobs)"
+  conflict_analysis: "Single runtime; CI and the operator's merge stand in for an independent ballot (R1)."
+dependencies:
+  - ref: "WP-0062 archive/restore API; WP-0067 flow doc"
+    status: MET
+budget:
+  timebox: "one round"
+  retry_limit: 2
+  circuit_breaker: "If the Android emulator job fails on this change for a reason one fix does not clear, stop and report"
+acceptance_criteria:
+  - "An archived asset on mobile shows the Archived banner and no edit-deed, add-deed, upload or request-valuation control; valuation history and documents still show"
+  - "An owner archives or restores with a reason; the request carries the reason and If-Match of the asset's record_version; the screen shows the new state"
+  - "A party that is not an owner sees no archive or restore button"
+  - "The portfolio lists archived assets on request, labelled Archived"
+  - "All five CI jobs green on the pushed revision"
+evidence_obligations:
+  - "Test totals for typecheck, mobile and api-client; the new tests shown failing on main's code; CI run id"
+rollback: "git revert of the WP-0075 commit"
+completion_conditions:
+  - "Acceptance criteria pass on the pushed revision with all CI jobs green"
+invalidation_conditions:
+  - "The archive API changes shape before merge"
+status: IN_PROGRESS
