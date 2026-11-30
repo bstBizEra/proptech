@@ -1,0 +1,54 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0081
+stage: 8
+objective: "A generated, CI-checked catalog of every API error code: its HTTP status, the Lao and English message a user sees, where it is raised and the endpoints that return it."
+outcome: "docs/api/error-codes.md is built from the API source, the shared client's errorKey and the i18n catalogs by .github/scripts/build_error_catalog.py. The API test job fails when the catalog is stale. The catalog flags codes with no message of their own, codes whose message comes from the status alone, client codes the API never sends, and codes sent with two statuses, and records the differences from the BPP-SDD-001 API proposal (decision D-8)."
+problem: "WP-0070 gave each refusal its own code and message, but the codes, statuses and texts live in three places (API routers, packages/api-client errorKey, packages/i18n) with no single list; the BPP-SDD-001 gap analysis (WP-0077, section 4, candidate 3) asks for one, generated from the code."
+scope:
+  in:
+    - ".github/scripts/build_error_catalog.py: reads the API source with ast (HTTPException and JSONResponse refusals with a code, module constants, Rejected codes, route call graph), parses errorKey, reads the i18n catalogs through build_lao_review.catalogs; --check mode"
+    - "docs/api/error-codes.md: the generated catalog, including the flags and the D-8 differences section"
+    - "apps/api/tests/test_error_catalog.py: runs the builder in --check mode in the API test job, and pins errorKey evaluation for coded refusals"
+  out:
+    - "Fixing any flagged code or message (recorded as follow-up candidates in the catalog's Flags section)"
+    - "Changing the error envelope or 412 to 409 (decision D-8 is the operator's)"
+    - "Giving codes to the refusals that still send a plain detail string"
+    - "CI workflow changes (the API test job already runs apps/api/tests)"
+requirements:
+  - "BPP-SDD-001 gap analysis (WP-0077) section 4, candidate 3: error-code catalog generated from the code and checked in CI; records the 412/409 and envelope differences (D-8)"
+  - "AGENTS.md invariant 8 (traceability) and 3 (no duplicate execution: builds on WP-0070, PR #19, e3ea2a0)"
+risks:
+  - "RISK: the builder resolves calls by name, so a refusal reached only through a dynamic call is listed with no endpoint - shown as 'none found' in the catalog; none at this revision"
+  - "RISK: a new refusal style the builder cannot read (a code it cannot resolve, an errorKey line it cannot parse) - the build stops with exit 1 instead of omitting the row"
+authority:
+  risk_class: R1
+  grant: "Operator request 2026-12-01 to run the five BPP-SDD-001 gap documents (WP-0079 to WP-0083) in parallel sessions; this session holds candidate 3. Docs, a script and a test only; reversible by git revert."
+  protected_surfaces_touched: []
+roles:
+  proposer: "Planning Agent (coordinating session), from the WP-0077 gap analysis"
+  implementer: "Implementation Agent (this runtime)"
+  reviewer: "Coordinating session review of the PR; deterministic gate: test_error_catalog.py"
+  verifier: "CI on the pushed revision (all jobs)"
+  conflict_analysis: "Single runtime implements; the coordinating session reviews and the operator merges (R1)."
+dependencies:
+  - ref: "WP-0070 (PR #19, merged as e3ea2a0): per-refusal codes and messages"
+    status: MET
+  - ref: "WP-0077 (PR #31, merged as a928f32): BPP-SDD-001 import and gap analysis"
+    status: MET
+budget:
+  timebox: "one round"
+  retry_limit: 2
+  circuit_breaker: "If CI fails for a reason the change cannot explain after two fixes, stop and report"
+acceptance_criteria:
+  - "The catalog is generated and committed; the builder's --check passes on the committed file"
+  - "A deliberate edit to the catalog makes --check (and test_error_catalog.py) fail"
+  - "python .github/scripts/check_wp_admission.py --head passes"
+  - "All CI jobs green on the pushed revision"
+evidence_obligations:
+  - "Builder output (code, row and uncoded counts), --check pass and fail-after-edit output, admission output, CI run id"
+rollback: "git revert of the WP-0081 commit"
+completion_conditions:
+  - "Acceptance criteria pass on the pushed revision with all CI jobs green"
+invalidation_conditions:
+  - "The API moves refusals to a shape the builder does not read, without the builder being updated"
+status: IN_PROGRESS
