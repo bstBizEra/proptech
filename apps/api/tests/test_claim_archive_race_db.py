@@ -1,12 +1,14 @@
-"""Races in the link-request flow on real PostgreSQL (WP-0071 findings P1 and P3; fixed in WP-0073 and WP-0074).
+"""Races in the link-request flow on real PostgreSQL (WP-0071 findings P1-P3; fixed in WP-0073 and WP-0074).
 
 The TLA+ model (apps/api/formal/claim_archive, skill verify-claim-archive) found them at READ COMMITTED. These tests
 drive the real endpoints over separate pooled connections and pause one request inside its transaction, before
 commit, while the other runs:
 - P1: archive_asset is paused after its UPDATE while the reviewer's VERIFY runs. Nobody may join an archived asset
   (WP-0062), so the request must not end VERIFIED.
-- P3: a link request is paused after its INSERT while the same person asks again with another role. request_link
-  promises one live request or relationship per person and asset (ALREADY_LINKED), so only one may remain.
+- P2: a link request is paused after its first transaction read the asset as ACTIVE while the owner archives it.
+  request_link must answer TITLE_ARCHIVED (WP-0069) and leave no request on the archived asset.
+- P3: a link request is paused after its INSERT while a second representative of the same company asks with another
+  role. request_link promises one live request or relationship per party and asset (ALREADY_LINKED).
 
 It needs committed data seen by two connections, so it builds its own database (migrated with alembic from
 database/, which needs `uv`) and drops it afterwards; the shared test database is not touched.
@@ -188,3 +190,42 @@ def test_a_company_cannot_keep_two_live_requests_for_one_asset(api, monkeypatch)
                                  f"{answers['second'].status_code}"
     assert answers["second"].status_code == 409, answers["second"].text   # the company already asked
     assert answers["second"].json()["detail"]["code"] == "ALREADY_LINKED"
+
+
+def test_a_request_does_not_land_on_an_asset_archived_while_it_was_made(api, monkeypatch) -> None:
+    client, idp, conn, eng = api
+    noy, other = User(client, idp, "noy"), User(client, idp, "somchai")
+    onboarded(noy)
+    asset = register(noy, conn, title=deed()).json()
+    onboarded(other, "ທ້າວ ສົມໃຈ")
+
+    # Pause request_link inside its first transaction, after it read the asset as ACTIVE: it audits the attempt last.
+    read_active, release = threading.Event(), threading.Event()
+    real_audit = Caller.audit
+
+    def audit_then_pause(self, c, action, *args, **kw):
+        real_audit(self, c, action, *args, **kw)
+        if action == "ASSET_LINK_REQUESTED":
+            read_active.set()
+            release.wait(timeout=30)
+
+    monkeypatch.setattr(Caller, "audit", audit_then_pause)
+    answers = {}
+    request = threading.Thread(target=lambda: answers.__setitem__("request", ask(other, role="BORROWER")))
+    request.start()
+    assert read_active.wait(timeout=15), "request_link never reached its audit"
+    version = noy.get(f"/api/v1/assets/{asset['id']}").json()["record_version"]
+    archived = noy.post(f"/api/v1/assets/{asset['id']}/archive", json={"reason": "Sold the land"},
+                        headers={"If-Match": f'"{version}"'})
+    assert archived.status_code == 200, archived.text          # the owner is not held up by the pending request
+    release.set()
+    request.join(timeout=15)
+
+    with eng.connect() as fresh:
+        requested = fresh.execute(text("""SELECT status FROM asset.party_relationship
+                                          WHERE asset_id = :a AND origin = 'CLAIM_EXISTING'"""),
+                                  {"a": asset["id"]}).scalars().all()
+    assert requested == [], (f"a request landed on the archived asset: {requested}; request_link answered "
+                             f"{answers['request'].status_code}")
+    assert answers["request"].status_code == 409, answers["request"].text   # the person is sent to support
+    assert answers["request"].json()["detail"]["code"] == "TITLE_ARCHIVED"
