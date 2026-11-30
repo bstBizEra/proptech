@@ -14,6 +14,7 @@ scope:
   - 'packages/i18n: issueConfirm and issueConfirmYes (Lao and English) and the completeness test; docs/l10n/lao-review/ regenerated'
   - apps/web/e2e/load-errors.spec.ts (one test), apps/web/e2e/valuation-review.spec.ts (confirm step in the two approvals; Cancel decides nothing)
   - docs/governance/work-packages/WP-0103.yaml
+  - 'apps/web/e2e/auth.spec.ts: the open-redirect test waits up to 15 s for the signed-in header on the landing page (it failed on PRs #50, #56 and #64 with the link present in the failure snapshot and no slow BFF request)'
   out:
   - Declaring 404 on the 46 backlog routes (listed in the test; each removal is a later change)
   - The /account load failure that reads as signed out; the mobile screens

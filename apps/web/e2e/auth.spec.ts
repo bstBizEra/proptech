@@ -60,8 +60,10 @@ test("open redirect is neutralised: external returnTo lands on the home page", a
   await page.locator("#username").fill("noy.test");
   await page.locator("#password").fill(PASSWORD!);
   await page.locator("#kc-login").click();
-  await page.waitForURL("http://localhost:3000/");
-  await expect(page.getByTestId("account-link")).toBeVisible();
+  await page.waitForURL("http://localhost:3000/");                       // the guard: the external target is ignored
+  // The landing page renders its hero before the header asks /bff/me; on CI that takes 4-5 s, past the 5 s
+  // default, though the BFF answers fast (WP-0103: failed on PRs #50, #56, #64 with the link in the snapshot).
+  await expect(page.getByTestId("account-link")).toBeVisible({ timeout: 15_000 });
 });
 
 test("cross-origin writes and tampered sessions are rejected", async ({ page }) => {
