@@ -1,0 +1,58 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0090
+stage: 8
+objective: A client that retries a create request after a timeout or a lost response gets the record it already created, not a second one, by sending an Idempotency-Key header.
+outcome: POST /assets, POST /assets/{id}/buildings, POST /assets/{id}/valuations and POST /documents accept an optional Idempotency-Key. The first request with a key creates the record as today; a repeat with the same key and the same request returns that record with Idempotent-Replayed true and creates nothing; the same key with a different request is refused with 422 IDEMPOTENCY_KEY_REUSED. Requests without the header behave exactly as before.
+problem: 'Operator decision B-3 (2026-12-01, docs/backlog/BPP-BE-001-gap-analysis.md): idempotency before the event outbox. The four create routes have no replay protection, so a retried submit makes a duplicate asset, building, valuation or document. PATCH and PUT routes are already protected by If-Match (a replay fails with 412), so they are out of scope.'
+scope:
+  in:
+  - database/migrations/versions/0023_idempotency_keys.py (new table workflow.idempotency_key)
+  - apps/api/src/proptech_api/shared_kernel/idempotency.py (claim, record and replay helper)
+  - The four create handlers in asset/router.py, asset/buildings.py, valuation/router.py, evidence/router.py
+  - apps/api/tests/test_idempotency_db.py and the CI database job list
+  - Regenerated contracts/openapi/openapi.json, packages/api-client/src/schema.d.ts, docs/api/error-codes.md and the data dictionary
+  - docs/governance/work-packages/WP-0090.yaml
+  out:
+  - Sending the header from the web and mobile clients (a follow-up Work Package)
+  - PATCH, PUT and other POST routes
+  - Purging old keys (rows are small and one per keyed create; a purge job belongs to the worker Work Package, B-2)
+  - The general event outbox (D-9)
+requirements: []
+risks:
+- 'RISK: a replay returns the record as it is now, not the exact first response; a record changed in between is returned changed. Accepted: the client wants the record, and the body shape is the same.'
+- 'RISK: WP-0088 (PR #46) also regenerates openapi.json and schema.d.ts; whichever merges second must regenerate them on the new main.'
+authority:
+  risk_class: R2
+  grant: 'Operator decision B-3 on 2026-12-01 in session: open the Work Package for idempotency keys.'
+  protected_surfaces_touched:
+  - database schema (one new table, additive; downgrade drops it)
+  - public API contract (one optional request header on four routes; additive)
+roles:
+  proposer: Planning Agent (this runtime)
+  implementer: Implementation Agent (this runtime)
+  reviewer: Operator, through the pull request
+  verifier: CI on the pushed revision (database job runs the new tests; contract drift; migration round-trip)
+  conflict_analysis: Additive schema and contract change with a migration round-trip in CI; the operator's review and merge are the independent check.
+dependencies:
+- ref: 'WP-0089 BE-001 import and decision B-3 (PR #47)'
+  status: MET
+budget:
+  timebox: one round
+  retry_limit: 2
+  circuit_breaker: If CI fails twice on the same cause, stop and report
+acceptance_criteria:
+- For each of the four routes, a repeat with the same key and body returns the first record's id with Idempotent-Replayed true and the row count is unchanged
+- The same key with a different body, or on a different route, is 422 IDEMPOTENCY_KEY_REUSED
+- Keys are scoped per account; another account using the same key creates its own record
+- A request without the header behaves as before (existing tests unchanged and green)
+- Migration upgrade, downgrade and upgrade round-trip passes
+- All CI jobs green on the pushed revision
+evidence_obligations:
+- Local database test run of test_idempotency_db.py and the affected suites
+- CI run id on the pushed revision
+rollback: git revert of the WP-0090 commits; migration 0023 downgrade drops the table
+completion_conditions:
+- The pull request is merged by the operator
+invalidation_conditions:
+- The operator changes decision B-3
+status: IN_PROGRESS
