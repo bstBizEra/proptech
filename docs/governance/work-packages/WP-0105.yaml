@@ -1,0 +1,55 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0105
+stage: 4
+objective: The backend stack (Python, FastAPI, Pydantic, SQLAlchemy 2.x, Alembic, PostgreSQL 17 with PostGIS 3.6) has its own ADR with context, decision, alternatives and consequences, so the choice can be reviewed and changed through the TF-001 §18 change control instead of only by reading the freeze table.
+outcome: docs/adr/ADR-0003-backend-stack.md records the decision as TF-001 §2 froze it and as the code runs it, cites the operator's decision B-1 to keep Python/FastAPI, and lists what is not decided by it (worker, outbox, production deployment).
+problem: 'Gap I-5 of the BPP-INIT-001 gap analysis (WP-0095): no ADR records the backend framework. TF-001 §2 (docs/technology-freeze.md, APPROVED_WITH_CONDITIONS 2026-08-19) freezes it in one table row with a one-line rationale and no alternatives. WP-0006 (READY since Stage 4) plans the whole ADR set "stack, modular monolith, identity mechanism, schema naming, valuation determinism, outbox pattern"; only the identity ADR (ADR-0001, WP-0012) and the tenancy ADR (ADR-0002, WP-0061) have been written. BPP-BE-001 then proposed a TypeScript backend, and BPP-INIT-001 rc.8 listed the backend framework as an open decision; both times the answer had to be rebuilt from TF-001 and the code (operator decision B-1, docs/backlog/BPP-BE-001-gap-analysis.md).'
+scope:
+  in:
+  - docs/adr/ADR-0003-backend-stack.md (new)
+  - docs/backlog/BPP-INIT-001-gap-analysis.md (mark I-5 when done)
+  - docs/governance/work-packages/WP-0105.yaml
+  out:
+  - The other WP-0006 ADRs (modular monolith, schema naming, valuation determinism, outbox pattern) and the Stage 4 exit ballot; they stay in WP-0006
+  - Editing docs/technology-freeze.md (an amendment pointing at the ADR can follow, as WP-0061 noted for ADR-0002)
+  - Any change of framework, library version or code
+requirements: []
+risks:
+- 'RISK: writing an ADR after the fact can read as a fresh decision; the ADR must state that it records the TF-001 decision of 2026-08-19 and the operator''s B-1 of 2026-12-01, and decides nothing new'
+- 'RISK: alternatives are reconstructed now, not from 2026-08; the ADR must label them as reconstructed and cite only what the repository shows (the BE-001 TypeScript proposal, TCP-0001 for clients)'
+- 'RISK: overlap with WP-0006; this Work Package takes only the stack ADR item, and its pull request says so, so WP-0006 does not repeat it'
+authority:
+  risk_class: R1
+  grant: 'Operator request 2026-12-01 in this session: open a Work Package for gap I-5 of the BPP-INIT-001 gap analysis.'
+  protected_surfaces_touched: []
+roles:
+  proposer: Planning Agent (this runtime)
+  implementer: Implementation Agent (a later round)
+  reviewer: Operator, through the pull request
+  verifier: Path check of every file, version and section the ADR cites against the base commit
+  conflict_analysis: Documentation of an existing operator-ratified decision; the operator's review and merge are the independent check.
+dependencies:
+- ref: 'WP-0095 / PR #55 (BPP-INIT-001 import, merged as 56485b8), which defines gap I-5'
+  status: MET
+- ref: 'WP-0006 (Stage 4 ADR set, READY), from which this Work Package takes the stack ADR item only'
+  status: MET
+budget:
+  timebox: one round
+  retry_limit: 1
+  circuit_breaker: If CI fails because of this change and one fix does not clear it, stop and report
+acceptance_criteria:
+- 'ADR-0003 follows the ADR-0001/ADR-0002 shape: status, date, Work Package, context, decision, alternatives, consequences'
+- Every version it names matches apps/api/pyproject.toml, database/migrations and infrastructure/compose on the base commit
+- It cites TF-001 §2 and §18, the operator's decision B-1 (docs/backlog/BPP-BE-001-gap-analysis.md) and states that it decides nothing new
+- Alternatives are labelled as reconstructed
+- All CI jobs green on the pushed revision
+evidence_obligations:
+- Path and version check of the ADR's citations
+- CI run id on the pushed revision
+rollback: git revert of the WP-0105 commit
+completion_conditions:
+- The pull request carrying ADR-0003 is merged by the operator
+invalidation_conditions:
+- WP-0006 delivers the stack ADR first
+- The operator changes the backend stack through TF-001 §18
+status: READY
