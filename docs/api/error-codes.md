@@ -34,8 +34,8 @@ texts are that key's catalog entries. A code sent with two statuses has one row 
 | `EMPTY` | 422 | `errEmptyFile` | The file is empty. Choose another file. | ໄຟລ໌ນີ້ຫວ່າງເປົ່າ. ກະລຸນາເລືອກໄຟລ໌ອື່ນ. | 2 |
 | `FIELDS_REQUIRED` | 422 | `errInvalid` | Please check the highlighted fields. | ກະລຸນາກວດກາຂໍ້ມູນທີ່ປ້ອນ. | 1 |
 | `GRANT_OPEN` | 409 | `errGrantOpen` | This person already has this role or a proposal waiting for a decision. | ບຸກຄົນນີ້ມີບົດບາດນີ້ແລ້ວ ຫຼື ມີຂໍ້ສະເໜີທີ່ລໍຖ້າການຕັດສິນ. | 1 |
-| `IDEMPOTENCY_KEY_IN_USE` | 409 | `networkError` | Could not reach the server. Try again. | ບໍ່ສາມາດເຊື່ອມຕໍ່ເຊີບເວີໄດ້. ກະລຸນາລອງໃໝ່. | 4 |
-| `IDEMPOTENCY_KEY_REUSED` | 422 | `errInvalid` | Please check the highlighted fields. | ກະລຸນາກວດກາຂໍ້ມູນທີ່ປ້ອນ. | 4 |
+| `IDEMPOTENCY_KEY_IN_USE` | 409 | `errSubmitInProgress` | Your earlier attempt is still being saved. Wait a moment, then reload the page to see it. | ຄວາມພະຍາຍາມກ່ອນໜ້ານີ້ຂອງທ່ານຍັງກຳລັງບັນທຶກຢູ່. ກະລຸນາລໍຖ້າຈັກໜ້ອຍ, ແລ້ວໂຫຼດໜ້າຄືນໃໝ່ເພື່ອເບິ່ງ. | 4 |
+| `IDEMPOTENCY_KEY_REUSED` | 422 | `errSubmitChanged` | This form changed after your last attempt was sent. Reload the page to see what was saved, then try again. | ແບບຟອມນີ້ມີການປ່ຽນແປງຫຼັງຈາກທີ່ສົ່ງຄັ້ງກ່ອນ. ໂຫຼດໜ້າຄືນໃໝ່ເພື່ອເບິ່ງສິ່ງທີ່ບັນທຶກແລ້ວ, ແລ້ວລອງອີກຄັ້ງ. | 4 |
 | `INVALID_INVITATION` | 404 | `errInvalidCode` | This code is not valid. It may be mistyped, used, cancelled or expired. | ລະຫັດນີ້ບໍ່ຖືກຕ້ອງ. ອາດພິມຜິດ, ຖືກໃຊ້ແລ້ວ, ຖືກຍົກເລີກ ຫຼື ໝົດອາຍຸ. | 1 |
 | `INVALID_LTD` | 422 | `errInvalidLtd` | A land title number has 15 digits: XXXXXX PP DDD VVVV. | ເລກທີໃບຕາດິນມີ 15 ຕົວເລກ: XXXXXX PP DDD VVVV. | 3 |
 | `INVITE_NEEDS_VERIFIED_REP` | 403 | `invitationOnlyVerified` | Only a verified representative can invite others. | ມີແຕ່ຜູ້ຕາງໜ້າທີ່ກວດສອບແລ້ວເທົ່ານັ້ນທີ່ສາມາດເຊີນຄົນອື່ນໄດ້. | 2 |
@@ -73,8 +73,8 @@ texts are that key's catalog entries. A code sent with two statuses has one row 
 
 Recorded for follow-up, not fixed here.
 
-- **no own message** (1): `IDEMPOTENCY_KEY_IN_USE (409)`
-- **message from status only** (6): `ACTIVE_CONTENT (415 -> errUnsupportedFile)`, `CONSENT_REQUIRED (428 -> errNeedConsent)`, `FIELDS_REQUIRED (422 -> errInvalid)`, `IDEMPOTENCY_KEY_REUSED (422 -> errInvalid)`, `TOO_MANY (429 -> errTooMany)`, `UNSUPPORTED_TYPE (415 -> errUnsupportedFile)`
+- **no own message** (0): none
+- **message from status only** (5): `ACTIVE_CONTENT (415 -> errUnsupportedFile)`, `CONSENT_REQUIRED (428 -> errNeedConsent)`, `FIELDS_REQUIRED (422 -> errInvalid)`, `TOO_MANY (429 -> errTooMany)`, `UNSUPPORTED_TYPE (415 -> errUnsupportedFile)`
 - **more than one status** (0): none
 - **client maps a code the API never sends** (0): none
 

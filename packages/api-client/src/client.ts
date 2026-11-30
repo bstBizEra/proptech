@@ -120,7 +120,8 @@ export type ErrorKey =
   | "errUnitRetired" | "errVillageExists" | "errRetireBeforeStart" | "errLocationVillagesOnly" | "errBusy"
   | "errMapsLink" | "errMapsLinkDown" | "errOcrDown" | "errVersionConflict" | "errAssetArchived" | "errOpenValuation" | "errNoBuildingsOnLand" | "errOwnersOnly" | "errHasBuildings"
   | "errAccountSuspended" | "errCompanyRepNotVerified" | "errRelatedToAsset" | "errValuationSuperseded"
-  | "errConsentOutdated" | "errNotArchived" | "errTypeNotAllowed" | "errEmptyFile" | "errCriteriaIncomplete";
+  | "errConsentOutdated" | "errNotArchived" | "errTypeNotAllowed" | "errEmptyFile" | "errCriteriaIncomplete"
+  | "errSubmitInProgress" | "errSubmitChanged";
 
 /** Map an API refusal (status + parsed body) to the message the user should see. */
 export function errorKey(status: number | undefined, data: unknown): ErrorKey {
@@ -180,6 +181,9 @@ export function errorKey(status: number | undefined, data: unknown): ErrorKey {
   if (code === "ASSET_TYPE_HAS_NO_BUILDINGS") return "errNoBuildingsOnLand";
   if (code === "OWNERS_ONLY") return "errOwnersOnly";
   if (code === "ASSET_HAS_BUILDINGS") return "errHasBuildings";
+  // WP-0100: the same submission is still being saved, or its key was reused for different content.
+  if (code === "IDEMPOTENCY_KEY_IN_USE") return "errSubmitInProgress";
+  if (code === "IDEMPOTENCY_KEY_REUSED") return "errSubmitChanged";
   if (status === 428) return "errNeedConsent";
   if (status === 429) return "errTooMany";
   if (status === 404 && code === "INVALID_INVITATION") return "errInvalidCode";
@@ -198,6 +202,39 @@ export function errorKey(status: number | undefined, data: unknown): ErrorKey {
 /** `errorKey` for a thrown error (ApiError or anything else). */
 export function errorKeyOf(e: unknown): ErrorKey {
   return e instanceof ApiError ? errorKey(e.status, e.body) : "networkError";
+}
+
+/** A fresh Idempotency-Key. Not a secret (the API scopes it to one account), so only uniqueness matters. */
+export function newIdempotencyKey(): string {
+  const c = (globalThis as { crypto?: Crypto }).crypto;
+  if (c?.randomUUID) return c.randomUUID();
+  const bytes = new Uint8Array(16);
+  if (c?.getRandomValues) c.getRandomValues(bytes);
+  else for (let i = 0; i < bytes.length; i++) bytes[i] = Math.floor(Math.random() * 256);   // shortcut: Hermes without crypto
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+/**
+ * One Idempotency-Key per submission (WP-0100). keyFor(payload) returns the same key while the payload is unchanged,
+ * so trying again after a timeout or an error replays the record already saved instead of making a second one; a
+ * changed payload gets a new key. Call succeeded() after a success so the next submission is new.
+ */
+export function submitKeys() {
+  let last: { payload: string; key: string } | null = null;
+  return {
+    keyFor(payload: unknown): string {
+      const text = JSON.stringify(payload);
+      if (last?.payload !== text) last = { payload: text, key: newIdempotencyKey() };
+      return last.key;
+    },
+    succeeded(): void { last = null; },
+  };
+}
+
+export type SubmitKeys = ReturnType<typeof submitKeys>;
+
+function idempotency(key: string | undefined) {
+  return key ? { "Idempotency-Key": key } : {};
 }
 
 /** Statuses a proxy or a restarting API answers when the request may well succeed a moment later. */
@@ -370,7 +407,9 @@ export function createPropertyApi(
     /** WP-0062: archived assets only when asked for. */
     assets: (status?: "ARCHIVED") => run(client.GET("/api/v1/assets", status ? { params: { query: { status } } } : {})),
     asset: (id: string) => run(client.GET("/api/v1/assets/{asset_id}", { params: { path: { asset_id: id } } })),
-    createAsset: (body: AssetIn) => run(client.POST("/api/v1/assets", { body })),
+    // WP-0100: `key` comes from submitKeys(); a repeat with the same key returns the asset already saved.
+    createAsset: (body: AssetIn, key?: string) =>
+      run(client.POST("/api/v1/assets", { params: { header: idempotency(key) }, body })),
     // WP-0068: names the asset record_version this client read; a stale one fails with errVersionConflict.
     saveTitle: (id: string, body: TitleIn, recordVersion: number) =>
       run(client.PUT("/api/v1/assets/{asset_id}/title", {
@@ -390,8 +429,9 @@ export function createPropertyApi(
       run(client.PUT("/api/v1/assets/{asset_id}/site-facts", {
         params: { path: { asset_id: id }, header: { "If-Match": `"${recordVersion}"` } }, body })),
     buildings: (id: string) => run(client.GET("/api/v1/assets/{asset_id}/buildings", { params: { path: { asset_id: id } } })),
-    addBuilding: (id: string, body: BuildingIn) =>
-      run(client.POST("/api/v1/assets/{asset_id}/buildings", { params: { path: { asset_id: id } }, body })),
+    addBuilding: (id: string, body: BuildingIn, key?: string) =>
+      run(client.POST("/api/v1/assets/{asset_id}/buildings", {
+        params: { path: { asset_id: id }, header: idempotency(key) }, body })),
     saveBuilding: (id: string, buildingId: string, body: BuildingIn, recordVersion: number) =>
       run(client.PUT("/api/v1/assets/{asset_id}/buildings/{building_id}", {
         params: { path: { asset_id: id, building_id: buildingId }, header: { "If-Match": `"${recordVersion}"` } }, body })),
@@ -410,9 +450,9 @@ export function createPropertyApi(
       run(client.POST("/api/v1/documents/{document_id}/url", { params: { path: { document_id: id } } })),
     /** Raw bytes, no multipart; the API decides the media type from the bytes and strips image location metadata. */
     uploadDocument: (subject_type: DocumentSubject, subject_id: string, document_type: DocumentType, filename: string,
-      bytes: Uint8Array) =>
+      bytes: Uint8Array, key?: string) =>
       run(client.POST("/api/v1/documents", {
-        params: { query: { subject_type, subject_id, document_type, filename } },
+        params: { query: { subject_type, subject_id, document_type, filename }, header: idempotency(key) },
         body: bytes as unknown as string, bodySerializer: (b: unknown) => b as BodyInit,
         headers: { "Content-Type": "application/octet-stream" },
       })),
@@ -430,9 +470,9 @@ export function createPropertyApi(
       run(client.GET("/api/v1/assets/{asset_id}/valuation-eligibility", { params: { path: { asset_id: assetId } } })),
     valuations: (assetId: string) =>
       run(client.GET("/api/v1/assets/{asset_id}/valuations", { params: { path: { asset_id: assetId } } })),
-    requestValuation: (assetId: string, body: ValuationRequest) =>
+    requestValuation: (assetId: string, body: ValuationRequest, key?: string) =>
       run(client.POST("/api/v1/assets/{asset_id}/valuations",
-        { params: { path: { asset_id: assetId } }, body: { currency: "LAK", ...body } })),
+        { params: { path: { asset_id: assetId }, header: idempotency(key) }, body: { currency: "LAK", ...body } })),
     valuation: (id: string) =>
       run(client.GET("/api/v1/valuations/{evaluation_id}", { params: { path: { evaluation_id: id } } })),
   };

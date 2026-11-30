@@ -1,10 +1,10 @@
 import {
-  applyDeedSuggestions, ASSET_ROLES, ASSET_TYPES, deedReady, emptyDeed, errorKeyOf, toPayload,
+  applyDeedSuggestions, ASSET_ROLES, ASSET_TYPES, deedReady, emptyDeed, errorKeyOf, submitKeys, toPayload,
   type AssetIn, type ConfirmedLocation, type DeedOcrResult, type ErrorKey,
 } from "@proptech/api-client";
 import type { MessageKey } from "@proptech/i18n";
 import { useRouter } from "expo-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Pressable, ScrollView } from "react-native";
 import { Text } from "../BrandText";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -55,6 +55,7 @@ export function NewAssetScreen() {
   };
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<ErrorKey | null>(null);
+  const keys = useRef(submitKeys()).current;   // WP-0100: trying again after an error cannot register the asset twice
 
   useEffect(() => {
     if (holders?.length === 0) setError("errNeedProfile");
@@ -65,12 +66,14 @@ export function NewAssetScreen() {
     if (!location) return;
     setBusy(true); setError(null);
     try {
-      const a = await api.createAsset({
+      const body = {
         holder_party_id: holder, my_role: role, asset_type: assetType, nickname: nickname.trim() || null,
         location: { province_id: location.province_id, district_id: location.district_id, village_id: location.village_id,
           village_missing_reason: location.village_missing_reason, point: location.point, point_source: location.point_source },
         title: withDeed ? toPayload(deed) : null,
-      } as AssetIn);
+      } as AssetIn;
+      const a = await api.createAsset(body, keys.keyFor(body));
+      keys.succeeded();
       // Attach the scanned deed file to the new deed; a failure here leaves the registration in place
       // (the asset screen can attach it again).
       if (withDeed && deedFile && a.title) {
