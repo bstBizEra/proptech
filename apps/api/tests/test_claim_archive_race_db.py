@@ -1,11 +1,12 @@
-"""WP-0071 finding P1 on real PostgreSQL: a reviewer can verify a link request while the owner's archive is in flight.
+"""Races in the link-request flow on real PostgreSQL (WP-0071 findings P1 and P3; fixed in WP-0073 and WP-0074).
 
-WP-0062 promises that nobody joins an archived asset; decide_claim checks it with require_active, a plain SELECT.
-The TLA+ model (apps/api/formal/claim_archive, skill verify-claim-archive) found that at READ COMMITTED that
-SELECT does not wait for archive_asset's FOR UPDATE lock. This test drives the real endpoints over separate
-pooled connections: archive_asset is paused inside its transaction after its UPDATE (before commit), the reviewer's
-VERIFY runs meanwhile, then the archive commits. The promise holds only if the asset does not end up ARCHIVED
-with the request VERIFIED.
+The TLA+ model (apps/api/formal/claim_archive, skill verify-claim-archive) found them at READ COMMITTED. These tests
+drive the real endpoints over separate pooled connections and pause one request inside its transaction, before
+commit, while the other runs:
+- P1: archive_asset is paused after its UPDATE while the reviewer's VERIFY runs. Nobody may join an archived asset
+  (WP-0062), so the request must not end VERIFIED.
+- P3: a link request is paused after its INSERT while the same person asks again with another role. request_link
+  promises one live request or relationship per person and asset (ALREADY_LINKED), so only one may remain.
 
 It needs committed data seen by two connections, so it builds its own database (migrated with alembic from
 database/, which needs `uv`) and drops it afterwards; the shared test database is not touched.
@@ -39,11 +40,12 @@ from proptech_api.reference.loaders import load_admin_seed  # noqa: E402
 from tests.identity_support import LocalIssuer  # noqa: E402
 from tests.profiles_support import ROOT, SEED, User  # noqa: E402
 from tests.test_asset_requests_db import ask  # noqa: E402
-from tests.test_assets_db import deed, onboarded, register  # noqa: E402
+from tests.test_assets_db import DECIDE_MANDATE, deed, onboarded, register  # noqa: E402
 
 
-@pytest.fixture(scope="module")
+@pytest.fixture
 def race_db():
+    """A fresh migrated database per test: each race commits its own deed, people and requests."""
     base = make_url(DB_URL)
     name = f"{base.database}_race_{uuid.uuid4().hex[:8]}"
     url = base.set(database=name).render_as_string(hide_password=False)
@@ -130,3 +132,59 @@ def test_a_request_cannot_be_verified_while_the_asset_is_being_archived(api, mon
         f"asset {asset_status}, request {request_status}")
     assert answers["decide"].status_code == 409, answers["decide"].text   # the reviewer is told the asset is archived
     assert answers["decide"].json()["detail"]["code"] == "ASSET_ARCHIVED"
+
+
+def test_a_company_cannot_keep_two_live_requests_for_one_asset(api, monkeypatch) -> None:
+    """Two verified representatives of one company ask for it at once, with different roles.
+
+    Requests from one account cannot overlap (the paused request's foreign keys hold a key-share lock on the account
+    row, and the next request's sync_account reads that row FOR UPDATE), so the race needs two accounts.
+    """
+    client, idp, conn, eng = api
+    noy, other = User(client, idp, "noy"), User(client, idp, "somchai")
+    khamla = User(client, idp, "khamla")
+    admin = User(client, idp, "admin-1", roles=("customer", "platform_admin"))
+    onboarded(noy)
+    register(noy, conn, title=deed())
+    onboarded(other, "ທ້າວ ສົມໃຈ")
+    org = other.create_org().json()
+    assert admin.post(f"/api/v1/admin/mandates/{org['my_mandate']['id']}/decision", json=DECIDE_MANDATE).status_code == 200
+    code = other.post(f"/api/v1/organizations/{org['id']}/invitations", json={"role": "DELEGATE"}).json()["code"]
+    onboarded(khamla, "ທ້າວ ຄຳຫຼ້າ")
+    joined = khamla.post("/api/v1/invitations/accept", json={"code": code}).json()
+    assert admin.post(f"/api/v1/admin/mandates/{joined['my_mandate']['id']}/decision",
+                      json=DECIDE_MANDATE).status_code == 200
+
+    # Pause the first request after its INSERT, inside its transaction: request_link audits just before commit.
+    written, release = threading.Event(), threading.Event()
+    real_audit = Caller.audit
+
+    def audit_then_pause(self, c, action, *args, **kw):
+        real_audit(self, c, action, *args, **kw)
+        if action == "ASSET_RELATIONSHIP_REQUESTED" and not written.is_set():
+            written.set()
+            release.wait(timeout=30)
+
+    monkeypatch.setattr(Caller, "audit", audit_then_pause)
+    answers = {}
+    first = threading.Thread(target=lambda: answers.__setitem__(
+        "first", ask(other, role="BORROWER", holder=org["id"])))
+    second = threading.Thread(target=lambda: answers.__setitem__(
+        "second", ask(khamla, role="BENEFICIAL_OWNER", holder=org["id"])))
+    first.start()
+    assert written.wait(timeout=15), "the first request never reached its audit"
+    second.start()
+    second.join(timeout=3)
+    release.set()
+    first.join(timeout=15)
+    second.join(timeout=15)
+    assert answers["first"].status_code == 201, answers["first"].text
+
+    with eng.connect() as fresh:
+        live = fresh.execute(text("""SELECT role FROM asset.party_relationship
+                                     WHERE party_id = :p AND status IN ('REQUESTED', 'CLAIMED', 'VERIFIED')
+                                     ORDER BY role"""), {"p": org["id"]}).scalars().all()
+    assert live == ["BORROWER"], f"live requests from one company for one asset: {live}; second answered " \
+                                 f"{answers['second'].status_code}"
+    assert answers["second"].status_code == 409, answers["second"].text   # the company already asked
+    assert answers["second"].json()["detail"]["code"] == "ALREADY_LINKED"

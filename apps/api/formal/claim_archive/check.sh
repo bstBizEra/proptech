@@ -32,11 +32,12 @@ while read -r variant prop want; do
   case "$variant" in ''|\#*) continue;; esac
   [ -n "${1:-}" ] && [ "$1" != "$variant" ] && continue
   [ -n "${2:-}" ] && [ "$2" != "$prop" ] && continue
-  lock=TRUE; [ "$variant" = nolock ] && lock=FALSE
+  fixed=TRUE; [ "$variant" = old ] && fixed=FALSE   # main = the code; old = before WP-0073 and WP-0074
   cat > "$WORK/run.cfg" <<EOF
 SPECIFICATION Spec
 CONSTANTS MaxToggles = 2
-          LockAssetOnJoin = $lock
+          LockAssetOnJoin = $fixed
+          UniqueLivePerParty = $fixed
 INVARIANT TypeOK
 INVARIANT $prop
 EOF
