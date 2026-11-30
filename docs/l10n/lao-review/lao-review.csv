@@ -113,6 +113,7 @@ app:outsideLaos,app,mobile LocationPickerScreen; web LocationPicker,This point i
 app:noDistrict,app,mobile LocationPickerScreen; web LocationPicker,No Lao district found at this point.,ບໍ່ພົບເມືອງຂອງລາວຢູ່ຈຸດນີ້.,,district,,,,
 app:networkError,app,error message after a failed request (any screen); mobile LocationPickerScreen; mobile PushToggle; web LocationPicker,Could not reach the server. Try again.,ບໍ່ສາມາດເຊື່ອມຕໍ່ເຊີບເວີໄດ້. ກະລຸນາລອງໃໝ່.,,,,,,
 app:loadFailed,app,web LoadFailed,This could not be loaded.,ບໍ່ສາມາດໂຫຼດຂໍ້ມູນນີ້ໄດ້.,,,,,,
+app:notSaved,app,web /account; web /notifications,Your change was not saved.,ການປ່ຽນແປງຂອງທ່ານຍັງບໍ່ໄດ້ບັນທຶກ.,,,,,,
 app:retry,app,mobile BuildingsPanel; web LoadFailed,Try again,ລອງໃໝ່,,,,,,
 app:errTimeout,app,error message after a failed request (any screen),"The server took too long to answer. If you were saving, your change may already be saved: reload the page before trying again.","ເຊີບເວີໃຊ້ເວລາຕອບດົນເກີນໄປ. ຖ້າທ່ານກຳລັງບັນທຶກ, ການປ່ຽນແປງອາດຖືກບັນທຶກແລ້ວ: ໂຫຼດໜ້າຄືນໃໝ່ກ່ອນລອງອີກຄັ້ງ.",,,,,,
 app:noPosition,app,mobile LocationPickerScreen; web LocationPicker,"Could not get your location. Check that location is on, or tap the map instead.","ບໍ່ສາມາດຫາທີ່ຕັ້ງຂອງທ່ານໄດ້. ກວດເບິ່ງວ່າເປີດບໍລິການທີ່ຕັ້ງແລ້ວ, ຫຼື ແຕະເລືອກຢູ່ແຜນທີ່ແທນ.",,location,,,,
