@@ -1,0 +1,872 @@
+{
+  "property.created": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "event_id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "event_type": {
+        "const": "property.created"
+      },
+      "schema_version": {
+        "const": 1
+      },
+      "tenant_id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "resource_id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "actor_id": {
+        "anyOf": [
+          {
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "occurred_at": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "correlation_id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "resource_version": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 9007199254740991
+      }
+    },
+    "required": [
+      "event_id",
+      "event_type",
+      "schema_version",
+      "tenant_id",
+      "resource_id",
+      "occurred_at",
+      "correlation_id"
+    ]
+  },
+  "property.updated": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "event_id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "event_type": {
+        "const": "property.updated"
+      },
+      "schema_version": {
+        "const": 1
+      },
+      "tenant_id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "resource_id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "actor_id": {
+        "anyOf": [
+          {
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "occurred_at": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "correlation_id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "resource_version": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 9007199254740991
+      }
+    },
+    "required": [
+      "event_id",
+      "event_type",
+      "schema_version",
+      "tenant_id",
+      "resource_id",
+      "occurred_at",
+      "correlation_id"
+    ]
+  },
+  "property.archived": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "event_id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "event_type": {
+        "const": "property.archived"
+      },
+      "schema_version": {
+        "const": 1
+      },
+      "tenant_id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "resource_id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "actor_id": {
+        "anyOf": [
+          {
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "occurred_at": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "correlation_id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "resource_version": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 9007199254740991
+      }
+    },
+    "required": [
+      "event_id",
+      "event_type",
+      "schema_version",
+      "tenant_id",
+      "resource_id",
+      "occurred_at",
+      "correlation_id"
+    ]
+  },
+  "geometry.updated": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "event_id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "event_type": {
+        "const": "geometry.updated"
+      },
+      "schema_version": {
+        "const": 1
+      },
+      "tenant_id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "resource_id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "actor_id": {
+        "anyOf": [
+          {
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "occurred_at": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "correlation_id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "resource_version": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 9007199254740991
+      }
+    },
+    "required": [
+      "event_id",
+      "event_type",
+      "schema_version",
+      "tenant_id",
+      "resource_id",
+      "occurred_at",
+      "correlation_id"
+    ]
+  },
+  "document.verified": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "event_id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "event_type": {
+        "const": "document.verified"
+      },
+      "schema_version": {
+        "const": 1
+      },
+      "tenant_id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "resource_id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "actor_id": {
+        "anyOf": [
+          {
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "occurred_at": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "correlation_id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "resource_version": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 9007199254740991
+      }
+    },
+    "required": [
+      "event_id",
+      "event_type",
+      "schema_version",
+      "tenant_id",
+      "resource_id",
+      "occurred_at",
+      "correlation_id"
+    ]
+  },
+  "tax.entry.recorded": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "event_id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "event_type": {
+        "const": "tax.entry.recorded"
+      },
+      "schema_version": {
+        "const": 1
+      },
+      "tenant_id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "resource_id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "actor_id": {
+        "anyOf": [
+          {
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "occurred_at": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "correlation_id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "resource_version": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 9007199254740991
+      }
+    },
+    "required": [
+      "event_id",
+      "event_type",
+      "schema_version",
+      "tenant_id",
+      "resource_id",
+      "occurred_at",
+      "correlation_id"
+    ]
+  },
+  "tax.entry.accepted": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "event_id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "event_type": {
+        "const": "tax.entry.accepted"
+      },
+      "schema_version": {
+        "const": 1
+      },
+      "tenant_id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "resource_id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "actor_id": {
+        "anyOf": [
+          {
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "occurred_at": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "correlation_id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "resource_version": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 9007199254740991
+      }
+    },
+    "required": [
+      "event_id",
+      "event_type",
+      "schema_version",
+      "tenant_id",
+      "resource_id",
+      "occurred_at",
+      "correlation_id"
+    ]
+  },
+  "share.published": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "event_id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "event_type": {
+        "const": "share.published"
+      },
+      "schema_version": {
+        "const": 1
+      },
+      "tenant_id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "resource_id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "actor_id": {
+        "anyOf": [
+          {
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "occurred_at": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "correlation_id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "resource_version": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 9007199254740991
+      }
+    },
+    "required": [
+      "event_id",
+      "event_type",
+      "schema_version",
+      "tenant_id",
+      "resource_id",
+      "occurred_at",
+      "correlation_id"
+    ]
+  },
+  "share.revoked": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "event_id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "event_type": {
+        "const": "share.revoked"
+      },
+      "schema_version": {
+        "const": 1
+      },
+      "tenant_id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "resource_id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "actor_id": {
+        "anyOf": [
+          {
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "occurred_at": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "correlation_id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "resource_version": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 9007199254740991
+      }
+    },
+    "required": [
+      "event_id",
+      "event_type",
+      "schema_version",
+      "tenant_id",
+      "resource_id",
+      "occurred_at",
+      "correlation_id"
+    ]
+  },
+  "membership.revoked": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "event_id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "event_type": {
+        "const": "membership.revoked"
+      },
+      "schema_version": {
+        "const": 1
+      },
+      "tenant_id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "resource_id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "actor_id": {
+        "anyOf": [
+          {
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "occurred_at": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "correlation_id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "resource_version": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 9007199254740991
+      }
+    },
+    "required": [
+      "event_id",
+      "event_type",
+      "schema_version",
+      "tenant_id",
+      "resource_id",
+      "occurred_at",
+      "correlation_id"
+    ]
+  },
+  "contribution.authorized": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "event_id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "event_type": {
+        "const": "contribution.authorized"
+      },
+      "schema_version": {
+        "const": 1
+      },
+      "tenant_id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "resource_id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "actor_id": {
+        "anyOf": [
+          {
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "occurred_at": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "correlation_id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "resource_version": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 9007199254740991
+      }
+    },
+    "required": [
+      "event_id",
+      "event_type",
+      "schema_version",
+      "tenant_id",
+      "resource_id",
+      "occurred_at",
+      "correlation_id"
+    ]
+  },
+  "contribution.rejected": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "event_id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "event_type": {
+        "const": "contribution.rejected"
+      },
+      "schema_version": {
+        "const": 1
+      },
+      "tenant_id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "resource_id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "actor_id": {
+        "anyOf": [
+          {
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "occurred_at": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "correlation_id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "resource_version": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 9007199254740991
+      }
+    },
+    "required": [
+      "event_id",
+      "event_type",
+      "schema_version",
+      "tenant_id",
+      "resource_id",
+      "occurred_at",
+      "correlation_id"
+    ]
+  },
+  "contribution.withdrawn": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "event_id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "event_type": {
+        "const": "contribution.withdrawn"
+      },
+      "schema_version": {
+        "const": 1
+      },
+      "tenant_id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "resource_id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "actor_id": {
+        "anyOf": [
+          {
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "occurred_at": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "correlation_id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "resource_version": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 9007199254740991
+      }
+    },
+    "required": [
+      "event_id",
+      "event_type",
+      "schema_version",
+      "tenant_id",
+      "resource_id",
+      "occurred_at",
+      "correlation_id"
+    ]
+  },
+  "policy.approved": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "event_id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "event_type": {
+        "const": "policy.approved"
+      },
+      "schema_version": {
+        "const": 1
+      },
+      "tenant_id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "resource_id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "actor_id": {
+        "anyOf": [
+          {
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "occurred_at": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "correlation_id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "resource_version": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 9007199254740991
+      }
+    },
+    "required": [
+      "event_id",
+      "event_type",
+      "schema_version",
+      "tenant_id",
+      "resource_id",
+      "occurred_at",
+      "correlation_id"
+    ]
+  },
+  "policy.withdrawn": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "event_id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "event_type": {
+        "const": "policy.withdrawn"
+      },
+      "schema_version": {
+        "const": 1
+      },
+      "tenant_id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "resource_id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "actor_id": {
+        "anyOf": [
+          {
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "occurred_at": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "correlation_id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "resource_version": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 9007199254740991
+      }
+    },
+    "required": [
+      "event_id",
+      "event_type",
+      "schema_version",
+      "tenant_id",
+      "resource_id",
+      "occurred_at",
+      "correlation_id"
+    ]
+  }
+}

@@ -1,0 +1,51 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0095
+stage: 5
+objective: The operator's BPP-INIT-001 v1.0.0-rc.9 repository bootstrap package is in the repository as an unchanged, hash-checked reference, with a gap analysis that says what the bootstrap proposal still means for the built repository.
+outcome: docs/spec/BPP-INIT-001/ holds all 155 package files identical to the source; docs/backlog/BPP-INIT-001-gap-analysis.md lists gaps I-1 to I-9 with repository evidence and operator decisions N-1 and N-2.
+problem: 'Operator request 2026-12-01: update BPP-INIT-001 to the built repository (rc.9, as-built) and import it. rc.8 assumed a greenfield repository with 12 open decisions; the repository has since settled most of them in code.'
+scope:
+  in:
+  - docs/spec/BPP-INIT-001/ (imported unchanged; README.md renamed PACKAGE-README.md) and its README.md (provenance)
+  - docs/backlog/BPP-INIT-001-gap-analysis.md (new)
+  - docs/governance/work-packages/WP-0095.yaml
+  out:
+  - Any API, web, mobile, migration, contract, infrastructure, CI or test change
+  - Running scripts/initialize.py or using any scaffold, SQL, compose or workflow file from the package in the build
+  - The package's 14 baseline archives (not in the source either)
+  - Opening a Work Package for any gap I-1 to I-9, or closing any operator decision
+requirements: []
+risks:
+- 'RISK: AS_BUILT_DECISIONS.md, GAP_ANALYSIS.md and this gap analysis were written by the same runtime from reading the repository, not running it; the operator''s review is the independent check'
+- 'RISK: scaffold/AGENTS.md and scaffold/.gitignore are nested files; the spec README says they do not govern this repository, and the .gitignore only matches paths inside scaffold/'
+authority:
+  risk_class: R1
+  grant: 'Operator request 2026-12-01 in this session: build BPP-INIT-001 rc.9 as-built, then import it into docs/spec/BPP-INIT-001 through a Work Package PR.'
+  protected_surfaces_touched: []
+roles:
+  proposer: Planning Agent (this runtime)
+  implementer: Implementation Agent (this runtime)
+  reviewer: Operator, through the pull request
+  verifier: CI on the pushed revision (WP admission); SHA256SUMS check of the imported package on the committed bytes
+  conflict_analysis: Documentation only; the operator's review and merge are the independent check.
+dependencies:
+- ref: 'WP-0089 BE import (merged), whose operator decision B-2 covers gap I-4'
+  status: MET
+budget:
+  timebox: one round
+  retry_limit: 1
+  circuit_breaker: If CI fails because of this change and one fix does not clear it, stop and report
+acceptance_criteria:
+- Every file listed in SHA256SUMS.txt that is present matches its SHA-256 on the committed bytes, checked with git show
+- Each gap row names repository evidence or says it was not checked
+- Reserved decisions (production IdP, real-data rights) are listed as reserved, not resolved
+- All CI jobs green on the pushed revision
+evidence_obligations:
+- SHA256SUMS check of committed blobs for BPP-INIT-001
+- CI run id on the pushed revision
+rollback: git revert of the WP-0095 commit
+completion_conditions:
+- The pull request is merged by the operator
+invalidation_conditions:
+- The operator issues a newer INIT-001 version before merge
+status: IN_PROGRESS

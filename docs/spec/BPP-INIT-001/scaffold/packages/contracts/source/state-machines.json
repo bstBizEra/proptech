@@ -1,0 +1,188 @@
+{
+  "property": {
+    "initial": "draft",
+    "transitions": [
+      [
+        "draft",
+        "active",
+        "GAP-10"
+      ],
+      [
+        "active",
+        "archived",
+        "SDD-08"
+      ],
+      [
+        "draft",
+        "archived",
+        "SDD-08"
+      ]
+    ]
+  },
+  "document_scan": {
+    "initial": "quarantine",
+    "transitions": [
+      [
+        "quarantine",
+        "clean",
+        "worker.scan"
+      ],
+      [
+        "quarantine",
+        "infected",
+        "worker.scan"
+      ],
+      [
+        "quarantine",
+        "failed",
+        "worker.scan"
+      ]
+    ]
+  },
+  "tax_entry": {
+    "initial": "pending",
+    "transitions": [
+      [
+        "pending",
+        "accepted",
+        "SDD-22"
+      ],
+      [
+        "pending",
+        "rejected",
+        "GAP-27"
+      ]
+    ]
+  },
+  "share": {
+    "initial": "draft",
+    "transitions": [
+      [
+        "draft",
+        "published",
+        "SDD-24"
+      ],
+      [
+        "published",
+        "revoked",
+        "SDD-25"
+      ],
+      [
+        "draft",
+        "revoked",
+        "SDD-25"
+      ]
+    ]
+  },
+  "policy": {
+    "initial": "draft",
+    "transitions": [
+      [
+        "draft",
+        "approved",
+        "SDD-31"
+      ],
+      [
+        "approved",
+        "withdrawn",
+        "GAP-38"
+      ]
+    ]
+  },
+  "contribution": {
+    "initial": "pending",
+    "transitions": [
+      [
+        "pending",
+        "authorized",
+        "worker.authorize"
+      ],
+      [
+        "pending",
+        "rejected",
+        "worker.authorize"
+      ],
+      [
+        "authorized",
+        "withdrawn",
+        "SDD-33"
+      ],
+      [
+        "pending",
+        "withdrawn",
+        "SDD-33"
+      ]
+    ]
+  },
+  "export": {
+    "initial": "queued",
+    "transitions": [
+      [
+        "queued",
+        "running",
+        "worker.claim"
+      ],
+      [
+        "running",
+        "ready",
+        "worker.complete"
+      ],
+      [
+        "running",
+        "failed",
+        "worker.fail"
+      ],
+      [
+        "queued",
+        "cancelled",
+        "GAP-33"
+      ],
+      [
+        "running",
+        "cancelled",
+        "GAP-33"
+      ],
+      [
+        "ready",
+        "revoked",
+        "worker.revoke"
+      ]
+    ],
+    "migration_pending": true
+  },
+  "membership": {
+    "initial": "invited",
+    "transitions": [
+      [
+        "invited",
+        "active",
+        "GAP-02"
+      ],
+      [
+        "active",
+        "revoked",
+        "GAP-04"
+      ]
+    ]
+  },
+  "building": {
+    "initial": "active",
+    "transitions": [
+      [
+        "active",
+        "archived",
+        "GAP-20"
+      ]
+    ]
+  },
+  "poi": {
+    "initial": "active",
+    "transitions": [
+      [
+        "active",
+        "archived",
+        "GAP-23"
+      ]
+    ]
+  }
+}
