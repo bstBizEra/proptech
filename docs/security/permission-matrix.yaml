@@ -1,0 +1,820 @@
+# Permission matrix (WP-0080): one row per API operation in contracts/openapi/openapi.json.
+# Values: allow | deny | scoped. Columns and values are defined in docs/security/permission-matrix.md.
+# Enforced by apps/api/tests/test_permission_matrix.py. It describes the gates as built and changes none.
+columns:
+- anonymous
+- customer
+- owner
+- valuation_officer
+- platform_admin
+routes:
+- method: GET
+  path: /api/v1/reference/provinces
+  anonymous: allow
+  customer: allow
+  owner: allow
+  valuation_officer: allow
+  platform_admin: allow
+  sdd_action: none
+  gate: no caller dependency; public reference data
+- method: GET
+  path: /api/v1/reference/provinces/{province_id}/districts
+  anonymous: allow
+  customer: allow
+  owner: allow
+  valuation_officer: allow
+  platform_admin: allow
+  sdd_action: none
+  gate: no caller dependency; public reference data
+- method: GET
+  path: /api/v1/reference/districts/{district_id}/subdistricts
+  anonymous: allow
+  customer: allow
+  owner: allow
+  valuation_officer: allow
+  platform_admin: allow
+  sdd_action: none
+  gate: no caller dependency; public reference data
+- method: GET
+  path: /api/v1/reference/districts/{district_id}/villages
+  anonymous: allow
+  customer: allow
+  owner: allow
+  valuation_officer: allow
+  platform_admin: allow
+  sdd_action: none
+  gate: no caller dependency; public reference data
+- method: GET
+  path: /api/v1/reference/{level}/{unit_id}/boundary
+  anonymous: allow
+  customer: allow
+  owner: allow
+  valuation_officer: allow
+  platform_admin: allow
+  sdd_action: none
+  gate: no caller dependency; public reference data
+- method: GET
+  path: /api/v1/reference/boundaries
+  anonymous: allow
+  customer: allow
+  owner: allow
+  valuation_officer: allow
+  platform_admin: allow
+  sdd_action: none
+  gate: no caller dependency; public reference data
+- method: GET
+  path: /api/v1/reference/maps-link
+  anonymous: deny
+  customer: allow
+  owner: allow
+  valuation_officer: allow
+  platform_admin: allow
+  sdd_action: none
+  gate: require_principal only (no account sync, no suspension check)
+- method: GET
+  path: /api/v1/reference/locate
+  anonymous: allow
+  customer: allow
+  owner: allow
+  valuation_officer: allow
+  platform_admin: allow
+  sdd_action: none
+  gate: no caller dependency; public reference data
+- method: GET
+  path: /api/v1/reference/poi-proximity
+  anonymous: allow
+  customer: allow
+  owner: allow
+  valuation_officer: allow
+  platform_admin: allow
+  sdd_action: none
+  gate: no caller dependency; public reference data
+- method: GET
+  path: /api/v1/me
+  anonymous: deny
+  customer: allow
+  owner: allow
+  valuation_officer: allow
+  platform_admin: allow
+  sdd_action: none
+  gate: require_principal; the caller's own account
+- method: PATCH
+  path: /api/v1/me
+  anonymous: deny
+  customer: allow
+  owner: allow
+  valuation_officer: allow
+  platform_admin: allow
+  sdd_action: none
+  gate: require_principal; the caller's own account
+- method: GET
+  path: /api/v1/consents
+  anonymous: deny
+  customer: allow
+  owner: allow
+  valuation_officer: allow
+  platform_admin: allow
+  sdd_action: none
+  gate: caller; own consents
+- method: POST
+  path: /api/v1/consents
+  anonymous: deny
+  customer: allow
+  owner: allow
+  valuation_officer: allow
+  platform_admin: allow
+  sdd_action: none
+  gate: caller; own consents
+- method: GET
+  path: /api/v1/profile
+  anonymous: deny
+  customer: allow
+  owner: allow
+  valuation_officer: allow
+  platform_admin: allow
+  sdd_action: none
+  gate: caller; own person profile
+- method: PUT
+  path: /api/v1/profile
+  anonymous: deny
+  customer: allow
+  owner: allow
+  valuation_officer: allow
+  platform_admin: allow
+  sdd_action: none
+  gate: caller + _require_consents; own person profile
+- method: PUT
+  path: /api/v1/profile/address
+  anonymous: deny
+  customer: allow
+  owner: allow
+  valuation_officer: allow
+  platform_admin: allow
+  sdd_action: none
+  gate: caller; own address
+- method: GET
+  path: /api/v1/profile/address
+  anonymous: deny
+  customer: allow
+  owner: allow
+  valuation_officer: allow
+  platform_admin: allow
+  sdd_action: none
+  gate: caller; own address
+- method: POST
+  path: /api/v1/organizations
+  anonymous: deny
+  customer: allow
+  owner: allow
+  valuation_officer: allow
+  platform_admin: allow
+  sdd_action: none
+  gate: caller + _require_consents; the caller becomes the claimed representative
+- method: GET
+  path: /api/v1/organizations
+  anonymous: deny
+  customer: scoped
+  owner: scoped
+  valuation_officer: scoped
+  platform_admin: scoped
+  sdd_action: none
+  gate: caller; only organizations where the caller holds a mandate
+- method: GET
+  path: /api/v1/organizations/{org_id}
+  anonymous: deny
+  customer: deny
+  owner: allow
+  valuation_officer: deny
+  platform_admin: deny
+  sdd_action: none
+  gate: caller + _require_member (live mandate on the organization), otherwise 404
+- method: PATCH
+  path: /api/v1/organizations/{org_id}
+  anonymous: deny
+  customer: deny
+  owner: allow
+  valuation_officer: deny
+  platform_admin: deny
+  sdd_action: none
+  gate: caller + _require_member (live mandate on the organization), otherwise 404
+- method: PUT
+  path: /api/v1/organizations/{org_id}/registered-address
+  anonymous: deny
+  customer: deny
+  owner: allow
+  valuation_officer: deny
+  platform_admin: deny
+  sdd_action: none
+  gate: caller + _require_member (live mandate on the organization), otherwise 404
+- method: GET
+  path: /api/v1/organizations/{org_id}/representatives
+  anonymous: deny
+  customer: deny
+  owner: allow
+  valuation_officer: deny
+  platform_admin: deny
+  sdd_action: none
+  gate: caller + _require_member (live mandate on the organization), otherwise 404
+- method: GET
+  path: /api/v1/admin/mandates
+  anonymous: deny
+  customer: deny
+  owner: deny
+  valuation_officer: deny
+  platform_admin: allow
+  sdd_action: none
+  gate: caller + _require_admin
+- method: GET
+  path: /api/v1/admin/organizations
+  anonymous: deny
+  customer: deny
+  owner: deny
+  valuation_officer: deny
+  platform_admin: allow
+  sdd_action: none
+  gate: caller + _require_admin
+- method: GET
+  path: /api/v1/admin/decisions
+  anonymous: deny
+  customer: deny
+  owner: deny
+  valuation_officer: deny
+  platform_admin: allow
+  sdd_action: audit.read
+  gate: caller + _require_admin
+- method: POST
+  path: /api/v1/admin/mandates/{mandate_id}/decision
+  anonymous: deny
+  customer: deny
+  owner: deny
+  valuation_officer: deny
+  platform_admin: allow
+  sdd_action: document.review
+  gate: caller + _require_admin
+- method: POST
+  path: /api/v1/admin/parties/{party_id}/verification-level
+  anonymous: deny
+  customer: deny
+  owner: deny
+  valuation_officer: deny
+  platform_admin: allow
+  sdd_action: document.review
+  gate: caller + _require_admin
+- method: POST
+  path: /api/v1/organizations/{org_id}/invitations
+  anonymous: deny
+  customer: deny
+  owner: allow
+  valuation_officer: deny
+  platform_admin: deny
+  sdd_action: membership.manage
+  gate: caller + _require_verified_member (VERIFIED mandate)
+- method: GET
+  path: /api/v1/organizations/{org_id}/invitations
+  anonymous: deny
+  customer: deny
+  owner: allow
+  valuation_officer: deny
+  platform_admin: deny
+  sdd_action: membership.manage
+  gate: caller + _require_member (live mandate on the organization), otherwise 404
+- method: POST
+  path: /api/v1/organizations/{org_id}/invitations/{invitation_id}/revoke
+  anonymous: deny
+  customer: deny
+  owner: allow
+  valuation_officer: deny
+  platform_admin: deny
+  sdd_action: membership.manage
+  gate: caller + _require_verified_member (VERIFIED mandate)
+- method: POST
+  path: /api/v1/invitations/accept
+  anonymous: deny
+  customer: allow
+  owner: allow
+  valuation_officer: allow
+  platform_admin: allow
+  sdd_action: none
+  gate: caller + _require_consents; holding the invitation token is the grant
+- method: POST
+  path: /api/v1/documents
+  anonymous: deny
+  customer: deny
+  owner: allow
+  valuation_officer: scoped
+  platform_admin: deny
+  sdd_action: document.upload
+  gate: 'caller + ACTIVE account + _require_subject (_subject_kind): the caller''s party, asset, deed, mandate or request; valuation_officer only PRICE_OBSERVATION and EVALUATION subjects'
+- method: GET
+  path: /api/v1/documents
+  anonymous: deny
+  customer: deny
+  owner: allow
+  valuation_officer: scoped
+  platform_admin: deny
+  sdd_action: document.original.read
+  gate: caller + _require_subject, the same subjects as upload
+- method: POST
+  path: /api/v1/documents/{document_id}/url
+  anonymous: deny
+  customer: deny
+  owner: allow
+  valuation_officer: scoped
+  platform_admin: scoped
+  sdd_action: document.original.read
+  gate: 'caller + _readable: subject owner; platform_admin for non-valuation subjects; valuation_officer inside _in_valuation_scope; a document that is not CLEAN only for its own PENDING uploader'
+- method: GET
+  path: /api/v1/admin/documents
+  anonymous: deny
+  customer: deny
+  owner: deny
+  valuation_officer: scoped
+  platform_admin: scoped
+  sdd_action: document.review
+  gate: caller + _require_valuer for valuation subjects, otherwise _require_admin
+- method: POST
+  path: /api/v1/assets
+  anonymous: deny
+  customer: allow
+  owner: allow
+  valuation_officer: allow
+  platform_admin: allow
+  sdd_action: property.create
+  gate: caller + _require_consents + _require_holder (the caller acts for a party it holds)
+- method: GET
+  path: /api/v1/assets
+  anonymous: deny
+  customer: scoped
+  owner: scoped
+  valuation_officer: scoped
+  platform_admin: scoped
+  sdd_action: property.read
+  gate: caller; related_asset_ids only
+- method: GET
+  path: /api/v1/assets/{asset_id}
+  anonymous: deny
+  customer: deny
+  owner: allow
+  valuation_officer: deny
+  platform_admin: deny
+  sdd_action: property.read
+  gate: caller + _require_asset (related_asset_ids), otherwise 404
+- method: PATCH
+  path: /api/v1/assets/{asset_id}
+  anonymous: deny
+  customer: deny
+  owner: allow
+  valuation_officer: deny
+  platform_admin: deny
+  sdd_action: property.edit
+  gate: caller + _require_asset
+- method: POST
+  path: /api/v1/assets/{asset_id}/archive
+  anonymous: deny
+  customer: deny
+  owner: scoped
+  valuation_officer: deny
+  platform_admin: deny
+  sdd_action: property.archive
+  gate: caller + _require_asset + ownership role (OWNERS_ONLY 403 for a borrower or representative) + If-Match version
+- method: POST
+  path: /api/v1/assets/{asset_id}/restore
+  anonymous: deny
+  customer: deny
+  owner: scoped
+  valuation_officer: deny
+  platform_admin: deny
+  sdd_action: property.archive
+  gate: caller + _require_asset + ownership role (OWNERS_ONLY 403 for a borrower or representative) + If-Match version
+- method: PUT
+  path: /api/v1/assets/{asset_id}/site-facts
+  anonymous: deny
+  customer: deny
+  owner: allow
+  valuation_officer: deny
+  platform_admin: deny
+  sdd_action: property.edit
+  gate: caller + _require_asset + require_active + If-Match version
+- method: PUT
+  path: /api/v1/assets/{asset_id}/title
+  anonymous: deny
+  customer: deny
+  owner: allow
+  valuation_officer: deny
+  platform_admin: deny
+  sdd_action: property.edit
+  gate: caller + _require_asset
+- method: GET
+  path: /api/v1/assets/{asset_id}/buildings
+  anonymous: deny
+  customer: deny
+  owner: allow
+  valuation_officer: deny
+  platform_admin: deny
+  sdd_action: property.read
+  gate: caller + _require_asset
+- method: POST
+  path: /api/v1/assets/{asset_id}/buildings
+  anonymous: deny
+  customer: deny
+  owner: allow
+  valuation_officer: deny
+  platform_admin: deny
+  sdd_action: property.edit
+  gate: caller + _require_asset + require_active
+- method: PUT
+  path: /api/v1/assets/{asset_id}/buildings/{building_id}
+  anonymous: deny
+  customer: deny
+  owner: allow
+  valuation_officer: deny
+  platform_admin: deny
+  sdd_action: property.edit
+  gate: caller + _require_asset + require_active + If-Match version
+- method: POST
+  path: /api/v1/assets/{asset_id}/buildings/{building_id}/remove
+  anonymous: deny
+  customer: deny
+  owner: allow
+  valuation_officer: deny
+  platform_admin: deny
+  sdd_action: property.edit
+  gate: caller + _require_asset + require_active + If-Match version
+- method: POST
+  path: /api/v1/asset-claims
+  anonymous: deny
+  customer: allow
+  owner: allow
+  valuation_officer: allow
+  platform_admin: allow
+  sdd_action: none
+  gate: caller + _require_consents + _require_holder; platform_admin decides the request
+- method: GET
+  path: /api/v1/asset-claims
+  anonymous: deny
+  customer: scoped
+  owner: scoped
+  valuation_officer: scoped
+  platform_admin: scoped
+  sdd_action: none
+  gate: caller; requests made by the caller's parties
+- method: POST
+  path: /api/v1/asset-claims/{request_id}/withdraw
+  anonymous: deny
+  customer: deny
+  owner: allow
+  valuation_officer: deny
+  platform_admin: deny
+  sdd_action: none
+  gate: caller; the UPDATE is limited to party_id = ANY(my_parties), otherwise 404
+- method: GET
+  path: /api/v1/admin/asset-claims
+  anonymous: deny
+  customer: deny
+  owner: deny
+  valuation_officer: deny
+  platform_admin: allow
+  sdd_action: none
+  gate: caller + _require_admin
+- method: POST
+  path: /api/v1/admin/asset-claims/{claim_id}/decision
+  anonymous: deny
+  customer: deny
+  owner: deny
+  valuation_officer: deny
+  platform_admin: allow
+  sdd_action: document.review
+  gate: caller + _require_admin
+- method: GET
+  path: /api/v1/admin/titles/{title_id}
+  anonymous: deny
+  customer: deny
+  owner: deny
+  valuation_officer: deny
+  platform_admin: allow
+  sdd_action: property.read
+  gate: caller + _require_admin
+- method: POST
+  path: /api/v1/admin/titles/{title_id}/verification
+  anonymous: deny
+  customer: deny
+  owner: deny
+  valuation_officer: deny
+  platform_admin: allow
+  sdd_action: document.review
+  gate: caller + _require_admin
+- method: GET
+  path: /api/v1/assets/{asset_id}/valuation-eligibility
+  anonymous: deny
+  customer: deny
+  owner: allow
+  valuation_officer: deny
+  platform_admin: deny
+  sdd_action: none
+  gate: caller + related_asset_ids check in _eligibility, otherwise 404
+- method: POST
+  path: /api/v1/assets/{asset_id}/valuations
+  anonymous: deny
+  customer: deny
+  owner: allow
+  valuation_officer: deny
+  platform_admin: deny
+  sdd_action: none
+  gate: caller + ACTIVE account + _require_consents + related_asset_ids
+- method: GET
+  path: /api/v1/assets/{asset_id}/valuations
+  anonymous: deny
+  customer: deny
+  owner: allow
+  valuation_officer: deny
+  platform_admin: deny
+  sdd_action: none
+  gate: caller + related_asset_ids, otherwise 404
+- method: GET
+  path: /api/v1/valuations/{evaluation_id}
+  anonymous: deny
+  customer: deny
+  owner: allow
+  valuation_officer: deny
+  platform_admin: deny
+  sdd_action: none
+  gate: caller; the evaluation's asset must be in related_asset_ids, otherwise 404
+- method: GET
+  path: /api/v1/admin/valuations
+  anonymous: deny
+  customer: deny
+  owner: deny
+  valuation_officer: allow
+  platform_admin: deny
+  sdd_action: none
+  gate: caller + _require_valuer
+- method: GET
+  path: /api/v1/admin/valuations/{evaluation_id}
+  anonymous: deny
+  customer: deny
+  owner: deny
+  valuation_officer: allow
+  platform_admin: deny
+  sdd_action: none
+  gate: caller + _require_valuer
+- method: POST
+  path: /api/v1/admin/price-observations
+  anonymous: deny
+  customer: deny
+  owner: deny
+  valuation_officer: allow
+  platform_admin: deny
+  sdd_action: price.observe
+  gate: caller + _require_valuer
+- method: GET
+  path: /api/v1/admin/price-observations
+  anonymous: deny
+  customer: deny
+  owner: deny
+  valuation_officer: allow
+  platform_admin: deny
+  sdd_action: price.observe
+  gate: caller + _require_valuer
+- method: POST
+  path: /api/v1/admin/price-observations/{observation_id}/decision
+  anonymous: deny
+  customer: deny
+  owner: deny
+  valuation_officer: allow
+  platform_admin: deny
+  sdd_action: document.review
+  gate: caller + _require_valuer; cited documents must be in the case scope
+- method: GET
+  path: /api/v1/admin/market/zone
+  anonymous: deny
+  customer: deny
+  owner: deny
+  valuation_officer: allow
+  platform_admin: deny
+  sdd_action: none
+  gate: caller + _require_valuer
+- method: GET
+  path: /api/v1/admin/valuations/{evaluation_id}/review
+  anonymous: deny
+  customer: deny
+  owner: deny
+  valuation_officer: allow
+  platform_admin: deny
+  sdd_action: none
+  gate: caller + _require_valuer
+- method: POST
+  path: /api/v1/admin/valuations/{evaluation_id}/proposals
+  anonymous: deny
+  customer: deny
+  owner: deny
+  valuation_officer: allow
+  platform_admin: deny
+  sdd_action: document.review
+  gate: caller + _require_valuer + _require_independent
+- method: POST
+  path: /api/v1/admin/valuation-proposals/{proposal_id}/decision
+  anonymous: deny
+  customer: deny
+  owner: deny
+  valuation_officer: allow
+  platform_admin: deny
+  sdd_action: document.review
+  gate: caller + _require_valuer + _require_independent (maker-checker)
+- method: GET
+  path: /api/v1/notifications
+  anonymous: deny
+  customer: scoped
+  owner: scoped
+  valuation_officer: scoped
+  platform_admin: scoped
+  sdd_action: none
+  gate: caller; account_id = caller
+- method: POST
+  path: /api/v1/notifications/{notification_id}/read
+  anonymous: deny
+  customer: deny
+  owner: allow
+  valuation_officer: deny
+  platform_admin: deny
+  sdd_action: none
+  gate: caller; another account's notification answers 404
+- method: POST
+  path: /api/v1/notifications/read-all
+  anonymous: deny
+  customer: scoped
+  owner: scoped
+  valuation_officer: scoped
+  platform_admin: scoped
+  sdd_action: none
+  gate: caller; account_id = caller
+- method: POST
+  path: /api/v1/push-devices
+  anonymous: deny
+  customer: allow
+  owner: allow
+  valuation_officer: allow
+  platform_admin: allow
+  sdd_action: none
+  gate: caller; the device is bound to the caller's account
+- method: POST
+  path: /api/v1/push-devices/unregister
+  anonymous: deny
+  customer: scoped
+  owner: scoped
+  valuation_officer: scoped
+  platform_admin: scoped
+  sdd_action: none
+  gate: caller; token AND account_id = caller
+- method: GET
+  path: /api/v1/admin/staff-roles
+  anonymous: deny
+  customer: deny
+  owner: deny
+  valuation_officer: deny
+  platform_admin: allow
+  sdd_action: roles.manage
+  gate: caller + _require_admin (a decision needs a second admin)
+- method: POST
+  path: /api/v1/admin/staff-roles
+  anonymous: deny
+  customer: deny
+  owner: deny
+  valuation_officer: deny
+  platform_admin: allow
+  sdd_action: roles.manage
+  gate: caller + _require_admin (a decision needs a second admin)
+- method: POST
+  path: /api/v1/admin/staff-roles/{grant_id}/decision
+  anonymous: deny
+  customer: deny
+  owner: deny
+  valuation_officer: deny
+  platform_admin: allow
+  sdd_action: roles.manage
+  gate: caller + _require_admin (a decision needs a second admin)
+- method: POST
+  path: /api/v1/admin/staff-roles/{grant_id}/revoke
+  anonymous: deny
+  customer: deny
+  owner: deny
+  valuation_officer: deny
+  platform_admin: allow
+  sdd_action: roles.manage
+  gate: caller + _require_admin (a decision needs a second admin)
+- method: GET
+  path: /api/v1/admin/reference/{level}/{unit_id}
+  anonymous: deny
+  customer: deny
+  owner: deny
+  valuation_officer: deny
+  platform_admin: allow
+  sdd_action: none
+  gate: caller + _require_admin
+- method: GET
+  path: /api/v1/admin/reference/{level}/{unit_id}/revisions
+  anonymous: deny
+  customer: deny
+  owner: deny
+  valuation_officer: deny
+  platform_admin: allow
+  sdd_action: none
+  gate: caller + _require_admin
+- method: PATCH
+  path: /api/v1/admin/reference/{level}/{unit_id}
+  anonymous: deny
+  customer: deny
+  owner: deny
+  valuation_officer: deny
+  platform_admin: allow
+  sdd_action: none
+  gate: caller + _require_admin
+- method: GET
+  path: /api/v1/admin/reference/districts/{district_id}/villages
+  anonymous: deny
+  customer: deny
+  owner: deny
+  valuation_officer: deny
+  platform_admin: allow
+  sdd_action: none
+  gate: caller + _require_admin
+- method: GET
+  path: /api/v1/admin/reference/villages
+  anonymous: deny
+  customer: deny
+  owner: deny
+  valuation_officer: deny
+  platform_admin: allow
+  sdd_action: none
+  gate: caller + _require_admin
+- method: POST
+  path: /api/v1/admin/reference/districts/{district_id}/villages
+  anonymous: deny
+  customer: deny
+  owner: deny
+  valuation_officer: deny
+  platform_admin: allow
+  sdd_action: none
+  gate: caller + _require_admin
+- method: POST
+  path: /api/v1/admin/reference/villages/{village_id}/retire
+  anonymous: deny
+  customer: deny
+  owner: deny
+  valuation_officer: deny
+  platform_admin: allow
+  sdd_action: none
+  gate: caller + _require_admin
+- method: POST
+  path: /api/v1/admin/reference/{level}/{unit_id}/verification
+  anonymous: deny
+  customer: deny
+  owner: deny
+  valuation_officer: deny
+  platform_admin: allow
+  sdd_action: none
+  gate: caller + _require_admin
+- method: POST
+  path: /api/v1/ocr/deed
+  anonymous: deny
+  customer: allow
+  owner: allow
+  valuation_officer: allow
+  platform_admin: allow
+  sdd_action: none
+  gate: caller + ACTIVE account (no consent or upload-rate check)
+- method: POST
+  path: /api/v1/contact
+  anonymous: allow
+  customer: allow
+  owner: allow
+  valuation_officer: allow
+  platform_admin: allow
+  sdd_action: none
+  gate: no caller dependency; anonymous enquiry form
+- method: GET
+  path: /api/v1/admin/contact
+  anonymous: deny
+  customer: deny
+  owner: deny
+  valuation_officer: deny
+  platform_admin: allow
+  sdd_action: none
+  gate: caller + _require_admin
+- method: POST
+  path: /api/v1/admin/contact/{enquiry_id}/handled
+  anonymous: deny
+  customer: deny
+  owner: deny
+  valuation_officer: deny
+  platform_admin: allow
+  sdd_action: none
+  gate: caller + _require_admin
+- method: GET
+  path: /health
+  anonymous: allow
+  customer: allow
+  owner: allow
+  valuation_officer: allow
+  platform_admin: allow
+  sdd_action: none
+  gate: liveness probe, no dependencies
