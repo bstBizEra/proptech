@@ -231,7 +231,8 @@ def _engine_input(area: Decimal, unit_price: Decimal, currency: str, adjustments
                                  ruleset_version=crit.CRITERIA_RULESET_VERSION, market_dataset_version=dataset_version)
 
 
-@router.post("/assets/{asset_id}/valuations", response_model=Evaluation, status_code=201, responses=idem.RESPONSES)
+@router.post("/assets/{asset_id}/valuations", response_model=Evaluation, status_code=201,
+             responses={**idem.RESPONSES, 429: {"description": "Too many requests: valuations per day; try again later"}})
 def request_valuation(asset_id: uuid.UUID, body: EvaluationIn, response: Response,
                       idempotency_key: idem.IdempotencyKey = None, c: Caller = Depends(caller),
                       conn: Connection = Depends(get_connection)):

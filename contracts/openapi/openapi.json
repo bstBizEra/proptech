@@ -7112,6 +7112,9 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -7121,6 +7124,9 @@
               }
             },
             "description": "Validation Error"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured"
           }
         },
         "summary": "List Claims",
@@ -7197,6 +7203,9 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -7206,6 +7215,9 @@
               }
             },
             "description": "Validation Error"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured"
           }
         },
         "summary": "Decide Claim",
@@ -7280,6 +7292,9 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -7289,6 +7304,9 @@
               }
             },
             "description": "Validation Error"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured"
           }
         },
         "summary": "List Enquiries",
@@ -7356,6 +7374,9 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -7365,6 +7386,9 @@
               }
             },
             "description": "Validation Error"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured"
           }
         },
         "summary": "Mark Handled",
@@ -7436,6 +7460,9 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -7445,6 +7472,9 @@
               }
             },
             "description": "Validation Error"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured"
           }
         },
         "summary": "Admin List Decisions",
@@ -7532,6 +7562,9 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -7541,6 +7574,9 @@
               }
             },
             "description": "Validation Error"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured"
           }
         },
         "summary": "Admin Documents",
@@ -7617,6 +7653,9 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -7626,6 +7665,9 @@
               }
             },
             "description": "Validation Error"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured"
           }
         },
         "summary": "Admin List Mandates",
@@ -7702,6 +7744,9 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -7711,6 +7756,9 @@
               }
             },
             "description": "Validation Error"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured"
           }
         },
         "summary": "Admin Decide Mandate",
@@ -7809,6 +7857,9 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -7818,6 +7869,9 @@
               }
             },
             "description": "Validation Error"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured"
           }
         },
         "summary": "Zone Preview",
@@ -7894,6 +7948,9 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -7903,6 +7960,9 @@
               }
             },
             "description": "Validation Error"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured"
           }
         },
         "summary": "Admin List Organizations",
@@ -7972,6 +8032,9 @@
           "204": {
             "description": "Successful Response"
           },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -7981,6 +8044,9 @@
               }
             },
             "description": "Validation Error"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured"
           }
         },
         "summary": "Admin Set Verification Level",
@@ -8079,6 +8145,9 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -8088,6 +8157,9 @@
               }
             },
             "description": "Validation Error"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured"
           }
         },
         "summary": "List Observations",
@@ -8152,6 +8224,9 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -8161,6 +8236,12 @@
               }
             },
             "description": "Validation Error"
+          },
+          "429": {
+            "description": "Too many requests: price observations per hour; try again later"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured"
           }
         },
         "summary": "Record Observation",
@@ -8237,6 +8318,9 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -8246,6 +8330,9 @@
               }
             },
             "description": "Validation Error"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured"
           }
         },
         "summary": "Decide Observation",
@@ -8333,6 +8420,9 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -8342,6 +8432,9 @@
               }
             },
             "description": "Validation Error"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured"
           }
         },
         "summary": "List District Villages",
@@ -8416,6 +8509,9 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -8425,6 +8521,9 @@
               }
             },
             "description": "Validation Error"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured"
           }
         },
         "summary": "Add Village",
@@ -8515,6 +8614,9 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -8524,6 +8626,9 @@
               }
             },
             "description": "Validation Error"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured"
           }
         },
         "summary": "Search Villages",
@@ -8600,6 +8705,9 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -8609,6 +8717,9 @@
               }
             },
             "description": "Validation Error"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured"
           }
         },
         "summary": "Retire",
@@ -8689,6 +8800,9 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -8698,6 +8812,9 @@
               }
             },
             "description": "Validation Error"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured"
           }
         },
         "summary": "Get Unit",
@@ -8786,6 +8903,9 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -8795,6 +8915,9 @@
               }
             },
             "description": "Validation Error"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured"
           }
         },
         "summary": "Correct",
@@ -8879,6 +9002,9 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -8888,6 +9014,9 @@
               }
             },
             "description": "Validation Error"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured"
           }
         },
         "summary": "Revisions",
@@ -8978,6 +9107,9 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -8987,6 +9119,9 @@
               }
             },
             "description": "Validation Error"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured"
           }
         },
         "summary": "Verify",
@@ -9069,6 +9204,9 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -9078,6 +9216,9 @@
               }
             },
             "description": "Validation Error"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured"
           }
         },
         "summary": "List Grants",
@@ -9142,6 +9283,9 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -9151,6 +9295,9 @@
               }
             },
             "description": "Validation Error"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured"
           }
         },
         "summary": "Propose",
@@ -9227,6 +9374,9 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -9236,6 +9386,9 @@
               }
             },
             "description": "Validation Error"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured"
           }
         },
         "summary": "Decide",
@@ -9312,6 +9465,9 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -9321,6 +9477,9 @@
               }
             },
             "description": "Validation Error"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured"
           }
         },
         "summary": "Revoke",
@@ -9387,6 +9546,9 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -9396,6 +9558,9 @@
               }
             },
             "description": "Validation Error"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured"
           }
         },
         "summary": "Admin Title",
@@ -9465,6 +9630,9 @@
           "204": {
             "description": "Successful Response"
           },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -9474,6 +9642,9 @@
               }
             },
             "description": "Validation Error"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured"
           }
         },
         "summary": "Verify Field",
@@ -9550,6 +9721,9 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -9559,6 +9733,9 @@
               }
             },
             "description": "Validation Error"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured"
           }
         },
         "summary": "Decide",
@@ -9645,6 +9822,9 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -9654,6 +9834,9 @@
               }
             },
             "description": "Validation Error"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured"
           }
         },
         "summary": "Admin Valuations",
@@ -9720,6 +9903,9 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -9729,6 +9915,9 @@
               }
             },
             "description": "Validation Error"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured"
           }
         },
         "summary": "Admin Valuation",
@@ -9805,6 +9994,9 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -9814,6 +10006,9 @@
               }
             },
             "description": "Validation Error"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured"
           }
         },
         "summary": "Propose",
@@ -9880,6 +10075,9 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -9889,6 +10087,9 @@
               }
             },
             "description": "Validation Error"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured"
           }
         },
         "summary": "Review Case",
@@ -9949,6 +10150,9 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -9958,6 +10162,9 @@
               }
             },
             "description": "Validation Error"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured"
           }
         },
         "summary": "List My Requests",
@@ -10022,6 +10229,9 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
           "404": {
             "description": "NO_SUCH_TITLE"
           },
@@ -10037,6 +10247,12 @@
               }
             },
             "description": "Validation Error"
+          },
+          "429": {
+            "description": "Too many requests: link requests per account; try again later"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured"
           }
         },
         "summary": "Request Link",
@@ -10096,6 +10312,9 @@
           "204": {
             "description": "Successful Response"
           },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -10105,6 +10324,9 @@
               }
             },
             "description": "Validation Error"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured"
           }
         },
         "summary": "Withdraw Request",
@@ -10180,6 +10402,9 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -10189,6 +10414,9 @@
               }
             },
             "description": "Validation Error"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured"
           }
         },
         "summary": "List Assets",
@@ -10272,6 +10500,9 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
           "409": {
             "description": "IDEMPOTENCY_KEY_IN_USE: the same key is being used by a concurrent request"
           },
@@ -10284,6 +10515,9 @@
               }
             },
             "description": "Validation Error"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured"
           }
         },
         "summary": "Create Asset",
@@ -10350,6 +10584,9 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -10359,6 +10596,9 @@
               }
             },
             "description": "Validation Error"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured"
           }
         },
         "summary": "Get Asset",
@@ -10450,6 +10690,9 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
           "409": {
             "description": "ASSET_ARCHIVED or ASSET_HAS_BUILDINGS"
           },
@@ -10468,6 +10711,9 @@
           },
           "428": {
             "description": "ASSET_VERSION_REQUIRED: If-Match is missing"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured"
           }
         },
         "summary": "Update Asset",
@@ -10561,6 +10807,9 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
           "403": {
             "description": "OWNERS_ONLY: archive and restore are for owners"
           },
@@ -10582,6 +10831,9 @@
           },
           "428": {
             "description": "ASSET_VERSION_REQUIRED: If-Match is missing"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured"
           }
         },
         "summary": "Archive Asset",
@@ -10663,6 +10915,9 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -10672,6 +10927,9 @@
               }
             },
             "description": "Validation Error"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured"
           }
         },
         "summary": "List Buildings",
@@ -10765,6 +11023,9 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
           "409": {
             "description": "ASSET_ARCHIVED, or IDEMPOTENCY_KEY_IN_USE"
           },
@@ -10776,6 +11037,9 @@
           },
           "428": {
             "description": "ASSET_VERSION_REQUIRED: If-Match is missing"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured"
           }
         },
         "summary": "Add Building",
@@ -10878,6 +11142,9 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
           "409": {
             "description": "ASSET_ARCHIVED"
           },
@@ -10889,6 +11156,9 @@
           },
           "428": {
             "description": "ASSET_VERSION_REQUIRED: If-Match is missing"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured"
           }
         },
         "summary": "Update Building",
@@ -10992,6 +11262,9 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
           "409": {
             "description": "ASSET_ARCHIVED"
           },
@@ -11003,6 +11276,9 @@
           },
           "428": {
             "description": "ASSET_VERSION_REQUIRED: If-Match is missing"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured"
           }
         },
         "summary": "Remove Building",
@@ -11096,6 +11372,9 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
           "403": {
             "description": "OWNERS_ONLY: archive and restore are for owners"
           },
@@ -11117,6 +11396,9 @@
           },
           "428": {
             "description": "ASSET_VERSION_REQUIRED: If-Match is missing"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured"
           }
         },
         "summary": "Restore Asset",
@@ -11210,6 +11492,9 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
           "403": {
             "description": "OWNERS_ONLY: archive and restore are for owners"
           },
@@ -11231,6 +11516,9 @@
           },
           "428": {
             "description": "ASSET_VERSION_REQUIRED: If-Match is missing"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured"
           }
         },
         "summary": "Put Site Facts",
@@ -11324,6 +11612,9 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
           "409": {
             "description": "ASSET_ARCHIVED, TITLE_LOCKED or TITLE_ALREADY_REGISTERED"
           },
@@ -11342,6 +11633,9 @@
           },
           "428": {
             "description": "ASSET_VERSION_REQUIRED: If-Match is missing"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured"
           }
         },
         "summary": "Put Title",
@@ -11408,6 +11702,9 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -11417,6 +11714,9 @@
               }
             },
             "description": "Validation Error"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured"
           }
         },
         "summary": "Valuation Eligibility",
@@ -11487,6 +11787,9 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -11496,6 +11799,9 @@
               }
             },
             "description": "Validation Error"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured"
           }
         },
         "summary": "List Valuations",
@@ -11589,6 +11895,9 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
           "409": {
             "description": "IDEMPOTENCY_KEY_IN_USE: the same key is being used by a concurrent request"
           },
@@ -11601,6 +11910,12 @@
               }
             },
             "description": "Validation Error"
+          },
+          "429": {
+            "description": "Too many requests: valuations per day; try again later"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured"
           }
         },
         "summary": "Request Valuation",
@@ -11661,6 +11976,9 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -11670,6 +11988,9 @@
               }
             },
             "description": "Validation Error"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured"
           }
         },
         "summary": "Consents",
@@ -11727,6 +12048,9 @@
           "204": {
             "description": "Successful Response"
           },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -11736,6 +12060,9 @@
               }
             },
             "description": "Validation Error"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured"
           }
         },
         "summary": "Accept Consent",
@@ -11777,6 +12104,12 @@
               }
             },
             "description": "Validation Error"
+          },
+          "429": {
+            "description": "TOO_MANY: too many messages; try again later"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After)"
           }
         },
         "summary": "Send Enquiry",
@@ -11865,6 +12198,9 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -11874,6 +12210,9 @@
               }
             },
             "description": "Validation Error"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured"
           }
         },
         "summary": "List Documents",
@@ -12016,6 +12355,9 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
           "409": {
             "description": "IDEMPOTENCY_KEY_IN_USE: the same key is being used by a concurrent request"
           },
@@ -12028,6 +12370,12 @@
               }
             },
             "description": "Validation Error"
+          },
+          "429": {
+            "description": "Too many requests: uploads per account; try again later"
+          },
+          "503": {
+            "description": "Document storage is unavailable or not configured, or SERVICE_BUSY"
           }
         },
         "summary": "Upload Document",
@@ -12094,6 +12442,9 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -12103,6 +12454,9 @@
               }
             },
             "description": "Validation Error"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured; or Document storage is not configured"
           }
         },
         "summary": "Document Url",
@@ -12169,6 +12523,9 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -12178,6 +12535,12 @@
               }
             },
             "description": "Validation Error"
+          },
+          "429": {
+            "description": "Too many requests: invalid invitation codes; try again later"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured"
           }
         },
         "summary": "Accept Invitation",
@@ -12234,6 +12597,9 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -12243,6 +12609,9 @@
               }
             },
             "description": "Validation Error"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured"
           }
         },
         "summary": "Get Me",
@@ -12307,6 +12676,9 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -12316,6 +12688,9 @@
               }
             },
             "description": "Validation Error"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured"
           }
         },
         "summary": "Patch Me",
@@ -12372,6 +12747,9 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -12381,6 +12759,9 @@
               }
             },
             "description": "Validation Error"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured"
           }
         },
         "summary": "Inbox",
@@ -12430,6 +12811,9 @@
           "204": {
             "description": "Successful Response"
           },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -12439,6 +12823,9 @@
               }
             },
             "description": "Validation Error"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured"
           }
         },
         "summary": "Mark All Read",
@@ -12498,6 +12885,9 @@
           "204": {
             "description": "Successful Response"
           },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -12507,6 +12897,9 @@
               }
             },
             "description": "Validation Error"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured"
           }
         },
         "summary": "Mark Read",
@@ -12574,6 +12967,9 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -12583,6 +12979,12 @@
               }
             },
             "description": "Validation Error"
+          },
+          "429": {
+            "description": "Too many requests: deed readings per account; try again later"
+          },
+          "503": {
+            "description": "OCR_UNAVAILABLE: reading deeds is not available right now"
           }
         },
         "summary": "Read Deed",
@@ -12643,6 +13045,9 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -12652,6 +13057,9 @@
               }
             },
             "description": "Validation Error"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured"
           }
         },
         "summary": "List Organizations",
@@ -12716,6 +13124,9 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -12725,6 +13136,9 @@
               }
             },
             "description": "Validation Error"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured"
           }
         },
         "summary": "Create Organization",
@@ -12791,6 +13205,9 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -12800,6 +13217,9 @@
               }
             },
             "description": "Validation Error"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured"
           }
         },
         "summary": "Get Organization",
@@ -12874,6 +13294,9 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -12883,6 +13306,9 @@
               }
             },
             "description": "Validation Error"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured"
           }
         },
         "summary": "Patch Organization",
@@ -12953,6 +13379,9 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -12962,6 +13391,9 @@
               }
             },
             "description": "Validation Error"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured"
           }
         },
         "summary": "List Invitations",
@@ -13036,6 +13468,9 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -13045,6 +13480,12 @@
               }
             },
             "description": "Validation Error"
+          },
+          "429": {
+            "description": "Too many requests: open invitations per organization; try again later"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured"
           }
         },
         "summary": "Create Invitation",
@@ -13114,6 +13555,9 @@
           "204": {
             "description": "Successful Response"
           },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -13123,6 +13567,9 @@
               }
             },
             "description": "Validation Error"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured"
           }
         },
         "summary": "Revoke Invitation",
@@ -13192,6 +13639,9 @@
           "204": {
             "description": "Successful Response"
           },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -13201,6 +13651,9 @@
               }
             },
             "description": "Validation Error"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured"
           }
         },
         "summary": "Put Registered Address",
@@ -13271,6 +13724,9 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -13280,6 +13736,9 @@
               }
             },
             "description": "Validation Error"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured"
           }
         },
         "summary": "List Representatives",
@@ -13336,6 +13795,9 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -13345,6 +13807,9 @@
               }
             },
             "description": "Validation Error"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured"
           }
         },
         "summary": "Get Profile",
@@ -13409,6 +13874,9 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -13418,6 +13886,9 @@
               }
             },
             "description": "Validation Error"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured"
           }
         },
         "summary": "Put Profile",
@@ -13474,6 +13945,9 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -13483,6 +13957,9 @@
               }
             },
             "description": "Validation Error"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured"
           }
         },
         "summary": "Get Profile Address",
@@ -13540,6 +14017,9 @@
           "204": {
             "description": "Successful Response"
           },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -13549,6 +14029,9 @@
               }
             },
             "description": "Validation Error"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured"
           }
         },
         "summary": "Put Profile Address",
@@ -13609,6 +14092,9 @@
           "204": {
             "description": "Successful Response"
           },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -13618,6 +14104,9 @@
               }
             },
             "description": "Validation Error"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured"
           }
         },
         "summary": "Register Device",
@@ -13678,6 +14167,9 @@
           "204": {
             "description": "Successful Response"
           },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -13687,6 +14179,9 @@
               }
             },
             "description": "Validation Error"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured"
           }
         },
         "summary": "Unregister Device",
@@ -13765,6 +14260,9 @@
               }
             },
             "description": "Validation Error"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After)"
           }
         },
         "summary": "Boundaries",
@@ -13812,6 +14310,9 @@
               }
             },
             "description": "Validation Error"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After)"
           }
         },
         "summary": "List Subdistricts",
@@ -13896,6 +14397,9 @@
               }
             },
             "description": "Validation Error"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After)"
           }
         },
         "summary": "List Villages",
@@ -13947,6 +14451,9 @@
               }
             },
             "description": "Validation Error"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After)"
           }
         },
         "summary": "Locate",
@@ -13999,6 +14506,9 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -14008,6 +14518,9 @@
               }
             },
             "description": "Validation Error"
+          },
+          "503": {
+            "description": "MAPS_LINK_UNAVAILABLE: the short link could not be opened right now"
           }
         },
         "summary": "Maps Link Point",
@@ -14060,6 +14573,9 @@
               }
             },
             "description": "Validation Error"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After)"
           }
         },
         "summary": "Poi Proximity",
@@ -14085,6 +14601,9 @@
               }
             },
             "description": "Successful Response"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After)"
           }
         },
         "summary": "List Provinces",
@@ -14132,6 +14651,9 @@
               }
             },
             "description": "Validation Error"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After)"
           }
         },
         "summary": "List Districts",
@@ -14206,6 +14728,9 @@
               }
             },
             "description": "Validation Error"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After)"
           }
         },
         "summary": "Boundary",
@@ -14272,6 +14797,9 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -14281,6 +14809,9 @@
               }
             },
             "description": "Validation Error"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured"
           }
         },
         "summary": "Get Valuation",

@@ -1,2 +1,6 @@
 # Shell scripts run inside Linux containers: a Windows checkout must keep LF endings.
 *.sh text eol=lf
+
+# Imported specification packages are kept byte for byte, so each file still matches
+# the SHA-256 in its package MANIFEST.json (WP-0087). No line-ending conversion.
+docs/spec/** -text

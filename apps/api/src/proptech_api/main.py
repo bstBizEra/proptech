@@ -27,6 +27,7 @@ from proptech_api.ocr.router import router as ocr_router
 from proptech_api.staff.router import router as staff_router
 from proptech_api.reference.admin import router as reference_admin_router
 from proptech_api.observability.request_log import RequestLog
+from proptech_api.openapi_responses import declare_dependency_responses
 
 app = FastAPI(title="PropTech Asset Evaluation API", version="0.11.0")
 if os.environ.get("PROPTECH_REQUEST_LOG") == "1":       # CI evidence: which requests arrived and which never ended
@@ -50,6 +51,7 @@ app.include_router(staff_router)
 app.include_router(reference_admin_router)
 app.include_router(ocr_router)
 app.include_router(contact_router)
+declare_dependency_responses(app)    # WP-0088: 401/503 raised by shared dependencies appear in the contract
 
 
 @app.get("/health")

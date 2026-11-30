@@ -1,0 +1,52 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0087
+stage: 5
+objective: The operator's BPP-FE-001 v1.0.0-rc.4 frontend architecture is in the repository as an unchanged, hash-checked reference with a gap analysis against the web and mobile apps; and every imported specification package is stored byte for byte, so each file matches its manifest on the committed bytes.
+outcome: docs/spec/BPP-FE-001/ holds the package's documents, assets and config examples, identical to the source; docs/backlog/BPP-FE-001-gap-analysis.md rates each item BUILT, PARTLY, MISSING or CONFLICTS with repository evidence; .gitattributes stores docs/spec/** without line-ending conversion, and the seven CSV files that git had converted (two in ENG-001, five in G0-001) are restored from source, so all imported packages match their manifests on the committed bytes.
+problem: 'Operator request 2026-12-01: update with BPP-FE-001 v1.0.0-rc.4. While importing it, the comparison of FE''s task registry with ENG''s showed that core.autocrlf had converted Windows line endings to LF on commit: 2 ENG files on main and 5 G0 files no longer matched their manifest hashes, although WP-0085 and WP-0086 recorded that all files matched (they were checked in the working copy, not on the committed bytes).'
+scope:
+  in:
+  - docs/spec/BPP-FE-001/ (imported unchanged; README.md renamed PACKAGE-README.md) and its README.md (provenance)
+  - docs/backlog/BPP-FE-001-gap-analysis.md (new)
+  - '.gitattributes (one rule: docs/spec/** -text)'
+  - docs/spec/BPP-ENG-001/assets/agent-authority-matrix.csv and task-registry.csv, docs/spec/BPP-G0-001/assets/*.csv (restored from source, bytes only)
+  - docs/governance/work-packages/WP-0087.yaml
+  out:
+  - Any UI, route, token, API client or configuration change
+  - Using the package's proposed openapi.json or config examples in the build
+  - The package's baseline/ archives; importing BASE-001, CONTRACT-001, MOD-001 or OPS-001
+requirements: []
+risks:
+- 'RISK: other checkouts may show docs/spec files as modified after pulling the .gitattributes rule, because their working copies were converted to CRLF; ''git checkout -- docs/spec'' restores them, and nothing in the repository changes'
+- 'RISK: the comparison was made by reading code, not running the apps; rows without a repository path are UNVERIFIED'
+authority:
+  risk_class: R1
+  grant: 'Operator request 2026-12-01 in this session: update with BizProp_BPP-FE-001_v1.0.0-rc.4/BPP-FE-001. The line-ending fix restores evidence that WP-0085 and WP-0086 recorded as true; it changes no content.'
+  protected_surfaces_touched: []
+roles:
+  proposer: Planning Agent (this runtime)
+  implementer: Implementation Agent (this runtime) with two read-only comparison agents
+  reviewer: Operator, through the pull request
+  verifier: CI on the pushed revision (WP admission); manifest hash check of every imported package on the committed bytes
+  conflict_analysis: Documentation and one attribute rule; the operator's review and merge are the independent check.
+dependencies:
+- ref: 'WP-0085 ENG import (merged); WP-0086 G0 import (PR #43)'
+  status: MET
+budget:
+  timebox: one round
+  retry_limit: 1
+  circuit_breaker: If CI fails because of this change and one fix does not clear it, stop and report
+acceptance_criteria:
+- Every file of every imported package (SDD, UX, ENG, G0, FE) matches its manifest SHA-256 on the committed bytes, checked with git show
+- Every FE route and component in the package's registries is mapped to a real file or MISSING
+- Conflicts with DESIGN.md, ADR-0001, ADR-0002 or the technology freeze are listed as operator decisions, not resolved
+- All CI jobs green on the pushed revision
+evidence_obligations:
+- Manifest check of committed blobs for all imported packages
+- CI run id on the pushed revision
+rollback: git revert of the WP-0087 commits
+completion_conditions:
+- The pull request is merged by the operator
+invalidation_conditions:
+- The operator issues a newer FE-001 version before merge
+status: IN_PROGRESS

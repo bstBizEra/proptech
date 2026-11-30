@@ -1,0 +1,54 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0091
+stage: 5
+objective: The operator has a gap analysis that maps every screen view, component, state machine, token and API operation in BPP-UI-001 v1.0.0-rc.7 to what the web and mobile apps and the API contract already do, and lists the decisions it raises.
+outcome: docs/backlog/BPP-UI-001-gap-analysis.md rates each of the 20 UI documents and 26 components BUILT, PARTLY, PANEL, MISSING or CONFLICTS with repository evidence, classifies all 78 package operations against contracts/openapi/openapi.json, lists the built pages and operations the package does not design, and records operator decisions I-1 to I-7.
+problem: 'Operator request 2026-12-01: write the BPP-UI-001 gap analysis on a new Work Package branch. BPP-UI-001 rc.7 was reconciled with main 5199fb4 outside the repository; its screens assume workspaces (ADR-0002 defers them), its tokens repeat the palette that conflicts with DESIGN.md, and only one of its 78 operations matches a repository route.'
+scope:
+  in:
+  - docs/backlog/BPP-UI-001-gap-analysis.md (new)
+  - docs/governance/work-packages/WP-0091.yaml
+  out:
+  - Importing the BPP-UI-001 package into docs/spec/ (needs the .gitattributes rule in PR #45; candidate C-UI-1)
+  - Any UI, token, route, API, schema or test change
+  - Adopting the UI package as binding over DESIGN.md, PRODUCT.md, the PRD, ADR-0001 or ADR-0002
+  - Closing any D-n, U-n, F-n or package UI-D decision
+requirements: []
+risks:
+- 'RISK: the comparison was made by reading code and comparing files, not running the apps; rows without a repository path are UNVERIFIED, not BUILT'
+- 'RISK: the package''s reconciliation and this gap analysis were written by the same runtime; the operator''s review is the independent check'
+- 'RISK: decisions F-1 to F-18 are cited from the BPP-FE-001 gap analysis in PR #45, which is not merged; if it changes, the citations here need updating'
+authority:
+  risk_class: R0
+  grant: 'Operator request 2026-12-01 in this session: ''Write the BPP-UI-001 gap analysis on a new WP branch''.'
+  protected_surfaces_touched: []
+roles:
+  proposer: Planning Agent (this runtime), from the operator's UI package
+  implementer: Implementation Agent (this runtime)
+  reviewer: Operator, through the pull request
+  verifier: CI on the pushed revision (WP admission)
+  conflict_analysis: Documentation only; the operator's review and merge are the independent check.
+dependencies:
+- ref: 'WP-0078 BPP-UX-001 gap analysis (merged), whose decisions U-1 to U-11 this analysis reuses'
+  status: MET
+- ref: 'WP-0087 BPP-FE-001 import and gap analysis (PR #45), whose decisions F-1 to F-18 this analysis cites'
+  status: PENDING
+budget:
+  timebox: one round
+  retry_limit: 1
+  circuit_breaker: If CI fails because of this change and one fix does not clear it, stop and report
+acceptance_criteria:
+- Each of the 20 UI documents is mapped to repository files or MISSING
+- Each of the 78 package operations is classified EXACT, RENAMED, PARTIAL, CONFLICTS or MISSING against contracts/openapi/openapi.json on main
+- Every cited repository path exists on the base commit
+- Conflicts with DESIGN.md, PRODUCT.md, ADR-0001, ADR-0002 or TCP-0001 are listed as operator decisions, not resolved
+- All CI jobs green on the pushed revision
+evidence_obligations:
+- Path check of every repository path cited in the gap analysis
+- CI run id on the pushed revision
+rollback: git revert of the WP-0091 commit
+completion_conditions:
+- The pull request is merged by the operator
+invalidation_conditions:
+- The operator issues a newer UI-001 version before merge
+status: IN_PROGRESS

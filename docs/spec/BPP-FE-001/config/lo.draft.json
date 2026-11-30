@@ -1,0 +1,12 @@
+{
+  "property.title": "ຊັບສິນ",
+  "property.land": "ທີ່ດິນ",
+  "document.deed": "ໃບຕາດິນ",
+  "property.area": "ເນື້ອທີ່ດິນ",
+  "tax.title": "ອາກອນທີ່ດິນ",
+  "location.title": "ທີ່ຕັ້ງ",
+  "share.private": "ສ່ວນຕົວ",
+  "common.save": "ບັນທຶກ",
+  "common.unknown": "ບໍ່ໄດ້ບັນທຶກ",
+  "common.unavailable": "ບໍ່ສາມາດເຂົ້າເຖິງ"
+}
