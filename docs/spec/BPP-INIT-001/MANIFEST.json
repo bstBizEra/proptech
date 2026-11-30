@@ -1,6 +1,6 @@
 {
   "release": "BPP-INIT-001",
-  "version": "1.0.0-rc.9",
+  "version": "1.0.0-rc.10",
   "status": "as_built_alignment_proposal",
   "prior_releases": {
     "BizProp_BPP-ENG-001_v0.5.0-draft.zip": "0859ebbbc69f8d87d48764e092f1031e964b5d4552aff18c0e51af1f882375fd",
@@ -36,7 +36,7 @@
     "docs/TEST_INFRASTRUCTURE.md": "recovery subset:BPP-INIT-001/docs/TEST_INFRASTRUCTURE.md",
     "docs/WINDOWS_WSL2_SETUP.md": "recovery subset:BPP-INIT-001/docs/WINDOWS_WSL2_SETUP.md",
     "docs/WORKER_BOOTSTRAP.md": "recovery subset:BPP-INIT-001/docs/WORKER_BOOTSTRAP.md",
-    "scaffold/config/web.env.example": "recovery subset:BPP-INIT-001/scaffold/config/web.env.example",
+    "scaffold/config/web.env.example": "rc.10 replaced: aligned to bprop 8e07bbe",
     "scaffold/scripts/check-contracts.mjs": "recovery subset:BPP-INIT-001/scaffold/scripts/check-contracts.mjs",
     "scripts/initialize.py": "recovery subset:BPP-INIT-001/scripts/initialize.py",
     "templates/G0_EVIDENCE.md": "recovery subset:BPP-INIT-001/templates/G0_EVIDENCE.md",
@@ -132,10 +132,10 @@
     "scaffold/packages/contracts/validation/SDD_31Request.json": "BizProp_BPP-CONTRACT-001_v1.0.0-rc.3.zip:BPP-CONTRACT-001/validation-schemas/SDD_31Request.json",
     "scaffold/packages/contracts/validation/SDD_32Request.json": "BizProp_BPP-CONTRACT-001_v1.0.0-rc.3.zip:BPP-CONTRACT-001/validation-schemas/SDD_32Request.json",
     "scaffold/packages/contracts/validation/SDD_33Request.json": "BizProp_BPP-CONTRACT-001_v1.0.0-rc.3.zip:BPP-CONTRACT-001/validation-schemas/SDD_33Request.json",
-    "scaffold/config/backend.env.example": "BizProp_BPP-BE-001_v1.0.0-rc.5.zip:config/backend.env.example",
-    "scaffold/config/worker.env.example": "BizProp_BPP-BE-001_v1.0.0-rc.5.zip:config/worker.env.example",
+    "scaffold/config/backend.env.example": "rc.10 replaced: aligned to bprop 8e07bbe",
+    "scaffold/config/worker.env.example": "rc.10 replaced: aligned to bprop 8e07bbe",
     "scaffold/config/runtime-policy.proposed.json": "BizProp_BPP-BE-001_v1.0.0-rc.5.zip:config/runtime-policy.proposed.json",
-    "scaffold/config/integration.env.example": "rc.7:config/integration.env.example",
+    "scaffold/config/integration.env.example": "rc.10 replaced: aligned to bprop 8e07bbe",
     "scaffold/config/adapter-policy.proposed.json": "rc.7:config/adapter-policy.proposed.json",
     "scaffold/packages/contracts/source/adapter-contracts.json": "rc.7:assets/adapter-contracts.json",
     "scaffold/packages/contracts/source/handler-registry.json": "rc.7:assets/handler-registry.json",
@@ -147,17 +147,17 @@
     "scaffold/apps/web/locales/en.json": "BizProp_BPP-FE-001_v1.0.0-rc.4.zip:BPP-FE-001/config/en.draft.json",
     "scaffold/apps/web/locales/lo.json": "BizProp_BPP-FE-001_v1.0.0-rc.4.zip:BPP-FE-001/config/lo.draft.json",
     "scaffold/apps/web/app/tokens.css": "BizProp_BPP-FE-001_v1.0.0-rc.4.zip:BPP-FE-001/config/tokens.proposed.css",
-    "scaffold/tsconfig.proposed.json": "BizProp_BPP-FE-001_v1.0.0-rc.4.zip:BPP-FE-001/config/tsconfig.proposed.json",
+    "scaffold/tsconfig.proposed.json": "rc.10 replaced: aligned to bprop 8e07bbe",
     "templates/PR_EVIDENCE.md": "BizProp_BPP-ENG-001_v0.5.0-draft.zip:BPP-ENG-001/templates/PR_EVIDENCE.md",
     "templates/TASK_CLAIM.md": "BizProp_BPP-ENG-001_v0.5.0-draft.zip:BPP-ENG-001/templates/TASK_CLAIM.md",
     "templates/HANDOFF.md": "BizProp_BPP-ENG-001_v0.5.0-draft.zip:BPP-ENG-001/templates/HANDOFF.md",
     "templates/ADR.md": "BizProp_BPP-ENG-001_v0.5.0-draft.zip:BPP-ENG-001/templates/ADR.md",
-    "reference/ops/compose.yaml": "BizProp_BPP-OPS-001_v0.6.0-draft.zip:BPP-OPS-001/infra/compose.yaml",
-    "reference/ops/.env.example": "BizProp_BPP-OPS-001_v0.6.0-draft.zip:BPP-OPS-001/infra/.env.example",
+    "reference/ops/compose.yaml": "rc.10 replaced: aligned to bprop 8e07bbe",
+    "reference/ops/.env.example": "rc.10 replaced: aligned to bprop 8e07bbe",
     "reference/ops/verify-proposal.yml": "BizProp_BPP-OPS-001_v0.6.0-draft.zip:BPP-OPS-001/ci/verify-proposal.yml",
-    "scaffold/README.md": "reconstructed proposal; not original rc.8 bytes",
+    "scaffold/README.md": "rc.10 replaced: aligned to bprop 8e07bbe",
     "scaffold/.gitignore": "reconstructed proposal; not original rc.8 bytes",
-    "scaffold/package.proposed.json": "reconstructed proposal; not original rc.8 bytes",
+    "scaffold/package.proposed.json": "rc.10 replaced: aligned to bprop 8e07bbe",
     "scaffold/apps/web/package.proposed.json": "reconstructed proposal; not original rc.8 bytes",
     "scaffold/apps/api/package.proposed.json": "reconstructed proposal; not original rc.8 bytes",
     "scaffold/apps/worker/package.proposed.json": "reconstructed proposal; not original rc.8 bytes",
@@ -173,9 +173,9 @@
     "scaffold/packages/contracts/package.proposed.json": "reconstructed proposal; not original rc.8 bytes",
     "scaffold/packages/adapters/README.md": "reconstructed proposal; not original rc.8 bytes",
     "scaffold/packages/adapters/package.proposed.json": "reconstructed proposal; not original rc.8 bytes",
-    "scaffold/infra/compose.yaml": "reconstructed proposal; not original rc.8 bytes",
-    "scaffold/infra/.env.example": "reconstructed proposal; not original rc.8 bytes",
-    "scaffold/ci/verify-proposal.yml": "reconstructed proposal; not original rc.8 bytes",
+    "scaffold/infra/compose.yaml": "rc.10 replaced: aligned to bprop 8e07bbe",
+    "scaffold/infra/.env.example": "rc.10 replaced: aligned to bprop 8e07bbe",
+    "scaffold/ci/verify-proposal.yml": "rc.10 replaced: aligned to bprop 8e07bbe",
     "scaffold/tests/unit/README.md": "reconstructed proposal; not original rc.8 bytes",
     "scaffold/tests/contract/README.md": "reconstructed proposal; not original rc.8 bytes",
     "scaffold/tests/integration/README.md": "reconstructed proposal; not original rc.8 bytes",
@@ -186,14 +186,19 @@
     "RECOVERY_NOTES.md": "reconstructed proposal; not original rc.8 bytes",
     "AS_BUILT_DECISIONS.md": "rc.9 new: as-built alignment against bstBizEra/proptech@58a0e3d",
     "GAP_ANALYSIS.md": "rc.9 new: as-built alignment against bstBizEra/proptech@58a0e3d",
-    "MANIFEST.json": "rc.8 content kept; rc.9 section appended"
+    "MANIFEST.json": "rc.8 content kept; rc.9 section appended",
+    "CHANGELOG.md": "rc.10 new: aligned to bprop 8e07bbe",
+    "GAP_DISPOSITION.md": "rc.10 new: aligned to bprop 8e07bbe",
+    "tools/build_rc10.py": "rc.10 new: aligned to bprop 8e07bbe",
+    "tools/init-rc10.json": "rc.10 new: aligned to bprop 8e07bbe",
+    "scaffold/config/mobile.env.example": "rc.10 new: aligned to bprop 8e07bbe"
   },
   "supersedes": {
-    "BizProp_BPP-INIT-001_v1.0.0-rc.8_Bootstrap/BPP-INIT-001/SHA256SUMS.txt": "ea807187bf8077954fa9814193414026bce44b068cf9b8d1add86ddbe413e93f"
+    "BizProp_BPP-INIT-001_v1.0.0-rc.9/BPP-INIT-001/SHA256SUMS.txt": "7c00374706e29485c5f73bd15616b3dde5a9dfe355e14b8ea67b9a907791701f"
   },
   "aligned_to": {
     "repository": "bstBizEra/proptech",
-    "commit": "58a0e3d"
+    "commit": "8e07bbea4202c06413e84ff8841d44440a71ddac"
   },
   "rc9_changes": {
     "added": [
@@ -202,6 +207,40 @@
     ],
     "appended": [
       "README.md",
+      "OPEN_DECISIONS.md",
+      "STATIC_VALIDATION.md"
+    ],
+    "changed": [
+      "MANIFEST.json",
+      "SHA256SUMS.txt"
+    ]
+  },
+  "rc10_changes": {
+    "added": [
+      "CHANGELOG.md",
+      "GAP_DISPOSITION.md",
+      "tools/build_rc10.py",
+      "tools/init-rc10.json",
+      "scaffold/config/mobile.env.example"
+    ],
+    "replaced": [
+      "reference/ops/.env.example",
+      "reference/ops/compose.yaml",
+      "scaffold/README.md",
+      "scaffold/ci/verify-proposal.yml",
+      "scaffold/config/backend.env.example",
+      "scaffold/config/integration.env.example",
+      "scaffold/config/web.env.example",
+      "scaffold/config/worker.env.example",
+      "scaffold/infra/.env.example",
+      "scaffold/infra/compose.yaml",
+      "scaffold/package.proposed.json",
+      "scaffold/tsconfig.proposed.json"
+    ],
+    "appended": [
+      "README.md",
+      "GAP_ANALYSIS.md",
+      "AS_BUILT_DECISIONS.md",
       "OPEN_DECISIONS.md",
       "STATIC_VALIDATION.md"
     ],

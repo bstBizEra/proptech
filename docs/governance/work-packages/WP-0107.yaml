@@ -1,0 +1,53 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0107
+stage: 5
+objective: The repository's reference copy of BPP-INIT-001 is the operator's v1.0.0-rc.10, which re-checks rc.9 against main 8e07bbe and rewrites its example files to mirror the repository.
+outcome: docs/spec/BPP-INIT-001/ holds all 160 rc.10 package files identical to the source (README.md stored as PACKAGE-README.md); its README.md records the new provenance; the BPP-INIT-001 gap analysis gains one paragraph pointing to rc.10.
+problem: 'Operator request 2026-12-01: open a Work Package to update docs/spec/BPP-INIT-001 to rc.10. WP-0095 (PR #55) imported rc.9; rc.10 was built the same day from rc.9, pinned to main 8e07bbe, and settles package decision N-2 ("import into the repository") in favour of updating this copy.'
+scope:
+  in:
+  - docs/spec/BPP-INIT-001/ (replaced with rc.10 unchanged; 5 files added, 19 changed, none removed) and its README.md (provenance)
+  - docs/backlog/BPP-INIT-001-gap-analysis.md (one added paragraph)
+  - docs/governance/work-packages/WP-0107.yaml
+  out:
+  - The package's 14 baseline archives (not in the source either)
+  - Running scripts/initialize.py or tools/build_rc10.py, or using any scaffold, compose, env or workflow file from the package in the build
+  - Opening a Work Package for any open gap in the package's GAP_DISPOSITION.md, or closing any package or gap-analysis decision
+  - Any API, web, mobile, migration, contract, infrastructure, CI or test change
+requirements: []
+risks:
+- 'RISK: the 13 rewritten example files mirror repository files at 8e07bbe and go stale when those files change; the README says the live files win'
+- 'RISK: rc.10 was built by the same runtime that imports it; the SHA256SUMS check binds the bytes, and the operator''s review is the independent check'
+- 'RISK: the package''s decisions N-1 to N-8 share prefixes with the gap analysis''s N-1 and N-2; the README says they are different lists'
+authority:
+  risk_class: R0
+  grant: 'Operator request 2026-12-01 in this session: ''Open a Work Package to update docs/spec/BPP-INIT-001 to rc.10''.'
+  protected_surfaces_touched: []
+roles:
+  proposer: Planning Agent (this runtime)
+  implementer: Implementation Agent (this runtime)
+  reviewer: Operator, through the pull request
+  verifier: CI on the pushed revision (WP admission); SHA256SUMS check of the committed blobs
+  conflict_analysis: Documentation only; the operator's review and merge are the independent check.
+dependencies:
+- ref: 'WP-0095 (PR #55, merged as 56485b8): the rc.9 copy this replaces'
+  status: MET
+budget:
+  timebox: one round
+  retry_limit: 1
+  circuit_breaker: If CI fails because of this change and one fix does not clear it, stop and report
+acceptance_criteria:
+- Every file listed in rc.10 SHA256SUMS.txt that is present matches its SHA-256 on the committed bytes, checked with git cat-file
+- Every committed file under docs/spec/BPP-INIT-001/ other than README.md is byte-identical to its rc.10 source file
+- No file from the rc.9 copy is left that rc.10 does not contain
+- No file outside docs/spec/BPP-INIT-001/, the gap-analysis paragraph and this record changes
+- All CI jobs green on the pushed revision
+evidence_obligations:
+- SHA256SUMS check of committed blobs for BPP-INIT-001 rc.10
+- CI run id on the pushed revision
+rollback: git revert of the WP-0107 commit
+completion_conditions:
+- The pull request is merged by the operator
+invalidation_conditions:
+- The operator issues a newer INIT-001 version before merge
+status: IN_PROGRESS
