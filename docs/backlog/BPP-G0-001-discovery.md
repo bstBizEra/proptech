@@ -64,7 +64,7 @@ Choosing the path is the operator's decision; the supplement asks for a signatur
 | ID | Finding | What the repository shows | Status | Decision |
 |---|---|---|---|---|
 | RC01 | RTO 4 h versus 8 h | No RTO anywhere; NFR-AVL-01 ≥ 99.5 % ratified (`docs/prd/prd.md`); no backups or restore drill (threat model X-2, FU-4) | OPERATOR_DECISION | — |
-| RC02 | Self-approval | Maker-checker enforced in the database for staff grants (migration 0013), valuation review (0010), reference data (0014); admins cannot review their own assets (`test_assets_db.py`) | RESOLVED_BY_REPO | — |
+| RC02 | Self-approval | Maker-checker enforced in the database for staff grants (migration 0013) and valuation review (0010), and in the API for reference data (`apps/api/src/proptech_api/reference/admin.py`); admins cannot review their own assets (`test_assets_db.py`) | RESOLVED_BY_REPO | — |
 | RC03 | Permission seed gap | Permission matrix covers all 90 operations; 34 mapped to an SDD action, 56 without one; workspace actions do not apply | PARTLY | D-2 |
 | RC04 | Physical schema drift | Repository schema (`0001`–`0022`, `docs/database/data-dictionary.md`) is a different model from `001_phase1_proposed.sql` | CONFLICTS | D-7, D-13 |
 | RC05 | Tenant context trust | No tenant context or RLS (ADR-0002); runtime roles missing | CONFLICTS; roles OPEN | D-1, D-3 |
