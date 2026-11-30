@@ -24,7 +24,7 @@ Of the package's 32 comparison rows, 3 match the repository, 20 are superseded b
 
 | # | Gap | Repository evidence | Suggested next step |
 |---|---|---|---|
-| I-1 | `localhost/bst-ocr:0.1.0` has no image digest | `infrastructure/compose/docker-compose.yml` | Build and pin the OCR image by digest |
+| I-1 | The OCR image's apt packages are not pinned, so two builds of one commit can differ. (First written as "has no image digest": the image is built locally and its Debian base is already pinned by digest, WP-0051.) | `infrastructure/compose/docker-compose.yml` (`build: ../ocr`); `infrastructure/ocr/Dockerfile` | WP-0097: install from a fixed Debian snapshot with pinned versions |
 | I-2 | No SBOM or dependency scan in CI | `.github/workflows/ci.yml` (5 jobs, none scans) | Add an SBOM and advisory-scan job |
 | I-3 | No import-boundary check | No such step in `ci.yml` | Add a check that UI code cannot import API internals and modules do not write each other's tables |
 | I-4 | `apps/worker` not built | `apps/worker/README.md` only | Already chosen as a Work Package by operator decision B-2 ([BE gap analysis](BPP-BE-001-gap-analysis.md)) |
