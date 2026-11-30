@@ -1,0 +1,79 @@
+operation_id,method,path,screens,authority,context,disposition,blocker
+SDD_01,GET,/v1/me/workspaces,UX01,identity.self,identity_broker,candidate,
+SDD_02,POST,/v1/workspaces,UX01,workspace.create,identity_broker,candidate,
+SDD_03,POST,/v1/workspaces/{id}/invitations,UX11,membership.manage,tenant,candidate,
+SDD_04,GET,/v1/properties,UX03,property.read,tenant,candidate,
+SDD_05,POST,/v1/properties,UX04,property.create,tenant,candidate,
+SDD_06,GET,/v1/properties/{id},"UX05,UX15",property.read,tenant,candidate,
+SDD_07,PATCH,/v1/properties/{id},"UX04,UX05,UX15",property.edit,tenant,candidate,
+SDD_08,POST,/v1/properties/{id}/archive,UX05,property.archive,tenant,candidate,
+SDD_09,POST,/v1/properties/{id}/buildings,UX05,property.edit,tenant,candidate,
+GAP_18,GET,/v1/properties/{id}/buildings,UX05,property.read,tenant,candidate,
+SDD_10,PUT,/v1/properties/{id}/geometry,"UX04,UX07,UX15",geometry.edit,tenant,blocked_pending_contract,Initial geometry precondition pending
+GAP_21,GET,/v1/properties/{id}/geometry,"UX05,UX07,UX15",property.read,tenant,candidate,
+SDD_11,GET,/v1/admin-units,"UX07,UX14",reference.read,tenant,candidate,
+SDD_12,GET,/v1/offices,"UX07,UX14",reference.read,tenant,candidate,
+SDD_13,GET,/v1/pois,"UX07,UX15",property.read,tenant,candidate,
+SDD_14,POST,/v1/pois,"UX07,UX15",poi.edit,tenant,candidate,
+SDD_15,POST,/v1/properties/{id}/documents,"UX04,UX06,UX15",document.upload,tenant,blocked_pending_contract,Upload protocol pending
+GAP_16,GET,/v1/properties/{id}/documents,UX06,document.upload,tenant,candidate,
+SDD_16,POST,/v1/documents/{id}/versions,"UX06,UX15",document.upload,tenant,blocked_pending_contract,Upload protocol pending
+SDD_17,GET,/v1/documents/{id}/versions/{version}/download,UX06,document.original.read,tenant,blocked_pending_contract,Original download broker pending
+SDD_18,POST,/v1/documents/{id}/fields/review,UX06,document.review,tenant,candidate,
+SDD_19,GET,/v1/properties/{id}/tax-obligations,UX08,tax.read,tenant,candidate,
+SDD_20,POST,/v1/properties/{id}/tax-obligations,UX08,tax.entry.record,tenant,candidate,
+SDD_21,POST,/v1/tax-obligations/{id}/entries,UX08,tax.entry.record,tenant,candidate,
+GAP_26,GET,/v1/tax-obligations/{id}/entries,UX08,tax.read,tenant,candidate,
+SDD_22,POST,/v1/tax-entries/{id}/accept,UX08,tax.entry.approve,tenant,candidate,
+SDD_23,POST,/v1/properties/{id}/shares,UX09,share.draft,tenant,candidate,
+GAP_30,GET,/v1/properties/{id}/shares,UX09,share.draft,tenant,candidate,
+SDD_24,POST,/v1/shares/{id}/publish,UX09,share.publish,tenant,blocked_pending_contract,Publication broker and replay policy pending
+SDD_25,POST,/v1/shares/{id}/revoke,UX09,share.revoke,tenant,candidate,
+SDD_26,GET,/v1/public/shares/{token},UX10,publication.resolve,public_broker,blocked_pending_contract,Public broker disabled RC06
+SDD_27,POST,/v1/shares/{id}/exports,UX09,export.pdf,tenant,blocked_pending_contract,Export disclosure and broker pending
+SDD_28,GET,/v1/exports/{id},"UX09,UX16",export.pdf,tenant,candidate,
+SDD_29,POST,/v1/properties/{id}/price-observations,UX17,price.observe,tenant,candidate,
+GAP_34,GET,/v1/properties/{id}/price-observations,UX17,property.read,tenant,candidate,
+SDD_30,POST,/v1/governance/policies,UX12,policy.draft,tenant,candidate,
+GAP_36,GET,/v1/governance/policies,UX12,policy.draft,tenant,candidate,
+SDD_31,POST,/v1/governance/policies/{id}/approve,UX12,policy.approve,tenant,candidate,
+SDD_32,POST,/v1/governance/contributions,UX12,contribution.request,tenant,blocked_pending_contract,Contribution rights and job contracts pending
+GAP_37,GET,/v1/governance/contributions,UX12,contribution.request,tenant,candidate,
+SDD_33,POST,/v1/governance/contributions/{id}/withdraw,UX12,contribution.withdraw,tenant,blocked_pending_contract,Withdrawal propagation pending
+SDD_34,GET,/v1/audit-events,UX12,audit.read,tenant,candidate,
+GAP_01,GET,/v1/me/capabilities,UX02,membership.read,tenant,candidate,
+GAP_02,POST,/v1/invitations/accept,UX01,identity.invitation.accept,identity_broker,candidate,
+GAP_03,GET,/v1/workspaces/{id}/members,UX11,membership.manage,tenant,candidate,
+GAP_04,POST,/v1/memberships/{id}/revoke,UX11,membership.manage,tenant,candidate,
+GAP_05,GET,/v1/roles,UX11,roles.manage,tenant,candidate,
+GAP_06,POST,/v1/roles,UX11,roles.manage,tenant,candidate,
+GAP_07,PUT,/v1/roles/{id}/permissions,UX11,roles.manage,tenant,candidate,
+GAP_08,POST,/v1/role-grants,UX11,roles.manage,tenant,candidate,
+GAP_09,POST,/v1/role-grants/{id}/revoke,UX11,roles.manage,tenant,candidate,
+GAP_10,POST,/v1/properties/{id}/activate,"UX04,UX05",property.edit,tenant,candidate,
+GAP_11,GET,/v1/properties/{id}/interests,UX05,property.read,tenant,candidate,
+GAP_12,POST,/v1/properties/{id}/interests,UX05,property.edit,tenant,candidate,
+GAP_13,POST,/v1/registry/matches/{id}/review,,registry.match.review,privileged_broker,restricted_unmapped,Restricted identity review UX and broker not approved
+GAP_14,GET,/v1/workspace/dashboard,UX02,property.read,tenant,candidate,
+GAP_15,POST,/v1/documents/{id}/versions/{version}/complete,"UX06,UX15",document.upload,tenant,blocked_pending_contract,Upload protocol and persistence pending
+GAP_17,GET,/v1/documents/{id}/versions/{version},"UX06,UX15",document.upload,tenant,candidate,
+GAP_19,PATCH,/v1/buildings/{id},UX05,property.edit,tenant,candidate,
+GAP_20,POST,/v1/buildings/{id}/archive,UX05,property.edit,tenant,candidate,
+GAP_22,PATCH,/v1/pois/{id},"UX07,UX15",poi.edit,tenant,candidate,
+GAP_23,POST,/v1/pois/{id}/archive,UX07,poi.edit,tenant,candidate,
+GAP_24,POST,/v1/admin/reference-imports,,reference.manage,privileged_broker,restricted_unmapped,Restricted reference import UX and persistence pending
+GAP_25,POST,/v1/admin/reference-imports/{id}/approve,,reference.manage,privileged_broker,restricted_unmapped,Restricted reference approval UX and persistence pending
+GAP_27,POST,/v1/tax-entries/{id}/reject,UX08,tax.entry.approve,tenant,candidate,
+GAP_28,POST,/v1/tax-obligations/{id}/reminders,UX08,tax.entry.record,tenant,blocked_pending_contract,Reminder delivery and job contract pending
+GAP_29,POST,/v1/shares/{id}/preview,UX09,share.draft,tenant,candidate,
+GAP_31,PATCH,/v1/shares/{id},UX09,share.draft,tenant,candidate,
+GAP_32,GET,/v1/exports/{id}/download,UX16,export.pdf,tenant,blocked_pending_contract,Download broker pending RC10
+GAP_33,POST,/v1/exports/{id}/cancel,UX16,export.pdf,tenant,blocked_pending_contract,Cancellation persistence pending
+GAP_35,POST,/v1/price-observations/{id}/correct,UX17,price.observe,tenant,candidate,
+GAP_38,POST,/v1/governance/policies/{id}/withdraw,UX12,policy.approve,tenant,blocked_pending_contract,Impact review persistence pending
+GAP_39,GET,/v1/audit-events/{id},UX12,audit.read,tenant,candidate,
+GAP_40,POST,/v1/ops/support-sessions,,platform.support,privileged_broker,restricted_unmapped,UX18 and support persistence pending
+GAP_41,POST,/v1/ops/support-sessions/{id}/approve,,platform.support.approve,privileged_broker,restricted_unmapped,UX18 and support persistence pending
+GAP_42,POST,/v1/ops/tenants/{id}/suspend,,platform.tenant.manage,privileged_broker,restricted_unmapped,UX18 and service authority pending
+GAP_43,GET,/v1/workspaces/{id}/entitlements,"UX02,UX11",membership.read,tenant,candidate,
+GAP_44,PUT,/v1/ops/tenants/{id}/entitlements,,entitlement.manage,privileged_broker,restricted_unmapped,UX18 and entitlement history pending

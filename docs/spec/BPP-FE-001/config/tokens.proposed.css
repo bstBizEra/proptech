@@ -1,0 +1,24 @@
+:root {
+  --bpp-canvas: #F5F7F8;
+  --bpp-surface: #FFFFFF;
+  --bpp-text: #172B32;
+  --bpp-muted: #50636B;
+  --bpp-primary: #146B60;
+  --bpp-onPrimary: #FFFFFF;
+  --bpp-border: #CBD5D8;
+  --bpp-danger: #A62236;
+  --bpp-warning: #805511;
+  --bpp-target: 44px;
+}
+[data-theme="dark"] {
+  --bpp-canvas: #121C22;
+  --bpp-surface: #1C2A32;
+  --bpp-text: #F2F6F5;
+  --bpp-muted: #B4C4C9;
+  --bpp-primary: #78D5BE;
+  --bpp-onPrimary: #102C26;
+  --bpp-border: #50636B;
+  --bpp-danger: #FF9DA9;
+  --bpp-warning: #FFD28A;
+}
+
