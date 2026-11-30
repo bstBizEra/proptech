@@ -1,27 +1,16 @@
 "use client";
 
-import type { AssetDetail } from "@proptech/api-client";
+import {
+  LAND_USES as LAND_USE, ROAD_ACCESS as ROAD, SITE_METRES as METRES, siteFactsDraft as toDraft, siteFactsPayload as toPayload,
+  siteMetresValid as metresValid, UTILITIES, type AssetDetail, type SiteFacts as Facts, type SiteFactsDraft as Draft,
+} from "@proptech/api-client";
 import type { MessageKey } from "@proptech/i18n";
 import { useState } from "react";
 
 import { bff, errorKey } from "@/components/bff";
 import { Field, inputClass, Notice } from "@/components/Field";
 
-const ROAD = ["PAVED_MAIN_ROAD", "PAVED_SECONDARY", "UNPAVED", "FOOTPATH_ONLY", "NO_LEGAL_ACCESS"] as const;
-const LAND_USE = ["RESIDENTIAL", "COMMERCIAL", "MIXED_USE", "AGRICULTURAL", "INDUSTRIAL", "VACANT"] as const;
-const UTILITIES = ["utility_electricity", "utility_water", "utility_drainage", "utility_internet"] as const;
-const METRES = ["frontage_m", "depth_m", "road_width_m"] as const;
-
-type Facts = AssetDetail["site_facts"];
-type Draft = Record<keyof Facts, string>;
-
-const toDraft = (f: Facts): Draft =>
-  Object.fromEntries(Object.entries(f).map(([k, v]) => [k, v === null || v === undefined ? "" : String(v)])) as Draft;
-// Empty means unknown: it is sent as null, never as 0 or "NO".
-const toPayload = (d: Draft) =>
-  Object.fromEntries(Object.entries(d).map(([k, v]) => [k, v === "" ? null
-    : (METRES as readonly string[]).includes(k) ? Number(v) : v]));
-const metresValid = (d: Draft) => METRES.every((k) => d[k] === "" || (Number(d[k]) > 0 && Number.isFinite(Number(d[k]))));
+// Shared with mobile (WP-0084): empty means unknown and is sent as null, never as 0 or "NO".
 
 /** WP-0062 slice 4: the owner's record of the plot; empty means not known. */
 export function SiteFactsPanel({ asset, onSaved, onReload, m, readOnly }: {

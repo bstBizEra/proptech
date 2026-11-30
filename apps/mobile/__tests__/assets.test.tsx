@@ -63,6 +63,8 @@ const asset = () => ({
   my_relationships: [{ id: "r1", party_id: "p1", party_name_lo: "ນາງ ນ້ອຍ", role: state.role, status: "CLAIMED" }],
   created_at: "2026-10-28T12:00:00Z", point: null, location_source: "MANUAL", village_missing_reason: "NO_VILLAGE_DATA",
   status: state.archived ? "ARCHIVED" : "ACTIVE", record_version: 3,
+  site_facts: { frontage_m: null, depth_m: null, road_access: null, road_width_m: null, utility_electricity: null, utility_water: null,
+    utility_drainage: null, utility_internet: null, land_use: null }, source_url: null, source_note: null,
   relationships: [{ id: "r1", party_id: "p1", party_name_lo: "ນາງ ນ້ອຍ", role: state.role, status: "CLAIMED" }], title: title(),
 });
 

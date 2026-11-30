@@ -1,13 +1,10 @@
+import { sourceUrlValid, type Source } from "@proptech/api-client";
 import type { MessageKey } from "@proptech/i18n";
 
 import { Field, inputClass } from "@/components/Field";
 
-/** Where a hand-captured listing came from: the social-media post link and a free-text note. */
-export interface Source { url: string; note: string }
-
-export const emptySource: Source = { url: "", note: "" };
-export const sourceUrlValid = (s: Source) => !s.url.trim() || /^https?:\/\/\S+$/.test(s.url.trim());
-export const sourcePayload = (s: Source) => ({ source_url: s.url.trim() || null, source_note: s.note.trim() || null });
+// The rules live in the shared client (WP-0084) so web and mobile cannot drift.
+export { emptySource, sourcePayload, sourceUrlValid, type Source } from "@proptech/api-client";
 
 export function SourceFields({ value, onChange, m }: { value: Source; onChange: (s: Source) => void; m: (k: MessageKey) => string }) {
   const bad = !sourceUrlValid(value);
