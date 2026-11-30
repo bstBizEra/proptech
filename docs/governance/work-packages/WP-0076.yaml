@@ -37,9 +37,10 @@ acceptance_criteria:
   - "All race tests and test_ci_db_suite pass; all CI jobs green on the pushed revision"
 evidence_obligations:
   - "With the re-check removed (scratch, reverted): 'AssertionError: a request landed on the archived asset: ['REQUESTED']; request_link answered 201'. On the code: PASSED"
+  - "Closure 2026-12-01: delivered in PR #29, merged into main as 8f278f8 (merge commit) by the operator's instruction, pinned to head 302fcb1; CI all five jobs green on 302fcb1 (run 46468224097), where the database job ran the new test. All three WP-0071 findings now have live PostgreSQL race tests"
 rollback: "git revert of the WP-0076 commit"
 completion_conditions:
   - "Acceptance criteria pass on the pushed revision with all CI jobs green"
 invalidation_conditions:
   - "request_link is restructured into a single transaction (then the race no longer exists and the test can be simplified)"
-status: IN_PROGRESS
+status: DONE
