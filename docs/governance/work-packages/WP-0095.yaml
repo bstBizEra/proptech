@@ -43,9 +43,11 @@ acceptance_criteria:
 evidence_obligations:
 - SHA256SUMS check of committed blobs for BPP-INIT-001
 - CI run id on the pushed revision
+- "Closure 2026-12-01: delivered in PR #55, head e516db8. SHA256SUMS check on the committed blobs: 154 present files match, 0 differ, 14 baseline archives absent (not in the source either). CI on the PR head passed all five jobs (run 46504954594). Merged into main as 56485b8 with --match-head-commit e516db8, by Claude (Motor Agent) through the bstBizEra account at the operator's instruction in session ('Merge #55 once its CI is green, pinned to e516db8'). CI on the merge commit 56485b8 then passed all five jobs (run 46508838455), Web E2E and Android emulator included."
+- "Follow-up: gaps I-1, I-2, I-3 and I-5 have Work Packages WP-0097 (PR #58), WP-0099 (PR #60), WP-0101 (PR #61) and WP-0105 (PR #63); I-4 is covered by WP-0098 (PR #59). I-1 was corrected in WP-0097: the gap is the unpinned apt install, not a missing digest."
 rollback: git revert of the WP-0095 commit
 completion_conditions:
 - The pull request is merged by the operator
 invalidation_conditions:
 - The operator issues a newer INIT-001 version before merge
-status: IN_PROGRESS
+status: DONE
