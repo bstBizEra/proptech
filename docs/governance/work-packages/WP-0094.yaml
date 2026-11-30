@@ -1,0 +1,52 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0094
+stage: 8
+objective: A language change on /account or a "mark all as read" on /notifications that the server refuses is said out loud, and the page keeps showing the state that is actually saved.
+outcome: apps/web/app/account/page.tsx shows "Your change was not saved." with the cause when PATCH /api/v1/me fails, and the previous language stays selected; apps/web/app/notifications/page.tsx shows the same message when POST /api/v1/notifications/read-all fails and keeps the list unread; two Playwright tests prove both.
+problem: 'Operator request 2026-12-01: fix the UI-D20 gaps on /account and /notifications. BPP-UI-001 rc.8 (UI-21, UI-22) records that both writes fail silently: the account page drops a refused PATCH without a message, and the notifications page ignores a refused mark-all.'
+scope:
+  in:
+  - apps/web/app/account/page.tsx (refused language save is announced; uses the shared bff helper and errorKey)
+  - apps/web/app/notifications/page.tsx (refused mark-all is announced; the list is not reloaded as if it had worked)
+  - 'packages/i18n/src/index.ts: new key notSaved (Lao and English), and its completeness test'
+  - docs/l10n/lao-review/ (regenerated for the new key)
+  - apps/web/e2e/load-errors.spec.ts (two tests)
+  - docs/governance/work-packages/WP-0094.yaml
+  out:
+  - 'Marking a single notification read: opening still goes to the target page if that call fails, and the item stays unread (stated in a code comment)'
+  - The /account load failure that reads as signed out, and the other UI-D20 items (/organizations load failure, undeclared 404s, no confirmation before issuing)
+  - The mobile app's account and notifications screens
+  - Any API change
+requirements: []
+risks:
+- 'RISK: the new Lao string notSaved needs native review; it is in the regenerated Lao review package'
+- 'RISK: the Playwright tests run only in CI (they need Keycloak and the API); locally they are skipped without PROPTECH_DEV_USER_PASSWORD'
+authority:
+  risk_class: R1
+  grant: 'Operator request 2026-12-01 in this session: ''Fix the UI-D20 gaps on /account and /notifications''.'
+  protected_surfaces_touched: []
+roles:
+  proposer: Planning Agent (this runtime), from BPP-UI-001 rc.8 UI-D20
+  implementer: Implementation Agent (this runtime)
+  reviewer: Operator, through the pull request
+  verifier: CI on the pushed revision (web typecheck, unit tests, Playwright E2E, WP admission)
+  conflict_analysis: Two client pages and one catalog key; the operator's review and CI are the independent check.
+dependencies: []
+budget:
+  timebox: one round
+  retry_limit: 1
+  circuit_breaker: If CI fails because of this change and one fix does not clear it, stop and report
+acceptance_criteria:
+- A refused PATCH /api/v1/me shows notSaved with the cause in an alert, and the previously selected language keeps aria-pressed=true
+- A refused POST /api/v1/notifications/read-all shows notSaved with the cause, and the unread item stays unread
+- notSaved exists in Lao and English, and the Lao review package is up to date (build_lao_review.py --check)
+- Web typecheck and unit tests pass; all CI jobs green on the pushed revision, Web E2E included
+evidence_obligations:
+- Local typecheck, unit-test and Lao review check output
+- CI run id on the pushed revision, Web E2E job included
+rollback: git revert of the WP-0094 commit
+completion_conditions:
+- The pull request is merged by the operator
+invalidation_conditions:
+- The account or notifications page is rewritten by another Work Package before merge
+status: IN_PROGRESS

@@ -3,8 +3,26 @@
 # other service in infrastructure/compose is (TF-001 freeze).
 FROM docker.io/library/debian:bookworm-slim@sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e
 
-RUN apt-get update \
- && apt-get install -y --no-install-recommends python3 tesseract-ocr tesseract-ocr-lao tesseract-ocr-eng poppler-utils \
+# Packages come from a fixed Debian snapshot, so every build of one commit installs the same packages
+# and dependencies (WP-0097). The snapshot keeps old versions, unlike deb.debian.org. apt still checks
+# signatures; Check-Valid-Until is off only because a fixed snapshot's Release file ages. To update,
+# move DEBIAN_SNAPSHOT and the versions together, then rerun the deed OCR tests.
+ARG DEBIAN_SNAPSHOT=20261201T000000Z
+RUN printf '%s\n' \
+      'Types: deb' "URIs: http://snapshot.debian.org/archive/debian/${DEBIAN_SNAPSHOT}" \
+      'Suites: bookworm bookworm-updates' 'Components: main' \
+      'Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg' '' \
+      'Types: deb' "URIs: http://snapshot.debian.org/archive/debian-security/${DEBIAN_SNAPSHOT}" \
+      'Suites: bookworm-security' 'Components: main' \
+      'Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg' \
+      > /etc/apt/sources.list.d/debian.sources \
+ && apt-get -o Acquire::Check-Valid-Until=false update \
+ && apt-get install -y --no-install-recommends \
+      python3=3.11.2-1+b1 \
+      tesseract-ocr=5.3.0-2 \
+      tesseract-ocr-lao=1:4.1.0-2 \
+      tesseract-ocr-eng=1:4.1.0-2 \
+      poppler-utils=22.12.0-2+deb12u3 \
  && rm -rf /var/lib/apt/lists/* \
  && useradd --system --uid 10001 --home-dir /nonexistent --shell /usr/sbin/nologin ocr
 
