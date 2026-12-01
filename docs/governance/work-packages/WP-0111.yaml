@@ -45,10 +45,11 @@ evidence_obligations:
 - Local Trivy 0.76.2 lockfile gate result on the old and new pnpm-lock.yaml
 - sbom.yml and ci.yml run ids on the pushed revision
 - "Round 1 2026-12-01, base main 73d7026. pnpm 10.28.0 'pnpm update -r --depth Infinity --lockfile-only cross-spawn' moved cross-spawn 7.0.6 -> 7.1.2 (2026-11-29T03:57Z); pnpm-lock.yaml diff is 6 lines, all cross-spawn (the package entry, its integrity hash, the snapshot key and the three parents). pnpm install --frozen-lockfile installs 7.1.2. Local: pnpm -r typecheck passes (api-client, web, mobile); pnpm -r test passes for i18n (3), api-client (148) and web (24); mobile passed 96 of 96 run serially and on a parallel rerun, after a first parallel run had two tests time out at Jest's 5 s limit on first render (notifications, customer profile), which do not use cross-spawn. Trivy 0.76.2 (the sbom.yml image digest) with a fresh vulnerability DB (updated 2026-12-01 07:10Z) and the sbom.yml flags (--severity CRITICAL,HIGH --ignore-unfixed --ignorefile .github/trivyignore.yaml): main's pnpm-lock.yaml exits 1 with CVE-2026-137199 on cross-spawn 7.0.6; the new pnpm-lock.yaml exits 0 with 0 findings."
+- "Closure 2026-12-01: delivered in PR #82, head 2ecea00. CI on the PR head passed: ci.yml run 46611960797 (all five jobs) and sbom.yml run 46611960675 (lockfile gate passed with .github/trivyignore.yaml unchanged). Merged into main as 084a28a with --match-head-commit 2ecea00, by Claude (Motor Agent) at the operator's instruction in session ('Merge #82 once CI is green'), after every check on the head had passed. CI on the merge commit 084a28a then passed: ci.yml run 46615655248 (all five jobs, Web E2E and Android emulator included) and sbom.yml run 46615655225, so the gate that failed on main since 73d7026 (run 46606749426) is green again."
 rollback: git revert of the WP-0111 commit restores cross-spawn 7.0.6 (and the failing gate)
 completion_conditions:
 - The pull request carrying the lockfile change is merged by the operator
 invalidation_conditions:
 - A parent package narrows its cross-spawn range below 7.1.0, which would need a pnpm override instead
 - The operator chooses an exception in .github/trivyignore.yaml instead of the upgrade
-status: IN_PROGRESS
+status: DONE
