@@ -119,10 +119,10 @@ function Invoke-Launch {
         -FilePath 'node' -ArgumentList 'node_modules\next\dist\bin\next', 'start', '--port', '3000' `
         -RedirectStandardOutput (Join-Path $Logs 'web.log') -RedirectStandardError (Join-Path $Logs 'web.err.log')
     $pids = @($api.Id, $web.Id)
-    $state = @{ root = $Root; build = Get-Build; startedAt = (Get-Date).ToString('s'); startedContainers = $started; pids = $pids }
+    $inst = @{ root = $Root; build = Get-Build; startedAt = (Get-Date).ToString('s'); startedContainers = $started; pids = $pids }
     New-Item -ItemType Directory -Force $Home_ | Out-Null
-    $state | ConvertTo-Json | Set-Content $State                    # written before the wait, so cleanup works even if it times out
-    $st = [pscustomobject]$state
+    $inst | ConvertTo-Json | Set-Content $State                    # written before the wait, so cleanup works even if it times out
+    $st = [pscustomobject]$inst
     foreach ($i in 1..90) {
         $mine = @(8000, 3000 | Where-Object { Test-Ours (Get-PortOwner $_) $st }).Count -eq 2
         if ($mine -and (Get-Status 'http://localhost:8000/health') -eq 200 -and (Get-Status 'http://localhost:3000/') -eq 200) { break }
