@@ -107,7 +107,7 @@ It changes no code, migration, contract, configuration or test. It does not impo
 | T06 duplicate candidate, no foreign disclosure | `test_assets_db.py::test_near_duplicates_are_flagged_for_reviewers_never_merged_or_shown` |
 | T07 unscanned or infected, no download | `test_evidence_db.py::test_unscanned_documents_reach_nobody_but_their_uploader`, `test_infected_upload_keeps_metadata_but_never_the_bytes` |
 | T12 retried write, same key one entry | `test_idempotency_db.py` (WP-0090). The repository answers a different payload with 422 `IDEMPOTENCY_KEY_REUSED`, not the package's 409 |
-| S19 missing context, self-approval | `test_permission_matrix.py` (401), `test_staff_grants_db.py::test_proposals_are_checked` (`SELF_GRANT`), `test_the_database_enforces_maker_checker`. Expired grant: not applicable (staff grants have no expiry; migration `0013_staff_role_grants`) |
+| S19 missing context, self-approval | `test_permission_matrix.py` (401), `test_staff_grants_db.py::test_proposals_are_checked` (`SELF_GRANT`), `test_the_database_enforces_maker_checker`. Expired grant: `test_staff_grants_db.py::test_an_expired_grant_gives_no_role_and_the_person_can_be_approved_again` (WP-0102: grants expire at most 12 months after approval, operator decision 2026-12-01) |
 | S24 snapshot and audit mutation rejected | `test_valuation_records_are_immutable`, `test_tampering_with_a_stored_input_is_detected`, `test_identity_db.py::test_audit_log_is_append_only`, `test_titles_and_parcels_are_never_deleted` |
 | T01, UX-Q04 tenant switch | Not applicable: single tenant (ADR-0002, D-1) |
 | T08, T09, T10, S20, UX-Q06, UX-Q10 publication, export and public links | Not applicable: sharing and publication are not built (D-12) |
