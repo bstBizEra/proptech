@@ -21,7 +21,8 @@ ROOT = Path(__file__).resolve().parents[3]
 PKG = ROOT / "apps" / "api" / "src" / "proptech_api"
 DOC = ROOT / "docs" / "architecture" / "module-boundaries.md"
 
-# Baseline at origin/main 8f83198 (2026-12-01). Shrink it; do not grow it without a reviewed reason.
+# Baseline at origin/main 8f83198 (2026-12-01), plus worker -> staff (WP-0106; see the document).
+# Shrink it; do not grow it without a reviewed reason.
 ALLOWED_EDGES: dict[str, set[str]] = {
     "asset": {"evidence", "identity", "notifications", "reference", "shared_kernel"},
     "company": {"evidence", "identity", "notifications", "reference", "shared_kernel"},
@@ -35,7 +36,7 @@ ALLOWED_EDGES: dict[str, set[str]] = {
     "staff": {"identity", "notifications", "reference", "shared_kernel"},
     "valuation": {"asset", "evidence", "identity", "notifications", "reference", "shared_kernel", "valuation_engine"},
     "valuation_engine": {"shared_kernel"},
-    "worker": {"contact", "evidence", "identity", "reference"},
+    "worker": {"contact", "evidence", "identity", "reference", "staff"},
 }
 
 # (importing module, defining module path, private name)
