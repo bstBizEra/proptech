@@ -33,7 +33,7 @@ dependencies:
 - ref: 'WP-0112 header and navigation (PR #83, merged 195501f; closed by PR #86, 9061823)'
   status: MET
 - ref: 'Operator decision on the English group label'
-  status: PENDING
+  status: MET
 - ref: 'Native-speaker review of the Lao group label (TCP-C3, docs/l10n/lao-review)'
   status: PENDING
 budget:
@@ -49,10 +49,11 @@ evidence_obligations:
 - The operator's English wording decision, quoted, and the Lao wording with its review status
 - A screenshot of the signed-in header menu below 1280 px in Lao and English after the change
 - CI run ids (ci.yml, sbom.yml) on the pushed revision
+- "Round 1 2026-12-01, operator: 'Use \"Me\"'. navGroupMe is now \"Me\" in English and \"ຂ້ອຍ\" (literally \"me\") in Lao; the Lao value is provisional and unreviewed, listed in docs/l10n/lao-review/lao-review.csv as app:navGroupMe for the native-speaker reviewer (that dependency stays PENDING). The account key is unchanged. No e2e spec looks the label up by text (grep of apps/web/e2e and apps/mobile). docs/l10n/lao-review regenerated with build_lao_review.py (1137 rows); test_lao_review_package.py 7 passed locally. Screenshot of the header menu and CI run ids: not yet taken; CI decides."
 rollback: git revert of the WP-0115 commit restores the previous label
 completion_conditions:
 - The pull request is merged by the operator with CI green on the merge commit
 invalidation_conditions:
 - A header redesign removes or regroups the "My account" group first
 - The operator decides to keep the shared name
-status: READY
+status: IN_PROGRESS
