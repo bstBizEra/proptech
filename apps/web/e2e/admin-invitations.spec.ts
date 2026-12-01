@@ -125,6 +125,7 @@ test("the admin sees who invited them, verifies, and raises the company level", 
   await org.getByLabel("ເອກະສານອ້າງອີງຫຼັກຖານ *").fill("ERC registry lookup E2E");
   await org.getByLabel("ເຫດຜົນ *").fill("Registry record matches");
   await org.getByRole("button", { name: "ກຳນົດລະດັບ" }).click();
+  await org.getByRole("button", { name: "ແມ່ນ, ບັນທຶກ" }).click(); // WP-0116 confirm step
   await expect(page.getByTestId("admin-message")).toHaveText("ບັນທຶກການຕັດສິນແລ້ວ.");
   await expect(org).toHaveCount(0);
 });

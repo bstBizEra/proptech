@@ -7,6 +7,7 @@ import { useCallback, useEffect, useState } from "react";
 import { bff, errorKey, type ErrorKey } from "./bff";
 import { when } from "./DocumentsPanel";
 import { Field, inputClass } from "./Field";
+import { ConfirmAction } from "./ConfirmAction";
 import { LoadFailed } from "./LoadFailed";
 
 type Message = { kind: "error" | "ok"; key: MessageKey } | null;
@@ -90,11 +91,11 @@ export function AdminStaffRoles({ lang, onMessage }: { lang: Lang; onMessage: (m
                 {g.status === "PROPOSED" ? (<>
                   <button type="button" className={primary} disabled={reasonOf(g.id).length < 3}
                     onClick={() => void act(`admin/staff-roles/${g.id}/decision`, { decision: "APPROVE", reason: reasonOf(g.id) })}>{m("staffApprove")}</button>
-                  <button type="button" className={secondary} disabled={reasonOf(g.id).length < 3}
-                    onClick={() => void act(`admin/staff-roles/${g.id}/decision`, { decision: "REJECT", reason: reasonOf(g.id) })}>{m("staffReject")}</button>
+                  <ConfirmAction label={m("staffReject")} className={secondary} disabled={reasonOf(g.id).length < 3} lang={lang}
+                    onConfirm={() => void act(`admin/staff-roles/${g.id}/decision`, { decision: "REJECT", reason: reasonOf(g.id) })} />
                 </>) : (
-                  <button type="button" className={secondary} disabled={reasonOf(g.id).length < 3}
-                    onClick={() => void act(`admin/staff-roles/${g.id}/revoke`, { reason: reasonOf(g.id) })}>{m("staffRevoke")}</button>
+                  <ConfirmAction label={m("staffRevoke")} className={secondary} disabled={reasonOf(g.id).length < 3} lang={lang}
+                    onConfirm={() => void act(`admin/staff-roles/${g.id}/revoke`, { reason: reasonOf(g.id) })} />
                 )}
               </div>
             )}

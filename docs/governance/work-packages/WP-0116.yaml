@@ -1,0 +1,60 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0116
+stage: 8
+objective: Fix the back-office and web quick wins from the WP-0114 critique and the 2026-12-01 system test without changing layout, so staff see decision results, know why a button is disabled, confirm append-only decisions, and every control is large enough to hit.
+outcome: A decision result stays in view wherever the reviewer is on the page; every disabled decision button lists its unmet conditions; reject, revoke, retire and level changes ask once in place before recording; buttons, selects and text inputs are at least 44 px tall and checkboxes 20 px; no Lao text sits below line height 1.5; unknown routes show a BizProp+ 404 page; the landing trust band no longer uses the action colour as decoration.
+problem: 'Build slice S1 of docs/design/backoffice/plan.md (WP-0114). Critique findings UI-01 (result shown only at the page top), UI-03 (silent validation), UI-05 (no confirm on append-only decisions), UI-08 at market/page.tsx:220 (failed decision closes the form), UI-09 (controls of 20-36 px); system test report 2026-12-01 D2 (Lao line height 1.15-1.43), D6 (targets under 24 px), D9 (trust band in the action colour), and the bare framework 404. D1 and D3 were already fixed by WP-0112.'
+scope:
+  in:
+  - apps/web/app/globals.css (Tailwind line-height theme, 44 px target rule, Deep Green token, MapLibre exemption)
+  - apps/web/components/ConfirmAction.tsx (new), ReviewPanel.tsx, AdminStaffRoles.tsx, AdminReferenceData.tsx, property/AdminAssetClaims.tsx, Landing.tsx, Site.tsx
+  - apps/web/app/admin/page.tsx, apps/web/app/valuer/market/page.tsx, apps/web/app/not-found.tsx (new)
+  - packages/i18n/src/index.ts (nine labels, Lao and English) and docs/l10n/lao-review (regenerated)
+  - apps/web/e2e specs that press a now-confirmed button (admin-assets, reference-data, staff-roles, admin-invitations, documents)
+  - DESIGN.md (button height, Deep Green use), docs/design/screens/quick-wins/, docs/governance/work-packages/WP-0116.yaml
+  out:
+  - Layout and navigation changes (staff shell is slice S2)
+  - API, database and schema changes
+  - The remaining critique minors (UI-06, UI-07, UI-10 to UI-17) and the market reference-load error paths
+  - The mobile app
+requirements:
+- NFR-ACC-01
+- NFR-I18-01
+risks:
+- 'RISK: the 44 px minimum applies to every button, select and text input in the base layer; inline text buttons get taller rows. MapLibre controls are exempted; a deliberate smaller control needs min-h-0'
+- 'RISK: the new Lao labels have not been reviewed by a native speaker (TCP-C3, same status as every Lao string in docs/l10n/lao-review)'
+- 'RISK: signed-in E2E specs could not run locally (Keycloak accepts only the shared :3000 origin, under retest by another session); they run on CI'
+authority:
+  risk_class: R1
+  grant: 'Operator instruction in session 2026-12-01: "Then start slice S1 as WP-0116", after approving the WP-0114 plan.'
+  protected_surfaces_touched: []
+roles:
+  proposer: Product/UX design (WP-0114 critique and plan)
+  implementer: Implementation Agent (this runtime; ui-ux-pro-max direction from WP-0114, impeccable craft floor)
+  reviewer: Operator, through the pull request
+  verifier: CI on the pushed revision (Clients, Web E2E desktop and mobile-web, API tests for the Lao review package)
+  conflict_analysis: The implementer ran local checks but cannot approve; CI and the operator verify and merge.
+dependencies:
+- ref: 'WP-0117 (palette, slice S0, PR #91; opened as WP-0115): this branch is stacked on it and changes the same globals.css and DESIGN.md'
+  status: PENDING
+budget:
+  timebox: one round
+  retry_limit: 2
+  circuit_breaker: If a Web E2E spec fails twice on CI for a reason other than the confirm step or target size, stop and report
+acceptance_criteria:
+- On /admin at 390 and 1280 px no visible button, select or text input is under 44 px tall, and the page has no horizontal overflow
+- A disabled decision button in ReviewPanel and on the market desk has a visible list of the unmet conditions
+- Reject, Set level, Remove role, village Reject and Retire, claim Reject and price Reject ask in place before recording
+- The admin and market result notices stay in view while scrolling; a failed market decision keeps its form open
+- /no-such-page renders the BizProp+ 404 page in the chosen language
+- Web typecheck and unit tests pass; Lao review package test passes; CI green on the pushed revision
+evidence_obligations:
+- Screenshots under docs/design/screens/quick-wins/ (review panel, reject confirm, 404 at 390 and 1280 px)
+- Script output for control heights and overflow; local tsc, vitest and pytest output
+- CI run ids on the pushed revision
+rollback: git revert of the WP-0116 commits
+completion_conditions:
+- The pull request is merged by the operator with CI green
+invalidation_conditions:
+- The staff shell (S2) replaces these screens before merge
+status: IN_PROGRESS

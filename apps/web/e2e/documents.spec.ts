@@ -119,6 +119,7 @@ test("an admin reviews the case file and decides by citing stored documents", as
   await org.getByLabel("ການກວດສອບ", { exact: true }).selectOption({ label: "ກວດສອບຕົວຕົນແລ້ວ" });
   await org.getByLabel("ເຫດຜົນ *").fill("ERC matches the enterprise register");
   await org.getByRole("button", { name: "ກຳນົດລະດັບ" }).click();
+  await org.getByRole("button", { name: "ແມ່ນ, ບັນທຶກ" }).click(); // WP-0116 confirm step
   await expect(page.getByTestId("admin-message")).toHaveText("ບັນທຶກການຕັດສິນແລ້ວ.");
 });
 

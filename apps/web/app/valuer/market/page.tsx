@@ -4,6 +4,7 @@ import { createReferenceApi, type AdminUnit, type PriceObservation, type ZoneMar
 import { displayName, t, type MessageKey } from "@proptech/i18n";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
+import { ConfirmAction } from "@/components/ConfirmAction";
 import { DateInput } from "@/components/DateInput";
 import { bff, errorKey, type ErrorKey } from "@/components/bff";
 import { DocumentsPanel, openDocument } from "@/components/DocumentsPanel";
@@ -39,6 +40,11 @@ function Decide({ obs, lang, onDone }: { obs: PriceObservation; lang: "lo" | "en
     onDone(r.ok ? { kind: "ok", key: "decided" } : { kind: "error", key: errorKey(r.status, r.data) });
   };
   const listing = LISTINGS.has(obs.source_class);
+  const unmet: MessageKey[] = [
+    ...(reason.trim().length >= 3 ? [] : ["unmetReason" as const]),
+    ...(cited.length > 0 ? [] : ["unmetCitedAny" as const]),
+    ...(listing && !redacted ? ["errListingNotRedacted" as const] : []),
+  ];
   return (
     <div className="mt-2 flex flex-col gap-2 border-t border-[var(--pt-line)] pt-2" data-testid={`decide-${obs.contributor}`}>
       <ul className="text-sm">
@@ -51,8 +57,8 @@ function Decide({ obs, lang, onDone }: { obs: PriceObservation; lang: "lo" | "en
                 onChange={() => setCited((c) => (c.includes(d.id) ? c.filter((x) => x !== d.id) : [...c, d.id]))} />
               {d.original_filename} · {m(`scan_${d.scan_status}` as MessageKey)}
             </label>
-            {d.scan_status === "CLEAN" && <button type="button" className="rounded-md border border-[var(--pt-line)] px-2"
-              onClick={() => void openDocument(d.id)}>{m("view")}</button>}
+            {d.scan_status === "CLEAN" && <button type="button" className="rounded-md border border-[var(--pt-line)] px-3 py-1.5"
+              onClick={() => void openDocument(d.id).then((err) => { if (err) onDone({ kind: "error", key: err }); })}>{m("view")}</button>}
           </li>
         ))}
       </ul>
@@ -69,9 +75,14 @@ function Decide({ obs, lang, onDone }: { obs: PriceObservation; lang: "lo" | "en
         <button type="button" disabled={reason.trim().length < 3 || cited.length === 0 || (listing && !redacted)}
           onClick={() => void decide("VERIFY")}
           className="rounded-md bg-[var(--pt-brand)] px-3 py-1.5 font-semibold text-[var(--pt-brand-ink)] disabled:opacity-40">{m("verify")}</button>
-        <button type="button" disabled={reason.trim().length < 3} onClick={() => void decide("REJECT")}
-          className="rounded-md border border-[var(--pt-line)] px-3 py-1.5 disabled:opacity-40">{m("rejectDecision")}</button>
+        <ConfirmAction label={m("rejectDecision")} disabled={reason.trim().length < 3} lang={lang} onConfirm={() => void decide("REJECT")}
+          className="rounded-md border border-[var(--pt-line)] px-3 py-1.5 disabled:opacity-40" />
       </div>
+      {unmet.length > 0 && (
+        <ul className="list-disc ps-5 text-sm text-[var(--pt-muted)]" data-testid={`unmet-${obs.contributor}`}>
+          {unmet.map((k) => <li key={k}>{m(k)}</li>)}
+        </ul>
+      )}
     </div>
   );
 }
@@ -128,7 +139,7 @@ export default function MarketPage() {
     <main className="mx-auto flex max-w-5xl flex-col gap-4 px-4 py-6">
       <h1 className="text-2xl font-semibold">{m("queueMarket")}</h1>
       <p className="text-sm text-[var(--pt-muted)]">{m("lim_PROPOSED_METHOD_PARAMETERS")}</p>
-      {message && <Notice kind={message.kind} testId="market-message">{m(message.key)}</Notice>}
+      {message && <div className="sticky top-2 z-10"><Notice kind={message.kind} testId="market-message">{m(message.key)}</Notice></div>}
 
       <section className={card}>
         <div className="grid gap-3 md:grid-cols-3">
@@ -217,7 +228,7 @@ export default function MarketPage() {
               <DocumentsPanel subjectType="PRICE_OBSERVATION" subjectId={o.id} lang={lang} testId={`price-docs-${o.contributor}`}
                 types={["MARKET_EVIDENCE", "OTHER"]} title="documents" hint="errPriceNeedsDocument" />
             </>)}
-            {open === o.id && <Decide obs={o} lang={lang} onDone={(msg) => { setMessage(msg); setOpen(null); void load(); }} />}
+            {open === o.id && <Decide obs={o} lang={lang} onDone={(msg) => { setMessage(msg); if (msg?.kind === "ok") { setOpen(null); void load(); } }} />}
           </li>
         ))}
       </ul>
