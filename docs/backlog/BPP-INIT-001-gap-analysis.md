@@ -26,9 +26,9 @@ Of the package's 32 comparison rows, 3 match the repository, 20 are superseded b
 |---|---|---|---|
 | I-1 | The OCR image's apt packages are not pinned, so two builds of one commit can differ. (First written as "has no image digest": the image is built locally and its Debian base is already pinned by digest, WP-0051.) | `infrastructure/compose/docker-compose.yml` (`build: ../ocr`); `infrastructure/ocr/Dockerfile` | WP-0097: install from a fixed Debian snapshot with pinned versions |
 | I-2 | No SBOM or dependency scan in CI | `.github/workflows/ci.yml` (5 jobs, none scans) | Add an SBOM and advisory-scan job |
-| I-3 | No import-boundary check | No such step in `ci.yml` | Add a check that UI code cannot import API internals and modules do not write each other's tables |
+| I-3 | No import-boundary check | No such step in `ci.yml` | WP-0101: `apps/api/tests/test_module_boundaries.py` fails on any new API module import, private import or table write beyond the baseline in `docs/architecture/module-boundaries.md`. UI code reaches the API only over HTTP through `packages/api-client` (not checked here) |
 | I-4 | `apps/worker` not built | `apps/worker/README.md` only | Already chosen as a Work Package by operator decision B-2 ([BE gap analysis](BPP-BE-001-gap-analysis.md)) |
-| I-5 | No ADR for the backend framework | TF-001 covers it; no ADR file | Record ADR-0003 (backend framework) from TF-001 |
+| I-5 | No ADR for the backend framework | TF-001 covers it; no ADR file | WP-0105: `docs/adr/ADR-0003-backend-stack.md` records the stack from TF-001 §2 and decision B-1 |
 | I-6 | 52 scaffold validation schemas not compared with `contracts/` | `docs/spec/BPP-INIT-001/scaffold/packages/contracts/validation/` | Compare field by field only if a feature needs them |
 | I-7 | No agent sandbox tests | `AGENTS.md`, `docs/governance/authority-matrix.md` | Decide whether agent permissions need executable tests |
 | I-8 | No CD pipeline | No deploy workflow | Belongs to Stage 11–12 readiness, not now |

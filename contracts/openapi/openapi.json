@@ -3213,7 +3213,8 @@
               "MANDATE_DECIDED",
               "VALUATION_REVIEWED",
               "STAFF_ROLE_DECIDED",
-              "CONTACT_RECEIVED"
+              "CONTACT_RECEIVED",
+              "STAFF_ROLE_EXPIRING"
             ],
             "title": "Kind",
             "type": "string"

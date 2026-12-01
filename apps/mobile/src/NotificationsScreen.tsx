@@ -1,4 +1,4 @@
-import { ADMIN_INBOX, errorKeyOf, notificationHref, notificationKey, type AppNotification, type NotificationInbox } from "@proptech/api-client";
+import { errorKeyOf, isAdminArea, notificationHref, notificationKey, type AppNotification, type NotificationInbox } from "@proptech/api-client";
 import type { MessageKey } from "@proptech/i18n";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useState } from "react";
@@ -28,7 +28,7 @@ export function NotificationsScreen() {
     setError(null);
     try { if (!n.read) await api.markNotificationRead(n.id); } catch (e) { setError(errorKeyOf(e)); return; }
     const href = notificationHref(n);
-    if (href === ADMIN_INBOX) { load(); return; }     // the admin area is on the website only: mark read and stay here
+    if (isAdminArea(href)) { load(); return; }       // the admin area is on the website only: mark read and stay here
     router.push(href);
   };
   const readAll = async () => {

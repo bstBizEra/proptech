@@ -27,13 +27,13 @@ authority:
   protected_surfaces_touched: []
 roles:
   proposer: Planning Agent (this runtime)
-  implementer: Implementation Agent (a later round)
+  implementer: Implementation Agent (this runtime, round 1)
   reviewer: Operator, through the pull request
   verifier: The new test on the pushed revision in CI api-tests, plus a scratch commit that adds one forbidden import and one forbidden write, which the test must fail
   conflict_analysis: The baseline is a record of existing code, not a design choice; changing an allowed edge later is a reviewed edit to the document and the test together.
 dependencies:
-- ref: 'WP-0095 / PR #55 (BPP-INIT-001 import), which adds docs/backlog/BPP-INIT-001-gap-analysis.md'
-  status: PENDING
+- ref: 'WP-0095 / PR #55 (BPP-INIT-001 import, merged as 56485b8), which adds docs/backlog/BPP-INIT-001-gap-analysis.md'
+  status: MET
 budget:
   timebox: one round
   retry_limit: 2
@@ -48,9 +48,11 @@ acceptance_criteria:
 evidence_obligations:
 - Test output on the pushed revision and on the failing scratch commit
 - CI run id on the pushed revision
+- "Round 1 2026-12-01 (operator request in session: 'Start WP-0101 round 1: build the module-boundary doc and ratchet test'), base 8f83198. Baseline: 15 modules, 45 runtime edges, 1 type-only edge (shared_kernel -> identity), cycles asset<->evidence and identity<->reference, 24 cross-module private imports, 11 written schemas. The 42 counted when this Work Package was opened is reproduced on f7499f2 as 41 runtime edges plus the type-only edge; the 4 new edges since then are the worker module's (WP-0098). Local run: tests/test_module_boundaries.py 6 passed; full API suite 553 passed, 64 skipped (no local database), 0 failed. Scratch file ocr/zz_scratch.py (not committed) with an import of valuation, a private name, an unqualified DELETE and an UPDATE registry.land_title: the edge, private-import and write tests each failed; with only the UPDATE, the ownership check failed on ('registry', 'ocr'); with the file removed, 6 passed."
+- "Merged as f85b2d0 (PR #72, pinned to 75d2430, at the operator's instruction 'Yes, merge #72'). Its PR CI passed, but PR #67 (WP-0106) had merged to main as 07095cc just before it, adding worker/handlers.py -> staff.reminders; so main at f85b2d0 fails test_no_new_or_stale_module_import on ('worker', 'staff'). Found 2026-12-01 when main was merged into PR #73. Fix: the edge is added to the baseline and the document with its reason (the worker dispatches scheduled module jobs, as for contact and evidence). Lesson: a ratchet merged after a stale CI run can break main; the merge of a baseline change should run on main's current head."
 rollback: git revert of the WP-0101 commit; nothing depends on the test or the document
 completion_conditions:
 - The pull request carrying the test and the document is merged by the operator
 invalidation_conditions:
 - The operator decides to split the API into separate services, which replaces in-process boundaries
-status: READY
+status: IN_PROGRESS
