@@ -1,0 +1,54 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0111
+stage: 8
+objective: The client lockfile no longer resolves cross-spawn 7.0.6, which has CVE-2026-137199 (CRITICAL, command injection on Windows when spawning batch files), so the sbom.yml lockfile gate passes on main and on every pull request again.
+outcome: pnpm-lock.yaml resolves cross-spawn 7.1.2 everywhere it resolved 7.0.6, with no other package changed; the sbom.yml lockfile gate passes without a new .github/trivyignore.yaml entry.
+problem: 'The sbom.yml lockfile gate fails on main since the run for 73d7026 (2026-12-01 08:25Z) and on every open pull request (for example PR #81, run 46609901351) with one finding in pnpm-lock.yaml: cross-spawn 7.0.6, CVE-2026-137199, CRITICAL, fixed in 7.1.0 and 6.0.7. No direct dependency brings it in: it is transitive through @expo/spawn-async 1.8.0, @react-native/debugger-shell 0.86.3 and execa 5.1.1, which all accept ^7.0.x, so an in-range lockfile update is enough and no direct dependency or pnpm override has to change. Upstream published 7.1.0 (2026-11-28), then 7.1.1 (2026-11-28, a second Windows command-injection fix, GHSA-w3gc-668g-rf8f) and 7.1.2 (2026-11-29, fixes the 7.1.0 regression where a batch file found in PATH lost its own directory in %~dp0). No fixed release is two weeks old, so the TCP-0001 pinning rule cannot be met by any fix; 8.0.0 is a breaking ES-module release and out of range.'
+scope:
+  in:
+  - pnpm-lock.yaml (cross-spawn only)
+  - docs/governance/work-packages/WP-0111.yaml
+  out:
+  - package.json, pnpm-workspace.yaml or any pnpm override (not needed while every parent accepts ^7.0.x)
+  - .github/trivyignore.yaml and EXC-0002 (no exception is added; the decode-uri-component entry stays with WP-0110)
+  - cross-spawn 8.x (breaking, requires Node.js 22.13 and ES modules)
+  - Any other dependency upgrade
+requirements: []
+risks:
+- 'RISK: 7.1.x is three days old on 2026-12-01, below the two-week age TCP-0001 sets for scaffold-time pins; accepted because every fixed release is that young, the finding is CRITICAL and the gate blocks all pull requests; 7.1.2 is chosen over 7.1.0 because it adds the second injection fix and the PATH batch-file regression fix'
+- 'RISK: cross-spawn is used only by build and dev tooling (Expo CLI, React Native debugger shell, execa), not by app code shipped to users; a behaviour change would show in the mobile and web test, build and E2E jobs, which must all pass'
+- 'RISK: a later pnpm install that re-resolves without the lockfile could pick 7.0.6 back up only if a parent narrows its range; the sbom.yml gate would catch it'
+authority:
+  risk_class: R1
+  grant: 'Operator request 2026-12-01, relayed by the session that owns PR #81: open WP-0111 to make the sbom.yml lockfile gate pass again by upgrading cross-spawn, as its own Work Package and pull request; the operator merges.'
+  protected_surfaces_touched: []
+roles:
+  proposer: Planning Agent (the session that diagnosed PR #81)
+  implementer: Implementation Agent (this runtime, round 1)
+  reviewer: Operator, through the pull request
+  verifier: CI on the pushed revision (ci.yml jobs and the sbom.yml lockfile gate)
+  conflict_analysis: The implementer cannot accept its own lockfile change; CI and the operator's review decide.
+dependencies:
+- ref: 'WP-0099 / PR #73 (sbom.yml lockfile gate, merged as 0551824), so the result can be shown by the gate'
+  status: MET
+budget:
+  timebox: one round on 2026-12-01
+  retry_limit: 2
+  circuit_breaker: If the update changes any package other than cross-spawn, or a CI job fails for a reason tied to cross-spawn, stop and report instead of widening the change
+acceptance_criteria:
+- pnpm-lock.yaml resolves cross-spawn 7.1.2 and no 7.0.x; the lockfile diff touches only cross-spawn entries
+- Web and mobile typecheck and unit tests pass locally
+- The sbom.yml lockfile gate passes on the pushed revision with .github/trivyignore.yaml unchanged
+- All CI jobs green on the pushed revision
+evidence_obligations:
+- Lockfile diff with the old and new cross-spawn versions
+- Local Trivy 0.76.2 lockfile gate result on the old and new pnpm-lock.yaml
+- sbom.yml and ci.yml run ids on the pushed revision
+- "Round 1 2026-12-01, base main 73d7026. pnpm 10.28.0 'pnpm update -r --depth Infinity --lockfile-only cross-spawn' moved cross-spawn 7.0.6 -> 7.1.2 (2026-11-29T03:57Z); pnpm-lock.yaml diff is 6 lines, all cross-spawn (the package entry, its integrity hash, the snapshot key and the three parents). pnpm install --frozen-lockfile installs 7.1.2. Local: pnpm -r typecheck passes (api-client, web, mobile); pnpm -r test passes for i18n (3), api-client (148) and web (24); mobile passed 96 of 96 run serially and on a parallel rerun, after a first parallel run had two tests time out at Jest's 5 s limit on first render (notifications, customer profile), which do not use cross-spawn. Trivy 0.76.2 (the sbom.yml image digest) with a fresh vulnerability DB (updated 2026-12-01 07:10Z) and the sbom.yml flags (--severity CRITICAL,HIGH --ignore-unfixed --ignorefile .github/trivyignore.yaml): main's pnpm-lock.yaml exits 1 with CVE-2026-137199 on cross-spawn 7.0.6; the new pnpm-lock.yaml exits 0 with 0 findings."
+rollback: git revert of the WP-0111 commit restores cross-spawn 7.0.6 (and the failing gate)
+completion_conditions:
+- The pull request carrying the lockfile change is merged by the operator
+invalidation_conditions:
+- A parent package narrows its cross-spawn range below 7.1.0, which would need a pnpm override instead
+- The operator chooses an exception in .github/trivyignore.yaml instead of the upgrade
+status: IN_PROGRESS
