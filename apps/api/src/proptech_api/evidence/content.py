@@ -3,6 +3,7 @@ no executable content). The client's file name and Content-Type are never truste
 
 from __future__ import annotations
 
+import bisect
 import re
 import unicodedata
 import zlib
@@ -36,6 +37,11 @@ _MAX_STREAMS = 10_000           # far above a scanned document; caps the per-str
 _STEP = 4096                    # inflate in small steps until the stream is known to be an object stream
 _SLICE = 64 * 1024
 _UNDECIDED_MAX = 64 * 1024      # white space or comments longer than this: inspect, do not skip
+# Stream bodies the raw check skips (WP-0119, option a): image bytes are not PDF syntax, and names
+# they spell by chance refused about 1 in 10 uploads per MiB of image data.
+_LENGTH = re.compile(rb"/Length" + _WS + rb"+(\d+)(?!\d)(?!" + _WS + rb"+\d+" + _WS + rb"+R)")
+_OBJ_HEADER = re.compile(rb"\d+" + _WS + rb"+\d+" + _WS + rb"+obj")
+_DICT_WINDOW = 2048             # how far before "stream" its dictionary may start
 
 
 class Rejected(Exception):
@@ -49,7 +55,9 @@ class Rejected(Exception):
 def sniff(data: bytes) -> str:
     """Media type from magic bytes, or Rejected for anything outside the allow-list."""
     if data.startswith(b"%PDF-"):
-        if _PDF_ACTIVE.search(data) or any(_PDF_ACTIVE.search(s) for s in _object_streams(data)):
+        outside = _outside_stream_bodies(data)
+        if any(_PDF_ACTIVE.search(data, a, b) for a, b in outside) or any(
+                _PDF_ACTIVE.search(s) for s in _object_streams(data)):
             raise Rejected("ACTIVE_CONTENT", "PDF files with scripts, actions or attachments are not accepted")
         return "application/pdf"
     if data.startswith(b"\xff\xd8\xff"):
@@ -57,6 +65,43 @@ def sniff(data: bytes) -> str:
     if data.startswith(b"\x89PNG\r\n\x1a\n"):
         return "image/png"
     raise Rejected("UNSUPPORTED_TYPE", "only PDF, JPEG and PNG files are accepted")
+
+
+def _outside_stream_bodies(data: bytes) -> list[tuple[int, int]]:
+    """The (start, end) spans of `data` that are not trusted stream bodies; the raw check runs on these.
+
+    A body is skipped only when everything agrees with what a PDF reader would do: its dictionary
+    has exactly one direct /Length, that many bytes end exactly at the first "endstream" (after an
+    optional end-of-line), and the bytes do not open like an object stream (those are PDF syntax
+    even without a filter). Anything else is checked, so doubt costs a refusal, never a pass.
+    """
+    spans, start = [], 0
+    ends = [e.start() for e in re.finditer(rb"endstream", data)]   # one pass; each stream then bisects
+    for n, m in enumerate(_STREAM.finditer(data)):
+        if n >= _MAX_STREAMS:
+            break                                 # _object_streams refuses the file; check the rest raw
+        if m.start() < start:
+            continue                              # "stream" inside a body already skipped
+        body = _trusted_body(data, m, ends)
+        if body:
+            spans.append((start, body[0]))
+            start = body[1]
+    return spans + [(start, len(data))]
+
+
+def _trusted_body(data: bytes, m: re.Match[bytes], ends: list[int]) -> tuple[int, int] | None:
+    head = data[max(0, m.start() - _DICT_WINDOW):m.start()]
+    headers = list(_OBJ_HEADER.finditer(head))
+    lengths = _LENGTH.findall(head[headers[-1].end():] if headers else head)
+    if len(lengths) != 1:
+        return None
+    end = m.end() + int(lengths[0])
+    i = bisect.bisect_left(ends, m.end())
+    first = ends[i] if i < len(ends) else -1
+    if first < end or data[end:first] not in (b"", b"\n", b"\r", b"\r\n"):
+        return None
+    verdict, _ = _head_verdict(bytearray(data[m.end():min(end, m.end() + _STEP)]), 0)
+    return (m.end(), end) if verdict is False else None
 
 
 def _object_streams(data: bytes):

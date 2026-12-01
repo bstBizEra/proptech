@@ -119,6 +119,55 @@ def test_many_streams_are_bounded_work_not_a_denial_of_service() -> None:
     assert time.perf_counter() - started < 5
 
 
+def _pdf_with_image(body: bytes, length: bytes | None = None, extra: bytes = b"") -> bytes:
+    """A PDF with one image stream; `length` overrides the declared /Length value."""
+    length = str(len(body)).encode() if length is None else length
+    return (b"%PDF-1.7\n7 0 obj\n<< /Type /XObject /Subtype /Image /Filter /DCTDecode /Length " + length + extra
+            + b" >>\nstream\n" + body + b"\nendstream\nendobj\n%%EOF")
+
+
+def _noise_with_names(size: int) -> bytes:
+    """Random image bytes that are certain to contain names the active-content check looks for."""
+    return os.urandom(size // 2) + b"/JS (x) /AA 1 " + os.urandom(size // 2)
+
+
+@pytest.mark.parametrize("mib", [1, 3, 10])
+def test_large_clean_images_are_not_refused_by_chance(mib) -> None:
+    # WP-0119: image bytes are not PDF syntax, so names that random bytes happen to spell are ignored.
+    body = _noise_with_names(mib << 20)
+    assert sniff(_pdf_with_image(body)) == "application/pdf"
+
+
+@pytest.mark.parametrize("pdf", [
+    _pdf_with_image(_noise_with_names(2000), length=b"1000"),               # /Length does not reach "endstream"
+    _pdf_with_image(_noise_with_names(2000), length=b"9 0 R"),              # indirect /Length: not trusted
+    _pdf_with_image(_noise_with_names(2000), extra=b" /Length 12"),         # two /Length values: not trusted
+])
+def test_stream_bytes_are_still_checked_when_the_length_cannot_be_trusted(pdf) -> None:
+    with pytest.raises(Rejected) as e:
+        sniff(pdf)
+    assert e.value.code == "ACTIVE_CONTENT"
+
+
+def test_an_object_hidden_between_a_short_length_and_a_later_endstream_is_refused() -> None:
+    # WP-0119 masking-bypass risk: a reader ends the stream at /Length and parses object 8; so must we.
+    pdf = (b"%PDF-1.7\n7 0 obj\n<< /Subtype /Image /Length 10 >>\nstream\n" + b"\xff" * 10
+           + b"\nendstream\nendobj\n8 0 obj << /JS (app.alert(1)) >> endobj\n9 0 obj\n<< /Length 999 >>\nstream\n"
+           + b"\xff" * 30 + b"\nendstream\nendobj\n%%EOF")
+    with pytest.raises(Rejected) as e:
+        sniff(pdf)
+    assert e.value.code == "ACTIVE_CONTENT"
+
+
+def test_an_uncompressed_object_stream_is_never_skipped() -> None:
+    # An object stream needs no filter; its objects are PDF syntax even though it sits in a stream body.
+    body = b"8 0 << /S /JavaScript /JS (app.alert(1)) >>"
+    with pytest.raises(Rejected) as e:
+        sniff(b"%PDF-1.7\n7 0 obj\n<< /Type /ObjStm /N 1 /First 4 /Length " + str(len(body)).encode()
+              + b" >>\nstream\n" + body + b"\nendstream\nendobj\n%%EOF")
+    assert e.value.code == "ACTIVE_CONTENT"
+
+
 def test_an_object_stream_too_large_to_inspect_is_refused(monkeypatch) -> None:
     monkeypatch.setattr(content, "_INFLATE_LIMIT", 1000)
     with pytest.raises(Rejected) as e:
