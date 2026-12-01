@@ -216,6 +216,15 @@ routes:
   sdd_action: none
   gate: caller + _require_member (live mandate on the organization), otherwise 404
 - method: GET
+  path: /api/v1/admin/inbox
+  anonymous: deny
+  customer: deny
+  owner: deny
+  valuation_officer: deny
+  platform_admin: allow
+  sdd_action: none
+  gate: caller + _require_admin
+- method: GET
   path: /api/v1/admin/mandates
   anonymous: deny
   customer: deny

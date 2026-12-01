@@ -2,6 +2,7 @@
 admin works identity, claims, deeds and mandates. Neither role reaches the other's desk or documents."""
 
 import os
+from datetime import datetime
 
 import pytest
 from sqlalchemy import text
@@ -122,3 +123,30 @@ def test_a_valuer_reads_only_the_assets_and_deeds_that_were_valued(land, noy, ot
     case(noy, land)                                              # noy's asset is valued; the other one is not
     assert readable(valuer, photo)
     assert not readable(valuer, their_deed)
+
+
+# --- staff inbox (WP-0120): true counts per admin queue, matching the list endpoints -------------------------
+
+INBOX = "/api/v1/admin/inbox"
+INBOX_LISTS = {"mandates": ("/api/v1/admin/mandates", "granted_at"),
+               "organizations": ("/api/v1/admin/organizations", "created_at"),
+               "asset_claims": ("/api/v1/admin/asset-claims", "created_at"),
+               "link_requests": ("/api/v1/admin/asset-claims?status=REQUESTED", "created_at")}
+
+
+def test_inbox_counts_and_oldest_match_each_queue_list(client, admin, noy, valuer) -> None:
+    assert client.get(INBOX).status_code == 401                    # signed out
+    assert noy.get(INBOX).status_code == 403                       # a customer
+    assert valuer.get(INBOX).status_code == 403                    # a valuer has no administration queues
+    r = admin.get(INBOX)
+    assert r.status_code == 200, r.text
+    queues = {q["queue"]: q for q in r.json()["queues"]}
+    assert set(queues) == set(INBOX_LISTS)
+    for name, (path, field) in INBOX_LISTS.items():
+        items = admin.get(path).json()
+        assert len(items) < 200, "fixture data hit the list cap; the comparison below needs an uncapped list"
+        assert queues[name]["count"] == len(items), name
+        oldest = min((i[field] for i in items), default=None)
+        assert (queues[name]["oldest_at"] is None) == (oldest is None), name
+        if oldest is not None:
+            assert datetime.fromisoformat(queues[name]["oldest_at"]) == datetime.fromisoformat(oldest), name

@@ -1,0 +1,55 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0120
+stage: 8
+objective: Give the staff dashboard true queue sizes from one read-only API call, so a long queue is never shown as 200 and the dashboard stops making one list call per queue.
+outcome: GET /api/v1/admin/inbox returns, for each platform-admin review queue (representatives, companies at basic level, asset claims, link requests), the true count and the oldest waiting timestamp, using the same filters as each queue's list endpoint; the /admin dashboard shows those numbers from that one call.
+problem: 'Build slice S3 of docs/design/backoffice/plan.md (WP-0114). API audit BA-01: every staff list stops at 200 rows (company/router.py LIMIT 200 at the mandates and organizations lists, asset/admin.py LIMIT 200 at the claims list) without saying so, and the dashboard (WP-0118) counted those rows, showing 200+ at best. Audit proposal 4.1, smallest slice (its sequencing item 3): counts only, no items. WP-0119 was taken by another session (PR #96) while this slice was being opened, so it takes WP-0120.'
+scope:
+  in:
+  - apps/api/src/proptech_api/staff/inbox.py (new) and its registration in apps/api/src/proptech_api/main.py
+  - contracts/openapi/openapi.json and packages/api-client/src/schema.d.ts (regenerated), packages/api-client/src/client.ts (StaffInbox type)
+  - docs/security/permission-matrix.yaml (one row), docs/api/error-codes.md (regenerated)
+  - apps/api/tests/test_staff_roles_db.py (inbox test, in an existing database-job file)
+  - apps/web/app/admin/page.tsx (dashboard reads the inbox), packages/i18n/src/index.ts (one label removed), docs/l10n/lao-review (regenerated)
+  - docs/governance/work-packages/WP-0120.yaml
+  out:
+  - Queue items in the inbox, other queues (titles, contact, staff grants, valuations) and the valuer desk
+  - Pagination of the list endpoints and the index-only migration (slice S5)
+  - Any write path; the inbox is read-only
+requirements:
+- NFR-ACC-01
+risks:
+- 'RISK: count(*) per queue scans the status-filtered rows; at today''s volumes this is small. The indexes in API audit BA-03 come with slice S5'
+- 'RISK: a filter drift between the inbox and a list endpoint would show a count the queue does not match; the database test compares every inbox count and oldest timestamp with its list endpoint'
+- 'RISK: the database test runs only in CI (no test database on this machine)'
+authority:
+  risk_class: R2
+  grant: 'Operator instruction in session 2026-12-01: "Then start slice S3 as WP-0119" (renumbered WP-0120: WP-0119 was already taken), after approving the WP-0114 plan, which lists S3 as an R2 slice.'
+  protected_surfaces_touched: []
+roles:
+  proposer: Backend design (WP-0114 API design audit, proposal 4.1)
+  implementer: Implementation Agent (this runtime)
+  reviewer: Operator, through the pull request
+  verifier: CI on the pushed revision (API tests incl. OpenAPI contract and permission matrix, Database tests, Clients, Web E2E)
+  conflict_analysis: The implementer ran local checks but cannot approve; CI and the operator verify and merge. The API audit that proposed the endpoint was written by an independent reviewer agent.
+dependencies:
+- ref: 'WP-0118 (S2, PR #95, merged as 5fda2e5): the dashboard this slice feeds'
+  status: MET
+budget:
+  timebox: one round
+  retry_limit: 2
+  circuit_breaker: If the database test shows a count that differs from its list endpoint twice, stop and report
+acceptance_criteria:
+- GET /api/v1/admin/inbox answers 401 signed out, 403 to a customer and a valuer, and 200 to a platform admin with exactly the four queues
+- Each queue's count and oldest_at equal its list endpoint's length and earliest timestamp (database test)
+- The OpenAPI contract, api-client types, permission matrix and error catalog are regenerated and their tests pass
+- The dashboard makes one call and shows one Try again on failure, never 0
+- API suite, web typecheck and unit tests pass locally; CI green on the pushed revision
+evidence_obligations:
+- Local pytest, tsc and vitest output; CI run ids including the Database tests job
+rollback: git revert of the WP-0120 commits; the dashboard falls back to the WP-0118 version
+completion_conditions:
+- The pull request is merged by the operator with CI green
+invalidation_conditions:
+- The operator rejects the inbox shape in the API audit before merge
+status: IN_PROGRESS
