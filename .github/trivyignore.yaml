@@ -3,9 +3,6 @@
 # both. When the date passes, Trivy stops ignoring the entry and the gate fails again.
 vulnerabilities:
   # starlette 0.47.3, pulled in by fastapi 0.116.1 (apps/api/uv.lock)
-  - id: CVE-2025-62727
-    expired_at: 2027-01-15
-    statement: EXC-0002
   - id: CVE-2026-48818
     expired_at: 2027-01-15
     statement: EXC-0002
