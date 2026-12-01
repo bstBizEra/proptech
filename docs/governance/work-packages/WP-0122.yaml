@@ -38,8 +38,8 @@ roles:
   verifier: CI on the pushed revision (Database tests with the migration round-trip and data dictionary, API tests, Clients, Web E2E)
   conflict_analysis: The implementer ran local checks, including the database tests on a throwaway database, but cannot approve; CI and the operator verify and merge.
 dependencies:
-- ref: 'WP-0121 (S4, PR #98): same generated files and the review panel; this branch is stacked on it'
-  status: PENDING
+- ref: 'WP-0121 (S4, PR #98, merged as e311639): same generated files and the review panel'
+  status: MET
 budget:
   timebox: one round
   retry_limit: 2
