@@ -431,21 +431,28 @@ export function HeroTerrain() {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const cv = ref.current, host = cv?.parentElement; if (!cv || !host) return;
-    const ctx = cv.getContext("2d")!; const layerCv = document.createElement("canvas"); const layer = layerCv.getContext("2d")!;
+    // CPU-backed: under an emulated GPU (CI's SwiftShader) a GPU-backed raster of this canvas stalls frames for ~1 s.
+    const ctx = cv.getContext("2d", { willReadFrequently: true })!;
+    const layerCv = document.createElement("canvas"); const layer = layerCv.getContext("2d", { willReadFrequently: true })!;
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const darkQ = matchMedia("(prefers-color-scheme: dark)");
     let world: World | null = null, placed: ReturnType<typeof place> | null = null, raf = 0, start = 0, lastT = reduce ? DUR : 0, dpr = 1;
-    let fontsReady = false;
-    void document.fonts.load(`600 15px ${sans.style.fontFamily}`).then(() => { fontsReady = true; placed = null; if (!raf) frame(lastT); });
+    let fontsReady = false, size = "";
+    const font = `600 15px ${sans.style.fontFamily}`;
 
+    // A full frame is costly to rasterise where the GPU is emulated (CI's SwiftShader stalls frames for seconds),
+    // so a still hero draws once, after its label font, and redraws only when its size or colour scheme changes.
     const measure = () => {
-      const box = host.getBoundingClientRect(); const W = Math.round(box.width), H = Math.round(box.height); if (W < 10 || H < 10) return;
+      const box = host.getBoundingClientRect(); const W = Math.round(box.width), H = Math.round(box.height); if (W < 10 || H < 10) return false;
+      if (`${W}x${H}` === size) return false;
+      size = `${W}x${H}`;
       const rel = (el: Element | null): Rect | null => { if (!el) return null; const r = el.getBoundingClientRect(); return { x: r.left - box.left, y: r.top - box.top, w: r.width, h: r.height }; };
       dpr = Math.min(window.devicePixelRatio || 1, 2);
       for (const c of [cv, layerCv]) { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); }
       world = makeWorld({ W, H, text: rel(host.querySelector("[data-hero-text]")), card: rel(host.querySelector("[data-hero-card]")) });
       placed = null;
       cv.style.opacity = world.rich ? "0.82" : "0.5";   // a background: present on desktop, quiet behind a phone's text
+      return true;
     };
     const frame = (t: number) => {
       if (!world) return;
@@ -459,15 +466,22 @@ export function HeroTerrain() {
       raf = lastT < DUR ? requestAnimationFrame(tick) : 0;   // plays once, then holds the last frame
     };
     measure();
-    if (reduce) frame(DUR); else raf = requestAnimationFrame(tick);
+    let alive = true;
+    const fontLoaded = document.fonts.check(font) ? Promise.resolve() : document.fonts.load(font).then(() => {}, () => {});
+    if (reduce) void fontLoaded.then(() => { if (!alive) return; fontsReady = true; frame(DUR); });
+    else {
+      raf = requestAnimationFrame(tick);
+      // Labels are placed at 6.4 s; if they were placed before the font arrived, place them again with it.
+      void fontLoaded.then(() => { if (!alive) return; fontsReady = true; if (placed) { placed = null; if (!raf) frame(lastT); } });
+    }
     // For checks and screenshots: show the frame at t seconds (every visual derives from t alone).
     (window as unknown as { __heroTerrainSeek?: (t: number) => void }).__heroTerrainSeek = (t) => {
       cancelAnimationFrame(raf); raf = 0; lastT = clamp(t, 0, DUR); frame(lastT);
     };
-    const ro = new ResizeObserver(() => { measure(); frame(lastT); });
+    const ro = new ResizeObserver(() => { if (measure() && (!reduce || fontsReady)) frame(lastT); });
     ro.observe(host);
-    const onScheme = () => frame(lastT); darkQ.addEventListener("change", onScheme);
-    return () => { cancelAnimationFrame(raf); ro.disconnect(); darkQ.removeEventListener("change", onScheme); };
+    const onScheme = () => { if (!reduce || fontsReady) frame(lastT); }; darkQ.addEventListener("change", onScheme);
+    return () => { alive = false; cancelAnimationFrame(raf); ro.disconnect(); darkQ.removeEventListener("change", onScheme); };
   }, []);
   return (
     <canvas ref={ref} aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 h-full w-full select-none"

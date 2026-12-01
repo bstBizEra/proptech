@@ -1,0 +1,55 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0104
+stage: 9
+objective: Find why the Web E2E test "open redirect is neutralised" (apps/web/e2e/auth.spec.ts:58) started failing on main after WP-0063, and fix the cause instead of loosening the test.
+outcome: The cause is shown with runtime evidence from the CI runner, the fix lands in the code that causes it, and the test passes 10 times in a row locally against the real stack and in CI on the pull request.
+problem: 'CI run 46505275719 at main 0d8bcb6 failed this test; it passed at f7499f2. The redirect guard held (the page landed on http://localhost:3000/); the header account link did not appear within 5 s. Across 112 Web E2E jobs from 2026-11-29 to 2026-11-30 the test failed 3 times, all after PR #9 (WP-0063, Keycloak sign-in background) merged at 5199fb4, and never before; the Keycloak sign-in tests went from about 3 s to 5-7 s at the same commit. Locally, with the browser pinned to 2 cores, the shipped background keeps the sign-in page busy about 1.1 s when the form is submitted (median click 1247 ms against 169 ms without it), and about 540 ms of that is a second full redraw when the label font arrives.'
+scope:
+  in:
+  - apps/web/components/HeroTerrain.tsx (amended 2026-12-01 at the operator's request, after CI probe rounds 1-2 named the landing hero, not the sign-in background)
+  - apps/web/e2e/zz-probe.spec.ts (temporary timing probe; removed before merge)
+  - docs/governance/work-packages/WP-0104.yaml
+  out:
+  - Raising the test's expect timeout or adding retries (would hide the delay instead of removing it)
+  - infrastructure/keycloak/themes/proptech/login/resources/js/login-terrain.js (round 1 ruled it out on CI)
+  - Changing how the landing hero looks; only how often it is drawn changes
+requirements: []
+risks:
+- 'FINDING (CI probe rounds 1-3: run 46520958493 attempt 2, run 46573240464, and the 807e9ad run): the sign-in click took about 135 ms with or without the sign-in background. On the home page the signed-in header was late because the page stopped producing frames, not because script ran: long tasks after /bff/me stayed under 255 ms, and in one run the account link was in the DOM at 648 ms while Playwright saw it at 5.5 s. With reduced motion 6 of 20 runs took over 1.5 s; with the hero collapsed, none did where /bff/me was fast. Locally the frame gap starts right after a hero redraw: the hero allocated its canvas and drew a full frame twice at the same size (mount, then the ResizeObserver first callback) and again when its label font arrived. A full frame is slow to rasterise under CI''s emulated GPU (SwiftShader). The fix draws a still hero once, after its font, and redraws only on a real size or colour-scheme change.'
+- 'FINDING (local, SwiftShader, 1280x776, 6 loads each; measured by the BPP-ADMISSION-001 session): longest frame gap with the shipped hero median 903 ms, no hero 159 ms, 2D canvases CPU-backed (willReadFrequently) 201 ms, no blur 937 ms, no mask 819 ms; with motion allowed the CPU-backed hero showed 65-125 frames in 11 s against 22-44. So the hero''s 2D contexts are also created CPU-backed, on the operator''s approval.'
+- 'RISK: the frame stall depends on the CI runner (round 3 had no slow run in any arm), so one green run is not proof; acceptance needs two consecutive green Web E2E runs plus the local measurement'
+- 'RISK: the home-page delay seen in CI did not reproduce on demand locally (3 slow runs in about 150), so the cause is decided from the CI probe, not from local runs alone'
+- 'RISK: the probe adds about 48 short sign-in runs to one Web E2E job; it logs timings and never fails on them'
+authority:
+  risk_class: R1
+  grant: 'Operator request in session on 2026-12-01: find whether the open-redirect E2E failure is a flaky test or a real regression and fix the root cause; done when it passes 10 times locally and once in CI on a pull request.'
+  protected_surfaces_touched: []
+roles:
+  proposer: Planning Agent (this runtime)
+  implementer: Implementation Agent (this runtime)
+  reviewer: Operator, through the pull request
+  verifier: CI on the pushed revision (Web E2E job)
+  conflict_analysis: Theme script and test-only probe; the operator's review and merge are the independent check.
+dependencies:
+- ref: 'WP-0063 sign-in background (PR #9, merged as 5199fb4)'
+  status: MET
+budget:
+  timebox: one round of investigation plus one fix round
+  retry_limit: 2
+  circuit_breaker: If two fixes built on the same cause both fail CI, stop and report the evidence
+acceptance_criteria:
+- The CI probe names the step and the arm that make the home page slow, with numbers from the CI runner
+- The fix changes the code that causes the delay; the test's timeout and retries are unchanged
+- auth.spec.ts passes 10 times in a row locally against the real stack (API, web production build, Keycloak with the theme)
+- All CI jobs green on the pull request, with the probe removed, and Web E2E green on two consecutive runs of the final revision
+- With reduced motion, the home hero allocates its canvas and draws a full frame once per page load (measured locally with the probe before it was removed), on CPU-backed 2D contexts
+evidence_obligations:
+- Failing CI log (run 46505275719) and the CI probe's timing lines
+- Local 10-run output before and after the fix
+- CI run id on the final pushed revision
+rollback: git revert of the WP-0104 commits
+completion_conditions:
+- The pull request is merged by the operator
+invalidation_conditions:
+- The operator changes the sign-in background design (WP-0063) in another Work Package
+status: IN_PROGRESS
