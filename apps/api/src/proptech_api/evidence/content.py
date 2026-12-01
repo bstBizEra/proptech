@@ -39,9 +39,17 @@ _SLICE = 64 * 1024
 _UNDECIDED_MAX = 64 * 1024      # white space or comments longer than this: inspect, do not skip
 # Stream bodies the raw check skips (WP-0119, option a): image bytes are not PDF syntax, and names
 # they spell by chance refused about 1 in 10 uploads per MiB of image data.
-_LENGTH = re.compile(rb"/Length" + _WS + rb"+(\d+)(?!\d)(?!" + _WS + rb"+\d+" + _WS + rb"+R)")
-_OBJ_HEADER = re.compile(rb"\d+" + _WS + rb"+\d+" + _WS + rb"+obj")
-_DICT_WINDOW = 2048             # how far before "stream" its dictionary may start
+# Quantifiers are bounded so no pattern backtracks over long runs of digits.
+_LENGTH = re.compile(rb"/Length" + _WS + rb"+(\d{1,10})(?![0-9])(?!" + _WS + rb"{1,64}\d{1,10}" + _WS + rb"{1,64}R)")
+_OBJ_HEADER = re.compile(rb"(?<![0-9])\d{1,10}" + _WS + rb"{1,64}\d{1,5}" + _WS + rb"{0,64}obj(?![A-Za-z])")
+_DICT_END = re.compile(rb">>" + _WS + rb"*\Z")
+_REENTRY_WORD = re.compile(rb"obj|xref|trailer")           # literal words first: rare in image bytes, fast
+_REENTRY = re.compile(rb"xref" + _WS + rb"{1,64}\d|trailer" + _WS + rb"{0,64}<<")  # where a reader could resume
+_TOKEN = re.compile(rb"[(%]|(?<!end)stream(?:\r\n|\r|\n)")
+_STRING_RUN = re.compile(rb"(?:[^()\\]+|\\.)*", re.S)
+_EOL = re.compile(rb"[\r\n]")
+_LEX_STEPS = 50_000             # strings, comments and streams walked; past this, check the rest raw
+_REENTRY_CHECKS = 1_000         # random image bytes hold about one "obj" per 10 MiB
 
 
 class Rejected(Exception):
@@ -70,36 +78,63 @@ def sniff(data: bytes) -> str:
 def _outside_stream_bodies(data: bytes) -> list[tuple[int, int]]:
     """The (start, end) spans of `data` that are not trusted stream bodies; the raw check runs on these.
 
-    A body is skipped only when everything agrees with what a PDF reader would do: its dictionary
-    has exactly one direct /Length, that many bytes end exactly at the first "endstream" (after an
-    optional end-of-line), and the bytes do not open like an object stream (those are PDF syntax
-    even without a filter). Anything else is checked, so doubt costs a refusal, never a pass.
+    The file is walked from the start the way a reader lexes it, stepping over comments and
+    strings, so a "stream" or /Length written inside either is never trusted. A body is skipped only
+    when the "stream" keyword follows its object's dictionary, that dictionary (outside strings and
+    comments) has exactly one direct /Length, that many bytes end exactly at the first "endstream"
+    (after an optional end-of-line), and the body neither opens like an object stream nor holds an
+    object header, "xref" or "trailer" a cross-reference entry could point a reader into. At the
+    first stream that fails any test the walk stops and everything after it is checked: where a
+    reader resumes is no longer known. Doubt costs a refusal, never a pass.
     """
-    spans, start = [], 0
+    spans, start, pos, steps, text = [], 0, 0, 0, bytearray()   # text: top-level bytes since the last body
     ends = [e.start() for e in re.finditer(rb"endstream", data)]   # one pass; each stream then bisects
-    for n, m in enumerate(_STREAM.finditer(data)):
-        if n >= _MAX_STREAMS:
-            break                                 # _object_streams refuses the file; check the rest raw
-        if m.start() < start:
-            continue                              # "stream" inside a body already skipped
-        body = _trusted_body(data, m, ends)
-        if body:
+    while steps < _LEX_STEPS and (m := _TOKEN.search(data, pos)):
+        steps += 1
+        text += data[pos:m.start()]
+        if data[m.start()] == 0x25:                                # % comment, to the end of the line
+            eol = _EOL.search(data, m.end())
+            if not eol:
+                break
+            pos, text = eol.end(), text + b" "
+        elif data[m.start()] == 0x28:                              # ( string ), balanced, with escapes
+            pos, depth = m.end(), 1
+            while depth and steps < _LEX_STEPS:
+                steps += 1
+                pos = _STRING_RUN.match(data, pos).end()
+                if pos >= len(data) or data[pos] == 0x5C:          # unterminated, or "\" as the last byte
+                    return spans + [(start, len(data))]
+                depth += 1 if data[pos] == 0x28 else -1
+                pos += 1
+            text += b"()"
+        else:                                                      # a top-level "stream" keyword
+            body = _trusted_body(data, m, bytes(text), ends)
+            if body is None:
+                break
             spans.append((start, body[0]))
-            start = body[1]
+            start = pos = body[1]
+            text = bytearray()
     return spans + [(start, len(data))]
 
 
-def _trusted_body(data: bytes, m: re.Match[bytes], ends: list[int]) -> tuple[int, int] | None:
-    head = data[max(0, m.start() - _DICT_WINDOW):m.start()]
-    headers = list(_OBJ_HEADER.finditer(head))
-    lengths = _LENGTH.findall(head[headers[-1].end():] if headers else head)
-    if len(lengths) != 1:
+def _trusted_body(data: bytes, m: re.Match[bytes], text: bytes, ends: list[int]) -> tuple[int, int] | None:
+    headers = list(_OBJ_HEADER.finditer(text))
+    dictionary = text[headers[-1].end():] if headers else b""
+    lengths = _LENGTH.findall(dictionary)
+    if not _DICT_END.search(dictionary) or len(lengths) != 1:
         return None
     end = m.end() + int(lengths[0])
     i = bisect.bisect_left(ends, m.end())
     first = ends[i] if i < len(ends) else -1
     if first < end or data[end:first] not in (b"", b"\n", b"\r", b"\r\n"):
         return None
+    for k, word in enumerate(_REENTRY_WORD.finditer(data, m.end(), end)):   # object, xref table or trailer inside
+        if k >= _REENTRY_CHECKS:
+            return None                                            # not image-like: check it rather than count on
+        w = word.start()
+        if (_OBJ_HEADER.search(data, max(m.end(), w - 90), word.end()) if data[w] == 0x6F
+                else _REENTRY.match(data, w, end)):
+            return None
     verdict, _ = _head_verdict(bytearray(data[m.end():min(end, m.end() + _STEP)]), 0)
     return (m.end(), end) if verdict is False else None
 

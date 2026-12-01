@@ -159,6 +159,35 @@ def test_an_object_hidden_between_a_short_length_and_a_later_endstream_is_refuse
     assert e.value.code == "ACTIVE_CONTENT"
 
 
+_HIDDEN = b"endobj\n6 0 obj\n<</S/JavaScript/JS(app.alert(1))>>\nendobj\n"
+_CATALOG = b"%PDF-1.7\n1 0 obj<</Type/Catalog/OpenAction 6 0 R>>endobj\n"
+_N = str(len(_HIDDEN)).encode()
+
+
+@pytest.mark.parametrize("pdf", [
+    # Security review of WP-0119, finding 1: "stream" and /Length that a reader sees inside a comment
+    # or a string must not hide the live object that follows.
+    _CATALOG + b"% decoy /Length " + _N + b" stream\n" + _HIDDEN + b"endstream\ntrailer<</Root 1 0 R>>\n",
+    _CATALOG + b"2 0 obj (/Length " + _N + b" >>stream\n) endobj\n% stream\n" + _HIDDEN + b"endstream\n",
+    _CATALOG + b"2 0 obj (x\n3 0 obj << /Length " + _N + b" >>stream\n" + _HIDDEN + b") endstream\n",
+    # A reader can be sent into a body by a cross-reference entry, so a body holding an object is checked.
+    _CATALOG + b"7 0 obj\n<< /Subtype /Image /Length " + str(len(b"\xff\xd8" + _HIDDEN)).encode()
+    + b" >>\nstream\n\xff\xd8" + _HIDDEN + b"\nendstream\nendobj\n",
+])
+def test_review_bypasses_of_the_stream_body_skip_are_refused(pdf) -> None:
+    with pytest.raises(Rejected) as e:
+        sniff(pdf)
+    assert e.value.code == "ACTIVE_CONTENT"
+
+
+def test_long_digit_runs_before_stream_keywords_are_bounded_work() -> None:
+    # Security review of WP-0119, finding 2: 1 MiB of digit runs took 17 s.
+    import time
+    started = time.perf_counter()
+    sniff(b"%PDF-1.5\n" + (b"1" * 2040 + b"stream\n") * 5000)
+    assert time.perf_counter() - started < 2
+
+
 def test_an_uncompressed_object_stream_is_never_skipped() -> None:
     # An object stream needs no filter; its objects are PDF syntax even though it sits in a stream body.
     body = b"8 0 << /S /JavaScript /JS (app.alert(1)) >>"
