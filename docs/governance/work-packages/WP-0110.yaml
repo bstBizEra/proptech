@@ -1,0 +1,55 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0110
+stage: 8
+objective: pnpm-lock.yaml no longer contains decode-uri-component 0.2.2 (CVE-2026-118664, fixed in 0.5.1), so the last EXC-0002 entry can be removed from .github/trivyignore.yaml before it expires on 2027-01-15.
+outcome: The mobile dependency chain expo-router -> query-string 7.1.3 -> decode-uri-component 0.2.2 is gone or fixed by the route the operator chooses (decision M-1); the CVE-2026-118664 entry is removed from .github/trivyignore.yaml, EXC-0002 is closed if nothing is left in it, and the sbom.yml lockfile gate passes without it.
+problem: 'The first WP-0099 advisory scan (run 46574067265, 2026-12-01) found one HIGH advisory with a known fix in pnpm-lock.yaml: decode-uri-component 0.2.2, CVE-2026-118664 (fixed in 0.5.1). It is reached only through apps/mobile: expo-router 57.0.27 depends on query-string ^7.1.3, which depends on decode-uri-component ^0.2.2. The npm registry shows no 0.2.x backport; every later release (0.3.0 onward; 0.4.x and 0.5.x are "type": "module") is ESM-only, while query-string 7.1.3 loads it with require(). expo-router 57.0.32 (2026-11-23, latest for SDK 57) still depends on query-string ^7.1.3. expo-router 58.x (58.0.30 onward) no longer depends on query-string, but follows Expo SDK 58 (expo latest 58.1.0; this repository is on expo 57.0.29, react-native 0.86.3). EXC-0002 (proposed in PR #73) accepts the finding only until 2027-01-15.'
+scope:
+  in:
+  - apps/mobile/package.json and pnpm-lock.yaml (the route chosen under M-1)
+  - apps/mobile source, config and tests only where the chosen route requires it
+  - a pnpm patch under patches/ and package.json patchedDependencies, only if M-1 chooses the patch route
+  - .github/trivyignore.yaml and docs/governance/exceptions/EXC-0002.yaml (remove the decode-uri-component entry; close EXC-0002 if it is then empty)
+  - docs/governance/work-packages/WP-0110.yaml
+  out:
+  - Web (apps/web) and API dependencies
+  - Expo or React Native upgrades beyond what M-1 requires
+  - iOS build changes (no iOS CI exists; TCP-0001)
+requirements: []
+risks:
+- 'RISK: an Expo SDK 57 -> 58 upgrade touches native modules, the Android build and the emulator CI job, which is already flaky ("isn''t responding"); it needs the Android job green twice'
+- 'RISK: a pnpm override to decode-uri-component 0.5.1 would hand an ESM-only module to a require() caller and may break at bundle or run time; it is not offered as a route unless a bundle and an emulator run prove it works'
+- 'RISK: a local patch of decode-uri-component 0.2.2 is code this repository must then maintain; it needs a test that exercises the CVE input'
+authority:
+  risk_class: R2
+  grant: 'Operator request 2026-12-01 in this session: open Work Packages to upgrade FastAPI/Starlette and the expo-router chain before EXC-0002 expires on 2027-01-15. Choosing the route (M-1) is the operator''s.'
+  protected_surfaces_touched: []
+roles:
+  proposer: Planning Agent (this runtime)
+  implementer: Implementation Agent (a later round)
+  reviewer: Operator, through the pull request (R2); the operator decides M-1 first
+  verifier: CI on the pushed revision (clients, Android emulator) and the sbom.yml lockfile gate without the decode-uri-component entry
+  conflict_analysis: The implementer recommends a route but cannot choose it; the operator decides M-1 and merges.
+dependencies:
+- ref: 'WP-0099 / PR #73 (sbom.yml gate and EXC-0002), so the result can be shown by the gate'
+  status: PENDING
+budget:
+  timebox: one round after M-1, finished before 2027-01-08 to leave a week before EXC-0002 expires
+  retry_limit: 2
+  circuit_breaker: If the chosen route breaks the Android emulator job twice for reasons other than the known emulator overload, stop and report
+acceptance_criteria:
+- 'Operator decision M-1 recorded before the change: (a) upgrade to Expo SDK 58 / expo-router 58, which drops query-string (recommended if the SDK upgrade is wanted anyway); (b) patch decode-uri-component 0.2.2 locally with pnpm patch, with a test of the CVE input; (c) renew the exception with a new date and reason'
+- pnpm-lock.yaml no longer resolves decode-uri-component 0.2.2 unpatched, or M-1 chose (c) and a renewed, dated EXC record exists
+- The CVE-2026-118664 entry is removed from .github/trivyignore.yaml (routes a and b), and the sbom.yml lockfile gate passes on the pushed revision
+- All CI jobs green on the pushed revision, the Android emulator job included
+evidence_obligations:
+- Operator decision record for M-1
+- pnpm why decode-uri-component before and after
+- sbom.yml run id showing the pnpm-lock.yaml gate passing; CI run id on the pushed revision
+rollback: git revert of the WP-0110 commit restores the previous lockfile and the ignore entry (which stops applying on 2027-01-15)
+completion_conditions:
+- The pull request carrying the chosen route is merged by the operator
+invalidation_conditions:
+- An expo-router 57.x release drops query-string or a patched decode-uri-component 0.2.x is published, which turns this into a patch-level update
+- The mobile app is retired or replaced (TCP-0001)
+status: READY
