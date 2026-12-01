@@ -1,0 +1,17 @@
+# Governed exception — validates against contracts/schemas/exception.schema.json
+id: EXC-0002
+version: "1.0"
+statement: "Four HIGH advisories with a known fix are accepted in the lockfiles until 2027-01-15, so the WP-0099 lockfile gate can be turned on without blocking every pull request: starlette 0.47.3 (from fastapi 0.116.1, apps/api/uv.lock) CVE-2025-62727, CVE-2026-48818, CVE-2026-54283; decode-uri-component 0.2.2 (via expo-router -> query-string, pnpm-lock.yaml) CVE-2026-118664. Each is listed in .github/trivyignore.yaml with expired_at 2027-01-15."
+deviates_from: "Operator decision S-2 of WP-0099 (2026-12-01): lockfiles fail on CRITICAL and HIGH advisories that have a known fix"
+scope: "These four advisory ids in these two lockfiles only; any other finding fails the gate"
+owner: "Implementation Agent (this runtime) proposes; the operator accepts by merging the WP-0099 pull request. Removal: the upgrade Work Packages for FastAPI/Starlette and for the expo-router dependency chain."
+expiry: "2027-01-15, enforced by Trivy: after that date the ignore entries stop applying and the gate fails until the packages are upgraded or a new dated exception is approved"
+compensating_controls:
+  - "The API does not use the affected Starlette paths: no FileResponse or StaticFiles (CVE-2025-62727 Range header handling), no request.form() or UploadFile (CVE-2026-54283; evidence uploads read the raw request body), and the API runs on Linux containers, not Windows (CVE-2026-48818 UNC paths)"
+  - "decode-uri-component is reached only through expo-router in the mobile client; it parses URLs on the user's own device, not on a server"
+  - "The weekly scheduled scan and every pull request keep reporting all four findings in the job summary; the exception hides them only from the pass/fail gate"
+evidence:
+  - "sbom-scan run 46574067265 on PR #73 (2026-12-01): apps/api/uv.lock 3 HIGH with a fix (all starlette), pnpm-lock.yaml 1 HIGH with a fix (decode-uri-component)"
+  - "Repository search on 2026-12-01: no FileResponse, StaticFiles, request.form(), UploadFile or Form( in apps/api/src; pnpm-lock.yaml line 7876 shows query-string 7.1.3 under expo-router 57.0.27"
+  - "Local Trivy 0.76.2 run: the gate exits 1 on apps/api/uv.lock without the ignore file, 0 with it, and 1 again with the dates set in the past"
+status: ACTIVE

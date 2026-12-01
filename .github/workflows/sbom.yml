@@ -1,0 +1,100 @@
+# WP-0099: CycloneDX SBOMs for the three lockfiles and the seven compose images, scanned
+# against advisories. Operator decisions 2026-12-01:
+#   S-2: the three lockfiles fail on CRITICAL and HIGH that have a known fix; images are
+#        report-only. Accepted findings live in .github/trivyignore.yaml, each with an expiry
+#        date and an EXC record (docs/governance/exceptions/).
+#   S-3: also run weekly on main, so new advisories show up between pull requests.
+# Scanner fixed by TF-001 §2 ("Trivy"); image pinned by digest (TF-001 §3). Run from the image,
+# not trivy-action: GHSA-69fq-xp46-6x23 (March 2026) hijacked trivy-action tags and shipped
+# malicious Trivy v0.69.4-v0.69.6; 0.76.2 is from 2026-11-05.
+
+name: sbom
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "17 2 * * 1" # Mondays 02:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sbom-scan:
+    name: SBOM and advisory scan (Trivy; lockfiles gated, images report-only)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      TRIVY_IMAGE: docker.io/aquasec/trivy:0.76.2@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Build the locally built OCR image
+        run: docker build -t localhost/bst-ocr:0.1.0 infrastructure/ocr
+      - name: SBOMs (CycloneDX) for lockfiles and images
+        run: |
+          set -euo pipefail
+          mkdir -p sbom
+          trivy() { docker run --rm -v trivy-cache:/root/.cache -v "$PWD:/src:ro" -v "$PWD/sbom:/out" "$TRIVY_IMAGE" "$@"; }
+          for lock in pnpm-lock.yaml apps/api/uv.lock database/uv.lock; do
+            trivy fs --quiet --format cyclonedx --output "/out/$(echo "$lock" | tr '/.' '__').cdx.json" "/src/$lock"
+          done
+          # Every digest-pinned image in the compose file, so the list cannot drift from it.
+          refs=$(grep -oE 'docker\.io/[^ ]+@sha256:[0-9a-f]{64}' infrastructure/compose/docker-compose.yml)
+          for ref in $refs; do
+            trivy image --quiet --format cyclonedx --output "/out/$(echo "${ref%@*}" | sed 's#docker.io/##; s#[/:]#_#g').cdx.json" "$ref"
+          done
+          docker save localhost/bst-ocr:0.1.0 -o sbom/bst-ocr.tar
+          trivy image --quiet --input /out/bst-ocr.tar --format cyclonedx --output /out/bst-ocr.cdx.json
+          rm sbom/bst-ocr.tar
+          expected=$((3 + $(echo "$refs" | wc -l) + 1))
+          found=$(ls sbom/*.cdx.json | wc -l)
+          echo "SBOMs: $found of $expected"
+          test "$found" -eq "$expected"
+      - name: Advisory report (all SBOMs, before exceptions)
+        run: |
+          set -euo pipefail
+          trivy() { docker run --rm -v trivy-cache:/root/.cache -v "$PWD/sbom:/out" "$TRIVY_IMAGE" "$@"; }
+          {
+            echo "### Advisory scan (Trivy 0.76.2)"
+            echo
+            echo "| SBOM | Components | CRITICAL | HIGH | MEDIUM | LOW | UNKNOWN | CRITICAL+HIGH with a fix |"
+            echo "|---|---|---|---|---|---|---|---|"
+          } > report.md
+          for f in sbom/*.cdx.json; do
+            n=$(basename "$f" .cdx.json)
+            trivy sbom --quiet --format json --output "/out/$n.vulns.json" "/out/$n.cdx.json"
+            jq -r --arg n "$n" --argjson c "$(jq '.components | length' "$f")" '
+              [.Results[]?.Vulnerabilities[]?] as $v
+              | "| \($n) | \($c) | "
+                + (["CRITICAL","HIGH","MEDIUM","LOW","UNKNOWN"] | map(. as $s | [$v[] | select(.Severity == $s)] | length | tostring) | join(" | "))
+                + " | " + ([$v[] | select((.Severity == "CRITICAL" or .Severity == "HIGH") and ((.FixedVersion // "") != ""))] | length | tostring) + " |"
+            ' "sbom/$n.vulns.json" >> report.md
+          done
+          cat report.md
+          cat report.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Gate the lockfiles (CRITICAL and HIGH with a fix; exceptions expire)
+        run: |
+          set -uo pipefail
+          trivy() { docker run --rm -v trivy-cache:/root/.cache -v "$PWD/sbom:/out" -v "$PWD/.github/trivyignore.yaml:/ignore.yaml:ro" "$TRIVY_IMAGE" "$@"; }
+          failed=0
+          for n in pnpm-lock_yaml apps_api_uv_lock database_uv_lock; do
+            echo "== $n"
+            trivy sbom --quiet --severity CRITICAL,HIGH --ignore-unfixed --ignorefile /ignore.yaml \
+              --exit-code 1 --format table "/out/$n.cdx.json" || failed=1
+          done
+          if [ "$failed" -ne 0 ]; then
+            echo "::error::A lockfile has a CRITICAL or HIGH advisory with a known fix. Upgrade it, or add a dated entry to .github/trivyignore.yaml backed by an EXC record."
+          fi
+          exit "$failed"
+      - name: Keep the SBOMs and scan results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sbom
+          path: |
+            sbom/*.json
+            report.md
+          retention-days: 30

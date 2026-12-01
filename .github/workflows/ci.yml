@@ -1,5 +1,6 @@
 # CI gates (TF-001 §14) — the gates that exist so far. Others (tenant isolation,
-# contract tests, security scans, image/SBOM) arrive with their surfaces.
+# contract tests, secret scanning) arrive with their surfaces. SBOM and advisory scan:
+# sbom.yml (WP-0099).
 # TF-001 §3: actions are pinned by commit SHA, never floating tags.
 
 name: ci

@@ -1,0 +1,71 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0099
+stage: 7
+objective: CI records a software bill of materials for every dependency set and container image the build uses, and checks them against public vulnerability advisories on every pull request.
+outcome: .github/workflows/ci.yml has one new job that produces CycloneDX SBOMs for pnpm-lock.yaml, apps/api/uv.lock, database/uv.lock and the images in infrastructure/compose (including the locally built bst-ocr), keeps them as a run artifact, and fails at a severity threshold the operator chose, with a recorded exception path.
+problem: 'Gap I-2 of the BPP-INIT-001 gap analysis (WP-0095, PR #55): no SBOM or dependency-advisory scan exists. ci.yml says so itself ("security scans, image/SBOM ... arrive with their surfaces"). The surfaces exist now: three lockfiles, six digest-pinned images and one locally built image. A published advisory against any of them would go unnoticed.'
+scope:
+  in:
+  - .github/workflows/sbom.yml (new workflow with the scan job; round 2 moved it out of ci.yml so the weekly run does not rerun the other jobs)
+  - .github/workflows/ci.yml (header comment only; existing jobs unchanged)
+  - .github/workflows/README.md (names the new gate)
+  - .github/trivyignore.yaml (accepted lockfile advisories, each dated and tied to an EXC record)
+  - apps/api/tests/test_trivy_ignore.py (checks every ignore entry expires and names an ACTIVE EXC record)
+  - docs/governance/exceptions/ (an exception record only if a finding must be accepted to turn the gate on)
+  - docs/backlog/BPP-INIT-001-gap-analysis.md (mark I-2 when done)
+  - docs/governance/work-packages/WP-0099.yaml
+  out:
+  - Upgrading or replacing any dependency to clear a finding (each such change is its own Work Package, R2)
+  - Image signing, provenance attestation and release SBOMs (Stage 10–11)
+  - Licence policy enforcement (gap I-9 / D7)
+  - Changing the other CI jobs or their action pins
+  - 'Secret scanning: frozen in the same TF-001 §2 row but not part of gap I-2; no secret-scanning job exists either, so it needs its own Work Package'
+requirements: []
+risks:
+- 'RISK: a gate that fails on first run blocks every open pull request; the first run must be report-only, its findings triaged, and the threshold turned on only with the operator''s decision'
+- 'RISK: the scanner and its advisory database are new supply-chain inputs; the tool must be pinned by commit SHA or image digest like every other CI input (TF-001 §3), and the job keeps permissions: contents: read'
+- 'RISK: advisory databases change daily, so a pull request can fail for a finding it did not introduce; the exception path and a clear job log must make that cheap to handle'
+authority:
+  risk_class: R3
+  grant: 'Operator request 2026-12-01 in this session: open a Work Package for gap I-2 of the BPP-INIT-001 gap analysis. Opening this record is R1; the ci.yml change touches a protected surface (authority-matrix.md: .github/workflows/ is R3) and needs the operator decisions listed below before it may merge.'
+  protected_surfaces_touched:
+  - .github/workflows/
+roles:
+  proposer: Planning Agent (this runtime)
+  implementer: Implementation Agent (this runtime, round 1)
+  reviewer: Operator, through the pull request (R3 decision)
+  verifier: CI on the pushed revision, including one deliberately vulnerable fixture run on a scratch branch that the gate must fail
+  conflict_analysis: The implementer cannot approve its own gate; the scanner is fixed by TF-001 §2, the operator decides S-2 and S-3 and merges.
+dependencies:
+- ref: 'WP-0095 / PR #55 (BPP-INIT-001 import, merged as 56485b8), which adds docs/backlog/BPP-INIT-001-gap-analysis.md'
+  status: MET
+- ref: 'WP-0097 (OCR packages pinned, merged as c32c696), so the bst-ocr SBOM is stable between runs'
+  status: MET
+budget:
+  timebox: two rounds (report-only, then gate)
+  retry_limit: 2
+  circuit_breaker: If the job adds more than 5 minutes to CI or its result differs between two runs on the same commit and the same advisory database, stop and report
+acceptance_criteria:
+- 'S-1 is fixed, not an operator choice: TF-001 §2 (docs/technology-freeze.md) freezes security scanning as "Trivy + dependency audit + secret scanning". The job uses Trivy for both the CycloneDX SBOMs and the advisory scan. The implementer confirms Trivy reads the three lockfiles and seven images; any gap it cannot cover goes to a TECH_CHANGE_PROPOSAL under TF-001 §18, not to a different scanner'
+- 'Operator decision S-2 recorded before merge: the failure threshold (recommended: fail on CRITICAL and HIGH with a known fix; report the rest)'
+- 'Operator decision S-3 recorded before merge: whether a scheduled run on main is wanted, so new advisories are seen between pull requests'
+- One SBOM per lockfile and per image is produced as a run artifact on every pull request
+- The scanner is pinned by commit SHA or image digest; the job has permissions contents read only
+- 'A scratch branch with one known-vulnerable pin fails the gate; main passes, or every finding is covered by a dated exception record'
+- The threshold in ci.yml matches the operator's decision S-2
+- All CI jobs green on the pushed revision
+evidence_obligations:
+- Report-only run output with findings and their triage
+- Failing run id on the scratch branch, passing run id on the pull request
+- Operator decision record for S-2 and S-3; Trivy coverage check for S-1
+- "Round 1 2026-12-01 (operator request in session: 'Start WP-0099 round 1: add the Trivy SBOM job'), base main 8f83198 merged into the #60 branch. Scanner: docker.io/aquasec/trivy:0.76.2@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb (released 2026-11-05), run from the image rather than aquasecurity/trivy-action because advisory GHSA-69fq-xp46-6x23 records that in March 2026 trivy-action tags were force-pushed to malware and malicious Trivy v0.69.4 (GitHub) and v0.69.5-v0.69.6 (Docker Hub) were published. Artifact upload: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 (v7.0.2, 2026-10-07), a new CI input. S-1 coverage check, local Docker 29.9.3: pnpm-lock.yaml 800 components; apps/api/uv.lock 30 (the lockfile lists 44 packages; Trivy leaves out dev-only ones by default); database/uv.lock 11 (10 packages plus the project); postgis image 122 in 34 s; bst-ocr from a saved tar 172 (171 packages counted in WP-0097 plus the OS entry). Local advisory scan of the three lockfile SBOMs: pnpm 1 HIGH, 6 MEDIUM, 1 LOW; api 3 HIGH, 2 MEDIUM, 1 LOW; database 1 MEDIUM. Job is report-only (no exit code on findings) until S-2."
+- "Round 1 first CI run 2026-12-01: run 46574067265, job sbom-scan passed in about 2 minutes, 10 of 10 SBOMs, artifact sbom. CRITICAL+HIGH with a known fix, per SBOM: apps/api/uv.lock 3, pnpm-lock.yaml 1, database/uv.lock 0; images: otel-collector-contrib 0.116.0 85, postgis 17-3.6-alpine 84, clamav 1.5.3 18, seaweedfs 4.48 13, keycloak 26.8.1 10, redis 7-alpine 7, bst-ocr 6; 227 in total. Triage of the lockfile findings: starlette 0.47.3 (from fastapi 0.116.1) CVE-2025-62727 fixed in 0.49.1, CVE-2026-48818 fixed in 1.1.0, CVE-2026-54283 fixed in 1.3.1; decode-uri-component 0.2.2 CVE-2026-118664 fixed in 0.5.1. Each fix is a dependency change (R2, its own Work Package). Consequence for S-2: the recommended threshold applied to all ten SBOMs would fail every pull request today on 227 findings, almost all in upstream images, so the threshold choice must say whether images are gated now."
+- "Operator decisions 2026-12-01, in session, quoted: 'S-2: gate the three lockfiles on CRITICAL and HIGH with a fix; images stay report-only. S-3: weekly run on main. Start WP-0099 round 2.' Recorded by Claude (Motor Agent); the agent recommended, the operator decided."
+- "Round 2 2026-12-01: scan moved to .github/workflows/sbom.yml (pull_request, push to main, schedule Mondays 02:17 UTC, workflow_dispatch). New step gates the three lockfile SBOMs with trivy sbom --severity CRITICAL,HIGH --ignore-unfixed --exit-code 1 --ignorefile .github/trivyignore.yaml; images stay in the report only. The four current lockfile findings are accepted until 2027-01-15 by EXC-0002 (proposed here; the operator's merge accepts it). Local Trivy 0.76.2 check on the CI SBOMs of run 46574067265: apps/api/uv.lock exit 1 without the ignore file, 0 with it, 1 with the dates set in the past; pnpm-lock.yaml 0 with it; database/uv.lock 0 without it."
+- "Round 2 CI proof 2026-12-01: negative control PR #74 (branch claude/bprop-wp0099-scratch-gate-fail, the CVE-2025-62727 ignore entry removed) ran sbom.yml run 46575742648; the lockfile gate failed on apps/api/uv.lock with exactly one finding, starlette 0.47.3 CVE-2025-62727 HIGH, fixed in 0.49.1; #74 closed unmerged. The round 2 head c0a5f75 on PR #73 ran sbom.yml run 46575699161: gate passed. Removal of the four EXC-0002 entries is planned in WP-0109 (FastAPI/Starlette) and WP-0110 (expo-router chain)."
+rollback: git revert of the WP-0099 commit removes the job; no other job depends on it
+completion_conditions:
+- The pull request carrying the ci.yml change is merged by the operator after deciding S-2 and S-3
+invalidation_conditions:
+- The operator moves supply-chain scanning to a platform service outside CI
+status: IN_PROGRESS
