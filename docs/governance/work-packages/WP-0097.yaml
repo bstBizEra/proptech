@@ -45,12 +45,13 @@ acceptance_criteria:
 evidence_obligations:
 - dpkg-query output of both builds
 - Test run output and CI run id on the pushed revision
+- "Closure 2026-12-01: delivered in PR #58, head 1973fca. CI on the PR head passed all five jobs (run 46509060740). Merged into main as c32c696 with --match-head-commit 1973fca, by Claude (Motor Agent) through the bstBizEra account at the operator's instruction in session ('Merge #58 once its CI is green, pinned to 1973fca'). CI on the merge commit c32c696 (run 46513749844): attempt 1 failed only the Android emulator job at the GPS step after the emulator reported 'isn't responding' (that job does not use OCR); attempt 2 was never started by GitHub because of an account billing block; attempt 3, after the operator fixed billing, passed all five jobs, Android emulator and Web E2E included."
 rollback: git revert of the WP-0097 commit; rebuild the image from the previous Dockerfile
 completion_conditions:
 - The pull request carrying the Dockerfile change is merged by the operator
 invalidation_conditions:
 - The operator moves OCR to a registry-published image, which replaces this approach
-status: IN_PROGRESS
+status: DONE
 # Evidence 2026-12-01 (Docker Desktop, Windows): snapshot 20261201T000000Z serves the same five
 # versions as deb.debian.org on that day, so OCR output does not change. Two --no-cache builds:
 # dpkg-query -W lists 171 packages, identical. API tests/test_deed_ocr.py: 11 passed. The landing
