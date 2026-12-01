@@ -55,9 +55,10 @@ evidence_obligations:
 - Local pytest against the throwaway database, tsc and vitest output; migration round-trip and offline render output
 - Screenshots under docs/design/screens/register/ (register and record at 390 and 1280 px)
 - CI run ids on the pushed revision
+- "Closure 2026-12-02: delivered in PR #99 (commits 8cf74d9, 20dde7d merging main after PR #98, 860aa2b). CI on head 860aa2b: ci.yml run 46719184482 passed all six jobs (API tests, Database tests with the 0027 round-trip and data dictionary, Clients, Web E2E, Android emulator) and sbom.yml run 46719184338 passed. Merged into main as ad58943 with --match-head-commit 860aa2b by Claude (Motor Agent) at the operator's instruction in session ('Merge PR #99 once CI is green'). CI on the merge commit: sbom.yml run 46731810277 passed; ci.yml run 46731810098 attempt 1 failed one Web E2E test, admin-assets.spec.ts:62 (the claims queue had not rendered within 5 s while /bff/me took 5 s to answer; the API returned the claim; the same stall is recorded in that spec for runs 42103714853 and 42153813362 and the test passed on head 860aa2b), and attempt 2, re-running the failed job unchanged, passed all jobs. Screenshots: docs/design/screens/register/. Local evidence: API suite against a throwaway PostGIS of the CI image on port 55432 (never the shared database), migration 0027 upgrade, downgrade and upgrade, tsc and vitest. Left open: the intermittent admin-assets.spec.ts:62 stall predates this Work Package and is not fixed here."
 rollback: git revert of the WP-0122 commits and alembic downgrade 0026 (drops the indexes concurrently)
 completion_conditions:
 - The pull request is merged by the operator with CI green
 invalidation_conditions:
 - The operator rejects the register shape or the index list in the API audit before merge
-status: IN_PROGRESS
+status: DONE

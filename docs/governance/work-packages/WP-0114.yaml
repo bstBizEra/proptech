@@ -52,9 +52,10 @@ evidence_obligations:
 - The four documents on branch claude/bprop-wp0114-backoffice-shape
 - git diff --stat against origin/main showing only the in-scope files
 - WP admission check result on the pushed revision
+- "Closure 2026-12-02: delivered in PR #88 (commits 97b9ed3, 97e82e3, 37caada, b1c562d). CI on head b1c562d: ci.yml run 46677034413 and sbom.yml run 46677034363 passed. Merged into main as 55f17ad by Claude (Motor Agent) at the operator's instruction in session ('Merge PR #88, then start slice S0'); CI on the merge commit passed: ci.yml run 46684550880 and sbom.yml run 46684551694. Operator approval of the plan is shown by that instruction and by the slices it then ordered built: S0 WP-0117 (PR #91), S1 WP-0116 (PR #92), S2 WP-0118 (PR #95), S3 WP-0120 (PR #97), S4 WP-0121 (PR #98) and S5 WP-0122 (PR #99), all merged with CI green. Decisions recorded in docs/design/backoffice/shape-brief.md: 1 palette (operator: 'green, teal green mint, white, grey & gold', scope 'Whole app') and 7 route split (operator: 'Keep it'). Left open: decisions 2 to 6, which slices S6 (dashboard map and area statistics) and S7 (title review queue) need; they get their own Work Packages and do not block this closure."
 rollback: Delete the branch, or git revert the WP-0114 commits; documentation only
 completion_conditions:
 - The operator approves the brief (or records changes) and the documentation pull request is merged by the operator
 invalidation_conditions:
 - The operator replaces the reference prototype or chooses a different back-office scope before approval
-status: IN_PROGRESS
+status: DONE
