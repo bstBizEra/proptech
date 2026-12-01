@@ -10,7 +10,8 @@ export default defineConfig({
   reporter: [["list"]],
   use: {
     baseURL: process.env.WEB_URL ?? "http://localhost:3000",
-    screenshot: "only-on-failure",
+    // E2E_SCREENSHOT=on keeps the final screen of every test as proof (verify-bizprop skill); CI keeps failures only.
+    screenshot: process.env.E2E_SCREENSHOT === "on" ? "on" : "only-on-failure",
     // WP-0063: ask for reduced motion, as a motion-sensitive person would. The sign-in story then shows its final
     // frame instead of animating, which software rendering (swiftshader) cannot afford alongside the form.
     reducedMotion: "reduce",

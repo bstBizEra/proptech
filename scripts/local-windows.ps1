@@ -8,12 +8,14 @@
   .\scripts\local-windows.ps1 web     # terminal 2: web on http://localhost:3000
   .\scripts\local-windows.ps1 staff   # once, with api + web running: makes valuer.test a valuation officer
   .\scripts\local-windows.ps1 stop    # stop the containers (data is kept)
+  .\scripts\local-windows.ps1 env     # only set the app variables in this PowerShell process (used by verify-bizprop)
+  PROPTECH_ENV_FILE=<path to .env>    # a worktree reuses the .env of the checkout that started the containers
 #>
-param([Parameter(Mandatory)][ValidateSet('setup', 'up', 'api', 'web', 'staff', 'stop')][string]$Step)
+param([Parameter(Mandatory)][ValidateSet('setup', 'up', 'api', 'web', 'staff', 'stop', 'env')][string]$Step)
 $ErrorActionPreference = 'Continue'   # native tools write progress to stderr; failures are checked by exit code
 $Root = Split-Path -Parent $PSScriptRoot
 $Compose = Join-Path $Root 'infrastructure\compose'
-$EnvFile = Join-Path $Compose '.env'
+$EnvFile = if ($env:PROPTECH_ENV_FILE) { $env:PROPTECH_ENV_FILE } else { Join-Path $Compose '.env' }
 
 function New-Secret([int]$Bytes = 24) {
     $b = [byte[]]::new($Bytes); [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b)
@@ -96,6 +98,7 @@ switch ($Step) {
         Write-Host 'Next: run "api" in one terminal and "web" in another, then open http://localhost:3000'
     }
     'up' { Start-Infra }
+    'env' { Set-AppEnv }
     'api' {
         Set-AppEnv
         Push-Location (Join-Path $Root 'apps\api')

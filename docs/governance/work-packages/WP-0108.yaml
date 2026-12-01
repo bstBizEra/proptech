@@ -1,0 +1,49 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0108
+stage: 8
+objective: An agent can launch the BizProp+ web app from any checkout, drive a user journey through the real Keycloak sign-in, and keep proof of what it saw and what the database stored, without disturbing an instance it did not start.
+outcome: 'A project skill .claude/skills/verify-bizprop/ (SKILL.md, verify.ps1 with doctor, launch, drive and cleanup, and a feature map of five journeys) drives the existing Playwright specs in apps/web/e2e/ against a production web build and the real API, Keycloak, PostGIS, S3 and ClamAV. Each drive keeps the doctor report, the Playwright log, a screenshot and trace per test, and the rows written to asset.asset and valuation.evaluation under %LOCALAPPDATA%\bizprop-verify\runs\.'
+problem: 'Agents proved web changes only through CI or unit tests. Locally, several sessions share one stack with fixed ports (Keycloak accepts one web origin), and on 2026-12-01 two sessions took the ports from each other. No local recipe said how to tell whose instance is running, or how to keep proof.'
+scope:
+  in:
+  - .claude/skills/verify-bizprop/ (SKILL.md, verify.ps1, features/)
+  - scripts/local-windows.ps1 (an env step, and PROPTECH_ENV_FILE so a worktree reuses the main checkout's .env)
+  - apps/web/playwright.config.ts (E2E_SCREENSHOT=on keeps every test's last screen; CI unchanged)
+  - docs/governance/work-packages/WP-0108.yaml
+  out:
+  - New E2E tests (the skill reuses the existing specs)
+  - Linux, macOS and CI use of the helper (Windows PowerShell only, like local-windows.ps1)
+  - Running two instances side by side (Keycloak accepts one web origin)
+requirements: []
+risks:
+- 'RISK: launch runs alembic upgrade head on the shared dev database, so a branch with a new migration moves it for every checkout; documented in the skill'
+- 'RISK: drives add rows to the shared dev database (unique per run, never deleted)'
+authority:
+  risk_class: R1
+  grant: 'Operator request 2026-12-01 in session: /pstack:create-verification-skill for the BizProp+ web app (sign in through Keycloak, register an asset, request a valuation, check the result page, reusing apps/web/e2e).'
+  protected_surfaces_touched: []
+roles:
+  proposer: Planning Agent (this runtime)
+  implementer: Implementation Agent (this runtime)
+  reviewer: Operator, through the pull request
+  verifier: One local end-to-end run of the skill's own steps (launch, doctor, drive, cleanup) and CI on the pushed revision
+  conflict_analysis: Developer tooling and docs only; CI behaviour is unchanged unless E2E_SCREENSHOT is set.
+dependencies: []
+budget:
+  timebox: one round
+  retry_limit: 2
+  circuit_breaker: If the local proof run fails twice on the same cause, stop and report
+acceptance_criteria:
+- verify.ps1 doctor names the owner of ports 3000 and 8000 and says whether verify.ps1 started it
+- launch refuses when a port is held by a process it did not start, also when it is taken during the build, and cleanup stops only what launch started
+- One drive of the valuation journey (sign in, register, request, result page) passes, and its evidence (screenshots, trace, db rows) survives cleanup
+- CI green on the pushed revision
+evidence_obligations:
+- The local proof run's summary.txt and db-rows.txt
+- CI run id on the pushed revision
+rollback: git revert of the WP-0108 commits
+completion_conditions:
+- The pull request is merged by the operator
+invalidation_conditions:
+- Ports, the dev realm's web origin or the E2E specs change
+status: IN_PROGRESS
