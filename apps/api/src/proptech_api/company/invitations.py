@@ -146,7 +146,8 @@ def revoke_invitation(org_id: uuid.UUID, invitation_id: uuid.UUID, c: Caller = D
 
 
 @router.post("/invitations/accept", response_model=s.OrganizationSummary,
-             responses={429: {"description": "Too many requests: invalid invitation codes; try again later"}})
+             responses={404: {"description": "INVALID_INVITATION: mistyped, used, revoked or expired (one answer for all)"},
+                        429: {"description": "Too many requests: invalid invitation codes; try again later"}})
 def accept_invitation(body: AcceptIn, c: Caller = Depends(caller), conn: Connection = Depends(get_connection)):
     failed = False
     with transaction(conn):

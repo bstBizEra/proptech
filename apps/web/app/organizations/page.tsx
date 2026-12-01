@@ -4,8 +4,9 @@ import { t, type MessageKey } from "@proptech/i18n";
 import { useEffect, useState } from "react";
 
 import { DateInput } from "@/components/DateInput";
-import { bff, errorKey } from "@/components/bff";
+import { bff, errorKey, type ErrorKey } from "@/components/bff";
 import { Field, inputClass, Notice } from "@/components/Field";
+import { LoadFailed } from "@/components/LoadFailed";
 import { ENTERPRISE_FORMS, MANDATE_ROLES, type Organization, type OrganizationSummary } from "@/components/orgTypes";
 import { useLang } from "@/components/useLang";
 
@@ -19,9 +20,15 @@ export default function OrganizationsPage() {
   const [form, setForm] = useState(EMPTY);
   const [error, setError] = useState<MessageKey | null>(null);
   const [signedOut, setSignedOut] = useState(false);
+  const [failed, setFailed] = useState<ErrorKey | null>(null);
 
-  const load = () => bff<OrganizationSummary[]>("organizations")
-    .then((r) => (r.status === 401 ? setSignedOut(true) : setOrgs(r.data)));
+  // A failed load is shown with Try again, never handed to the list as data (WP-0103).
+  const load = async () => {
+    const r = await bff<OrganizationSummary[]>("organizations");
+    if (r.status === 401) { setSignedOut(true); return; }
+    setFailed(r.ok ? null : errorKey(r.status, r.data));
+    if (r.ok) setOrgs(r.data);
+  };
   useEffect(() => { void load(); }, []);
 
   const submit = async () => {
@@ -42,6 +49,7 @@ export default function OrganizationsPage() {
           <h1 id="orgs-h" className="text-2xl font-semibold">{m("navOrganizations")}</h1>
           <a href="/invitations/accept" data-testid="have-code" className="text-sm text-[var(--pt-brand)] underline">{m("haveCode")}</a>
         </div>
+        {failed && <LoadFailed lang={lang} error={failed} onRetry={() => void load()} testId="orgs-load-error" />}
         {orgs?.length === 0 && <p className="text-[var(--pt-muted)]" data-testid="no-orgs">{m("noOrganizations")}</p>}
         <ul className="flex flex-col gap-2" data-testid="org-list">
           {orgs?.map((o) => (
