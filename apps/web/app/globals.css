@@ -14,7 +14,7 @@
   --text-5xl--line-height: 1.5;
 }
 
-/* BizProp+ palette (WP-0115, operator decision 2026-12-01): green, teal green, mint, white, grey
+/* BizProp+ palette (WP-0117, operator decision 2026-12-01): green, teal green, mint, white, grey
    and gold, from the BizProp+ Products workspace. Contrast pairs checked to WCAG 2.2 AA. */
 :root {
   --pt-bg: #f4f7f6;          /* Grey Ground */

@@ -6,11 +6,13 @@ SeaweedFS + ClamAV round trip is in test_evidence_integration.py.
 
 import hashlib
 import os
+import zlib
 
 import pytest
 from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
 
+from proptech_api.evidence import content
 from proptech_api.evidence import router as evidence
 from proptech_api.evidence.content import Rejected, safe_filename, sniff
 from proptech_api.evidence.rescan import rescan
@@ -66,6 +68,62 @@ def test_pdfs_with_active_content_are_refused(token) -> None:
 
 def test_benign_names_that_merely_start_like_active_ones_pass() -> None:
     assert sniff(b"%PDF-1.7\n<< /JSON 1 /AAx 2 /Launcher 3 >>") == "application/pdf"
+
+
+def _pdf_with_stream(body: bytes, dictionary: bytes = b"/Type /ObjStm /N 1 /First 4") -> bytes:
+    packed = zlib.compress(body)
+    return (b"%PDF-1.7\n5 0 obj\n<< " + dictionary + b" /Filter /FlateDecode /Length %d >>\nstream\n" % len(packed)
+            + packed + b"\nendstream\nendobj\n%%EOF")
+
+
+def test_scripts_hidden_in_a_compressed_object_stream_are_refused() -> None:
+    # WP-0113 PT-03: the raw bytes show no /JavaScript; only the inflated object stream does.
+    pdf = _pdf_with_stream(b"6 0 << /S /JavaScript /JS (app.alert(1)) >>")
+    assert b"/JavaScript" not in pdf
+    with pytest.raises(Rejected) as e:
+        sniff(pdf)
+    assert e.value.code == "ACTIVE_CONTENT"
+
+
+def test_clean_object_streams_and_compressed_images_pass() -> None:
+    assert sniff(_pdf_with_stream(b"6 0 << /Type /Page /Parent 2 0 R >>")) == "application/pdf"
+    # A compressed bitmap is not an object stream, so bytes that happen to read "/JS " are not names.
+    assert sniff(_pdf_with_stream(b"\x00\xff/JS \x10" * 50, b"/Subtype /Image /Width 10")) == "application/pdf"
+
+
+@pytest.mark.parametrize("pdf", [
+    b"%PDF-1.5\n1 0 obj <</S/Java#53cript/#4AS(app.alert(1))>> endobj",   # names spelled with #xx escapes
+    _pdf_with_stream(b"6 0 <</S/J#61vaScript/#4a#53(x)>>"),               # ... inside an object stream
+    _pdf_with_stream(b"6 0 <</S/JavaScript/JS(x)>>").replace(b"stream\n", b"stream\r", 1),  # lone CR
+    _pdf_with_stream(b"%c\n6 0 <</S/JavaScript/JS(x)>>"),                 # a comment before the header
+    _pdf_with_stream(b"\x00" * 70_000 + b"6 0 <</S/JavaScript/JS(x)>>"),   # NUL padding past the head
+])
+def test_review_bypasses_of_the_compressed_check_are_refused(pdf) -> None:
+    # Independent security review of WP-0113 round 2, findings 2-4.
+    with pytest.raises(Rejected) as e:
+        sniff(pdf)
+    assert e.value.code == "ACTIVE_CONTENT"
+
+
+def test_escaped_benign_names_and_names_that_continue_pass() -> None:
+    assert sniff(b"%PDF-1.5\n<< /J#53ON 1 /JS#20x 2 /#41Ax 3 >>") == "application/pdf"
+
+
+def test_many_streams_are_bounded_work_not_a_denial_of_service() -> None:
+    # Review finding 1: a 10 MiB upload of bare "stream" keywords took hours of CPU.
+    import time
+    started = time.perf_counter()
+    with pytest.raises(Rejected):
+        sniff(b"%PDF-1.5\n" + b"stream\n" * (content.MAX_BYTES // 7))
+    assert sniff(b"%PDF-1.5\n" + b"stream\n" * 5000) == "application/pdf"
+    assert time.perf_counter() - started < 5
+
+
+def test_an_object_stream_too_large_to_inspect_is_refused(monkeypatch) -> None:
+    monkeypatch.setattr(content, "_INFLATE_LIMIT", 1000)
+    with pytest.raises(Rejected) as e:
+        sniff(_pdf_with_stream(b"6 0 " + b" " * 5000))
+    assert e.value.code == "ACTIVE_CONTENT"
 
 
 @pytest.mark.parametrize("raw,clean", [("../../etc/passwd", "passwd"), ("C:\\Users\\a\\ໃບທະບຽນ.pdf", "ໃບທະບຽນ.pdf"),

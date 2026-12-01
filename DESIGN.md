@@ -123,7 +123,7 @@ components:
 
 Source of truth for the web app is `apps/web/app/globals.css` (the `--pt-*` custom properties); the
 brand kit lives outside the repository at `D:\Works\BizProp+\Brandkits`. Introduced by WP-0048,
-documented by WP-0049; palette replaced by WP-0115.
+documented by WP-0049; palette replaced by WP-0117.
 
 ## Overview
 
@@ -147,7 +147,7 @@ still usable on a phone in the field.
 
 ## Colors
 
-Deep green, teal green and mint on white and cool greys, with one warm gold accent (WP-0115,
+Deep green, teal green and mint on white and cool greys, with one warm gold accent (WP-0117,
 operator decision 2026-12-01, taken from the BizProp+ Products workspace; it replaces the WP-0048
 Teal Green palette across web and mobile).
 
