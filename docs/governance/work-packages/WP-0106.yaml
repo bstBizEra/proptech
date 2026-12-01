@@ -35,7 +35,7 @@ roles:
   conflict_analysis: Notifications only; no change to who holds a role. The operator's review and merge are the independent check.
 dependencies:
 - ref: 'WP-0102 grant expiry (PR #66)'
-  status: PENDING
+  status: MET
 budget:
   timebox: one round
   retry_limit: 2
