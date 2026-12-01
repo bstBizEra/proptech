@@ -38,8 +38,8 @@ roles:
   verifier: CI on the pushed revision (API tests incl. OpenAPI contract and error catalog, Database tests, Clients, Web E2E)
   conflict_analysis: The implementer ran local checks but cannot approve; CI and the operator verify and merge. The audit finding was written by an independent reviewer agent.
 dependencies:
-- ref: 'WP-0120 (S3, PR #97): touches the same generated files (OpenAPI, error catalog, Lao review); merged before this PR, then regenerated'
-  status: PENDING
+- ref: 'WP-0120 (S3, PR #97, merged as 6b37507): same generated files (OpenAPI, error catalog, Lao review), merged in and regenerated'
+  status: MET
 budget:
   timebox: one round
   retry_limit: 2
