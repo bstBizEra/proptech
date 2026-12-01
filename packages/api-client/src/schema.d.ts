@@ -38,6 +38,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/assets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Assets */
+        get: operations["list_assets_api_v1_admin_assets_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/assets/{asset_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Asset Record */
+        get: operations["asset_record_api_v1_admin_assets__asset_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/contact": {
         parameters: {
             query?: never;
@@ -1680,6 +1714,54 @@ export interface components {
             /** Reason */
             reason: string;
         };
+        /** AssetRecord */
+        AssetRecord: {
+            /** Asset Code */
+            asset_code: string;
+            /**
+             * Asset Type
+             * @enum {string}
+             */
+            asset_type: "LAND" | "LAND_AND_BUILDING" | "CONDO";
+            /** Conflicted */
+            conflicted: boolean;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            district: components["schemas"]["Place"];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Ltd Display */
+            ltd_display: string | null;
+            /** Nickname */
+            nickname: string | null;
+            /** Parties */
+            parties: components["schemas"]["RecordParty"][];
+            province: components["schemas"]["Place"];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ACTIVE" | "ARCHIVED";
+            /** Title Fields */
+            title_fields: {
+                [key: string]: string;
+            };
+            /** Title Id */
+            title_id: string | null;
+            /**
+             * Title Verification
+             * @enum {string}
+             */
+            title_verification: "NONE" | "PENDING" | "REVIEW_REQUIRED" | "VERIFIED" | "REJECTED";
+            /** Village Name Lo */
+            village_name_lo: string | null;
+        };
         /** AssetSummary */
         AssetSummary: {
             /** Asset Code */
@@ -2694,6 +2776,18 @@ export interface components {
             /** Phone */
             phone?: string | null;
         };
+        /** Place */
+        Place: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name En */
+            name_en: string;
+            /** Name Lo */
+            name_lo: string | null;
+        };
         /** PoiProximity */
         PoiProximity: {
             /** Level */
@@ -2906,6 +3000,20 @@ export interface components {
             /** Reference Unit Price */
             reference_unit_price?: number | string | null;
         };
+        /** RecordParty */
+        RecordParty: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Party Name Lo */
+            party_name_lo: string | null;
+            /** Role */
+            role: string;
+            /** Status */
+            status: string;
+        };
         /** ReferenceCorrection */
         ReferenceCorrection: {
             /** Code */
@@ -2994,6 +3102,47 @@ export interface components {
              * @enum {string}
              */
             status: "VERIFIED" | "REJECTED";
+        };
+        /** RegisterPage */
+        RegisterPage: {
+            /** Items */
+            items: components["schemas"]["RegisterRow"][];
+            /** Next Cursor */
+            next_cursor: string | null;
+        };
+        /** RegisterRow */
+        RegisterRow: {
+            /** Asset Code */
+            asset_code: string;
+            /**
+             * Asset Type
+             * @enum {string}
+             */
+            asset_type: "LAND" | "LAND_AND_BUILDING" | "CONDO";
+            /** Conflicted */
+            conflicted: boolean;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            district: components["schemas"]["Place"];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            province: components["schemas"]["Place"];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ACTIVE" | "ARCHIVED";
+            /**
+             * Title Verification
+             * @enum {string}
+             */
+            title_verification: "NONE" | "PENDING" | "REVIEW_REQUIRED" | "VERIFIED" | "REJECTED";
         };
         /** Relationship */
         Relationship: {
@@ -3643,6 +3792,116 @@ export interface operations {
             };
             /** @description Sign-in required: the bearer token is missing or invalid (WWW-Authenticate) */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    list_assets_api_v1_admin_assets_get: {
+        parameters: {
+            query?: {
+                province_id?: string | null;
+                district_id?: string | null;
+                asset_type?: ("LAND" | "LAND_AND_BUILDING" | "CONDO") | null;
+                status?: ("ACTIVE" | "ARCHIVED") | null;
+                title_verification?: ("NONE" | "PENDING" | "REVIEW_REQUIRED" | "VERIFIED" | "REJECTED") | null;
+                sort?: "-created_at" | "created_at" | "asset_code";
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: {
+                "x-correlation-id"?: string | null;
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RegisterPage"];
+                };
+            };
+            /** @description Sign-in required: the bearer token is missing or invalid (WWW-Authenticate) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    asset_record_api_v1_admin_assets__asset_id__get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-correlation-id"?: string | null;
+                authorization?: string | null;
+            };
+            path: {
+                asset_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetRecord"];
+                };
+            };
+            /** @description Sign-in required: the bearer token is missing or invalid (WWW-Authenticate) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Asset not found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

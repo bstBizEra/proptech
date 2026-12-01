@@ -1,6 +1,7 @@
 """Assets and land-title deeds (WP-0017; FR-AST-01..04, FR-TTL-01..07) on real PostgreSQL, rolled back per test."""
 
 import os
+import uuid
 
 import pytest
 from sqlalchemy import text
@@ -573,3 +574,58 @@ def test_only_an_owner_archives_or_restores(noy, conn) -> None:
     r = noy.post(f"/api/v1/assets/{asset['id']}/archive", json={"reason": "x"}, headers={"If-Match": '"1"'})
     assert (r.status_code, r.json()["detail"]["code"]) == (403, "OWNERS_ONLY")
     assert noy.get(f"/api/v1/assets/{asset['id']}").json()["status"] == "ACTIVE"
+
+
+# --- staff asset register (WP-0122) ------------------------------------------------------------------------
+
+REGISTER = "/api/v1/admin/assets"
+
+
+def test_the_register_lists_assets_without_names_and_pages_by_cursor(noy, other, admin, conn) -> None:
+    onboarded(noy)
+    mine = register(noy, conn, title=deed()).json()
+    onboarded(other, "ທ້າວ ສົມໃຈ")
+    theirs = register(other, conn, title=deed(ltd="000009 01 003 0037")).json()
+    assert noy.get(REGISTER).status_code == 403                        # valuers: test_permission_matrix.py
+
+    page = admin.get(REGISTER).json()
+    rows = {r["asset_code"]: r for r in page["items"]}
+    row = rows[mine["asset_code"]]
+    assert row["title_verification"] == "PENDING" and row["status"] == "ACTIVE" and row["conflicted"] is False
+    assert row["province"]["name_en"] and row["district"]["name_en"]
+    assert not {"party_name_lo", "ltd_number", "ltd_display", "location"} & set(row)   # BA-06: no names or deed numbers
+    assert theirs["asset_code"] in rows
+    keys = [(r["created_at"], r["id"]) for r in page["items"]]
+    assert keys == sorted(keys, reverse=True)                          # newest first, ties by id (keyset order)
+
+    first = admin.get(REGISTER, params={"limit": 1}).json()
+    assert len(first["items"]) == 1 and first["next_cursor"]
+    second = admin.get(REGISTER, params={"limit": 1, "cursor": first["next_cursor"]}).json()
+    assert second["items"][0]["id"] != first["items"][0]["id"]
+    r = admin.get(REGISTER, params={"cursor": first["next_cursor"], "sort": "asset_code"})
+    assert (r.status_code, r.json()["detail"]["code"]) == (422, "BAD_CURSOR")          # a cursor belongs to its sort
+    assert admin.get(REGISTER, params={"cursor": "not-a-cursor"}).status_code == 422
+
+    assert all(r["asset_type"] == "LAND" for r in admin.get(REGISTER, params={"asset_type": "LAND"}).json()["items"])
+    verified = admin.get(REGISTER, params={"title_verification": "VERIFIED"}).json()["items"]
+    assert mine["asset_code"] not in {r["asset_code"] for r in verified}
+
+
+def test_the_record_view_names_the_parties_and_every_read_is_audited(noy, admin, conn) -> None:
+    onboarded(noy)
+    asset = register(noy, conn, title=deed()).json()
+    before = audit(conn, "ASSET_RECORD_VIEWED")
+    record = admin.get(f"{REGISTER}/{asset['id']}").json()
+    assert record["asset_code"] == asset["asset_code"] and record["ltd_display"] == LTD
+    assert record["title_fields"]["TITLEHOLDER"] == "UNVERIFIED"
+    assert [p["status"] for p in record["parties"]] == ["CLAIMED"] and record["parties"][0]["party_name_lo"]
+    assert audit(conn, "ASSET_RECORD_VIEWED") == before + 1                              # BA-06: reads are on the record
+    assert admin.get(f"{REGISTER}/{uuid.uuid4()}").status_code == 404
+    assert noy.get(f"{REGISTER}/{asset['id']}").status_code == 403
+
+
+def test_an_admins_own_asset_is_flagged_not_hidden(admin, conn) -> None:
+    onboarded(admin, "ທ່ານ ຜູ້ດູແລ")
+    asset = register(admin, conn, title=deed()).json()
+    rows = {r["id"]: r for r in admin.get(REGISTER).json()["items"]}
+    assert rows[asset["id"]]["conflicted"] is True
