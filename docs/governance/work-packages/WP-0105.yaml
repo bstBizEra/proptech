@@ -24,7 +24,7 @@ authority:
   protected_surfaces_touched: []
 roles:
   proposer: Planning Agent (this runtime)
-  implementer: Implementation Agent (a later round)
+  implementer: Implementation Agent (this runtime, round 1)
   reviewer: Operator, through the pull request
   verifier: Path check of every file, version and section the ADR cites against the base commit
   conflict_analysis: Documentation of an existing operator-ratified decision; the operator's review and merge are the independent check.
@@ -46,10 +46,11 @@ acceptance_criteria:
 evidence_obligations:
 - Path and version check of the ADR's citations
 - CI run id on the pushed revision
+- "Round 1 2026-12-01 (operator request in session: 'Start WP-0105 round 1: write ADR-0003'), base 28030d3: every path the ADR cites exists; versions match apps/api/pyproject.toml (fastapi 0.116.1, pydantic 2.11.7, sqlalchemy 2.0.43, psycopg 3.2.9, uvicorn 0.54.0), database/pyproject.toml (alembic 1.16.4), .python-version (3.13) and the digest-pinned postgis/postgis:17-3.6-alpine image in docker-compose.yml and ci.yml. The first draft cited docs/architecture/module-boundaries.md, which is not on main (PR #61 merged only the WP-0101 record); removed before commit."
 rollback: git revert of the WP-0105 commit
 completion_conditions:
 - The pull request carrying ADR-0003 is merged by the operator
 invalidation_conditions:
 - WP-0006 delivers the stack ADR first
 - The operator changes the backend stack through TF-001 §18
-status: READY
+status: IN_PROGRESS
