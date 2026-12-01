@@ -43,7 +43,7 @@ def verify_asset(noy, admin, conn, asset, domains=("TITLE_IDENTITY", "LOCATION",
         "decision": "VERIFY", "evidence_document_ids": [scan["id"]], "reason": "deed matches ID"}).status_code == 200
     for d in domains:
         assert admin.post(f"/api/v1/admin/titles/{asset['title']['id']}/verification", json={
-            "domain": d, "status": "VERIFIED", "evidence_document_ids": [scan["id"]], "reason": "checked on deed"}
+            "domain": d, "status": "VERIFIED", "expected_status": "UNVERIFIED", "evidence_document_ids": [scan["id"]], "reason": "checked on deed"}
         ).status_code == 204
 
 

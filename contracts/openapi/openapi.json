@@ -2754,6 +2754,18 @@
             ],
             "title": "Evidence Ref"
           },
+          "expected_status": {
+            "enum": [
+              "UNVERIFIED",
+              "EXTRACTED",
+              "REVIEW_REQUIRED",
+              "VERIFIED",
+              "REJECTED",
+              "SUPERSEDED"
+            ],
+            "title": "Expected Status",
+            "type": "string"
+          },
           "reason": {
             "maxLength": 1000,
             "minLength": 3,
@@ -2773,6 +2785,7 @@
         "required": [
           "domain",
           "status",
+          "expected_status",
           "reason"
         ],
         "title": "FieldVerificationIn",
@@ -6597,6 +6610,16 @@
             ],
             "title": "Evidence Ref"
           },
+          "expected_level": {
+            "enum": [
+              "BASIC",
+              "IDENTITY_VERIFIED",
+              "OWNERSHIP_VERIFIED",
+              "ENHANCED_DUE_DILIGENCE"
+            ],
+            "title": "Expected Level",
+            "type": "string"
+          },
           "level": {
             "enum": [
               "BASIC",
@@ -6616,7 +6639,8 @@
         },
         "required": [
           "reason",
-          "level"
+          "level",
+          "expected_level"
         ],
         "title": "VerificationLevelIn",
         "type": "object"

@@ -7,7 +7,7 @@ Each refusal the API sends with a `code` in its body. *Message* is the `@proptec
 `errorKey` in `packages/api-client/src/client.ts` shows for that code and status; the English and Lao
 texts are that key's catalog entries. A code sent with two statuses has one row per status.
 
-57 codes, 57 rows, 81 refusals without a code.
+58 codes, 58 rows, 81 refusals without a code.
 
 | Code | Status | Message | English | Lao | Endpoints |
 | --- | --- | --- | --- | --- | --- |
@@ -29,6 +29,7 @@ texts are that key's catalog entries. A code sent with two statuses has one row 
 | `CONSENT_REQUIRED` | 428 | `errNeedConsent` | Accept the terms and privacy policy first. | ກະລຸນາຍອມຮັບເງື່ອນໄຂ ແລະ ນະໂຍບາຍຄວາມເປັນສ່ວນຕົວກ່ອນ. | 6 |
 | `CONSENT_VERSION_OUTDATED` | 409 | `errConsentOutdated` | The terms changed while this page was open. Reload to read the current version. | ເງື່ອນໄຂໄດ້ປ່ຽນແປງໃນຂະນະທີ່ໜ້ານີ້ເປີດຢູ່. ກະລຸນາໂຫຼດໜ້າໃໝ່ເພື່ອອ່ານສະບັບປັດຈຸບັນ. | 1 |
 | `CRITERIA_INCOMPLETE` | 422 | `errCriteriaIncomplete` | Answer every question before requesting the valuation. | ກະລຸນາຕອບທຸກຄຳຖາມກ່ອນຂໍການປະເມີນມູນຄ່າ. | 1 |
+| `DECISION_STALE` | 409 | `errVersionConflict` | Someone saved a change after you opened this page. Load the latest version, then make your edit again. | ມີຄົນບັນທຶກການປ່ຽນແປງຫຼັງຈາກທີ່ທ່ານເປີດໜ້ານີ້. ໂຫຼດສະບັບລ່າສຸດ ແລ້ວແກ້ໄຂອີກຄັ້ງ. | 2 |
 | `DOCUMENT_NOT_CITABLE` | 422 | `errNotCitable` | Cited documents must belong to this case and have passed the security scan. | ເອກະສານທີ່ອ້າງອີງຕ້ອງເປັນຂອງກໍລະນີນີ້ ແລະ ຜ່ານການກວດຄວາມປອດໄພແລ້ວ. | 6 |
 | `DUPLICATE_REGISTRATION` | 409 | `errDuplicate` | This registration number is already registered. Ask a representative of that company to add you, or contact support. | ເລກທີທະບຽນນີ້ໄດ້ລົງທະບຽນແລ້ວ. ກະລຸນາຂໍໃຫ້ຜູ້ຕາງໜ້າຂອງບໍລິສັດເພີ່ມທ່ານ ຫຼື ຕິດຕໍ່ຝ່າຍບໍລິການ. | 2 |
 | `EMPTY` | 422 | `errEmptyFile` | The file is empty. Choose another file. | ໄຟລ໌ນີ້ຫວ່າງເປົ່າ. ກະລຸນາເລືອກໄຟລ໌ອື່ນ. | 2 |
@@ -169,6 +170,11 @@ Recorded for follow-up, not fixed here.
 
 - Raised at: `apps/api/src/proptech_api/valuation/router.py:242`
 - Endpoints: `POST /api/v1/assets/{asset_id}/valuations`
+
+### `DECISION_STALE`
+
+- Raised at: `apps/api/src/proptech_api/asset/admin.py:184`, `apps/api/src/proptech_api/company/router.py:336`
+- Endpoints: `POST /api/v1/admin/parties/{party_id}/verification-level`, `POST /api/v1/admin/titles/{title_id}/verification`
 
 ### `DOCUMENT_NOT_CITABLE`
 

@@ -180,6 +180,9 @@ def verify_field(title_id: uuid.UUID, body: a.FieldVerificationIn, c: Caller = D
             raise HTTPException(status_code=403, detail="you cannot verify a deed for an asset you are related to")
         if current == body.status:
             return Response(status_code=204)
+        if current != body.expected_status:
+            raise HTTPException(status_code=409, detail={"code": "DECISION_STALE",
+                                                         "message": "another reviewer changed this field after you opened it"})
         ev = evidence_reference(body.evidence_ref, body.evidence_document_ids)
         conn.execute(text("""UPDATE registry.title_field_verification SET status = :s, decided_by_account = :a,
                              updated_at = now() WHERE title_id = :t AND domain = :d"""),

@@ -2244,6 +2244,11 @@ export interface components {
             evidence_document_ids?: string[];
             /** Evidence Ref */
             evidence_ref?: string | null;
+            /**
+             * Expected Status
+             * @enum {string}
+             */
+            expected_status: "UNVERIFIED" | "EXTRACTED" | "REVIEW_REQUIRED" | "VERIFIED" | "REJECTED" | "SUPERSEDED";
             /** Reason */
             reason: string;
             /**
@@ -3363,6 +3368,11 @@ export interface components {
             evidence_document_ids?: string[];
             /** Evidence Ref */
             evidence_ref?: string | null;
+            /**
+             * Expected Level
+             * @enum {string}
+             */
+            expected_level: "BASIC" | "IDENTITY_VERIFIED" | "OWNERSHIP_VERIFIED" | "ENHANCED_DUE_DILIGENCE";
             /**
              * Level
              * @enum {string}

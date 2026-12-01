@@ -140,3 +140,4 @@ class Decision(BaseModel):
 
 class VerificationLevelIn(Evidenced):
     level: VerificationLevel
+    expected_level: VerificationLevel   # the level the reviewer saw (WP-0121, API audit BA-04)

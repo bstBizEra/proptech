@@ -260,6 +260,9 @@ class AssetClaim(BaseModel):
 class FieldVerificationIn(Strict):
     domain: Domain
     status: Literal["VERIFIED", "REJECTED", "REVIEW_REQUIRED"]
+    # The status the reviewer saw (WP-0121, API audit BA-04): a decision on a screen another reviewer has since
+    # changed is refused instead of silently overwriting theirs.
+    expected_status: Literal["UNVERIFIED", "EXTRACTED", "REVIEW_REQUIRED", "VERIFIED", "REJECTED", "SUPERSEDED"]
     evidence_ref: str | None = Field(default=None, min_length=3, max_length=300)
     evidence_document_ids: list[uuid.UUID] = Field(default_factory=list, max_length=10)
     reason: str = Field(min_length=3, max_length=1000)

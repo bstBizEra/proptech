@@ -366,6 +366,6 @@ def test_company_level_decision_can_cite_company_documents(noy, admin, store, sc
     org, _ = company(noy)
     erc = upload(noy, "PARTY", org, "ENTERPRISE_REGISTRATION_CERTIFICATE").json()
     r = admin.post(f"/api/v1/admin/parties/{org}/verification-level", json={
-        "level": "IDENTITY_VERIFIED", "reason": "ERC matches registry", "evidence_document_ids": [erc["id"]]})
+        "level": "IDENTITY_VERIFIED", "expected_level": "BASIC", "reason": "ERC matches registry", "evidence_document_ids": [erc["id"]]})
     assert r.status_code == 204
     assert admin.get("/api/v1/admin/decisions", params={"subject_id": org}).json()[0]["document_ids"] == [erc["id"]]

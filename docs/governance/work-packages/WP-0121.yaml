@@ -1,0 +1,61 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0121
+stage: 8
+objective: Stop one reviewer silently overwriting another's title-field or company-level decision, and let staff read the evidence and decide side by side, working down a queue without reopening each item.
+outcome: A title-field or company-level decision names the status the reviewer saw; if another reviewer changed it since, the API answers 409 DECISION_STALE, nothing is recorded, and the screen reloads with the other decision. The open review panel shows history and case file beside the decision form from 1024 px, states the separation-of-duties rule before the buttons, and after a recorded decision opens the next item in the same queue.
+problem: 'Build slice S4 of docs/design/backoffice/plan.md (WP-0114). API audit BA-04: verify_field (asset/admin.py) and admin_set_verification_level (company/router.py) lock the row but compare only the requested status, then overwrite a prior reviewer''s decision made on a screen the second reviewer never saw; on a title this touches legal-record protection (AGENTS.md invariant 12). Critique: evidence and decision are stacked so reviewers scroll between them, the separation-of-duties rule appears only as a 403 after the click, and every decision closes the panel. WP-0119 and WP-0120 are taken (PR #96, PR #97), so this slice is WP-0121.'
+scope:
+  in:
+  - apps/api/src/proptech_api/asset/schemas.py and asset/admin.py (expected_status, DECISION_STALE)
+  - apps/api/src/proptech_api/company/schemas.py and company/router.py (expected_level, DECISION_STALE)
+  - contracts/openapi/openapi.json, packages/api-client/src/schema.d.ts (regenerated), packages/api-client/src/client.ts and client.test.ts (DECISION_STALE maps to errVersionConflict)
+  - docs/api/error-codes.md (regenerated)
+  - apps/api/tests (expected fields on existing calls in test_assets_db, test_evidence_db, test_invitations_db, test_profiles_db, test_staff_roles_db, test_valuation_db; new stale-decision tests in test_assets_db and test_profiles_db)
+  - apps/web/components/ReviewPanel.tsx, apps/web/components/property/AdminAssetClaims.tsx, apps/web/app/admin/verification/page.tsx
+  - apps/web/e2e/valuation.spec.ts and valuation-review.spec.ts (send the status they read)
+  - packages/i18n/src/index.ts (one label, Lao and English), docs/l10n/lao-review (regenerated)
+  - docs/governance/work-packages/WP-0121.yaml
+  out:
+  - A database migration; the check compares the stored status itself, so no record_version column is added (API audit 4.6 stays optional)
+  - Per-item URLs for queue items; the decision view stays in place inside the list because separate pages need a by-id read the API does not have, and would rewrite about eight E2E flows. Deep links come with the register in slice S5
+  - 'Second approver for ownership, title, mandate and company-level decisions (API audit BA-05): an authority change for the operator, not this slice'
+  - Mandate and claim decisions, already guarded by their transition rules
+requirements:
+- NFR-ACC-01
+- NFR-I18-01
+risks:
+- 'RISK: expected_status and expected_level are required, so an older client that omits them gets 422; the web app is the only caller (mobile has no admin screens) and is updated in this change'
+- 'RISK: opening the next item automatically changes which panel is open after a decision; E2E specs scope their locators to one item, checked by search'
+- 'RISK: the database tests run only in CI (no test database on this machine)'
+authority:
+  risk_class: R2
+  grant: 'Operator instruction in session 2026-12-02: "Then start slice S4 as the next free Work Package", after approving the WP-0114 plan, which lists S4 as an R2 slice.'
+  protected_surfaces_touched: []
+roles:
+  proposer: Backend design and UX (WP-0114 API design audit BA-04 and admin UI critique)
+  implementer: Implementation Agent (this runtime)
+  reviewer: Operator, through the pull request
+  verifier: CI on the pushed revision (API tests incl. OpenAPI contract and error catalog, Database tests, Clients, Web E2E)
+  conflict_analysis: The implementer ran local checks but cannot approve; CI and the operator verify and merge. The audit finding was written by an independent reviewer agent.
+dependencies:
+- ref: 'WP-0120 (S3, PR #97): touches the same generated files (OpenAPI, error catalog, Lao review); merged before this PR, then regenerated'
+  status: PENDING
+budget:
+  timebox: one round
+  retry_limit: 2
+  circuit_breaker: If a database or E2E test fails twice on CI for a reason other than the new fields, stop and report
+acceptance_criteria:
+- A title-field decision whose expected_status differs from the stored status gets 409 DECISION_STALE and records nothing; the same outcome repeated stays a 204 no-op; a decision with the current status succeeds
+- A company-level decision whose expected_level differs gets 409 DECISION_STALE and records nothing
+- The web app sends the status or level on screen and reloads it after a 409, showing the version-conflict message
+- From 1024 px the review panel shows evidence beside the decision; the separation-of-duties sentence sits above the decision buttons; after a recorded decision the next item in the queue opens
+- API suite, web typecheck and unit tests pass locally; CI green on the pushed revision
+evidence_obligations:
+- Local pytest, tsc and vitest output; CI run ids including the Database tests job
+- Screenshot of the decision view at 1280 px under docs/design/screens/decision-view/
+rollback: git revert of the WP-0121 commits; the request fields go away with them
+completion_conditions:
+- The pull request is merged by the operator with CI green
+invalidation_conditions:
+- The operator chooses a record_version column (If-Match) instead of the expected-status check before merge
+status: IN_PROGRESS

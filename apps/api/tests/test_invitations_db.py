@@ -198,7 +198,7 @@ def test_admin_queues_and_decision_history(noy, admin, other) -> None:
     assert admin.get("/api/v1/admin/mandates?status=BOGUS").status_code == 422
     assert any(m["id"] == org["my_mandate"]["id"] for m in admin.get("/api/v1/admin/mandates?status=VERIFIED").json())
     r = admin.post(f"/api/v1/admin/parties/{org['id']}/verification-level",
-                   json={"level": "IDENTITY_VERIFIED", "evidence_ref": "ERC DOC-77", "reason": "registry check"})
+                   json={"level": "IDENTITY_VERIFIED", "expected_level": "BASIC", "evidence_ref": "ERC DOC-77", "reason": "registry check"})
     assert r.status_code == 204
     assert all(o["id"] != org["id"] for o in admin.get("/api/v1/admin/organizations?level=BASIC").json())
     history = admin.get(f"/api/v1/admin/decisions?subject_id={org['id']}").json()

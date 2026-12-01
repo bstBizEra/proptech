@@ -82,8 +82,10 @@ test("a reviewer verifies the claim and the deed's identity, location and area",
     `admin/documents?subject_type=ASSET_RELATIONSHIP&subject_id=${claim.id}`, undefined);
   const deed = docs.find((d) => d.original_filename === "val-deed.png")!;
   await api(page, `admin/asset-claims/${claim.id}/decision`, { decision: "VERIFY", evidence_document_ids: [deed.id], reason: "deed matches the owner" });
-  for (const domain of ["TITLE_IDENTITY", "LOCATION", "PARCEL_REGISTRY"])
-    await api(page, `admin/titles/${claim.title_id}/verification`, { domain, status: "VERIFIED", evidence_document_ids: [deed.id], reason: "checked on the deed image" });
+  const seen = (await api<{ verification: Record<string, string> }>(page, `admin/titles/${claim.title_id}`, undefined)).verification;
+  for (const domain of ["TITLE_IDENTITY", "LOCATION", "PARCEL_REGISTRY"])               // expected_status: WP-0121 stale check
+    await api(page, `admin/titles/${claim.title_id}/verification`, { domain, status: "VERIFIED", expected_status: seen[domain] ?? "UNVERIFIED",
+      evidence_document_ids: [deed.id], reason: "checked on the deed image" });
 });
 
 test("one analyst records market prices; a second analyst verifies them on the evidence", async ({ browser }) => {
