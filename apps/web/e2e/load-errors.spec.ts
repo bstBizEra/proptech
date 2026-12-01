@@ -81,8 +81,9 @@ test("a language change that is not saved says so and keeps the previous languag
     return route.continue();
   });
   await signIn(page, "noy.test", "/account");
-  const lo = page.getByRole("button", { name: "ລາວ" });
-  const en = page.getByRole("button", { name: "English" });
+  // The header has its own language switch (WP-0112); the account preference is the one in the page.
+  const lo = page.getByRole("main").getByRole("button", { name: "ລາວ" });
+  const en = page.getByRole("main").getByRole("button", { name: "English" });
   await expect(page.getByTestId("account")).toBeVisible();
   const before = (await lo.getAttribute("aria-pressed")) === "true" ? lo : en;
   const other = before === lo ? en : lo;

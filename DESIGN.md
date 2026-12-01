@@ -198,7 +198,7 @@ Follows `prefers-color-scheme`. Night (#0d1520) ground, Night Surface (#152030) 
 
 Tailwind's 4px spacing scale. Page container `max-w-6xl` (1152px) for the header and map pages, `max-w-5xl` / `max-w-3xl` for record and form pages, with a 16px side gutter. Groups inside a card sit 8–12px apart; separate sections 24px. Forms are one column on phones and two or three columns (`md:grid-cols-2`, `md:grid-cols-3`) from 768px.
 
-The header is one row on desktop (mark, tabs, language, sign out). Below 768px the tabs drop to a single horizontally scrollable row under the mark, so the header never takes more than two lines.
+The header is one row from 1280px (mark, tabs, sign out, language switch); that width holds a staff member's seven tabs. Below 1280px the bar keeps the mark, a Menu button and the language switch, and the Menu button opens the same links as a list under the bar: visible group labels, 44px rows, sign out last behind a rule (WP-0112, replacing the WP-0055 scrolling strip). The header is not sticky: the landing page's step journey is, and two sticky bars would take a seventh of a phone screen.
 
 ## Elevation & Depth
 
@@ -215,7 +215,11 @@ Small, consistent radii: 6px (`rounded-md`) on buttons, inputs, tabs and notices
 
 **Buttons: firm and quiet.** Primary is BizBlue fill with white label (semibold), 6×12px padding, 6px radius; hover BizBlue Deep. Secondary is a white button with a Hairline border; hover Blue Wash. Disabled buttons drop to 40% opacity with a not-allowed cursor and stay in place. Every button scales to 0.97 on press over 160ms (`cubic-bezier(0.23, 1, 0.32, 1)`); colours change over 150ms.
 
-**Navigation tabs.** Muted label on no fill; the current page has Blue Wash fill, BizBlue text and `aria-current="page"`. The notification tab carries a BizBlue count pill.
+**Navigation tabs.** Muted label on no fill; the current page has Blue Wash fill, BizBlue semibold text and `aria-current="page"`. The notification tab carries a BizBlue count pill, repeated on the closed Menu button. The links are rendered once and restyled by breakpoint, never duplicated, so test ids and landmarks stay unique.
+
+**Language switch.** A labelled group of two buttons, each language named in its own script (ລາວ, EN read as "English"); the current one is filled BizBlue and `aria-pressed`. It also sets `<html lang>`.
+
+**Skip link.** First focusable element in the header; jumps to `#content`, which takes focus.
 
 **Inputs and selects.** White fill, Control Edge border, 6px radius, 8×12px padding, a visible label above (never placeholder-only) and an optional caption hint below. Disabled at 50% opacity.
 

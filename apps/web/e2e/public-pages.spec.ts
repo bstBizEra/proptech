@@ -1,17 +1,56 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 
 // WP-0055: the public pages, the header tabs a signed-out visitor sees, the step journey on the home page,
 // and the contact form (WP-0056).
+
+// The header buttons are server-rendered, so a click can land before React hydrates and do nothing: click
+// until the state changes (WP-0112).
+async function clickUntil(button: Locator, attribute: string, value: string) {
+  await expect(async () => {
+    if ((await button.getAttribute(attribute)) !== value) await button.click();
+    await expect(button).toHaveAttribute(attribute, value, { timeout: 1_000 });
+  }).toPass();
+}
+
+// Below 1280 px the header links sit behind the menu button (WP-0112); open it when it is there.
+async function headerLink(page: Page, name: string) {
+  const menu = page.getByRole("banner").getByRole("button", { name: "ເມນູ" });
+  await page.getByRole("banner").getByRole("link", { name: "ເຂົ້າສູ່ລະບົບ" }).or(menu).first().waitFor();
+  if (await menu.isVisible()) await clickUntil(menu, "aria-expanded", "true");
+  return page.getByRole("banner").getByRole("link", { name, exact: true });
+}
 
 test("signed-out header links to every public page, in Lao", async ({ page }) => {
   await page.goto("/");
   for (const [name, path, heading] of [["ໂຄງການ", "/projects", "ໂຄງການ"], ["ບໍລິການ", "/services", "ບໍລິການ"],
     ["ກ່ຽວກັບພວກເຮົາ", "/about", "ກ່ຽວກັບ BizProp+"], ["ຕິດຕໍ່ພວກເຮົາ", "/contact", "ຕິດຕໍ່ພວກເຮົາ"]] as const) {
-    await page.getByRole("banner").getByRole("link", { name, exact: true }).click();
+    await (await headerLink(page, name)).click();
     await expect(page).toHaveURL(new RegExp(`${path}$`));
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(heading);
-    await expect(page.getByRole("banner").getByRole("link", { name, exact: true })).toHaveAttribute("aria-current", "page");
+    await expect(await headerLink(page, name)).toHaveAttribute("aria-current", "page");
   }
+});
+
+test("the phone menu opens, closes on Escape and hands focus back (WP-0112)", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "the menu button exists below 1280 px only");
+  await page.goto("/services");
+  const menu = page.getByRole("banner").getByRole("button", { name: "ເມນູ" });
+  await expect(page.getByRole("banner").getByRole("link", { name: "ໂຄງການ", exact: true })).toBeHidden();
+  await clickUntil(menu, "aria-expanded", "true");
+  await expect(page.getByRole("banner").getByRole("link", { name: "ໂຄງການ", exact: true })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(menu).toHaveAttribute("aria-expanded", "false");
+  await expect(menu).toBeFocused();
+});
+
+test("the language switch shows the current language and sets the page language (WP-0112)", async ({ page }) => {
+  await page.goto("/");
+  const lao = page.getByRole("banner").getByRole("button", { name: "ລາວ" });
+  const en = page.getByRole("banner").getByRole("button", { name: "English" });
+  await expect(lao).toHaveAttribute("aria-pressed", "true");
+  await clickUntil(en, "aria-pressed", "true");
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await expect(page.getByRole("banner").getByRole("button", { name: "Menu" }).or(page.getByRole("banner").getByRole("link", { name: "Sign in" })).first()).toBeVisible();
 });
 
 test("projects are labelled examples", async ({ page }) => {

@@ -8,12 +8,18 @@ import { useEffect, useState } from "react";
 import { bff } from "./bff";
 
 /** Header link to the inbox with the unread count; refreshed on every navigation (no polling loop). */
-export function NotificationsBell({ lang, className, current }: { lang: Lang; className: string; current?: "page" }) {
+export function NotificationsBell({ lang, className, current, onUnread }: {
+  lang: Lang; className: string; current?: "page"; onUnread?: (n: number) => void;
+}) {
   const pathname = usePathname();
   const [unread, setUnread] = useState(0);
   useEffect(() => {
-    void bff<NotificationInbox>("notifications").then((r) => setUnread(r.ok ? r.data.unread : 0));
-  }, [pathname]);
+    void bff<NotificationInbox>("notifications").then((r) => {
+      const n = r.ok ? r.data.unread : 0;
+      setUnread(n);
+      onUnread?.(n); // the phone menu button repeats the count while the menu is closed (WP-0112)
+    });
+  }, [pathname, onUnread]);
   return (
     <a href="/notifications" data-testid="notifications-link" aria-current={current} className={className}>
       {t(lang, "navNotifications")}

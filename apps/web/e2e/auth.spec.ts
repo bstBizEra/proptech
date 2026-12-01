@@ -36,10 +36,10 @@ test("verified user signs in via Keycloak (PKCE), sees ACTIVE account, changes l
   expect(await page.evaluate(() => document.cookie)).not.toContain("pt_");
 
   // Authenticated write through the BFF (same-origin), audited server-side.
-  await page.getByRole("button", { name: "English" }).click();
-  await expect(page.getByRole("button", { name: "English" })).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("main").getByRole("button", { name: "English" }).click();
+  await expect(page.getByRole("main").getByRole("button", { name: "English" })).toHaveAttribute("aria-pressed", "true");
   await page.reload();
-  await expect(page.getByRole("button", { name: "English" })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("main").getByRole("button", { name: "English" })).toHaveAttribute("aria-pressed", "true");
 
   await page.getByRole("button", { name: "ອອກຈາກລະບົບ" }).click();
   await page.waitForURL("http://localhost:3000/");

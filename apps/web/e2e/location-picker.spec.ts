@@ -62,7 +62,7 @@ test("cascading selection in Lao, then confirm without village data", async ({ p
 test("map pick suggests, user accepts, then confirms", async ({ page }) => {
   const traced = recordReferenceTraffic(page);
   await page.goto("/locate");
-  await page.getByRole("button", { name: "Switch language" }).click();
+  await page.getByRole("banner").getByRole("button", { name: "English" }).click();
   await mapReady(page);
   await clickMapAt(page, 17.9757, 102.6331);
   const suggestion = page.getByTestId("suggestion");
