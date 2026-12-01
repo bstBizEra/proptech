@@ -36,7 +36,7 @@ dependencies:
 - ref: 'WP-0113 (PT-03 object-stream check and its security-review fixes, merged 7ebf352), whose content.py this Work Package changes'
   status: MET
 - ref: 'Operator decision on the stream-boundary option, and on any new PDF parsing dependency, recorded in evidence_obligations before that part is implemented'
-  status: PENDING
+  status: MET
 budget:
   timebox: one round
   retry_limit: 2
@@ -53,6 +53,7 @@ evidence_obligations:
 - The stream-boundary option chosen and the reason, and the dependency decision, each with the operator's answer quoted
 - Test names and the CI run ids (ci.yml and sbom.yml) on the pushed revision
 - Worst-case timing on a 10 MiB input after the change
+- "Decision 2026-12-02, operator: 'Use option (a)'. Stream boundaries come from each stream's direct integer /Length when it lands on \"endstream\" (after optional end-of-line); a stream whose /Length is missing, indirect or does not land on \"endstream\" is not masked, so its bytes are still scanned (fail closed). No new parsing dependency (option b rejected), so sbom.yml is unaffected. Implementation still needs status IN_PROGRESS or the operator's word."
 rollback: git revert of the WP-0119 commits restores the current behaviour (more false refusals, no loss of protection)
 completion_conditions:
 - The pull request carrying the fix and its tests is merged by the operator, with CI green on the merge commit
