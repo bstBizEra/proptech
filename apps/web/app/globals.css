@@ -112,7 +112,7 @@ button:disabled, [aria-disabled="true"] { cursor: not-allowed; }
 /* Cards that lead somewhere lift a little under a fine pointer. */
 @media (hover: hover) and (pointer: fine) {
   .pt-lift { transition: transform 220ms var(--pt-ease-out), box-shadow 220ms var(--pt-ease-out), border-color 150ms ease; }
-  .pt-lift:hover { transform: translateY(-3px); box-shadow: 0 10px 24px -14px rgb(11 61 145 / 0.35); border-color: var(--pt-control); }
+  .pt-lift:hover { transform: translateY(-3px); box-shadow: 0 10px 24px -14px rgb(16 53 47 / 0.35); border-color: var(--pt-control); }
 }
 @media (prefers-reduced-motion: reduce) { .pt-lift:hover { transform: none; } }
 
