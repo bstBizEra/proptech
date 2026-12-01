@@ -77,11 +77,11 @@ test("a visitor sends a message with consent; an admin reads it and marks it han
   await expect(page.getByLabel("ຊື່ຂອງທ່ານ")).toHaveValue("");
 
   const admin = await (await browser.newContext()).newPage();
-  await admin.goto("/auth/login?returnTo=%2Fadmin");
+  await admin.goto("/auth/login?returnTo=%2Fadmin%2Fplatform");
   await admin.locator("#username").fill("admin.test");
   await admin.locator("#password").fill(PASSWORD!);
   await admin.locator("#kc-login").click();
-  await admin.waitForURL("http://localhost:3000/admin");
+  await admin.waitForURL("http://localhost:3000/admin/platform");
   const item = admin.getByTestId("contact-item").filter({ hasText: tag });
   await expect(item).toContainText(`${tag.toLowerCase()}@example.test`);
   await item.getByRole("button", { name: "ໝາຍວ່າຕອບແລ້ວ" }).click();
