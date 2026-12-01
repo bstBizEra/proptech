@@ -457,7 +457,7 @@ export function HeroTerrain() {
     const frame = (t: number) => {
       if (!world) return;
       const dark = darkQ.matches; const pal = dark ? DARK : LIGHT;
-      const bg = getComputedStyle(document.documentElement).getPropertyValue("--pt-bg").trim() || "#F4F6F8";
+      const bg = getComputedStyle(document.documentElement).getPropertyValue("--pt-bg").trim() || "#F4F7F6";
       if (!placed && world.rich && t >= 6.4) placed = place(world, ctx, fontsReady);
       draw(ctx, layer, world, t, dpr, pal, bg, placed);
     };

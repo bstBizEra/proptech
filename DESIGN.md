@@ -2,29 +2,31 @@
 name: BizProp+
 description: Real assets, real opportunities, a brighter tomorrow. Property records and valuation in the Lao PDR (formerly PropTech by BST).
 colors:
-  biz-blue: "#0b3d91"
-  biz-blue-deep: "#082f70"
-  biz-blue-wash: "#e6edf8"
-  prop-green: "#1b8f5a"
-  prop-green-ink: "#146c44"
-  biz-gold: "#d4af37"
-  stone: "#f4f6f8"
+  deep-green: "#10352f"
+  teal-green: "#0b6259"
+  teal-deep: "#134942"
+  teal-wash: "#e4f2ec"
+  mint: "#91e1c3"
+  mint-wash: "#d8ebe4"
+  green: "#1b8f5a"
+  green-ink: "#125c3a"
+  gold: "#d4af37"
+  grey-ground: "#f4f7f6"
   white: "#ffffff"
-  slate-ink: "#1f2a36"
-  slate: "#2e3a46"
-  muted: "#56636f"
-  hairline: "#dde3ea"
-  control-edge: "#8a96a3"
-  warn-wash: "#fff4dc"
-  ok-wash: "#e5f3eb"
-  night: "#0d1520"
-  night-surface: "#152030"
-  night-ink: "#e7ecf2"
-  night-muted: "#a3b0be"
-  night-hairline: "#273446"
-  night-control-edge: "#5c6b7c"
-  night-blue: "#8eb1ee"
-  night-blue-ink: "#0a1730"
+  ink: "#182d32"
+  grey: "#4e6267"
+  hairline: "#d8e4e0"
+  control-edge: "#829690"
+  warn-wash: "#fff0d2"
+  ok-wash: "#e3f3eb"
+  night: "#0c1a17"
+  night-surface: "#132521"
+  night-ink: "#e6efec"
+  night-muted: "#a2b5af"
+  night-hairline: "#24403a"
+  night-control-edge: "#5d7a72"
+  night-teal: "#6fd3c6"
+  night-teal-ink: "#062621"
   night-green-ink: "#7fd6aa"
 typography:
   headline:
@@ -71,31 +73,31 @@ spacing:
   xl: "24px"
 components:
   button-primary:
-    backgroundColor: "{colors.biz-blue}"
+    backgroundColor: "{colors.teal-green}"
     textColor: "{colors.white}"
     typography: "{typography.label}"
     rounded: "{rounded.md}"
     padding: "6px 12px"
   button-primary-hover:
-    backgroundColor: "{colors.biz-blue-deep}"
+    backgroundColor: "{colors.teal-deep}"
   button-secondary:
     backgroundColor: "{colors.white}"
-    textColor: "{colors.slate-ink}"
+    textColor: "{colors.ink}"
     rounded: "{rounded.md}"
     padding: "6px 12px"
   button-secondary-hover:
-    backgroundColor: "{colors.biz-blue-wash}"
+    backgroundColor: "{colors.teal-wash}"
   nav-tab:
-    textColor: "{colors.muted}"
+    textColor: "{colors.grey}"
     typography: "{typography.label}"
     rounded: "{rounded.md}"
     padding: "6px 12px"
   nav-tab-current:
-    backgroundColor: "{colors.biz-blue-wash}"
-    textColor: "{colors.biz-blue}"
+    backgroundColor: "{colors.teal-wash}"
+    textColor: "{colors.teal-green}"
   input:
     backgroundColor: "{colors.white}"
-    textColor: "{colors.slate-ink}"
+    textColor: "{colors.ink}"
     rounded: "{rounded.md}"
     padding: "8px 12px"
   card:
@@ -111,7 +113,7 @@ components:
     rounded: "{rounded.md}"
     padding: "12px"
   badge-count:
-    backgroundColor: "{colors.biz-blue}"
+    backgroundColor: "{colors.teal-green}"
     textColor: "{colors.white}"
     rounded: "{rounded.full}"
     padding: "2px 8px"
@@ -121,7 +123,7 @@ components:
 
 Source of truth for the web app is `apps/web/app/globals.css` (the `--pt-*` custom properties); the
 brand kit lives outside the repository at `D:\Works\BizProp+\Brandkits`. Introduced by WP-0048,
-documented by WP-0049.
+documented by WP-0049; palette replaced by WP-0115.
 
 ## Overview
 
@@ -131,49 +133,56 @@ A clear title is land whose ownership nobody disputes. BizProp+ should feel the 
 legible at a glance, with nothing that makes a landowner, a valuer or a bank officer wonder whether
 the record is right. The interface is an instrument for registering assets, linking parties and
 reading valuations, so it stays quiet and exact; the brand shows in precise details (the B+ mark,
-the blue of trust, the green of a good outcome, one gold plus) rather than in decoration.
+the teal of action, the green of a good outcome, one gold plus) rather than in decoration.
 
 Lao comes first. Every screen is written and laid out for Lao script, whose stacked vowels and tone
 marks need generous line height, and then for English. Screens are dense enough for desk work and
 still usable on a phone in the field.
 
 **Key Characteristics:**
-- Flat, bordered surfaces on a Stone ground; no glass, no gradients on text, no decorative shadows.
-- BizBlue carries every action and the current place; PropGreen marks success and selection; BizGold is decoration only.
+- Flat, bordered surfaces on a Grey Ground; no glass, no gradients on text, no decorative shadows.
+- Teal Green carries every action and the current place; Green marks success and selection; Gold is decoration only.
 - Montserrat for Latin, Noto Sans Lao for Lao, both shipped with the app.
 - One focus ring, one press response, hover only where a pointer can hover.
 
 ## Colors
 
-A deep institutional blue and a growth green on cool neutral greys, with one warm gold accent.
+Deep green, teal green and mint on white and cool greys, with one warm gold accent (WP-0115,
+operator decision 2026-12-01, taken from the BizProp+ Products workspace; it replaces the WP-0048
+Teal Green palette across web and mobile).
 
 ### Primary
-- **BizBlue** (#0b3d91): primary buttons, links, the current navigation tab, focus rings, the unread badge, text selection. 10:1 with white text. Hover deepens to **BizBlue Deep** (#082f70); quiet controls hover to **Blue Wash** (#e6edf8).
+- **Teal Green** (#0b6259): primary buttons, links, the current navigation tab, focus rings, the unread badge, text selection. 7.2:1 with white text (6.7:1 on Grey Ground). Hover deepens to **Teal Deep** (#134942, 10.2:1 with white); quiet controls hover to **Teal Wash** (#e4f2ec, Teal Green on it 6.3:1).
+- **Deep Green** (#10352f): the workspace shell (top bar, sidebar ink) when the staff shell lands; 13.4:1 on white.
+- **Mint** (#91e1c3): accent on Deep Green only (8.8:1), for the wordmark and the current shell item; **Mint Wash** (#d8ebe4) sits behind Deep Green text (10.8:1).
 
 ### Secondary
-- **PropGreen** (#1b8f5a): fills, icons and map selection only (4.1:1 on white, enough for graphics, not for body text). Success text uses **Green Ink** (#146c44, 6.5:1); success panels use **OK Wash** (#e5f3eb).
+- **Green** (#1b8f5a): fills, icons and map selection only (4.1:1 on white, enough for graphics, not for body text). Success text uses **Green Ink** (#125c3a, 7.0:1 on OK Wash); success panels use **OK Wash** (#e3f3eb).
 
 ### Tertiary
-- **BizGold** (#d4af37): the + of the wordmark and other purely decorative marks. 2.1:1 on white: never text, never a control edge, never the only carrier of meaning.
+- **Gold** (#d4af37): the + of the wordmark and other purely decorative marks. 2.1:1 on white: never text on a light ground, never a control edge, never the only carrier of meaning. On Deep Green it reaches 6.4:1.
 
 ### Neutral
-- **Stone** (#f4f6f8): page background.
+- **Grey Ground** (#f4f7f6): page background.
 - **White** (#ffffff): cards, inputs, header.
-- **Slate Ink** (#1f2a36): body text (14.6:1 on white). The kit's **Slate** (#2e3a46) appears in the mark.
-- **Muted** (#56636f): secondary text, hints, inactive tabs (6.2:1 on white, 5.7:1 on Stone).
-- **Hairline** (#dde3ea): card edges and dividers (decorative).
-- **Control Edge** (#8a96a3): input and select borders, 3:1 on white as WCAG 1.4.11 requires.
-- **Warn Wash** (#fff4dc): warnings and errors background, always with text that names the problem.
+- **Ink** (#182d32): body text (14.4:1 on white).
+- **Grey** (#4e6267): secondary text, hints, inactive tabs (6.4:1 on white, 6.0:1 on Grey Ground).
+- **Hairline** (#d8e4e0): card edges and dividers (decorative).
+- **Control Edge** (#829690): input and select borders, 3.1:1 on white as WCAG 1.4.11 requires.
+- **Warn Wash** (#fff0d2): warnings and errors background, always with text that names the problem (Amber Ink #704900 on it is 7.1:1).
 
 ### Dark mode
-Follows `prefers-color-scheme`. Night (#0d1520) ground, Night Surface (#152030) cards, Night Ink (#e7ecf2) text, Night Muted (#a3b0be), Night Hairline (#273446), Night Control Edge (#5c6b7c). BizBlue lightens to Night Blue (#8eb1ee) with Night Blue Ink (#0a1730) text on filled buttons; success text is #7fd6aa. The mark sits on a white tile.
+Follows `prefers-color-scheme`. Night (#0c1a17) ground, Night Surface (#132521) cards, Night Ink (#e6efec, 13.6:1) text, Night Muted (#a2b5af, 7.4:1), Night Hairline (#24403a), Night Control Edge (#5d7a72, 3.4:1). Teal Green lightens to Night Teal (#6fd3c6, 9.0:1) with Night Teal Ink (#062621) on filled buttons; it stays bluer than success text (#7fd6aa) so action and outcome never read alike. The mark sits on a white tile. The mobile app has no dark mode yet.
+
+### The mark
+The B+ mark and the app icon keep the brand kit's own artwork until the kit is redrawn in the new palette (open item; the kit lives outside the repository).
 
 ### Named Rules
-**The One Blue Rule.** Only BizBlue means "you can act here" or "you are here". Never colour static text or decoration BizBlue.
+**The One Teal Rule.** Only Teal Green means "you can act here" or "you are here". Never colour static text or decoration Teal Green, and never use it for success: success is Green Ink with a text label.
 
-**The Gold Is Jewellery Rule.** BizGold decorates; it never informs. If removing the gold would lose information, the design is wrong.
+**The Gold Is Jewellery Rule.** Gold decorates; it never informs. If removing the gold would lose information, the design is wrong.
 
-**The Token-Only Rule.** Components use the `--pt-*` properties, never raw hex. The map (WebGL) is the one exception and uses the same values.
+**The Token-Only Rule.** Components use the `--pt-*` properties, never raw hex. The map (WebGL) and the mobile app's `colors` are the exceptions and use the same values.
 
 ## Typography
 
@@ -202,7 +211,7 @@ The header is one row from 1280px (mark, tabs, sign out, language switch); that 
 
 ## Elevation & Depth
 
-Flat. Depth comes from tonal layering (white surfaces on the Stone ground, Night Surface on Night) and 1px Hairline borders, never from shadows. Map controls keep MapLibre's own small shadow.
+Flat. Depth comes from tonal layering (white surfaces on the Grey Ground, Night Surface on Night) and 1px Hairline borders, never from shadows. Map controls keep MapLibre's own small shadow.
 
 ### Named Rules
 **The Flat Record Rule.** A record is a sheet of paper, not a floating object: no box shadows on cards, panels or buttons.
@@ -213,11 +222,11 @@ Small, consistent radii: 6px (`rounded-md`) on buttons, inputs, tabs and notices
 
 ## Components
 
-**Buttons: firm and quiet.** Primary is BizBlue fill with white label (semibold), 6×12px padding, 6px radius; hover BizBlue Deep. Secondary is a white button with a Hairline border; hover Blue Wash. Disabled buttons drop to 40% opacity with a not-allowed cursor and stay in place. Every button scales to 0.97 on press over 160ms (`cubic-bezier(0.23, 1, 0.32, 1)`); colours change over 150ms.
+**Buttons: firm and quiet.** Primary is Teal Green fill with white label (semibold), 6×12px padding, 6px radius; hover Teal Deep. Secondary is a white button with a Hairline border; hover Teal Wash. Disabled buttons drop to 40% opacity with a not-allowed cursor and stay in place. Every button scales to 0.97 on press over 160ms (`cubic-bezier(0.23, 1, 0.32, 1)`); colours change over 150ms.
 
-**Navigation tabs.** Muted label on no fill; the current page has Blue Wash fill, BizBlue semibold text and `aria-current="page"`. The notification tab carries a BizBlue count pill, repeated on the closed Menu button. The links are rendered once and restyled by breakpoint, never duplicated, so test ids and landmarks stay unique.
+**Navigation tabs.** Muted label on no fill; the current page has Teal Wash fill, Teal Green semibold text and `aria-current="page"`. The notification tab carries a Teal Green count pill, repeated on the closed Menu button. The links are rendered once and restyled by breakpoint, never duplicated, so test ids and landmarks stay unique.
 
-**Language switch.** A labelled group of two buttons, each language named in its own script (ລາວ, EN read as "English"); the current one is filled BizBlue and `aria-pressed`. It also sets `<html lang>`.
+**Language switch.** A labelled group of two buttons, each language named in its own script (ລາວ, EN read as "English"); the current one is filled Teal Green and `aria-pressed`. It also sets `<html lang>`.
 
 **Skip link.** First focusable element in the header; jumps to `#content`, which takes focus.
 
@@ -227,9 +236,9 @@ Small, consistent radii: 6px (`rounded-md`) on buttons, inputs, tabs and notices
 
 **Cards.** White surface, Hairline border, 8px radius, 16px padding. Never nested.
 
-**Focus.** One ring for every control: 2px BizBlue outline, 2px offset, keyboard only (`:focus-visible`).
+**Focus.** One ring for every control: 2px Teal Green outline, 2px offset, keyboard only (`:focus-visible`).
 
-**Map.** BizBlue boundaries, Blue Wash for the chosen province, PropGreen line and pin (with white stroke) for the chosen district and point.
+**Map.** Teal Green boundaries, Teal Wash for the chosen province, Green line and pin (with white stroke) for the chosen district and point.
 
 ## Do's and Don'ts
 
@@ -240,4 +249,4 @@ Small, consistent radii: 6px (`rounded-md`) on buttons, inputs, tabs and notices
 - **Don't** animate keyboard actions, page changes or anything used dozens of times a day beyond the press response.
 - **Don't** use the 1.9 MB horizontal or vertical logo SVGs from the kit (they embed a raster); use the B+ mark (`/brand/bizprop-mark.svg`) with the Montserrat Bold wordmark.
 - **Don't** use emoji or Unicode symbols as icons, gradient text, glassmorphism, or eyebrow labels above headings.
-- **Don't** put information in BizGold or rely on colour alone; pair colour with text or an icon.
+- **Don't** put information in Gold or rely on colour alone; pair colour with text or an icon.

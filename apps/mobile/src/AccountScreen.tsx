@@ -83,15 +83,15 @@ export function AccountScreen({ signedInExtras }: { signedInExtras?: (lang: Lang
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: "#f4f6f8", padding: 16, gap: 12 },
+  screen: { flex: 1, backgroundColor: "#f4f7f6", padding: 16, gap: 12 },
   title: { fontSize: 22, fontWeight: "600", lineHeight: 34 },
-  card: { backgroundColor: "#ffffff", borderRadius: 8, borderWidth: 1, borderColor: "#dde3ea", padding: 16, gap: 8 },
+  card: { backgroundColor: "#ffffff", borderRadius: 8, borderWidth: 1, borderColor: "#d8e4e0", padding: 16, gap: 8 },
   label: { fontWeight: "600", lineHeight: 24 },
   row: { flexDirection: "row", gap: 8 },
-  chip: { borderWidth: 1, borderColor: "#dde3ea", borderRadius: 6, paddingVertical: 8, paddingHorizontal: 14 },
-  chipOn: { backgroundColor: "#0b3d91", borderColor: "#0b3d91" },
-  primary: { backgroundColor: "#0b3d91", borderRadius: 6, paddingVertical: 12, alignItems: "center" },
+  chip: { borderWidth: 1, borderColor: "#d8e4e0", borderRadius: 6, paddingVertical: 8, paddingHorizontal: 14 },
+  chipOn: { backgroundColor: "#0b6259", borderColor: "#0b6259" },
+  primary: { backgroundColor: "#0b6259", borderRadius: 6, paddingVertical: 12, alignItems: "center" },
   primaryText: { color: "#ffffff", fontWeight: "600" },
-  secondary: { borderWidth: 1, borderColor: "#0b3d91", borderRadius: 6, paddingVertical: 12, alignItems: "center", marginTop: 8 },
-  warn: { backgroundColor: "#fff4dc", padding: 8, borderRadius: 6, lineHeight: 22 },
+  secondary: { borderWidth: 1, borderColor: "#0b6259", borderRadius: 6, paddingVertical: 12, alignItems: "center", marginTop: 8 },
+  warn: { backgroundColor: "#fff0d2", padding: 8, borderRadius: 6, lineHeight: 22 },
 });

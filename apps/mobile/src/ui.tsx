@@ -6,8 +6,8 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Pressable, StyleSheet, TextInput, View, type TextInputProps } from "react-native";
 import { LAO_REGULAR, Text } from "./BrandText";
 
-/** BizProp+ palette (DESIGN.md): BizBlue, hairline, muted, input edge at 3:1, washes, Stone ground. */
-export const colors = { brand: "#0b3d91", line: "#dde3ea", control: "#8a96a3", muted: "#56636f", warn: "#fff4dc", ok: "#e5f3eb", bg: "#f4f6f8" };
+/** BizProp+ palette (DESIGN.md): Teal Green, hairline, muted, input edge at 3:1, washes, Stone ground. */
+export const colors = { brand: "#0b6259", line: "#d8e4e0", control: "#829690", muted: "#4e6267", warn: "#fff0d2", ok: "#e3f3eb", bg: "#f4f7f6" };
 
 /** Press feedback, as on the web: a slight scale-down while the finger is down. */
 const pressed = { transform: [{ scale: 0.97 }] };
