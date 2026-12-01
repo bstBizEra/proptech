@@ -431,7 +431,9 @@ export function HeroTerrain() {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const cv = ref.current, host = cv?.parentElement; if (!cv || !host) return;
-    const ctx = cv.getContext("2d")!; const layerCv = document.createElement("canvas"); const layer = layerCv.getContext("2d")!;
+    // CPU-backed: under an emulated GPU (CI's SwiftShader) a GPU-backed raster of this canvas stalls frames for ~1 s.
+    const ctx = cv.getContext("2d", { willReadFrequently: true })!;
+    const layerCv = document.createElement("canvas"); const layer = layerCv.getContext("2d", { willReadFrequently: true })!;
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const darkQ = matchMedia("(prefers-color-scheme: dark)");
     let world: World | null = null, placed: ReturnType<typeof place> | null = null, raf = 0, start = 0, lastT = reduce ? DUR : 0, dpr = 1;

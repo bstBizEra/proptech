@@ -16,6 +16,7 @@ scope:
 requirements: []
 risks:
 - 'FINDING (CI probe rounds 1-3: run 46520958493 attempt 2, run 46573240464, and the 807e9ad run): the sign-in click took about 135 ms with or without the sign-in background. On the home page the signed-in header was late because the page stopped producing frames, not because script ran: long tasks after /bff/me stayed under 255 ms, and in one run the account link was in the DOM at 648 ms while Playwright saw it at 5.5 s. With reduced motion 6 of 20 runs took over 1.5 s; with the hero collapsed, none did where /bff/me was fast. Locally the frame gap starts right after a hero redraw: the hero allocated its canvas and drew a full frame twice at the same size (mount, then the ResizeObserver first callback) and again when its label font arrived. A full frame is slow to rasterise under CI''s emulated GPU (SwiftShader). The fix draws a still hero once, after its font, and redraws only on a real size or colour-scheme change.'
+- 'FINDING (local, SwiftShader, 1280x776, 6 loads each; measured by the BPP-ADMISSION-001 session): longest frame gap with the shipped hero median 903 ms, no hero 159 ms, 2D canvases CPU-backed (willReadFrequently) 201 ms, no blur 937 ms, no mask 819 ms; with motion allowed the CPU-backed hero showed 65-125 frames in 11 s against 22-44. So the hero''s 2D contexts are also created CPU-backed, on the operator''s approval.'
 - 'RISK: the frame stall depends on the CI runner (round 3 had no slow run in any arm), so one green run is not proof; acceptance needs two consecutive green Web E2E runs plus the local measurement'
 - 'RISK: the home-page delay seen in CI did not reproduce on demand locally (3 slow runs in about 150), so the cause is decided from the CI probe, not from local runs alone'
 - 'RISK: the probe adds about 48 short sign-in runs to one Web E2E job; it logs timings and never fails on them'
@@ -41,7 +42,7 @@ acceptance_criteria:
 - The fix changes the code that causes the delay; the test's timeout and retries are unchanged
 - auth.spec.ts passes 10 times in a row locally against the real stack (API, web production build, Keycloak with the theme)
 - All CI jobs green on the pull request, with the probe removed, and Web E2E green on two consecutive runs of the final revision
-- With reduced motion, the home hero allocates its canvas and draws a full frame once per page load (measured locally with the probe before it was removed)
+- With reduced motion, the home hero allocates its canvas and draws a full frame once per page load (measured locally with the probe before it was removed), on CPU-backed 2D contexts
 evidence_obligations:
 - Failing CI log (run 46505275719) and the CI probe's timing lines
 - Local 10-run output before and after the fix
