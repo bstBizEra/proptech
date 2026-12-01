@@ -1,0 +1,57 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0109
+stage: 8
+objective: The API runs on a Starlette release that fixes CVE-2025-62727, CVE-2026-48818 and CVE-2026-54283, so the three apps/api/uv.lock entries of EXC-0002 can be removed from .github/trivyignore.yaml before they expire on 2027-01-15.
+outcome: apps/api/pyproject.toml and apps/api/uv.lock pin a FastAPI release that allows Starlette 1.3.1 or later, and a Starlette release of at least 1.3.1; the three starlette entries are gone from .github/trivyignore.yaml and EXC-0002 lists only what is left; the sbom.yml lockfile gate passes without them.
+problem: 'The first WP-0099 advisory scan (run 46574067265, 2026-12-01) found three HIGH advisories with a known fix in apps/api/uv.lock, all in starlette 0.47.3: CVE-2025-62727 (fixed in 0.49.1), CVE-2026-48818 (1.1.0), CVE-2026-54283 (1.3.1). Starlette cannot be raised on its own: fastapi 0.116.1 requires starlette<0.48.0. PyPI shows 0.133.0 (2026-02-24) as the first FastAPI release without that cap; 0.163.2 (2026-11-17) requires starlette>=0.46.0, pydantic>=2.9.0 and Python>=3.11, which this repository meets (pydantic 2.11.7, Python 3.13). 0.164.0 and later require starlette>=1.6.0 and are less than two weeks old on 2026-12-01. EXC-0002 (proposed in PR #73) accepts the three findings only until 2027-01-15, after which the gate fails every pull request.'
+scope:
+  in:
+  - apps/api/pyproject.toml and apps/api/uv.lock (fastapi and starlette versions; transitive updates only as the resolver requires)
+  - API code and tests only where the upgrade changes behaviour (each change named in the pull request)
+  - contracts/openapi/openapi.json if the generated document changes, with the client drift check
+  - .github/trivyignore.yaml and docs/governance/exceptions/EXC-0002.yaml (remove the three starlette entries)
+  - docs/adr/ADR-0003-backend-stack.md table row for FastAPI (version only)
+  - docs/governance/work-packages/WP-0109.yaml
+  out:
+  - Pydantic, SQLAlchemy, Alembic, uvicorn or psycopg upgrades not forced by the resolver
+  - database/uv.lock (it does not contain FastAPI or Starlette)
+  - The mobile decode-uri-component finding (WP-0110)
+  - Any change to the TF-001 stack choice (this is a "Minor" version change inside the frozen FastAPI line, TF-001 §18)
+requirements: []
+risks:
+- 'RISK: FastAPI is pre-1.0 and the jump is about 47 minor releases; behaviour changes in validation errors, response models, dependency injection or OpenAPI output could break clients; the OpenAPI drift check and the full API, database and E2E suites must pass, and every changed snapshot is explained'
+- 'RISK: Starlette 1.x changed APIs used by middleware (observability.RequestLog) and by tests (TestClient); failures there are fixed in the same Work Package, not suppressed'
+- 'RISK: a version newer than two weeks has had little exposure; choose the newest FastAPI and Starlette releases at least two weeks old on the day of the change'
+authority:
+  risk_class: R2
+  grant: 'Operator request 2026-12-01 in this session: open Work Packages to upgrade FastAPI/Starlette and the expo-router chain before EXC-0002 expires on 2027-01-15.'
+  protected_surfaces_touched: []
+roles:
+  proposer: Planning Agent (this runtime)
+  implementer: Implementation Agent (a later round)
+  reviewer: Operator, through the pull request (R2)
+  verifier: CI on the pushed revision (API, database, client drift and Web E2E jobs) and the sbom.yml lockfile gate without the starlette ignore entries
+  conflict_analysis: The implementer cannot accept its own upgrade; CI and the operator's review decide.
+dependencies:
+- ref: 'WP-0099 / PR #73 (sbom.yml gate and EXC-0002), so the result can be shown by the gate'
+  status: PENDING
+budget:
+  timebox: one round, finished before 2027-01-08 to leave a week before EXC-0002 expires
+  retry_limit: 2
+  circuit_breaker: If the upgrade needs code changes in more than five API modules, stop and report the list so the operator can choose an intermediate FastAPI release
+acceptance_criteria:
+- apps/api/uv.lock resolves starlette 1.3.1 or later and a fastapi release that allows it; both releases were published at least two weeks before the change
+- The three starlette CVE entries are removed from .github/trivyignore.yaml and EXC-0002, and the sbom.yml lockfile gate passes on the pushed revision
+- contracts/openapi/openapi.json is regenerated; any difference is listed and explained in the pull request
+- All CI jobs green on the pushed revision
+evidence_obligations:
+- Resolver output with the old and new fastapi and starlette versions
+- sbom.yml run id showing the apps/api/uv.lock gate passing without the starlette entries
+- CI run id on the pushed revision
+rollback: git revert of the WP-0109 commit restores fastapi 0.116.1, starlette 0.47.3 and the three ignore entries (which stop applying on 2027-01-15)
+completion_conditions:
+- The pull request carrying the upgrade is merged by the operator
+invalidation_conditions:
+- The operator renews or replaces EXC-0002 for the starlette advisories instead of upgrading
+- The operator changes the backend framework through TF-001 §18
+status: READY
