@@ -63,7 +63,9 @@ test("a claimant registers a company and cannot invite yet", async ({ page }) =>
 test("an admin verifies the claim with evidence", async ({ page }) => {
   await signIn(page, "admin.test");
   await page.getByTestId("admin-link").click();
-  await page.waitForURL("**/admin");
+  await page.waitForURL("**/admin");                                  // the dashboard (WP-0118)
+  await page.getByTestId("staff-nav").getByRole("link", { name: "ການກວດສອບບໍລິສັດ" }).click();
+  await page.waitForURL("**/admin/verification");
   const item = page.getByTestId("queue-mandates").locator("li", { hasText: REG });
   await expect(item).toContainText("ນາງ ນ້ອຍ ທົດສອບ");
   await expect(item).toContainText("ແຈ້ງດ້ວຍຕົນເອງ");                   // self-claimed, not invited
