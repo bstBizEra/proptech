@@ -57,16 +57,37 @@ Products workspace". It is a staff console, not a public page:
 
 ## 3. Selected direction
 
-**Recommendation: adopt the reference page's structure, keep the BizProp+ visual world.**
+**Decided by the operator (2026-12-01): the reference page's structure and its palette: green,
+teal green, mint, white, grey and gold.** This replaces the earlier recommendation to keep BizBlue.
 
 - **Structure from the reference:** application shell with a staff sidebar, a work-queue dashboard, a
   filterable register, a record view with the evidence beside the facts, and a review queue.
-- **Visual world stays DESIGN.md ("The Clear Title"):** BizBlue for action and "you are here",
-  PropGreen for success, BizGold as jewellery only, Stone ground, Montserrat + Noto Sans Lao,
-  flat records, token-only colour. The reference's teal palette is **not** adopted: WP-0112 already
-  rejected a teal direction because the brand kit is fixed, and two palettes would break the One Blue
-  Rule across public and staff pages. The back-office earns its own character through a second neutral
-  layer for the sidebar (operate.md), density, and tabular data, not a new hue.
+- **Palette (roles, contrast measured on white unless stated):**
+
+  | Role | Name | Value | Use | Contrast |
+  |---|---|---|---|---|
+  | Shell | Deep Green | `#10352f` | top bar, sidebar text, headings ink on mint | 13.4:1 |
+  | Action | Teal Green | `#0b6259` | primary buttons, links, focus ring, "you can act here" | 7.2:1 (6.7:1 on ground) |
+  | Action hover | Teal Deep | `#134942` | primary hover, white text | 10.2:1 |
+  | Current place | Mint | `#91e1c3` on Deep Green; Mint Wash `#d8ebe4` behind Deep Green text | wordmark accent, current sidebar item | 8.8:1 / 10.8:1 |
+  | Ground | Grey Ground | `#f4f7f6` | page background | — |
+  | Surface | White | `#ffffff` | panels, tables, inputs | — |
+  | Text | Ink | `#182d32` | body text | 14.4:1 |
+  | Secondary text | Grey | `#4e6267` | hints, captions, table meta | 6.4:1 (6.0:1 on ground) |
+  | Control edge | Grey Edge | `#829690` | input and select borders | 3.1:1 (WCAG 1.4.11) |
+  | Hairline | Grey Line | `#d8e4e0` | dividers, decorative only | — |
+  | Jewellery | Gold | `#d4af37` | the + of the mark, decorative only; text only on Deep Green | 2.1:1 on white (never text), 6.4:1 on Deep Green |
+  | Success | Green Ink on Green Wash | `#125c3a` on `#e3f3eb` | "verified", "active" tags | 7.0:1 |
+  | Warning | Amber Ink on Amber Wash | `#704900` on `#fff0d2` | "awaiting review" tags | 7.1:1 |
+
+- **Kept from DESIGN.md:** Montserrat + Noto Sans Lao, the Lao Room Rule, tabular numbers, flat
+  records, token-only colour, Gold Is Jewellery. The One Blue Rule becomes the **One Teal Rule**:
+  only Teal Green means "you can act here"; success is a separate green with a text label, never
+  teal, so action and outcome are not confused.
+- **Build consequence:** DESIGN.md and the `--pt-*` tokens in `apps/web/app/globals.css` change in
+  their own slice (plan S0) before any screen work. Dark-mode values are not in the reference and are
+  derived and contrast-checked in S0. This reverses the WP-0112 note that rejected a teal direction;
+  the operator's decision here supersedes it.
 - **ui-ux-pro-max output taken:** Minimalism / Swiss style, dense spacing (8–32 px), status colours
   carried with text, 150–250 ms state transitions only, table-to-cards below 768 px, bulk actions
   where safe, labelled map region with a text equivalent, sequential single-hue map ramps.
@@ -132,8 +153,10 @@ Products workspace". It is a staff console, not a public page:
   the Lao review package regenerated, BFF calls through `components/bff.ts`, WCAG 2.2 AA, dark mode via
   `prefers-color-scheme`, no new runtime dependency without a decision record.
 - **Decisions the operator must make before build (a builder must not invent these):**
-  1. **Palette:** keep BizProp+ BizBlue (recommended) or adopt the reference's teal for the staff
-     console (requires a DESIGN.md change and a brand-kit decision).
+  1. **Palette: DECIDED 2026-12-01** by the operator: green, teal green, mint, white, grey and gold
+     (see §3). Still open: does the public site and owner-facing app move to the same palette, or the
+     back-office only? They share `SiteHeader` and the `--pt-*` tokens, so back-office-only needs a
+     scoped theme.
   2. **Map on the dashboard:** ship it in the first slice, or defer until the aggregate endpoint
      exists (recommended: defer; the first slice is the queue home and the shell).
   3. **Sub-district level:** the reference marks sub-districts "(demo)". Ship province and district
