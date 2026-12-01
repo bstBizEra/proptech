@@ -6,6 +6,10 @@ them (also enforced by CHECKs). Any platform admin can revoke an active grant at
 access never waits for a second person. Only `valuation_officer` is grantable here: platform
 administrators are created in the identity provider only, so admins never create admins.
 
+WP-0102: a grant expires at most 12 months after its approval (valid_months, default 12). A lapsed grant gives no
+role and is shown as EXPIRED; proposing again marks it EXPIRED so the person can be re-approved. Grants approved
+before WP-0102 have no expiry until they are granted again.
+
 Admins name the person by their account reference (shown on the person's own account page); there
 is no search of people (privacy, as for invitations).
 """
@@ -13,7 +17,7 @@ is no search of people (privacy, as for invitations).
 from __future__ import annotations
 
 import uuid
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -29,13 +33,14 @@ from proptech_api.reference.db import get_connection
 router = APIRouter(prefix="/api/v1/admin", tags=["admin-staff"])
 
 StaffRole = Literal["valuation_officer"]
-GrantStatus = Literal["PROPOSED", "ACTIVE", "REJECTED", "REVOKED"]
+GrantStatus = Literal["PROPOSED", "ACTIVE", "REJECTED", "REVOKED", "EXPIRED"]
 
 
 class StaffGrantIn(Strict):
     account_id: uuid.UUID
     role: StaffRole = "valuation_officer"
     reason: str = Field(min_length=3, max_length=1000)
+    valid_months: int = Field(default=12, ge=1, le=12, description="How long the role lasts after approval (WP-0102)")
 
 
 class StaffGrantDecisionIn(Strict):
@@ -63,6 +68,8 @@ class StaffGrant(BaseModel):
     revoked_by_name_lo: str | None
     revoked_at: datetime | None
     revocation_reason: str | None
+    valid_months: int
+    expires_at: datetime | None
 
 
 SELECT = """
@@ -77,9 +84,17 @@ SELECT = """
 """
 
 
+def _out(row) -> StaffGrant:
+    """A lapsed ACTIVE grant is reported as EXPIRED: it no longer gives the role (identity/staff.py)."""
+    data = dict(row._mapping)
+    if data["status"] == "ACTIVE" and data["expires_at"] and data["expires_at"] <= datetime.now(timezone.utc):
+        data["status"] = "EXPIRED"
+    return StaffGrant(**data)
+
+
 def _grant(conn: Connection, c: Caller, grant_id: uuid.UUID) -> StaffGrant:
     row = conn.execute(text(SELECT + " WHERE g.id = :g"), {"g": grant_id, "me": c.account.id}).first()
-    return StaffGrant(**row._mapping)
+    return _out(row)
 
 
 def _locked(conn: Connection, grant_id: uuid.UUID):
@@ -94,10 +109,13 @@ def _locked(conn: Connection, grant_id: uuid.UUID):
 def list_grants(status: GrantStatus | None = None, c: Caller = Depends(caller),
                 conn: Connection = Depends(get_connection)) -> list[StaffGrant]:
     _require_admin(c)
-    where = " WHERE g.status = :s" if status else " WHERE g.status IN ('PROPOSED', 'ACTIVE')"
+    lapsed = "(g.status = 'ACTIVE' AND g.expires_at <= now())"
+    where = {None: " WHERE g.status IN ('PROPOSED', 'ACTIVE')",
+             "ACTIVE": f" WHERE g.status = 'ACTIVE' AND NOT coalesce({lapsed}, false)",
+             "EXPIRED": f" WHERE (g.status = 'EXPIRED' OR {lapsed})"}.get(status, " WHERE g.status = :s")
     rows = conn.execute(text(SELECT + where + " ORDER BY g.proposed_at DESC LIMIT 200"),
                         {"s": status, "me": c.account.id})
-    return [StaffGrant(**r._mapping) for r in rows]
+    return [_out(r) for r in rows]
 
 
 @router.post("/staff-roles", response_model=StaffGrant, status_code=201)
@@ -115,17 +133,27 @@ def propose(body: StaffGrantIn, c: Caller = Depends(caller), conn: Connection = 
             # A staff role goes to a known, verified person: an active account with a profile.
             raise HTTPException(status_code=422, detail={"code": "ACCOUNT_NOT_READY",
                                                          "detail": "the account must be active and have a profile"})
+        # WP-0102: a lapsed grant still counts as open until it is closed; close it so the person can be re-approved.
+        for lapsed_id in conn.execute(text("""UPDATE identity_projection.staff_role_grant SET status = 'EXPIRED'
+                                              WHERE account_id = :a AND role = :r AND status = 'ACTIVE'
+                                                AND expires_at <= clock_timestamp() RETURNING id"""),
+                                      {"a": body.account_id, "r": body.role}).scalars().all():
+            c.audit(conn, "STAFF_ROLE_EXPIRED", "staff_role_grant", lapsed_id,
+                    before={"status": "ACTIVE"}, after={"status": "EXPIRED"})
         try:
             with conn.begin_nested():
                 grant_id = conn.execute(text("""
-                    INSERT INTO identity_projection.staff_role_grant (account_id, role, proposed_by_account, proposal_reason)
-                    VALUES (:a, :r, :me, :why) RETURNING id
-                """), {"a": body.account_id, "r": body.role, "me": c.account.id, "why": body.reason}).scalar()
+                    INSERT INTO identity_projection.staff_role_grant
+                        (account_id, role, proposed_by_account, proposal_reason, valid_months)
+                    VALUES (:a, :r, :me, :why, :months) RETURNING id
+                """), {"a": body.account_id, "r": body.role, "me": c.account.id, "why": body.reason,
+                       "months": body.valid_months}).scalar()
         except IntegrityError:
             raise HTTPException(status_code=409, detail={"code": "GRANT_OPEN",
                                                          "detail": "this person already has this role or a pending proposal"}) from None
         c.audit(conn, "STAFF_ROLE_PROPOSED", "staff_role_grant", grant_id,
-                after={"account_id": str(body.account_id), "role": body.role}, reason=body.reason)
+                after={"account_id": str(body.account_id), "role": body.role, "valid_months": body.valid_months},
+                reason=body.reason)
     return _grant(conn, c, grant_id)
 
 
@@ -141,11 +169,17 @@ def decide(grant_id: uuid.UUID, body: StaffGrantDecisionIn, c: Caller = Depends(
         if row.status != "PROPOSED":
             raise HTTPException(status_code=409, detail={"code": "ALREADY_DECIDED", "detail": f"this grant is {row.status}"})
         status = "ACTIVE" if body.decision == "APPROVE" else "REJECTED"
-        conn.execute(text("""UPDATE identity_projection.staff_role_grant
-                             SET status = :s, decided_by_account = :me, decided_at = clock_timestamp(), decision_reason = :why
-                             WHERE id = :g"""), {"s": status, "me": c.account.id, "why": body.reason, "g": grant_id})
+        # WP-0102: an approval expires valid_months after this decision (one timestamp for both columns).
+        expires_at = conn.execute(text("""
+            WITH t AS (SELECT clock_timestamp() AS ts)
+            UPDATE identity_projection.staff_role_grant g
+            SET status = :s, decided_by_account = :me, decided_at = t.ts, decision_reason = :why,
+                expires_at = CASE WHEN :s = 'ACTIVE' THEN t.ts + make_interval(months => g.valid_months) END
+            FROM t WHERE g.id = :g RETURNING g.expires_at"""),
+            {"s": status, "me": c.account.id, "why": body.reason, "g": grant_id}).scalar()
         c.audit(conn, "STAFF_ROLE_APPROVED" if status == "ACTIVE" else "STAFF_ROLE_REJECTED", "staff_role_grant",
-                grant_id, before={"status": "PROPOSED"}, after={"status": status}, reason=body.reason)
+                grant_id, before={"status": "PROPOSED"},
+                after={"status": status, "expires_at": expires_at.isoformat() if expires_at else None}, reason=body.reason)
         if status == "ACTIVE":      # a rejected proposal is not notified: the person was never told of it (WP-0034)
             notify(conn, row.account_id, "STAFF_ROLE_DECIDED", "VERIFIED", grant_id)
     return _grant(conn, c, grant_id)

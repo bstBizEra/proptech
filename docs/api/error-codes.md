@@ -82,7 +82,7 @@ Recorded for follow-up, not fixed here.
 
 ### `ACCOUNT_NOT_READY`
 
-- Raised at: `apps/api/src/proptech_api/staff/router.py:116`
+- Raised at: `apps/api/src/proptech_api/staff/router.py:134`
 - Endpoints: `POST /api/v1/admin/staff-roles`
 
 ### `ACCOUNT_SUSPENDED`
@@ -97,7 +97,7 @@ Recorded for follow-up, not fixed here.
 
 ### `ALREADY_DECIDED`
 
-- Raised at: `apps/api/src/proptech_api/reference/admin.py:328`, `apps/api/src/proptech_api/staff/router.py:142`, `apps/api/src/proptech_api/valuation/review.py:250`
+- Raised at: `apps/api/src/proptech_api/reference/admin.py:328`, `apps/api/src/proptech_api/staff/router.py:170`, `apps/api/src/proptech_api/valuation/review.py:250`
 - Endpoints: `POST /api/v1/admin/reference/{level}/{unit_id}/verification`, `POST /api/v1/admin/staff-roles/{grant_id}/decision`, `POST /api/v1/admin/valuation-proposals/{proposal_id}/decision`
 
 ### `ALREADY_LINKED`
@@ -192,7 +192,7 @@ Recorded for follow-up, not fixed here.
 
 ### `GRANT_OPEN`
 
-- Raised at: `apps/api/src/proptech_api/staff/router.py:125`
+- Raised at: `apps/api/src/proptech_api/staff/router.py:152`
 - Endpoints: `POST /api/v1/admin/staff-roles`
 
 ### `IDEMPOTENCY_KEY_IN_USE`
@@ -232,7 +232,7 @@ Recorded for follow-up, not fixed here.
 
 ### `MAKER_CHECKER`
 
-- Raised at: `apps/api/src/proptech_api/reference/admin.py:323`, `apps/api/src/proptech_api/staff/router.py:139`, `apps/api/src/proptech_api/valuation/market.py:235`, `apps/api/src/proptech_api/valuation/review.py:252`
+- Raised at: `apps/api/src/proptech_api/reference/admin.py:323`, `apps/api/src/proptech_api/staff/router.py:167`, `apps/api/src/proptech_api/valuation/market.py:235`, `apps/api/src/proptech_api/valuation/review.py:252`
 - Endpoints: `POST /api/v1/admin/price-observations/{observation_id}/decision`, `POST /api/v1/admin/reference/{level}/{unit_id}/verification`, `POST /api/v1/admin/staff-roles/{grant_id}/decision`, `POST /api/v1/admin/valuation-proposals/{proposal_id}/decision`
 
 ### `MALWARE_DETECTED`
@@ -252,7 +252,7 @@ Recorded for follow-up, not fixed here.
 
 ### `NOT_ACTIVE`
 
-- Raised at: `apps/api/src/proptech_api/staff/router.py:161`
+- Raised at: `apps/api/src/proptech_api/staff/router.py:195`
 - Endpoints: `POST /api/v1/admin/staff-roles/{grant_id}/revoke`
 
 ### `NOT_ELIGIBLE`
@@ -312,7 +312,7 @@ Recorded for follow-up, not fixed here.
 
 ### `SELF_GRANT`
 
-- Raised at: `apps/api/src/proptech_api/staff/router.py:107`
+- Raised at: `apps/api/src/proptech_api/staff/router.py:125`
 - Endpoints: `POST /api/v1/admin/staff-roles`
 
 ### `SERVICE_BUSY`
@@ -446,8 +446,8 @@ These send a `detail` string, so `errorKey` falls back to the status or to text 
 - `apps/api/src/proptech_api/shared_kernel/addresses.py:23 (422)`
 - `apps/api/src/proptech_api/shared_kernel/addresses.py:27 (422)`
 - `apps/api/src/proptech_api/shared_kernel/addresses.py:47 (422)`
-- `apps/api/src/proptech_api/staff/router.py:113 (404)`
-- `apps/api/src/proptech_api/staff/router.py:89 (404)`
+- `apps/api/src/proptech_api/staff/router.py:104 (404)`
+- `apps/api/src/proptech_api/staff/router.py:131 (404)`
 - `apps/api/src/proptech_api/valuation/market.py:199 (429)`
 - `apps/api/src/proptech_api/valuation/market.py:203 (422)`
 - `apps/api/src/proptech_api/valuation/market.py:205 (422)`

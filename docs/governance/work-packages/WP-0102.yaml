@@ -1,0 +1,61 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0102
+stage: 8
+objective: A valuation officer grant expires at most 12 months after it is approved, and an expired grant no longer gives the role, so every officer is re-approved by two platform administrators at least once a year.
+outcome: 'Migration 0025 adds valid_months (1 to 12, default 12) and expires_at to identity_projection.staff_role_grant, and a status EXPIRED. The database refuses an approval without an expiry or with one later than valid_months after the decision, and allows ACTIVE to EXPIRED only after the expiry has passed. Effective roles ignore a lapsed grant. Proposing again for the same person first marks their lapsed grant EXPIRED (audited), so re-approval works. The API takes an optional valid_months, returns expires_at, and reports a lapsed grant as EXPIRED; the admin page shows the date. Active grants approved before this change keep no expiry until they are granted again.'
+problem: 'Operator decision 2026-12-01 in session: mandatory expiry, at most 12 months. The BPP-BE-001 security row S19 names "expired grant: denied"; WP-0093 found that staff grants (migration 0013) have no expiry, so they lasted until a platform administrator revoked them.'
+scope:
+  in:
+  - database/migrations/versions/0025_staff_grant_expiry.py
+  - apps/api/src/proptech_api/identity/staff.py (effective roles) and staff/router.py (valid_months, expires_at, EXPIRED)
+  - apps/api/tests/test_staff_grants_db.py (new expiry tests; the database-rule test now approves with an expiry)
+  - apps/web/components/AdminStaffRoles.tsx (show the date) and packages/i18n (one label, en and lo)
+  - Regenerated contracts/openapi/openapi.json, packages/api-client/src/schema.d.ts, docs/api/error-codes.md, docs/database/data-dictionary.md, docs/l10n/lao-review
+  - docs/backlog/BPP-BE-001-gap-analysis.md (S19 row updated)
+  - docs/governance/work-packages/WP-0102.yaml
+  out:
+  - Expiring active grants approved before this change (they keep no expiry until granted again)
+  - Renewal before expiry (one open grant per person and role still applies; the role lapses until the new grant is approved)
+  - Reminders before expiry, and a worker job that marks lapsed grants EXPIRED (the status is reported as EXPIRED at read time)
+  - A months selector in the web form (valid_months defaults to 12)
+requirements: []
+risks:
+- 'RISK: an officer loses the role on the expiry date until a new grant is proposed and approved; acceptable for the pilot, reminders are a follow-up'
+- 'RISK: migration 0025 follows WP-0098''s 0024 (PR #59, merged as 4c46996)'
+- 'RISK: the Lao label is the implementer''s draft and enters the Lao review package'
+authority:
+  risk_class: R3
+  grant: 'Operator decision 2026-12-01 in session: mandatory expiry of staff role grants, at most 12 months.'
+  protected_surfaces_touched:
+  - authorization (effective staff roles)
+  - database schema and its grant-transition trigger
+roles:
+  proposer: Planning Agent (this runtime)
+  implementer: Implementation Agent (this runtime)
+  reviewer: Operator, through the pull request
+  verifier: CI on the pushed revision (database job, migration round-trip, contract drift, clients)
+  conflict_analysis: Changes who holds a staff role over time; the operator decided the policy and reviews the pull request, CI is the independent mechanical check.
+dependencies:
+- ref: 'WP-0098 job queue (PR #59), for migration order only'
+  status: MET
+budget:
+  timebox: one round
+  retry_limit: 2
+  circuit_breaker: If CI fails twice on the same cause, stop and report
+acceptance_criteria:
+- An approval sets expires_at to valid_months after the decision; the database refuses an approval without an expiry or with a later one
+- An approved grant whose expiry has passed gives no valuation_officer role and is reported as EXPIRED
+- Proposing again for that person succeeds and marks the lapsed grant EXPIRED with an audit event
+- ACTIVE to EXPIRED is refused before the expiry; EXPIRED cannot change again
+- valid_months outside 1 to 12 is refused
+- Active grants approved before the migration keep working
+- Migration upgrade, downgrade and upgrade round-trip passes; all CI jobs green on the pushed revision
+evidence_obligations:
+- Local database test run of test_staff_grants_db.py
+- CI run id on the pushed revision
+rollback: git revert of the WP-0102 commits; migration 0025 downgrade (refused while EXPIRED grants or expiries exist, so no grant silently becomes open-ended)
+completion_conditions:
+- The pull request is merged by the operator
+invalidation_conditions:
+- The operator changes the expiry decision
+status: IN_PROGRESS
