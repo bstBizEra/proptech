@@ -33,8 +33,8 @@ roles:
   verifier: CI on the pushed revision (API tests incl. OpenAPI contract and permission matrix, Database tests, Clients, Web E2E)
   conflict_analysis: The implementer ran local checks but cannot approve; CI and the operator verify and merge. The API audit that proposed the endpoint was written by an independent reviewer agent.
 dependencies:
-- ref: 'WP-0118 (S2, PR #95): the dashboard this slice feeds; this branch is stacked on it'
-  status: PENDING
+- ref: 'WP-0118 (S2, PR #95, merged as 5fda2e5): the dashboard this slice feeds'
+  status: MET
 budget:
   timebox: one round
   retry_limit: 2
