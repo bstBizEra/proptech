@@ -5710,6 +5710,61 @@
         "title": "StaffGrantRevokeIn",
         "type": "object"
       },
+      "StaffInbox": {
+        "additionalProperties": false,
+        "properties": {
+          "queues": {
+            "items": {
+              "$ref": "#/components/schemas/StaffInboxQueue"
+            },
+            "title": "Queues",
+            "type": "array"
+          }
+        },
+        "required": [
+          "queues"
+        ],
+        "title": "StaffInbox",
+        "type": "object"
+      },
+      "StaffInboxQueue": {
+        "additionalProperties": false,
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "oldest_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Oldest At"
+          },
+          "queue": {
+            "enum": [
+              "mandates",
+              "organizations",
+              "asset_claims",
+              "link_requests"
+            ],
+            "title": "Queue",
+            "type": "string"
+          }
+        },
+        "required": [
+          "queue",
+          "count",
+          "oldest_at"
+        ],
+        "title": "StaffInboxQueue",
+        "type": "object"
+      },
       "Subdistrict": {
         "properties": {
           "code": {
@@ -7641,6 +7696,77 @@
         "summary": "Admin Documents",
         "tags": [
           "documents"
+        ]
+      }
+    },
+    "/api/v1/admin/inbox": {
+      "get": {
+        "operationId": "inbox_api_v1_admin_inbox_get",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-correlation-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Correlation-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffInbox"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured"
+          }
+        },
+        "summary": "Inbox",
+        "tags": [
+          "admin-staff"
         ]
       }
     },

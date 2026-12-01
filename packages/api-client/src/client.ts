@@ -36,6 +36,7 @@ export type SiteFactsIn = components["schemas"]["SiteFacts-Input"];
 export type Title = components["schemas"]["Title"];
 export type AdminTitle = components["schemas"]["AdminTitle"];
 export type AssetClaim = components["schemas"]["AssetClaim"];
+export type StaffInbox = components["schemas"]["StaffInbox"];
 export type ClaimRequest = components["schemas"]["ClaimRequest"];
 export type ClaimRequestIn = components["schemas"]["ClaimRequestIn"];
 export type StoredDocument = components["schemas"]["Document"];

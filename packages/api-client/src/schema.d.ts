@@ -106,6 +106,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/inbox": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Inbox */
+        get: operations["inbox_api_v1_admin_inbox_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/mandates": {
         parameters: {
             query?: never;
@@ -3172,6 +3189,23 @@ export interface components {
             /** Reason */
             reason: string;
         };
+        /** StaffInbox */
+        StaffInbox: {
+            /** Queues */
+            queues: components["schemas"]["StaffInboxQueue"][];
+        };
+        /** StaffInboxQueue */
+        StaffInboxQueue: {
+            /** Count */
+            count: number;
+            /** Oldest At */
+            oldest_at: string | null;
+            /**
+             * Queue
+             * @enum {string}
+             */
+            queue: "mandates" | "organizations" | "asset_claims" | "link_requests";
+        };
         /** Subdistrict */
         Subdistrict: {
             /** Code */
@@ -3798,6 +3832,52 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AdminDocument"][];
+                };
+            };
+            /** @description Sign-in required: the bearer token is missing or invalid (WWW-Authenticate) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    inbox_api_v1_admin_inbox_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-correlation-id"?: string | null;
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffInbox"];
                 };
             };
             /** @description Sign-in required: the bearer token is missing or invalid (WWW-Authenticate) */

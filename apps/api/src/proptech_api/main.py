@@ -25,6 +25,7 @@ from proptech_api.contact.router import router as contact_router
 from proptech_api.notifications.router import router as notifications_router
 from proptech_api.ocr.router import router as ocr_router
 from proptech_api.staff.router import router as staff_router
+from proptech_api.staff.inbox import router as staff_inbox_router
 from proptech_api.reference.admin import router as reference_admin_router
 from proptech_api.observability.request_log import RequestLog
 from proptech_api.openapi_responses import declare_dependency_responses
@@ -48,6 +49,7 @@ app.include_router(market_admin_router)
 app.include_router(review_admin_router)
 app.include_router(notifications_router)
 app.include_router(staff_router)
+app.include_router(staff_inbox_router)
 app.include_router(reference_admin_router)
 app.include_router(ocr_router)
 app.include_router(contact_router)
