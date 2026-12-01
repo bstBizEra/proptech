@@ -1,0 +1,60 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0114
+stage: 5
+objective: Shape the redesign of the BizProp+ back-office (staff and admin web surfaces and the API behind them) so it fits the BizProp+ Products workspace prototype, and give the operator a plan to approve before any build.
+outcome: The operator has, on one branch, a shape brief with its open decisions named, an independent critique of today's admin UI, an independent design audit of the admin API, and a sliced build plan; no production code is changed.
+problem: 'Today /admin (apps/web/app/admin/page.tsx) stacks seven queues and tools on one long page with accordion review panels, and /valuer is a separate desk. The operator supplied a "BizProp+ Products" prototype (outside the repo, C:\Users\Administrator\Documents\ChatGPT\bProp+\BizProp+ Products.html) with a sidebar shell, a map dashboard, an asset register and a title review queue. The 2026-12-01 system test report lists open UX issues on the web app: silent validation, a bare 404, Lao line height, overflow on /assets/new at 375 px and small touch targets.'
+scope:
+  in:
+  - docs/design/backoffice/shape-brief.md
+  - docs/design/backoffice/admin-ui-critique.md
+  - docs/design/backoffice/api-design-audit.md
+  - docs/design/backoffice/plan.md
+  - docs/governance/work-packages/WP-0114.yaml
+  out:
+  - Any change under apps/, packages/, infrastructure/ or contracts/ (production code, API, schema, migrations)
+  - DESIGN.md and PRODUCT.md (changed only after the operator picks the palette and approves the brief)
+  - The public site, owner-facing flows and the mobile app
+  - Starting, stopping or migrating the shared verify-bizprop stack and database
+requirements:
+- NFR-ACC-01
+- NFR-I18-01
+risks:
+- 'RISK: the prototype''s teal palette conflicts with DESIGN.md (BizBlue, One Blue Rule) and with the WP-0112 decision that rejected a teal direction; the brief recommends keeping BizBlue and leaves the choice to the operator'
+- 'RISK: "Title review" in the prototype may imply a new review stage for deed data, which would touch legal-record protection (AGENTS.md invariant 12); the brief marks it as an operator decision and an R3 slice'
+- 'RISK: the prototype''s dashboard figures are synthetic; the brief forbids synthetic numbers on production screens'
+authority:
+  risk_class: R0
+  grant: 'Task from the operator''s session 2026-12-01: run /impeccable shape redesign backend with /backend-design:design, /backend-design:audit and /design:design-critique against the BizProp+ Products page; save the reports under docs/design/ on their own branch; no production code until the operator approves the shape; do not merge.'
+  protected_surfaces_touched: []
+roles:
+  proposer: Product/UX design (this runtime; ui-ux-pro-max direction, impeccable shape)
+  implementer: Documentation only (this runtime writes the brief and plan)
+  reviewer: Independent reviewer agents with fresh context (one for design:design-critique of the admin UI, one for backend-design:audit and design of the API), then the operator through the pull request
+  verifier: Operator approval of the brief; CI WP admission check on the pushed revision
+  conflict_analysis: The runtime that wrote the brief did not write the critique or the API audit; neither approves the brief. The operator decides and merges.
+dependencies:
+- ref: 'Main at 672df33 (WP-0113 round 1 merged, CI green): baseline the reports read'
+  status: MET
+- ref: 'Operator approval of shape-brief.md and answers to its open decisions: gates every build slice in plan.md'
+  status: PENDING
+budget:
+  timebox: one round
+  retry_limit: 1
+  circuit_breaker: If either reviewer cannot read the code it must review, stop and report instead of writing from assumption
+acceptance_criteria:
+- shape-brief.md covers job and audience, outcome, selected direction with the ui-ux-pro-max choices kept and rejected, scope, states, interaction and layout, and the operator decisions a builder must not invent
+- admin-ui-critique.md scores today's admin UI against the ten heuristics and lists findings with file:line or screenshot evidence and a gap table against the prototype
+- api-design-audit.md maps the back-office API with file:line evidence, lists findings with severity, and proposes candidate endpoints marked advisory and requiring operator approval
+- plan.md slices the build into separate Work Packages with risk class, dependencies and done-when
+- No file outside docs/design/backoffice/ and this WP changes on the branch
+evidence_obligations:
+- The four documents on branch claude/bprop-wp0114-backoffice-shape
+- git diff --stat against origin/main showing only the in-scope files
+- WP admission check result on the pushed revision
+rollback: Delete the branch, or git revert the WP-0114 commits; documentation only
+completion_conditions:
+- The operator approves the brief (or records changes) and the documentation pull request is merged by the operator
+invalidation_conditions:
+- The operator replaces the reference prototype or chooses a different back-office scope before approval
+status: IN_PROGRESS
