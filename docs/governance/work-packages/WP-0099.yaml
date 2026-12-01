@@ -29,15 +29,15 @@ authority:
   - .github/workflows/
 roles:
   proposer: Planning Agent (this runtime)
-  implementer: Implementation Agent (a later round)
+  implementer: Implementation Agent (this runtime, round 1)
   reviewer: Operator, through the pull request (R3 decision)
   verifier: CI on the pushed revision, including one deliberately vulnerable fixture run on a scratch branch that the gate must fail
   conflict_analysis: The implementer cannot approve its own gate; the scanner is fixed by TF-001 §2, the operator decides S-2 and S-3 and merges.
 dependencies:
-- ref: 'WP-0095 / PR #55 (BPP-INIT-001 import), which adds docs/backlog/BPP-INIT-001-gap-analysis.md'
-  status: PENDING
-- ref: 'WP-0097 (OCR packages pinned), so the bst-ocr SBOM is stable between runs'
-  status: PENDING
+- ref: 'WP-0095 / PR #55 (BPP-INIT-001 import, merged as 56485b8), which adds docs/backlog/BPP-INIT-001-gap-analysis.md'
+  status: MET
+- ref: 'WP-0097 (OCR packages pinned, merged as c32c696), so the bst-ocr SBOM is stable between runs'
+  status: MET
 budget:
   timebox: two rounds (report-only, then gate)
   retry_limit: 2
@@ -55,9 +55,10 @@ evidence_obligations:
 - Report-only run output with findings and their triage
 - Failing run id on the scratch branch, passing run id on the pull request
 - Operator decision record for S-2 and S-3; Trivy coverage check for S-1
+- "Round 1 2026-12-01 (operator request in session: 'Start WP-0099 round 1: add the Trivy SBOM job'), base main 8f83198 merged into the #60 branch. Scanner: docker.io/aquasec/trivy:0.76.2@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb (released 2026-11-05), run from the image rather than aquasecurity/trivy-action because advisory GHSA-69fq-xp46-6x23 records that in March 2026 trivy-action tags were force-pushed to malware and malicious Trivy v0.69.4 (GitHub) and v0.69.5-v0.69.6 (Docker Hub) were published. Artifact upload: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 (v7.0.2, 2026-10-07), a new CI input. S-1 coverage check, local Docker 29.9.3: pnpm-lock.yaml 800 components; apps/api/uv.lock 30 (the lockfile lists 44 packages; Trivy leaves out dev-only ones by default); database/uv.lock 11 (10 packages plus the project); postgis image 122 in 34 s; bst-ocr from a saved tar 172 (171 packages counted in WP-0097 plus the OS entry). Local advisory scan of the three lockfile SBOMs: pnpm 1 HIGH, 6 MEDIUM, 1 LOW; api 3 HIGH, 2 MEDIUM, 1 LOW; database 1 MEDIUM. Job is report-only (no exit code on findings) until S-2."
 rollback: git revert of the WP-0099 commit removes the job; no other job depends on it
 completion_conditions:
 - The pull request carrying the ci.yml change is merged by the operator after deciding S-2 and S-3
 invalidation_conditions:
 - The operator moves supply-chain scanning to a platform service outside CI
-status: READY
+status: IN_PROGRESS
