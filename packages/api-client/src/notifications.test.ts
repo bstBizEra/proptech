@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { notificationHref, notificationKey } from "./notifications";
+import { isAdminArea, notificationHref, notificationKey } from "./notifications";
 
 const n = (kind: string, outcome: string, link_type: string | null = null, link_id: string | null = null) =>
   ({ kind, outcome, link_type, link_id }) as never;
@@ -16,6 +16,8 @@ describe("notifications", () => {
     expect(notificationHref(n("STAFF_ROLE_DECIDED", "VERIFIED"))).toBe("/account");
     expect(notificationHref(n("STAFF_ROLE_DECIDED", "REVOKED"))).toBe("/account");
     expect(notificationHref(n("CONTACT_RECEIVED", "RECEIVED"))).toBe("/admin#q-contact");
+    expect(notificationHref(n("STAFF_ROLE_EXPIRING", "EXPIRING"))).toBe("/account");            // WP-0106: the officer
+    expect(notificationHref(n("STAFF_ROLE_EXPIRING", "RENEWAL_DUE"))).toBe("/admin#q-staff");   // administrators renew it
   });
 
   it("maps kind × outcome to a catalog key, unknown pairs to a generic one", () => {
@@ -24,5 +26,12 @@ describe("notifications", () => {
     expect(notificationKey(n("STAFF_ROLE_DECIDED", "VERIFIED"))).toBe("ntf_STAFF_ROLE_DECIDED_VERIFIED");
     expect(notificationKey(n("STAFF_ROLE_DECIDED", "REJECTED"))).toBe("ntf_OTHER");
     expect(notificationKey(n("CONTACT_RECEIVED", "RECEIVED"))).toBe("ntf_CONTACT_RECEIVED_RECEIVED");
+    expect(notificationKey(n("STAFF_ROLE_EXPIRING", "EXPIRING"))).toBe("ntf_STAFF_ROLE_EXPIRING_EXPIRING");
+    expect(notificationKey(n("STAFF_ROLE_EXPIRING", "RENEWAL_DUE"))).toBe("ntf_STAFF_ROLE_EXPIRING_RENEWAL_DUE");
+  });
+
+  it("tells which links lead into the website-only admin area", () => {
+    expect(isAdminArea("/admin#q-contact") && isAdminArea("/admin#q-staff")).toBe(true);
+    expect(isAdminArea("/account") || isAdminArea("/assets/a1")).toBe(false);
   });
 });

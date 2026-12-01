@@ -1,0 +1,58 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0106
+stage: 8
+objective: A valuation officer and the platform administrators learn 30 days ahead that the officer's role is about to expire, so it can be renewed before the role lapses.
+outcome: 'A daily worker job (staff.expiry_reminders, on the WP-0098 queue) finds ACTIVE grants whose expires_at is within 30 days and writes one in-app notification per grant to the officer (STAFF_ROLE_EXPIRING / EXPIRING, opens the account page) and to every active platform administrator other than the officer (STAFF_ROLE_EXPIRING / RENEWAL_DUE, opens the staff roles section of the admin area on the web). The notification_once constraint makes the daily run send each message once. Migration 0026 allows the new kind and outcomes. Messages in Lao and English.'
+problem: 'WP-0102 (PR #66) makes grants expire at most 12 months after approval and lists renewal reminders as out of scope. Without them an officer finds out only when the valuation desk closes, and renewal needs a second administrator, which takes time.'
+scope:
+  in:
+  - database/migrations/versions/0026_staff_expiry_notifications.py
+  - apps/api/src/proptech_api/staff/reminders.py, notifications/outbox.py (kind), notifications schema
+  - apps/api/src/proptech_api/worker/handlers.py (handler and daily schedule)
+  - apps/api/tests/test_staff_reminders_db.py and the CI database job list
+  - packages/api-client/src/notifications.ts and its test, packages/i18n (two messages, en and lo), apps/mobile NotificationsScreen (admin links stay on the website)
+  - Regenerated contracts/openapi/openapi.json, packages/api-client/src/schema.d.ts, docs/database/data-dictionary.md, docs/l10n/lao-review
+  - docs/governance/work-packages/WP-0106.yaml
+  out:
+  - Starting the worker (still off unless WORKER_ENABLED=1; until it runs, no reminder is sent)
+  - Push or SMS delivery (in-app notifications only, like the other staff notices)
+  - A second reminder closer to the date, renewal before expiry
+requirements: []
+risks:
+- 'RISK: reminders depend on the worker running; while it is off (the default) nobody is reminded, and the admin page''s Valid until date is the only signal'
+- 'RISK: this branch is built on WP-0102 (PR #66) because it needs expires_at and migration 0025; the pull request shows WP-0102''s commits until #66 merges'
+- 'RISK: Lao wording is the implementer''s draft and enters the Lao review package'
+authority:
+  risk_class: R1
+  grant: 'Operator request 2026-12-01 in session: open the Work Package for grant expiry reminders (follow-up named by WP-0102).'
+  protected_surfaces_touched:
+  - database schema (notification check constraints widened; additive)
+roles:
+  proposer: Planning Agent (this runtime)
+  implementer: Implementation Agent (this runtime)
+  reviewer: Operator, through the pull request
+  verifier: CI on the pushed revision (database job, contract drift, clients)
+  conflict_analysis: Notifications only; no change to who holds a role. The operator's review and merge are the independent check.
+dependencies:
+- ref: 'WP-0102 grant expiry (PR #66)'
+  status: MET
+budget:
+  timebox: one round
+  retry_limit: 2
+  circuit_breaker: If CI fails twice on the same cause, stop and report
+acceptance_criteria:
+- A grant expiring within 30 days notifies its officer and every other active platform administrator once, however often the job runs
+- Grants expiring later, already lapsed, without an expiry, or not ACTIVE notify no one
+- An officer who is also a platform administrator gets the officer message only
+- The worker runs the job daily through the existing queue
+- The client maps both messages, the officer's link opens /account and the administrators' opens the staff roles section; the mobile app keeps admin links on the list
+- Migration round-trip passes; all CI jobs green on the pushed revision
+evidence_obligations:
+- Local database test run of test_staff_reminders_db.py
+- CI run id on the pushed revision
+rollback: git revert of the WP-0106 commits; migration 0026 downgrade (refused while reminder notifications exist, as they are permanent)
+completion_conditions:
+- The pull request is merged by the operator
+invalidation_conditions:
+- The operator changes the grant expiry decision
+status: IN_PROGRESS
