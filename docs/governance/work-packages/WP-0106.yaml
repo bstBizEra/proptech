@@ -50,9 +50,10 @@ acceptance_criteria:
 evidence_obligations:
 - Local database test run of test_staff_reminders_db.py
 - CI run id on the pushed revision
+- "Closure 2026-12-01: delivered in PR #67, head 2a535f3. CI on that head passed all five jobs (run 46570846151). Merged into main as 07095cc through the bstBizEra account at 2026-12-01T04:09:30Z. CI on the merge commit 07095cc then passed all five jobs, Web E2E and Android emulator included (run 46573707341). Worktree, local branch and the wp0106_test database are removed; the remote branch is deleted with this close-out."
 rollback: git revert of the WP-0106 commits; migration 0026 downgrade (refused while reminder notifications exist, as they are permanent)
 completion_conditions:
 - The pull request is merged by the operator
 invalidation_conditions:
 - The operator changes the grant expiry decision
-status: IN_PROGRESS
+status: DONE
