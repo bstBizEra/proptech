@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { securityHeaders } from "./lib/securityHeaders";
 
 // The browser only talks to this origin; /api/v1 is proxied to the FastAPI service
 // (no CORS surface, no direct database or object-store access — TF-001 §8/§17).
@@ -15,6 +16,10 @@ const config: NextConfig = {
       { source: "/admin/market", destination: "/valuer/market", permanent: false },
       { source: "/admin/valuations/:id", destination: "/valuer/cases/:id", permanent: false },
     ];
+  },
+  // Framing, sniffing and referrer policy on every response (WP-0113, PT-04).
+  async headers() {
+    return [{ source: "/:path*", headers: securityHeaders() }];
   },
   async rewrites() {
     return [{ source: "/api/v1/:path*", destination: `${apiOrigin}/api/v1/:path*` }];
