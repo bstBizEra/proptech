@@ -20,7 +20,7 @@ requirements:
 - NFR-ACC-01
 - NFR-I18-01
 risks:
-- 'RISK: the prototype''s teal palette conflicts with DESIGN.md (BizBlue, One Blue Rule) and with the WP-0112 note that rejected a teal direction. Operator decision 2026-12-01: adopt green, teal green, mint, white, grey and gold; DESIGN.md and the tokens change in build slice S0, not in this WP. Open: whole app or back-office only'
+- 'RISK: the prototype''s teal palette conflicts with DESIGN.md (BizBlue, One Blue Rule) and with the WP-0112 note that rejected a teal direction. Operator decision 2026-12-01: adopt green, teal green, mint, white, grey and gold; DESIGN.md and the tokens change in build slice S0, not in this WP. Scope decided the same day: the whole app, web and mobile'
 - 'RISK: "Title review" in the prototype may imply a new review stage for deed data, which would touch legal-record protection (AGENTS.md invariant 12); the brief marks it as an operator decision and an R3 slice'
 - 'RISK: the prototype''s dashboard figures are synthetic; the brief forbids synthetic numbers on production screens'
 authority:

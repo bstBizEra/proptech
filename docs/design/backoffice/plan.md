@@ -7,7 +7,7 @@ approves [shape-brief.md](shape-brief.md) and answers its seven open decisions.
 ## Approval asked of the operator
 
 1. Palette decided 2026-12-01: the reference page's structure with green, teal green, mint, white,
-   grey and gold (shape-brief §3). Still to answer: whole app or back-office only.
+   grey and gold (shape-brief §3), for the whole app (decided 2026-12-01).
 2. Answer the open decisions in shape-brief.md §7 (palette, map timing, sub-district level, meaning
    of "Title review", staff "New asset", API slices, admin route split).
 3. Approve the slice order below, or reorder it.
@@ -16,7 +16,7 @@ approves [shape-brief.md](shape-brief.md) and answers its seven open decisions.
 
 | # | Slice | Risk | Depends on | Done when |
 |---|---|---|---|---|
-| S0 | **Palette and tokens** (decided 2026-12-01: green, teal green, mint, white, grey, gold): new DESIGN.md colour section and One Teal Rule, `--pt-*` values in `globals.css`, derived dark-mode values, mobile tokens if the whole app moves. | R1 | answer to decision 1's open part (whole app or back-office only) | Every pair in shape-brief §3 meets its contrast in light and dark; screenshots at 375 and 1280 px; Web E2E green |
+| S0 | **Palette and tokens** (decided 2026-12-01: green, teal green, mint, white, grey, gold): new DESIGN.md colour section and One Teal Rule, `--pt-*` values in `globals.css`, derived dark-mode values, the mobile app's tokens, the landing map and hero colours (WebGL uses the same values). Whole app, decided 2026-12-01. | R1 | none | Every pair in shape-brief §3 meets its contrast in light and dark; screenshots at 375 and 1280 px; Web E2E green |
 | S1 | **Quick wins on today's screens** (no layout change): decision results shown where the decision was made (UI-01), the reason a button is disabled stated beside it (UI-03), a confirm step on Reject/Revoke/Retire (UI-05), 44 px targets with the DESIGN.md button padding amended (UI-09), Lao line height, 375 px overflow on `/assets/new`, a real 404 page. Takes the critique's quick-win list. | R1 | none | Critique quick-win findings closed with before/after screenshots at 375, 768, 1280 px; Web E2E green |
 | S2 | **Staff shell and route split**: sidebar layout for `/admin/*` and `/valuer/*`; today's sections move to their own routes unchanged inside; dashboard shows "Waiting for you" from the existing list endpoints (counts from the lists we already fetch). | R1 | S1 merged; decision 7 | Every existing admin `data-testid` reachable; keyboard and screen-reader pass; no API change |
 | S3 | **Queue summary endpoint** (API, `GET /admin/inbox`): one call returning true count and oldest age per queue the caller may see; fixes the silent 200-row cap shown as the queue size (BA-01). | R2 | S2 | Contract and tests; role scoping tests; dashboard uses it instead of N list calls |

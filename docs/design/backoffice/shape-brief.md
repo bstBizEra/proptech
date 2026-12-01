@@ -154,9 +154,9 @@ teal green, mint, white, grey and gold.** This replaces the earlier recommendati
   `prefers-color-scheme`, no new runtime dependency without a decision record.
 - **Decisions the operator must make before build (a builder must not invent these):**
   1. **Palette: DECIDED 2026-12-01** by the operator: green, teal green, mint, white, grey and gold
-     (see §3). Still open: does the public site and owner-facing app move to the same palette, or the
-     back-office only? They share `SiteHeader` and the `--pt-*` tokens, so back-office-only needs a
-     scoped theme.
+     (see §3). **Scope decided 2026-12-01: the whole app** (public site, owner-facing web, back-office
+     and the mobile app, which shares the design system), through the shared `--pt-*` tokens; no
+     scoped staff theme.
   2. **Map on the dashboard:** ship it in the first slice, or defer until the aggregate endpoint
      exists (recommended: defer; the first slice is the queue home and the shell).
   3. **Sub-district level:** the reference marks sub-districts "(demo)". Ship province and district
