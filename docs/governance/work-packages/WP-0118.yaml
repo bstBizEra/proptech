@@ -3,7 +3,7 @@ id: WP-0118
 stage: 8
 objective: Give BizProp+ staff one workspace (a sidebar of the desks their role may use) and split the single long /admin page into a dashboard and one route per kind of work, without changing any queue's behaviour or the API.
 outcome: A platform admin lands on /admin, a dashboard that shows each queue's waiting count and oldest item with a link to it, and moves between Dashboard, Company checks (/admin/verification), Asset claims (/admin/assets) and Platform (/admin/platform) from a sidebar; a valuer's sidebar holds the valuation cases and market desks; customers see no sidebar and every admin route stays closed to them.
-problem: 'Build slice S2 of docs/design/backoffice/plan.md (WP-0114). Critique UI-02: /admin is one 7,666 px page holding seven queues with no navigation; UI-16: the market desk is a 20 px text link. Operator decision 7 (route split) was not answered; this WP takes the brief''s recommendation (keep /admin and /valuer as roots, add child routes, keep every test id) as an assumption the operator can overturn at review.'
+problem: 'Build slice S2 of docs/design/backoffice/plan.md (WP-0114). Critique UI-02: /admin is one 7,666 px page holding seven queues with no navigation; UI-16: the market desk is a 20 px text link. Operator decision 7 (route split), decided 2026-12-01 ("Keep it"): keep /admin and /valuer as roots, add child routes, keep every test id.'
 scope:
   in:
   - apps/web/components/staff/StaffShell.tsx, AdminGate.tsx, AdminPage.tsx (new)
@@ -13,7 +13,7 @@ scope:
   - heading levels in AdminAssetClaims, AdminContact, AdminStaffRoles, AdminReferenceData and ReviewPanel (one level up, now under the page h1)
   - packages/i18n/src/index.ts (eleven labels, Lao and English) and docs/l10n/lao-review (regenerated)
   - apps/web/e2e specs that opened /admin for a queue now open its route; new apps/web/e2e/staff-shell.spec.ts
-  - DESIGN.md (staff shell), docs/design/screens/staff-shell/, docs/governance/work-packages/WP-0118.yaml
+  - DESIGN.md (staff shell), docs/design/backoffice/shape-brief.md (decision 7 recorded), docs/design/screens/staff-shell/, docs/governance/work-packages/WP-0118.yaml
   out:
   - API changes; the dashboard counts use the existing list endpoints (capped at 200, shown as 200+, API audit BA-01); the queue summary endpoint is slice S3
   - The decision view and table layouts (slices S4 and S5); queue content is unchanged
@@ -26,7 +26,6 @@ risks:
 - 'RISK: bookmarks to /admin now land on the dashboard instead of the queues; every queue is one click away and the old test ids are unchanged'
 - 'RISK: the dashboard makes four list calls on load (the same calls the old page made); S3 replaces them with one summary call'
 - 'RISK: signed-in E2E specs could not run locally (Keycloak accepts only the shared :3000 origin, under retest by another session); they run on CI'
-- 'ASSUMPTION: route split as recommended in the WP-0114 brief §7.7; operator to confirm or redirect at review'
 authority:
   risk_class: R1
   grant: 'Operator instruction in session 2026-12-01: "Then start slice S2 as WP-0118", after merging S0 (#91) and S1 (#92).'
@@ -58,5 +57,5 @@ rollback: git revert of the WP-0118 commits restores the single /admin page
 completion_conditions:
 - The pull request is merged by the operator with CI green
 invalidation_conditions:
-- The operator chooses a different route split (for example one /console root) before merge
+- The operator replaces the staff shell or the route split before merge
 status: IN_PROGRESS
