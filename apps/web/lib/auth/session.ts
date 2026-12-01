@@ -52,6 +52,7 @@ export function clearSession(store: CookieStore): void {
 // kept briefly for requests still carrying the old cookie (WP-0113 PT-02, 60 s access tokens).
 // shortcut: per server process; behind several BFF instances use sticky sessions or a shared store.
 const refreshing = new Map<string, Promise<Awaited<ReturnType<typeof client.refreshTokenGrant>>>>();
+const rotatedFrom = new Map<string, string>(); // new refresh token -> the one it replaced, while shared
 const SHARED_REFRESH_MS = 10_000;
 
 function refreshOnce(cfg: AuthConfig, rt: string) {
@@ -59,10 +60,23 @@ function refreshOnce(cfg: AuthConfig, rt: string) {
   if (!pending) {
     pending = oidcConfiguration(cfg).then((c) => client.refreshTokenGrant(c, rt));
     refreshing.set(rt, pending);
-    const forget = () => { setTimeout(() => refreshing.delete(rt), SHARED_REFRESH_MS).unref?.(); };
-    pending.then(forget, forget);
+    pending.then((tokens) => {
+      if (tokens.refresh_token) rotatedFrom.set(tokens.refresh_token, rt);
+      setTimeout(() => {
+        refreshing.delete(rt);
+        if (tokens.refresh_token) rotatedFrom.delete(tokens.refresh_token);
+      }, SHARED_REFRESH_MS).unref?.();
+    }, () => refreshing.delete(rt)); // a failure is not shared: the next request asks the IdP again
   }
   return pending;
+}
+
+/** Sign-out: no request may pick up a refresh shared before it, under the old or the new token. */
+function forgetRefresh(rt: string): void {
+  const previous = rotatedFrom.get(rt);
+  if (previous) refreshing.delete(previous);
+  refreshing.delete(rt);
+  rotatedFrom.delete(rt);
 }
 
 /** A usable access token, refreshing (with rotation) when needed; null means signed out. */
@@ -82,5 +96,7 @@ export async function accessToken(store: CookieStore, cfg: AuthConfig): Promise<
 }
 
 export async function refreshTokenForLogout(store: CookieStore, cfg: AuthConfig): Promise<string | null> {
-  return (await unseal<RefreshCookie>(store.get(RT_COOKIE)?.value, cfg.sessionKey))?.rt ?? null;
+  const rt = (await unseal<RefreshCookie>(store.get(RT_COOKIE)?.value, cfg.sessionKey))?.rt ?? null;
+  if (rt) forgetRefresh(rt);
+  return rt;
 }

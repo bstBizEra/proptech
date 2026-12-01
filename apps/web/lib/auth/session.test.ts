@@ -6,7 +6,7 @@ import { seal } from "./seal";
 const refreshTokenGrant = vi.fn();
 vi.mock("./oidc", () => ({ client: { refreshTokenGrant: (...a: unknown[]) => refreshTokenGrant(...a) },
                            oidcConfiguration: async () => ({}) }));
-const { accessToken } = await import("./session");
+const { accessToken, refreshTokenForLogout } = await import("./session");
 
 const cfg = authConfig({
   OIDC_ISSUER: "http://localhost:8080/realms/proptech", OIDC_CLIENT_ID: "proptech-web", OIDC_CLIENT_SECRET: "s",
@@ -56,5 +56,24 @@ describe("access token (WP-0113 PT-02)", () => {
     expect(await Promise.all([accessToken(a.store, cfg), accessToken(b.store, cfg)])).toEqual(["new-access", "new-access"]);
     expect(calls).toBe(1);
     expect(b.jar.has("pt_rt")).toBe(true);
+  });
+
+  it("does not hand a refresh shared before sign-out to a copied old cookie afterwards", async () => {
+    // Security review of round 2, finding 6: the shared result must not outlive the sign-out.
+    refreshTokenGrant.mockResolvedValueOnce({ access_token: "new-access", refresh_token: "rt-new", expires_in: 60 })
+                     .mockRejectedValue(new Error("invalid_grant: Token is not active"));
+    const victim = await browser("rt-old", 40);
+    const thief = await browser("rt-old", 40);             // copied before the refresh
+    expect(await accessToken(victim.store, cfg)).toBe("new-access");
+    expect(await refreshTokenForLogout(victim.store, cfg)).toBe("rt-new");   // the victim signs out
+    expect(await accessToken(thief.store, cfg)).toBeNull();
+    expect(refreshTokenGrant).toHaveBeenCalledTimes(2);    // the thief had to ask the IdP, which refused
+  });
+
+  it("does not share a failed refresh", async () => {
+    refreshTokenGrant.mockRejectedValueOnce(new Error("temporarily unavailable"))
+                     .mockResolvedValue({ access_token: "retry-access", refresh_token: "rt-9", expires_in: 60 });
+    expect(await accessToken((await browser("rt-flaky", 40)).store, cfg)).toBeNull();
+    expect(await accessToken((await browser("rt-flaky", 40)).store, cfg)).toBe("retry-access");
   });
 });

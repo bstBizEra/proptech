@@ -14,12 +14,28 @@ EXTENSIONS = {"application/pdf": "pdf", "image/jpeg": "jpg", "image/png": "png"}
 # PDF features that run code or carry other files. Scanned certificates do not need them.
 # Heuristic, checked in the raw bytes and inside FlateDecode object streams (WP-0113 PT-03);
 # every upload is also malware-scanned (ClamAV has PDF heuristics of its own).
-# shortcut: object streams under other filters (LZW, ASCII85, filter chains) and #xx-escaped
-# names are not decoded here and rely on ClamAV; add a real PDF parser if those appear.
-_PDF_ACTIVE = re.compile(rb"/(JavaScript|JS|Launch|EmbeddedFiles?|RichMedia|XFA|AA)(?![A-Za-z])")
-_STREAM = re.compile(rb"(?<!end)stream\r?\n")
-_OBJSTM_HEAD = re.compile(rb"\s*\d+\s+\d+\s")  # an object stream opens with "object-number offset" pairs
-_INFLATE_LIMIT = 2 * MAX_BYTES  # object streams hold dictionaries, not images; more than this is a bomb
+# shortcut: object streams under other filters (LZW, ASCII85, filter chains) are not decoded
+# here and rely on ClamAV; add a real PDF parser if those appear.
+_ACTIVE_NAMES = ("JavaScript", "JS", "Launch", "EmbeddedFiles", "EmbeddedFile", "RichMedia", "XFA", "AA")
+
+
+def _escapable(word: str) -> bytes:
+    """A regex for a PDF name in which any character may be written as #xx (ISO 32000-1 7.3.5)."""
+    hex_digit = lambda d: f"[{d}{d.upper()}]" if d.isalpha() else d  # noqa: E731
+    return "".join(f"(?:{c}|#{''.join(hex_digit(d) for d in f'{ord(c):02x}')})" for c in word).encode()
+
+
+_PDF_ACTIVE = re.compile(rb"/(?:" + b"|".join(map(_escapable, _ACTIVE_NAMES)) + rb")(?![A-Za-z#])")
+_STREAM = re.compile(rb"(?<!end)stream(?:\r\n|\r|\n)")
+_WS = rb"[\x00\t\n\x0c\r ]"                                   # PDF white space includes NUL
+_LEAD = re.compile(rb"(?:" + _WS + rb"+|%[^\r\n]*[\r\n])*")  # white space and comments
+_PAIR = re.compile(rb"\d+" + _WS + rb"+\d+" + _WS)            # an object stream opens with "number offset"
+_PAIR_PREFIX = re.compile(rb"\d+(?:" + _WS + rb"+\d*)?")
+_INFLATE_LIMIT = 2 * MAX_BYTES  # bytes fed plus bytes inflated across object streams; more is a bomb
+_MAX_STREAMS = 10_000           # far above a scanned document; caps the per-stream work
+_STEP = 4096                    # inflate in small steps until the stream is known to be an object stream
+_SLICE = 64 * 1024
+_UNDECIDED_MAX = 64 * 1024      # white space or comments longer than this: inspect, do not skip
 
 
 class Rejected(Exception):
@@ -44,37 +60,57 @@ def sniff(data: bytes) -> str:
 
 
 def _object_streams(data: bytes):
-    """Each FlateDecode stream that inflates to an object stream, within one shared size budget."""
-    left = _INFLATE_LIMIT
-    for m in _STREAM.finditer(data):
-        inflated = _inflate_object_stream(data, m.end(), left)
+    """Each FlateDecode stream that inflates to an object stream, within one shared work budget."""
+    left, view = _INFLATE_LIMIT, memoryview(data)
+    for n, m in enumerate(_STREAM.finditer(data)):
+        if n >= _MAX_STREAMS:
+            raise Rejected("ACTIVE_CONTENT", "PDF files with this many streams cannot be inspected")
+        inflated, used = _inflate_object_stream(view, m.end(), left)
+        left -= used
         if inflated is not None:
-            left -= len(inflated)
             yield inflated
 
 
-def _inflate_object_stream(data: bytes, pos: int, limit: int) -> bytes | None:
-    """Inflate the stream starting at `pos`; None if it is not zlib data or not an object stream.
+def _head_verdict(head: bytearray, lead: int) -> tuple[bool | None, int]:
+    """(True for an object stream, False for anything else, None while only white space or comments;
+    where the white space and comments end, so the next call resumes there instead of rescanning)."""
+    lead = _LEAD.match(head, lead).end()
+    rest = head[lead:lead + 64]
+    if _PAIR.match(rest):
+        return True, lead
+    if not rest or rest[:1] == b"%" or _PAIR_PREFIX.fullmatch(rest):
+        return (True if len(head) > _UNDECIDED_MAX else None), lead  # padding this long: fail closed, inspect
+    return False, lead
 
-    No /Length parsing: input is fed up to each "endstream" in turn, so a marker that happens to
-    sit inside the compressed bytes cannot cut the inspection short.
+
+def _inflate_object_stream(view: memoryview, pos: int, limit: int) -> tuple[bytes | None, int]:
+    """Inflate the zlib stream at `pos` if it is an object stream; returns (bytes or None, budget used).
+
+    No /Length or "endstream" parsing: input goes in bounded slices until zlib reports the end, so
+    neither a marker inside the compressed bytes nor a missing one changes what is inspected, and
+    the work per stream stays proportional to that stream.
     """
-    inflater, out, view = zlib.decompressobj(), bytearray(), memoryview(data)
+    inflater, out, fed, verdict, pending, lead = zlib.decompressobj(), bytearray(), 0, None, b"", 0
     try:
-        while not inflater.eof and pos < len(data):
-            end = data.find(b"endstream", pos)
-            end = len(data) if end < 0 else end + len(b"endstream")
-            chunk, pos = view[pos:end], end
-            while chunk and not inflater.eof:
-                out += inflater.decompress(chunk, 64 if len(out) < 64 else limit - len(out) + 1)
-                chunk = inflater.unconsumed_tail
-                if len(out) >= 16 and not _OBJSTM_HEAD.match(out):
-                    return None
-                if len(out) > limit:
-                    raise Rejected("ACTIVE_CONTENT", "PDF object streams are too large to inspect")
+        while not inflater.eof and (pending or pos < len(view)):
+            if not pending:
+                step = _STEP if fed == 0 else _SLICE
+                pending, pos = view[pos:pos + step], pos + step
+                fed += len(pending)
+            # A small first step tells most streams apart; an undecided one then jumps past the padding
+            # limit at once. max_length 0 means unlimited to zlib, so the budget never reaches it.
+            size = max(1, limit - fed - len(out) + 1) if verdict else (_STEP if not out else _UNDECIDED_MAX + 1)
+            out += inflater.decompress(pending, size)
+            pending = inflater.unconsumed_tail
+            if verdict is None:
+                verdict, lead = _head_verdict(out, lead)
+                if verdict is False:
+                    return None, 0 if fed <= _STEP else fed + len(out)
+            if fed + len(out) > limit:
+                raise Rejected("ACTIVE_CONTENT", "PDF object streams are too large to inspect")
     except zlib.error:
-        pass  # not Flate data, or corrupt: inspect whatever inflated before the error
-    return bytes(out) if _OBJSTM_HEAD.match(out) else None
+        pass  # not Flate data, or corrupt from here on: judge whatever inflated before the error
+    return (bytes(out) if verdict else None), fed + len(out)
 
 
 def safe_filename(name: str | None) -> str:

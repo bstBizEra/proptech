@@ -91,6 +91,34 @@ def test_clean_object_streams_and_compressed_images_pass() -> None:
     assert sniff(_pdf_with_stream(b"\x00\xff/JS \x10" * 50, b"/Subtype /Image /Width 10")) == "application/pdf"
 
 
+@pytest.mark.parametrize("pdf", [
+    b"%PDF-1.5\n1 0 obj <</S/Java#53cript/#4AS(app.alert(1))>> endobj",   # names spelled with #xx escapes
+    _pdf_with_stream(b"6 0 <</S/J#61vaScript/#4a#53(x)>>"),               # ... inside an object stream
+    _pdf_with_stream(b"6 0 <</S/JavaScript/JS(x)>>").replace(b"stream\n", b"stream\r", 1),  # lone CR
+    _pdf_with_stream(b"%c\n6 0 <</S/JavaScript/JS(x)>>"),                 # a comment before the header
+    _pdf_with_stream(b"\x00" * 70_000 + b"6 0 <</S/JavaScript/JS(x)>>"),   # NUL padding past the head
+])
+def test_review_bypasses_of_the_compressed_check_are_refused(pdf) -> None:
+    # Independent security review of WP-0113 round 2, findings 2-4.
+    with pytest.raises(Rejected) as e:
+        sniff(pdf)
+    assert e.value.code == "ACTIVE_CONTENT"
+
+
+def test_escaped_benign_names_and_names_that_continue_pass() -> None:
+    assert sniff(b"%PDF-1.5\n<< /J#53ON 1 /JS#20x 2 /#41Ax 3 >>") == "application/pdf"
+
+
+def test_many_streams_are_bounded_work_not_a_denial_of_service() -> None:
+    # Review finding 1: a 10 MiB upload of bare "stream" keywords took hours of CPU.
+    import time
+    started = time.perf_counter()
+    with pytest.raises(Rejected):
+        sniff(b"%PDF-1.5\n" + b"stream\n" * (content.MAX_BYTES // 7))
+    assert sniff(b"%PDF-1.5\n" + b"stream\n" * 5000) == "application/pdf"
+    assert time.perf_counter() - started < 5
+
+
 def test_an_object_stream_too_large_to_inspect_is_refused(monkeypatch) -> None:
     monkeypatch.setattr(content, "_INFLATE_LIMIT", 1000)
     with pytest.raises(Rejected) as e:
