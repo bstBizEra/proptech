@@ -48,6 +48,7 @@ evidence_obligations:
 - Failing CI log (run 46505275719) and the CI probe's timing lines
 - Local 10-run output before and after the fix
 - CI run id on the final pushed revision
+- "Closure 2026-12-01: delivered in PR #69, head 0e9e119 (probe removed). CI on that head passed all five jobs, and Web E2E passed on two consecutive attempts with auth.spec.ts:58 and admin-invitations.spec.ts:90 green both times (run 46582460530, attempts 1 and 2). Locally, on the draw-once change before the CPU-backed canvases were added, auth.spec.ts passed 10 runs in a row against the real stack with one canvas allocation per load (PR #69 description). Merged into main as d7102b0 through the bstBizEra account at 2026-12-01T06:32:06Z. CI on d7102b0 (run 46591200679): Web E2E, API, Database and Clients passed on attempt 1; the Android emulator job failed its Device smoke GPS check on attempt 1 (no suggestion within 90 s, a path this change does not touch) and passed on attempt 2. SBOM run 46591200616 passed."
 rollback: git revert of the WP-0104 commits
 completion_conditions:
 - The pull request is merged by the operator
