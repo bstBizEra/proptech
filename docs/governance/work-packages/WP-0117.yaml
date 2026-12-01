@@ -1,0 +1,58 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0117
+stage: 8
+objective: Move the whole BizProp+ app (web and mobile) to the operator's palette of green, teal green, mint, white, grey and gold, through the shared colour values, with every text and control pair meeting WCAG 2.2 AA in light and dark.
+outcome: Every web screen and every mobile screen renders in the new palette from one set of values (the --pt-* properties on the web, the colors object and matching literals on mobile, the same values in the WebGL map); DESIGN.md documents the palette, its contrast and the One Teal Rule.
+problem: 'Operator decisions 2026-12-01 recorded in WP-0114 (docs/design/backoffice/shape-brief.md §3 and §7.1): adopt the BizProp+ Products workspace palette for the whole app, replacing the WP-0048 BizBlue palette. Build slice S0 of docs/design/backoffice/plan.md.'
+scope:
+  in:
+  - apps/web/app/globals.css (light and dark --pt-* values)
+  - apps/web/components/LocationMap.tsx (WebGL map paint values) and the --pt-bg fallback in apps/web/components/HeroTerrain.tsx
+  - apps/mobile/src/ui.tsx and the mobile screens that carry palette literals (index, Account, LocationPicker, Organization, Profile, BuildingsPanel, DocumentsList)
+  - DESIGN.md (colour frontmatter, Colors section, rules and component wording)
+  - docs/governance/work-packages/WP-0115.yaml
+  out:
+  - Layout, component or copy changes (the staff shell is slice S2)
+  - The B+ mark, favicon and app icon artwork (brand kit, outside the repository; recorded as an open item in DESIGN.md)
+  - The landing hero terrain palette in HeroTerrain.tsx (topographic earth tones, not brand colours)
+  - A mobile dark mode (none exists today)
+  - API, database and schema changes
+requirements:
+- NFR-ACC-01
+risks:
+- 'NOTE: opened as WP-0115, a number another session used at the same time for the header label rename (merged to main as 4af5bc9). Renumbered WP-0117 on 2026-12-01; commits f249fd2, 9321a77 and 8a0b3f1 carry the old [WP-0115] tag and belong to this Work Package. History was not rewritten.'
+- 'RISK: Teal Green (action) and Green Ink (success) are both green; mitigated by the One Teal Rule (success always carries a text label on OK Wash) and, in dark mode, a bluer Night Teal (#6fd3c6) against success #7fd6aa'
+- 'RISK: the B+ mark and app icon stay blue and green until the brand kit is redrawn, so the mark and the interface differ for a while'
+- 'RISK: E2E specs could assert colours; none found by search for the old hex values in apps/ and packages/'
+authority:
+  risk_class: R1
+  grant: 'Operator instruction in session 2026-12-01: "Merge PR #88, then start slice S0", after deciding the palette ("green, teal green mint, white, grey & gold") and its scope ("Whole app").'
+  protected_surfaces_touched: []
+roles:
+  proposer: Product/UX design (WP-0114 shape brief, this runtime)
+  implementer: Implementation Agent (this runtime; ui-ux-pro-max direction from WP-0114, impeccable craft floor)
+  reviewer: Operator, through the pull request
+  verifier: CI on the pushed revision (Clients typecheck and unit tests, Web E2E, Android emulator)
+  conflict_analysis: The implementer runs local checks but cannot approve; CI and the operator verify and merge.
+dependencies:
+- ref: 'WP-0114 (PR #88, merged as 55f17ad): shape brief with the palette decision'
+  status: MET
+budget:
+  timebox: one round
+  retry_limit: 2
+  circuit_breaker: If a CI job fails twice for a reason other than this colour change, stop and report
+acceptance_criteria:
+- No old palette value (#0b3d91, #082f70, #e6edf8, #146c44, #e5f3eb, #fff4dc, #f4f6f8, #1f2a36, #56636f, #dde3ea, #8a96a3, #e8edf3) remains in apps/web or apps/mobile source outside node_modules, except the app icon background in apps/mobile/app.json (icon artwork is out of scope)
+- Every text pair in DESIGN.md's Colors section meets 4.5:1 and every control edge 3:1, light and dark, by computed contrast
+- Web typecheck and unit tests pass; mobile typecheck passes; CI green on the pushed revision
+- Screenshots of the landing, account and admin pages at 390 and 1280 px, light and dark, show the new palette
+evidence_obligations:
+- Computed contrast table (script output) in the round note
+- Local tsc and vitest output; CI run ids
+- Screenshots under docs/design/screens/palette/
+rollback: git revert of this palette Work Package's commits (f249fd2, 9321a77, 8a0b3f1 and the WP-0117 commits) restores the WP-0048 palette
+completion_conditions:
+- The pull request is merged by the operator with CI green
+invalidation_conditions:
+- The operator changes the palette before merge
+status: IN_PROGRESS

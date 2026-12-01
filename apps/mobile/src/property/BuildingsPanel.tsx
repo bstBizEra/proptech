@@ -61,7 +61,7 @@ export function BuildingsPanel({ assetId, readOnly }: { assetId: string; readOnl
       {list?.length === 0 && !editing && <Text testID="no-buildings" style={styles.small}>{m("noBuildings")}</Text>}
 
       {!editing && list?.map((b) => (
-        <View key={b.id} testID={`building-${b.id}`} style={{ gap: 4, borderTopWidth: 1, borderTopColor: "#dde3ea", paddingTop: 8 }}>
+        <View key={b.id} testID={`building-${b.id}`} style={{ gap: 4, borderTopWidth: 1, borderTopColor: "#d8e4e0", paddingTop: 8 }}>
           <Text style={styles.label}>{m(`btype_${b.building_type}` as MessageKey)}{b.name ? ` · ${b.name}` : ""}</Text>
           <Text style={styles.small}>
             {label("floor_count")}: {fmt(b.floor_count)} · {label("gross_floor_area_sqm")}: {fmt(b.gross_floor_area_sqm)} ·{" "}

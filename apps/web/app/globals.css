@@ -1,23 +1,23 @@
 @import "tailwindcss";
 
-/* BizProp+ brand kit (D:\Works\BizProp+\Brandkits): BizBlue #0B3D91, PropGreen #1B8F5A,
-   BizGold #D4AF37, Stone #F4F6F8, Slate #2E3A46. Contrast pairs checked to WCAG 2.2 AA (WP-0048). */
+/* BizProp+ palette (WP-0117, operator decision 2026-12-01): green, teal green, mint, white, grey
+   and gold, from the BizProp+ Products workspace. Contrast pairs checked to WCAG 2.2 AA. */
 :root {
-  --pt-bg: #f4f6f8;          /* Stone */
+  --pt-bg: #f4f7f6;          /* Grey Ground */
   --pt-surface: #ffffff;
-  --pt-ink: #1f2a36;         /* Slate, deepened for body text: 14.6:1 on surface */
-  --pt-muted: #56636f;       /* 6.2:1 on surface, 5.7:1 on bg */
-  --pt-line: #dde3ea;        /* hairlines and card edges (decorative) */
-  --pt-control: #8a96a3;     /* input and select edges: 3:1 on surface (WCAG 1.4.11) */
-  --pt-brand: #0b3d91;       /* BizBlue: 10:1 with white text */
-  --pt-brand-hover: #082f70;
+  --pt-ink: #182d32;         /* 14.4:1 on surface, 13.3:1 on bg */
+  --pt-muted: #4e6267;       /* Grey: 6.4:1 on surface, 6.0:1 on bg */
+  --pt-line: #d8e4e0;        /* hairlines and card edges (decorative) */
+  --pt-control: #829690;     /* input and select edges: 3.1:1 on surface (WCAG 1.4.11) */
+  --pt-brand: #0b6259;       /* Teal Green: 7.2:1 with white text */
+  --pt-brand-hover: #134942; /* 10.2:1 with white text */
   --pt-brand-ink: #ffffff;
-  --pt-brand-tint: #e6edf8;  /* hover wash for quiet controls */
-  --pt-green: #1b8f5a;       /* PropGreen: fills, icons, map graphics only (4.1:1) */
-  --pt-green-ink: #146c44;   /* success text: 6.5:1 */
-  --pt-accent: #d4af37;      /* BizGold: decoration only (2.1:1), never text */
-  --pt-warn-bg: #fff4dc;
-  --pt-ok-bg: #e5f3eb;
+  --pt-brand-tint: #e4f2ec;  /* hover wash for quiet controls; Teal Green on it 6.3:1 */
+  --pt-green: #1b8f5a;       /* Green: fills, icons, map graphics only (4.1:1) */
+  --pt-green-ink: #125c3a;   /* success text: 7.0:1 on ok-bg */
+  --pt-accent: #d4af37;      /* Gold: decoration only (2.1:1), never text on light grounds */
+  --pt-warn-bg: #fff0d2;
+  --pt-ok-bg: #e3f3eb;
   --pt-font: var(--font-montserrat), var(--font-noto-lao), "Noto Sans Lao", "Phetsarath OT", "Saysettha OT", system-ui, sans-serif;
   --pt-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   color-scheme: light;
@@ -25,16 +25,16 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --pt-bg: #0d1520;
-    --pt-surface: #152030;
-    --pt-ink: #e7ecf2;
-    --pt-muted: #a3b0be;
-    --pt-line: #273446;
-    --pt-control: #5c6b7c;
-    --pt-brand: #8eb1ee;
-    --pt-brand-hover: #a9c4f3;
-    --pt-brand-ink: #0a1730;
-    --pt-brand-tint: #1c2b42;
+    --pt-bg: #0c1a17;
+    --pt-surface: #132521;
+    --pt-ink: #e6efec;         /* 13.6:1 on surface */
+    --pt-muted: #a2b5af;       /* 7.4:1 on surface */
+    --pt-line: #24403a;
+    --pt-control: #5d7a72;     /* 3.4:1 on surface */
+    --pt-brand: #6fd3c6;       /* Night Teal: 9.0:1 on surface; kept bluer than success green */
+    --pt-brand-hover: #9de3da;
+    --pt-brand-ink: #062621;   /* 9.0:1 on brand */
+    --pt-brand-tint: #173a36;  /* Night Teal on it 7.0:1 */
     --pt-green: #4cc28a;
     --pt-green-ink: #7fd6aa;
     --pt-warn-bg: #3a2f12;
@@ -112,7 +112,7 @@ button:disabled, [aria-disabled="true"] { cursor: not-allowed; }
 /* Cards that lead somewhere lift a little under a fine pointer. */
 @media (hover: hover) and (pointer: fine) {
   .pt-lift { transition: transform 220ms var(--pt-ease-out), box-shadow 220ms var(--pt-ease-out), border-color 150ms ease; }
-  .pt-lift:hover { transform: translateY(-3px); box-shadow: 0 10px 24px -14px rgb(11 61 145 / 0.35); border-color: var(--pt-control); }
+  .pt-lift:hover { transform: translateY(-3px); box-shadow: 0 10px 24px -14px rgb(16 53 47 / 0.35); border-color: var(--pt-control); }
 }
 @media (prefers-reduced-motion: reduce) { .pt-lift:hover { transform: none; } }
 
