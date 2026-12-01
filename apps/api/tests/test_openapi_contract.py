@@ -67,3 +67,72 @@ def test_every_401_429_503_a_route_can_raise_is_declared() -> None:
             missing += [f"{method} {route.path_format}: {code}" for code in DECLARED_STATUSES
                         if code in raised and code not in declared]
     assert not missing, "undeclared statuses:\n" + "\n".join(sorted(missing))
+
+
+# --- WP-0103: 404 is declared on new routes; the routes below predate the rule (shrink only) ----------
+
+UNDECLARED_404_BACKLOG = frozenset({
+    "GET /api/v1/admin/reference/districts/{district_id}/villages",
+    "GET /api/v1/admin/reference/{level}/{unit_id}",
+    "GET /api/v1/admin/reference/{level}/{unit_id}/revisions",
+    "GET /api/v1/admin/titles/{title_id}",
+    "GET /api/v1/assets/{asset_id}",
+    "GET /api/v1/assets/{asset_id}/valuation-eligibility",
+    "GET /api/v1/assets/{asset_id}/valuations",
+    "GET /api/v1/documents",
+    "GET /api/v1/organizations/{org_id}",
+    "GET /api/v1/organizations/{org_id}/representatives",
+    "GET /api/v1/profile",
+    "GET /api/v1/profile/address",
+    "GET /api/v1/reference/districts/{district_id}/subdistricts",
+    "GET /api/v1/reference/districts/{district_id}/villages",
+    "GET /api/v1/reference/locate",
+    "GET /api/v1/reference/provinces/{province_id}/districts",
+    "GET /api/v1/reference/{level}/{unit_id}/boundary",
+    "PATCH /api/v1/admin/reference/{level}/{unit_id}",
+    "PATCH /api/v1/assets/{asset_id}",
+    "PATCH /api/v1/organizations/{org_id}",
+    "POST /api/v1/admin/asset-claims/{claim_id}/decision",
+    "POST /api/v1/admin/contact/{enquiry_id}/handled",
+    "POST /api/v1/admin/mandates/{mandate_id}/decision",
+    "POST /api/v1/admin/parties/{party_id}/verification-level",
+    "POST /api/v1/admin/price-observations/{observation_id}/decision",
+    "POST /api/v1/admin/reference/districts/{district_id}/villages",
+    "POST /api/v1/admin/reference/villages/{village_id}/retire",
+    "POST /api/v1/admin/reference/{level}/{unit_id}/verification",
+    "POST /api/v1/admin/staff-roles",
+    "POST /api/v1/admin/staff-roles/{grant_id}/decision",
+    "POST /api/v1/admin/staff-roles/{grant_id}/revoke",
+    "POST /api/v1/admin/titles/{title_id}/verification",
+    "POST /api/v1/admin/valuation-proposals/{proposal_id}/decision",
+    "POST /api/v1/admin/valuations/{evaluation_id}/proposals",
+    "POST /api/v1/asset-claims/{request_id}/withdraw",
+    "POST /api/v1/assets",
+    "POST /api/v1/assets/{asset_id}/archive",
+    "POST /api/v1/assets/{asset_id}/restore",
+    "POST /api/v1/assets/{asset_id}/valuations",
+    "POST /api/v1/documents",
+    "POST /api/v1/documents/{document_id}/url",
+    "POST /api/v1/notifications/{notification_id}/read",
+    "POST /api/v1/organizations/{org_id}/invitations/{invitation_id}/revoke",
+    "PUT /api/v1/assets/{asset_id}/site-facts",
+    "PUT /api/v1/assets/{asset_id}/title",
+    "PUT /api/v1/organizations/{org_id}/registered-address",
+})
+
+
+def test_404_a_route_can_raise_is_declared_or_in_the_shrinking_backlog() -> None:
+    spec = app.openapi()["paths"]
+    undeclared = set()
+    for route in app.routes:
+        if not isinstance(route, APIRoute):
+            continue
+        fns: set = set()
+        _callables(route.dependant, fns)
+        raised = {code for fn in fns for code in re.findall(r"status_code=(\d{3})", inspect.getsource(fn))}
+        for method in route.methods:
+            if "404" in raised and "404" not in spec[route.path_format][method.lower()]["responses"]:
+                undeclared.add(f"{method} {route.path_format}")
+    assert not undeclared - UNDECLARED_404_BACKLOG, "declare 404 on: " + ", ".join(sorted(undeclared - UNDECLARED_404_BACKLOG))
+    assert not UNDECLARED_404_BACKLOG - undeclared, (
+        "now declared, remove from the backlog: " + ", ".join(sorted(UNDECLARED_404_BACKLOG - undeclared)))

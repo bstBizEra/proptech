@@ -9935,6 +9935,9 @@
           "401": {
             "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
           },
+          "404": {
+            "description": "Valuation not found"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -10106,6 +10109,9 @@
           },
           "401": {
             "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
+          "404": {
+            "description": "Valuation not found"
           },
           "422": {
             "content": {
@@ -12555,6 +12561,9 @@
           "401": {
             "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
           },
+          "404": {
+            "description": "INVALID_INVITATION: mistyped, used, revoked or expired (one answer for all)"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -14828,6 +14837,9 @@
           },
           "401": {
             "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
+          "404": {
+            "description": "Valuation not found, or not visible to the caller (same answer)"
           },
           "422": {
             "content": {
