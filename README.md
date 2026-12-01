@@ -114,11 +114,12 @@ Contact page messages (WP-0056, WP-0058):
 cd apps/api && DATABASE_URL=... uv run python -m proptech_api.contact.purge
 ```
 
-- The contact endpoint limits each network source to 5 messages an hour, using the rightmost
-  `X-Forwarded-For` entry. In production, put the web app behind an edge proxy that appends the
-  client address (for example nginx `proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for`);
-  without one, a client can write its own header and dodge the per-source limit (the site-wide
-  limit still applies).
+- The contact endpoint limits each network source to 5 messages an hour (WP-0113). The source is the
+  socket peer unless that peer is listed in `TRUSTED_PROXIES` (comma-separated addresses or CIDRs);
+  only then is `X-Forwarded-For` read, right to left, past the trusted hops. In production, list the
+  edge proxy and the web server that calls the API (its `/api/v1` rewrite), and have the edge proxy
+  append the client address (for example nginx `proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for`).
+  With nothing listed, every request through the web proxy counts as one source.
 
 ## Status
 

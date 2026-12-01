@@ -90,8 +90,20 @@ def test_one_sender_is_limited_per_day_and_the_site_per_hour(client, conn) -> No
     assert client.post(SEND, json=enquiry(reach="fresh@example.test")).status_code == 429   # 300 in the hour
 
 
-def test_one_network_source_cannot_use_up_the_channel(client, conn) -> None:
-    """WP-0058: five messages per source per hour, whatever reach they claim; other sources still get through."""
+def test_a_client_cannot_rotate_its_own_forwarded_header(client, conn, monkeypatch) -> None:
+    """WP-0113 PT-01: without a configured trusted proxy the socket peer is the source, so a client that
+    writes a new X-Forwarded-For on every request is still one source."""
+    monkeypatch.delenv("TRUSTED_PROXIES", raising=False)
+    for i in range(5):
+        r = client.post(SEND, json=enquiry(reach=f"rot{i}@example.test"), headers={"X-Forwarded-For": f"203.0.113.{i}"})
+        assert r.status_code == 202, r.text
+    assert client.post(SEND, json=enquiry(reach="rot9@example.test"), headers={"X-Forwarded-For": "203.0.113.99"}).status_code == 429
+
+
+def test_one_network_source_cannot_use_up_the_channel(client, conn, monkeypatch) -> None:
+    """WP-0058: five messages per source per hour, whatever reach they claim; other sources still get through.
+    The test client stands in for a configured trusted proxy (WP-0113)."""
+    monkeypatch.setenv("TRUSTED_PROXIES", "testclient")
     for i in range(5):
         r = client.post(SEND, json=enquiry(reach=f"bot{i}@example.test"), headers={"X-Forwarded-For": "203.0.113.7"})
         assert r.status_code == 202, r.text
