@@ -30,7 +30,7 @@ Asset code and the shared kernel never import `profile` or `company`.
 
 ## Allowed module imports
 
-45 runtime edges between 13 importing modules. `observability` and `shared_kernel` import no
+46 runtime edges between 13 importing modules. `observability` and `shared_kernel` import no
 other module at runtime.
 
 | Module | Imports |
@@ -47,11 +47,17 @@ other module at runtime.
 | `staff` | `identity`, `notifications`, `reference`, `shared_kernel` |
 | `valuation` | `asset`, `evidence`, `identity`, `notifications`, `reference`, `shared_kernel`, `valuation_engine` |
 | `valuation_engine` | `shared_kernel` |
-| `worker` | `contact`, `evidence`, `identity`, `reference` |
+| `worker` | `contact`, `evidence`, `identity`, `reference`, `staff` |
 
 WP-0101 counted 42 edges at `f7499f2` when it was opened. Running this scan on `f7499f2`
 gives 41 runtime edges plus the one type-only edge, so that count included the type-only
 edge. The 4 edges added since are the new `worker` module's (WP-0098); no other edge changed.
+
+**Added 2026-12-01: `worker` → `staff`.** WP-0106 (PR #67, merged as `07095cc`) schedules
+`staff.reminders.remind_expiring` from `worker/handlers.py`, the same pattern as the worker's
+existing `contact` and `evidence` jobs. #67 merged to `main` just before this test (PR #72), so
+the edge was not in the baseline and `main` at `f85b2d0` failed the test. Recorded here as an
+allowed edge, not as debt: the worker is the dispatcher for scheduled module jobs.
 
 ## Known debt
 
