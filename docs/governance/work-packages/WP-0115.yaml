@@ -34,8 +34,8 @@ roles:
   verifier: CI on the pushed revision (Clients typecheck and unit tests, Web E2E, Android emulator)
   conflict_analysis: The implementer runs local checks but cannot approve; CI and the operator verify and merge.
 dependencies:
-- ref: 'WP-0114 (PR #88): shape brief with the palette decision'
-  status: PENDING
+- ref: 'WP-0114 (PR #88, merged as 55f17ad): shape brief with the palette decision'
+  status: MET
 budget:
   timebox: one round
   retry_limit: 2
