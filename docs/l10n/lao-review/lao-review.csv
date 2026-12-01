@@ -655,7 +655,7 @@ app:valuationHistory,app,mobile ValuationPanel; web ValuationPanel,Earlier valua
 app:superseded,app,mobile ValuationPanel; mobile ValuationScreen; web ValuationPanel; web ValuationView,superseded,ຖືກແທນທີ່ແລ້ວ,,,,,,
 app:valuationNo,app,mobile ValuationScreen; web ValuationView,Valuation no.,ເລກທີການປະເມີນ,,valuation,,,,
 app:openValuation,app,UNUSED: no screen uses this key today (review not needed),Open,ເປີດ,,,,,,
-app:queueMarket,app,web /valuer; web /valuer/market; web StaffShell,Market price evidence,ຫຼັກຖານລາຄາຕະຫຼາດ,,evidence; price; market,,,,
+app:queueMarket,app,web /valuer/market; web StaffShell,Market price evidence,ຫຼັກຖານລາຄາຕະຫຼາດ,,evidence; price; market,,,,
 app:queueValuationReview,app,web /valuer,Valuations needing a professional,ການປະເມີນທີ່ຕ້ອງໃຫ້ມືອາຊີບກວດ,,valuation,,,,
 app:recordPrice,app,web /valuer/market,Record a price,ບັນທຶກລາຄາ,,price,,,,
 app:sourceClass,app,web /valuer/market,Source,ແຫຼ່ງທີ່ມາ,,,,,,
