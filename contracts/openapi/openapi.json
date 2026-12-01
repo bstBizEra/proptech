@@ -1111,6 +1111,140 @@
         "title": "AssetLifecycleIn",
         "type": "object"
       },
+      "AssetRecord": {
+        "properties": {
+          "asset_code": {
+            "title": "Asset Code",
+            "type": "string"
+          },
+          "asset_type": {
+            "enum": [
+              "LAND",
+              "LAND_AND_BUILDING",
+              "CONDO"
+            ],
+            "title": "Asset Type",
+            "type": "string"
+          },
+          "conflicted": {
+            "title": "Conflicted",
+            "type": "boolean"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "district": {
+            "$ref": "#/components/schemas/Place"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "ltd_display": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ltd Display"
+          },
+          "nickname": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nickname"
+          },
+          "parties": {
+            "items": {
+              "$ref": "#/components/schemas/RecordParty"
+            },
+            "title": "Parties",
+            "type": "array"
+          },
+          "province": {
+            "$ref": "#/components/schemas/Place"
+          },
+          "status": {
+            "enum": [
+              "ACTIVE",
+              "ARCHIVED"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "title_fields": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Title Fields",
+            "type": "object"
+          },
+          "title_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title Id"
+          },
+          "title_verification": {
+            "enum": [
+              "NONE",
+              "PENDING",
+              "REVIEW_REQUIRED",
+              "VERIFIED",
+              "REJECTED"
+            ],
+            "title": "Title Verification",
+            "type": "string"
+          },
+          "village_name_lo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Village Name Lo"
+          }
+        },
+        "required": [
+          "id",
+          "asset_code",
+          "asset_type",
+          "status",
+          "province",
+          "district",
+          "title_verification",
+          "created_at",
+          "conflicted",
+          "nickname",
+          "village_name_lo",
+          "title_id",
+          "ltd_display",
+          "title_fields",
+          "parties"
+        ],
+        "title": "AssetRecord",
+        "type": "object"
+      },
       "AssetSummary": {
         "properties": {
           "asset_code": {
@@ -4076,6 +4210,37 @@
         "title": "PersonIn",
         "type": "object"
       },
+      "Place": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name_en": {
+            "title": "Name En",
+            "type": "string"
+          },
+          "name_lo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name Lo"
+          }
+        },
+        "required": [
+          "id",
+          "name_lo",
+          "name_en"
+        ],
+        "title": "Place",
+        "type": "object"
+      },
       "PoiProximity": {
         "properties": {
           "level": {
@@ -4761,6 +4926,42 @@
         "title": "ProposalIn",
         "type": "object"
       },
+      "RecordParty": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "party_name_lo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Party Name Lo"
+          },
+          "role": {
+            "title": "Role",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "role",
+          "status",
+          "party_name_lo",
+          "created_at"
+        ],
+        "title": "RecordParty",
+        "type": "object"
+      },
       "ReferenceCorrection": {
         "additionalProperties": false,
         "properties": {
@@ -5036,6 +5237,103 @@
           "reason"
         ],
         "title": "ReferenceVerificationIn",
+        "type": "object"
+      },
+      "RegisterPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/RegisterRow"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items",
+          "next_cursor"
+        ],
+        "title": "RegisterPage",
+        "type": "object"
+      },
+      "RegisterRow": {
+        "properties": {
+          "asset_code": {
+            "title": "Asset Code",
+            "type": "string"
+          },
+          "asset_type": {
+            "enum": [
+              "LAND",
+              "LAND_AND_BUILDING",
+              "CONDO"
+            ],
+            "title": "Asset Type",
+            "type": "string"
+          },
+          "conflicted": {
+            "title": "Conflicted",
+            "type": "boolean"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "district": {
+            "$ref": "#/components/schemas/Place"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "province": {
+            "$ref": "#/components/schemas/Place"
+          },
+          "status": {
+            "enum": [
+              "ACTIVE",
+              "ARCHIVED"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "title_verification": {
+            "enum": [
+              "NONE",
+              "PENDING",
+              "REVIEW_REQUIRED",
+              "VERIFIED",
+              "REJECTED"
+            ],
+            "title": "Title Verification",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "asset_code",
+          "asset_type",
+          "status",
+          "province",
+          "district",
+          "title_verification",
+          "created_at",
+          "conflicted"
+        ],
+        "title": "RegisterRow",
         "type": "object"
       },
       "Relationship": {
@@ -7335,6 +7633,303 @@
           }
         },
         "summary": "Decide Claim",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/assets": {
+      "get": {
+        "operationId": "list_assets_api_v1_admin_assets_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "province_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Province Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "district_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "District Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "asset_type",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "LAND",
+                    "LAND_AND_BUILDING",
+                    "CONDO"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Asset Type"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "ACTIVE",
+                    "ARCHIVED"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "title_verification",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "NONE",
+                    "PENDING",
+                    "REVIEW_REQUIRED",
+                    "VERIFIED",
+                    "REJECTED"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Title Verification"
+            }
+          },
+          {
+            "in": "query",
+            "name": "sort",
+            "required": false,
+            "schema": {
+              "default": "-created_at",
+              "enum": [
+                "-created_at",
+                "created_at",
+                "asset_code"
+              ],
+              "title": "Sort",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 512,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-correlation-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Correlation-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RegisterPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured"
+          }
+        },
+        "summary": "List Assets",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/assets/{asset_id}": {
+      "get": {
+        "operationId": "asset_record_api_v1_admin_assets__asset_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "asset_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Asset Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-correlation-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Correlation-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssetRecord"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
+          "404": {
+            "description": "Asset not found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured"
+          }
+        },
+        "summary": "Asset Record",
         "tags": [
           "admin"
         ]

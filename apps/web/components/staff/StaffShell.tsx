@@ -10,7 +10,7 @@ import { isPlatformAdmin, isValuationOfficer, useMe } from "../useMe";
 
 const ADMIN: [string, MessageKey][] = [
   ["/admin", "staffNavDashboard"], ["/admin/verification", "staffNavVerification"],
-  ["/admin/assets", "staffNavAssets"], ["/admin/platform", "adminGroupPlatform"],
+  ["/admin/assets", "staffNavAssets"], ["/admin/register", "staffNavRegister"], ["/admin/platform", "adminGroupPlatform"],
 ];
 const VALUER: [string, MessageKey][] = [["/valuer", "staffNavCases"], ["/valuer/market", "queueMarket"]];
 

@@ -18,7 +18,7 @@ test("a platform admin sees what is waiting and moves between desks from the sid
   await signIn(page, "admin.test", "/admin");
   const nav = page.getByTestId("staff-nav");
   await expect(nav.getByRole("link", { name: "ພາບລວມ" })).toHaveAttribute("aria-current", "page");
-  await expect(nav.getByRole("link")).toHaveCount(4);                       // no valuation desks for an admin
+  await expect(nav.getByRole("link")).toHaveCount(5);                       // no valuation desks for an admin
   const waiting = page.getByTestId("waiting");
   await expect(waiting.locator("tbody tr")).toHaveCount(4);
   await expect(page.getByTestId("waiting-queueMandates").locator("td").first()).toHaveText(/^\d+\+?$/);
@@ -31,6 +31,21 @@ test("a platform admin sees what is waiting and moves between desks from the sid
   await nav.getByRole("link", { name: "ລະບົບ" }).click();
   await page.waitForURL("**/admin/platform");
   await expect(page.getByTestId("reference-data")).toBeAttached();
+});
+
+test("the asset register filters in the URL and opens an audited record", async ({ page }) => {
+  await signIn(page, "admin.test", "/admin/register");               // WP-0122
+  await expect(page.getByTestId("register").or(page.getByTestId("register-empty"))).toBeVisible();
+  await page.getByTestId("filter-asset_type").selectOption("LAND");
+  await page.waitForURL("**/admin/register?asset_type=LAND");
+  const first = page.getByTestId("register").locator("tbody tr").first().getByRole("link");
+  if (await first.count()) {
+    await first.click();
+    await page.waitForURL(/\/admin\/register\/[0-9a-f-]{36}$/);
+    await expect(page.getByTestId("record-parties")).toBeVisible();
+    await page.goBack();
+    await page.waitForURL("**/admin/register?asset_type=LAND");        // Back keeps the filter
+  }
 });
 
 test("a valuer's sidebar holds only the valuation desks", async ({ page }) => {

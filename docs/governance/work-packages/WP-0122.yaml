@@ -1,0 +1,63 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0122
+stage: 8
+objective: Give staff a server-side asset register they can filter, sort, page and bookmark, with a per-asset record view whose reads are audited, and add the indexes that the register and the review queues need.
+outcome: GET /api/v1/admin/assets returns every asset in one set-based query, filtered by province, district, type, lifecycle and derived title-verification state, sorted newest, oldest or by code, paged by an opaque keyset cursor, with no person names, deed numbers or coordinates; GET /api/v1/admin/assets/{id} returns the record with related parties and deed field states and writes ASSET_RECORD_VIEWED on every read. The staff app shows /admin/register (filters in the URL, stacked rows on phones, Show more) and /admin/register/{id}; seven indexes back the register and the queues.
+problem: 'Build slice S5 of docs/design/backoffice/plan.md (WP-0114). API audit BA-02: no staff asset list exists and the customer list is N+1; BA-03: no indexes back the register, title-state, duplicate-flag, decision-history or mandate-queue filters; BA-06: a register widens personal-data exposure unless rows carry no names and record reads are audited. Per-item URLs were deferred here from WP-0121. WP-0119 to WP-0121 are taken, so this slice is WP-0122.'
+scope:
+  in:
+  - apps/api/src/proptech_api/asset/register.py (new) and its registration in apps/api/src/proptech_api/main.py
+  - database/migrations/versions/0027_backoffice_indexes.py (index-only, CONCURRENTLY, reversible) and docs/database/data-dictionary.md (regenerated from a migrated database)
+  - contracts/openapi/openapi.json, packages/api-client/src/schema.d.ts (regenerated), packages/api-client/src/client.ts (register types)
+  - docs/security/permission-matrix.yaml (two rows), docs/api/error-codes.md (regenerated, BAD_CURSOR)
+  - apps/api/tests/test_assets_db.py (register and record tests)
+  - apps/web/app/admin/register/page.tsx and apps/web/app/admin/register/[id]/page.tsx (new), apps/web/components/staff/StaffShell.tsx (sidebar item)
+  - apps/web/e2e/staff-shell.spec.ts, packages/i18n/src/index.ts (26 labels, Lao and English), docs/l10n/lao-review (regenerated)
+  - docs/design/screens/register/, docs/governance/work-packages/WP-0122.yaml
+  out:
+  - Any write path; the register and record are read-only
+  - Staff-created assets ("New asset" in the prototype; shape brief decision 5 is open)
+  - The dashboard map and area statistics (slice S6), the title review queue (slice S7)
+  - Total counts on the register (a second query; not needed for paging)
+requirements:
+- NFR-ACC-01
+- NFR-I18-01
+risks:
+- 'RISK: CREATE INDEX CONCURRENTLY cannot run inside a transaction; the migration uses Alembic autocommit_block and IF NOT EXISTS, and was proven upgrade -> downgrade -> upgrade on a throwaway PostGIS of the CI image (port 55432), never on the shared database'
+- 'RISK: the record view names related parties; every read writes ASSET_RECORD_VIEWED and the page says so; register rows carry no names (BA-06)'
+- 'RISK: an asset with no current primary title shows title state NONE; an asset whose title fields are all SUPERSEDED would show VERIFIED (no such state is produced today)'
+- 'RISK: test_company_documents_stay_with_platform_administration fails on this machine because it needs the object store CI provides; unchanged by this WP'
+authority:
+  risk_class: R2
+  grant: 'Operator instruction in session 2026-12-02: "Then start slice S5 as the next free Work Package", after approving the WP-0114 plan, which lists S5 as an R2 slice with an expand-only migration.'
+  protected_surfaces_touched: []
+roles:
+  proposer: Backend design (WP-0114 API design audit 4.2, 4.3, 4.6; BA-02, BA-03, BA-06)
+  implementer: Implementation Agent (this runtime)
+  reviewer: Operator, through the pull request
+  verifier: CI on the pushed revision (Database tests with the migration round-trip and data dictionary, API tests, Clients, Web E2E)
+  conflict_analysis: The implementer ran local checks, including the database tests on a throwaway database, but cannot approve; CI and the operator verify and merge.
+dependencies:
+- ref: 'WP-0121 (S4, PR #98, merged as e311639): same generated files and the review panel'
+  status: MET
+budget:
+  timebox: one round
+  retry_limit: 2
+  circuit_breaker: If the migration round-trip or the data dictionary check fails twice on CI, stop and report
+acceptance_criteria:
+- The register answers 403 to customers and valuers, lists assets newest first with keyset paging, and refuses a malformed cursor or one from another sort with 422 BAD_CURSOR
+- Register rows carry no person names, deed numbers or coordinates; an asset related to the admin is flagged conflicted, not hidden
+- The record view returns parties and deed field states, writes one ASSET_RECORD_VIEWED audit event per read, and answers 404 for an unknown asset
+- Migration 0027 upgrades, downgrades and upgrades again; the data dictionary matches the migrated database
+- /admin/register keeps its filters in the URL (Back returns to them), stacks rows below 768 px, and has no control under 44 px and no overflow at 390 and 1280 px
+- API suite (against a throwaway database), web typecheck and unit tests pass locally; CI green on the pushed revision
+evidence_obligations:
+- Local pytest against the throwaway database, tsc and vitest output; migration round-trip and offline render output
+- Screenshots under docs/design/screens/register/ (register and record at 390 and 1280 px)
+- CI run ids on the pushed revision
+rollback: git revert of the WP-0122 commits and alembic downgrade 0026 (drops the indexes concurrently)
+completion_conditions:
+- The pull request is merged by the operator with CI green
+invalidation_conditions:
+- The operator rejects the register shape or the index list in the API audit before merge
+status: IN_PROGRESS
