@@ -28,13 +28,13 @@ authority:
   protected_surfaces_touched: []
 roles:
   proposer: Planning Agent (this runtime)
-  implementer: Implementation Agent (a later round)
+  implementer: Implementation Agent (this runtime, round 1)
   reviewer: Operator, through the pull request (R2)
   verifier: CI on the pushed revision (API, database, client drift and Web E2E jobs) and the sbom.yml lockfile gate without the starlette ignore entries
   conflict_analysis: The implementer cannot accept its own upgrade; CI and the operator's review decide.
 dependencies:
-- ref: 'WP-0099 / PR #73 (sbom.yml gate and EXC-0002), so the result can be shown by the gate'
-  status: PENDING
+- ref: 'WP-0099 / PR #73 (sbom.yml gate and EXC-0002, merged as 0551824), so the result can be shown by the gate'
+  status: MET
 budget:
   timebox: one round, finished before 2027-01-08 to leave a week before EXC-0002 expires
   retry_limit: 2
@@ -48,10 +48,11 @@ evidence_obligations:
 - Resolver output with the old and new fastapi and starlette versions
 - sbom.yml run id showing the apps/api/uv.lock gate passing without the starlette entries
 - CI run id on the pushed revision
+- "Round 1 2026-12-01 (operator request in session: 'Start WP-0109 round 1'), base main 0551824. Resolver (uv lock): fastapi 0.116.1 -> 0.163.2 (published 2026-11-17), starlette 0.47.3 -> 1.10.0 (2026-10-24, now pinned directly in pyproject.toml), new transitive opentelemetry-api 1.45.2 (2026-10-29, Apache-2.0) and annotated-doc 0.0.6 (2026-11-10, MIT; 0.0.7 of 2026-11-18 was refused as under two weeks old). One behaviour change, in code: FastAPI >= 0.133 keeps included routers unflattened in app.routes (fastapi.routing._IncludedRouter) and copies route responses into per-include contexts. openapi_responses.declare_dependency_responses walked app.routes, so 89 of 90 operations silently lost their 401/503 declarations; it now walks fastapi.routing.iter_route_contexts and updates both the route and its context. Tests that walked app.routes changed the same way: test_permission_matrix (146 failures, KeyError) and two test_openapi_contract checks, which had passed vacuously over zero routes; they now share a helper that asserts more than 50 routes are found. Contract: contracts/openapi/openapi.json differs only in the ValidationError schema, which gains optional ctx and input; a throwaway app on 0.116.1 and 0.163.2 returns the same 422 body, input included, so only the documentation changed; packages/api-client/src/schema.d.ts regenerated (4 lines), all four packages typecheck. Local: API suite 559 passed, 65 skipped (no local database), 0 failed; Trivy 0.76.2 lockfile gate on the new apps/api/uv.lock exits 0 with the three starlette entries removed from .github/trivyignore.yaml (EXC-0002 bumped to 1.1). One new test warning: Starlette deprecates httpx in its TestClient in favour of httpx2 (not changed here)."
 rollback: git revert of the WP-0109 commit restores fastapi 0.116.1, starlette 0.47.3 and the three ignore entries (which stop applying on 2027-01-15)
 completion_conditions:
 - The pull request carrying the upgrade is merged by the operator
 invalidation_conditions:
 - The operator renews or replaces EXC-0002 for the starlette advisories instead of upgrading
 - The operator changes the backend framework through TF-001 §18
-status: READY
+status: IN_PROGRESS

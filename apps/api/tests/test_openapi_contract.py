@@ -25,11 +25,19 @@ import inspect
 import re
 import sys
 
-from fastapi.routing import APIRoute
+from fastapi.routing import APIRoute, iter_route_contexts
 
 from proptech_api.main import app
 
 DECLARED_STATUSES = ("401", "429", "503")
+
+
+def _api_routes() -> list[tuple[str, set[str], APIRoute]]:
+    """(path, methods, route) for every API route; FastAPI >= 0.133 no longer flattens app.routes (WP-0109)."""
+    routes = [(c.path_format, c.methods, c.original_route) for c in iter_route_contexts(app.routes)
+              if isinstance(c.original_route, APIRoute)]
+    assert len(routes) > 50, "route walk found almost no API routes; the checks below would pass vacuously"
+    return routes
 
 
 def _reachable(fn, seen: set) -> None:
@@ -56,15 +64,13 @@ def _callables(dependant, seen: set) -> None:
 def test_every_401_429_503_a_route_can_raise_is_declared() -> None:
     spec = app.openapi()["paths"]
     missing = []
-    for route in app.routes:
-        if not isinstance(route, APIRoute):
-            continue
+    for path, methods, route in _api_routes():
         fns: set = set()
         _callables(route.dependant, fns)
         raised = {code for fn in fns for code in re.findall(r"status_code=(\d{3})", inspect.getsource(fn))}
-        for method in route.methods:
-            declared = set(spec[route.path_format][method.lower()]["responses"])
-            missing += [f"{method} {route.path_format}: {code}" for code in DECLARED_STATUSES
+        for method in methods:
+            declared = set(spec[path][method.lower()]["responses"])
+            missing += [f"{method} {path}: {code}" for code in DECLARED_STATUSES
                         if code in raised and code not in declared]
     assert not missing, "undeclared statuses:\n" + "\n".join(sorted(missing))
 
@@ -124,15 +130,13 @@ UNDECLARED_404_BACKLOG = frozenset({
 def test_404_a_route_can_raise_is_declared_or_in_the_shrinking_backlog() -> None:
     spec = app.openapi()["paths"]
     undeclared = set()
-    for route in app.routes:
-        if not isinstance(route, APIRoute):
-            continue
+    for path, methods, route in _api_routes():
         fns: set = set()
         _callables(route.dependant, fns)
         raised = {code for fn in fns for code in re.findall(r"status_code=(\d{3})", inspect.getsource(fn))}
-        for method in route.methods:
-            if "404" in raised and "404" not in spec[route.path_format][method.lower()]["responses"]:
-                undeclared.add(f"{method} {route.path_format}")
+        for method in methods:
+            if "404" in raised and "404" not in spec[path][method.lower()]["responses"]:
+                undeclared.add(f"{method} {path}")
     assert not undeclared - UNDECLARED_404_BACKLOG, "declare 404 on: " + ", ".join(sorted(undeclared - UNDECLARED_404_BACKLOG))
     assert not UNDECLARED_404_BACKLOG - undeclared, (
         "now declared, remove from the backlog: " + ", ".join(sorted(UNDECLARED_404_BACKLOG - undeclared)))

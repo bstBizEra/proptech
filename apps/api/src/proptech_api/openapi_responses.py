@@ -9,7 +9,7 @@ Statuses a route raises itself (its own 429 rate limit, for example) are declare
 
 from fastapi import FastAPI
 from fastapi.dependencies.models import Dependant
-from fastapi.routing import APIRoute
+from fastapi.routing import APIRoute, iter_route_contexts
 
 from proptech_api.evidence.storage import get_store
 from proptech_api.identity.router import get_verifier, require_principal
@@ -32,12 +32,16 @@ def _calls(dependant: Dependant, out: set) -> set:
 
 
 def declare_dependency_responses(app: FastAPI) -> None:
-    for route in app.routes:
+    # FastAPI >= 0.133 keeps included routers unflattened in app.routes and copies each route's
+    # responses into a per-include context, which is what the OpenAPI document reads (WP-0109).
+    for context in iter_route_contexts(app.routes):
+        route = context.original_route
         if not isinstance(route, APIRoute):
             continue
         calls = _calls(route.dependant, set())
-        if require_principal in calls:
-            route.responses.setdefault(401, {"description": UNAUTHORIZED})
         reasons = [text for dep, text in UNAVAILABLE.items() if dep in calls]
-        if reasons and 503 not in route.responses:
-            route.responses[503] = {"description": "; or ".join(reasons)}
+        for responses in (route.responses, context.responses):
+            if require_principal in calls:
+                responses.setdefault(401, {"description": UNAUTHORIZED})
+            if reasons and 503 not in responses:
+                responses[503] = {"description": "; or ".join(reasons)}
