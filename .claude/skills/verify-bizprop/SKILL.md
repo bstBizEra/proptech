@@ -72,7 +72,7 @@ Each `drive` writes `%LOCALAPPDATA%\bizprop-verify\runs\<yyyyMMdd-HHmmss>-<spec>
 
 - `doctor.txt`: which instance was driven, its ports and its build.
 - `playwright.txt`: each test with pass or fail and its time.
-- `playwright\<test>\test-finished-1.png`: the last screen of each test, such as the valuation result page. `trace.zip` holds every action with before and after DOM snapshots and network calls (`npx -y pnpm@10.28.0 exec playwright show-trace <trace.zip>` from `apps\web`).
+- `playwright\<test>\test-finished-<n>.png`: the last screen of each page open when the test ends, one file per page. The highest number is usually the page the test ended on, such as the valuation result page in the "six questions" folder. `trace.zip` holds every action with before and after DOM snapshots and network calls (`npx -y pnpm@10.28.0 exec playwright show-trace <trace.zip>` from `apps\web`).
 - `db-rows.txt`: rows written during the run, read back from PostgreSQL: each new `asset.asset` (asset code) and `valuation.evaluation` (number, outcome, value, currency). This is the side-effect proof: the screen said it, and the database holds it.
 - `api.log`, `web.log`: server logs, only when `launch` started the instance.
 - `summary.txt`: spec, grep, exit code, screenshot count and build.

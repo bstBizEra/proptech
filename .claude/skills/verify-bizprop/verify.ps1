@@ -116,7 +116,7 @@ function Invoke-Launch {
         -FilePath (Join-Path $Root 'apps\api\.venv\Scripts\uvicorn.exe') -ArgumentList 'proptech_api.main:app', '--port', '8000', '--timeout-keep-alive', '75' `
         -RedirectStandardOutput (Join-Path $Logs 'api.out.log') -RedirectStandardError (Join-Path $Logs 'api.log')
     $web = Start-Process -PassThru -WindowStyle Hidden -WorkingDirectory (Join-Path $Root 'apps\web') `
-        -FilePath 'node' -ArgumentList 'node_modules\next\dist\bin\next', 'start', '--port', '3000' `
+        -FilePath 'cmd.exe' -ArgumentList '/d', '/c', 'npx -y pnpm@10.28.0 start' `
         -RedirectStandardOutput (Join-Path $Logs 'web.log') -RedirectStandardError (Join-Path $Logs 'web.err.log')
     $pids = @($api.Id, $web.Id)
     $inst = @{ root = $Root; build = Get-Build; startedAt = (Get-Date).ToString('s'); startedContainers = $started; pids = $pids }
