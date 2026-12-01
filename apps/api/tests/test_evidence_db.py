@@ -180,6 +180,42 @@ def test_review_bypasses_of_the_stream_body_skip_are_refused(pdf) -> None:
     assert e.value.code == "ACTIVE_CONTENT"
 
 
+def _image_object(body: bytes, prefix: bytes = b"3 0 obj<<") -> bytes:
+    return (b"%PDF-1.7\n1 0 obj<</Type/Catalog/OpenAction 7 0 R>>endobj\n" + prefix + b"/Length "
+            + str(len(body)).encode() + b">>stream\n" + body + b"\nendstream\nendobj\n")
+
+
+_ACTION = b"obj\n<</S/JavaScript/JS(app.alert(1))>>\nendobj\n"
+_KEYS = b"/S /JavaScript /JS (app.alert(1)) "
+
+
+@pytest.mark.parametrize("pdf", [
+    # Second security review of WP-0119: object headers a reader accepts but a bounded pattern missed.
+    _image_object(b"\xff\xd8\xff\xe0" + b"7" + b" " * 70 + b"0 " + _ACTION),
+    _image_object(b"\xff\xd8\xff\xe0" + b"00000000007 0 " + _ACTION),
+    _image_object(b"\xff\xd8\xff\xe0" + b"7 %c\r0 " + _ACTION),
+    # ... and a "stream" keyword that is not the end of the object's own, whole dictionary.
+    b"%PDF-1.7\n1 0 obj\n<< /Type /Catalog /Length " + str(len(_KEYS)).encode()
+    + b" /OpenAction << /Foo << >> stream\n" + _KEYS + b"\nendstream\n",
+    b"%PDF-1.7\n1 0 obj\n[ << /Length " + str(len(_KEYS)).encode() + b" >> stream\n" + _KEYS + b"\nendstream\n",
+    b"%PDF-1.7\n1 0 obj\n<< /OpenAction 2 0 obj << /Length " + str(len(_KEYS)).encode() + b" >> stream\n"
+    + _KEYS + b"\nendstream\n",
+])
+def test_second_review_bypasses_of_the_stream_body_skip_are_refused(pdf) -> None:
+    with pytest.raises(Rejected) as e:
+        sniff(pdf)
+    assert e.value.code == "ACTIVE_CONTENT"
+
+
+def test_many_bodies_full_of_obj_words_are_bounded_work() -> None:
+    import time
+    body = b"\xff\xd8" + b"obj " * 997
+    one = b"9 0 obj<</Length " + str(len(body)).encode() + b">>stream\n" + body + b"\nendstream\nendobj\n"
+    started = time.perf_counter()
+    sniff(b"%PDF-1.5\n" + one * ((10 << 20) // len(one)))
+    assert time.perf_counter() - started < 2
+
+
 def test_long_digit_runs_before_stream_keywords_are_bounded_work() -> None:
     # Security review of WP-0119, finding 2: 1 MiB of digit runs took 17 s.
     import time

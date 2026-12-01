@@ -42,14 +42,21 @@ _UNDECIDED_MAX = 64 * 1024      # white space or comments longer than this: insp
 # Quantifiers are bounded so no pattern backtracks over long runs of digits.
 _LENGTH = re.compile(rb"/Length" + _WS + rb"+(\d{1,10})(?![0-9])(?!" + _WS + rb"{1,64}\d{1,10}" + _WS + rb"{1,64}R)")
 _OBJ_HEADER = re.compile(rb"(?<![0-9])\d{1,10}" + _WS + rb"{1,64}\d{1,5}" + _WS + rb"{0,64}obj(?![A-Za-z])")
-_DICT_END = re.compile(rb">>" + _WS + rb"*\Z")
-_REENTRY_WORD = re.compile(rb"obj|xref|trailer")           # literal words first: rare in image bytes, fast
-_REENTRY = re.compile(rb"xref" + _WS + rb"{1,64}\d|trailer" + _WS + rb"{0,64}<<")  # where a reader could resume
+# A keyword a reader could resume parsing at: any obj, xref or trailer after white space, however
+# the numbers before it are spelled (unbounded spaces, leading zeros, comments, which end in an EOL).
+_REENTRY = re.compile(rb"(?<=[\x00\t\n\x0c\r ])(?:obj|xref|trailer)(?![A-Za-z0-9])")
+_AFTER_XREF = re.compile(_WS + rb"*[0-9%]")                # an xref table's first subsection, or a comment
+_AFTER_TRAILER = re.compile(_WS + rb"*(?:<<|%)")
+_WS_RUN = re.compile(_WS + rb"*")
+_DIGITS = re.compile(rb"\d+")
+_BACK = 256                     # bytes read back from "obj"; all white space that far counts as a header
+_DICT_TOKEN = re.compile(rb"<<|>>|<[^<>]*>")                # dictionaries and hex strings
+_BETWEEN_OBJECTS = re.compile(rb"(?:endobj|startxref" + _WS + rb"{1,64}\d{1,20})\Z")
+_PDF_WS = b"\x00\t\n\x0c\r "
 _TOKEN = re.compile(rb"[(%]|(?<!end)stream(?:\r\n|\r|\n)")
 _STRING_RUN = re.compile(rb"(?:[^()\\]+|\\.)*", re.S)
 _EOL = re.compile(rb"[\r\n]")
-_LEX_STEPS = 50_000             # strings, comments and streams walked; past this, check the rest raw
-_REENTRY_CHECKS = 1_000         # random image bytes hold about one "obj" per 10 MiB
+_LEX_STEPS = 50_000             # strings, comments, streams and dictionary tokens walked; then check the rest raw
 
 
 class Rejected(Exception):
@@ -108,7 +115,8 @@ def _outside_stream_bodies(data: bytes) -> list[tuple[int, int]]:
                 pos += 1
             text += b"()"
         else:                                                      # a top-level "stream" keyword
-            body = _trusted_body(data, m, bytes(text), ends)
+            body, used = _trusted_body(data, m, bytes(text), ends, _LEX_STEPS - steps)
+            steps += used
             if body is None:
                 break
             spans.append((start, body[0]))
@@ -117,26 +125,73 @@ def _outside_stream_bodies(data: bytes) -> list[tuple[int, int]]:
     return spans + [(start, len(data))]
 
 
-def _trusted_body(data: bytes, m: re.Match[bytes], text: bytes, ends: list[int]) -> tuple[int, int] | None:
+def _trusted_body(data: bytes, m: re.Match[bytes], text: bytes, ends: list[int],
+                  budget: int) -> tuple[tuple[int, int] | None, int]:
+    """(The body span, or None when it must be checked; walk steps used on the dictionary)."""
     headers = list(_OBJ_HEADER.finditer(text))
-    dictionary = text[headers[-1].end():] if headers else b""
-    lengths = _LENGTH.findall(dictionary)
-    if not _DICT_END.search(dictionary) or len(lengths) != 1:
-        return None
+    if not headers:
+        return None, 0
+    before = text[:headers[-1].start()].rstrip(_PDF_WS)
+    if before and not _BETWEEN_OBJECTS.search(before[-128:]):
+        return None, 0                                             # the header may sit inside another object
+    dictionary, used = _whole_dictionary(text[headers[-1].end():], budget)
+    lengths = _LENGTH.findall(dictionary) if dictionary else []
+    if len(lengths) != 1:
+        return None, used
     end = m.end() + int(lengths[0])
     i = bisect.bisect_left(ends, m.end())
     first = ends[i] if i < len(ends) else -1
     if first < end or data[end:first] not in (b"", b"\n", b"\r", b"\r\n"):
-        return None
-    for k, word in enumerate(_REENTRY_WORD.finditer(data, m.end(), end)):   # object, xref table or trailer inside
-        if k >= _REENTRY_CHECKS:
-            return None                                            # not image-like: check it rather than count on
-        w = word.start()
-        if (_OBJ_HEADER.search(data, max(m.end(), w - 90), word.end()) if data[w] == 0x6F
-                else _REENTRY.match(data, w, end)):
-            return None
+        return None, used
+    for hit in _REENTRY.finditer(data, m.end(), end):             # the EOL before the body counts as white space
+        used += 1
+        if used > budget or _reader_could_resume(data, m.end(), hit):
+            return None, used
     verdict, _ = _head_verdict(bytearray(data[m.end():min(end, m.end() + _STEP)]), 0)
-    return (m.end(), end) if verdict is False else None
+    return ((m.end(), end) if verdict is False else None), used
+
+
+def _reader_could_resume(data: bytes, lo: int, hit: re.Match[bytes]) -> bool:
+    """Could a reader start parsing at this obj, xref or trailer? Unsure means yes.
+
+    obj needs "number generation" before it, separated by white space or comments; reading
+    backwards, a comment shows up only as an end-of-line inside that white space, so one there
+    counts as a possible header. xref is followed by a number and trailer by a dictionary.
+    """
+    word = hit.group()
+    if word == b"xref":
+        return bool(_AFTER_XREF.match(data, hit.end()))
+    if word == b"trailer":
+        return bool(_AFTER_TRAILER.match(data, hit.end()))
+    back = data[max(lo, hit.start() - _BACK):hit.start()][::-1]  # reversed: walk away from "obj"
+    gap = _WS_RUN.match(back)
+    if gap.end() == len(back) or _EOL.search(back, 0, gap.end()):
+        return True
+    digits = _DIGITS.match(back, gap.end())
+    if not digits:
+        return False
+    gap = _WS_RUN.match(back, digits.end())
+    if gap.end() == len(back) or _EOL.search(back, digits.end(), gap.end()):
+        return True
+    return gap.end() > digits.end() and back[gap.end():gap.end() + 1].isdigit()
+
+
+def _whole_dictionary(text: bytes, budget: int) -> tuple[bytes | None, int]:
+    """The object's body when it is exactly one balanced << ... >> with only white space around it."""
+    body = text.strip(_PDF_WS)
+    if not (body.startswith(b"<<") and body.endswith(b">>")):
+        return None, 0
+    depth = 0
+    for used, token in enumerate(_DICT_TOKEN.finditer(body), 1):
+        if used > budget:
+            return None, used
+        if token.group() == b"<<":
+            depth += 1
+        elif token.group() == b">>":
+            depth -= 1
+            if depth == 0:
+                return (body if token.end() == len(body) else None), used
+    return None, budget
 
 
 def _object_streams(data: bytes):
