@@ -53,6 +53,15 @@ def test_the_realm_uses_the_theme_with_lao_by_default() -> None:
     assert realm["defaultLocale"] == "lo" and set(realm["supportedLocales"]) == {"lo", "en"}
 
 
+def test_a_signed_out_access_cookie_stops_working_within_a_minute() -> None:
+    # WP-0113 PT-02 option (b): logout revokes the refresh token, but a copied access cookie
+    # works until the access token expires, so that lifespan is the replay window.
+    realm = json.loads(REALM.read_text(encoding="utf-8"))
+    assert realm["accessTokenLifespan"] <= 60
+    overrides = [c["clientId"] for c in realm.get("clients", []) if "access.token.lifespan" in c.get("attributes", {})]
+    assert not overrides, f"clients override the realm access-token lifespan: {overrides}"
+
+
 def test_every_translated_key_is_a_real_keycloak_key() -> None:
     unknown = [k for k in TRANSLATED if k not in EN]
     assert not unknown, f"not in the Keycloak 26.8.1 English reference (typo or removed key): {unknown}"

@@ -47,6 +47,24 @@ export function clearSession(store: CookieStore): void {
   for (const name of [AT_COOKIE, RT_COOKIE, TX_COOKIE]) store.delete(name);
 }
 
+// Keycloak rotates refresh tokens and refuses a reused one (realm refreshTokenMaxReuse 0), so
+// parallel requests that each found the access cookie stale must share one refresh; the result is
+// kept briefly for requests still carrying the old cookie (WP-0113 PT-02, 60 s access tokens).
+// shortcut: per server process; behind several BFF instances use sticky sessions or a shared store.
+const refreshing = new Map<string, Promise<Awaited<ReturnType<typeof client.refreshTokenGrant>>>>();
+const SHARED_REFRESH_MS = 10_000;
+
+function refreshOnce(cfg: AuthConfig, rt: string) {
+  let pending = refreshing.get(rt);
+  if (!pending) {
+    pending = oidcConfiguration(cfg).then((c) => client.refreshTokenGrant(c, rt));
+    refreshing.set(rt, pending);
+    const forget = () => { setTimeout(() => refreshing.delete(rt), SHARED_REFRESH_MS).unref?.(); };
+    pending.then(forget, forget);
+  }
+  return pending;
+}
+
 /** A usable access token, refreshing (with rotation) when needed; null means signed out. */
 export async function accessToken(store: CookieStore, cfg: AuthConfig): Promise<string | null> {
   const access = await unseal<AccessCookie>(store.get(AT_COOKIE)?.value, cfg.sessionKey);
@@ -54,7 +72,7 @@ export async function accessToken(store: CookieStore, cfg: AuthConfig): Promise<
   const refresh = await unseal<RefreshCookie>(store.get(RT_COOKIE)?.value, cfg.sessionKey);
   if (!refresh) return null;
   try {
-    const tokens = await client.refreshTokenGrant(await oidcConfiguration(cfg), refresh.rt);
+    const tokens = await refreshOnce(cfg, refresh.rt);
     await storeTokens(store, cfg, tokens, refresh.sub);
     return tokens.access_token;
   } catch {
