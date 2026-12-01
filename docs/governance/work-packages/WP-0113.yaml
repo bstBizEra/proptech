@@ -1,0 +1,73 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0113
+stage: 8
+objective: Close the four Medium findings PT-01 to PT-04 from the 2026-12-01 system test penetration test, so the contact-form limit cannot be bypassed by a forged client address, a signed-out session cannot be replayed, PDFs with scripts hidden in compressed streams are refused, and the web app cannot be framed.
+outcome: Each of PT-01 to PT-04 has a fix and an automated test that failed before the fix and passes after it; the threat model rows P-1, S-4 and E-1 and a new web-headers row describe the new controls; no existing test is weakened.
+problem: 'The 2026-12-01 system test of main 73d7026 (report: D:\Works\BizProp+\BizProp+ Platform\System Test Report 2026-12-01, evidence\02-pentest.md, grey-box, localhost only) found no Critical or High issue but four Medium ones. PT-01 (CVSS 6.5): contact/router.py:43-51 takes the rightmost X-Forwarded-For hop as the source, so a client that reaches the API or the web proxy directly rotates that header and bypasses the 5-per-hour per-source limit (8 of 8 accepted), then can use up the site-wide 300/hour backstop; the code comment marks this as a shortcut that needs an edge proxy, and threat model FU-9 asks to confirm the proxy topology. PT-02 (4.8): after POST /bff/logout a copied pt_at cookie still returns 200 on /bff/me until the access token expires (Keycloak accessTokenLifespan 300 s, session.ts SKEW_SECONDS 30); the refresh token is correctly revoked. PT-03 (4.6): evidence/content.py _PDF_ACTIVE scans raw bytes only, so a PDF whose /JavaScript sits inside a compressed object stream was stored CLEAN (201) and ClamAV did not flag it either; the code comment names this gap and relies on ClamAV. PT-04 (4.3): the web app sends no Content-Security-Policy, frame-ancestors or X-Frame-Options, X-Content-Type-Options or Referrer-Policy (re-checked with curl -I on /); apps/web/next.config.ts has no headers() and there is no middleware.ts, so signed-in pages can be framed. Threat model WP-0079 (docs/security/threat-model.md, 4cee9bc) covers P-1, S-4 and E-1 but has no row for browser security headers.'
+scope:
+  in:
+  - 'PT-01: apps/api/src/proptech_api/contact/router.py source address; trust X-Forwarded-For only from configured trusted proxies (new setting, empty by default = use the socket peer address), with the README production notes updated'
+  - 'PT-02: apps/web BFF sign-out (lib/auth/session.ts, app/bff/logout route) so a sealed access cookie captured before logout is refused afterwards; choose the smallest safe option (see risks) and record the choice'
+  - 'PT-03: apps/api/src/proptech_api/evidence/content.py so active PDF content is detected inside compressed object streams as well as in raw bytes; a new parsing dependency is allowed only after the dependency decision below'
+  - 'PT-04: apps/web/next.config.ts headers() (or middleware) setting Content-Security-Policy with frame-ancestors none, X-Frame-Options DENY, X-Content-Type-Options nosniff, Referrer-Policy strict-origin-when-cross-origin, and Strict-Transport-Security when APP_BASE_URL is https; the CSP must keep MapLibre, the hero canvas, Next.js scripts and the Keycloak redirect working'
+  - Tests for each fix (API pytest, web vitest, Playwright header check)
+  - docs/security/threat-model.md rows P-1, S-4, E-1 and a new row for browser security headers; FU-9 updated for the proxy part only
+  - docs/governance/work-packages/WP-0113.yaml
+  out:
+  - 'PT-05 to PT-12 (Low and informational: plain-http short links, NUL byte 500, 422 before 403, polyglot images, ClamAV signature updates, /docs exposure, Secure cookie on http) — separate Work Package'
+  - Shared Redis rate limiting for OCR, Maps link and per-account limits (rest of FU-9)
+  - Production ingress, TLS and edge-proxy deployment (no production environment exists yet)
+  - The sign-up verification dead end (system test finding C1) — separate Work Package after the operator's channel decision
+  - Keycloak realm changes other than the access-token lifespan, if that option is chosen for PT-02
+requirements: []
+risks:
+- 'RISK: PT-04 CSP can break MapLibre workers, the hero canvas fonts, Next.js inline scripts or the OIDC redirect; start in Content-Security-Policy-Report-Only in dev, run the full Web E2E and the location-picker spec, then enforce; nonce-based script-src if Next.js inline scripts need it'
+- 'RISK: PT-02 options differ in cost: (a) a server-side deny-list of signed-out session ids checked by the BFF (needs shared storage; Redis is in the stack), (b) shorten accessTokenLifespan to 60 s (more refreshes, smaller window but not zero), (c) bind the access cookie to the refresh-token family and refuse it once the family is revoked; pick the smallest option that makes the replay test fail closed and record why'
+- 'RISK: PT-03 a PDF parser is a new parsing surface for untrusted files; prefer a maintained library run with a size and time limit, or a decompress-only pass over FlateDecode object streams with the existing regex; adding a dependency is an R2 decision recorded in this Work Package and passes the sbom.yml gate'
+- 'RISK: PT-01 an empty trusted-proxy setting changes behaviour behind the current web proxy: the Next.js rewrite would be seen as the only source unless its address is configured; the dev and CI setups must configure it, and the per-source limit must still work through the web proxy'
+- 'RISK: findings come from a dev-server run on localhost; production behaviour behind TLS and an edge proxy is not yet testable'
+authority:
+  risk_class: R2
+  grant: 'Operator request in chat on 2026-12-01: "Open the security-hardening work package for PT-01 to PT-04". Opening grants planning only; implementation needs the operator to move status to IN_PROGRESS or say so, and the operator merges.'
+  protected_surfaces_touched:
+  - Authentication session handling (web BFF sign-out)
+  - Upload malware and active-content controls
+  - Browser security policy (CSP and framing)
+roles:
+  proposer: Red-Team Agent (2026-12-01 system test), packaged by the Governor session that ran the test
+  implementer: Implementation Agent (to be assigned when status moves to IN_PROGRESS)
+  reviewer: Independent security reviewer (a fresh-context agent that did not implement) and the operator through the pull request
+  verifier: CI on the pushed revision (ci.yml, sbom.yml) plus a re-run of the PT-01 to PT-04 reproduction steps from evidence\02-pentest.md
+  conflict_analysis: The Red-Team agent that found the issues and the implementer must differ from the reviewer; the implementer cannot mark its own fix as verified.
+dependencies:
+- ref: 'WP-0079 threat model (docs/security/threat-model.md, merged 4cee9bc), whose rows this Work Package updates'
+  status: MET
+- ref: 'WP-0111 / PR #82 (cross-spawn, merged 084a28a), so the sbom.yml gate is green before any new dependency is added'
+  status: MET
+- ref: 'Operator decision on the PT-02 option and on any new PDF parsing dependency, recorded in evidence_obligations before that part is implemented'
+  status: PENDING
+budget:
+  timebox: two rounds, one per pair (PT-01 and PT-04 first, then PT-02 and PT-03)
+  retry_limit: 2
+  circuit_breaker: Stop and report if the CSP cannot be enforced without unsafe-inline for scripts, if PT-02 needs more than the BFF and one realm setting, if a fix needs a change outside the scope list, or if any existing test has to be weakened
+acceptance_criteria:
+- 'PT-01: a test sends 8 contact enquiries with 8 different X-Forwarded-For values from an untrusted peer and the 6th is refused with 429; the same request through a configured trusted proxy is still limited per real client'
+- 'PT-02: a test captures the sealed access cookie, signs out, replays the cookie on /bff/me and gets 401'
+- 'PT-03: a test uploads a PDF with /JavaScript inside a FlateDecode object stream and gets 422 ACTIVE_CONTENT; existing clean PDF, JPEG and PNG upload tests still pass'
+- 'PT-04: every web response carries the CSP with frame-ancestors none, X-Frame-Options DENY, X-Content-Type-Options nosniff and Referrer-Policy; a Playwright check asserts them on /, /assets and the sign-in redirect; Web E2E (including location-picker) passes with the CSP enforced'
+- Threat model rows P-1, S-4, E-1 and the new headers row name the new control and its test
+- All CI jobs green on the pushed revision; sbom.yml gate passes
+evidence_obligations:
+- Before and after reproduction of PT-01 to PT-04 using the steps in evidence\02-pentest.md, with run output
+- The PT-02 option chosen and the reason, and the dependency decision for PT-03, each with the operator's answer quoted
+- Test names and the CI run ids (ci.yml and sbom.yml) on the pushed revision
+- curl -I output of / and /assets after PT-04
+rollback: git revert of the WP-0113 commits restores the previous behaviour; the PT-04 headers can also be switched to Report-Only without a revert if a page breaks
+completion_conditions:
+- The pull request carrying all four fixes and their tests is merged by the operator, with CI green on the merge commit
+- The reproduction steps for PT-01 to PT-04 fail on main after the merge
+invalidation_conditions:
+- A production edge proxy is chosen that strips and sets X-Forwarded-For itself, which changes the PT-01 design
+- The operator accepts any of PT-01 to PT-04 as a dated exception instead of a fix
+- A change to the BFF session model (for example server-side sessions) lands first and supersedes PT-02
+status: READY
