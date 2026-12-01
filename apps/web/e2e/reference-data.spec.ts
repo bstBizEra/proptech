@@ -29,7 +29,7 @@ async function openSangthong(page: Page, district: string) {
 }
 
 test("an administrator corrects a district and adds villages, and cannot verify their own change", async ({ page }) => {
-  await signIn(page, "admin.test", "/admin");
+  await signIn(page, "admin.test", "/admin/platform");
   const ref = await openSangthong(page, `${SEEDED_NAME} · ຍັງບໍ່ໄດ້ຢືນຢັນ`);
   const unit = ref.getByTestId("ref-unit-districts");
   await expect(unit).toHaveAttribute("data-version", "1");
@@ -54,7 +54,7 @@ test("an administrator corrects a district and adds villages, and cannot verify 
 });
 
 test("a second administrator verifies the district, rejects one village and retires the other", async ({ page }) => {
-  await signIn(page, "admin2.test", "/admin");
+  await signIn(page, "admin2.test", "/admin/platform");
   const ref = await openSangthong(page, `${LAO_NAME} · ຍັງບໍ່ໄດ້ຢືນຢັນ`);
   const unit = ref.getByTestId("ref-unit-districts");
   await unit.getByLabel("ເຫດຜົນ *").fill("matches the gazetteer");
@@ -83,7 +83,7 @@ test("a second administrator verifies the district, rejects one village and reti
 });
 
 test("administrators still find the rejected and retired villages, and can send a rejected one back", async ({ page }) => {
-  await signIn(page, "admin.test", "/admin");
+  await signIn(page, "admin.test", "/admin/platform");
   const ref = await openSangthong(page, `${LAO_NAME} · ຢືນຢັນແລ້ວ`);
   const villages = ref.getByTestId("ref-villages");
   await expect(ref.getByTestId("ref-tab-current")).toHaveText("ນຳໃຊ້ຢູ່ (0)");
@@ -112,7 +112,7 @@ test("administrators still find the rejected and retired villages, and can send 
 });
 
 test("a second administrator finds villages from any district by search and verifies one there", async ({ page }) => {
-  await signIn(page, "admin2.test", "/admin");
+  await signIn(page, "admin2.test", "/admin/platform");
   const search = page.getByTestId("ref-search");
   await search.getByLabel("ຊອກຫາບ້ານໃນທຸກເມືອງ").fill("  ທົດສອບ  ");
   await search.getByRole("button", { name: "ຄົ້ນຫາ" }).click();

@@ -91,7 +91,7 @@ test("a customer's land with no price evidence goes to professional review", asy
   firstCase = await requestValuation(page);
   await expect(page.getByTestId("indicative-value")).toHaveCount(0);
 
-  await adm.goto("/admin");                                                            // a platform admin has no valuation desk
+  await adm.goto("/admin/verification");                                                          // a platform admin has no valuation desk
   await expect(adm.locator("#q-mandates")).toBeVisible();
   await expect(adm.getByTestId("queue-valuations")).toHaveCount(0);
   await expect(adm.getByTestId("valuer-link")).toHaveCount(0);

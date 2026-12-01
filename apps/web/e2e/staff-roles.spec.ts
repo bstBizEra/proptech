@@ -35,7 +35,7 @@ test("the candidate finds their account reference on their account page", async 
 });
 
 test("one administrator proposes; they cannot approve their own proposal", async ({ page }) => {
-  await signIn(page, "admin.test", "/admin");
+  await signIn(page, "admin.test", "/admin/platform");
   const form = page.getByTestId("staff-propose");
   await form.getByLabel("ເລກອ້າງອີງບັນຊີ *").fill(ref);
   await form.getByLabel("ເຫດຜົນ *").fill("Appointed to the valuation desk");

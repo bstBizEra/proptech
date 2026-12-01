@@ -112,7 +112,7 @@ test("an invitee redeems the code and gets a claimed mandate", async ({ page }) 
 });
 
 test("the admin sees who invited them, verifies, and raises the company level", async ({ page }) => {
-  await signIn(page, "admin.test", "/admin");
+  await signIn(page, "admin.test", "/admin/verification");
   const item = page.getByTestId("queue-mandates").locator("li", { hasText: REG });
   await expect(item).toContainText("ທ້າວ ສົມໃຈ ທົດສອບ");
   await expect(item).toContainText("ເຊີນໂດຍ ນາງ ນ້ອຍ ທົດສອບ");
