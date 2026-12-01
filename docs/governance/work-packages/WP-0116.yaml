@@ -35,7 +35,7 @@ roles:
   verifier: CI on the pushed revision (Clients, Web E2E desktop and mobile-web, API tests for the Lao review package)
   conflict_analysis: The implementer ran local checks but cannot approve; CI and the operator verify and merge.
 dependencies:
-- ref: 'WP-0115 (palette, slice S0, PR #91): this branch is stacked on it and changes the same globals.css and DESIGN.md'
+- ref: 'WP-0117 (palette, slice S0, PR #91; opened as WP-0115): this branch is stacked on it and changes the same globals.css and DESIGN.md'
   status: PENDING
 budget:
   timebox: one round
