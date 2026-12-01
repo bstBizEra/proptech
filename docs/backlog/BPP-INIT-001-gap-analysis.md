@@ -25,7 +25,7 @@ Of the package's 32 comparison rows, 3 match the repository, 20 are superseded b
 | # | Gap | Repository evidence | Suggested next step |
 |---|---|---|---|
 | I-1 | The OCR image's apt packages are not pinned, so two builds of one commit can differ. (First written as "has no image digest": the image is built locally and its Debian base is already pinned by digest, WP-0051.) | `infrastructure/compose/docker-compose.yml` (`build: ../ocr`); `infrastructure/ocr/Dockerfile` | WP-0097: install from a fixed Debian snapshot with pinned versions |
-| I-2 | No SBOM or dependency scan in CI | `.github/workflows/ci.yml` (5 jobs, none scans) | Add an SBOM and advisory-scan job |
+| I-2 | No SBOM or dependency scan in CI | `.github/workflows/ci.yml` (5 jobs, none scans) | WP-0099: `.github/workflows/sbom.yml` makes Trivy SBOMs for the lockfiles and images, gates the lockfiles on CRITICAL and HIGH with a fix, and runs weekly |
 | I-3 | No import-boundary check | No such step in `ci.yml` | Add a check that UI code cannot import API internals and modules do not write each other's tables |
 | I-4 | `apps/worker` not built | `apps/worker/README.md` only | Already chosen as a Work Package by operator decision B-2 ([BE gap analysis](BPP-BE-001-gap-analysis.md)) |
 | I-5 | No ADR for the backend framework | TF-001 covers it; no ADR file | Record ADR-0003 (backend framework) from TF-001 |
