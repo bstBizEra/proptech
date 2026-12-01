@@ -12,7 +12,7 @@ import type { CaseDocument, Decision } from "./orgTypes";
 export type Evidence = { evidence_ref?: string; evidence_document_ids: string[] };
 
 /** Evidence + reason form and the subject's decision history. Decisions are append-only server-side. */
-export function ReviewPanel({ subjectType, subjectId, lang, children, onSubmit, onError, compact = false }: {
+export function ReviewPanel({ subjectType, subjectId, lang, children, onSubmit, onError, compact = false, needsCited = false }: {
   subjectType: "MANDATE" | "PARTY" | "TITLE" | "ASSET_RELATIONSHIP"; subjectId: string; lang: Lang;
   /** `cited` lets a caller require stored documents (e.g. ownership claims) on top of `ready`. */
   children: (submit: (action: string) => void, ready: boolean, cited: number) => ReactNode;
@@ -20,6 +20,8 @@ export function ReviewPanel({ subjectType, subjectId, lang, children, onSubmit, 
   onSubmit: (action: string, evidence: Evidence, reason: string) => Promise<boolean | void>;
   onError: (key: MessageKey) => void;
   compact?: boolean;
+  /** Verify also needs a cited document (ownership claims); listed among the unmet conditions. */
+  needsCited?: boolean;
 }) {
   const m = (k: MessageKey) => t(lang, k);
   const [history, setHistory] = useState<Decision[] | null>(null);
@@ -49,6 +51,12 @@ export function ReviewPanel({ subjectType, subjectId, lang, children, onSubmit, 
   };
   // A decision rests on cited documents, an out-of-band reference, or both (never on nothing).
   const ready = (evidence.trim().length >= 3 || cited.length > 0) && reason.trim().length >= 3;
+  // Say what is missing instead of leaving the decision buttons silently disabled (WP-0116, UI-03).
+  const unmet: MessageKey[] = [
+    ...(evidence.trim().length >= 3 || cited.length > 0 ? [] : ["unmetEvidence" as const]),
+    ...(reason.trim().length >= 3 ? [] : ["unmetReason" as const]),
+    ...(needsCited && cited.length === 0 ? ["unmetCitedDoc" as const] : []),
+  ];
   const toggle = (id: string) => setCited((c) => (c.includes(id) ? c.filter((x) => x !== id) : [...c, id]));
   return (
     <div className={`flex flex-col gap-3 ${compact ? "" : "mt-3 border-t border-[var(--pt-line)] pt-3"}`}>
@@ -85,7 +93,7 @@ export function ReviewPanel({ subjectType, subjectId, lang, children, onSubmit, 
                   <span className="rounded bg-[var(--pt-warn-bg)] px-1.5 text-xs" data-testid="digest-warning">⚠ {m("digestSeenElsewhere")}</span>
                 )}
                 {d.scan_status === "CLEAN" && (
-                  <button type="button" className="rounded-md border border-[var(--pt-line)] px-2 py-0.5"
+                  <button type="button" className="rounded-md border border-[var(--pt-line)] px-3 py-1.5"
                     onClick={() => void openDocument(d.id).then((err) => { if (err) onError(err); })}>{m("view")}</button>
                 )}
               </li>
@@ -105,6 +113,11 @@ export function ReviewPanel({ subjectType, subjectId, lang, children, onSubmit, 
       <div className="flex flex-wrap items-end gap-2">
         {children((action) => void submit(action), ready, cited.length)}
       </div>
+      {unmet.length > 0 && (
+        <ul className="list-disc ps-5 text-sm text-[var(--pt-muted)]" data-testid={`unmet-${subjectId}`}>
+          {unmet.map((k) => <li key={k}>{m(k)}</li>)}
+        </ul>
+      )}
     </div>
   );
 }

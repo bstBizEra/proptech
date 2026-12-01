@@ -153,7 +153,7 @@ Teal Green palette across web and mobile).
 
 ### Primary
 - **Teal Green** (#0b6259): primary buttons, links, the current navigation tab, focus rings, the unread badge, text selection. 7.2:1 with white text (6.7:1 on Grey Ground). Hover deepens to **Teal Deep** (#134942, 10.2:1 with white); quiet controls hover to **Teal Wash** (#e4f2ec, Teal Green on it 6.3:1).
-- **Deep Green** (#10352f): the workspace shell (top bar, sidebar ink) when the staff shell lands; 13.4:1 on white.
+- **Deep Green** (#10352f, `--pt-deep`): feature bands such as the landing trust section (white text 13.4:1, Gold marks 6.4:1), and the workspace shell when the staff shell lands. Same value in dark mode.
 - **Mint** (#91e1c3): accent on Deep Green only (8.8:1), for the wordmark and the current shell item; **Mint Wash** (#d8ebe4) sits behind Deep Green text (10.8:1).
 
 ### Secondary
@@ -222,7 +222,7 @@ Small, consistent radii: 6px (`rounded-md`) on buttons, inputs, tabs and notices
 
 ## Components
 
-**Buttons: firm and quiet.** Primary is Teal Green fill with white label (semibold), 6×12px padding, 6px radius; hover Teal Deep. Secondary is a white button with a Hairline border; hover Teal Wash. Disabled buttons drop to 40% opacity with a not-allowed cursor and stay in place. Every button scales to 0.97 on press over 160ms (`cubic-bezier(0.23, 1, 0.32, 1)`); colours change over 150ms.
+**Buttons: firm and quiet.** Primary is Teal Green fill with white label (semibold), 6×12px padding, 6px radius, and at least 44px tall (every button, select and text input; checkboxes and radios are 20px; WP-0116); hover Teal Deep. Secondary is a white button with a Hairline border; hover Teal Wash. Disabled buttons drop to 40% opacity with a not-allowed cursor and stay in place. Every button scales to 0.97 on press over 160ms (`cubic-bezier(0.23, 1, 0.32, 1)`); colours change over 150ms.
 
 **Navigation tabs.** Muted label on no fill; the current page has Teal Wash fill, Teal Green semibold text and `aria-current="page"`. The notification tab carries a Teal Green count pill, repeated on the closed Menu button. The links are rendered once and restyled by breakpoint, never duplicated, so test ids and landmarks stay unique.
 

@@ -75,6 +75,7 @@ test("any administrator removes the role at once", async ({ browser }) => {
   const item = admin.getByTestId(`staff-${ref}`);
   await item.getByLabel("ເຫດຜົນ *").fill("Left the valuation team");
   await item.getByRole("button", { name: "ຖອນບົດບາດ" }).click();
+  await item.getByRole("button", { name: "ແມ່ນ, ບັນທຶກ" }).click(); // WP-0116 confirm step
   await expect(admin.getByTestId(`staff-${ref}`)).toHaveCount(0);
 
   const candidate = await (await browser.newContext()).newPage();

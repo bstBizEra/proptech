@@ -127,7 +127,7 @@ function Journey({ m }: { m: (k: MessageKey) => string }) {
                 i <= current ? "border-[var(--pt-brand)] bg-[var(--pt-brand)] text-[var(--pt-brand-ink)]" : "border-[var(--pt-control)] bg-[var(--pt-surface)] text-[var(--pt-muted)]"}`}>
                 {i + 1}
               </span>
-              <span className={`hidden max-w-[14rem] text-xs font-medium leading-snug sm:block ${i === current ? "text-[var(--pt-ink)]" : "text-[var(--pt-muted)]"}`}>{m(key)}</span>
+              <span className={`hidden max-w-[14rem] text-xs font-medium leading-normal sm:block ${i === current ? "text-[var(--pt-ink)]" : "text-[var(--pt-muted)]"}`}>{m(key)}</span>
             </a>
           </li>
         ))}
@@ -160,7 +160,7 @@ export function Landing() {
       <HeroTerrain />
       <section className={`${section} grid items-center gap-10 py-12 md:grid-cols-12 md:gap-8 md:py-20`} aria-labelledby="land-title">
         <div data-hero-text className="flex flex-col gap-6 md:col-span-6 md:pr-6">
-          <h1 id="land-title" className="text-4xl font-bold leading-[1.15] tracking-tight sm:text-5xl">
+          <h1 id="land-title" className="text-4xl font-bold leading-normal tracking-tight sm:text-5xl">
             {m("landHeroTitle")}
           </h1>
           <p className="max-w-[34rem] text-lg text-[var(--pt-muted)]">{m("landHeroLead")}</p>
@@ -210,7 +210,7 @@ export function Landing() {
       </section>
 
       {/* Checked at every step: the controls that make the record trustworthy */}
-      <section className="relative isolate bg-[var(--pt-brand)] py-16 text-[var(--pt-brand-ink)] md:py-20" aria-labelledby="trust-title">
+      <section className="relative isolate bg-[var(--pt-deep)] py-16 text-[var(--pt-deep-ink)] md:py-20" aria-labelledby="trust-title">
         <MapBackdrop variant="contours-light" />
         <div className={`${section} grid gap-10 md:grid-cols-12`}>
           <h2 id="trust-title" className="text-3xl font-bold tracking-tight md:col-span-4">{m("landTrustTitle")}</h2>
@@ -283,7 +283,7 @@ export function Landing() {
       <MapBackdrop variant="contours" />
       <section className={`${section} grid items-center gap-8 py-16 md:grid-cols-12 md:py-24`} aria-labelledby="close-title">
         <div data-reveal className="flex flex-col gap-5 md:col-span-6">
-          <h2 id="close-title" className="text-3xl font-bold leading-tight tracking-tight sm:text-4xl">{m("landCloseTitle")}</h2>
+          <h2 id="close-title" className="text-3xl font-bold leading-normal tracking-tight sm:text-4xl">{m("landCloseTitle")}</h2>
           <p className="text-lg text-[var(--pt-muted)]">{m("landCloseBody")}</p>
           <a href={registerHref} className={`${primary} self-start`}>{m("registerAsset")}</a>
         </div>

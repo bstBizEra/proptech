@@ -115,6 +115,7 @@ test("the reviewer rejects the other claim on a written reason", async ({ page }
   await decision.getByLabel("ເອກະສານອ້າງອີງຫຼັກຖານ *").fill(`Barcode ${BARCODE} belongs to ${assets["noy.test"]!.code}`);
   await decision.getByLabel("ເຫດຜົນ *").fill("Same deed already verified for another owner");
   await decision.getByRole("button", { name: "ປະຕິເສດ" }).click();
+  await decision.getByRole("button", { name: "ແມ່ນ, ບັນທຶກ" }).click(); // WP-0116 confirm step
   await expect(page.getByTestId("admin-message")).toHaveText("ບັນທຶກການຕັດສິນແລ້ວ.");
   await expect(item).toHaveCount(0);
 });

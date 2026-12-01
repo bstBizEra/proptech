@@ -9,6 +9,7 @@ import { AdminAssetClaims } from "@/components/property/AdminAssetClaims";
 import { AdminContact } from "@/components/AdminContact";
 import { AdminReferenceData } from "@/components/AdminReferenceData";
 import { AdminStaffRoles } from "@/components/AdminStaffRoles";
+import { ConfirmAction } from "@/components/ConfirmAction";
 import { when } from "@/components/DocumentsPanel";
 import { Field, inputClass, Notice } from "@/components/Field";
 import { LoadFailed } from "@/components/LoadFailed";
@@ -73,7 +74,8 @@ export default function AdminPage() {
         <h1 className="text-2xl font-semibold">{m("adminTitle")}</h1>
         <p className="text-sm text-[var(--pt-muted)]">{m("adminNote")}</p>
       </header>
-      {message && <Notice kind={message.kind} testId="admin-message">{m(message.key)}</Notice>}
+      {/* Sticky, so a result reported for a row far down the page stays in view (WP-0116, UI-01). */}
+      {message && <div className="sticky top-2 z-10"><Notice kind={message.kind} testId="admin-message">{m(message.key)}</Notice></div>}
 
       <h2 className="mt-2 border-b border-[var(--pt-line)] pb-1 text-xl font-semibold">{m("navGroupCompany")}</h2>
       <section aria-labelledby="q-mandates" className="flex flex-col gap-3">
@@ -98,7 +100,7 @@ export default function AdminPage() {
                 <ReviewPanel subjectType="MANDATE" subjectId={x.id} lang={lang} onSubmit={decideMandate(x.id)} onError={showError}>
                   {(submit, ready) => (<>
                     <button type="button" className={primary} disabled={!ready} onClick={() => submit("VERIFY")}>{m("verify")}</button>
-                    <button type="button" className={secondary} disabled={!ready} onClick={() => submit("REJECT")}>{m("rejectDecision")}</button>
+                    <ConfirmAction label={m("rejectDecision")} className={secondary} disabled={!ready} lang={lang} onConfirm={() => submit("REJECT")} />
                   </>)}
                 </ReviewPanel>
               )}
@@ -135,7 +137,7 @@ export default function AdminPage() {
                         ))}
                       </select>
                     </Field>
-                    <button type="button" className={primary} disabled={!ready} onClick={() => submit(level)}>{m("setLevel")}</button>
+                    <ConfirmAction label={m("setLevel")} className={primary} disabled={!ready} lang={lang} onConfirm={() => submit(level)} />
                   </>)}
                 </ReviewPanel>
               )}

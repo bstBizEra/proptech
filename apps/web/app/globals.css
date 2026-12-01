@@ -1,5 +1,19 @@
 @import "tailwindcss";
 
+/* The Lao Room Rule (DESIGN.md): no text that can be Lao sits below line height 1.5. Tailwind's own
+   text-sm (1.43) and larger steps (1.0 to 1.33) are raised here, once, for every utility (WP-0116). */
+@theme {
+  --text-xs--line-height: 1.6;
+  --text-sm--line-height: 1.6;
+  --text-base--line-height: 1.6;
+  --text-lg--line-height: 1.55;
+  --text-xl--line-height: 1.5;
+  --text-2xl--line-height: 1.5;
+  --text-3xl--line-height: 1.5;
+  --text-4xl--line-height: 1.5;
+  --text-5xl--line-height: 1.5;
+}
+
 /* BizProp+ palette (WP-0115, operator decision 2026-12-01): green, teal green, mint, white, grey
    and gold, from the BizProp+ Products workspace. Contrast pairs checked to WCAG 2.2 AA. */
 :root {
@@ -16,6 +30,8 @@
   --pt-green: #1b8f5a;       /* Green: fills, icons, map graphics only (4.1:1) */
   --pt-green-ink: #125c3a;   /* success text: 7.0:1 on ok-bg */
   --pt-accent: #d4af37;      /* Gold: decoration only (2.1:1), never text on light grounds */
+  --pt-deep: #10352f;        /* Deep Green: shell and feature bands; white on it 13.4:1, Gold 6.4:1; same in dark */
+  --pt-deep-ink: #ffffff;
   --pt-warn-bg: #fff0d2;
   --pt-ok-bg: #e3f3eb;
   --pt-font: var(--font-montserrat), var(--font-noto-lao), "Noto Sans Lao", "Phetsarath OT", "Saysettha OT", system-ui, sans-serif;
@@ -78,6 +94,14 @@ button:not(:disabled):active, a[class*="rounded"]:active, summary:active {
 }
 button:disabled, [aria-disabled="true"] { cursor: not-allowed; }
 
+/* Targets (WP-0116, WCAG 2.5.8 and the 44 px floor in DESIGN.md): every button, select and text input
+   is at least 44 px tall; checkboxes and radios are 20 px so the label row reaches 44 px.
+   In the base layer, so a deliberate utility (and MapLibre's own controls) can still set a size. */
+@layer base {
+  button, select, input:not([type="checkbox"], [type="radio"], [type="file"], [type="hidden"]) { min-height: 2.75rem; }
+  input[type="checkbox"], input[type="radio"] { width: 1.25rem; height: 1.25rem; flex-shrink: 0; }
+}
+
 /* The skip-link target takes focus so the next Tab starts in the content; it is a region, not a control (WP-0112). */
 #content:focus { outline: none; }
 
@@ -99,6 +123,7 @@ button:disabled, [aria-disabled="true"] { cursor: not-allowed; }
 
 /* MapLibre sets its own Helvetica stack on controls and attribution; keep the brand faces (WP-0053). */
 .maplibregl-map, .maplibregl-ctrl, .maplibregl-ctrl-attrib { font-family: var(--pt-font); }
+.maplibregl-ctrl button { min-height: 0; } /* MapLibre sizes its own 29 px controls */
 
 /* Public site (WP-0055): content below the fold fades up once as it enters the viewport (useReveal).
    Marketing motion may run longer than UI motion; still ease-out, transform and opacity only. */

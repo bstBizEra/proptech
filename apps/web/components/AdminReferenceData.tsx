@@ -9,6 +9,7 @@ import { DateInput } from "./DateInput";
 import { bff, errorKey, type ErrorKey } from "./bff";
 import { when } from "./DocumentsPanel";
 import { Field, inputClass } from "./Field";
+import { ConfirmAction } from "./ConfirmAction";
 import { LoadFailed } from "./LoadFailed";
 
 type Message = { kind: "error" | "ok"; key: MessageKey } | null;
@@ -231,8 +232,8 @@ function UnitPanel({ level, id, lang, onMessage, onChanged, bare }: {
                 onClick={() => void act(`admin/reference/${level}/${id}/verification`, "POST", { status: "VERIFIED", reason: why })}>{m("refVerify")}</button>
             )}
             {unit.verification_status !== "REJECTED" && (
-              <button type="button" className={secondary} disabled={why.length < 3}
-                onClick={() => void act(`admin/reference/${level}/${id}/verification`, "POST", { status: "REJECTED", reason: why })}>{m("refReject")}</button>
+              <ConfirmAction label={m("refReject")} className={secondary} disabled={why.length < 3} lang={lang}
+                onConfirm={() => void act(`admin/reference/${level}/${id}/verification`, "POST", { status: "REJECTED", reason: why })} />
             )}
           </>)}
         </div>
@@ -241,8 +242,8 @@ function UnitPanel({ level, id, lang, onMessage, onChanged, bare }: {
             <Field id={`ref-retire-${id}`} label={m("refRetireFrom")}>
               <DateInput id={`ref-retire-${id}`} value={retireOn} invalidText={m("dateInvalid")} onChange={setRetireOn} />
             </Field>
-            <button type="button" className={secondary} disabled={!retireOn || why.length < 3}
-              onClick={() => void act(`admin/reference/villages/${id}/retire`, "POST", { valid_to: retireOn, reason: why })}>{m("refRetire")}</button>
+            <ConfirmAction label={m("refRetire")} className={secondary} disabled={!retireOn || why.length < 3} lang={lang}
+              onConfirm={() => void act(`admin/reference/villages/${id}/retire`, "POST", { valid_to: retireOn, reason: why })} />
           </div>
         )}
       </>)}

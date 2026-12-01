@@ -9,6 +9,7 @@ import { bff, errorKey, type ErrorKey } from "@/components/bff";
 import { when } from "@/components/DocumentsPanel";
 import { Field, inputClass } from "@/components/Field";
 import { LoadFailed } from "@/components/LoadFailed";
+import { ConfirmAction } from "@/components/ConfirmAction";
 import { ReviewPanel, type Evidence } from "@/components/ReviewPanel";
 
 const DOMAINS = ["TITLE_IDENTITY", "LOCATION", "ISSUE_AUTHORITY", "TITLEHOLDER", "SPOUSE_CO_OWNERS", "RIGHTS",
@@ -185,15 +186,15 @@ export function AdminAssetClaims({ lang, onMessage, status = "CLAIMED" }: {
                   <div className="flex flex-col gap-2 border-t border-[var(--pt-line)] pt-3" data-testid={`claim-decision-${c.asset_code}`}>
                     <h4 className="font-semibold">{m("claimDecision")}</h4>
                     {ownership && <p className="text-sm text-[var(--pt-muted)]">{m("ownershipHint")}</p>}
-                    <ReviewPanel subjectType="ASSET_RELATIONSHIP" subjectId={c.id} lang={lang} compact onSubmit={decide(c.id)}
+                    <ReviewPanel subjectType="ASSET_RELATIONSHIP" subjectId={c.id} lang={lang} compact needsCited={ownership} onSubmit={decide(c.id)}
                       onError={(key) => onMessage({ kind: "error", key })}>
                       {(submit, ready, cited) => (<>
                         <button type="button" disabled={!ready || (ownership && cited === 0)} onClick={() => submit("VERIFY")}
                           className="rounded-md bg-[var(--pt-brand)] px-3 py-1.5 font-semibold text-[var(--pt-brand-ink)] disabled:opacity-40">
                           {m("verify")}
                         </button>
-                        <button type="button" disabled={!ready} onClick={() => submit("REJECT")}
-                          className="rounded-md border border-[var(--pt-line)] px-3 py-1.5 disabled:opacity-40">{m("rejectDecision")}</button>
+                        <ConfirmAction label={m("rejectDecision")} disabled={!ready} lang={lang} onConfirm={() => submit("REJECT")}
+                          className="rounded-md border border-[var(--pt-line)] px-3 py-1.5 disabled:opacity-40" />
                       </>)}
                     </ReviewPanel>
                   </div>

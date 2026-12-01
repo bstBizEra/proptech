@@ -69,6 +69,7 @@ test("a second administrator verifies the district, rejects one village and reti
   await one.getByRole("button", { name: "ເປີດ" }).click();
   await one.getByLabel("ເຫດຜົນ *").fill("no such village");
   await one.getByRole("button", { name: "ປະຕິເສດ" }).click();
+  await one.getByRole("button", { name: "ແມ່ນ, ບັນທຶກ" }).click(); // WP-0116 confirm step
   await expect(villages.getByText("ບ້ານ ທົດສອບ ໜຶ່ງ")).toHaveCount(0);       // rejected: out of every list
 
   const two = villages.locator("li", { hasText: "ບ້ານ ທົດສອບ ສອງ" });
@@ -76,6 +77,7 @@ test("a second administrator verifies the district, rejects one village and reti
   await two.getByLabel("ບໍ່ນຳໃຊ້ນັບແຕ່ວັນທີ").fill("01/01/2099");
   await two.getByLabel("ເຫດຜົນ *").fill("merged with a neighbouring village");
   await two.getByRole("button", { name: "ຍົກເລີກການນຳໃຊ້ບ້ານ" }).click();
+  await two.getByRole("button", { name: "ແມ່ນ, ບັນທຶກ" }).click(); // WP-0116 confirm step
   await expect(villages.getByText("ບ້ານ ທົດສອບ ສອງ")).toHaveCount(0);
   await expect(ref.getByText("ເມືອງນີ້ຍັງບໍ່ມີບ້ານທີ່ບັນທຶກໄວ້.")).toBeVisible();
 });

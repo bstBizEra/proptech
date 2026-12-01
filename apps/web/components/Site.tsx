@@ -54,7 +54,7 @@ export function PageHero({ title, lead, note, backdrop = "contours", children }:
     <div className="relative isolate border-b border-[var(--pt-line)]">
       <MapBackdrop variant={backdrop} />
       <header className={`${SECTION} flex flex-col gap-4 py-14 md:py-20`}>
-        <h1 className="land-settle max-w-3xl text-4xl font-bold leading-[1.15] tracking-tight sm:text-5xl">{title}</h1>
+        <h1 className="land-settle max-w-3xl text-4xl font-bold leading-normal tracking-tight sm:text-5xl">{title}</h1>
         <p className="land-settle max-w-2xl text-lg text-[var(--pt-muted)]" style={{ animationDelay: "60ms" }}>{lead}</p>
         {note && (
           <p role="note" className="land-settle max-w-2xl rounded-md border border-[var(--pt-accent)]/50 bg-[var(--pt-warn-bg)] px-3 py-2 text-sm" style={{ animationDelay: "110ms" }}>
