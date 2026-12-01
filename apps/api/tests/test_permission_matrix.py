@@ -23,7 +23,7 @@ from unittest.mock import MagicMock
 import pytest
 import yaml
 from fastapi import HTTPException
-from fastapi.routing import APIRoute
+from fastapi.routing import APIRoute, iter_route_contexts
 from fastapi.testclient import TestClient
 
 from proptech_api.identity.access import Caller
@@ -45,7 +45,9 @@ SDD_ACTIONS = {
     "share.publish", "share.revoke", "export.pdf", "policy.draft", "policy.approve", "contribution.request",
     "contribution.withdraw", "audit.read",
 }
-ROUTES = {(m, r.path): r for r in app.routes if isinstance(r, APIRoute) for m in r.methods}
+# FastAPI >= 0.133 keeps included routers unflattened in app.routes; walk their contexts (WP-0109).
+ROUTES = {(m, c.path): c.original_route for c in iter_route_contexts(app.routes)
+          if isinstance(c.original_route, APIRoute) for m in c.methods}
 
 
 def _needs_principal(dependant) -> bool:

@@ -29,7 +29,7 @@ runs it on this ADR's base commit:
 | Layer | TF-001 §2 | In the repository |
 |---|---|---|
 | Language | Python | `apps/api/.python-version` and `database/.python-version`: 3.13; `requires-python = ">=3.12"` |
-| API framework | Python + FastAPI | `apps/api/pyproject.toml`: `fastapi==0.116.1`, served by `uvicorn==0.54.0` |
+| API framework | Python + FastAPI | `apps/api/pyproject.toml`: `fastapi==0.163.2` with `starlette==1.10.0` (WP-0109; was 0.116.1 / 0.47.3), served by `uvicorn==0.54.0` |
 | Validation | Pydantic | `pydantic==2.11.7` |
 | ORM | SQLAlchemy 2.x | `sqlalchemy==2.0.43` (API and migrations), driver `psycopg[binary]==3.2.9` |
 | Migrations | Alembic | `database/pyproject.toml`: `alembic==1.16.4`; migrations in `database/migrations/` |
