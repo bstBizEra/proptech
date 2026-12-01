@@ -1,59 +1,54 @@
 // TEMPORARY CI probe for WP-0104 — remove before merge. Logs timings only; never fails on them.
-// Question: on the CI runner, what makes the home page slow to show the signed-in header after Keycloak sign-in?
-// Arms: A shipped theme; G theme drawing once after the font, never after submit; Z no sign-in background;
-//       N shipped theme with reduced motion off (the home hero animates instead of drawing its final frame).
+// Run 1 (2e8ea12) ruled out the Keycloak background: with and without it the home header shows in ~320 ms, and the
+// slow outliers (2-3 s) happen without it too, after /bff/me has already answered. Question now: what holds the main
+// thread between the /bff/me response and the account link? Arms: R as CI runs (reduced motion, the home hero draws its
+// final frame on mount); P motion allowed (the hero animates); X reduced motion with the hero's host collapsed so
+// HeroTerrain measures nothing and never draws.
 import { expect, test } from "@playwright/test";
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
 
 const PASSWORD = process.env.PROPTECH_DEV_USER_PASSWORD;
-const N = Number(process.env.PROBE_N ?? 12);
-const SRC = readFileSync(resolve(__dirname, "../../../infrastructure/keycloak/themes/proptech/login/resources/js/login-terrain.js"), "utf8")
-  .replace(/\r\n/g, "\n");
-const FONT_LINE = 'if (document.fonts) document.fonts.load("600 15px " + FONT).then(function () { bgPlayer.replace(); miniPlayer.redraw(); });';
-const START = `    layoutAll();
-    bgPlayer.play();
-    if (!isSide()) light(function () { return false; });   // steps wait for the small map to play
-    var io = window.IntersectionObserver ? new IntersectionObserver(function (es) {
-      if (es.some(function (e) { return e.isIntersecting; })) { miniPlayer.play(); io.disconnect(); }
-    }, { threshold: 0.4 }) : null;
-    if (io) io.observe(mini); else miniPlayer.play();
-`;
-const G = SRC.replace(FONT_LINE, "").replace(START, `    var io = null;
-    function start() {
-${START.replace("    var io = window", "    io = window")}    }
-    var leaving = false;
-    document.addEventListener("submit", function () { leaving = true; }, true);
-    window.addEventListener("pagehide", function () { leaving = true; });
-    var fontReady = document.fonts ? document.fonts.load("600 15px " + FONT).catch(function () {}) : Promise.resolve();
-    fontReady.then(function () { if (!leaving) start(); });
-`);
-const ARMS: [string, string | null, "reduce" | "no-preference"][] = [
-  ["A_shipped", null, "reduce"], ["G_once_guarded", G, "reduce"], ["Z_no_terrain", "", "reduce"], ["N_nopref", null, "no-preference"],
-];
+const N = Number(process.env.PROBE_N ?? 20);
+const ARMS: [string, "reduce" | "no-preference", boolean][] = [["R_reduce", "reduce", false], ["P_motion", "no-preference", false], ["X_no_hero", "reduce", true]];
 
-test.skip(!PASSWORD || !SRC.includes(FONT_LINE) || !SRC.includes(START), "probe needs the IdP and the unchanged theme");
-for (const [arm, body, motion] of ARMS) {
+// Records, per document on the web origin: long tasks, and when the account link first appears (performance.now()).
+const RECORDER = `if (location.origin === "http://localhost:3000") {
+  window.__lt = []; window.__link = null;
+  try { sessionStorage.setItem("__docs", String(Number(sessionStorage.getItem("__docs") || 0) + 1)); } catch {}
+  try { new PerformanceObserver((l) => { for (const e of l.getEntries()) window.__lt.push([Math.round(e.startTime), Math.round(e.duration)]); }).observe({ type: "longtask", buffered: true }); } catch {}
+  new MutationObserver((_, o) => { if (document.querySelector('[data-testid="account-link"]')) { window.__link = Math.round(performance.now()); o.disconnect(); } })
+    .observe(document, { childList: true, subtree: true });
+}`;
+const NO_HERO = `if (location.origin === "http://localhost:3000") document.addEventListener("DOMContentLoaded", () => {
+  const s = document.createElement("style"); s.textContent = "*:has(> canvas.-z-10){width:0!important;height:0!important;overflow:hidden!important}"; document.head.append(s);
+});`;
+
+test.skip(!PASSWORD, "probe needs the IdP");
+for (const [arm, motion, noHero] of ARMS) {
   test.describe(arm, () => {
     test.use({ reducedMotion: motion });
     for (let i = 0; i < N; i++) {
       test(`${arm} ${i}`, async ({ page }) => {
         test.skip(test.info().project.name !== "desktop", "desktop only");
-        if (body !== null) await page.route("**/login-terrain.js", (r) => r.fulfill({ contentType: "text/javascript", body }));
+        await page.addInitScript(RECORDER);
+        if (noHero) await page.addInitScript(NO_HERO);
         await page.goto("/auth/login?returnTo=https://evil.example/steal");
         await page.locator("#username").fill("noy.test");
         await page.locator("#password").fill(PASSWORD!);
-        const t0 = Date.now();
         await page.locator("#kc-login").click();
-        const tClick = Date.now() - t0;
         await page.waitForURL("http://localhost:3000/");
         const tHome = Date.now();
+        const urlAt = page.url();
         await expect(page.getByTestId("account-link")).toBeVisible({ timeout: 30_000 });
-        const me = await page.evaluate(() => {
+        const home = Date.now() - tHome;
+        const r = await page.evaluate(() => {
+          const w = window as unknown as { __lt: [number, number][]; __link: number | null };
           const e = performance.getEntriesByType("resource").find((x) => x.name.endsWith("/bff/me")) as PerformanceResourceTiming | undefined;
-          return e ? `${Math.round(e.startTime)}-${Math.round(e.responseEnd)}` : "none";
+          const meEnd = e ? Math.round(e.responseEnd) : -1;
+          const link = w.__link ?? -1;
+          const gap = w.__lt.filter(([s, d]) => s + d > meEnd && s < link);
+          return { docs: sessionStorage.getItem("__docs"), origin: Math.round(performance.timeOrigin), nav: (performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined)?.type, meEnd, link, lt: w.__lt.reduce((a, [, d]) => a + d, 0), gapLt: gap.reduce((a, [, d]) => a + d, 0), top: [...w.__lt].sort((a, b) => b[1] - a[1]).slice(0, 3) };
         });
-        console.log(`PROBE ${arm} ${i} click=${tClick} home=${Date.now() - tHome} me=${me}`);
+        console.log(`PROBE ${arm} ${i} home=${home} docs=${r.docs} nav=${r.nav} originVsHome=${r.origin - tHome} url=${urlAt} meEnd=${r.meEnd} link=${r.link} ltSum=${r.lt} ltAfterMe=${r.gapLt} top=${JSON.stringify(r.top)}`);
       });
     }
   });
