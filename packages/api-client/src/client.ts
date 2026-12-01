@@ -165,7 +165,7 @@ export function errorKey(status: number | undefined, data: unknown): ErrorKey {
   if (code === "LOCATION_VILLAGES_ONLY") return "errLocationVillagesOnly";
   if (code === "ALREADY_DECIDED" || code === "NOT_ACTIVE") return "errStale";
   // WP-0062: someone saved after this client read the record (412), or an old client sent no version (428).
-  if (code === "ASSET_VERSION_CONFLICT" || code === "ASSET_VERSION_REQUIRED") return "errVersionConflict";
+  if (code === "ASSET_VERSION_CONFLICT" || code === "ASSET_VERSION_REQUIRED" || code === "DECISION_STALE") return "errVersionConflict";
   // WP-0070 (gap G5): each refusal gets its own message instead of a neighbour's or "network error".
   if (code === "ASSET_NOT_ARCHIVED") return "errNotArchived";
   if (code === "ACCOUNT_SUSPENDED") return "errAccountSuspended";

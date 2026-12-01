@@ -37,16 +37,23 @@ function Queues({ lang, onMessage: setMessage }: { lang: Lang; onMessage: (m: Ad
   }, []);
   useEffect(() => { void load(); }, [load]);
 
-  const after = async (r: { ok: boolean; status: number; data: unknown }) => {
-    if (r.ok) { setOpen(null); setMessage({ kind: "ok", key: "decided" }); }
+  // After a recorded decision the next item in the same queue opens, so a reviewer works down the list (WP-0121).
+  const nextAfter = (list: { id: string }[] | null, id: string) => {
+    const i = list?.findIndex((x) => x.id === id) ?? -1;
+    return (i >= 0 && list?.[i + 1]?.id) || null;
+  };
+  const after = async (r: { ok: boolean; status: number; data: unknown }, next: string | null) => {
+    if (r.ok) { setOpen(next); setMessage({ kind: "ok", key: "decided" }); }
     else setMessage({ kind: "error", key: errorKey(r.status, r.data) });
     if (r.ok || r.status === 409) await load();
     return r.ok;
   };
   const decideMandate = (id: string) => async (decision: string, evidence: Evidence, reason: string) =>
-    after(await bff(`admin/mandates/${id}/decision`, { method: "POST", body: { decision, ...evidence, reason } }));
-  const decideLevel = (id: string) => async (lvl: string, evidence: Evidence, reason: string) =>
-    after(await bff(`admin/parties/${id}/verification-level`, { method: "POST", body: { level: lvl, ...evidence, reason } }));
+    after(await bff(`admin/mandates/${id}/decision`, { method: "POST", body: { decision, ...evidence, reason } }), nextAfter(mandates, id));
+  // `seen` is the level on screen; the API refuses the decision if another reviewer changed it since (WP-0121).
+  const decideLevel = (id: string, seen: string) => async (lvl: string, evidence: Evidence, reason: string) =>
+    after(await bff(`admin/parties/${id}/verification-level`, { method: "POST", body: { level: lvl, expected_level: seen, ...evidence, reason } }),
+      nextAfter(orgs, id));
   const showError = (key: MessageKey) => setMessage({ kind: "error", key });
 
   const card = "rounded-lg border border-[var(--pt-line)] bg-[var(--pt-surface)] p-4";
@@ -105,7 +112,7 @@ function Queues({ lang, onMessage: setMessage }: { lang: Lang; onMessage: (m: Ad
                   onClick={() => { setOpen(open === o.id ? null : o.id); setMessage(null); }}>{m("review")}</button>
               </div>
               {open === o.id && (
-                <ReviewPanel subjectType="PARTY" subjectId={o.id} lang={lang} onSubmit={decideLevel(o.id)} onError={showError}>
+                <ReviewPanel subjectType="PARTY" subjectId={o.id} lang={lang} onSubmit={decideLevel(o.id, o.verification_level)} onError={showError}>
                   {(submit, ready) => (<>
                     <Field id={`lvl-${o.id}`} label={m("verificationLevel")}>
                       <select id={`lvl-${o.id}`} className={inputClass} value={level} onChange={(e) => setLevel(e.target.value)}>

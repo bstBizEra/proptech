@@ -59,7 +59,10 @@ export function ReviewPanel({ subjectType, subjectId, lang, children, onSubmit, 
   ];
   const toggle = (id: string) => setCited((c) => (c.includes(id) ? c.filter((x) => x !== id) : [...c, id]));
   return (
-    <div className={`flex flex-col gap-3 ${compact ? "" : "mt-3 border-t border-[var(--pt-line)] pt-3"}`}>
+    // The decision view (WP-0121): the evidence (history and case file) beside the decision from 1024 px, so a
+    // reviewer reads and decides without scrolling between them; one column below that, decision last.
+    <div className={`grid gap-4 lg:grid-cols-2 ${compact ? "" : "mt-3 border-t border-[var(--pt-line)] pt-3"}`}>
+      <div className="flex flex-col gap-3" data-testid={`evidence-${subjectId}`}>
       <div>
         <h3 className="text-sm font-semibold">{m("history")}</h3>
         {historyFailed && history === null ? <LoadFailed lang={lang} error={historyFailed} onRetry={loadHistory} testId={`history-load-error-${subjectId}`} />
@@ -101,6 +104,8 @@ export function ReviewPanel({ subjectType, subjectId, lang, children, onSubmit, 
           </ul>
         )}
       </div>
+      </div>
+      <div className="flex flex-col gap-3" data-testid={`decision-${subjectId}`}>
       <Field id={`ev-${subjectId}`} label={`${m("evidenceRef")}${cited.length ? "" : " *"}`}
         hint={cited.length ? `${cited.length} ${m("citedCount")} · ${m("evidenceOptionalWhenCited")}` : m("evidenceHint")}>
         <input id={`ev-${subjectId}`} className={inputClass} value={evidence} maxLength={300}
@@ -110,6 +115,7 @@ export function ReviewPanel({ subjectType, subjectId, lang, children, onSubmit, 
         <textarea id={`why-${subjectId}`} className={inputClass} value={reason} maxLength={1000} rows={2}
           onChange={(e) => setReason(e.target.value)} />
       </Field>
+      <p className="text-sm text-[var(--pt-muted)]">{m("decisionSodNote")}</p>
       <div className="flex flex-wrap items-end gap-2">
         {children((action) => void submit(action), ready, cited.length)}
       </div>
@@ -118,6 +124,7 @@ export function ReviewPanel({ subjectType, subjectId, lang, children, onSubmit, 
           {unmet.map((k) => <li key={k}>{m(k)}</li>)}
         </ul>
       )}
+      </div>
     </div>
   );
 }

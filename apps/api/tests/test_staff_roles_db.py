@@ -57,7 +57,7 @@ def test_writes_follow_the_same_split(land, admin, valuer, conn) -> None:
     assert valuer.post(f"/api/v1/admin/asset-claims/{claim}/decision", json={
         "decision": "END", "reason": "checked against the deed", "evidence_document_ids": scan}).status_code == 403
     assert valuer.post(f"/api/v1/admin/titles/{land['title']['id']}/verification", json={
-        "domain": "LOCATION", "status": "VERIFIED", "reason": "checked against the deed", "evidence_document_ids": scan}).status_code == 403
+        "domain": "LOCATION", "status": "VERIFIED", "expected_status": "UNVERIFIED", "reason": "checked against the deed", "evidence_document_ids": scan}).status_code == 403
     assert valuer.get(f"/api/v1/admin/titles/{land['title']['id']}").status_code == 403
     assert valuer.post(f"/api/v1/admin/mandates/{ZERO}/decision", json={"decision": "VERIFY", "reason": "checked against the deed", "evidence_ref": "ERC-1"}).status_code == 403
     assert admin.post(f"/api/v1/admin/price-observations/{ZERO}/decision", json={

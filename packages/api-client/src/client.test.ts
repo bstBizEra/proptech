@@ -305,6 +305,7 @@ describe("errorKey", () => {
     [403, { detail: { code: "ACCOUNT_SUSPENDED", status: "LOCKED" } }, "errAccountSuspended"],
     [403, { detail: { code: "COMPANY_REP_NOT_VERIFIED" } }, "errCompanyRepNotVerified"],
     [403, { detail: { code: "INVITE_NEEDS_VERIFIED_REP" } }, "invitationOnlyVerified"],
+    [409, { detail: { code: "DECISION_STALE" } }, "errVersionConflict"],
     [403, { detail: { code: "RELATED_TO_ASSET" } }, "errRelatedToAsset"],
     [409, { detail: { code: "VALUATION_SUPERSEDED" } }, "errValuationSuperseded"],
     [409, { detail: { code: "CONSENT_VERSION_OUTDATED" } }, "errConsentOutdated"],

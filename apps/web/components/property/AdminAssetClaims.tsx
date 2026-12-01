@@ -39,9 +39,9 @@ function DeedReview({ titleId, lang, onMessage }: { titleId: string; lang: Lang;
   useEffect(() => { void load(); }, [load]);
 
   const record = async (_: string, evidence: Evidence, reason: string) => {
-    const r: Reply = await bff(`admin/titles/${titleId}/verification`, { method: "POST", body: { domain, status, ...evidence, reason } });
+    const r: Reply = await bff(`admin/titles/${titleId}/verification`, { method: "POST", body: { domain, status, expected_status: title?.verification[domain] ?? "UNVERIFIED", ...evidence, reason } });
     onMessage(r.ok ? { kind: "ok", key: "decided" } : { kind: "error", key: errorKey(r.status, r.data) });
-    if (r.ok) await load();
+    if (r.ok || r.status === 409) await load();         // a stale decision shows the other reviewer's status (WP-0121)
     return r.ok;
   };
 
@@ -141,7 +141,10 @@ export function AdminAssetClaims({ lang, onMessage, status = "CLAIMED" }: {
   const decide = (id: string) => async (decision: string, evidence: Evidence, reason: string) => {
     const r: Reply = await bff(`admin/asset-claims/${id}/decision`, { method: "POST", body: { decision, ...evidence, reason } });
     onMessage(r.ok ? { kind: "ok", key: "decided" } : { kind: "error", key: errorKey(r.status, r.data) });
-    if (r.ok) setOpen(null);
+    if (r.ok) {                                   // the next claim in this queue opens (WP-0121)
+      const i = claims?.findIndex((x) => x.id === id) ?? -1;
+      setOpen((i >= 0 && claims?.[i + 1]?.id) || null);
+    }
     if (r.ok || r.status === 409) await load();
     return r.ok;
   };

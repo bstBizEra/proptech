@@ -274,7 +274,7 @@ def test_deed_corrections_are_allowed_until_a_reviewer_verifies_part_of_it(noy, 
     before = conn.execute(text("SELECT before FROM audit.audit_event WHERE action = 'TITLE_CORRECTED'")).scalar()
     assert before["deed_area_sqm"] == "600.5000"                                          # history kept in the audit log
     admin.post(f"/api/v1/admin/titles/{asset['title']['id']}/verification", json={
-        "domain": "PARCEL_REGISTRY", "status": "VERIFIED", "evidence_ref": "Deed seen at counter", "reason": "matches"})
+        "domain": "PARCEL_REGISTRY", "status": "VERIFIED", "expected_status": "UNVERIFIED", "evidence_ref": "Deed seen at counter", "reason": "matches"})
     r = put_title(noy, asset["id"], deed(deed_area_sqm="999"))
     assert r.status_code == 409 and r.json()["detail"]["code"] == "TITLE_LOCKED"
 
@@ -299,7 +299,7 @@ def test_a_correction_keeps_the_review_state_of_parts_it_did_not_change(noy, adm
     asset = register(noy, conn, title=deed()).json()
     title = asset["title"]["id"]
     assert admin.post(f"/api/v1/admin/titles/{title}/verification", json={
-        "domain": "SURVEY", "status": "REJECTED", "evidence_ref": "Deed seen at counter",
+        "domain": "SURVEY", "status": "REJECTED", "expected_status": "UNVERIFIED", "evidence_ref": "Deed seen at counter",
         "reason": "survey area misread"}).status_code == 204
     r = put_title(noy, asset["id"], deed(deed_area_sqm="620"))                            # PARCEL_REGISTRY only
     assert r.status_code == 200
@@ -325,7 +325,7 @@ def test_a_correction_cannot_take_another_deeds_number(noy, other, conn) -> None
 def test_only_admins_verify_fields_and_every_change_is_a_recorded_decision(noy, admin, conn) -> None:
     onboarded(noy)
     title = register(noy, conn, title=deed()).json()["title"]["id"]
-    body = {"domain": "TITLEHOLDER", "status": "VERIFIED", "evidence_ref": "ID card checked", "reason": "name matches"}
+    body = {"domain": "TITLEHOLDER", "status": "VERIFIED", "expected_status": "UNVERIFIED", "evidence_ref": "ID card checked", "reason": "name matches"}
     assert noy.post(f"/api/v1/admin/titles/{title}/verification", json=body).status_code == 403
     assert admin.post(f"/api/v1/admin/titles/{title}/verification",
                       json={**body, "evidence_ref": None}).status_code == 422
@@ -335,6 +335,24 @@ def test_only_admins_verify_fields_and_every_change_is_a_recorded_decision(noy, 
     assert noy.get("/api/v1/assets").json()[0]["ltd_display"] == LTD
     detail = noy.get(f"/api/v1/assets/{noy.get('/api/v1/assets').json()[0]['id']}").json()
     assert detail["title"]["verification"]["TITLEHOLDER"] == "VERIFIED"
+
+
+def test_a_stale_field_decision_is_refused_not_overwritten(noy, admin, conn) -> None:
+    """WP-0121 (API audit BA-04): a reviewer acting on a screen another reviewer has changed gets 409, not a silent
+    overwrite of the other decision."""
+    onboarded(noy)
+    title = register(noy, conn, title=deed()).json()["title"]["id"]
+    url = f"/api/v1/admin/titles/{title}/verification"
+    first = {"domain": "LOCATION", "status": "VERIFIED", "expected_status": "UNVERIFIED",
+             "evidence_ref": "Deed seen at counter", "reason": "village matches"}
+    assert admin.post(url, json=first).status_code == 204
+    stale = {**first, "status": "REJECTED", "reason": "opened before the first decision"}
+    r = admin.post(url, json=stale)                                     # still believes the field is UNVERIFIED
+    assert (r.status_code, r.json()["detail"]["code"]) == (409, "DECISION_STALE")
+    assert admin.post(url, json=first).status_code == 204               # the same outcome again is a no-op, not a conflict
+    history = admin.get("/api/v1/admin/decisions", params={"subject_id": title}).json()
+    assert [d["to_value"] for d in history] == ["LOCATION:VERIFIED"]   # one decision recorded, none overwritten
+    assert admin.post(url, json={**stale, "expected_status": "VERIFIED"}).status_code == 204   # fresh view: allowed
 
 
 def test_an_ownership_claim_needs_a_cited_stored_document(noy, admin, store, scanner, conn) -> None:
@@ -381,7 +399,7 @@ def test_admins_cannot_review_their_own_assets(admin, conn) -> None:
     assert admin.post(f"/api/v1/admin/asset-claims/{claim}/decision",
                       json={"decision": "VERIFY", "evidence_ref": "self", "reason": "self approve"}).status_code == 403
     assert admin.post(f"/api/v1/admin/titles/{asset['title']['id']}/verification", json={
-        "domain": "TITLEHOLDER", "status": "VERIFIED", "evidence_ref": "self", "reason": "self"}).status_code == 403
+        "domain": "TITLEHOLDER", "status": "VERIFIED", "expected_status": "UNVERIFIED", "evidence_ref": "self", "reason": "self"}).status_code == 403
 
 
 def test_deed_documents_follow_the_asset(noy, other, store, scanner, conn) -> None:

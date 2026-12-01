@@ -189,6 +189,7 @@ app:confirmDecisionYes,app,web ConfirmAction,"Yes, record it","ແມ່ນ, ບ
 app:notFoundTitle,app,web /,Page not found,ບໍ່ພົບໜ້ານີ້,,,,,,
 app:notFoundBody,app,web /,"This page does not exist, or it has moved.","ໜ້ານີ້ບໍ່ມີ, ຫຼື ໄດ້ຍ້າຍໄປແລ້ວ.",,,,,,
 app:notFoundHome,app,web /,Go to the home page,ໄປໜ້າຫຼັກ,,,,,,
+app:decisionSodNote,app,web ReviewPanel,"You cannot decide on yourself, a company you represent, or an asset you are related to; the system refuses such a decision.","ທ່ານບໍ່ສາມາດຕັດສິນກ່ຽວກັບຕົນເອງ, ບໍລິສັດທີ່ທ່ານເປັນຕົວແທນ ຫຼື ຊັບສິນທີ່ທ່ານກ່ຽວຂ້ອງ; ລະບົບຈະປະຕິເສດການຕັດສິນແບບນັ້ນ.",,asset; company,,,,
 app:staffNav,app,web StaffShell,Staff desks,ໂຕະເຮັດວຽກພະນັກງານ,,,,,,
 app:staffNavDashboard,app,web /admin; web StaffShell,Dashboard,ພາບລວມ,,,,,,
 app:staffNavVerification,app,web /admin/verification; web StaffShell,Company checks,ການກວດສອບບໍລິສັດ,,company,,,,

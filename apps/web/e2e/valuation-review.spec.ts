@@ -85,8 +85,10 @@ test("a customer's land with no price evidence goes to professional review", asy
   const deed = (await api<{ id: string; original_filename: string }[]>(adm, `admin/documents?subject_type=ASSET_RELATIONSHIP&subject_id=${claim.id}`, undefined))
     .find((d) => d.original_filename === "rv-deed.png")!;
   await api(adm, `admin/asset-claims/${claim.id}/decision`, { decision: "VERIFY", evidence_document_ids: [deed.id], reason: "deed matches the owner" });
-  for (const domain of ["TITLE_IDENTITY", "LOCATION", "PARCEL_REGISTRY"])
-    await api(adm, `admin/titles/${claim.title_id}/verification`, { domain, status: "VERIFIED", evidence_document_ids: [deed.id], reason: "checked on the deed image" });
+  const seen = (await api<{ verification: Record<string, string> }>(adm, `admin/titles/${claim.title_id}`, undefined)).verification;
+  for (const domain of ["TITLE_IDENTITY", "LOCATION", "PARCEL_REGISTRY"])               // expected_status: WP-0121 stale check
+    await api(adm, `admin/titles/${claim.title_id}/verification`, { domain, status: "VERIFIED", expected_status: seen[domain] ?? "UNVERIFIED",
+      evidence_document_ids: [deed.id], reason: "checked on the deed image" });
 
   firstCase = await requestValuation(page);
   await expect(page.getByTestId("indicative-value")).toHaveCount(0);

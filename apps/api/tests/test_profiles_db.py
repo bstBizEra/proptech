@@ -202,15 +202,27 @@ def test_admin_cannot_decide_own_mandate_or_own_organization(admin) -> None:
                    json={"decision": "VERIFY", "evidence_ref": "self", "reason": "self approve"})
     assert r.status_code == 403
     r = admin.post(f"/api/v1/admin/parties/{org['id']}/verification-level",
-                   json={"level": "OWNERSHIP_VERIFIED", "evidence_ref": "self", "reason": "self approve"})
+                   json={"level": "OWNERSHIP_VERIFIED", "expected_level": "BASIC", "evidence_ref": "self", "reason": "self approve"})
     assert r.status_code == 403
+
+
+def test_a_stale_level_decision_is_refused(noy, admin, conn) -> None:
+    """WP-0121 (API audit BA-04): a level change based on a level another reviewer has since changed gets 409."""
+    noy.onboard()
+    org = noy.create_org().json()
+    url = f"/api/v1/admin/parties/{org['id']}/verification-level"
+    body = {"level": "IDENTITY_VERIFIED", "expected_level": "BASIC", "evidence_ref": "ERC DOC-12", "reason": "registry"}
+    assert admin.post(url, json=body).status_code == 204
+    r = admin.post(url, json={**body, "level": "OWNERSHIP_VERIFIED"})     # still believes the company is BASIC
+    assert (r.status_code, r.json()["detail"]["code"]) == (409, "DECISION_STALE")
+    assert len(admin.get(f"/api/v1/admin/decisions?subject_id={org['id']}").json()) == 1
 
 
 def test_registration_fields_lock_after_verification(noy, admin, conn) -> None:
     noy.onboard()
     org = noy.create_org().json()
     r = admin.post(f"/api/v1/admin/parties/{org['id']}/verification-level",
-                   json={"level": "IDENTITY_VERIFIED", "evidence_ref": "ERC DOC-9", "reason": "checked at MOIC"})
+                   json={"level": "IDENTITY_VERIFIED", "expected_level": "BASIC", "evidence_ref": "ERC DOC-9", "reason": "checked at MOIC"})
     assert r.status_code == 204
     url = f"/api/v1/organizations/{org['id']}"
     assert noy.patch(url, json={"registration_number": "9999"}).status_code == 409

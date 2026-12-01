@@ -41,10 +41,11 @@ def verify_asset(noy, admin, conn, asset, domains=("TITLE_IDENTITY", "LOCATION",
     claim = asset["my_relationships"][0]["id"]
     assert admin.post(f"/api/v1/admin/asset-claims/{claim}/decision", json={
         "decision": "VERIFY", "evidence_document_ids": [scan["id"]], "reason": "deed matches ID"}).status_code == 200
+    seen = admin.get(f"/api/v1/admin/titles/{asset['title']['id']}").json()["verification"]   # WP-0121: send what was read
     for d in domains:
         assert admin.post(f"/api/v1/admin/titles/{asset['title']['id']}/verification", json={
-            "domain": d, "status": "VERIFIED", "evidence_document_ids": [scan["id"]], "reason": "checked on deed"}
-        ).status_code == 204
+            "domain": d, "status": "VERIFIED", "expected_status": seen.get(d, "UNVERIFIED"), "evidence_document_ids": [scan["id"]],
+            "reason": "checked on deed"}).status_code == 204
 
 
 @pytest.fixture

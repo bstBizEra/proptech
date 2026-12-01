@@ -332,6 +332,9 @@ def admin_set_verification_level(party_id: uuid.UUID, body: s.VerificationLevelI
             raise HTTPException(status_code=403, detail="you cannot decide on a party you represent")
         if row.verification_level == body.level:
             return Response(status_code=204)
+        if row.verification_level != body.expected_level:
+            raise HTTPException(status_code=409, detail={"code": "DECISION_STALE",
+                                                         "message": "another reviewer changed this level after you opened it"})
         conn.execute(text("""UPDATE customer.party SET verification_level = :l, updated_at = now(),
                              record_version = record_version + 1 WHERE id = :p"""), {"l": body.level, "p": party_id})
         ev = evidence_reference(body.evidence_ref, body.evidence_document_ids)
