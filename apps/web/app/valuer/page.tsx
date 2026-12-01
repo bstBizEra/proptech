@@ -42,10 +42,8 @@ export default function ValuerPage() {
       </header>
 
       <section aria-labelledby="q-valuations" className="flex flex-col gap-3">
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 id="q-valuations" className="text-lg font-semibold">{m("queueValuationReview")} {reviews && `(${reviews.length})`}</h2>
-          <a href="/valuer/market" data-testid="market-link" className="text-sm text-[var(--pt-brand)] underline">{m("queueMarket")}</a>
-        </div>
+        {/* The market desk is in the staff sidebar (WP-0118), so the small link here is gone (critique UI-16). */}
+        <h2 id="q-valuations" className="text-lg font-semibold">{m("queueValuationReview")} {reviews && `(${reviews.length})`}</h2>
         {failed && <LoadFailed lang={lang} error={failed} onRetry={() => void loadReviews()} testId="valuer-load-error" />}
         {reviews?.length === 0 && <p className="text-[var(--pt-muted)]">{m("queueEmpty")}</p>}
         <ul className="flex flex-col gap-2 text-sm" data-testid="queue-valuations">

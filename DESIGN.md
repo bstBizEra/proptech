@@ -226,6 +226,8 @@ Small, consistent radii: 6px (`rounded-md`) on buttons, inputs, tabs and notices
 
 **Navigation tabs.** Muted label on no fill; the current page has Teal Wash fill, Teal Green semibold text and `aria-current="page"`. The notification tab carries a Teal Green count pill, repeated on the closed Menu button. The links are rendered once and restyled by breakpoint, never duplicated, so test ids and landmarks stay unique.
 
+**Staff sidebar (WP-0118).** Staff pages under `/admin` and `/valuer` sit beside a 13rem sidebar listing only the desks the signed-in role may use (Dashboard, Company checks, Asset claims, Platform; Valuation cases, Market prices). Items are 44px rows styled like navigation tabs, with `aria-current="page"`. Below 768px the items wrap in a row above the page, never a sideways-scrolling strip. The sidebar only navigates: every page still checks access itself.
+
 **Language switch.** A labelled group of two buttons, each language named in its own script (ລາວ, EN read as "English"); the current one is filled Teal Green and `aria-pressed`. It also sets `<html lang>`.
 
 **Skip link.** First focusable element in the header; jumps to `#content`, which takes focus.

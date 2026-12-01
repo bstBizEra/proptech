@@ -61,7 +61,7 @@ export function ReviewPanel({ subjectType, subjectId, lang, children, onSubmit, 
   return (
     <div className={`flex flex-col gap-3 ${compact ? "" : "mt-3 border-t border-[var(--pt-line)] pt-3"}`}>
       <div>
-        <h4 className="text-sm font-semibold">{m("history")}</h4>
+        <h3 className="text-sm font-semibold">{m("history")}</h3>
         {historyFailed && history === null ? <LoadFailed lang={lang} error={historyFailed} onRetry={loadHistory} testId={`history-load-error-${subjectId}`} />
           : history === null ? <p className="text-sm">{m("loading")}</p> : history.length === 0 ? (
           <p className="text-sm text-[var(--pt-muted)]">{m("noHistory")}</p>
@@ -75,7 +75,7 @@ export function ReviewPanel({ subjectType, subjectId, lang, children, onSubmit, 
         )}
       </div>
       <div>
-        <h4 className="text-sm font-semibold">{m("caseFile")}</h4>
+        <h3 className="text-sm font-semibold">{m("caseFile")}</h3>
         {docsFailed && docs === null ? <LoadFailed lang={lang} error={docsFailed} onRetry={loadDocs} testId={`case-load-error-${subjectId}`} />
           : docs === null ? <p className="text-sm">{m("loading")}</p> : docs.length === 0 ? (
           <p className="text-sm text-[var(--pt-muted)]">{m("noDocuments")}</p>

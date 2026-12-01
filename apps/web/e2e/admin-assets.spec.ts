@@ -62,7 +62,7 @@ test("two customers register deeds that share a barcode", async ({ browser }) =>
 test("the reviewer sees the duplicate, verifies a deed section on the deed image, and verifies ownership", async ({ page, context }) => {
   // Runs 42103714853 and 42153813362: every request answered in ~1 s, yet the item was missing for 5 s.
   const traced = traceBrowser(page, { watch: ["claim-PT-", "queue-asset-claims", "deed-review-", "case-", "load-error"] });
-  await signIn(page, "admin.test", "/admin");
+  await signIn(page, "admin.test", "/admin/assets");
   // Seen once in CI: the queue rendered empty. Separate an API miss from a rendering miss.
   const queue = await page.evaluate(async () => {
     const r = await fetch("/bff/admin/asset-claims?status=CLAIMED", { cache: "no-store" });
@@ -108,7 +108,7 @@ test("the reviewer sees the duplicate, verifies a deed section on the deed image
 });
 
 test("the reviewer rejects the other claim on a written reason", async ({ page }) => {
-  await signIn(page, "admin.test", "/admin");
+  await signIn(page, "admin.test", "/admin/assets");
   const item = page.getByTestId(`claim-${assets["somchai.test"]!.code}`);
   await item.getByRole("button", { name: "ກວດສອບ" }).click();
   const decision = item.getByTestId(`claim-decision-${assets["somchai.test"]!.code}`);

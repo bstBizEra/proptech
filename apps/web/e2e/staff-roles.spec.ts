@@ -35,7 +35,7 @@ test("the candidate finds their account reference on their account page", async 
 });
 
 test("one administrator proposes; they cannot approve their own proposal", async ({ page }) => {
-  await signIn(page, "admin.test", "/admin");
+  await signIn(page, "admin.test", "/admin/platform");
   const form = page.getByTestId("staff-propose");
   await form.getByLabel("ເລກອ້າງອີງບັນຊີ *").fill(ref);
   await form.getByLabel("ເຫດຜົນ *").fill("Appointed to the valuation desk");
@@ -49,7 +49,7 @@ test("one administrator proposes; they cannot approve their own proposal", async
 
 test("a second administrator approves and the candidate gets the valuation desk", async ({ browser }) => {
   const checker = await (await browser.newContext()).newPage();
-  await signIn(checker, "admin2.test", "/admin");
+  await signIn(checker, "admin2.test", "/admin/platform");
   const item = checker.getByTestId(`staff-${ref}`);
   await item.getByLabel("ເຫດຜົນ *").fill("Appointment letter seen");
   await item.getByRole("button", { name: "ອະນຸມັດ" }).click();
@@ -71,7 +71,7 @@ test("a second administrator approves and the candidate gets the valuation desk"
 
 test("any administrator removes the role at once", async ({ browser }) => {
   const admin = await (await browser.newContext()).newPage();
-  await signIn(admin, "admin.test", "/admin");
+  await signIn(admin, "admin.test", "/admin/platform");
   const item = admin.getByTestId(`staff-${ref}`);
   await item.getByLabel("ເຫດຜົນ *").fill("Left the valuation team");
   await item.getByRole("button", { name: "ຖອນບົດບາດ" }).click();

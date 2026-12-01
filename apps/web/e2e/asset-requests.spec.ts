@@ -90,7 +90,7 @@ test("the owner does not see the pending request", async ({ page }) => {
 });
 
 test("the reviewer compares both parties' documents and links the co-owner", async ({ page }) => {
-  await signIn(page, "admin.test", "/admin");
+  await signIn(page, "admin.test", "/admin/assets");
   const item = page.getByTestId(`request-${asset.code}`);
   await expect(item.getByTestId("claim-origin")).toHaveText("ຄຳຂໍຕໍ່ຊັບສິນທີ່ມີຢູ່ແລ້ວ");
   await expect(item).toContainText("ທ້າວ ສົມໃຈ ທົດສອບ — ເຈົ້າຂອງຮ່ວມ");

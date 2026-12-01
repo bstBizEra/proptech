@@ -79,7 +79,7 @@ export function AdminReferenceData({ lang, onMessage }: { lang: Lang; onMessage:
 
   return (
     <section aria-labelledby="q-reference" className="flex flex-col gap-3" data-testid="reference-data">
-      <h3 id="q-reference" className="text-lg font-semibold">{m("refTitle")}</h3>
+      <h2 id="q-reference" className="text-lg font-semibold">{m("refTitle")}</h2>
       <p className="text-sm text-[var(--pt-muted)]">{m("refNote")}</p>
       <VillageSearch lang={lang} onMessage={onMessage} onChanged={changed} />
       <div className="flex flex-wrap gap-3">
@@ -104,7 +104,7 @@ export function AdminReferenceData({ lang, onMessage }: { lang: Lang; onMessage:
 
       {district && villages && (
         <div className="flex flex-col gap-3" data-testid="ref-villages">
-          <h4 className="font-semibold">{m("refVillages")}</h4>
+          <h3 className="font-semibold">{m("refVillages")}</h3>
           <div role="tablist" aria-label={m("refVillages")} className="flex flex-wrap gap-2">
             {TABS.map((x) => (
               <button key={x} type="button" role="tab" aria-selected={tab === x} data-testid={`ref-tab-${x}`}
@@ -131,7 +131,7 @@ export function AdminReferenceData({ lang, onMessage }: { lang: Lang; onMessage:
             ))}
           </ul>
           <div className={`${card} flex flex-col gap-3`} data-testid="ref-add-village">
-            <h4 className="font-semibold">{m("refAddVillage")}</h4>
+            <h3 className="font-semibold">{m("refAddVillage")}</h3>
             <div className="flex flex-wrap gap-3">
               <Field id="ref-new-lo" label={`${m("refNameLo")} *`}>
                 <input id="ref-new-lo" lang="lo" className={inputClass} value={nameLo} onChange={(e) => setNameLo(e.target.value)} />

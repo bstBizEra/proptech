@@ -169,6 +169,6 @@ teal green, mint, white, grey and gold.** This replaces the earlier recommendati
      assisted-registration feature.
   6. **API slices:** approve the candidate endpoints in [api-design-audit.md](api-design-audit.md)
      (queue summary, paginated register, aggregates) as separate R2 Work Packages.
-  7. **Route split:** keep `/admin` and `/valuer` as the roots and add child routes
+  7. **Route split: DECIDED 2026-12-01** by the operator (keep `/admin` and `/valuer` as roots; built in WP-0118). Options were: keep `/admin` and `/valuer` as the roots and add child routes
      (`/admin/verification`, `/admin/assets`, `/admin/platform`, …) (recommended, keeps bookmarks
      and test ids), or move both under one `/console` root.

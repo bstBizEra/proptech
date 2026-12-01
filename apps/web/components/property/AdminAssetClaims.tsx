@@ -53,7 +53,7 @@ function DeedReview({ titleId, lang, onMessage }: { titleId: string; lang: Lang;
   );
   return (
     <div className="flex flex-col gap-3" data-testid={`deed-review-${titleId}`}>
-      <h4 className="font-semibold">{m("deedReview")}</h4>
+      <h3 className="font-semibold">{m("deedReview")}</h3>
       <div className="grid gap-3 md:grid-cols-[1fr_280px]">
         <div className="flex flex-col gap-2 text-sm">
           <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
@@ -149,8 +149,8 @@ export function AdminAssetClaims({ lang, onMessage, status = "CLAIMED" }: {
   const card = "rounded-lg border border-[var(--pt-line)] bg-[var(--pt-surface)] p-4";
   return (
     <section aria-labelledby={`q-assets-${status}`} className="flex flex-col gap-3">
-      <h3 id={`q-assets-${status}`} className="text-lg font-semibold">
-        {m(status === "REQUESTED" ? "queueAssetRequests" : "queueAssetClaims")} {claims && `(${claims.length})`}</h3>
+      <h2 id={`q-assets-${status}`} className="text-lg font-semibold">
+        {m(status === "REQUESTED" ? "queueAssetRequests" : "queueAssetClaims")} {claims && `(${claims.length})`}</h2>
       {failed && <LoadFailed lang={lang} error={failed} onRetry={() => void load()}
         testId={status === "REQUESTED" ? "requests-load-error" : "claims-load-error"} />}
       {claims?.length === 0 && <p className="text-[var(--pt-muted)]">{m("queueEmpty")}</p>}
@@ -184,7 +184,7 @@ export function AdminAssetClaims({ lang, onMessage, status = "CLAIMED" }: {
                 <div className="mt-3 flex flex-col gap-4 border-t border-[var(--pt-line)] pt-3">
                   {c.title_id && <DeedReview titleId={c.title_id} lang={lang} onMessage={onMessage} />}
                   <div className="flex flex-col gap-2 border-t border-[var(--pt-line)] pt-3" data-testid={`claim-decision-${c.asset_code}`}>
-                    <h4 className="font-semibold">{m("claimDecision")}</h4>
+                    <h3 className="font-semibold">{m("claimDecision")}</h3>
                     {ownership && <p className="text-sm text-[var(--pt-muted)]">{m("ownershipHint")}</p>}
                     <ReviewPanel subjectType="ASSET_RELATIONSHIP" subjectId={c.id} lang={lang} compact needsCited={ownership} onSubmit={decide(c.id)}
                       onError={(key) => onMessage({ kind: "error", key })}>

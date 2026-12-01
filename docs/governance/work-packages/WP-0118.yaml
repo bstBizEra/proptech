@@ -1,0 +1,61 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0118
+stage: 8
+objective: Give BizProp+ staff one workspace (a sidebar of the desks their role may use) and split the single long /admin page into a dashboard and one route per kind of work, without changing any queue's behaviour or the API.
+outcome: A platform admin lands on /admin, a dashboard that shows each queue's waiting count and oldest item with a link to it, and moves between Dashboard, Company checks (/admin/verification), Asset claims (/admin/assets) and Platform (/admin/platform) from a sidebar; a valuer's sidebar holds the valuation cases and market desks; customers see no sidebar and every admin route stays closed to them.
+problem: 'Build slice S2 of docs/design/backoffice/plan.md (WP-0114). Critique UI-02: /admin is one 7,666 px page holding seven queues with no navigation; UI-16: the market desk is a 20 px text link. Operator decision 7 (route split), decided 2026-12-01 ("Keep it"): keep /admin and /valuer as roots, add child routes, keep every test id.'
+scope:
+  in:
+  - apps/web/components/staff/StaffShell.tsx, AdminGate.tsx, AdminPage.tsx (new)
+  - apps/web/app/admin/layout.tsx, apps/web/app/valuer/layout.tsx (new)
+  - apps/web/app/admin/page.tsx (dashboard), apps/web/app/admin/verification, assets and platform routes (new; content moved from /admin unchanged)
+  - apps/web/app/valuer/page.tsx (duplicated market link removed)
+  - heading levels in AdminAssetClaims, AdminContact, AdminStaffRoles, AdminReferenceData and ReviewPanel (one level up, now under the page h1)
+  - packages/i18n/src/index.ts (eleven labels, Lao and English) and docs/l10n/lao-review (regenerated)
+  - apps/web/e2e specs that opened /admin for a queue now open its route; new apps/web/e2e/staff-shell.spec.ts
+  - DESIGN.md (staff shell), docs/design/backoffice/shape-brief.md (decision 7 recorded), docs/design/screens/staff-shell/, docs/governance/work-packages/WP-0118.yaml
+  out:
+  - API changes; the dashboard counts use the existing list endpoints (capped at 200, shown as 200+, API audit BA-01); the queue summary endpoint is slice S3
+  - The decision view and table layouts (slices S4 and S5); queue content is unchanged
+  - The Deep Green shell header from the prototype (the site header stays as WP-0112 built it)
+  - The mobile app
+requirements:
+- NFR-ACC-01
+- NFR-I18-01
+risks:
+- 'RISK: bookmarks to /admin now land on the dashboard instead of the queues; every queue is one click away and the old test ids are unchanged'
+- 'RISK: the dashboard makes four list calls on load (the same calls the old page made); S3 replaces them with one summary call'
+- 'RISK: signed-in E2E specs could not run locally (Keycloak accepts only the shared :3000 origin, under retest by another session); they run on CI'
+authority:
+  risk_class: R1
+  grant: 'Operator instruction in session 2026-12-01: "Then start slice S2 as WP-0118", after merging S0 (#91) and S1 (#92).'
+  protected_surfaces_touched: []
+roles:
+  proposer: Product/UX design (WP-0114 shape brief and plan)
+  implementer: Implementation Agent (this runtime; ui-ux-pro-max direction from WP-0114, impeccable craft floor)
+  reviewer: Operator, through the pull request
+  verifier: CI on the pushed revision (Clients, Web E2E desktop and mobile-web)
+  conflict_analysis: The implementer ran local checks but cannot approve; CI and the operator verify and merge.
+dependencies:
+- ref: 'WP-0116 (S1, PR #92, merged as bb31c2c) and WP-0117 (S0, PR #91, merged as f25ed43)'
+  status: MET
+budget:
+  timebox: one round
+  retry_limit: 2
+  circuit_breaker: If a Web E2E spec fails twice on CI for a reason other than the moved routes, stop and report
+acceptance_criteria:
+- /admin shows a waiting table with one row per queue (count, waiting since, open link); a failed queue load shows Try again, not 0
+- The sidebar marks the current desk with aria-current, lists only the desks the role may use, and wraps above the page below 768 px
+- Every admin route shows the admin-only notice to a customer and sends a valuer to /valuer
+- No horizontal overflow and no control under 44 px on /admin, /admin/verification and /admin/platform at 390 and 1280 px
+- Web typecheck and unit tests pass; Lao review package test passes; CI green on the pushed revision
+evidence_obligations:
+- Screenshots under docs/design/screens/staff-shell/ (dashboard, verification, platform at 390 and 1280 px)
+- Script output for overflow and control heights; local tsc, vitest and pytest output
+- CI run ids on the pushed revision
+rollback: git revert of the WP-0118 commits restores the single /admin page
+completion_conditions:
+- The pull request is merged by the operator with CI green
+invalidation_conditions:
+- The operator replaces the staff shell or the route split before merge
+status: IN_PROGRESS

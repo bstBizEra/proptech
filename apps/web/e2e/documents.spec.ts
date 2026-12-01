@@ -90,7 +90,7 @@ test("someone outside the company cannot open its documents", async ({ page }) =
 });
 
 test("an admin reviews the case file and decides by citing stored documents", async ({ page, context }) => {
-  await signIn(page, "admin.test", "/admin");
+  await signIn(page, "admin.test", "/admin/verification");
   const item = page.getByTestId("queue-mandates").locator("li", { hasText: REG });
   await item.getByRole("button", { name: "ກວດສອບ" }).click();
   const erc = item.getByTestId("case-doc-erc-scan.png");

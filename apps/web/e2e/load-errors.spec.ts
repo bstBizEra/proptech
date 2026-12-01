@@ -28,7 +28,7 @@ async function failOnce(page: Page, url: RegExp, answer: typeof TIMEOUT) {
 
 test("a timed-out claims queue says so and recovers on Try again, instead of looking empty", async ({ page }) => {
   await failOnce(page, /\/bff\/admin\/asset-claims\?status=CLAIMED$/, TIMEOUT);
-  await signIn(page, "admin.test", "/admin");
+  await signIn(page, "admin.test", "/admin/assets");
   const error = page.getByTestId("claims-load-error");
   await expect(error).toContainText("ບໍ່ສາມາດໂຫຼດຂໍ້ມູນນີ້ໄດ້.");          // loadFailed
   await expect(error).toContainText("ເຊີບເວີໃຊ້ເວລາຕອບດົນເກີນໄປ");          // errTimeout (BFF 504)
