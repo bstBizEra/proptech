@@ -1,0 +1,10 @@
+{
+  "name": "@bpp/web",
+  "private": true,
+  "version": "0.1.0-alpha.1",
+  "dependencies": {
+    "next": "G0_SELECT_EXACT_VERSION",
+    "react": "G0_SELECT_EXACT_VERSION",
+    "react-dom": "G0_SELECT_EXACT_VERSION"
+  }
+}

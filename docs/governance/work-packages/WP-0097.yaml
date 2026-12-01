@@ -1,0 +1,60 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0097
+stage: 7
+objective: Two builds of the BizProp+ OCR image (infrastructure/ocr) from the same commit install the same packages, so the bst-ocr image is reproducible like every digest-pinned service in infrastructure/compose.
+outcome: infrastructure/ocr/Dockerfile installs tesseract-ocr, tesseract-ocr-lao, tesseract-ocr-eng, poppler-utils and python3 at fixed versions from a fixed Debian package source, and the gap row I-1 in docs/backlog/BPP-INIT-001-gap-analysis.md states the gap correctly.
+problem: 'Gap I-1 of the BPP-INIT-001 gap analysis (WP-0095, PR #55) says localhost/bst-ocr:0.1.0 "has no image digest". That is imprecise: compose builds the image locally (build: ../ocr), and the Dockerfile base debian:bookworm-slim is already pinned by digest (WP-0051). What is not pinned is the apt install: package versions come from whatever the Debian mirror serves on build day, so two builds of the same commit can differ, and a mirror change can alter OCR output on Lao deeds without any repository change.'
+scope:
+  in:
+  - infrastructure/ocr/Dockerfile (fixed package source and package versions)
+  - docs/backlog/BPP-INIT-001-gap-analysis.md (correct row I-1; the imported spec copy under docs/spec/ stays unchanged)
+  - docs/governance/work-packages/WP-0097.yaml
+  out:
+  - infrastructure/ocr/server.py and the OCR API behaviour
+  - Pushing bst-ocr to a registry or adding a registry digest to compose (a separate decision; no registry exists)
+  - Other compose services (all already digest-pinned)
+  - Gaps I-2 to I-9
+requirements: []
+risks:
+- 'RISK: plain version pins break when deb.debian.org drops an old point release; the design must use a source that keeps old versions (for example snapshot.debian.org at a fixed timestamp) or record the trade-off'
+- 'RISK: a different tesseract-ocr-lao model version changes OCR suggestions; the deed OCR tests (test_deed_ocr) and a synthetic deed run must pass after the change'
+authority:
+  risk_class: R1
+  grant: 'Operator request 2026-12-01 in this session: open a Work Package for gap I-1 of the BPP-INIT-001 gap analysis.'
+  protected_surfaces_touched: []
+roles:
+  proposer: Planning Agent (this runtime)
+  implementer: Implementation Agent (this runtime)
+  reviewer: Operator, through the pull request
+  verifier: Two clean builds compared by installed-package list; CI on the pushed revision
+  conflict_analysis: Local development image only; the operator's review and merge are the independent check.
+dependencies:
+- ref: 'WP-0095 / PR #55 (BPP-INIT-001 import), which adds docs/backlog/BPP-INIT-001-gap-analysis.md (merged as 56485b8)'
+  status: MET
+budget:
+  timebox: one round
+  retry_limit: 2
+  circuit_breaker: If the image cannot be built twice with identical package lists after two approaches, stop and report the trade-off to the operator
+acceptance_criteria:
+- 'dpkg-query -W output for the five packages is identical in two images built from the same commit with --no-cache'
+- The Dockerfile names every installed package version and the package source it comes from
+- The base image stays pinned by digest
+- API deed OCR tests pass and one synthetic deed is read through the rebuilt image
+- Row I-1 of docs/backlog/BPP-INIT-001-gap-analysis.md describes the unpinned apt install, not a missing digest
+- All CI jobs green on the pushed revision
+evidence_obligations:
+- dpkg-query output of both builds
+- Test run output and CI run id on the pushed revision
+- "Closure 2026-12-01: delivered in PR #58, head 1973fca. CI on the PR head passed all five jobs (run 46509060740). Merged into main as c32c696 with --match-head-commit 1973fca, by Claude (Motor Agent) through the bstBizEra account at the operator's instruction in session ('Merge #58 once its CI is green, pinned to 1973fca'). CI on the merge commit c32c696 (run 46513749844): attempt 1 failed only the Android emulator job at the GPS step after the emulator reported 'isn't responding' (that job does not use OCR); attempt 2 was never started by GitHub because of an account billing block; attempt 3, after the operator fixed billing, passed all five jobs, Android emulator and Web E2E included."
+rollback: git revert of the WP-0097 commit; rebuild the image from the previous Dockerfile
+completion_conditions:
+- The pull request carrying the Dockerfile change is merged by the operator
+invalidation_conditions:
+- The operator moves OCR to a registry-published image, which replaces this approach
+status: DONE
+# Evidence 2026-12-01 (Docker Desktop, Windows): snapshot 20261201T000000Z serves the same five
+# versions as deb.debian.org on that day, so OCR output does not change. Two --no-cache builds:
+# dpkg-query -W lists 171 packages, identical. API tests/test_deed_ocr.py: 11 passed. The landing
+# page's synthetic deed (apps/web/public/landing/screen-deed.png) read through both images:
+# byte-identical JSON, engine "tesseract 5.3.0 lao+eng", 177 Lao characters. Image IDs differ
+# (build timestamps); that is expected and not covered by this Work Package.

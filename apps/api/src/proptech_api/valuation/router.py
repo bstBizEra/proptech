@@ -435,7 +435,8 @@ def list_valuations(asset_id: uuid.UUID, c: Caller = Depends(caller), conn: Conn
                                        {"a": asset_id, "p": my_parties(conn, c.account.id)})]
 
 
-@router.get("/valuations/{evaluation_id}", response_model=Evaluation)
+@router.get("/valuations/{evaluation_id}", response_model=Evaluation,
+            responses={404: {"description": "Valuation not found, or not visible to the caller (same answer)"}})
 def get_valuation(evaluation_id: uuid.UUID, c: Caller = Depends(caller), conn: Connection = Depends(get_connection)):
     if not _visible(conn, c, evaluation_id):
         raise HTTPException(status_code=404, detail="valuation not found")
@@ -452,7 +453,8 @@ def admin_valuations(outcome: Literal["ISSUED", "REVIEW_REQUIRED", "DECLINED"] =
     return [_summary(r) for r in _rows(conn, where, {"o": outcome})]
 
 
-@admin_router.get("/valuations/{evaluation_id}", response_model=Evaluation)
+@admin_router.get("/valuations/{evaluation_id}", response_model=Evaluation,
+                  responses={404: {"description": "Valuation not found"}})
 def admin_valuation(evaluation_id: uuid.UUID, c: Caller = Depends(caller), conn: Connection = Depends(get_connection)):
     _require_valuer(c)
     if not conn.execute(text("SELECT 1 FROM valuation.evaluation WHERE id = :e"), {"e": evaluation_id}).first():

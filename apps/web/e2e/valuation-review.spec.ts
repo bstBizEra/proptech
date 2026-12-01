@@ -128,7 +128,16 @@ test("a second reviewer approves; the customer sees a reviewed figure that still
   const checker = await (await browser.newContext()).newPage();
   const desk = await openCase(checker, "analyst.test");
   await desk.getByTestId("decide-proposal").getByLabel("ເຫດຜົນ *").fill("Comparables and worksheet checked");
+  // WP-0103: issuing takes a second click; Cancel decides nothing.
   await desk.getByRole("button", { name: "ອະນຸມັດ ແລະ ອອກຜົນ" }).click();
+  const confirm = desk.getByTestId("issue-confirm");
+  await expect(confirm).toContainText("ການອອກຜົນຈະສົ່ງຜົນໃຫ້ລູກຄ້າເຫັນທັນທີ.");
+  await expect(confirm.getByRole("button", { name: "ແມ່ນ, ອອກຜົນ" })).toBeFocused();
+  await confirm.getByRole("button", { name: "ຍົກເລີກ" }).click();
+  await expect(confirm).toHaveCount(0);
+  await expect(desk.getByTestId("proposal-decision")).toHaveCount(0);
+  await desk.getByRole("button", { name: "ອະນຸມັດ ແລະ ອອກຜົນ" }).click();
+  await desk.getByRole("button", { name: "ແມ່ນ, ອອກຜົນ" }).click();
   await expect(desk.getByTestId("proposal-decision")).toContainText("ອະນຸມັດແລ້ວ");
   await expect(desk.getByTestId("case-closed")).toBeVisible();
 
@@ -165,6 +174,7 @@ test("roles swap for a decline: the customer is told why and gets no figure", as
   const desk2 = await openCase(checker, "valuer.test");
   await desk2.getByTestId("decide-proposal").getByLabel("ເຫດຜົນ *").fill("Agreed, inspection first");
   await desk2.getByRole("button", { name: "ອະນຸມັດ ແລະ ອອກຜົນ" }).click();
+  await desk2.getByRole("button", { name: "ແມ່ນ, ອອກຜົນ" }).click();
   await desk2.getByTestId("open-result").click();
   await expect(checker.getByTestId("valuation-review")).toContainText("ຜູ້ກວດປະຕິເສດ");
 

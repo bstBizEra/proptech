@@ -1,5 +1,5 @@
 # UI-01 — Visual Design System
-> BPP-UI-001 | v1.0.0-rc.7 | Proposed
+> BPP-UI-001 | v1.0.0-rc.8 | Proposed
 
 ## Design direction
 Map-centric enterprise SaaS, quiet neutral canvas, teal primary actions, clear property evidence and authority status. Use Noto Sans Lao / Noto Sans; no approved logo or high-fidelity artwork is implied. Existing tokens are preserved; supplemental tokens define layout only.

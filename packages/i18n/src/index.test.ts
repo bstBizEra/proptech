@@ -18,7 +18,8 @@ describe("catalog completeness", () => {
   it("has a non-empty Lao and English string for every key", () => {
     const keys = ["doc_LAND_TITLE_DEED", "doc_SITE_PHOTO", "sec01", "sec08", "right_LEASEHOLD", "acq_INHERITANCE",
       "dom_TITLE_IDENTITY", "vs_REVIEW_REQUIRED", "claim_CLAIMED", "arole_VALUATION_REQUESTER", "tprole_SPOUSE",
-      "warn_LTD_PROVINCE_MISMATCH", "atype_CONDO", "refStatus_REJECTED", "refAction_RETIRED", "errVillageExists"] as const;
+      "warn_LTD_PROVINCE_MISMATCH", "atype_CONDO", "refStatus_REJECTED", "refAction_RETIRED", "errVillageExists", "notSaved",
+      "issueConfirm", "issueConfirmYes"] as const;
     for (const k of keys) {
       expect(t("lo", k)).toBeTruthy();
       expect(t("en", k)).toBeTruthy();

@@ -5490,6 +5490,18 @@
             ],
             "title": "Decision Reason"
           },
+          "expires_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires At"
+          },
           "id": {
             "format": "uuid",
             "title": "Id",
@@ -5574,10 +5586,15 @@
               "PROPOSED",
               "ACTIVE",
               "REJECTED",
-              "REVOKED"
+              "REVOKED",
+              "EXPIRED"
             ],
             "title": "Status",
             "type": "string"
+          },
+          "valid_months": {
+            "title": "Valid Months",
+            "type": "integer"
           }
         },
         "required": [
@@ -5595,7 +5612,9 @@
           "decision_reason",
           "revoked_by_name_lo",
           "revoked_at",
-          "revocation_reason"
+          "revocation_reason",
+          "valid_months",
+          "expires_at"
         ],
         "title": "StaffGrant",
         "type": "object"
@@ -5644,6 +5663,14 @@
             "default": "valuation_officer",
             "title": "Role",
             "type": "string"
+          },
+          "valid_months": {
+            "default": 12,
+            "description": "How long the role lasts after approval (WP-0102)",
+            "maximum": 12.0,
+            "minimum": 1.0,
+            "title": "Valid Months",
+            "type": "integer"
           }
         },
         "required": [
@@ -9145,7 +9172,8 @@
                     "PROPOSED",
                     "ACTIVE",
                     "REJECTED",
-                    "REVOKED"
+                    "REVOKED",
+                    "EXPIRED"
                   ],
                   "type": "string"
                 },
@@ -9906,6 +9934,9 @@
           "401": {
             "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
           },
+          "404": {
+            "description": "Valuation not found"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -10077,6 +10108,9 @@
           },
           "401": {
             "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
+          "404": {
+            "description": "Valuation not found"
           },
           "422": {
             "content": {
@@ -12526,6 +12560,9 @@
           "401": {
             "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
           },
+          "404": {
+            "description": "INVALID_INVITATION: mistyped, used, revoked or expired (one answer for all)"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -14799,6 +14836,9 @@
           },
           "401": {
             "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
+          "404": {
+            "description": "Valuation not found, or not visible to the caller (same answer)"
           },
           "422": {
             "content": {

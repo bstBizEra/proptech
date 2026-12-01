@@ -61,3 +61,6 @@ EXACT: same method and path once `/api` and parameter names are removed (checked
 
 ## Limits
 Pairing is a judgement made in `tools/build_from_rc6.py`; the script checks that every cited repository operation, file and decision exists and that EXACT holds mechanically. Fields, permissions and error codes were not compared. No application, browser, accessibility or API run.
+
+## v1.0.0-rc.8 — built pages specified
+The 8 built pages listed above now have as-built documents: `/account` (UI-21), `/notifications` (UI-22), `/assets/requests` (UI-23), `/invitations/accept` (UI-24), `/organizations` (UI-25), `/valuations/{id}` (UI-26), `/valuer` (UI-27), `/valuer/cases/{id}` (UI-28). They describe what bprop `58a0e3d` does, including its gaps, and add no screen ID. 15 repository operations that no rc.3 operation pairs with are now specified (`specified_in` in `assets/repo-reconciliation.json`).

@@ -78,6 +78,7 @@ export function AdminStaffRoles({ lang, onMessage }: { lang: Lang; onMessage: (m
             <p className="text-xs text-[var(--pt-muted)]">
               {m("staffProposedBy")} {g.proposed_by_name_lo ?? "—"} · {when(g.proposed_at, lang)} · {g.proposal_reason}
               {g.decided_at && <> · {m("staffDecidedBy")} {g.decided_by_name_lo ?? "—"} · {when(g.decided_at, lang)}</>}
+              {g.expires_at && <> · <span data-testid="staff-valid-until">{m("staffValidUntil")} {when(g.expires_at, lang)}</span></>}
             </p>
             {g.status === "PROPOSED" && g.proposed_by_me && <p className="mt-2 text-sm" data-testid="staff-waiting">{m("staffWaitingOther")}</p>}
             {(g.status === "ACTIVE" || (g.status === "PROPOSED" && !g.proposed_by_me)) && (

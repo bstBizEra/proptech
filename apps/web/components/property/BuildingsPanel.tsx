@@ -2,10 +2,10 @@
 
 import {
   BUILDING_CONDITIONS as CONDITIONS, BUILDING_NUMBERS as NUMBERS, BUILDING_TYPES as TYPES, buildingDraft as toDraft,
-  buildingPayload as toPayload, emptyBuilding as empty, type Building, type BuildingDraft as Draft, type BuildingKey as Key,
+  buildingPayload as toPayload, emptyBuilding as empty, submitKeys, type Building, type BuildingDraft as Draft, type BuildingKey as Key,
 } from "@proptech/api-client";
 import type { Lang, MessageKey } from "@proptech/i18n";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { bff, errorKey, type ErrorKey } from "@/components/bff";
 import { Field, inputClass, Notice } from "@/components/Field";
@@ -25,6 +25,7 @@ export function BuildingsPanel({ assetId, lang, m, readOnly }: {
   const [error, setError] = useState<MessageKey | null>(null);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<MessageKey | null>(null);
+  const keys = useRef(submitKeys()).current;   // WP-0100: a retried "add" cannot add the building twice
 
   const load = useCallback(async () => {
     const r = await bff<Building[]>(`assets/${assetId}/buildings`);
@@ -41,12 +42,13 @@ export function BuildingsPanel({ assetId, lang, m, readOnly }: {
   const save = async () => {
     setBusy(true); setError(null);
     const r = editing === "new"
-      ? await bff<Building>(`assets/${assetId}/buildings`, { method: "POST", body: toPayload(draft) })
+      ? await bff<Building>(`assets/${assetId}/buildings`, { method: "POST", body: toPayload(draft),
+        headers: { "Idempotency-Key": keys.keyFor(toPayload(draft)) } })
       : await bff<Building>(`assets/${assetId}/buildings/${editing!.id}`, { method: "PUT",
         headers: { "If-Match": `"${editing!.record_version}"` }, body: toPayload(draft) });
     setBusy(false);
     setNotice(null);
-    if (r.ok) { close(); await load(); } else await failed409(errorKey(r.status, r.data));
+    if (r.ok) { if (editing === "new") keys.succeeded(); close(); await load(); } else await failed409(errorKey(r.status, r.data));
   };
   const remove = async () => {
     setBusy(true); setError(null);

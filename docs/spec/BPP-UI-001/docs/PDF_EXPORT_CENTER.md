@@ -1,6 +1,6 @@
 # UI-19 — Pdf Export Center
 
-> BPP-UI-001 | v1.0.0-rc.7 | Proposed, not approved | Synthetic data only
+> BPP-UI-001 | v1.0.0-rc.8 | Proposed, not approved | Synthetic data only
 
 ## Screen identity
 Original ID: `UX16`; route: `/w/{w}/exports/{id}`; priority: P0; access: tenant. Lao draft label: ສົ່ງອອກ PDF. This document is a view/subview, not a new screen ID.

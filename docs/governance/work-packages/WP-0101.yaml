@@ -1,0 +1,56 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0101
+stage: 7
+objective: A test in the API suite fails when a pull request adds a new import between API modules, imports another module's private name, or writes a table schema that no ownership rule allows, so module boundaries can only change on purpose.
+outcome: docs/architecture/module-boundaries.md records the allowed module imports and which module writes which table schema, as they are at the start of this Work Package; apps/api/tests/test_module_boundaries.py checks both with the standard library (ast) and fails on anything new.
+problem: 'Gap I-3 of the BPP-INIT-001 gap analysis (WP-0095, PR #55): no import-boundary check exists. At origin/main f7499f2 the 14 modules under apps/api/src/proptech_api import each other along 42 directed edges, with cycles (asset and evidence import each other; identity and reference import each other). Modules import private helpers across boundaries (evidence/router.py imports _person_party_id, _require_admin and _require_valuer from identity.access). The database engine lives in reference.db and is imported by other modules. Table writes do not follow module lines: asset writes customer.verification_decision and registry.*, evidence writes customer.verification_decision_document, company writes customer.*. Nothing stops a new edge or a new cross-module write.'
+scope:
+  in:
+  - docs/architecture/module-boundaries.md (new; the current edges and write ownership, recorded as found)
+  - apps/api/tests/test_module_boundaries.py (new; ast-based, no new dependency)
+  - docs/backlog/BPP-INIT-001-gap-analysis.md (mark I-3 when done)
+  - docs/governance/work-packages/WP-0101.yaml
+  out:
+  - Breaking the existing cycles, moving reference.db or renaming private helpers (each is a refactor Work Package; this one only stops new ones)
+  - Web and mobile import rules (they reach the API only through packages/api-client over HTTP)
+  - Database grants or row-level security per module
+  - .github/workflows/ (the test runs inside the existing api-tests job, so no workflow change)
+  - Adding import-linter or another dependency (a dependency change is R2)
+requirements: []
+risks:
+- 'RISK: recording today''s edges as allowed also blesses today''s cycles; the document must list each cycle and private import as a known debt with an id, so the baseline is not read as an architecture decision'
+- 'RISK: raw SQL is parsed by pattern (INSERT INTO / UPDATE / DELETE FROM schema.table), so a dynamically built statement could escape the write check; the test must fail closed on an unparsable target and the document must name the limit'
+- 'RISK: the baseline was counted from the source by this runtime; the first test run must reproduce the same 42 edges, or the difference is explained before merge'
+authority:
+  risk_class: R1
+  grant: 'Operator request 2026-12-01 in this session: open a Work Package for gap I-3 of the BPP-INIT-001 gap analysis.'
+  protected_surfaces_touched: []
+roles:
+  proposer: Planning Agent (this runtime)
+  implementer: Implementation Agent (a later round)
+  reviewer: Operator, through the pull request
+  verifier: The new test on the pushed revision in CI api-tests, plus a scratch commit that adds one forbidden import and one forbidden write, which the test must fail
+  conflict_analysis: The baseline is a record of existing code, not a design choice; changing an allowed edge later is a reviewed edit to the document and the test together.
+dependencies:
+- ref: 'WP-0095 / PR #55 (BPP-INIT-001 import), which adds docs/backlog/BPP-INIT-001-gap-analysis.md'
+  status: PENDING
+budget:
+  timebox: one round
+  retry_limit: 2
+  circuit_breaker: If the baseline cannot be extracted without false positives after two approaches, stop and report the cases
+acceptance_criteria:
+- module-boundaries.md lists every allowed edge, every cycle and every cross-module private import, each debt item with an id
+- module-boundaries.md maps every table schema written by the API to the module(s) that write it
+- The test passes on the pushed revision and fails on a scratch commit adding one new edge, one private import and one unlisted write
+- 'Type-only imports (under if TYPE_CHECKING, as in shared_kernel/addresses.py) are reported separately and do not count as runtime edges'
+- No new dependency in apps/api/pyproject.toml; no change under .github/workflows/
+- All CI jobs green on the pushed revision
+evidence_obligations:
+- Test output on the pushed revision and on the failing scratch commit
+- CI run id on the pushed revision
+rollback: git revert of the WP-0101 commit; nothing depends on the test or the document
+completion_conditions:
+- The pull request carrying the test and the document is merged by the operator
+invalidation_conditions:
+- The operator decides to split the API into separate services, which replaces in-process boundaries
+status: READY

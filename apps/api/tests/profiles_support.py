@@ -119,7 +119,8 @@ def grant_valuer(conn, user):
                                  VALUES (:a, 'valuation_officer', :m, 'test fixture') RETURNING id"""),
                          {"a": account, "m": staff[0]}).scalar()
     conn.execute(text("""UPDATE identity_projection.staff_role_grant SET status = 'ACTIVE', decided_by_account = :c,
-                             decided_at = now(), decision_reason = 'test fixture' WHERE id = :g"""), {"c": staff[1], "g": grant})
+                             decided_at = now(), decision_reason = 'test fixture',
+                             expires_at = now() + interval '12 months' WHERE id = :g"""), {"c": staff[1], "g": grant})
     return user
 
 

@@ -1,6 +1,6 @@
 # UI-10 — Gis Property Editor
 
-> BPP-UI-001 | v1.0.0-rc.7 | Proposed, not approved | Synthetic data only
+> BPP-UI-001 | v1.0.0-rc.8 | Proposed, not approved | Synthetic data only
 
 ## Screen identity
 Original ID: `UX07`; route: `/w/{w}/properties/{id}/geometry`; priority: P0; access: tenant. Lao draft label: ແຜນທີ່ຊັບສິນ. This document is a view/subview, not a new screen ID.

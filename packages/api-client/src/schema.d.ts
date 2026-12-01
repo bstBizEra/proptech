@@ -3091,6 +3091,8 @@ export interface components {
             decided_by_name_lo: string | null;
             /** Decision Reason */
             decision_reason: string | null;
+            /** Expires At */
+            expires_at: string | null;
             /**
              * Id
              * Format: uuid
@@ -3124,7 +3126,9 @@ export interface components {
              * Status
              * @enum {string}
              */
-            status: "PROPOSED" | "ACTIVE" | "REJECTED" | "REVOKED";
+            status: "PROPOSED" | "ACTIVE" | "REJECTED" | "REVOKED" | "EXPIRED";
+            /** Valid Months */
+            valid_months: number;
         };
         /** StaffGrantDecisionIn */
         StaffGrantDecisionIn: {
@@ -3151,6 +3155,12 @@ export interface components {
              * @constant
              */
             role: "valuation_officer";
+            /**
+             * Valid Months
+             * @description How long the role lasts after approval (WP-0102)
+             * @default 12
+             */
+            valid_months: number;
         };
         /** StaffGrantRevokeIn */
         StaffGrantRevokeIn: {
@@ -4618,7 +4628,7 @@ export interface operations {
     list_grants_api_v1_admin_staff_roles_get: {
         parameters: {
             query?: {
-                status?: ("PROPOSED" | "ACTIVE" | "REJECTED" | "REVOKED") | null;
+                status?: ("PROPOSED" | "ACTIVE" | "REJECTED" | "REVOKED" | "EXPIRED") | null;
             };
             header?: {
                 "x-correlation-id"?: string | null;
@@ -5046,6 +5056,13 @@ export interface operations {
                 };
                 content?: never;
             };
+            /** @description Valuation not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
             /** @description Validation Error */
             422: {
                 headers: {
@@ -5141,6 +5158,13 @@ export interface operations {
             };
             /** @description Sign-in required: the bearer token is missing or invalid (WWW-Authenticate) */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Valuation not found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -6647,6 +6671,13 @@ export interface operations {
                 };
                 content?: never;
             };
+            /** @description INVALID_INVITATION: mistyped, used, revoked or expired (one answer for all) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
             /** @description Validation Error */
             422: {
                 headers: {
@@ -8076,6 +8107,13 @@ export interface operations {
             };
             /** @description Sign-in required: the bearer token is missing or invalid (WWW-Authenticate) */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Valuation not found, or not visible to the caller (same answer) */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

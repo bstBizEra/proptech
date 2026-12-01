@@ -1,6 +1,6 @@
 # UI-14 — Public Property Profile
 
-> BPP-UI-001 | v1.0.0-rc.7 | Proposed, not approved | Synthetic data only
+> BPP-UI-001 | v1.0.0-rc.8 | Proposed, not approved | Synthetic data only
 
 ## Screen identity
 Original ID: `UX10`; route: `/p/{token}`; priority: P0; access: public_broker_disabled. Lao draft label: ຂໍ້ມູນຊັບສິນທີ່ແບ່ງປັນ. This document is a view/subview, not a new screen ID.

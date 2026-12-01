@@ -806,35 +806,43 @@
   "main_unregistered": [
     {
       "route": "/account",
-      "status": "BUILT_NOT_IN_REGISTRY"
+      "status": "BUILT_SPECIFIED_AS_BUILT",
+      "document": "UI-21"
     },
     {
       "route": "/assets/requests",
-      "status": "BUILT_NOT_IN_REGISTRY"
+      "status": "BUILT_SPECIFIED_AS_BUILT",
+      "document": "UI-23"
     },
     {
       "route": "/invitations/accept",
-      "status": "BUILT_NOT_IN_REGISTRY"
+      "status": "BUILT_SPECIFIED_AS_BUILT",
+      "document": "UI-24"
     },
     {
       "route": "/notifications",
-      "status": "BUILT_NOT_IN_REGISTRY"
+      "status": "BUILT_SPECIFIED_AS_BUILT",
+      "document": "UI-22"
     },
     {
       "route": "/organizations",
-      "status": "BUILT_NOT_IN_REGISTRY"
+      "status": "BUILT_SPECIFIED_AS_BUILT",
+      "document": "UI-25"
     },
     {
       "route": "/valuations/{id}",
-      "status": "BUILT_NOT_IN_REGISTRY"
+      "status": "BUILT_SPECIFIED_AS_BUILT",
+      "document": "UI-26"
     },
     {
       "route": "/valuer",
-      "status": "BUILT_NOT_IN_REGISTRY"
+      "status": "BUILT_SPECIFIED_AS_BUILT",
+      "document": "UI-27"
     },
     {
       "route": "/valuer/cases/{id}",
-      "status": "BUILT_NOT_IN_REGISTRY"
+      "status": "BUILT_SPECIFIED_AS_BUILT",
+      "document": "UI-28"
     }
   ],
   "main_alignment": {

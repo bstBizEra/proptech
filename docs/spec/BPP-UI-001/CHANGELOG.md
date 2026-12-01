@@ -17,3 +17,15 @@ Repository reconciliation of rc.6 against bprop `5199fb448c2f6ae4d1a25217cd03853
 | tools/build_from_rc6.py (new) | This build script. |
 
 Not changed: layouts, controls, states, wireframes, tokens, task registry, permissions, `assets/openapi.json`, baselines. Baselines still bundle FE-001 rc.4, BE-001 rc.5 and CONTRACT-001 rc.3; their newer siblings (FE-001 rc.5, BE-001 rc.5.1, CONTRACT-001 rc.3.1) sit beside this package and are cited, not bundled.
+
+## v1.0.0-rc.8 — 2026-12-01
+As-built specifications for the 8 built pages rc.7 left unspecified, checked against bprop `58a0e3d27bdcf34a62397171f21be38ca2c41008`. Built by `tools/build_rc8_from_rc7.py` from rc.7; rc.7 is unchanged.
+
+| File | Change |
+| --- | --- |
+| README.md, docs/*.md (20) | Version banner v1.0.0-rc.7 -> v1.0.0-rc.8 (banner line only; rc.7 sections keep their heading); README gains an v1.0.0-rc.8 section. |
+| docs/ (8 new: ACCOUNT.md, NOTIFICATIONS.md, LINK_REQUESTS.md, INVITATION_ACCEPT.md, ORGANIZATIONS.md, VALUATION_RESULT.md, VALUER_DESK.md, VALUER_CASE.md) | As-built specifications UI-21 to UI-28: identity, workflow, layout, controls, API and authority, states, gaps against the shared contract, evidence, acceptance criteria. |
+| wireframes/ (8 new), assets/built-screen-contracts.json (new) | Schematic as-built wireframes and a contract record per page. |
+| assets/route-registry.json, assets/repo-reconciliation.json | Each of the 8 main_unregistered pages now names its document; 15 of the 58 unpaired repository operations carry `specified_in`. |
+| REPOSITORY_RECONCILIATION.md, OPEN_DECISIONS.md, STATIC_VALIDATION.md | Appended v1.0.0-rc.8 sections (UI-D19, UI-D20). |
+| tools/build_rc8_from_rc7.py (new) | This build script. |

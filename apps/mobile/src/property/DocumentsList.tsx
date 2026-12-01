@@ -1,6 +1,6 @@
-import { errorKeyOf, type DocumentSubject, type DocumentType, type StoredDocument } from "@proptech/api-client";
+import { errorKeyOf, submitKeys, type DocumentSubject, type DocumentType, type StoredDocument } from "@proptech/api-client";
 import type { Lang, MessageKey } from "@proptech/i18n";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Linking, View } from "react-native";
 import { Text } from "../BrandText";
 
@@ -22,6 +22,7 @@ export function DocumentsList({ subjectType, subjectId, title, hint, lang, testI
   const [docs, setDocs] = useState<StoredDocument[] | null>(null);
   const [docType, setDocType] = useState<DocumentType | undefined>(types?.[0]);
   const [busy, setBusy] = useState(false);
+  const keys = useRef(submitKeys()).current;   // WP-0100: sending the same file again after an error is not stored twice
   const [message, setMessage] = useState<{ kind: "error" | "ok"; key: MessageKey } | null>(null);
   const load = useCallback(() => api.documents(subjectType, subjectId).then(setDocs)
     .catch((e: unknown) => { setDocs([]); setMessage({ kind: "error", key: errorKeyOf(e) }); }), [api, subjectType, subjectId]);
@@ -39,7 +40,9 @@ export function DocumentsList({ subjectType, subjectId, title, hint, lang, testI
     try {
       const got = await capture(source);
       if (!got) return;                                      // cancelled: nothing to say
-      await api.uploadDocument(subjectType, subjectId, docType, got.name, got.bytes);
+      await api.uploadDocument(subjectType, subjectId, docType, got.name, got.bytes,
+        keys.keyFor([subjectType, subjectId, docType, got.name, got.bytes.length]));
+      keys.succeeded();
       setMessage({ kind: "ok", key: "uploaded" });
       await load();
     } catch (e) {

@@ -1,0 +1,86 @@
+{
+  "classification": "synthetic only",
+  "tenants": [
+    {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "kind": "enterprise",
+      "name": "Test tenant 1"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000002",
+      "kind": "enterprise",
+      "name": "Test tenant 2"
+    }
+  ],
+  "identities": [
+    {
+      "id": "10000000-0000-4000-8000-000000000001",
+      "issuer": "https://id.example.invalid",
+      "subject": "synthetic-1"
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000002",
+      "issuer": "https://id.example.invalid",
+      "subject": "synthetic-2"
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000003",
+      "issuer": "https://id.example.invalid",
+      "subject": "synthetic-3"
+    }
+  ],
+  "memberships": [
+    {
+      "tenant_id": "00000000-0000-4000-8000-000000000001",
+      "identity_id": "10000000-0000-4000-8000-000000000001",
+      "status": "active"
+    },
+    {
+      "tenant_id": "00000000-0000-4000-8000-000000000002",
+      "identity_id": "10000000-0000-4000-8000-000000000001",
+      "status": "active"
+    },
+    {
+      "tenant_id": "00000000-0000-4000-8000-000000000001",
+      "identity_id": "10000000-0000-4000-8000-000000000002",
+      "status": "active"
+    },
+    {
+      "tenant_id": "00000000-0000-4000-8000-000000000002",
+      "identity_id": "10000000-0000-4000-8000-000000000003",
+      "status": "revoked"
+    }
+  ],
+  "properties": [
+    {
+      "tenant_id": "00000000-0000-4000-8000-000000000001",
+      "id": "20000000-0000-4000-8000-000000000001",
+      "name": "Synthetic parcel 1",
+      "kind": "residential",
+      "status": "draft",
+      "declared_area_m2": "500.000"
+    },
+    {
+      "tenant_id": "00000000-0000-4000-8000-000000000002",
+      "id": "20000000-0000-4000-8000-000000000002",
+      "name": "Synthetic parcel 2",
+      "kind": "residential",
+      "status": "draft",
+      "declared_area_m2": "500.000"
+    }
+  ],
+  "tax_example": {
+    "assessed": "100.0000",
+    "accepted_charge": "10.0000",
+    "accepted_payment": "40.0000",
+    "expected_balance": "70.0000",
+    "currency": "LAK"
+  },
+  "geometry_example": {
+    "type": "Point",
+    "coordinates": [
+      0,
+      0
+    ]
+  }
+}

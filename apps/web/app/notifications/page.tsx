@@ -7,6 +7,7 @@ import { useCallback, useEffect, useState } from "react";
 
 import { bff, errorKey, type ErrorKey } from "@/components/bff";
 import { when } from "@/components/DocumentsPanel";
+import { Notice } from "@/components/Field";
 import { LoadFailed } from "@/components/LoadFailed";
 import { useLang } from "@/components/useLang";
 
@@ -20,6 +21,7 @@ export default function NotificationsPage() {
   const router = useRouter();
   const [box, setBox] = useState<NotificationInbox | null>(null);
   const [failed, setFailed] = useState<ErrorKey | null>(null);
+  const [markFailed, setMarkFailed] = useState<ErrorKey | null>(null);
   const load = useCallback(async () => {
     const r = await bff<NotificationInbox>("notifications");
     setFailed(r.ok ? null : errorKey(r.status, r.data));
@@ -27,11 +29,18 @@ export default function NotificationsPage() {
   }, []);
   useEffect(() => { void load(); }, [load]);
 
+  // Opening still goes to the page the person asked for if marking it read fails; the item stays unread.
   const open = async (n: NotificationInbox["items"][number]) => {
     if (!n.read) await bff(`notifications/${n.id}/read`, { method: "POST" });
     router.push(notificationHref(n));
   };
-  const readAll = async () => { await bff("notifications/read-all", { method: "POST" }); await load(); };
+  // A refused "mark all" keeps the list as it was and says why (WP-0094).
+  const readAll = async () => {
+    setMarkFailed(null);
+    const r = await bff("notifications/read-all", { method: "POST" });
+    if (!r.ok) { setMarkFailed(errorKey(r.status, r.data)); return; }
+    await load();
+  };
 
   return (
     <main className="mx-auto flex max-w-3xl flex-col gap-4 px-4 py-6">
@@ -46,6 +55,7 @@ export default function NotificationsPage() {
         )}
       </header>
       {failed && <LoadFailed lang={lang} error={failed} onRetry={() => void load()} testId="notifications-load-error" />}
+      {markFailed && <Notice kind="error" testId="mark-read-error">{m("notSaved")} {m(markFailed as MessageKey)}</Notice>}
       {box?.items.length === 0 && <p data-testid="no-notifications" className="text-sm">{m("noNotifications")}</p>}
       <ul className="flex flex-col gap-2" data-testid="notifications">
         {box?.items.map((n) => (

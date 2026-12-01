@@ -1,0 +1,8 @@
+UI-26 / /valuations/{id} — as built, schematic only
+DESKTOP 1440 (Single column)
++------------------- header -------------------+
+| Disclaimer, result, method, limitations, versions |
++---------------------------------------------+
+MOBILE 390
+[header]
+[Disclaimer, result, method, limitations, versions]

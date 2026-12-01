@@ -28,7 +28,8 @@
       "MISSING": 47
     },
     "repository_operations": 90,
-    "repository_operations_not_paired": 58
+    "repository_operations_not_paired": 58,
+    "repository_operations_specified_in_rc8": 15
   },
   "screens": [
     {
@@ -1652,7 +1653,10 @@
     {
       "method": "GET",
       "path": "/api/v1/admin/documents",
-      "operation_id": "admin_documents_api_v1_admin_documents_get"
+      "operation_id": "admin_documents_api_v1_admin_documents_get",
+      "specified_in": [
+        "UI-28"
+      ]
     },
     {
       "method": "GET",
@@ -1702,17 +1706,26 @@
     {
       "method": "GET",
       "path": "/api/v1/admin/valuations",
-      "operation_id": "admin_valuations_api_v1_admin_valuations_get"
+      "operation_id": "admin_valuations_api_v1_admin_valuations_get",
+      "specified_in": [
+        "UI-27"
+      ]
     },
     {
       "method": "GET",
       "path": "/api/v1/admin/valuations/{evaluation_id}",
-      "operation_id": "admin_valuation_api_v1_admin_valuations__evaluation_id__get"
+      "operation_id": "admin_valuation_api_v1_admin_valuations__evaluation_id__get",
+      "specified_in": [
+        "UI-28"
+      ]
     },
     {
       "method": "GET",
       "path": "/api/v1/admin/valuations/{evaluation_id}/review",
-      "operation_id": "review_case_api_v1_admin_valuations__evaluation_id__review_get"
+      "operation_id": "review_case_api_v1_admin_valuations__evaluation_id__review_get",
+      "specified_in": [
+        "UI-28"
+      ]
     },
     {
       "method": "GET",
@@ -1732,12 +1745,19 @@
     {
       "method": "GET",
       "path": "/api/v1/notifications",
-      "operation_id": "inbox_api_v1_notifications_get"
+      "operation_id": "inbox_api_v1_notifications_get",
+      "specified_in": [
+        "UI-22"
+      ]
     },
     {
       "method": "GET",
       "path": "/api/v1/organizations",
-      "operation_id": "list_organizations_api_v1_organizations_get"
+      "operation_id": "list_organizations_api_v1_organizations_get",
+      "specified_in": [
+        "UI-23",
+        "UI-25"
+      ]
     },
     {
       "method": "GET",
@@ -1752,7 +1772,10 @@
     {
       "method": "GET",
       "path": "/api/v1/profile",
-      "operation_id": "get_profile_api_v1_profile_get"
+      "operation_id": "get_profile_api_v1_profile_get",
+      "specified_in": [
+        "UI-23"
+      ]
     },
     {
       "method": "GET",
@@ -1787,7 +1810,10 @@
     {
       "method": "GET",
       "path": "/api/v1/valuations/{evaluation_id}",
-      "operation_id": "get_valuation_api_v1_valuations__evaluation_id__get"
+      "operation_id": "get_valuation_api_v1_valuations__evaluation_id__get",
+      "specified_in": [
+        "UI-26"
+      ]
     },
     {
       "method": "GET",
@@ -1802,7 +1828,10 @@
     {
       "method": "PATCH",
       "path": "/api/v1/me",
-      "operation_id": "patch_me_api_v1_me_patch"
+      "operation_id": "patch_me_api_v1_me_patch",
+      "specified_in": [
+        "UI-21"
+      ]
     },
     {
       "method": "PATCH",
@@ -1842,17 +1871,26 @@
     {
       "method": "POST",
       "path": "/api/v1/admin/valuation-proposals/{proposal_id}/decision",
-      "operation_id": "decide_api_v1_admin_valuation_proposals__proposal_id__decision_post"
+      "operation_id": "decide_api_v1_admin_valuation_proposals__proposal_id__decision_post",
+      "specified_in": [
+        "UI-28"
+      ]
     },
     {
       "method": "POST",
       "path": "/api/v1/admin/valuations/{evaluation_id}/proposals",
-      "operation_id": "propose_api_v1_admin_valuations__evaluation_id__proposals_post"
+      "operation_id": "propose_api_v1_admin_valuations__evaluation_id__proposals_post",
+      "specified_in": [
+        "UI-28"
+      ]
     },
     {
       "method": "POST",
       "path": "/api/v1/asset-claims/{request_id}/withdraw",
-      "operation_id": "withdraw_request_api_v1_asset_claims__request_id__withdraw_post"
+      "operation_id": "withdraw_request_api_v1_asset_claims__request_id__withdraw_post",
+      "specified_in": [
+        "UI-23"
+      ]
     },
     {
       "method": "POST",
@@ -1862,7 +1900,10 @@
     {
       "method": "POST",
       "path": "/api/v1/assets/{asset_id}/valuations",
-      "operation_id": "request_valuation_api_v1_assets__asset_id__valuations_post"
+      "operation_id": "request_valuation_api_v1_assets__asset_id__valuations_post",
+      "specified_in": [
+        "UI-26"
+      ]
     },
     {
       "method": "POST",
@@ -1877,12 +1918,18 @@
     {
       "method": "POST",
       "path": "/api/v1/notifications/read-all",
-      "operation_id": "mark_all_read_api_v1_notifications_read_all_post"
+      "operation_id": "mark_all_read_api_v1_notifications_read_all_post",
+      "specified_in": [
+        "UI-22"
+      ]
     },
     {
       "method": "POST",
       "path": "/api/v1/notifications/{notification_id}/read",
-      "operation_id": "mark_read_api_v1_notifications__notification_id__read_post"
+      "operation_id": "mark_read_api_v1_notifications__notification_id__read_post",
+      "specified_in": [
+        "UI-22"
+      ]
     },
     {
       "method": "POST",

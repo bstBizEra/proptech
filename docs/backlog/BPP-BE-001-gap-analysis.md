@@ -82,3 +82,41 @@ None of these Work Packages is opened by this record; each needs its own Work Pa
 ## 4. What this import does not do
 
 It changes no code, migration, contract, configuration or test. It does not import `baseline/`. It closes no BE-D, RC or FE-D decision.
+
+## 5. B-4: which negative, race and security cases are covered (WP-0093, 2026-12-01)
+
+**What the package's cases are.** All 34 module cases in BPP-MOD-001 are one template sentence each. `M01-NEG` to `M17-NEG` read "repeat resource access as foreign tenant, revoked member, and missing context; assert no existence leak or side effect". `M01-RACE` to `M17-RACE` read "exercise simultaneous mutation/replay or stale response; assert deterministic conflict/idempotency and no duplicated effect". The concrete cases are the 26 rows of `assets/security-test-matrix.csv`. In this single-tenant pilot (ADR-0002), "foreign tenant" is read as "an unrelated account".
+
+**Templates.**
+
+| Case | Covered by |
+|---|---|
+| M*-NEG, missing context | `test_permission_matrix.py`: every `anonymous: deny` route answers 401 without a token |
+| M*-NEG, foreign actor | **new** `test_record_access_matrix_db.py::test_a_stranger_is_refused_like_an_unknown_id_and_changes_nothing`: all 24 owner-only per-record routes, same answer as a random id, nothing changed |
+| M*-NEG, revoked member | **new** `test_record_access_matrix_db.py::test_a_former_member_loses_asset_and_organization_routes` |
+| M*-RACE, stale write | `test_assets_db.py::test_an_edit_based_on_an_old_version_is_refused_not_overwritten`, `test_a_deed_save_names_the_version_it_read`, `test_buildings_are_added_edited_and_removed_with_history_kept` (412 on a stale If-Match) |
+| M*-RACE, simultaneous mutation | `test_concurrent_duplicate_registration_is_a_clean_409`, `test_claim_archive_race_db.py` |
+| M*-RACE, replay | `test_idempotency_db.py` (WP-0090, PR #49) |
+
+**Security matrix rows.**
+
+| Row | Status |
+|---|---|
+| T02 foreign direct API and file | **new** stranger test above |
+| T03 revoked member rejected at recheck | **new** former-member test above (membership is rechecked on every request) |
+| T06 duplicate candidate, no foreign disclosure | `test_assets_db.py::test_near_duplicates_are_flagged_for_reviewers_never_merged_or_shown` |
+| T07 unscanned or infected, no download | `test_evidence_db.py::test_unscanned_documents_reach_nobody_but_their_uploader`, `test_infected_upload_keeps_metadata_but_never_the_bytes` |
+| T12 retried write, same key one entry | `test_idempotency_db.py` (WP-0090). The repository answers a different payload with 422 `IDEMPOTENCY_KEY_REUSED`, not the package's 409 |
+| S19 missing context, self-approval | `test_permission_matrix.py` (401), `test_staff_grants_db.py::test_proposals_are_checked` (`SELF_GRANT`), `test_the_database_enforces_maker_checker`. Expired grant: `test_staff_grants_db.py::test_an_expired_grant_gives_no_role_and_the_person_can_be_approved_again` (WP-0102: grants expire at most 12 months after approval, operator decision 2026-12-01) |
+| S24 snapshot and audit mutation rejected | `test_valuation_records_are_immutable`, `test_tampering_with_a_stored_input_is_detected`, `test_identity_db.py::test_audit_log_is_append_only`, `test_titles_and_parcels_are_never_deleted` |
+| T01, UX-Q04 tenant switch | Not applicable: single tenant (ADR-0002, D-1) |
+| T08, T09, T10, S20, UX-Q06, UX-Q10 publication, export and public links | Not applicable: sharing and publication are not built (D-12) |
+| T13 private POI | Not applicable: private POIs are not built |
+| T14, T15, T16, S21, UX-Q11 intelligence contribution and training | Not applicable: not built |
+| T17 isolated restore | Not applicable here: a recovery drill, not an API test (OPS) |
+| S22 cross-tenant FK, duplicate current geometry | Not applicable: no tenants; geometry editing not built |
+| S23 currency mismatch, over-reversal | Not applicable: the tax ledger is not built |
+| S25 no unresolved defects, signed UAT | A release gate, not a test |
+| UX-Q09 safe draft, no sensitive browser cache | Client behaviour; outside the API suite |
+
+No applicable case was found without a test. A case that is not applicable today becomes applicable when its feature is built, and that feature's Work Package carries the test.
