@@ -18,10 +18,22 @@ export function SharedValuationView() {
   const [state, setState] = useState<State>({ kind: "loading" });
 
   useEffect(() => {
-    const token = window.location.hash.slice(1);
-    window.history.replaceState(null, "", "/shared");          // keep the token out of the address bar and history
-    if (token.length < 20) { setState({ kind: "missing" }); return; }
-    void (async () => {
+    const open = (first: boolean) => {
+      const token = window.location.hash.slice(1);
+      if (!first && !token) return;                            // our own replaceState below, not a new link
+      window.history.replaceState(null, "", "/shared");        // keep the token out of the address bar and history
+      if (token.length < 20) { setState({ kind: "missing" }); return; }
+      setState({ kind: "loading" });
+      void lookup(token);
+    };
+    // A second link pasted into this tab changes only the fragment, so the page does not reload: look it up again.
+    const onHash = () => open(false);
+    open(true);
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+  }, []);
+
+  const lookup = async (token: string) => {
       try {
         const r = await fetch("/api/v1/shared-valuation", {
           method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token }), cache: "no-store",
@@ -33,8 +45,7 @@ export function SharedValuationView() {
       } catch {
         setState({ kind: "failed", key: "networkError" });
       }
-    })();
-  }, []);
+  };
 
   const shell = (body: React.ReactNode) => <main className="mx-auto flex max-w-3xl flex-col gap-4 px-4 py-6">
     <h1 className="text-2xl font-semibold">{m("sharedTitle")}</h1>{body}</main>;

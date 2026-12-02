@@ -15,7 +15,7 @@ scope:
   - apps/web/components/property/SharePanel.tsx and SharedValuationView.tsx (new), apps/web/app/valuations/[id]/page.tsx, apps/web/app/shared/page.tsx (new)
   - apps/web/e2e/valuation-review.spec.ts (create, open signed out, count, revoke)
   - packages/i18n/src/index.ts (23 new keys, en and lo), docs/l10n/lao-review (regenerated)
-  - docs/governance/work-packages/WP-0130.yaml
+  - docs/governance/work-packages/WP-0130.yaml, docs/database/data-dictionary.md (head 0029, valuation.share)
   out:
   - 'The PDF report and QR code (Release 2, SPK-1; threat model U-3): the share link comes first'
   - Sharing documents, the deed or the owner's identity (U-6; the projection excludes them)
