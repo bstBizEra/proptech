@@ -12,7 +12,7 @@ scope:
   - packages/api-client/src/notifications.ts and notifications.test.ts (message key, /valuer link, web-only)
   - apps/web/components/property/ValuationPanel.tsx (notice)
   - packages/i18n/src/index.ts (2 new keys, en and lo), docs/l10n/lao-review (regenerated)
-  - docs/governance/work-packages/WP-0129.yaml
+  - docs/governance/work-packages/WP-0129.yaml, docs/database/data-dictionary.md (head 0028 and the new kind)
   out:
   - 'Seeding verified market evidence per pilot zone: it needs real verified prices (an external fact) and cannot be invented'
   - Email or push delivery beyond the existing outbox dispatch
