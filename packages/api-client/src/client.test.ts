@@ -303,8 +303,6 @@ describe("errorKey", () => {
     [409, { detail: { code: "TITLE_ARCHIVED" } }, "errTitleArchived"],
     // WP-0070 (gap G5): refusals that used to borrow a neighbour's message or fall to "network error"
     [403, { detail: { code: "ACCOUNT_SUSPENDED", status: "LOCKED" } }, "errAccountSuspended"],
-    [403, { detail: { code: "COMPANY_REP_NOT_VERIFIED" } }, "errCompanyRepNotVerified"],
-    [403, { detail: { code: "INVITE_NEEDS_VERIFIED_REP" } }, "invitationOnlyVerified"],
     [409, { detail: { code: "DECISION_STALE" } }, "errVersionConflict"],
     [403, { detail: { code: "RELATED_TO_ASSET" } }, "errRelatedToAsset"],
     [409, { detail: { code: "VALUATION_SUPERSEDED" } }, "errValuationSuperseded"],

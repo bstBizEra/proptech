@@ -35,7 +35,6 @@ export default function AssetsPage() {
     <main className="mx-auto flex max-w-4xl flex-col gap-4 px-4 py-6">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h1 className="text-2xl font-semibold">{m("assetsTitle")}</h1>
-        <a href="/assets/requests" data-testid="my-requests" className="text-sm text-[var(--pt-brand)] underline">{m("myRequests")}</a>
         <a href="/assets/new" data-testid="register-asset"
           className="rounded-md bg-[var(--pt-brand)] px-3 py-2 font-semibold text-[var(--pt-brand-ink)]">{m("registerAsset")}</a>
       </div>

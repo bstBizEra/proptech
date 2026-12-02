@@ -182,3 +182,18 @@ remain EXTERNAL_AUTHORITY_REQUIRED and gate launch decisions, not build.
   thresholds, and the RS-MVP-1.0 rates, guard band, POI radii and useful lives.
   Required before Stage 9 valuation acceptance. Build proceeds against the
   versioned values.
+
+## 8. Change note — no admin review for customer data (WP-0125, 2026-12-03)
+
+- **Reason:** operator decision in session on 2026-12-03: "To add a property, admin do not need to review the data. To update profile or user data, admin do not need to review the data. Skip review function. Focus on Web App." The operator chose: remove the review gates and label customer data as self-declared, hide the claim and verification desks, and keep refusing a deed number that is already registered.
+- **What changes:**
+  - FR-VAL eligibility: a valuation runs on a claimed relationship and a deed that no reviewer rejected. Each result lists `UNVERIFIED_OWNERSHIP` and `UNVERIFIED_DEED` as limitations whenever those facts are unreviewed.
+  - FR-PRO-02: a claimed (unverified) representative may register and see company assets and manage invitations.
+  - Admin web: the dashboard of review queues and the Verification and Asset claims desks leave the staff sidebar. `/admin` opens the asset register.
+  - Customers are no longer offered a link request for a deed that is already registered; the message points to support.
+- **What stays:**
+  - FR-AST-03, FR-PRO-03, FR-TTL-06 and FR-TTL-07 hold: nothing becomes VERIFIED without an evidence-linked decision. Customer-entered data is shown as entered and unchecked.
+  - The review endpoints and the database rules are unchanged, so review can return without a migration.
+- **Benefit of the old phase:** every valuation rested on reviewed facts, and AB-01 (a false ownership claim) was stopped before a value was issued.
+- **Expected outcome:** customers add property, edit profiles and get indicative valuations with no admin wait. The labels and limitations say plainly what nobody checked.
+- **Risk accepted by the operator:** AB-01 and threat D-5 (a false claim) are no longer blocked before valuation; they are disclosed on the result instead. A false company representative can act for the company until a mandate is revoked.

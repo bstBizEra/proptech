@@ -8,10 +8,8 @@ import type { ReactNode } from "react";
 import { useLang } from "../useLang";
 import { isPlatformAdmin, isValuationOfficer, useMe } from "../useMe";
 
-const ADMIN: [string, MessageKey][] = [
-  ["/admin", "staffNavDashboard"], ["/admin/verification", "staffNavVerification"],
-  ["/admin/assets", "staffNavAssets"], ["/admin/register", "staffNavRegister"], ["/admin/platform", "adminGroupPlatform"],
-];
+// Claim and verification review desks are hidden (WP-0125: customers need no admin review).
+const ADMIN: [string, MessageKey][] = [["/admin/register", "staffNavRegister"], ["/admin/platform", "adminGroupPlatform"]];
 const VALUER: [string, MessageKey][] = [["/valuer", "staffNavCases"], ["/valuer/market", "queueMarket"]];
 
 /** The staff workspace (WP-0118, slice S2): a sidebar of the desks the signed-in role may use, beside the page.

@@ -89,21 +89,34 @@ def value(user, asset, criteria=NEUTRAL, party=None):
                      json={"party_id": party or me(user), "criteria": criteria})
 
 
-# --- eligibility: never a value on unverified facts -------------------------------------------
+# --- eligibility: no admin review needed, but a value says what nobody checked (WP-0125) ------
 
-def test_unverified_relationship_or_deed_is_refused_with_what_is_missing(noy, admin, conn, store, scanner) -> None:
+def test_an_unreviewed_asset_is_valued_and_says_nobody_checked_it(noy, analyst, conn, valuer, store, scanner) -> None:
     onboarded(noy)
     asset = register(noy, conn, title=deed()).json()
-    r = value(noy, asset)
-    assert r.status_code == 409
-    assert r.json()["detail"]["missing"] == ["RELATIONSHIP_NOT_VERIFIED", "DEED_TITLE_IDENTITY_NOT_VERIFIED",
-                                             "DEED_LOCATION_NOT_VERIFIED", "DEED_PARCEL_REGISTRY_NOT_VERIFIED"]
-    verify_asset(noy, admin, conn, asset, domains=("TITLE_IDENTITY", "LOCATION"))
     elig = noy.get(f"/api/v1/assets/{asset['id']}/valuation-eligibility").json()
-    assert elig["eligible_parties"] == [] and elig["blocked_parties"][0]["missing"] == ["DEED_PARCEL_REGISTRY_NOT_VERIFIED"]
-    assert value(noy, asset).json()["detail"]["missing"] == ["DEED_PARCEL_REGISTRY_NOT_VERIFIED"]
+    assert elig["blocked_parties"] == [] and elig["eligible_parties"][0]["missing"] == []
     assert set(elig["criteria"]) == set(NEUTRAL) and "POI_PROXIMITY" not in elig["criteria"]
     assert elig["disclaimer"]["lo"] and elig["disclaimer"]["en"].startswith("Indicative Asset Evaluation")
+    three_prices(valuer, analyst, conn)
+    r = value(noy, asset)
+    assert r.status_code == 201, r.text
+    v = r.json()
+    assert {"UNVERIFIED_OWNERSHIP", "UNVERIFIED_DEED"} <= set(v["limitations"])
+    assert v["snapshot"]["requesting_party"]["relationship_status"] == "CLAIMED"
+    assert v["snapshot"]["deed"]["verification"]["PARCEL_REGISTRY"] == "UNVERIFIED"
+
+
+def test_a_rejected_deed_field_still_blocks_with_what_is_missing(noy, admin, conn, store, scanner) -> None:
+    onboarded(noy)
+    asset = register(noy, conn, title=deed()).json()
+    scan = upload(noy, "TITLE", asset["title"]["id"], "LAND_TITLE_DEED", PNG, "deed.png").json()
+    assert admin.post(f"/api/v1/admin/titles/{asset['title']['id']}/verification", json={
+        "domain": "PARCEL_REGISTRY", "status": "REJECTED", "expected_status": "UNVERIFIED",
+        "evidence_document_ids": [scan["id"]], "reason": "area differs from the deed"}).status_code == 204
+    elig = noy.get(f"/api/v1/assets/{asset['id']}/valuation-eligibility").json()
+    assert elig["eligible_parties"] == [] and elig["blocked_parties"][0]["missing"] == ["DEED_PARCEL_REGISTRY_REJECTED"]
+    assert value(noy, asset).json()["detail"]["missing"] == ["DEED_PARCEL_REGISTRY_REJECTED"]
     assert conn.execute(text("SELECT count(*) FROM valuation.evaluation")).scalar() == 0
 
 
@@ -145,6 +158,7 @@ def test_an_issued_valuation_binds_every_input_and_reproduces(land, noy, admin, 
     assert v["market"]["zone_level"] == "DISTRICT" and v["market"]["confidence"] == "MEDIUM"
     assert {"SELF_DECLARED_CRITERIA", "NO_SITE_INSPECTION", "PROPOSED_METHOD_PARAMETERS", "LAND_ONLY",
             "ZONE_DISTRICT_NO_VILLAGE"} <= set(v["limitations"])
+    assert not {"UNVERIFIED_OWNERSHIP", "UNVERIFIED_DEED"} & set(v["limitations"])      # reviewed facts say so
     assert v["snapshot"]["deed"]["ltd_number"] == "000001010030037" and v["reproducible"] is True
     assert v["disclaimer"]["en"].startswith("Indicative Asset Evaluation") and v["disclaimer"]["lo"]
     assert noy.get(f"/api/v1/valuations/{v['id']}").json() == v

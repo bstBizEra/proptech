@@ -133,7 +133,7 @@ test("the owner sees the verified claim and a deed locked for review; the reject
 });
 
 test("a non-admin cannot reach the claims queue or its API", async ({ page }) => {
-  await signIn(page, "noy.test", "/admin");
+  await signIn(page, "noy.test", "/admin/register");
   await expect(page.getByTestId("admin-only")).toBeVisible();
   expect((await page.request.get("/bff/admin/asset-claims")).status()).toBe(403);
 });

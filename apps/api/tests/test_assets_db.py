@@ -154,13 +154,11 @@ def test_registration_preconditions(client, idp, conn) -> None:
                                               "location": location(conn)}).status_code == 428   # no consents
 
 
-def test_company_assets_need_a_verified_representative(noy, other, admin, conn) -> None:
+def test_company_assets_need_a_representative_but_no_admin_review(noy, other, conn) -> None:
     onboarded(noy)
     org = noy.create_org().json()
-    assert register(noy, conn, holder=org["id"], title=deed()).status_code == 403          # CLAIMED mandate
     onboarded(other, "ທ້າວ ສົມໃຈ")
     assert register(other, conn, holder=org["id"], title=deed()).status_code == 404        # not a member
-    admin.post(f"/api/v1/admin/mandates/{org['my_mandate']['id']}/decision", json=DECIDE_MANDATE)
     r = register(noy, conn, holder=org["id"], role="OWNER", title=deed(titleholder={"name_lo": "ບໍລິສັດ ທົດສອບ ຈຳກັດ",
                                                                                      "is_registrant": True}))
     assert r.status_code == 201
@@ -417,18 +415,17 @@ def test_deed_documents_follow_the_asset(noy, other, store, scanner, conn) -> No
     assert noy.post(f"/api/v1/documents/{doc.json()['id']}/url").status_code == 200
 
 
-def test_company_assets_are_visible_only_to_verified_representatives(noy, other, admin, conn) -> None:
+def test_company_assets_are_visible_to_every_representative(noy, other, admin, conn) -> None:
     onboarded(noy)
     org = noy.create_org().json()
-    admin.post(f"/api/v1/admin/mandates/{org['my_mandate']['id']}/decision", json=DECIDE_MANDATE)
     asset = register(noy, conn, holder=org["id"], title=deed(titleholder={"name_lo": "ບໍລິສັດ ທົດສອບ ຈຳກັດ"})).json()
     code = noy.post(f"/api/v1/organizations/{org['id']}/invitations", json={"role": "DIRECTOR"}).json()["code"]
     onboarded(other, "ທ້າວ ສົມໃຈ")
     som_mandate = other.post("/api/v1/invitations/accept", json={"code": code}).json()["my_mandate"]["id"]
-    assert other.get("/api/v1/assets").json() == []                                      # CLAIMED: not yet
-    assert other.get(f"/api/v1/assets/{asset['id']}").status_code == 404
-    admin.post(f"/api/v1/admin/mandates/{som_mandate}/decision", json=DECIDE_MANDATE)
-    assert [x["id"] for x in other.get("/api/v1/assets").json()] == [asset["id"]]          # VERIFIED: yes
+    assert [x["id"] for x in other.get("/api/v1/assets").json()] == [asset["id"]]          # CLAIMED is enough (WP-0125)
+    revoke = {"decision": "REVOKE", "evidence_ref": "Board resolution 12", "reason": "left the company"}
+    assert admin.post(f"/api/v1/admin/mandates/{som_mandate}/decision", json=revoke).status_code == 200
+    assert other.get(f"/api/v1/assets/{asset['id']}").status_code == 404                  # revoked: no longer
 
 
 # --- lifecycle (WP-0062 slice 3) ---------------------------------------------------------------

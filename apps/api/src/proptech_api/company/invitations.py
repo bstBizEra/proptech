@@ -82,12 +82,9 @@ class AcceptIn(s.Strict):
     code: str = Field(min_length=8, max_length=40)
 
 
-def _require_verified_member(conn: Connection, c: Caller, org_id: uuid.UUID) -> s.Mandate:
-    _, mandate = _require_member(conn, c, org_id)
-    if mandate.status != "VERIFIED":
-        raise HTTPException(status_code=403, detail={"code": "INVITE_NEEDS_VERIFIED_REP",
-                            "detail": "only a verified representative can manage invitations"})
-    return mandate
+def _require_live_member(conn: Connection, c: Caller, org_id: uuid.UUID) -> s.Mandate:
+    """Any claimed or verified representative manages invitations (WP-0125: no admin review needed)."""
+    return _require_member(conn, c, org_id)[1]
 
 
 @router.post("/organizations/{org_id}/invitations", response_model=InvitationCreated, status_code=201,
@@ -95,7 +92,7 @@ def _require_verified_member(conn: Connection, c: Caller, org_id: uuid.UUID) -> 
 def create_invitation(org_id: uuid.UUID, body: InvitationIn, c: Caller = Depends(caller),
                       conn: Connection = Depends(get_connection)) -> InvitationCreated:
     with transaction(conn):
-        mandate = _require_verified_member(conn, c, org_id)
+        mandate = _require_live_member(conn, c, org_id)
         pending = conn.execute(text("""
             SELECT count(*) FROM customer.representative_invitation
             WHERE organization_party_id = :o AND status = 'PENDING' AND expires_at > now()
@@ -134,7 +131,7 @@ def list_invitations(org_id: uuid.UUID, c: Caller = Depends(caller),
 def revoke_invitation(org_id: uuid.UUID, invitation_id: uuid.UUID, c: Caller = Depends(caller),
                       conn: Connection = Depends(get_connection)) -> Response:
     with transaction(conn):
-        _require_verified_member(conn, c, org_id)
+        _require_live_member(conn, c, org_id)
         revoked = conn.execute(text("""
             UPDATE customer.representative_invitation SET status = 'REVOKED', closed_at = now()
             WHERE id = :i AND organization_party_id = :o AND status = 'PENDING' RETURNING id
@@ -171,7 +168,7 @@ def accept_invitation(body: AcceptIn, c: Caller = Depends(caller), conn: Connect
             JOIN customer.representative_mandate inviter ON inviter.id = i.invited_by_mandate_id
             JOIN customer.party org ON org.id = i.organization_party_id
             WHERE i.code_sha256 = :h AND i.status = 'PENDING' AND i.expires_at > now()
-              AND inviter.status = 'VERIFIED' AND org.status = 'ACTIVE'
+              AND inviter.status IN ('CLAIMED', 'VERIFIED') AND org.status = 'ACTIVE'
             FOR UPDATE OF i
         """), {"h": digest(body.code)}).first()
         if inv is None:

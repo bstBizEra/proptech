@@ -80,12 +80,6 @@ export default function NewAssetPage() {
     router.push(`/assets/${r.data.id}`);
   };
 
-  // The deed is already registered: ask to be linked to it instead (FR-AST-02 claim path, WP-0019).
-  const requestLink = async () => {
-    const r = await bff("asset-claims", { method: "POST", body: { ltd_number: deed.ltd_number, holder_party_id: holder, my_role: role } });
-    if (r.ok) router.push("/assets/requests"); else setError(errorKey(r.status, r.data));
-  };
-
   const card = "flex flex-col gap-3 rounded-lg border border-[var(--pt-line)] bg-[var(--pt-surface)] p-4";
   return (
     <main className="mx-auto flex max-w-5xl flex-col gap-4 px-4 py-6">
@@ -150,10 +144,6 @@ export default function NewAssetPage() {
       </section>
 
       {error && <Notice kind="error" testId="asset-error">{m(error)}</Notice>}
-      {error === "errTitleTaken" && (
-        <button type="button" data-testid="request-link" onClick={() => void requestLink()}
-          className="self-start rounded-md border border-[var(--pt-brand)] px-3 py-2 text-[var(--pt-brand)]">{m("requestLink")}</button>
-      )}
       <button type="button" disabled={!ready || busy} onClick={() => void submit()} data-testid="submit-asset"
         className="self-start rounded-md bg-[var(--pt-brand)] px-4 py-2 font-semibold text-[var(--pt-brand-ink)] disabled:opacity-40">
         {m("submitAsset")}

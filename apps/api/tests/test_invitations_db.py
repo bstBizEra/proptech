@@ -58,12 +58,10 @@ def test_codes_are_crockford_base32_and_input_is_forgiving() -> None:
 
 # --- creating ----------------------------------------------------------------------
 
-def test_only_verified_representatives_can_invite(noy, admin, other) -> None:
+def test_any_representative_can_invite_without_admin_review(noy, other) -> None:
     noy.onboard()
     org = noy.create_org().json()
-    assert invite(noy, org["id"]).status_code == 403              # CLAIMED is not enough
     assert invite(other, org["id"]).status_code == 404            # non-member: no existence oracle
-    admin.post(f"/api/v1/admin/mandates/{org['my_mandate']['id']}/decision", json=DECIDE)
     r = invite(noy, org["id"], role="DIRECTOR", expires_in_hours=24)
     assert r.status_code == 201 and CODE.match(r.json()["code"])
 

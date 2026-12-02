@@ -76,8 +76,8 @@ test("an owner registers land with its deed and attaches the deed image", async 
   await expect(page.getByTestId("deed-area")).toHaveText("600.5 m²");
   await expect(page.getByTestId("deed-parties")).toContainText("ຜູ້ຖືໃບຕາດິນ: ນາງ ນ້ອຍ ທົດສອບ");
   await expect(page.getByTestId("deed-parties")).toContainText("ຄູ່ສົມລົດ: ທ້າວ ສາມີ ທົດສອບ");
-  await expect(page.getByTestId("relationships")).toContainText("ເຈົ້າຂອງ, ແຈ້ງແລ້ວ — ລໍຖ້າການກວດສອບ");   // FR-AST-03
-  await expect(page.getByTestId("vs-TITLEHOLDER")).toContainText("ຍັງບໍ່ໄດ້ກວດສອບ");                         // FR-TTL-07
+  await expect(page.getByTestId("relationships")).toContainText("ເຈົ້າຂອງ, ແຈ້ງດ້ວຍຕົນເອງ — ຍັງບໍ່ໄດ້ກວດສອບ");   // FR-AST-03
+  await expect(page.getByTestId("vs-TITLEHOLDER")).toContainText("ຍັງບໍ່ໄດ້ກວດ");                            // FR-TTL-07
   await expect(page.getByTestId("deed-warning")).toHaveCount(0);
   // WP-0062 slice 1: the location card; Khong has no village data and the location came from the lists only.
   await expect(page.getByTestId("asset-address")).toHaveText("ບ້ານບໍ່ມີໃນລາຍການ, ໂຂງ, ຈຳປາສັກ");
