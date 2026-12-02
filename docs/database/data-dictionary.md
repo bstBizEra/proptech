@@ -1521,7 +1521,7 @@ Durable background jobs with lease, retry and dead-letter (WP-0098)
 
 ## Missing comments (follow-up candidate)
 
-43 of 43 tables lack a table comment or at least one column comment. Adding them needs a migration, which is out of scope for WP-0082.
+44 of 44 tables lack a table comment or at least one column comment. Adding them needs a migration, which is out of scope for WP-0082.
 
 | Table | Table comment | Columns without a comment |
 |---|---|---|
@@ -1566,5 +1566,6 @@ Durable background jobs with lease, retry and dead-letter (WP-0098)
 | `valuation.price_observation` | no | 18 of 18 |
 | `valuation.review_decision` | no | 7 of 7 |
 | `valuation.review_proposal` | no | 14 of 14 |
+| `valuation.share` | no | 11 of 11 |
 | `workflow.idempotency_key` | yes | 6 of 6 |
 | `workflow.job` | yes | 14 of 14 |
