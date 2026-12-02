@@ -2,10 +2,12 @@
 
 import { applyDeedSuggestions, submitKeys, type AssetDetail, type ConfirmedLocation, type DeedOcrResult } from "@proptech/api-client";
 import { t, type MessageKey } from "@proptech/i18n";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 import { bff, bffUpload, errorKey } from "@/components/bff";
+import { CONTACT_DEED_KEY, DEED_UPLOAD_FAILED_KEY, remember } from "@/components/handoff";
 import { DeedForm, deedReady, emptyDeed, toPayload } from "@/components/property/DeedForm";
 import { DeedScan } from "@/components/property/DeedScan";
 import { Field, inputClass, Notice } from "@/components/Field";
@@ -73,8 +75,10 @@ export default function NewAssetPage() {
     // Attach the scanned deed file to the new deed (same checks as any document upload). A failure here
     // does not undo the registration: the asset page lets the person attach it again.
     if (withDeed && deedFile && r.data.title) {
-      await bffUpload(`documents?subject_type=TITLE&subject_id=${r.data.title.id}&document_type=LAND_TITLE_DEED`
-        + `&filename=${encodeURIComponent(deedFile.name)}`, deedFile);
+      const up = await bffUpload(`documents?subject_type=TITLE&subject_id=${r.data.title.id}&document_type=LAND_TITLE_DEED`
+        + `&filename=${encodeURIComponent(deedFile.name)}`, deedFile).catch(() => null);
+      // WP-0126: say so on the asset page instead of dropping the failure silently.
+      if (!up?.ok) remember(`${DEED_UPLOAD_FAILED_KEY}:${r.data.id}`, up ? errorKey(up.status, up.data) : "networkError");
     }
     setBusy(false);
     router.push(`/assets/${r.data.id}`);
@@ -143,7 +147,15 @@ export default function NewAssetPage() {
         )}
       </section>
 
-      {error && <Notice kind="error" testId="asset-error">{m(error)}</Notice>}
+      {error && (
+        <Notice kind="error" testId="asset-error">
+          {m(error)}
+          {/* WP-0126: every refusal here leaves a way forward. */}
+          {error === "errNeedProfile" && <> <Link href="/profile" className="font-semibold underline" data-testid="go-profile">{m("goToProfile")}</Link></>}
+          {error === "errTitleTaken" && <> <Link href="/contact" className="font-semibold underline" data-testid="contact-about-deed"
+            onClick={() => remember(CONTACT_DEED_KEY, deed.ltd_number.trim())}>{m("contactAboutDeed")}</Link></>}
+        </Notice>
+      )}
       <button type="button" disabled={!ready || busy} onClick={() => void submit()} data-testid="submit-asset"
         className="self-start rounded-md bg-[var(--pt-brand)] px-4 py-2 font-semibold text-[var(--pt-brand-ink)] disabled:opacity-40">
         {m("submitAsset")}

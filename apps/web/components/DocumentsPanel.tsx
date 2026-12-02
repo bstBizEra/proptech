@@ -99,6 +99,10 @@ export function DocumentsPanel({ subjectType, subjectId, types, title, hint, lan
           ))}
         </ul>
       )}
+      {/* WP-0126: a file the scanner could not check yet stays closed to others; say why and what happens next. */}
+      {!failed && docs.some((d) => d.scan_status === "PENDING") && (
+        <p className="text-sm text-[var(--pt-muted)]" data-testid="scan-pending-hint">{m("scanPendingHint")}</p>
+      )}
 
       {!readOnly && <form className="flex flex-wrap items-end gap-3" onSubmit={(e) => { e.preventDefault(); void upload(); }}>
         <Field id={`${testId}-type`} label={m("documentType")}>

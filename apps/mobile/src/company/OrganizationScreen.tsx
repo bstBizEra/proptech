@@ -53,7 +53,7 @@ export function OrganizationScreen({ id }: { id: string }) {
   if (notFound) return <SafeAreaView style={[styles.screen, styles.content]}><Notice kind="error" testID="org-not-found">404</Notice></SafeAreaView>;
   if (!org) return <SafeAreaView style={[styles.screen, styles.content]}><Text>{m("loading")}</Text></SafeAreaView>;
 
-  const canManage = org.my_mandate.status === "VERIFIED";
+  const canManage = ["CLAIMED", "VERIFIED"].includes(org.my_mandate.status);   // WP-0126: any live representative, as on the web
   const addr = org.registered_address;
   const name = (u: { name_lo?: string | null; name_en?: string | null }) => displayName(u, lang).text;
   const state = (i: Invitation) => (i.status === "PENDING" && i.expired ? "EXPIRED" : i.status);

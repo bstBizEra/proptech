@@ -1,8 +1,9 @@
 "use client";
 
 import type { MessageKey } from "@proptech/i18n";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
+import { CONTACT_DEED_KEY, takeOnce } from "./handoff";
 import { MapBackdrop } from "./MapBackdrop";
 import { delay, PageHero, PRIMARY, SECTION, SiteFooter, useM, useReveal, Wordmark } from "./Site";
 import { useMe } from "./useMe";
@@ -223,6 +224,9 @@ export function ContactPage() {
   const { lang, m } = useM();
   const registerHref = useRegisterHref();
   const [state, setState] = useState<"idle" | "sending" | "sent" | "busy" | "failed">("idle");
+  // WP-0126: arriving from "this deed is already registered", the message starts with that deed number.
+  const [deedNo, setDeedNo] = useState("");
+  useEffect(() => { setDeedNo((takeOnce(CONTACT_DEED_KEY) ?? "").slice(0, 60)); }, []);
   const input = "w-full rounded-md border border-[var(--pt-control)] bg-[var(--pt-surface)] px-3 py-2";
   const field = (id: string, label: MessageKey, el: ReactNode, hint?: MessageKey) => (
     <div className="flex flex-col gap-1">
@@ -265,7 +269,8 @@ export function ContactPage() {
               </select>
             ))}
           </div>
-          {field("c-msg", "contactMessage", <textarea id="c-msg" name="message" required minLength={10} maxLength={3000} rows={6} className={input} />, "contactMessageHint")}
+          {field("c-msg", "contactMessage", <textarea id="c-msg" key={deedNo} name="message" required minLength={10} maxLength={3000} rows={6} className={input}
+            defaultValue={deedNo ? `${m("contactDeedPrefill")} ${deedNo}` : undefined} />, "contactMessageHint")}
           {/* Spam trap: hidden from people and screen readers; bots that fill it are answered but nothing is kept. */}
           <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
             <label htmlFor="c-website">Website</label>
