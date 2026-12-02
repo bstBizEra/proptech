@@ -138,6 +138,10 @@ export default function AssetPage() {
           </div>
           <div className={card}>
             <h2 className="mb-2 font-semibold">{m("verificationTitle")}</h2>
+            {/* WP-0131: with no admin review (WP-0125), nine "not checked" rows said nothing; one sentence does. */}
+            {DOMAINS.every((d) => (ti.verification[d] ?? "UNVERIFIED") === "UNVERIFIED") ? (
+              <p className="text-sm" data-testid="verification-none">{m("verificationNone")}</p>
+            ) : (
             <dl className={dl} data-testid="verification">
               {DOMAINS.map((d) => (
                 <div key={d} className="contents" data-testid={`vs-${d}`}>
@@ -147,6 +151,7 @@ export default function AssetPage() {
                 </div>
               ))}
             </dl>
+            )}
           </div>
         </section>
       )}
