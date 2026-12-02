@@ -15,9 +15,9 @@ describe("notifications", () => {
     expect(notificationHref(n("MANDATE_DECIDED", "REVOKED"))).toBe("/organizations");
     expect(notificationHref(n("STAFF_ROLE_DECIDED", "VERIFIED"))).toBe("/account");
     expect(notificationHref(n("STAFF_ROLE_DECIDED", "REVOKED"))).toBe("/account");
-    expect(notificationHref(n("CONTACT_RECEIVED", "RECEIVED"))).toBe("/admin#q-contact");
+    expect(notificationHref(n("CONTACT_RECEIVED", "RECEIVED"))).toBe("/admin/platform#q-contact");
     expect(notificationHref(n("STAFF_ROLE_EXPIRING", "EXPIRING"))).toBe("/account");            // WP-0106: the officer
-    expect(notificationHref(n("STAFF_ROLE_EXPIRING", "RENEWAL_DUE"))).toBe("/admin#q-staff");   // administrators renew it
+    expect(notificationHref(n("STAFF_ROLE_EXPIRING", "RENEWAL_DUE"))).toBe("/admin/platform#q-staff");   // administrators renew it
   });
 
   it("maps kind × outcome to a catalog key, unknown pairs to a generic one", () => {
@@ -31,7 +31,7 @@ describe("notifications", () => {
   });
 
   it("tells which links lead into the website-only admin area", () => {
-    expect(isAdminArea("/admin#q-contact") && isAdminArea("/admin#q-staff")).toBe(true);
+    expect(isAdminArea("/admin/platform#q-contact") && isAdminArea("/admin/platform#q-staff")).toBe(true);
     expect(isAdminArea("/account") || isAdminArea("/assets/a1")).toBe(false);
   });
 });

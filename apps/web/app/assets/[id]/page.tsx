@@ -14,6 +14,7 @@ import { SiteFactsPanel } from "@/components/property/SiteFactsPanel";
 import { bff, errorKey, type ErrorKey } from "@/components/bff";
 import { DeedForm, deedReady, emptyDeed, fromTitle, toPayload, type DeedDraft } from "@/components/property/DeedForm";
 import { DocumentsPanel } from "@/components/DocumentsPanel";
+import { DEED_UPLOAD_FAILED_KEY, takeOnce } from "@/components/handoff";
 import { Notice } from "@/components/Field";
 import { LoadFailed } from "@/components/LoadFailed";
 import { useLang } from "@/components/useLang";
@@ -40,6 +41,9 @@ export default function AssetPage() {
     if (r.ok) setAsset(r.data); else if (r.status === 404 || r.status === 403) setNotFound(true);
   }, [id]);
   useEffect(() => { void load(); }, [load]);
+  // WP-0126: the deed image picked on the new-asset page did not upload; tell the person here, once.
+  const [deedUploadFailed, setDeedUploadFailed] = useState<MessageKey | null>(null);
+  useEffect(() => { setDeedUploadFailed(takeOnce(`${DEED_UPLOAD_FAILED_KEY}:${id}`) as MessageKey | null); }, [id]);
 
   const save = async () => {
     const r = await bff<AssetDetail>(`assets/${id}/title`, { method: "PUT",
@@ -160,6 +164,9 @@ export default function AssetPage() {
 
       <ValuationPanel key={asset.status} assetId={asset.id} lang={lang} readOnly={archived} />
 
+      {deedUploadFailed && (
+        <Notice kind="error" testId="deed-upload-failed">{m("deedUploadFailed")} {m(deedUploadFailed)}</Notice>
+      )}
       <section className="grid gap-4 md:grid-cols-2">
         {ti && (
           <DocumentsPanel subjectType="TITLE" subjectId={ti.id} lang={lang} testId="deed-docs" readOnly={archived}

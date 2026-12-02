@@ -31,9 +31,6 @@ export function AssetsScreen() {
         <Text style={styles.title} accessibilityRole="header">{m("assetsTitle")}</Text>
         <Text style={styles.small}>{m("registryDisclaimer")}</Text>
         <Button testID="register-asset" title={m("registerAsset")} onPress={() => router.push("/assets/new")} />
-        <Pressable testID="my-requests" accessibilityRole="link" onPress={() => router.push("/assets/requests")}>
-          <Text style={styles.link}>{m("myRequests")}</Text>
-        </Pressable>
         <Pressable testID="toggle-archived" accessibilityRole="button" onPress={() => { setAssets(null); setShowArchived((v) => !v); }}>
           <Text style={styles.link}>{m(showArchived ? "showCurrentAssets" : "showArchivedAssets")}</Text>
         </Pressable>

@@ -112,7 +112,7 @@ beforeEach(() => {
 
 // --- portfolio --------------------------------------------------------------------
 
-test("portfolio lists my assets with my role and status, and leads to detail, registration and requests", async () => {
+test("portfolio lists my assets with my role and status, and leads to detail and registration", async () => {
   await render(<AssetsScreen />);
   const item = await screen.findByTestId("asset-PT-000001");
   expect(item).toHaveTextContent(new RegExp(LTD));
@@ -121,8 +121,8 @@ test("portfolio lists my assets with my role and status, and leads to detail, re
   await fireEvent.press(item);
   expect(mockRouter.push).toHaveBeenCalledWith(`/assets/${ASSET}`);
   await fireEvent.press(screen.getByTestId("register-asset"));
-  await fireEvent.press(screen.getByTestId("my-requests"));
-  expect(mockRouter.push.mock.calls.map((c) => c[0])).toEqual([`/assets/${ASSET}`, "/assets/new", "/assets/requests"]);
+  expect(screen.queryByTestId("my-requests")).toBeNull();                                  // link requests retired (WP-0126)
+  expect(mockRouter.push.mock.calls.map((c) => c[0])).toEqual([`/assets/${ASSET}`, "/assets/new"]);
 });
 
 // --- detail -----------------------------------------------------------------------
@@ -260,13 +260,10 @@ test("registration: who → where → deed; submit stays locked until the deed's
       others: [{ role: "SPOUSE", name_lo: "ທ້າວ ສົມໃຈ", share_pct: null, is_registrant: false }] } });
 });
 
-test("registration: a company is offered only once my mandate is verified", async () => {
+test("registration: a company is offered on a claimed mandate, no admin review needed (WP-0126)", async () => {
   await render(<NewAssetScreen />);
   await waitFor(() => expect(screen.getByTestId("holder-p1")).toBeOnTheScreen());
-  expect(screen.queryByTestId("holder-org1")).toBeNull();
-  state.orgMandate = "VERIFIED";
-  await render(<NewAssetScreen />);
-  expect(await screen.findByTestId("holder-org1")).toBeOnTheScreen();
+  expect(screen.getByTestId("holder-org1")).toBeOnTheScreen();
 });
 
 test("registration: without a profile the user is told to create one first", async () => {
@@ -276,7 +273,7 @@ test("registration: without a profile the user is told to create one first", asy
   expect(screen.getByTestId("to-where")).toBeDisabled();
 });
 
-test("registration: a deed already on PropTech becomes a request to be linked", async () => {
+test("registration: a deed already on BizProp+ is refused, with no link request offered (WP-0126)", async () => {
   state.taken = true;
   await toDeedStep();
   await fireEvent.changeText(screen.getByTestId("deed-ltd_number"), LTD);
@@ -284,10 +281,8 @@ test("registration: a deed already on PropTech becomes a request to be linked", 
   await fireEvent.changeText(screen.getByTestId("deed-deed_area_sqm"), "900");
   await fireEvent.press(screen.getByTestId("submit-asset"));
   expect(await screen.findByTestId("asset-error")).toHaveTextContent(part(lo("errTitleTaken")));
-  await fireEvent.press(screen.getByTestId("request-link"));
-  await waitFor(() => expect(mockRouter.replace).toHaveBeenCalledWith("/assets/requests"));
-  expect(calls.find((c) => c.path === "/asset-claims" && c.method === "POST")!.body)
-    .toEqual({ ltd_number: LTD, holder_party_id: "p1", my_role: "CO_OWNER" });
+  expect(screen.queryByTestId("request-link")).toBeNull();
+  expect(calls.find((c) => c.path === "/asset-claims")).toBeUndefined();
 });
 
 // --- requests ---------------------------------------------------------------------

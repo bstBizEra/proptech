@@ -201,13 +201,13 @@ test("companies: the have-a-code link opens the accept screen", async () => {
 
 // --- company detail + invitations --------------------------------------------------
 
-test("a claimant sees the company but cannot invite", async () => {
+test("a claimed representative sees the company and can invite, no admin review needed (WP-0126)", async () => {
   state.mandate = "CLAIMED";
   await render(<OrganizationScreen id={ORG} />);
   expect(await screen.findByTestId("org-name")).toHaveTextContent("ບໍລິສັດ ທົດສອບ ຈຳກັດ");
   expect(screen.getByTestId("org-tin")).toHaveTextContent("123456789012");
-  expect(screen.getByTestId("invite-locked")).toBeOnTheScreen();
-  expect(screen.queryByTestId("create-invitation")).toBeNull();
+  expect(screen.queryByTestId("invite-locked")).toBeNull();
+  expect(screen.getByTestId("create-invitation")).toBeOnTheScreen();
 });
 
 test("a verified representative creates, shares and cancels a one-time code", async () => {

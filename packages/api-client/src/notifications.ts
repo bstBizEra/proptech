@@ -21,9 +21,9 @@ export function notificationKey(n: Pick<AppNotification, "kind" | "outcome">): N
 }
 
 /** The admin area's contact inbox. It exists on the web only; the mobile app stays on its notification list. */
-export const ADMIN_INBOX = "/admin#q-contact";
+export const ADMIN_INBOX = "/admin/platform#q-contact";
 /** The admin area's staff roles section (WP-0106), also web only. */
-export const ADMIN_STAFF = "/admin#q-staff";
+export const ADMIN_STAFF = "/admin/platform#q-staff";
 
 /** Links into the admin area: the mobile app has none and stays on its notification list. */
 export function isAdminArea(href: string): boolean {

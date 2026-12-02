@@ -1,0 +1,58 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0126
+stage: 8
+objective: Give every dead end in the owner's flow a way forward, make the deed-upload and security-scan states visible, and finish WP-0125 in the copy, the mobile app and the admin notification links.
+outcome: '"Create your profile first" links to the profile; a duplicate deed links to the contact form with the deed number already in the message; a failed deed upload after registration is reported on the asset page; a file waiting for its security scan says who can open it; the landing page and company document hints no longer promise an admin check; the mobile app offers companies on a claimed mandate, lets any live representative invite and offers no link request; admin notifications open /admin/platform.'
+problem: 'The experience map of 2026-12-03 (https://claude.ai/artifact/XMwGPvamTH7oGcqwayRoBS, fixes B, C and G) proved from code: errNeedProfile and errTitleTaken end with no link (apps/web/app/assets/new/page.tsx:146, packages/i18n errTitleTaken); the deed upload result after registration is ignored (assets/new/page.tsx:75-78); PENDING files carry no explanation; landing step 4 and two document hints promise review WP-0125 removed; mobile still filters holders and invitations to VERIFIED and offers link requests to a hidden desk; ADMIN_INBOX and ADMIN_STAFF point at /admin, which now redirects to the register.'
+scope:
+  in:
+  - apps/web/app/assets/new/page.tsx, apps/web/app/assets/[id]/page.tsx, apps/web/components/DocumentsPanel.tsx, apps/web/components/PublicPages.tsx, apps/web/components/handoff.ts (new)
+  - apps/mobile/src/property/useHolders.ts, NewAssetScreen.tsx, AssetsScreen.tsx, apps/mobile/src/company/OrganizationScreen.tsx, apps/mobile/__tests__ (assets, customer)
+  - packages/api-client/src/notifications.ts and notifications.test.ts
+  - packages/i18n/src/index.ts (three reworded strings, five new keys), docs/l10n/lao-review (regenerated)
+  - docs/governance/work-packages/WP-0126.yaml
+  out:
+  - 'Starting the background worker that rescans PENDING files: nothing deploys the API or worker yet (system design gap 8); this WP only explains the state'
+  - 'Showing a failed deed upload on mobile: its upload error is still swallowed (apps/mobile/src/property/NewAssetScreen.tsx); mobile has no contact screen to link a duplicate deed to'
+  - Removing the /assets/requests pages and the link-request API (unlinked, still reachable; open requests can be withdrawn there)
+  - Fixes A, D, E, F and H of the experience map
+requirements:
+- FR-AST-02
+- FR-DOC-01
+- NFR-I18-01
+risks:
+- 'RISK: the deed number travels to the contact form in sessionStorage, not the URL; with storage blocked the form opens empty, which is the old behaviour'
+- 'RISK: new Lao strings are pending native-speaker review, like the rest of the catalog (TCP-C3)'
+- 'RISK: Web E2E and the Android job cannot run on this machine; CI runs them'
+authority:
+  risk_class: R1
+  grant: 'Operator instruction in session 2026-12-03: "Yes, start B, C, G" (fixes B, C and G of the experience map).'
+  protected_surfaces_touched: []
+roles:
+  proposer: Implementation Agent (experience map), accepted by the operator
+  implementer: Implementation Agent (this runtime)
+  reviewer: Operator, through the pull request
+  verifier: CI on the pushed revision (Clients, Web E2E, Android emulator)
+  conflict_analysis: The implementer ran typecheck, unit tests and the catalog checks locally but cannot approve; CI and the operator verify and merge.
+dependencies:
+- ref: WP-0125 / PR #103 (no admin review), this branch's base
+  status: PENDING
+budget:
+  timebox: one round
+  retry_limit: 2
+  circuit_breaker: If a CI job fails twice for a reason outside this scope, stop and report
+acceptance_criteria:
+- On the new-asset page, errNeedProfile shows a link to /profile and errTitleTaken a link to /contact whose message starts with the deed number
+- A failed deed upload after registration shows deedUploadFailed on the asset page once; a PENDING document shows scanPendingHint
+- Mobile offers a company holder on a CLAIMED mandate, shows create-invitation to a claimed representative and no request-link or my-requests control
+- CONTACT_RECEIVED and STAFF_ROLE_EXPIRING notifications link to /admin/platform
+- Typecheck and unit tests pass for i18n, api-client, web and mobile; the Lao review and error catalog checks pass; CI is green
+evidence_obligations:
+- Local tsc, vitest and jest totals, and the catalog check output
+- CI run ids on the pushed revision
+rollback: git revert of the WP-0126 commit (no data or schema change)
+completion_conditions:
+- The pull request is merged by the operator with CI green
+invalidation_conditions:
+- The operator reverses WP-0125 before merge
+status: IN_PROGRESS

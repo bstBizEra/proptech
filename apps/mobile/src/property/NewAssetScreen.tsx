@@ -22,8 +22,8 @@ type AssetType = (typeof ASSET_TYPES)[number];
 
 /**
  * Register an asset (FR-AST-02) in three steps on a phone: who and what → where (the map
- * picker, embedded) → the deed, Sections 01–08. A deed already on BizProp+ turns into a
- * request to be linked instead (claim path).
+ * picker, embedded) → the deed, Sections 01–08. A deed already on BizProp+ is refused; no
+ * link request is offered any more (WP-0125/WP-0126, same as the web).
  */
 export function NewAssetScreen() {
   const { api, status, lang, m } = useCustomer();
@@ -84,11 +84,6 @@ export function NewAssetScreen() {
     setBusy(false);
   };
 
-  const requestLink = async () => {
-    try { await api.requestLink({ ltd_number: deed.ltd_number, holder_party_id: holder, my_role: role }); router.replace("/assets/requests"); }
-    catch (e) { setError(errorKeyOf(e)); }
-  };
-
   if (status === "signedOut") {
     return <SafeAreaView style={[styles.screen, styles.content]}><Notice kind="error" testID="signed-out">{m("signInRequired")}</Notice></SafeAreaView>;
   }
@@ -143,9 +138,6 @@ export function NewAssetScreen() {
         )}
 
         {error && <Notice kind="error" testID="asset-error">{m(error)}</Notice>}
-        {error === "errTitleTaken" && (
-          <Button testID="request-link" kind="secondary" title={m("requestLink")} onPress={() => void requestLink()} />
-        )}
       </ScrollView>
     </SafeAreaView>
   );
