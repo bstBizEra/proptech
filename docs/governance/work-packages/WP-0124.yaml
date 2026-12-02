@@ -1,0 +1,46 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0124
+stage: 8
+objective: Clear the HIGH advisory CVE-2026-140009 in the transitive ws dependency so the SBOM gate passes again on main and on every pull request.
+outcome: pnpm-lock.yaml resolves only ws 7.5.14 and ws 8.23.1, pinned by two pnpm overrides in pnpm-workspace.yaml, and sbom.yml passes with no new trivyignore entry.
+problem: 'sbom.yml run 46938609377 (PR #101, head beee74c) failed: Trivy found CVE-2026-140009 (ws memory exhaustion through unbounded automatic pongs, HIGH, fixed) in ws 7.5.13 and ws 8.22.0 in pnpm-lock.yaml. main passed sbom on aa8e100 on 2026-12-01, before the advisory was published, so every new run now fails. ws is transitive only: React Native tooling in apps/mobile pulls the 7.x line, and dev dependencies of apps/web, apps/mobile, packages/api-client and packages/i18n pull the 8.x line.'
+scope:
+  in:
+  - pnpm-workspace.yaml (overrides), pnpm-lock.yaml (regenerated)
+  - docs/governance/work-packages/WP-0124.yaml
+  out:
+  - Upgrading the packages that depend on ws (the overrides stay inside each semver major, so no caller API changes)
+  - A trivyignore exception (a fix exists, so the gate wants an upgrade)
+requirements:
+- NFR-SEC-01
+risks:
+- 'RISK: an override pins a transitive version below what a future dependency asks for; both ranges are bounded to their major, and the 8.x one is a caret range'
+- 'RISK: the mobile bundle and Android emulator job exercise the 7.x line; CI runs both'
+authority:
+  risk_class: R1
+  grant: 'Operator instruction 2026-12-03: "Continue the session"; the SBOM gate failure blocks every pull request, including PR #101 (WP-0123).'
+  protected_surfaces_touched: []
+roles:
+  proposer: Implementation Agent (this runtime), from sbom.yml run 46938609377
+  implementer: Implementation Agent (this runtime)
+  reviewer: Operator, through the pull request
+  verifier: CI on the pushed revision (sbom.yml Trivy gate, Clients, Web E2E, Android emulator)
+  conflict_analysis: The implementer ran the frozen install, web tsc and vitest locally but cannot approve; CI and the operator verify and merge.
+dependencies: []
+budget:
+  timebox: one round
+  retry_limit: 2
+  circuit_breaker: If an override breaks a client build or test twice, stop and report instead of widening the change
+acceptance_criteria:
+- pnpm-lock.yaml contains no ws below 7.5.14 or 8.23.0; pnpm install --frozen-lockfile succeeds
+- sbom.yml passes on the pushed revision without a new trivyignore entry
+- ci.yml passes on the pushed revision
+evidence_obligations:
+- Local frozen install, web tsc and vitest output; the ws entries in the lock
+- CI run ids on the pushed revision
+rollback: git revert of the WP-0124 commit
+completion_conditions:
+- The pull request is merged by the operator with CI green
+invalidation_conditions:
+- A dependency stops resolving under the overrides, or the operator prefers an exception record
+status: IN_PROGRESS
