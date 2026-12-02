@@ -269,7 +269,7 @@ Recorded for follow-up, not fixed here.
 
 ### `NOT_SHAREABLE`
 
-- Raised at: `apps/api/src/proptech_api/valuation/share.py:119`
+- Raised at: `apps/api/src/proptech_api/valuation/share.py:120`
 - Endpoints: `POST /api/v1/valuations/{evaluation_id}/shares`
 
 ### `NO_SUCH_TITLE`
@@ -329,7 +329,7 @@ Recorded for follow-up, not fixed here.
 
 ### `SHARE_LIMIT`
 
-- Raised at: `apps/api/src/proptech_api/valuation/share.py:124`
+- Raised at: `apps/api/src/proptech_api/valuation/share.py:126`
 - Endpoints: `POST /api/v1/valuations/{evaluation_id}/shares`
 
 ### `TITLE_ALREADY_REGISTERED`
@@ -349,7 +349,7 @@ Recorded for follow-up, not fixed here.
 
 ### `TOO_MANY`
 
-- Raised at: `apps/api/src/proptech_api/contact/router.py:94`, `apps/api/src/proptech_api/contact/router.py:104`, `apps/api/src/proptech_api/valuation/share.py:185`
+- Raised at: `apps/api/src/proptech_api/contact/router.py:94`, `apps/api/src/proptech_api/contact/router.py:104`, `apps/api/src/proptech_api/valuation/share.py:199`
 - Endpoints: `POST /api/v1/contact`, `POST /api/v1/shared-valuation`
 
 ### `TYPE_NOT_ALLOWED`
@@ -476,6 +476,6 @@ These send a `detail` string, so `errorKey` falls back to the status or to text 
 - `apps/api/src/proptech_api/valuation/router.py:457 (404)`
 - `apps/api/src/proptech_api/valuation/router.py:466 (404)`
 - `apps/api/src/proptech_api/valuation/router.py:485 (404)`
-- `apps/api/src/proptech_api/valuation/share.py:105 (404)`
-- `apps/api/src/proptech_api/valuation/share.py:160 (404)`
-- `apps/api/src/proptech_api/valuation/share.py:192 (404)`
+- `apps/api/src/proptech_api/valuation/share.py:106 (404)`
+- `apps/api/src/proptech_api/valuation/share.py:162 (404)`
+- `apps/api/src/proptech_api/valuation/share.py:206 (404)`

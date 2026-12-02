@@ -24,6 +24,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from pydantic import BaseModel, Field
 from sqlalchemy import Connection, text
 
+from proptech_api.asset.router import my_parties, related_asset_ids
 from proptech_api.identity.access import Caller, caller, transaction
 from proptech_api.identity.accounts import write_audit
 from proptech_api.reference.db import get_connection
@@ -118,6 +119,7 @@ def create_share(evaluation_id: uuid.UUID, body: ShareIn, response: Response, c:
         if e.outcome != "ISSUED" or e.superseded:
             raise HTTPException(status_code=409, detail={"code": "NOT_SHAREABLE",
                                                          "detail": "only a current issued valuation can be shared"})
+        conn.execute(text("SELECT pg_advisory_xact_lock(hashtext(:e))"), {"e": str(evaluation_id)})   # one count at a time
         live = conn.execute(text("""SELECT count(*) FROM valuation.share
             WHERE evaluation_id = :e AND revoked_at IS NULL AND expires_at > now()"""), {"e": evaluation_id}).scalar()
         if live >= ACTIVE_PER_EVALUATION:
@@ -163,12 +165,24 @@ def revoke_share(evaluation_id: uuid.UUID, share_id: uuid.UUID, c: Caller = Depe
     return _share(r)
 
 
+def _creator_still_sees(conn: Connection, s) -> bool:
+    """A link dies with its creator's access: an account suspended or closed, or no longer related to the asset."""
+    active = conn.execute(text("SELECT status = 'ACTIVE' FROM identity_projection.account WHERE id = :a"),
+                          {"a": s.created_by_account}).scalar()
+    e = conn.execute(text("SELECT asset_id, requesting_party_id FROM valuation.evaluation WHERE id = :e"),
+                     {"e": s.evaluation_id}).one()
+    return bool(active) and e.requesting_party_id in my_parties(conn, s.created_by_account)         and e.asset_id in related_asset_ids(conn, s.created_by_account)
+
+
 def _allow(source: str) -> bool:
     now = time.monotonic()
     with _lock:
         q = _recent[source]
         while q and now - q[0] > 3600:
             q.popleft()
+        if not q:                                  # drop idle sources so many addresses cannot grow memory
+            _recent.pop(source, None)
+            q = _recent[source]
         if len(q) >= LOOKUPS_PER_HOUR:
             return False
         q.append(now)
@@ -187,9 +201,9 @@ def open_shared_valuation(body: SharedLookup, request: Request, response: Respon
         s = conn.execute(text("""
             UPDATE valuation.share SET view_count = view_count + 1, last_viewed_at = now()
             WHERE token_sha256 = :h AND revoked_at IS NULL AND expires_at > now()
-            RETURNING id, evaluation_id, expires_at"""), {"h": _hash(body.token)}).first()
-        if s is None:
-            raise HTTPException(status_code=404, detail="link not found")
+            RETURNING id, evaluation_id, expires_at, created_by_account"""), {"h": _hash(body.token)}).first()
+        if s is None or not _creator_still_sees(conn, s):
+            raise HTTPException(status_code=404, detail="link not found")     # rolls back the count
         write_audit(conn, principal=None, account_id=None, action="VALUATION_SHARE_VIEWED",
                     resource_type="valuation_share", resource_id=str(s.id))
         v = val._load(conn, s.evaluation_id)

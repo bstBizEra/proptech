@@ -481,6 +481,19 @@ def test_only_a_current_issued_valuation_is_shared_and_live_links_are_capped(lan
     assert noy.post(url, json={}).json()["detail"]["code"] == "NOT_SHAREABLE"
     old = open_link(client, links[0].json()["token"]).json()
     assert old["superseded"] is True                                        # the lender learns a newer one exists
+    wrong = noy.post(f"/api/v1/valuations/{newer['id']}/shares/{links[0].json()['id']}/revoke")
+    assert wrong.status_code == 404                                         # a link is revoked only under its valuation
+    assert open_link(client, links[1].json()["token"]).status_code == 200
+
+
+def test_a_link_dies_with_its_creators_access(land, noy, client, valuer, analyst, conn) -> None:
+    v = issued(noy, land, valuer, analyst, conn)
+    token = noy.post(f"/api/v1/valuations/{v['id']}/shares", json={}).json()["token"]
+    assert open_link(client, token).status_code == 200
+    conn.execute(text("UPDATE identity_projection.account SET status = 'SUSPENDED' WHERE id = :a"),
+                 {"a": noy.get("/api/v1/me").json()["account_id"]})
+    assert open_link(client, token).status_code == 404
+    assert audit(conn, "VALUATION_SHARE_VIEWED") == 1                       # the refused view left no trace
 
 
 def test_link_lookups_are_budgeted_per_source(land, noy, client, valuer, analyst, conn, monkeypatch) -> None:

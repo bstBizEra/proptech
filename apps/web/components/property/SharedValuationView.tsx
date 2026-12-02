@@ -19,6 +19,7 @@ export function SharedValuationView() {
 
   useEffect(() => {
     const token = window.location.hash.slice(1);
+    window.history.replaceState(null, "", "/shared");          // keep the token out of the address bar and history
     if (token.length < 20) { setState({ kind: "missing" }); return; }
     void (async () => {
       try {

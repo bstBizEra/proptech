@@ -173,7 +173,8 @@ test("a second reviewer approves; the customer sees a reviewed figure that still
   await expect(panel.getByTestId("share-views")).toHaveText("1");
   await panel.getByTestId("share-revoke").click();
   await expect(panel.getByTestId("share-revoke")).toHaveCount(0);
-  await lender.reload();
+  await expect(lender).toHaveURL(/\/shared$/);                                 // the token left the address bar
+  await lender.goto(link);
   await expect(lender.getByTestId("shared-not-found")).toBeVisible();
 });
 
