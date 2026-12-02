@@ -1,0 +1,67 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0132
+stage: 8
+objective: Make the two ratified product KPIs measurable - SI-1 registration completion and SI-3 self-evaluation completion - with funnel counts that hold no personal data.
+outcome: 'Two anonymous steps are counted per day: LANDING_VIEW (home page) and REGISTER_START (a signed-out click on Register a property). POST /api/v1/funnel/{step} takes no body, stores only (day, step, count) in analytics.funnel_daily, has a per-source hourly budget, and the browser skips it under Global Privacy Control or Do Not Track. GET /api/v1/admin/funnel?days=N (platform admin) returns the route - landing, register clicks, accounts created, profiles completed, first property, valuation requested - and SI-1 and SI-3 with numerator, denominator and target. /admin/platform shows it as a card.'
+problem: 'The experience map of 2026-12-03 (https://claude.ai/artifact/XMwGPvamTH7oGcqwayRoBS, fix H) found that no stop on the route is measured, so KPIs SI-1 and SI-3 (docs/discovery/product-charter.md:50-52, ratified with the PRD, docs/product/prd.md:156-161) cannot be measured; the threat model says "No analytics; not applicable yet".'
+scope:
+  in:
+  - database/migrations/versions/0030_funnel_counters.py (analytics.funnel_daily; counts only)
+  - apps/api/src/proptech_api/analytics/ (new module), apps/api/src/proptech_api/main.py (router)
+  - apps/api/tests/test_module_boundaries.py and docs/architecture/module-boundaries.md (analytics may use identity, reference, shared_kernel; writes only its own schema)
+  - apps/api/tests/test_contact_db.py (funnel section, kept in an existing CI database file)
+  - contracts/openapi/openapi.json and packages/api-client/src/schema.d.ts (regenerated); client.ts (Funnel type)
+  - docs/security/permission-matrix.yaml (two rows), docs/api/error-codes.md (regenerated), docs/security/threat-model.md (extend-only note on analytics)
+  - apps/web/components/funnel.ts and AdminFunnel.tsx (new), apps/web/components/Landing.tsx, apps/web/app/admin/platform/page.tsx
+  - apps/web/e2e/public-pages.spec.ts (beacon has no body; admin sees both KPIs)
+  - packages/i18n/src/index.ts (13 new keys, en and lo), docs/l10n/lao-review (regenerated)
+  - docs/governance/work-packages/WP-0132.yaml, docs/database/data-dictionary.md (head 0030, analytics.funnel_daily), .github/scripts/build_data_dictionary.py (map the analytics schema)
+  out:
+  - Per-person tracking, session or device identifiers, cookies, or any third-party analytics service
+  - The mobile app's funnel
+  - 'The /start onboarding step from PR #105 (WP-0127); it is counted from accounts once that lands'
+  - Charts, exports, or KPIs other than SI-1 and SI-3
+  - A shared rate-limit store (FU-9); the budget is in process memory like the contact form
+requirements:
+- FR-AUD-01
+- NFR-I18-01
+dependencies:
+- ref: 'WP-0130 (PR #108, migration 0029): this branch is stacked on it'
+  status: PENDING
+risks:
+- 'RISK: client-side counts undercount (blocked beacons, Do Not Track) and can be inflated within the per-source budget; SI-1 is a trend signal, not an audit figure'
+- 'RISK: "accounts created" equals "verified accounts" only while the realm signs in verified emails only (PR #105 sets verify-email); until then SI-1 counts unverified accounts too'
+- 'RISK: the budget is per process and per source; behind an unlisted proxy all traffic shares one budget (same as P-1; FU-9)'
+- 'RISK: stacked on WP-0130 (migration 0030 revises 0029); PRs #107 and #108 must merge first'
+- 'RISK: new Lao strings are pending native-speaker review (TCP-C3)'
+- 'RISK: database tests and Web E2E cannot run on this machine; CI runs them'
+authority:
+  risk_class: R3
+  grant: 'Operator instruction in session 2026-12-03: "Start fix H from the experience map". R3 because the threat model rates analytics purpose creep critical and this adds the first analytics surface and an anonymous write; the operator decides the merge.'
+  protected_surfaces_touched:
+  - database/migrations/ (0030 adds the analytics schema; downgrade drops it and its counts)
+  - contracts/openapi/openapi.json (two new routes, additive)
+roles:
+  proposer: Implementation Agent (experience map), accepted by the operator
+  implementer: Implementation Agent (this runtime)
+  reviewer: Operator, through the pull request
+  verifier: CI on the pushed revision (API, Database, Clients, Web E2E)
+  conflict_analysis: The implementer ran typecheck, unit tests, the API suite without a database and the catalog checks locally but cannot approve; CI and the operator verify and merge. Independence is one runtime plus CI, below the R3 quorum the mandate recommends, so the operator's decision is the gate.
+budget:
+  timebox: one round
+  retry_limit: 2
+  circuit_breaker: If a database or E2E test fails twice for a reason outside this scope, stop and report
+acceptance_criteria:
+- 'Anonymous POST /funnel/{step} returns 204 and adds one; an unknown step is 422; funnel_daily has only day, step and count; the 31st event from one source in an hour is 429 while another step still counts (test_contact_db.py)'
+- 'GET /admin/funnel is 401 signed out and 403 for a customer; for an admin, SI-1 = accounts created / registration starts and SI-3 is null when there are no requests, with targets 0.60 and 0.70 (test_contact_db.py)'
+- 'Web: the home page sends a bodyless beacon that gets 204, and the admin platform page shows both KPI cards with their targets and a landing count above zero (public-pages.spec.ts)'
+- OpenAPI contract, permission-matrix and module-boundary tests pass; typecheck and unit tests pass for i18n, api-client and web; CI is green
+evidence_obligations:
+- Local tsc, vitest and pytest totals and the catalog check output
+- CI run ids on the pushed revision
+rollback: git revert of the WP-0132 commit and alembic downgrade to 0029 (drops analytics.funnel_daily and its counts; nothing else depends on it)
+completion_conditions:
+- The pull request is merged by the operator with CI green, after PRs #107 and #108
+invalidation_conditions:
+- The operator decides KPIs are measured by an external analytics service, or that SI-1 needs server-side registration events
+status: IN_PROGRESS

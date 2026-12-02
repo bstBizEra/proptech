@@ -2933,6 +2933,42 @@
         "title": "FieldVerificationIn",
         "type": "object"
       },
+      "Funnel": {
+        "properties": {
+          "kpis": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Kpi"
+            },
+            "title": "Kpis",
+            "type": "object"
+          },
+          "since": {
+            "format": "date",
+            "title": "Since",
+            "type": "string"
+          },
+          "stops": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Stops",
+            "type": "object"
+          },
+          "until": {
+            "format": "date",
+            "title": "Until",
+            "type": "string"
+          }
+        },
+        "required": [
+          "since",
+          "until",
+          "stops",
+          "kpis"
+        ],
+        "title": "Funnel",
+        "type": "object"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -3072,6 +3108,41 @@
           "role"
         ],
         "title": "InvitationIn",
+        "type": "object"
+      },
+      "Kpi": {
+        "properties": {
+          "denominator": {
+            "title": "Denominator",
+            "type": "integer"
+          },
+          "numerator": {
+            "title": "Numerator",
+            "type": "integer"
+          },
+          "target": {
+            "title": "Target",
+            "type": "number"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "required": [
+          "value",
+          "target",
+          "numerator",
+          "denominator"
+        ],
+        "title": "Kpi",
         "type": "object"
       },
       "LocateResult": {
@@ -8661,6 +8732,90 @@
         ]
       }
     },
+    "/api/v1/admin/funnel": {
+      "get": {
+        "description": "Platform admin: the route from landing page to an issued valuation, and SI-1 and SI-3, over the last days.",
+        "operationId": "funnel_api_v1_admin_funnel_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "days",
+            "required": false,
+            "schema": {
+              "default": 30,
+              "maximum": 366,
+              "minimum": 1,
+              "title": "Days",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-correlation-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Correlation-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Funnel"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured"
+          }
+        },
+        "summary": "Funnel",
+        "tags": [
+          "analytics"
+        ]
+      }
+    },
     "/api/v1/admin/inbox": {
       "get": {
         "operationId": "inbox_api_v1_admin_inbox_get",
@@ -13616,6 +13771,52 @@
         "summary": "Document Url",
         "tags": [
           "documents"
+        ]
+      }
+    },
+    "/api/v1/funnel/{step}": {
+      "post": {
+        "description": "No sign-in and no body: add one to today's count for this step.",
+        "operationId": "count_step_api_v1_funnel__step__post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "step",
+            "required": true,
+            "schema": {
+              "enum": [
+                "LANDING_VIEW",
+                "REGISTER_START"
+              ],
+              "title": "Step",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "429": {
+            "description": "TOO_MANY: try again later"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After)"
+          }
+        },
+        "summary": "Count Step",
+        "tags": [
+          "analytics"
         ]
       }
     },
