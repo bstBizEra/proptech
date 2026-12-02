@@ -16,7 +16,7 @@ from tests.evidence_support import PNG, scanner, store, upload  # noqa: E402,F40
 from tests.profiles_support import (  # noqa: E402,F401  (pytest fixtures)
     User, admin, audit, client, conn, engine, idp, noy, other,
 )
-from tests.test_assets_db import DECIDE_MANDATE, LTD, deed, onboarded, register  # noqa: E402
+from tests.test_assets_db import LTD, deed, onboarded, register  # noqa: E402
 
 
 def me(user):
@@ -91,11 +91,12 @@ def test_one_live_request_per_party_and_asset(owned, other, noy) -> None:
     assert ask(noy).status_code == 409                                                # the owner is already linked
 
 
-def test_company_requests_need_a_verified_representative(owned, other, admin) -> None:
+def test_company_requests_need_a_representative_but_no_admin_review(owned, other, admin) -> None:
     org = other.create_org("7777-000001").json()
-    assert ask(other, holder=org["id"], role="BORROWER").status_code == 403
-    admin.post(f"/api/v1/admin/mandates/{org['my_mandate']['id']}/decision", json=DECIDE_MANDATE)
-    assert ask(other, holder=org["id"], role="BORROWER").status_code == 201
+    assert ask(other, holder=org["id"], role="BORROWER").status_code == 201              # CLAIMED is enough (WP-0125)
+    revoke = {"decision": "REVOKE", "evidence_ref": "Board resolution 12", "reason": "left the company"}
+    assert admin.post(f"/api/v1/admin/mandates/{org['my_mandate']['id']}/decision", json=revoke).status_code == 200
+    assert ask(other, holder=org["id"], role="OWNER").status_code == 404                 # revoked: no longer
 
 
 def test_requester_evidence_is_private_to_the_requester_and_reviewers(owned, other, noy, admin, store, scanner) -> None:
