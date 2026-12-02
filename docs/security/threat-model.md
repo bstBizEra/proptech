@@ -169,6 +169,8 @@ Nothing below exists; it is the bar a sharing Work Package must meet before it s
 | U-5 | Owner cannot see who viewed | View events audited per share, visible to the owner |
 | U-6 | Shared documents bypass the scan | Only CLEAN documents, never the uploader-PENDING exception (E-2) |
 
+**Status note (2026-12-03, WP-0130, extend-only):** a first sharing slice is built: a read-only link to one current issued valuation, nothing else. U-1: `secrets.token_urlsafe(32)`; only the SHA-256 is stored; 1-30 day expiry; one valuation per link; the lookup is `POST /api/v1/shared-valuation` (token in the body, never in a URL path or request log; the web page keeps it in the URL fragment); wrong, expired and revoked tokens give one 404; 60 lookups per source per hour in process memory (same limitation as P-1, FU-9). U-2: `SharedValuation` is an allowlist built server-side (no owner name, deed, asset code, asset id or point); the test asserts the exact key set and that the LTD number, name, asset code and id are absent. U-4: every view re-checks the row in the same statement that counts it; `Cache-Control: no-store`; revocation test. U-5: each view is an audit event (`VALUATION_SHARE_VIEWED`) and a counter the owner sees. U-6: no documents are shared. U-3: no PDF or QR yet. Code: R/valuation/share.py; tests: T/test_valuation_db.py (share section), W/e2e/valuation-review.spec.ts.
+
 ## 13. Follow-up candidates
 
 Each is a candidate for the operator; none is opened by this document.

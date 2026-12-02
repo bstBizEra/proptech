@@ -1,0 +1,69 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0130
+stage: 8
+objective: Give an owner something to take to a lender - a read-only link to one issued valuation that expires, can be revoked and records every view - meeting the sharing bar in threat model section 12.
+outcome: 'The owner valuation page has a "Share with a lender" panel: a link valid 1-30 days with an optional private label, shown once, with view count, last view and revoke. POST /api/v1/valuations/{id}/shares (only the current ISSUED valuation; at most 10 live links), GET .../shares, POST .../shares/{share_id}/revoke (owner only, audited). POST /api/v1/shared-valuation (no sign-in, token in the body) returns an allowlisted SharedValuation, counts the view, audits it, answers wrong, expired and revoked tokens with one 404, sends Cache-Control no-store and is budgeted per source. The public /shared page reads the token from the URL fragment and is noindex.'
+problem: 'The experience map of 2026-12-03 (https://claude.ai/artifact/XMwGPvamTH7oGcqwayRoBS, fix F, "nothing to take to a lender") proved from code that no sharing exists: the owner-to-lender hand-off the charter names (docs/discovery/product-charter.md:25, "share controlled access when I need a loan") has no channel, and threat model section 12 lists sharing as not built (gap D-12).'
+scope:
+  in:
+  - database/migrations/versions/0029_valuation_shares.py (valuation.share; token hash only)
+  - apps/api/src/proptech_api/valuation/share.py (new), apps/api/src/proptech_api/main.py (router)
+  - apps/api/src/proptech_api/shared_kernel/client.py (client_source moved from contact/router.py unchanged so sharing can use it; contact imports it)
+  - apps/api/tests/test_valuation_db.py (share section, kept in the existing CI database file), apps/api/tests/test_record_access_matrix_db.py (three cases)
+  - contracts/openapi/openapi.json and packages/api-client/src/schema.d.ts (regenerated); client.ts and client.test.ts (NOT_SHAREABLE, SHARE_LIMIT, share types)
+  - docs/security/permission-matrix.yaml (four rows), docs/api/error-codes.md (regenerated), docs/security/threat-model.md (extend-only status note under section 12)
+  - apps/web/components/property/SharePanel.tsx and SharedValuationView.tsx (new), apps/web/app/valuations/[id]/page.tsx, apps/web/app/shared/page.tsx (new)
+  - apps/web/e2e/valuation-review.spec.ts (create, open signed out, count, revoke)
+  - packages/i18n/src/index.ts (23 new keys, en and lo), docs/l10n/lao-review (regenerated)
+  - docs/governance/work-packages/WP-0130.yaml
+  out:
+  - 'The PDF report and QR code (Release 2, SPK-1; threat model U-3): the share link comes first'
+  - Sharing documents, the deed or the owner's identity (U-6; the projection excludes them)
+  - Choosing extra fields per link, notifying the owner on each view, or lender accounts
+  - A shared rate-limit store (FU-9); the lookup budget is in process memory like the contact form
+  - The mobile app
+requirements:
+- FR-VAL-04
+- FR-AUD-01
+- NFR-I18-01
+dependencies:
+- ref: 'WP-0129 (PR #107, migration 0028): this branch is stacked on it'
+  status: PENDING
+risks:
+- 'RISK: anyone holding the link sees the figure until it expires or is revoked; the owner is told this, links last at most 30 days and every view is counted and audited'
+- 'RISK: the lookup budget is per process and per source; behind an unlisted proxy all traffic shares one budget (same as P-1; FU-9)'
+- 'RISK: a link to a valuation that is later superseded keeps working and says a newer one exists; the owner can revoke it'
+- 'RISK: stacked on WP-0129 (migration 0029 revises 0028); PR #107 must merge first'
+- 'RISK: new Lao strings are pending native-speaker review (TCP-C3)'
+- 'RISK: database tests and Web E2E cannot run on this machine; CI runs them'
+authority:
+  risk_class: R3
+  grant: 'Operator instruction in session 2026-12-03: "Start fix F from the experience map". R3 because it opens an anonymous read surface over customer data (threat model section 12); the operator decides the merge.'
+  protected_surfaces_touched:
+  - database/migrations/ (0029 adds valuation.share; downgrade drops every link, which revokes them all)
+  - contracts/openapi/openapi.json (four new routes, additive)
+roles:
+  proposer: Implementation Agent (experience map), accepted by the operator
+  implementer: Implementation Agent (this runtime)
+  reviewer: Operator, through the pull request
+  verifier: CI on the pushed revision (API, Database, Clients, Web E2E)
+  conflict_analysis: The implementer ran typecheck, unit tests, the API suite without a database and the catalog checks locally but cannot approve; CI and the operator verify and merge. The ballot is the operator's review; independence is limited to one runtime plus CI, which is below the R3 quorum the mandate recommends, so the operator's decision is the gate.
+budget:
+  timebox: one round
+  retry_limit: 2
+  circuit_breaker: If a database or E2E test fails twice for a reason outside this scope, stop and report
+acceptance_criteria:
+- 'A stranger gets 404 creating or listing links; days outside 1-30 is 422; the stored value is the SHA-256 of the token, never the token; the signed-out lookup returns exactly the allowlisted keys with no-store, and the response holds no LTD number, owner name, asset code or asset id; the owner sees one view and one audit event each for create and view (test_valuation_db.py)'
+- 'Wrong, expired and revoked tokens get the same 404 body and count no view; revoking twice writes one event; a stranger cannot revoke (test_valuation_db.py)'
+- 'A REVIEW_REQUIRED or superseded valuation cannot be shared (NOT_SHAREABLE); the 11th live link is refused (SHARE_LIMIT); a link to a now-superseded valuation shows superseded true; the per-source budget answers 429 (test_valuation_db.py)'
+- 'Web: the owner creates a link, a signed-out browser opens it and sees the figure and notice but not the asset code, the view count shows 1, and after revoke the page says the link does not work (valuation-review.spec.ts)'
+- OpenAPI contract, permission-matrix, record-access-matrix and module-boundary tests pass; typecheck and unit tests pass for i18n, api-client, web and mobile; CI is green
+evidence_obligations:
+- Local tsc, vitest and pytest totals and the catalog check output
+- CI run ids on the pushed revision
+rollback: git revert of the WP-0130 commit and alembic downgrade to 0028 (drops valuation.share, so every link stops working; the audit events stay)
+completion_conditions:
+- The pull request is merged by the operator with CI green, after PR #107
+invalidation_conditions:
+- The operator decides lenders must have accounts, or that sharing waits for the PDF
+status: IN_PROGRESS

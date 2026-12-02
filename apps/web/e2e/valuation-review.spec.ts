@@ -156,6 +156,25 @@ test("a second reviewer approves; the customer sees a reviewed figure that still
   await expect(owner.getByTestId("valuation-limitations")).toContainText("ຍັງບໍ່ແມ່ນການປະເມີນທີ່ໄດ້ຮັບການຢັ້ງຢືນ");
   await expect(owner.getByTestId("disclaimer")).toContainText("not an official government valuation");
   await expect(owner.getByTestId("reproducible")).toContainText("✓");
+
+  // WP-0130 (fix F): a read-only link for a lender, opened signed out, counted, then revoked.
+  const panel = owner.getByTestId("share-panel");
+  await panel.getByLabel(/ສົ່ງໃຫ້ໃຜ/).fill("Bank E2E");
+  await panel.getByTestId("share-create").click();
+  const link = await panel.getByTestId("share-url").inputValue();
+  expect(link).toMatch(/\/shared#[A-Za-z0-9_-]{43}$/);
+  const lender = await (await browser.newContext()).newPage();                 // no session
+  await lender.goto(link);
+  await expect(lender.getByTestId("shared-value")).toHaveText("440,000,000 LAK");
+  await expect(lender.getByTestId("shared-disclaimer")).toContainText("not an official government valuation");
+  await expect(lender.locator("main")).not.toContainText(asset.code);
+  await expect(lender.locator("main")).not.toContainText("somchai");
+  await owner.reload();
+  await expect(panel.getByTestId("share-views")).toHaveText("1");
+  await panel.getByTestId("share-revoke").click();
+  await expect(panel.getByTestId("share-revoke")).toHaveCount(0);
+  await lender.reload();
+  await expect(lender.getByTestId("shared-not-found")).toBeVisible();
 });
 
 test("roles swap for a decline: the customer is told why and gets no figure", async ({ browser }) => {
