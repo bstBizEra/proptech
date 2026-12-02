@@ -141,7 +141,7 @@ export default function OrganizationPage() {
           title="myRoleDocuments" hint="myRoleDocumentsHint" />
       </section>
 
-      <InvitationsPanel orgId={org.id} canManage={org.my_mandate.status === "VERIFIED"} lang={lang} />
+      <InvitationsPanel orgId={org.id} lang={lang} />
     </main>
   );
 }

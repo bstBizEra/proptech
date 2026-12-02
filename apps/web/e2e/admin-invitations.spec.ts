@@ -42,7 +42,7 @@ async function decide(page: Page, item: ReturnType<Page["locator"]>, button: str
   await expect(page.getByTestId("admin-message")).toHaveText("ບັນທຶກການຕັດສິນແລ້ວ.");
 }
 
-test("a claimant registers a company and cannot invite yet", async ({ page }) => {
+test("a claimant registers a company and may invite at once (WP-0125)", async ({ page }) => {
   await signIn(page, "noy.test");
   await onboard(page, "ນາງ ນ້ອຍ ທົດສອບ");
   await expect(page.getByTestId("admin-link")).toHaveCount(0);       // not an admin
@@ -52,8 +52,8 @@ test("a claimant registers a company and cannot invite yet", async ({ page }) =>
   await page.getByRole("button", { name: "ລົງທະບຽນບໍລິສັດ" }).click();
   await page.waitForURL(/\/organizations\/[0-9a-f-]{36}$/);
   orgUrl = page.url();
-  await expect(page.getByTestId("invite-locked")).toBeVisible();
-  await expect(page.getByRole("button", { name: "ສ້າງລະຫັດເຊີນ" })).toHaveCount(0);
+  await expect(page.getByTestId("invite-locked")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "ສ້າງລະຫັດເຊີນ" })).toBeVisible();
 
   await page.goto("/admin");                                         // the console is role-gated
   await expect(page.getByTestId("admin-only")).toBeVisible();
@@ -61,11 +61,7 @@ test("a claimant registers a company and cannot invite yet", async ({ page }) =>
 });
 
 test("an admin verifies the claim with evidence", async ({ page }) => {
-  await signIn(page, "admin.test");
-  await page.getByTestId("admin-link").click();
-  await page.waitForURL("**/admin");                                  // the dashboard (WP-0118)
-  await page.getByTestId("staff-nav").getByRole("link", { name: "ການກວດສອບບໍລິສັດ" }).click();
-  await page.waitForURL("**/admin/verification");
+  await signIn(page, "admin.test", "/admin/verification");           // optional now: the desk is off the sidebar (WP-0125)
   const item = page.getByTestId("queue-mandates").locator("li", { hasText: REG });
   await expect(item).toContainText("ນາງ ນ້ອຍ ທົດສອບ");
   await expect(item).toContainText("ແຈ້ງດ້ວຍຕົນເອງ");                   // self-claimed, not invited
@@ -103,9 +99,9 @@ test("an invitee redeems the code and gets a claimed mandate", async ({ page }) 
   await page.getByLabel("ລະຫັດເຊີນ").fill(code.toLowerCase().replaceAll("-", " "));  // forgiving input
   await page.getByRole("button", { name: "ເຂົ້າຮ່ວມບໍລິສັດ" }).click();
   await page.waitForURL(orgUrl);
-  await expect(page.getByTestId("org-mandate")).toContainText("ຜູ້ອຳນວຍການ · ແຈ້ງແລ້ວ — ລໍຖ້າການກວດສອບ");
+  await expect(page.getByTestId("org-mandate")).toContainText("ຜູ້ອຳນວຍການ · ແຈ້ງດ້ວຍຕົນເອງ — ຍັງບໍ່ໄດ້ກວດສອບ");
   await expect(page.getByTestId("reps")).toContainText("ນາງ ນ້ອຍ ທົດສອບ");
-  await expect(page.getByTestId("invite-locked")).toBeVisible();     // a claimant cannot invite in turn
+  await expect(page.getByRole("button", { name: "ສ້າງລະຫັດເຊີນ" })).toBeVisible();   // a claimant may invite in turn (WP-0125)
 
   await page.goto("/invitations/accept");                           // single use
   await page.getByLabel("ລະຫັດເຊີນ").fill(code);

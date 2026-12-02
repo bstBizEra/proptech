@@ -66,8 +66,14 @@ test("the co-owner finds the deed already registered and asks to be linked inste
   await page.getByTestId("submit-asset").click();
   await expect(page.getByTestId("asset-error")).toContainText("ເລກທີໃບຕາດິນນີ້ໄດ້ລົງທະບຽນໃນ BizProp+ ແລ້ວ");
 
-  await page.getByTestId("request-link").click();
-  await page.waitForURL("**/assets/requests");
+  await expect(page.getByTestId("request-link")).toHaveCount(0);   // no admin step offered any more (WP-0125)
+  // The link-request API stays for requests already open; this suite keeps covering it through the API.
+  expect(await page.evaluate(async (ltd) => {
+    const me = await (await fetch("/bff/profile")).json();
+    return (await fetch("/bff/asset-claims", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ltd_number: ltd, holder_party_id: me.party_id, my_role: "CO_OWNER" }) })).status;
+  }, LTD)).toBe(201);
+  await page.goto("/assets/requests");
   const item = page.getByTestId(`request-${LTD.replaceAll(" ", "")}`);
   await expect(item.getByTestId("request-status")).toHaveText("ສົ່ງຄຳຂໍແລ້ວ — ລໍຖ້າການກວດສອບ");
   await expect(item).toContainText("ທ້າວ ສົມໃຈ ທົດສອບ — ເຈົ້າຂອງຮ່ວມ");

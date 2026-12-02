@@ -295,7 +295,7 @@ routes:
   valuation_officer: deny
   platform_admin: deny
   sdd_action: membership.manage
-  gate: caller + _require_verified_member (VERIFIED mandate)
+  gate: caller + _require_live_member (claimed or verified mandate; WP-0125)
 - method: GET
   path: /api/v1/organizations/{org_id}/invitations
   anonymous: deny
@@ -313,7 +313,7 @@ routes:
   valuation_officer: deny
   platform_admin: deny
   sdd_action: membership.manage
-  gate: caller + _require_verified_member (VERIFIED mandate)
+  gate: caller + _require_live_member (claimed or verified mandate; WP-0125)
 - method: POST
   path: /api/v1/invitations/accept
   anonymous: deny

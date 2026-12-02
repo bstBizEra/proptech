@@ -44,7 +44,7 @@ async function uploadVia(page: Page, query: string, data: Buffer, type: string) 
   }, { query, bytes: [...data], type });
 }
 
-test("an owner registers land; the valuation panel says what is still missing", async ({ page }) => {
+test("an owner registers land; the valuation panel needs no review (WP-0125)", async ({ page }) => {
   await signIn(page, "noy.test");
   await page.evaluate(async () => {
     const post = (p: string, b: unknown, method = "POST") =>
@@ -69,9 +69,8 @@ test("an owner registers land; the valuation panel says what is still missing", 
   await page.goto(`/assets/${asset.id}`);
   const panel = page.getByTestId("valuation-panel");
   await expect(panel.getByTestId("valuation-disclaimer")).toContainText("ການປະເມີນມູນຄ່າຊັບສິນແບບຊີ້ບອກ");
-  await expect(panel.getByTestId("missing-RELATIONSHIP_NOT_VERIFIED")).toBeVisible();
-  await expect(panel.getByTestId("missing-DEED_PARCEL_REGISTRY_NOT_VERIFIED")).toBeVisible();
-  await expect(panel.getByTestId("request-valuation")).toHaveCount(0);
+  await expect(panel.getByTestId("request-valuation")).toBeVisible();
+  await expect(panel.locator("[data-testid^=missing-]")).toHaveCount(0);
 });
 
 test("a reviewer verifies the claim and the deed's identity, location and area", async ({ page }) => {

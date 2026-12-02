@@ -74,12 +74,13 @@ def require_version(if_match: str | None, current: int, subject: str = "asset") 
 # --- who am I acting for -------------------------------------------------------------
 
 def my_parties(conn: Connection, account_id: uuid.UUID) -> list[uuid.UUID]:
-    """My person party plus companies where my mandate is VERIFIED (company assets need verified authority)."""
+    """My person party plus companies I represent, claimed or verified (WP-0125: no admin review needed)."""
     me = _person_party_id(conn, account_id)
     if me is None:
         return []
     orgs = conn.execute(text("""SELECT organization_party_id FROM customer.representative_mandate
-                                WHERE person_party_id = :p AND status = 'VERIFIED'"""), {"p": me}).scalars().all()
+                                WHERE person_party_id = :p AND status IN ('CLAIMED', 'VERIFIED')"""),
+                        {"p": me}).scalars().all()
     return [me, *orgs]
 
 
@@ -92,11 +93,8 @@ def _require_holder(conn: Connection, c: Caller, holder: uuid.UUID) -> None:
     mandate = conn.execute(text("""SELECT status FROM customer.representative_mandate WHERE organization_party_id = :o
                                    AND person_party_id = :p AND status IN ('CLAIMED', 'VERIFIED')"""),
                            {"o": holder, "p": me}).scalar()
-    if mandate is None:
+    if mandate is None:                     # a claimed representative may register for the company (WP-0125)
         raise HTTPException(status_code=404, detail="party not found")
-    if mandate != "VERIFIED":
-        raise HTTPException(status_code=403, detail={"code": "COMPANY_REP_NOT_VERIFIED",
-                            "detail": "registering a company asset needs a verified representative"})
 
 
 def related_asset_ids(conn: Connection, account_id: uuid.UUID) -> list[uuid.UUID]:
