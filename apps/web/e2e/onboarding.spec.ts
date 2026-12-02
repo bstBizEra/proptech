@@ -71,7 +71,7 @@ test("a new owner follows the guide: register, verify the email, accept the term
     await expect(page.getByTestId(`consent-${doc}`)).toBeChecked();
   }
   await page.locator("#name_lo").fill("ທ້າວ ເຈົ້າຂອງໃໝ່ ທົດສອບ");
-  await page.locator("form button[type=submit]").click();
+  await page.getByRole("button", { name: "ບັນທຶກ", exact: true }).click();     // the header has a sign-out form too
   await expect(page.getByTestId("profile-message")).toHaveText("ບັນທຶກແລ້ວ");
   await page.getByTestId("profile-next").click();
 
