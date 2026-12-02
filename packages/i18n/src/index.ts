@@ -939,6 +939,10 @@ const en = {
   contactDeedPrefill: "I hold rights on land whose title deed is already registered on BizProp+. Deed number:",
   deedUploadFailed: "The asset is saved, but the deed image did not upload. Attach it again under Deed images.",
   scanPendingHint: "A file waiting for the security scan opens only for you. Others can open it once it passes.",
+  fromSiteFacts: "From your site facts; change it if it is wrong.",
+  editLocation: "Correct the location",
+  editLocationDeedHint: "The deed moves with it: its number is checked against the new place, and the deed's location goes back to unverified.",
+  errLocationLocked: "A reviewer verified this location; ask them to change it.",
 } as const;
 
 export type MessageKey = keyof typeof en;
@@ -1877,6 +1881,10 @@ const lo: Record<MessageKey, string> = {
   contactDeedPrefill: "ຂ້ອຍມີສິດໃນທີ່ດິນທີ່ໃບຕາດິນໄດ້ລົງທະບຽນໃນ BizProp+ ແລ້ວ. ເລກທີໃບຕາດິນ:",
   deedUploadFailed: "ບັນທຶກຊັບສິນແລ້ວ, ແຕ່ອັບໂຫຼດຮູບໃບຕາດິນບໍ່ສຳເລັດ. ກະລຸນາແນບອີກຄັ້ງໃນສ່ວນຮູບໃບຕາດິນ.",
   scanPendingHint: "ໄຟລ໌ທີ່ລໍຖ້າການກວດຄວາມປອດໄພ ເປີດໄດ້ສະເພາະທ່ານ. ຄົນອື່ນເປີດໄດ້ເມື່ອກວດຜ່ານແລ້ວ.",
+  fromSiteFacts: "ຈາກຂໍ້ມູນສະຖານທີ່ຂອງທ່ານ; ປ່ຽນໄດ້ ຖ້າບໍ່ຖືກຕ້ອງ.",
+  editLocation: "ແກ້ໄຂທີ່ຕັ້ງ",
+  editLocationDeedHint: "ໃບຕາດິນຈະຍ້າຍນຳ: ເລກທີໃບຕາດິນຈະຖືກກວດກັບທີ່ຕັ້ງໃໝ່, ແລະ ທີ່ຕັ້ງຂອງໃບຕາດິນຈະກັບເປັນຍັງບໍ່ໄດ້ກວດສອບ.",
+  errLocationLocked: "ຜູ້ກວດສອບໄດ້ຢືນຢັນທີ່ຕັ້ງນີ້ແລ້ວ; ກະລຸນາແຈ້ງເຂົາເຈົ້າເພື່ອແກ້ໄຂ.",
 };
 
 const catalogs: Record<Lang, Record<MessageKey, string>> = { en, lo };

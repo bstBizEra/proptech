@@ -180,12 +180,17 @@ test("an owner records site facts and leaves the unknown ones empty", async ({ p
   await facts.getByLabel("ໜ້າກວ້າງ (ມ)").fill("20.5");
   await facts.getByLabel("ນ້ຳປະປາ").selectOption({ label: "ບໍ່ມີ" });
   await facts.getByLabel("ການນຳໃຊ້ດິນ").selectOption({ label: "ທີ່ຢູ່ອາໄສ" });
+  await facts.locator("#sf-road_access").selectOption("UNPAVED");
   await page.getByTestId("save-site-facts").click();
   await expect(page.getByTestId("asset-message")).toHaveText("ບັນທຶກແລ້ວ");
   await expect(facts.getByTestId("sf-frontage")).toHaveText("20.5 m");
   await expect(facts.getByTestId("sf-utility_water")).toHaveText("ບໍ່ມີ");
   await expect(facts.getByTestId("sf-utility_electricity")).toHaveText("ບໍ່ຮູ້");
   await expect(facts.getByTestId("sf-land-use")).toHaveText("ທີ່ຢູ່ອາໄສ");
+  // WP-0128: the valuation asks again only what the facts do not answer; utilities need electricity known too.
+  await expect(page.locator("#crit-ROAD_ACCESS")).toHaveValue("UNPAVED");
+  await expect(page.getByTestId("crit-ROAD_ACCESS-from-facts")).toBeVisible();
+  await expect(page.locator("#crit-UTILITIES")).toHaveValue("");
 });
 
 test("an owner records the buildings on land with buildings and removes one", async ({ page }) => {

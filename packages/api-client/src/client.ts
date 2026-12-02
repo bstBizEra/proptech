@@ -117,7 +117,7 @@ export type ErrorKey =
   | "errTooMany" | "errInvalidCode" | "errAlreadyMember" | "errConflictOfInterest" | "errStale"
   | "invitationOnlyVerified" | "networkError" | "signInRequired"
   | "errUnsupportedFile" | "errFileTooLarge" | "errMalware" | "errNotScanned" | "errNotCitable" | "errStorage" | "errTimeout"
-  | "errTitleTaken" | "errInvalidLtd" | "errTitleLocked" | "errOwnershipNeedsDocument" | "errNoSuchTitle" | "errTitleArchived"
+  | "errTitleTaken" | "errInvalidLtd" | "errTitleLocked" | "errLocationLocked" | "errOwnershipNeedsDocument" | "errNoSuchTitle" | "errTitleArchived"
   | "errAlreadyLinked" | "errNotEligible" | "errMakerChecker" | "errPriceNeedsDocument" | "errListingNotRedacted"
   | "errProposalPending" | "errReviewNeedsDocument" | "errBuildingValueMismatch" | "errCaseClosed"
   | "errSelfGrant" | "errGrantOpen" | "errAccountNotReady"
@@ -147,6 +147,7 @@ export function errorKey(status: number | undefined, data: unknown): ErrorKey {
   if (code === "TITLE_ALREADY_REGISTERED") return "errTitleTaken";
   if (code === "INVALID_LTD") return "errInvalidLtd";
   if (code === "TITLE_LOCKED") return "errTitleLocked";
+  if (code === "LOCATION_LOCKED") return "errLocationLocked";
   if (code === "OWNERSHIP_NEEDS_DOCUMENTS") return "errOwnershipNeedsDocument";
   if (code === "NO_SUCH_TITLE") return "errNoSuchTitle";
   if (code === "TITLE_ARCHIVED") return "errTitleArchived";

@@ -1,6 +1,6 @@
 "use client";
 
-import { applyDeedSuggestions, submitKeys, type AssetDetail, type ConfirmedLocation, type DeedOcrResult } from "@proptech/api-client";
+import { submitKeys, type AssetDetail, type ConfirmedLocation } from "@proptech/api-client";
 import { t, type MessageKey } from "@proptech/i18n";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -9,7 +9,7 @@ import { useEffect, useRef, useState } from "react";
 import { bff, bffUpload, errorKey } from "@/components/bff";
 import { CONTACT_DEED_KEY, DEED_UPLOAD_FAILED_KEY, remember } from "@/components/handoff";
 import { DeedForm, deedReady, emptyDeed, toPayload } from "@/components/property/DeedForm";
-import { DeedScan } from "@/components/property/DeedScan";
+import { DeedScan, useScannedDeed } from "@/components/property/DeedScan";
 import { Field, inputClass, Notice } from "@/components/Field";
 import { LocationPicker } from "@/components/LocationPicker";
 import { emptySource, SourceFields, sourcePayload, sourceUrlValid } from "@/components/property/SourceFields";
@@ -33,23 +33,8 @@ export default function NewAssetPage() {
   const [source, setSource] = useState(emptySource);
   const [location, setLocation] = useState<ConfirmedLocation | null>(null);
   const [withDeed, setWithDeed] = useState(true);
-  const [deed, setDeed] = useState(emptyDeed);
   // WP-0051: the deed file read by Lao OCR; fields it filled stay marked until the person edits them.
-  const [deedFile, setDeedFile] = useState<File | null>(null);
-  const [suggested, setSuggested] = useState<Record<string, "HIGH" | "LOW">>({});
-  const applyScan = (scan: DeedOcrResult) => {
-    const { draft, filled } = applyDeedSuggestions(deed, scan);
-    setDeed(draft);
-    setSuggested(Object.fromEntries(filled.map((k) => [k, k.startsWith("people.") ? "HIGH" : scan.fields[k]?.confidence ?? "HIGH"])));
-  };
-  const editDeed = (next: typeof deed) => {
-    // A field the person changes is theirs now: drop its scan mark.
-    setSuggested((marks) => Object.fromEntries(Object.entries(marks).filter(([k]) => {
-      if (k.startsWith("people.")) { const i = Number(k.slice(7)); return next.people[i]?.name_lo === deed.people[i]?.name_lo; }
-      return next[k as keyof typeof next] === deed[k as keyof typeof deed];
-    })));
-    setDeed(next);
-  };
+  const { deed, editDeed, applyScan, deedFile, setDeedFile, suggested } = useScannedDeed(emptyDeed);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<MessageKey | null>(null);
   const keys = useRef(submitKeys()).current;   // WP-0100: trying again after an error cannot register the asset twice
