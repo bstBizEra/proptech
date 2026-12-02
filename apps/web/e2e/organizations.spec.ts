@@ -91,14 +91,20 @@ test("the same registration number in another format is refused as a duplicate",
   await expect(page.getByTestId("org-error")).toContainText("ເລກທີທະບຽນນີ້ໄດ້ລົງທະບຽນແລ້ວ");
 });
 
-test("an unverified user cannot register a company and cannot see someone else's", async ({ page }) => {
-  await signIn(page, "unverified.test");
-  await onboard(page, "ທ້າວ ຍັງບໍ່ຢືນຢັນ");
-  await page.goto("/organizations");
-  await page.getByLabel("ຊື່ທາງການ (ລາວ) *").fill("ບໍລິສັດ ທີ່ບໍ່ຄວນສ້າງໄດ້");
-  await page.getByLabel("ເລກທີທະບຽນວິສາຫະກິດ *").fill(`${REG}-X`);
-  await page.getByRole("button", { name: "ລົງທະບຽນບໍລິສັດ" }).click();
-  await expect(page.getByTestId("org-error")).toContainText("ກະລຸນາຢືນຢັນອີເມວ");
+test("an unverified user cannot reach company registration, and no one sees someone else's company", async ({ page, browser }) => {
+  // WP-0127: Keycloak holds an unverified account at its verify-email page, before the app (the API's own
+  // PENDING_VERIFICATION refusal stays covered by the API tests).
+  const held = await browser.newPage();
+  await held.goto("/auth/login?returnTo=%2Forganizations");
+  await held.locator("#username").fill("unverified.test");
+  await held.locator("#password").fill(PASSWORD!);
+  await held.locator("#kc-login").click();
+  await expect(held.getByText("unverified.test@example.invalid")).toBeVisible();
+  expect(held.url()).toMatch(/localhost:8080\/realms\/proptech/);
+  await held.close();
+
+  await signIn(page, "somchai.test");
+  await onboard(page, "ທ້າວ ສົມໃຈ ທົດສອບ");
 
   expect(orgUrl).not.toBe("");
   await page.goto(orgUrl);                                       // a real org id, not theirs

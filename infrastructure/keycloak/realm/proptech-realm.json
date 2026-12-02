@@ -9,7 +9,16 @@
   "duplicateEmailsAllowed": false,
   "resetPasswordAllowed": true,
   "rememberMe": false,
-  "verifyEmail": false,
+  "verifyEmail": true,
+  "smtpServer": {
+    "host": "${PROPTECH_SMTP_HOST:localhost}",
+    "port": "${PROPTECH_SMTP_PORT:1025}",
+    "from": "${PROPTECH_SMTP_FROM:no-reply@bizprop.invalid}",
+    "fromDisplayName": "BizProp+",
+    "ssl": "false",
+    "starttls": "${PROPTECH_SMTP_STARTTLS:false}",
+    "auth": "false"
+  },
   "bruteForceProtected": true,
   "permanentLockout": false,
   "failureFactor": 5,

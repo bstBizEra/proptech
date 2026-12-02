@@ -1,5 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
+import { actionLink, latestMail } from "./mailpit";
+
 // Runs only where a real IdP + API are wired (local dev stack, CI web-e2e job).
 const PASSWORD = process.env.PROPTECH_DEV_USER_PASSWORD;
 test.skip(!PASSWORD, "PROPTECH_DEV_USER_PASSWORD not set: no identity provider for this run");
@@ -47,12 +49,14 @@ test("verified user signs in via Keycloak (PKCE), sees ACTIVE account, changes l
   expect((await page.request.get("/bff/me")).status()).toBe(401);
 });
 
-test("unverified user is PENDING_VERIFICATION with guidance", async ({ page }) => {
+test("unverified user is held at Keycloak's verify-email page and a link is mailed", async ({ page, request }) => {
+  // WP-0127: the realm requires a verified email, so an unverified account never reaches the app.
+  // The link is not followed here: other specs rely on this account staying unverified.
   await page.goto("/account");
   await signIn(page, "unverified.test");
-  await page.waitForURL("http://localhost:3000/account");
-  await expect(page.getByTestId("account-status")).toHaveAttribute("data-status", "PENDING_VERIFICATION");
-  await expect(page.getByRole("status")).toContainText("ກະລຸນາຢືນຢັນອີເມວ");
+  await expect(page.getByText("unverified.test@example.invalid")).toBeVisible();
+  expect(page.url()).toMatch(/localhost:8080\/realms\/proptech/);
+  await expect.poll(async () => actionLink(await latestMail(request, "unverified.test@example.invalid")), { timeout: 30_000 }).not.toBe("");
 });
 
 test("open redirect is neutralised: external returnTo lands on the home page", async ({ page }) => {

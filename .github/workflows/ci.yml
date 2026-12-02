@@ -202,9 +202,13 @@ jobs:
         run: |
           mkdir -p /tmp/kc-import
           cp infrastructure/keycloak/realm/proptech-realm.json infrastructure/keycloak/dev/proptech-users-0.json /tmp/kc-import/
-          docker run -d --name keycloak -p 8080:8080 \
+          # Mailpit catches the verification mail Keycloak sends (realm verifyEmail, WP-0127); E2E reads it on :8025.
+          docker run -d --name mailpit -p 1025:1025 -p 8025:8025 \
+            docker.io/axllent/mailpit:v1.34.1@sha256:1c0beb8db617aa61841cfcbb166529a6c246f606059038e3b0bf08d609fbfb3d
+          docker run -d --name keycloak -p 8080:8080 --add-host=host.docker.internal:host-gateway \
             -e KC_BOOTSTRAP_ADMIN_USERNAME=admin -e KC_BOOTSTRAP_ADMIN_PASSWORD \
             -e PROPTECH_WEB_CLIENT_SECRET -e PROPTECH_DEV_USER_PASSWORD -e PROPTECH_WEB_ORIGIN \
+            -e PROPTECH_SMTP_HOST=host.docker.internal -e PROPTECH_SMTP_PORT=1025 \
             -v /tmp/kc-import:/opt/keycloak/data/import:ro \
             -v "$PWD/infrastructure/keycloak/themes/proptech:/opt/keycloak/themes/proptech:ro" \
             docker.io/keycloak/keycloak:26.8.1@sha256:a78d6b79572168cb25886b80a8b5b8d4ed4390743e3eecb810538683e209dd6b \
