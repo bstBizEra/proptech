@@ -51,6 +51,7 @@ CASES = {
     ("POST", "/api/v1/assets/{asset_id}/archive"): {"json": REASON, "headers": VERSION},
     ("POST", "/api/v1/assets/{asset_id}/restore"): {"json": REASON, "headers": VERSION},
     ("PUT", "/api/v1/assets/{asset_id}/site-facts"): {"json": {"frontage_m": "20"}, "headers": VERSION},
+    ("PUT", "/api/v1/assets/{asset_id}/location"): {"json": "ADDRESS", "headers": VERSION},
     ("PUT", "/api/v1/assets/{asset_id}/title"): {"json": "DEED", "headers": VERSION},
     ("GET", "/api/v1/assets/{asset_id}/buildings"): {"ids": {"asset_id": "building_asset_id"}},
     ("POST", "/api/v1/assets/{asset_id}/buildings"): {"json": {"building_type": "HOUSE"},

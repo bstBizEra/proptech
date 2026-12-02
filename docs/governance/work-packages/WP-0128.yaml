@@ -9,7 +9,7 @@ scope:
   - packages/api-client/src/assetForms.ts (criteriaFromSiteFacts) and assetForms.test.ts (new); client.ts and client.test.ts (LOCATION_LOCKED -> errLocationLocked); schema.d.ts (regenerated)
   - apps/web/components/property/ValuationPanel.tsx, AssetLocation.tsx, DeedScan.tsx (useScannedDeed, shared with the new-asset page)
   - apps/web/app/assets/[id]/page.tsx, apps/web/app/assets/new/page.tsx (uses the shared hook; no behaviour change)
-  - apps/api/src/proptech_api/asset/router.py (PUT /assets/{asset_id}/location), apps/api/tests/test_assets_db.py
+  - apps/api/src/proptech_api/asset/router.py (PUT /assets/{asset_id}/location), apps/api/tests/test_assets_db.py, apps/api/tests/test_record_access_matrix_db.py (one case)
   - contracts/openapi/openapi.json (regenerated), docs/security/permission-matrix.yaml (one row), docs/api/error-codes.md (regenerated)
   - apps/web/e2e/assets.spec.ts (prefill assertions)
   - packages/i18n/src/index.ts (4 new keys, en and lo), docs/l10n/lao-review (regenerated)
