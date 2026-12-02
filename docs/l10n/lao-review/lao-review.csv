@@ -1031,7 +1031,7 @@ app:startStep1,app,web /start,Create your account,ສ້າງບັນຊີຂ
 app:startStep1Body,app,web /start,"Sign in, or choose Register on the sign-in page. Use an email address you can open now.",ເຂົ້າສູ່ລະບົບ ຫຼື ເລືອກ ລົງທະບຽນ ໃນໜ້າເຂົ້າສູ່ລະບົບ. ໃຊ້ອີເມວທີ່ທ່ານເປີດໄດ້ດຽວນີ້.,,sign in,,,,
 app:startStep1Action,app,web /start,Sign in or register,ເຂົ້າສູ່ລະບົບ ຫຼື ລົງທະບຽນ,,sign in,,,,
 app:startStep2,app,web /start,Verify your email,ຢືນຢັນອີເມວຂອງທ່ານ,,verify,,,,
-app:startStep2Body,app,web /start,We email you a link. Open it to confirm the address; registering property needs a verified contact.,ພວກເຮົາສົ່ງລິ້ງໄປທາງອີເມວ. ເປີດລິ້ງເພື່ອຢືນຢັນທີ່ຢູ່; ການລົງທະບຽນຊັບສິນ ຕ້ອງມີຂໍ້ມູນຕິດຕໍ່ທີ່ຢືນຢັນແລ້ວ.,,verified,,,,
+app:startStep2Body,app,web /start,We email you a link. Open it to confirm the address and choose your password; registering property needs a verified contact.,ພວກເຮົາສົ່ງລິ້ງໄປທາງອີເມວ. ເປີດລິ້ງເພື່ອຢືນຢັນທີ່ຢູ່ ແລະ ຕັ້ງລະຫັດຜ່ານ; ການລົງທະບຽນຊັບສິນ ຕ້ອງມີຂໍ້ມູນຕິດຕໍ່ທີ່ຢືນຢັນແລ້ວ.,,password; verified,,,,
 app:startStep3,app,web /start,Accept the terms and add your name,ຍອມຮັບເງື່ອນໄຂ ແລະ ໃສ່ຊື່ຂອງທ່ານ,,terms,,,,
 app:startStep3Body,app,web /start,"Accept the terms and the privacy notice, then save your name as it appears on your ID.","ຍອມຮັບເງື່ອນໄຂ ແລະ ນະໂຍບາຍຄວາມເປັນສ່ວນຕົວ, ຈາກນັ້ນບັນທຶກຊື່ຂອງທ່ານ ຕາມບັດປະຈຳຕົວ.",,privacy; terms,,,,
 app:startStep3Action,app,web /start,Open my profile,ເປີດຂໍ້ມູນສ່ວນຕົວ,,profile,,,,

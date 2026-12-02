@@ -83,9 +83,9 @@ Number of rows whose English contains the term. Filter the `terms` column to rev
 | verified | 29 |
 | company | 27 |
 | location | 26 |
+| password | 26 |
 | price | 26 |
 | village | 26 |
-| password | 25 |
 | account | 19 |
 | evidence | 18 |
 | district | 17 |

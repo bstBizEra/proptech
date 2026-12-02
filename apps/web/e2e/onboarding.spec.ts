@@ -29,8 +29,8 @@ test("a new owner follows the guide: register, verify the email, accept the term
     const field = page.locator(`#${id}`);
     if (await field.count()) await field.fill("E2E");
   }
-  await page.locator("#password").fill(PASSWORD!);
-  await page.locator("#password-confirm").fill(PASSWORD!);
+  // With email verification on, Keycloak asks for the password only after the link is followed (26.8
+  // RegistrationPassword), so nobody can claim an address they cannot read.
   await page.locator('#kc-register-form [type="submit"]').click();
 
   // Step 2: the realm requires a verified email, so Keycloak holds the new account and mails a link.
@@ -38,6 +38,15 @@ test("a new owner follows the guide: register, verify the email, accept the term
   let link = "";
   await expect.poll(async () => (link = actionLink(await latestMail(request, email))), { timeout: 30_000 }).not.toBe("");
   await page.goto(link);
+  // Opened outside the sign-up session, Keycloak first asks to confirm the link ("proceed").
+  const proceed = page.locator('a[href*="action-token"], a[href*="login-actions"]').filter({ hasNotText: /^$/ });
+  const newPassword = page.locator("#password-new");
+  await expect(newPassword.or(proceed).first()).toBeVisible();
+  if (!(await newPassword.isVisible())) await proceed.first().click();
+  await newPassword.fill(PASSWORD!);                                   // the password is chosen here
+  await page.locator("#password-confirm").fill(PASSWORD!);
+  await page.locator('#kc-passwd-update-form [type="submit"]').click();
+  await expect(page.locator("#kc-passwd-update-form")).toHaveCount(0);
 
   // Back in the app, signed in (or one sign-in away when Keycloak ends the flow on its own page).
   await page.goto("/start");
