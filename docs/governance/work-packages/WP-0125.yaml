@@ -1,0 +1,60 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0125
+stage: 8
+objective: Remove the admin review gates from what customers do after adding a property or editing their profile or company, and hide the review desks in the web app, labelling unreviewed data as self-declared.
+outcome: A customer gets an indicative valuation on a claimed relationship and an unrejected deed, with UNVERIFIED_OWNERSHIP and UNVERIFIED_DEED listed as limitations; a claimed company representative registers and sees company assets and manages invitations; the staff sidebar shows only the asset register and platform settings and /admin opens the register; customer status labels read "self-declared, not verified".
+problem: 'Operator instruction 2026-12-03: "To add a property, admin do not need to review the data. To update profile or user data, admin do not need to review the data. Skip review function. Focus on Web App." A read-only map found that profile and organization edits already need no review, and that review gated: valuation (verified relationship and three verified deed domains), company assets and invitations (verified mandate), and the link-request path for an already-registered deed (admin approval).'
+scope:
+  in:
+  - apps/api/src/proptech_api/valuation/router.py (eligibility, snapshot, limitations)
+  - apps/api/src/proptech_api/asset/router.py (my_parties, _require_holder), apps/api/src/proptech_api/company/invitations.py
+  - apps/web/components/staff/StaffShell.tsx, apps/web/app/admin/page.tsx, apps/web/app/assets/new/page.tsx, apps/web/app/assets/page.tsx
+  - apps/web/app/organizations/[id]/page.tsx, apps/web/components/company/InvitationsPanel.tsx, apps/web/components/property/useHolders.ts
+  - packages/i18n/src/index.ts, packages/api-client/src/client.ts and client.test.ts, docs/api/error-codes.md and docs/l10n/lao-review (regenerated)
+  - apps/api/tests (valuation, assets, invitations), apps/web/e2e (staff-shell, valuation, admin-invitations, asset-requests, assets, organizations, admin-assets, reference-data)
+  - docs/prd/prd.md (extend-only change note), docs/security/permission-matrix.yaml (two gate notes), docs/governance/work-packages/WP-0125.yaml
+  out:
+  - Database CHECK rules and the review endpoints (unchanged; review can return without a migration)
+  - Auto-marking customer data VERIFIED (rejected by the operator)
+  - Allowing duplicate deed numbers (the operator kept the refusal)
+  - 'The mobile app (operator: focus on the web app); it reads the same API and keeps working'
+requirements:
+- FR-VAL-01
+- FR-PRO-02
+- NFR-I18-01
+risks:
+- 'RISK: AB-01 / threat D-5 (false ownership claim) is disclosed on the valuation instead of blocked before it; accepted by the operator and recorded in docs/prd/prd.md section 8'
+- 'RISK: a false company representative can act for the company until an admin revokes the mandate (the revoke endpoint stays)'
+- 'RISK: the review desks remain reachable by URL for staff; open link requests still need that hidden desk'
+- 'RISK: database tests and Web E2E cannot run on this machine (no Docker, no local Keycloak); CI runs them'
+authority:
+  risk_class: R2
+  grant: 'Operator instruction in session 2026-12-03 ("Skip review function. Focus on Web App.") and the operator''s three answers to the follow-up questions in the same session.'
+  protected_surfaces_touched:
+  - docs/prd/prd.md (extend-only change note)
+  - docs/security/permission-matrix.yaml (gate descriptions)
+roles:
+  proposer: Operator (product decision)
+  implementer: Implementation Agent (this runtime)
+  reviewer: Operator, through the pull request
+  verifier: CI on the pushed revision (API and database tests, Clients, Web E2E)
+  conflict_analysis: The implementer ran typecheck, unit tests and the catalog builds locally but cannot approve; CI and the operator verify and merge.
+dependencies: []
+budget:
+  timebox: one round
+  retry_limit: 2
+  circuit_breaker: If a database or E2E test fails twice for a reason outside this scope, stop and report
+acceptance_criteria:
+- An unreviewed asset is valued (201) with UNVERIFIED_OWNERSHIP and UNVERIFIED_DEED in its limitations; a reviewed one carries neither; a REJECTED required deed field blocks with DEED_<domain>_REJECTED
+- A claimed representative registers a company asset, sees company assets and creates invitations; a revoked one loses access
+- The staff sidebar has two links, /admin opens /admin/register, and the new-asset page offers no link request
+- API, database and Web E2E suites pass on CI; web and package typecheck and unit tests pass locally
+evidence_obligations:
+- Local tsc, vitest and the regenerated error catalog and Lao review
+- CI run ids on the pushed revision
+rollback: git revert of the WP-0125 commit (no data or schema change)
+completion_conditions:
+- The pull request is merged by the operator with CI green
+invalidation_conditions:
+- The operator reverses the no-review decision before merge
+status: IN_PROGRESS

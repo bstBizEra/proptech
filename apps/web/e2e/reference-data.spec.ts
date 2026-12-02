@@ -140,7 +140,7 @@ test("customers see the verified Lao name in the location picker", async ({ page
 });
 
 test("a customer has no reference-data administration", async ({ page }) => {
-  await signIn(page, "noy.test", "/admin");
+  await signIn(page, "noy.test", "/admin/register");
   await expect(page.getByTestId("admin-only")).toBeVisible();
   await expect(page.getByTestId("reference-data")).toHaveCount(0);
   expect(await page.evaluate(async () => (await fetch("/bff/admin/reference/provinces/00000000-0000-0000-0000-000000000000")).status))

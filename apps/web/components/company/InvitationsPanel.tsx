@@ -13,7 +13,7 @@ import { INVITE_EXPIRY_HOURS, INVITE_ROLES, type Invitation, type InvitationCrea
  * Representative invitations (FR-PRO-02). Visible to members; only a VERIFIED representative
  * can create or cancel codes. The code is shown once and never stored in the browser.
  */
-export function InvitationsPanel({ orgId, canManage, lang }: { orgId: string; canManage: boolean; lang: Lang }) {
+export function InvitationsPanel({ orgId, lang }: { orgId: string; lang: Lang }) {
   const m = (k: MessageKey) => t(lang, k);
   const [items, setItems] = useState<Invitation[]>([]);
   const [role, setRole] = useState<string>("DELEGATE");
@@ -56,25 +56,21 @@ export function InvitationsPanel({ orgId, canManage, lang }: { orgId: string; ca
     <section aria-labelledby="inv-h" className="flex flex-col gap-3 rounded-lg border border-[var(--pt-line)] bg-[var(--pt-surface)] p-4">
       <h2 id="inv-h" className="font-semibold">{m("invitations")}</h2>
       <p className="text-sm text-[var(--pt-muted)]">{m("invitationsHint")}</p>
-      {!canManage && <p className="text-sm" data-testid="invite-locked">{m("invitationOnlyVerified")}</p>}
-
-      {canManage && (
-        <form className="flex flex-wrap items-end gap-3" onSubmit={(e) => { e.preventDefault(); void create(); }}>
-          <Field id="inv-role" label={m("inviteRole")}>
-            <select id="inv-role" className={inputClass} value={role} onChange={(e) => setRole(e.target.value)}>
-              {INVITE_ROLES.map((r) => <option key={r} value={r}>{m(`role_${r}` as MessageKey)}</option>)}
-            </select>
-          </Field>
-          <Field id="inv-expiry" label={m("inviteExpiry")}>
-            <select id="inv-expiry" className={inputClass} value={hours} onChange={(e) => setHours(Number(e.target.value))}>
-              {INVITE_EXPIRY_HOURS.map((h) => <option key={h} value={h}>{m(`expiry_${h}` as MessageKey)}</option>)}
-            </select>
-          </Field>
-          <button type="submit" className="rounded-md bg-[var(--pt-brand)] px-3 py-2 font-semibold text-[var(--pt-brand-ink)]">
-            {m("createInvitation")}
-          </button>
-        </form>
-      )}
+      <form className="flex flex-wrap items-end gap-3" onSubmit={(e) => { e.preventDefault(); void create(); }}>
+        <Field id="inv-role" label={m("inviteRole")}>
+          <select id="inv-role" className={inputClass} value={role} onChange={(e) => setRole(e.target.value)}>
+            {INVITE_ROLES.map((r) => <option key={r} value={r}>{m(`role_${r}` as MessageKey)}</option>)}
+          </select>
+        </Field>
+        <Field id="inv-expiry" label={m("inviteExpiry")}>
+          <select id="inv-expiry" className={inputClass} value={hours} onChange={(e) => setHours(Number(e.target.value))}>
+            {INVITE_EXPIRY_HOURS.map((h) => <option key={h} value={h}>{m(`expiry_${h}` as MessageKey)}</option>)}
+          </select>
+        </Field>
+        <button type="submit" className="rounded-md bg-[var(--pt-brand)] px-3 py-2 font-semibold text-[var(--pt-brand-ink)]">
+          {m("createInvitation")}
+        </button>
+      </form>
 
       {created && (
         <div className="flex flex-col gap-2 rounded-md border border-[var(--pt-brand)] bg-[var(--pt-warn-bg)] p-3" role="status">
@@ -100,7 +96,7 @@ export function InvitationsPanel({ orgId, canManage, lang }: { orgId: string; ca
                 <strong>{m(`inv_${status(i)}` as MessageKey)}</strong> · {m("expires")} {when(i.expires_at, lang)}
                 <span className="text-[var(--pt-muted)]"> · {m("invitedBy")} {i.invited_by_name_lo}</span>
               </span>
-              {canManage && status(i) === "PENDING" && (
+              {status(i) === "PENDING" && (
                 <button type="button" onClick={() => void revoke(i.id)} className="rounded-md border border-[var(--pt-line)] px-2 py-1">
                   {m("revokeInvitation")}
                 </button>

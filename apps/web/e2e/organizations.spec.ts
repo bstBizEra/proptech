@@ -55,7 +55,7 @@ test("owner onboards, registers a company, sets its registered address", async (
   await expect(page.getByTestId("org-name")).toHaveText("ບໍລິສັດ ທົດສອບ ອີທູອີ ຈຳກັດ");
   await expect(page.getByTestId("org-tin")).toHaveText("123456789012");          // normalised by the API
   await expect(page.getByTestId("org-level")).toHaveText("ພື້ນຖານ (ຍັງບໍ່ໄດ້ກວດສອບ)");
-  await expect(page.getByTestId("org-mandate")).toContainText("ແຈ້ງແລ້ວ — ລໍຖ້າການກວດສອບ");
+  await expect(page.getByTestId("org-mandate")).toContainText("ແຈ້ງດ້ວຍຕົນເອງ — ຍັງບໍ່ໄດ້ກວດສອບ");
   await expect(page.getByTestId("reps")).toContainText("ນາງ ນ້ອຍ ທົດສອບ (ທ່ານ)");
 
   // Registered address through the shared location picker (district without village data).

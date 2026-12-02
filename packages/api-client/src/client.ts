@@ -172,8 +172,6 @@ export function errorKey(status: number | undefined, data: unknown): ErrorKey {
   // WP-0070 (gap G5): each refusal gets its own message instead of a neighbour's or "network error".
   if (code === "ASSET_NOT_ARCHIVED") return "errNotArchived";
   if (code === "ACCOUNT_SUSPENDED") return "errAccountSuspended";
-  if (code === "COMPANY_REP_NOT_VERIFIED") return "errCompanyRepNotVerified";
-  if (code === "INVITE_NEEDS_VERIFIED_REP") return "invitationOnlyVerified";
   if (code === "RELATED_TO_ASSET") return "errRelatedToAsset";
   if (code === "VALUATION_SUPERSEDED") return "errValuationSuperseded";
   if (code === "CONSENT_VERSION_OUTDATED") return "errConsentOutdated";

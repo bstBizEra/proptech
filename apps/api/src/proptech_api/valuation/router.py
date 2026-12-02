@@ -1,9 +1,10 @@
-"""Indicative valuation of verified assets (WP-0021; VS-2: FR-VAL-01..05/07/08/10, AB-03, AB-07).
+"""Indicative valuation of assets (WP-0021; VS-2: FR-VAL-01..05/07/08/10, AB-03, AB-07).
 
-Who may ask: a party of mine (me, or a company where my mandate is VERIFIED) whose relationship
-to the asset is VERIFIED, on a deed whose identity, location and parcel registry (area) a
-reviewer has verified. Anything less is refused with the list of what is missing — a value is
-never computed on unverified facts.
+Who may ask: a party of mine (me, or a company I represent) whose relationship to the asset is
+claimed or verified, on a deed that has not been rejected. No admin review is needed (WP-0125,
+operator decision 2026-12-03): what the owner entered is used as entered, and every result says
+so (limitations UNVERIFIED_OWNERSHIP and UNVERIFIED_DEED). A deed field a reviewer rejected still
+blocks, with the list of what is missing.
 
 What is stored: one immutable evaluation per request — the frozen asset snapshot, the six
 self-declared criteria plus the POI level derived from reference data, the zone dataset used,
@@ -142,9 +143,9 @@ def _eligibility(conn: Connection, c: Caller, asset_id: uuid.UUID) -> tuple[list
     if title_id is None:
         deed_missing.append("NO_DEED")
     else:
-        verified = set(conn.execute(text("""SELECT domain FROM registry.title_field_verification
-                                            WHERE title_id = :t AND status = 'VERIFIED'"""), {"t": title_id}).scalars())
-        deed_missing += [f"DEED_{d}_NOT_VERIFIED" for d in REQUIRED_DOMAINS if d not in verified]
+        rejected = set(conn.execute(text("""SELECT domain FROM registry.title_field_verification
+                                            WHERE title_id = :t AND status = 'REJECTED'"""), {"t": title_id}).scalars())
+        deed_missing += [f"DEED_{d}_REJECTED" for d in REQUIRED_DOMAINS if d in rejected]
     rows = conn.execute(text("""
         SELECT r.party_id, COALESCE(pe.name_lo, o.legal_name_lo) AS party_name_lo, r.role, r.status
         FROM asset.party_relationship r
@@ -154,7 +155,7 @@ def _eligibility(conn: Connection, c: Caller, asset_id: uuid.UUID) -> tuple[list
     """), {"a": asset_id, "p": my_parties(conn, c.account.id)}).all()
     eligible, blocked = [], []
     for r in rows:
-        missing = ([] if r.status == "VERIFIED" else ["RELATIONSHIP_NOT_VERIFIED"]) + deed_missing
+        missing = deed_missing                    # a claimed relationship is enough (WP-0125)
         item = PartyEligibility(party_id=r.party_id, party_name_lo=r.party_name_lo, role=r.role, missing=missing)
         (blocked if missing else eligible).append(item)
     return eligible, blocked
@@ -187,8 +188,9 @@ def _snapshot(conn: Connection, asset_id: uuid.UUID, party_id: uuid.UUID) -> dic
     """), {"a": asset_id}).one()
     domains = dict(conn.execute(text("SELECT domain, status FROM registry.title_field_verification WHERE title_id = :t"),
                                 {"t": x.title_id}).all())
-    role = conn.execute(text("""SELECT role FROM asset.party_relationship WHERE asset_id = :a AND party_id = :p
-                                AND status = 'VERIFIED' ORDER BY created_at LIMIT 1"""), {"a": asset_id, "p": party_id}).scalar()
+    rel = conn.execute(text("""SELECT role, status FROM asset.party_relationship WHERE asset_id = :a AND party_id = :p
+                               AND status IN ('CLAIMED', 'VERIFIED') ORDER BY status = 'VERIFIED' DESC, created_at LIMIT 1"""),
+                       {"a": asset_id, "p": party_id}).one()
     return {
         "asset": {"id": str(x.id), "code": x.asset_code, "type": x.asset_type, "province_id": str(x.province_id),
                   "district_id": str(x.district_id), "village_id": str(x.village_id) if x.village_id else None,
@@ -197,7 +199,7 @@ def _snapshot(conn: Connection, asset_id: uuid.UUID, party_id: uuid.UUID) -> dic
         "deed": {"title_id": str(x.title_id), "ltd_number": x.ltd_number, "deed_area_sqm": str(x.deed_area_sqm),
                  "survey_area_sqm": str(x.survey_area_sqm) if x.survey_area_sqm is not None else None,
                  "plot_no": x.plot_no, "verification": {d: domains.get(d, "UNVERIFIED") for d in REQUIRED_DOMAINS}},
-        "requesting_party": {"id": str(party_id), "role": role},
+        "requesting_party": {"id": str(party_id), "role": rel.role, "relationship_status": rel.status},
     }
 
 
@@ -257,7 +259,7 @@ def request_valuation(asset_id: uuid.UUID, body: EvaluationIn, response: Respons
         if body.party_id not in {p.party_id for p in eligible}:
             missing = next((p.missing for p in blocked if p.party_id == body.party_id), ["NOT_A_VERIFIED_PARTY"])
             raise HTTPException(status_code=409, detail={"code": NOT_ELIGIBLE, "missing": missing,
-                                "detail": "a valuation needs a verified relationship and a verified deed"})
+                                "detail": "a valuation needs your relationship to the asset and a deed that was not rejected"})
         recent = conn.execute(text("""SELECT count(*) FROM audit.audit_event WHERE actor_account_id = :a
                                       AND action = 'VALUATION_REQUESTED' AND occurred_at > now() - interval '1 day'"""),
                               {"a": c.account.id}).scalar()
@@ -268,6 +270,10 @@ def request_valuation(asset_id: uuid.UUID, body: EvaluationIn, response: Respons
         as_of = datetime.now(timezone.utc)
         calculated_at = as_of.isoformat(timespec="seconds")
         limitations = ["SELF_DECLARED_CRITERIA", "NO_SITE_INSPECTION", "PROPOSED_METHOD_PARAMETERS", "LAND_ONLY"]
+        if snap["requesting_party"]["relationship_status"] != "VERIFIED":
+            limitations.append("UNVERIFIED_OWNERSHIP")
+        if any(v != "VERIFIED" for v in snap["deed"]["verification"].values()):
+            limitations.append("UNVERIFIED_DEED")
         selections = dict(body.criteria)
         point = snap["asset"]["point"]
         if point:
