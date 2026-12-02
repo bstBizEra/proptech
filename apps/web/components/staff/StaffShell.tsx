@@ -21,13 +21,15 @@ export function StaffShell({ children }: { children: ReactNode }) {
   const { me } = useMe();
   const pathname = usePathname() || "/";
   const links = [...(isPlatformAdmin(me) ? ADMIN : []), ...(isValuationOfficer(me) ? VALUER : [])];
-  if (links.length === 0) return <>{children}</>;
+  const shell = links.length > 0;
   // A desk root is current only on itself; deeper links also own their sub-pages (a valuation case sits under cases).
   const current = (href: string) => pathname === href || (href !== "/admin" && href !== "/valuer" && pathname.startsWith(`${href}/`))
     || (href === "/valuer" && pathname.startsWith("/valuer/cases/"));
+  // The page keeps one place in the tree whether or not the sidebar shows (WP-0123): wrapping it only once /bff/me
+  // answered remounted it, so it fetched twice and lost its state.
   return (
-    <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 pt-4 md:grid md:grid-cols-[13rem_minmax(0,1fr)] md:gap-6">
-      <nav aria-label={t(lang, "staffNav")} className="md:sticky md:top-4 md:self-start" data-testid="staff-nav">
+    <div className={shell ? "mx-auto flex max-w-6xl flex-col gap-2 px-4 pt-4 md:grid md:grid-cols-[13rem_minmax(0,1fr)] md:gap-6" : undefined}>
+      {shell && <nav aria-label={t(lang, "staffNav")} className="md:sticky md:top-4 md:self-start" data-testid="staff-nav">
         <ul className="flex flex-wrap gap-1 border-b border-[var(--pt-line)] pb-2 md:flex-col md:border-b-0 md:border-e md:pe-3">
           {links.map(([href, key]) => {
             const on = current(href);
@@ -43,8 +45,8 @@ export function StaffShell({ children }: { children: ReactNode }) {
             );
           })}
         </ul>
-      </nav>
-      <div className="min-w-0 [&>main]:max-w-none [&>main]:px-0 [&>main]:pt-2">{children}</div>
+      </nav>}
+      <div className={shell ? "min-w-0 [&>main]:max-w-none [&>main]:px-0 [&>main]:pt-2" : undefined}>{children}</div>
     </div>
   );
 }
