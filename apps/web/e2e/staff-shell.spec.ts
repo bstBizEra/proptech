@@ -34,10 +34,11 @@ test("a platform admin sees what is waiting and moves between desks from the sid
 });
 
 test("a desk page loads once when the sidebar appears after it (WP-0123)", async ({ page }) => {
-  // The page's own access check answers first and the sidebar's /bff/me later; the page must not remount and fetch again.
+  // /bff/me is asked by the site header, then the page's access check, then the sidebar (effects run in tree order,
+  // children first). Let the first two answer and hold the sidebar's: the page must not remount and fetch again.
   let me = 0;
   await page.route(/\/bff\/me$/, async (route) => {
-    if (me++ > 0) await new Promise((done) => setTimeout(done, 1500));
+    if (me++ > 1) await new Promise((done) => setTimeout(done, 1500));
     return route.continue();
   });
   const loads: string[] = [];
