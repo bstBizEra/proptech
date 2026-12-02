@@ -2,3 +2,8 @@ packages:
   - apps/web
   - apps/mobile
   - packages/*
+
+# WP-0124: CVE-2026-140009 (ws memory exhaustion via unbounded pongs); both lines are transitive only.
+overrides:
+  "ws@>=7 <8": 7.5.14
+  "ws@>=8 <9": ^8.23.1
