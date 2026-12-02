@@ -1,0 +1,49 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0123
+stage: 8
+objective: Stop every staff desk page remounting when the staff sidebar appears, which fetched each page twice, discarded its state, and made two Web E2E tests fail intermittently on main.
+outcome: StaffShell keeps its page at one place in the React tree whether or not the sidebar shows, so a desk page mounts once and loads its data once; an E2E test that makes the sidebar answer after the page proves the claims queue is fetched exactly once.
+problem: 'Main CI on aa8e100 (run 46742755076) failed load-errors.spec.ts:29 (claims-load-error not found), and on ad58943 (run 46731810098, attempt 1) admin-assets.spec.ts:62 (claim row not rendered). Neither run had a BFF request over 2000 ms or a slow API request. Root cause: StaffShell (WP-0118) returned its children bare while its own /bff/me loaded and wrapped them in the sidebar layout once it answered, so React unmounted and remounted the page. When the page''s AdminGate /bff/me answered first, the page fetched, was remounted, and fetched again: the test''s one injected 504 landed on the discarded first mount, and a reviewer''s open panel or notice was lost. The race depends on which of the two /bff/me calls answers first, hence intermittent.'
+scope:
+  in:
+  - apps/web/components/staff/StaffShell.tsx
+  - apps/web/e2e/staff-shell.spec.ts (one regression test)
+  - docs/governance/work-packages/WP-0123.yaml
+  out:
+  - Merging the two /bff/me calls into one shared request (a wider change to useMe; not needed for the fix)
+  - Raising E2E timeouts (would hide the remount, not fix it)
+requirements:
+- NFR-ACC-01
+risks:
+- 'RISK: for a signed-in non-staff user the page now sits inside two unstyled div elements instead of none; block layout is unchanged'
+- 'RISK: the regression test cannot run on this machine (no local Keycloak or API); it is proven on CI, first without the fix (expected to fail) and then with it'
+authority:
+  risk_class: R1
+  grant: 'Operator instruction in session 2026-12-02 (next steps): fix the admin-assets.spec.ts:62 flake under the next free Work Package; operator instruction 2026-12-03: "Continue the session".'
+  protected_surfaces_touched: []
+roles:
+  proposer: Implementation Agent (this runtime), from main CI evidence
+  implementer: Implementation Agent (this runtime)
+  reviewer: Operator, through the pull request
+  verifier: CI on the pushed revision (Web E2E against real Keycloak, BFF, API and PostGIS)
+  conflict_analysis: The implementer ran tsc and vitest locally but cannot approve; CI proves the test fails without the fix and passes with it, and the operator merges.
+dependencies:
+- ref: 'WP-0118 (staff workspace, merged): introduced StaffShell'
+  status: MET
+budget:
+  timebox: one round
+  retry_limit: 2
+  circuit_breaker: If the regression test does not fail on CI without the fix, stop and report rather than ship an unproven test
+acceptance_criteria:
+- On CI, the new staff-shell regression test fails on the test-only commit (claims queue fetched twice) and passes with the StaffShell change
+- load-errors.spec.ts:29 and admin-assets.spec.ts:62 pass on the pushed revision
+- Web typecheck and unit tests pass locally; CI green on the pushed revision
+evidence_obligations:
+- Local tsc and vitest output
+- CI run ids for the test-only commit (expected failure) and the fixed head (pass)
+rollback: git revert of the WP-0123 commits
+completion_conditions:
+- The pull request is merged by the operator with CI green
+invalidation_conditions:
+- The test-only commit passes on CI (the race was not reproduced), or the operator rejects the change
+status: IN_PROGRESS

@@ -33,6 +33,22 @@ test("a platform admin sees what is waiting and moves between desks from the sid
   await expect(page.getByTestId("reference-data")).toBeAttached();
 });
 
+test("a desk page loads once when the sidebar appears after it (WP-0123)", async ({ page }) => {
+  // The page's own access check answers first and the sidebar's /bff/me later; the page must not remount and fetch again.
+  let me = 0;
+  await page.route(/\/bff\/me$/, async (route) => {
+    if (me++ > 0) await new Promise((done) => setTimeout(done, 1500));
+    return route.continue();
+  });
+  const loads: string[] = [];
+  page.on("request", (r) => { if (/\/bff\/admin\/asset-claims\?status=CLAIMED$/.test(r.url())) loads.push(r.url()); });
+  await signIn(page, "admin.test", "/admin/assets");
+  await expect(page.getByTestId("staff-nav")).toBeVisible();
+  await expect(page.getByTestId("queue-asset-claims")).toBeAttached();
+  await page.waitForLoadState("networkidle");
+  expect(loads).toHaveLength(1);
+});
+
 test("the asset register filters in the URL and opens an audited record", async ({ page }) => {
   await signIn(page, "admin.test", "/admin/register");               // WP-0122
   await expect(page.getByTestId("register").or(page.getByTestId("register-empty"))).toBeVisible();
