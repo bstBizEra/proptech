@@ -1,6 +1,6 @@
 "use client";
 
-import { submitKeys, type EvaluationSummary, type ValuationEligibility } from "@proptech/api-client";
+import { criteriaFromSiteFacts, submitKeys, type EvaluationSummary, type SiteFacts, type ValuationEligibility } from "@proptech/api-client";
 import { t, type Lang, type MessageKey } from "@proptech/i18n";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -16,13 +16,15 @@ import { money } from "@/components/property/money";
  * calculated, the six site questions, and the history of earlier valuations (never overwritten).
  */
 /** `readOnly`: history only, no new request (WP-0062: an archived asset is not valued). */
-export function ValuationPanel({ assetId, lang, readOnly }: { assetId: string; lang: Lang; readOnly?: boolean }) {
+export function ValuationPanel({ assetId, lang, readOnly, siteFacts }: { assetId: string; lang: Lang; readOnly?: boolean; siteFacts?: SiteFacts }) {
   const m = (k: MessageKey) => t(lang, k);
   const router = useRouter();
   const [elig, setElig] = useState<ValuationEligibility | null>(null);
   const [history, setHistory] = useState<EvaluationSummary[]>([]);
   const [party, setParty] = useState("");
-  const [answers, setAnswers] = useState<Record<string, string>>({});
+  // WP-0128: answers already given as site facts start filled in, marked, and stay editable.
+  const [fromFacts] = useState(() => criteriaFromSiteFacts(siteFacts));
+  const [answers, setAnswers] = useState<Record<string, string>>(fromFacts);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<MessageKey | null>(null);
   const [failed, setFailed] = useState<ErrorKey | null>(null);
@@ -93,6 +95,9 @@ export function ValuationPanel({ assetId, lang, readOnly }: { assetId: string; l
                   <option value="">—</option>
                   {elig.criteria[c]!.map((l) => <option key={l} value={l}>{m(`lvl_${c}_${l}` as MessageKey)}</option>)}
                 </select>
+                {answers[c] && answers[c] === fromFacts[c] && (
+                  <span className="text-xs text-[var(--pt-muted)]" data-testid={`crit-${c}-from-facts`}>{m("fromSiteFacts")}</span>
+                )}
               </Field>
             ))}
           </div>

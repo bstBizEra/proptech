@@ -1,0 +1,62 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0128
+stage: 8
+objective: Stop asking owners for facts they already gave - prefill the valuation questions from site facts, offer deed OCR when a deed is added after registration, and let the owner correct the asset's location with an audit record.
+outcome: 'The valuation panel starts with road access and utilities filled from site facts, each marked and editable; the add/correct-deed form on the asset page reads a deed photo or PDF with the same Lao OCR as registration and attaches the file on save; PUT /api/v1/assets/{id}/location corrects the place (If-Match, audited as ASSET_LOCATION_UPDATED), moves the deed parcel with it, re-checks the deed number against the new place and resets the deed''s LOCATION to unverified; it is refused with LOCATION_LOCKED once a reviewer verified the deed''s LOCATION or TITLE_IDENTITY.'
+problem: 'The experience map of 2026-12-03 (https://claude.ai/artifact/XMwGPvamTH7oGcqwayRoBS, fix D, "typing the same facts twice") proved from code: ValuationPanel starts with empty answers (apps/web/components/property/ValuationPanel.tsx:25) although ROAD_ACCESS uses the same five values as site_facts.road_access (asset/schemas.py:126); the asset page deed form has no OCR (apps/web/app/assets/[id]/page.tsx:156) while registration has it; no endpoint changes a location after registration (AssetUpdate allows type, nickname and source only) and the asset page location panel is read-only.'
+scope:
+  in:
+  - packages/api-client/src/assetForms.ts (criteriaFromSiteFacts) and assetForms.test.ts (new); client.ts and client.test.ts (LOCATION_LOCKED -> errLocationLocked); schema.d.ts (regenerated)
+  - apps/web/components/property/ValuationPanel.tsx, AssetLocation.tsx, DeedScan.tsx (useScannedDeed, shared with the new-asset page)
+  - apps/web/app/assets/[id]/page.tsx, apps/web/app/assets/new/page.tsx (uses the shared hook; no behaviour change)
+  - apps/api/src/proptech_api/asset/router.py (PUT /assets/{asset_id}/location), apps/api/tests/test_assets_db.py, apps/api/tests/test_record_access_matrix_db.py (one case)
+  - contracts/openapi/openapi.json (regenerated), docs/security/permission-matrix.yaml (one row), docs/api/error-codes.md (regenerated)
+  - apps/web/e2e/assets.spec.ts (prefill assertions)
+  - packages/i18n/src/index.ts (4 new keys, en and lo), docs/l10n/lao-review (regenerated)
+  - docs/governance/work-packages/WP-0128.yaml
+  out:
+  - 'Corner plot, land level, flood exposure and plot shape: no recorded fact answers them (no flood data exists; frontage and depth do not determine shape)'
+  - Prefilling from the owner's previous valuation answers
+  - The mobile valuation panel and location edit (the operator asked to focus on the web app; mobile can call criteriaFromSiteFacts later)
+  - OCR on a deed file uploaded through the documents panel (the scan sits in the deed form instead)
+  - A dedicated location-history table; the append-only audit log keeps before and after, so no migration
+requirements:
+- FR-AST-02
+- FR-VAL-01
+- NFR-I18-01
+risks:
+- 'RISK: a location correction changes what a later valuation reads; issued valuations keep their frozen snapshot (test_a_later_edit_never_changes_an_issued_valuation)'
+- 'RISK: a correction that removes a deed-number mismatch leaves TITLE_IDENTITY at REVIEW_REQUIRED; only a reviewer clears it'
+- 'RISK: the owner sees no location history in the app; the audit log has it for staff'
+- 'RISK: new Lao strings are pending native-speaker review (TCP-C3)'
+- 'RISK: database tests and Web E2E cannot run on this machine; CI runs them'
+authority:
+  risk_class: R2
+  grant: 'Operator instruction in session 2026-12-03: "Start fix D from the experience map".'
+  protected_surfaces_touched:
+  - contracts/openapi/openapi.json (one new route, additive; no existing route changes)
+roles:
+  proposer: Implementation Agent (experience map), accepted by the operator
+  implementer: Implementation Agent (this runtime)
+  reviewer: Operator, through the pull request
+  verifier: CI on the pushed revision (API, Database, Clients, Web E2E)
+  conflict_analysis: The implementer ran typecheck, unit tests, the API suite without a database and the catalog checks locally but cannot approve; CI and the operator verify and merge. The ballot is the operator's review; independence is limited to one runtime plus CI.
+dependencies: []
+budget:
+  timebox: one round
+  retry_limit: 2
+  circuit_breaker: If a database or E2E test fails twice for a reason outside this scope, stop and report
+acceptance_criteria:
+- criteriaFromSiteFacts maps road access 1:1 and utilities only when electricity and water are both known (assetForms.test.ts); the valuation panel shows them prefilled and marked (assets.spec.ts)
+- The asset page deed form offers the OCR scan and attaches the scanned file to the deed on save
+- 'PUT /assets/{id}/location: 428 without If-Match, 404 for an unrelated user, 422 for a district outside the province, 200 with the parcel moved, warnings recomputed, LOCATION unverified and one audit event; no-op writes nothing; 412 on a stale version; 409 LOCATION_LOCKED after a reviewer verifies LOCATION (test_assets_db.py)'
+- OpenAPI contract and permission-matrix tests pass; typecheck and unit tests pass for i18n, api-client, web and mobile; CI is green
+evidence_obligations:
+- Local tsc, vitest and pytest totals and the catalog check output
+- CI run ids on the pushed revision
+rollback: git revert of the WP-0128 commit (no schema change; audit rows written by the endpoint stay, as audit is append-only)
+completion_conditions:
+- The pull request is merged by the operator with CI green
+invalidation_conditions:
+- The operator decides location changes must go through reviewer approval before merge
+status: IN_PROGRESS

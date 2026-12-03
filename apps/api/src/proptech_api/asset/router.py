@@ -477,6 +477,82 @@ def put_site_facts(asset_id: uuid.UUID, body: a.SiteFacts, response: Response,
     return detail
 
 
+@router.put("/assets/{asset_id}/location", response_model=a.AssetDetail,
+            responses={404: {"description": "asset not found (or not related to the caller)"},
+                       409: {"description": "ASSET_ARCHIVED or LOCATION_LOCKED"},
+                       412: {"description": "ASSET_VERSION_CONFLICT: If-Match is stale"},
+                       422: {"description": "province, district and village do not match"},
+                       428: {"description": "ASSET_VERSION_REQUIRED: If-Match is missing"}})
+def put_location(asset_id: uuid.UUID, body: a.AddressIn, response: Response,
+                 if_match: str | None = Header(default=None, alias="If-Match"),
+                 c: Caller = Depends(caller), conn: Connection = Depends(get_connection)):
+    """WP-0128: a related party corrects where the asset is, with before and after audited. The deed's parcel
+    follows; its number is re-checked against the new place and the deed's LOCATION goes back to unverified.
+    Once a reviewer verified the deed's LOCATION or TITLE_IDENTITY, the place is theirs to change."""
+    with transaction(conn):
+        _require_asset(conn, c, asset_id)
+        row = conn.execute(text("""SELECT province_id, district_id, village_id, village_missing_reason, location_source,
+                                          ST_Y(location) AS lat, ST_X(location) AS lon, record_version
+                                   FROM asset.asset WHERE id = :a FOR UPDATE"""), {"a": asset_id}).one()
+        require_version(if_match, row.record_version)
+        require_active(conn, asset_id)
+        _check_location(conn, body)
+        title_id = current_title_id(conn, asset_id)
+        if title_id and conn.execute(text("""SELECT 1 FROM registry.title_field_verification WHERE title_id = :t
+                                             AND domain IN ('LOCATION', 'TITLE_IDENTITY') AND status = 'VERIFIED'"""),
+                                     {"t": title_id}).first():
+            raise HTTPException(status_code=409, detail={"code": "LOCATION_LOCKED",
+                                "detail": "a reviewer verified this deed's location; ask them to change it"})
+        before = {"province_id": str(row.province_id), "district_id": str(row.district_id),
+                  "village_id": str(row.village_id) if row.village_id else None,
+                  "village_missing_reason": row.village_missing_reason, "location_source": row.location_source,
+                  "point": {"lat": row.lat, "lon": row.lon} if row.lat is not None else None}
+        after = {"province_id": str(body.province_id), "district_id": str(body.district_id),
+                 "village_id": str(body.village_id) if body.village_id else None,
+                 "village_missing_reason": body.village_missing_reason, "location_source": body.point_source or "DROPDOWN",
+                 "point": body.point.model_dump() if body.point else None}
+        if after != before:
+            try:
+                with conn.begin_nested():
+                    conn.execute(text("""
+                        UPDATE asset.asset SET province_id = :prov, district_id = :dist, village_id = :vil,
+                            village_missing_reason = :vmr, location_source = :lsrc,
+                            location = CASE WHEN CAST(:lon AS float8) IS NULL THEN NULL
+                                            ELSE ST_SetSRID(ST_MakePoint(:lon, :lat), 4326) END,
+                            record_version = record_version + 1, updated_at = now()
+                        WHERE id = :a"""), {
+                        "prov": body.province_id, "dist": body.district_id, "vil": body.village_id,
+                        "vmr": body.village_missing_reason, "lsrc": after["location_source"],
+                        "lon": body.point.lon if body.point else None, "lat": body.point.lat if body.point else None,
+                        "a": asset_id})
+                    if title_id:
+                        ltd = conn.execute(text("SELECT ltd_number FROM registry.land_title WHERE id = :t"),
+                                           {"t": title_id}).scalar()
+                        warnings = consistency_warnings(ltd, *_reference_codes(conn, body))
+                        conn.execute(text("""
+                            UPDATE registry.land_parcel SET province_id = :prov, district_id = :dist, village_id = :vil,
+                                village_missing_reason = :vmr
+                            WHERE id = (SELECT parcel_id FROM registry.land_title WHERE id = :t)"""),
+                                     {"prov": body.province_id, "dist": body.district_id, "vil": body.village_id,
+                                      "vmr": body.village_missing_reason, "t": title_id})
+                        conn.execute(text("""UPDATE registry.land_title SET consistency_warnings = :w, updated_at = now(),
+                                                 record_version = record_version + 1 WHERE id = :t"""),
+                                     {"w": warnings, "t": title_id})
+                        # Whatever was decided about the old place no longer applies to the new one.
+                        changed = [("LOCATION", DOMAIN_DEFAULT)] + ([("TITLE_IDENTITY", "REVIEW_REQUIRED")] if warnings else [])
+                        for domain, status in changed:
+                            conn.execute(text("""INSERT INTO registry.title_field_verification (title_id, domain, status)
+                                                 VALUES (:t, :d, :s) ON CONFLICT (title_id, domain) DO UPDATE
+                                                 SET status = EXCLUDED.status, decided_by_account = NULL, updated_at = now()"""),
+                                         {"t": title_id, "d": domain, "s": status})
+            except IntegrityError as exc:
+                raise HTTPException(status_code=422, detail="province, district and village do not match") from exc
+            c.audit(conn, "ASSET_LOCATION_UPDATED", "asset", asset_id, before=before, after=after)
+    detail = load_asset(conn, c, asset_id)
+    response.headers["ETag"] = etag(detail.record_version)
+    return detail
+
+
 @router.put("/assets/{asset_id}/title", response_model=a.AssetDetail,
             responses={409: {"description": "ASSET_ARCHIVED, TITLE_LOCKED or TITLE_ALREADY_REGISTERED"},
                        412: {"description": "ASSET_VERSION_CONFLICT: If-Match is stale"},

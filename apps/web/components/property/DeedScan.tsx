@@ -1,6 +1,6 @@
 "use client";
 
-import { errorKey, type DeedOcrResult } from "@proptech/api-client";
+import { applyDeedSuggestions, errorKey, type DeedDraft, type DeedOcrResult } from "@proptech/api-client";
 import { t, type Lang, type MessageKey } from "@proptech/i18n";
 import { useRef, useState } from "react";
 
@@ -61,4 +61,29 @@ export function DeedScan({ lang, file, onFile, onRead }: {
       </div>
     </div>
   );
+}
+
+/**
+ * A deed draft that a scan can fill (WP-0051), shared by the new-asset page and a deed added later (WP-0128):
+ * fields the scan filled stay marked until the person edits them, and the scanned file is kept to attach on save.
+ */
+export function useScannedDeed(initial: () => DeedDraft) {
+  const [deed, setDeed] = useState(initial);
+  const [deedFile, setDeedFile] = useState<File | null>(null);
+  const [suggested, setSuggested] = useState<Record<string, "HIGH" | "LOW">>({});
+  const applyScan = (scan: DeedOcrResult) => {
+    const { draft, filled } = applyDeedSuggestions(deed, scan);
+    setDeed(draft);
+    setSuggested(Object.fromEntries(filled.map((k) => [k, k.startsWith("people.") ? "HIGH" : scan.fields[k]?.confidence ?? "HIGH"])));
+  };
+  const editDeed = (next: DeedDraft) => {
+    // A field the person changes is theirs now: drop its scan mark.
+    setSuggested((marks) => Object.fromEntries(Object.entries(marks).filter(([k]) => {
+      if (k.startsWith("people.")) { const i = Number(k.slice(7)); return next.people[i]?.name_lo === deed.people[i]?.name_lo; }
+      return next[k as keyof DeedDraft] === deed[k as keyof DeedDraft];
+    })));
+    setDeed(next);
+  };
+  const start = (draft: DeedDraft) => { setDeed(draft); setDeedFile(null); setSuggested({}); };
+  return { deed, editDeed, applyScan, deedFile, setDeedFile, suggested, start };
 }

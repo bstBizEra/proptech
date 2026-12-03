@@ -43,3 +43,17 @@ export const buildingDraft = (b: Building): BuildingDraft => Object.fromEntries(
     .map((k) => [k, b[k] === null || b[k] === undefined ? "" : String(b[k])])) as BuildingDraft;
 export const buildingPayload = (d: BuildingDraft) => Object.fromEntries(Object.entries(d).map(([k, v]) =>
   [k, v.trim() === "" ? null : (BUILDING_NUMBERS as readonly string[]).includes(k) ? Number(v) : v.trim()])) as BuildingIn;
+
+/**
+ * WP-0128: valuation answers the owner already gave as site facts, so they are not asked twice. Only exact
+ * matches: road access is the same scale, utilities need both electricity and water known (the engine's
+ * UTILITIES criterion is grid electricity + piped water). Anything unknown stays unanswered.
+ */
+export function criteriaFromSiteFacts(f: SiteFacts | null | undefined): Record<string, string> {
+  const out: Record<string, string> = {};
+  if (!f) return out;
+  if (f.road_access) out.ROAD_ACCESS = f.road_access;
+  const power = f.utility_electricity, water = f.utility_water;
+  if (power && water) out.UTILITIES = power === "YES" && water === "YES" ? "FULL" : power === "NO" && water === "NO" ? "NONE" : "PARTIAL";
+  return out;
+}

@@ -507,6 +507,50 @@ def test_site_facts_are_recorded_with_unknown_kept_apart_from_zero(noy, other, c
 
 # --- buildings (WP-0062 slice 5) ---------------------------------------------------------------
 
+def test_a_location_correction_is_audited_moves_the_deed_and_is_rechecked(noy, other, admin, conn) -> None:
+    """WP-0128: the owner can correct where the asset is; the deed's parcel follows and its number is re-checked."""
+    onboarded(noy)
+    asset = register(noy, conn, title=deed()).json()
+    url = f"/api/v1/assets/{asset['id']}/location"
+    pakse = unit_ids(conn, "Champasak", "Pakse")
+    moved = {"province_id": str(pakse.p), "district_id": str(pakse.d), "village_missing_reason": "NO_VILLAGE_DATA",
+             "point": None, "point_source": None}
+
+    assert noy.put(url, json=moved).status_code == 428                                  # version-checked
+    onboarded(other, "ທ້າວ ອື່ນ")
+    assert other.put(url, json=moved, headers={"If-Match": '"1"'}).status_code == 404   # not theirs
+    vte = location(conn)
+    assert noy.put(url, json={**vte, "district_id": str(pakse.d)}, headers={"If-Match": '"1"'}).status_code == 422
+    r = noy.put(url, json=moved, headers={"If-Match": '"1"'})
+    assert r.status_code == 200, r.text
+    got = r.json()
+    assert (got["province"]["id"], got["point"], got["location_source"], got["record_version"]) ==         (str(pakse.p), None, "DROPDOWN", 2)
+    # The deed number says Vientiane (01): kept, flagged and sent for review; the deed's LOCATION starts over.
+    assert got["title"]["consistency_warnings"] == ["LTD_PROVINCE_MISMATCH"]
+    assert got["title"]["verification"]["TITLE_IDENTITY"] == "REVIEW_REQUIRED"
+    assert got["title"]["verification"]["LOCATION"] == "UNVERIFIED"
+    parcel = conn.execute(text("""SELECT p.district_id FROM registry.land_parcel p
+                                  JOIN registry.land_title t ON t.parcel_id = p.id WHERE t.id = :t"""),
+                          {"t": asset["title"]["id"]}).scalar()
+    assert str(parcel) == str(pakse.d)
+    event = conn.execute(text("""SELECT before, after FROM audit.audit_event
+                                 WHERE action = 'ASSET_LOCATION_UPDATED' AND resource_id = :a"""),
+                         {"a": asset["id"]}).one()
+    assert event.before["province_id"] != event.after["province_id"] and event.before["point"] is not None
+
+    assert noy.put(url, json=moved, headers={"If-Match": '"2"'}).json()["record_version"] == 2
+    assert audit(conn, "ASSET_LOCATION_UPDATED") == 1                                    # no change, no record
+    r = noy.put(url, json=vte, headers={"If-Match": '"1"'})
+    assert (r.status_code, r.json()["detail"]["code"]) == (412, "ASSET_VERSION_CONFLICT")
+
+    # Once a reviewer verified the deed's location, the place is theirs to change.
+    admin.post(f"/api/v1/admin/titles/{asset['title']['id']}/verification", json={
+        "domain": "LOCATION", "status": "VERIFIED", "expected_status": "UNVERIFIED", "evidence_ref": "Site visit 3",
+        "reason": "matches"})
+    r = noy.put(url, json=vte, headers={"If-Match": '"2"'})
+    assert (r.status_code, r.json()["detail"]["code"]) == (409, "LOCATION_LOCKED")
+
+
 def test_buildings_are_added_edited_and_removed_with_history_kept(noy, other, conn) -> None:
     onboarded(noy)
     land = register(noy, conn).json()                                                   # asset_type LAND

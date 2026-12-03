@@ -423,6 +423,15 @@ routes:
   sdd_action: property.edit
   gate: caller + _require_asset + require_active + If-Match version
 - method: PUT
+  path: /api/v1/assets/{asset_id}/location
+  anonymous: deny
+  customer: deny
+  owner: allow
+  valuation_officer: deny
+  platform_admin: deny
+  sdd_action: property.edit
+  gate: caller + _require_asset + require_active + If-Match version + LOCATION_LOCKED 409 once the deed's LOCATION or TITLE_IDENTITY is VERIFIED (WP-0128)
+- method: PUT
   path: /api/v1/assets/{asset_id}/title
   anonymous: deny
   customer: deny

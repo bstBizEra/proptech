@@ -11,8 +11,9 @@ import { AssetLifecycle } from "@/components/property/AssetLifecycle";
 import { AssetLocation } from "@/components/property/AssetLocation";
 import { BuildingsPanel } from "@/components/property/BuildingsPanel";
 import { SiteFactsPanel } from "@/components/property/SiteFactsPanel";
-import { bff, errorKey, type ErrorKey } from "@/components/bff";
-import { DeedForm, deedReady, emptyDeed, fromTitle, toPayload, type DeedDraft } from "@/components/property/DeedForm";
+import { bff, bffUpload, errorKey, type ErrorKey } from "@/components/bff";
+import { DeedForm, deedReady, emptyDeed, fromTitle, toPayload } from "@/components/property/DeedForm";
+import { DeedScan, useScannedDeed } from "@/components/property/DeedScan";
 import { DocumentsPanel } from "@/components/DocumentsPanel";
 import { DEED_UPLOAD_FAILED_KEY, takeOnce } from "@/components/handoff";
 import { Notice } from "@/components/Field";
@@ -31,7 +32,9 @@ export default function AssetPage() {
   const [notFound, setNotFound] = useState(false);
   const [failed, setFailed] = useState<ErrorKey | null>(null);
   const [editing, setEditing] = useState(false);
-  const [draft, setDraft] = useState<DeedDraft>(emptyDeed);
+  // WP-0128: a deed added or corrected here can be read by OCR too, and its file is attached on save.
+  const { deed: draft, editDeed, applyScan, deedFile, setDeedFile, suggested, start } = useScannedDeed(emptyDeed);
+  const [deedDocs, setDeedDocs] = useState(0);
   const [message, setMessage] = useState<{ kind: "error" | "ok"; key: MessageKey } | null>(null);
 
   const load = useCallback(async () => {
@@ -48,8 +51,14 @@ export default function AssetPage() {
   const save = async () => {
     const r = await bff<AssetDetail>(`assets/${id}/title`, { method: "PUT",
       headers: { "If-Match": `"${asset!.record_version}"` }, body: toPayload(draft) });
-    if (r.ok) { setAsset(r.data); setEditing(false); setMessage({ kind: "ok", key: "saved" }); }
-    else setMessage({ kind: "error", key: errorKey(r.status, r.data) });
+    if (!r.ok) { setMessage({ kind: "error", key: errorKey(r.status, r.data) }); return; }
+    setAsset(r.data); setEditing(false); setMessage({ kind: "ok", key: "saved" });
+    if (deedFile && r.data.title) {
+      const up = await bffUpload(`documents?subject_type=TITLE&subject_id=${r.data.title.id}&document_type=LAND_TITLE_DEED`
+        + `&filename=${encodeURIComponent(deedFile.name)}`, deedFile).catch(() => null);
+      if (up?.ok) setDeedDocs((n) => n + 1);                        // remount the deed documents so the file shows
+      else setDeedUploadFailed(up ? errorKey(up.status, up.data) as MessageKey : "networkError");
+    }
   };
 
   if (notFound) return <main className="mx-auto max-w-3xl px-4 py-6"><Notice kind="error" testId="asset-not-found">404</Notice></main>;
@@ -81,7 +90,8 @@ export default function AssetPage() {
       <AssetDetailsPanel key={asset.id} asset={asset} m={m} onReload={() => void load()} readOnly={archived}
         onSaved={(a) => { setAsset(a); setMessage({ kind: "ok", key: "saved" }); }} />
 
-      <AssetLocation asset={asset} lang={lang} m={m} />
+      <AssetLocation key={`loc:${asset.record_version}`} asset={asset} lang={lang} m={m} onReload={() => void load()}
+        onSaved={archived ? undefined : (a) => { setAsset(a); setMessage({ kind: "ok", key: "saved" }); }} />
 
       <SiteFactsPanel key={`sf:${asset.id}`} asset={asset} m={m} readOnly={archived} onReload={() => void load()}
         onSaved={(a) => { setAsset(a); setMessage({ kind: "ok", key: "saved" }); }} />
@@ -103,7 +113,7 @@ export default function AssetPage() {
         <section className={card}>
           <p className="text-[var(--pt-muted)]">{m("noDeedYet")}</p>
           <button type="button" className="mt-2 rounded-md border border-[var(--pt-brand)] px-3 py-1.5 text-[var(--pt-brand)]"
-            onClick={() => { setDraft(emptyDeed()); setEditing(true); }}>{m("addDeed")}</button>
+            onClick={() => { start(emptyDeed()); setEditing(true); }}>{m("addDeed")}</button>
         </section>
       )}
 
@@ -133,7 +143,7 @@ export default function AssetPage() {
             </ul>
             {!locked && (
               <button type="button" className="self-start rounded-md border border-[var(--pt-line)] px-3 py-1.5"
-                onClick={() => { setDraft(fromTitle(ti)); setEditing(true); }}>{m("editDeed")}</button>
+                onClick={() => { start(fromTitle(ti)); setEditing(true); }}>{m("editDeed")}</button>
             )}
           </div>
           <div className={card}>
@@ -158,7 +168,8 @@ export default function AssetPage() {
 
       {editing && (
         <section className={`${card} flex flex-col gap-3`}>
-          <DeedForm value={draft} onChange={setDraft} lang={lang} />
+          <DeedScan lang={lang} file={deedFile} onFile={setDeedFile} onRead={applyScan} />
+          <DeedForm value={draft} onChange={editDeed} lang={lang} suggested={suggested} />
           <div className="flex gap-2">
             <button type="button" disabled={!deedReady(draft)} onClick={() => void save()} data-testid="save-deed"
               className="rounded-md bg-[var(--pt-brand)] px-3 py-2 font-semibold text-[var(--pt-brand-ink)] disabled:opacity-40">{m("saveDeed")}</button>
@@ -167,14 +178,14 @@ export default function AssetPage() {
         </section>
       )}
 
-      <ValuationPanel key={asset.status} assetId={asset.id} lang={lang} readOnly={archived} />
+      <ValuationPanel key={`${asset.status}:${asset.record_version}`} assetId={asset.id} lang={lang} readOnly={archived} siteFacts={asset.site_facts} />
 
       {deedUploadFailed && (
         <Notice kind="error" testId="deed-upload-failed">{m("deedUploadFailed")} {m(deedUploadFailed)}</Notice>
       )}
       <section className="grid gap-4 md:grid-cols-2">
         {ti && (
-          <DocumentsPanel subjectType="TITLE" subjectId={ti.id} lang={lang} testId="deed-docs" readOnly={archived}
+          <DocumentsPanel key={`deed-docs:${deedDocs}`} subjectType="TITLE" subjectId={ti.id} lang={lang} testId="deed-docs" readOnly={archived}
             types={["LAND_TITLE_DEED", "OTHER"]} title="deedDocuments" hint="deedDocumentsHint" />
         )}
         <DocumentsPanel subjectType="ASSET" subjectId={asset.id} lang={lang} testId="asset-docs" readOnly={archived}

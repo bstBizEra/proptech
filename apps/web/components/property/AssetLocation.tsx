@@ -1,14 +1,31 @@
 "use client";
 
-import { createReferenceApi, type AssetDetail, type GeoJsonFeatureCollection, type Point } from "@proptech/api-client";
+import { createReferenceApi, errorKey, type AssetDetail, type ConfirmedLocation, type GeoJsonFeatureCollection, type Point } from "@proptech/api-client";
 import { displayName, type Lang, type MessageKey } from "@proptech/i18n";
 import dynamic from "next/dynamic";
 import { useEffect, useMemo, useState } from "react";
 
+import { bff } from "@/components/bff";
+import { Notice } from "@/components/Field";
+import { LocationPicker } from "@/components/LocationPicker";
+
 const LocationMap = dynamic(() => import("@/components/LocationMap").then((x) => x.LocationMap), { ssr: false });
 
 /** WP-0062 slice 1: where the asset is - address line, and the stored point on a read-only map. */
-export function AssetLocation({ asset, lang, m }: { asset: AssetDetail; lang: Lang; m: (k: MessageKey) => string }) {
+/** WP-0128: `onSaved` lets a related party correct the place (audited; locked once a reviewer verified it). */
+export function AssetLocation({ asset, lang, m, onSaved, onReload }: {
+  asset: AssetDetail; lang: Lang; m: (k: MessageKey) => string; onSaved?: (a: AssetDetail) => void; onReload?: () => void }) {
+  const [editing, setEditing] = useState(false);
+  const [error, setError] = useState<MessageKey | null>(null);
+  const verified = ["LOCATION", "TITLE_IDENTITY"].some((d) => asset.title?.verification[d] === "VERIFIED");
+  const save = async (loc: ConfirmedLocation) => {
+    setError(null);
+    const r = await bff<AssetDetail>(`assets/${asset.id}/location`, { method: "PUT",
+      headers: { "If-Match": `"${asset.record_version}"` },
+      body: { province_id: loc.province_id, district_id: loc.district_id, village_id: loc.village_id,
+        village_missing_reason: loc.village_missing_reason, point: loc.point, point_source: loc.point_source } });
+    if (r.ok) { setEditing(false); onSaved?.(r.data); } else setError(errorKey(r.status, r.data) as MessageKey);
+  };
   const point = asset.point as Point | null;
   const hasPoint = point !== null;
   const provinceId = String(asset.province.id);
@@ -30,7 +47,26 @@ export function AssetLocation({ asset, lang, m }: { asset: AssetDetail; lang: La
 
   return (
     <section className="rounded-lg border border-[var(--pt-line)] bg-[var(--pt-surface)] p-4" aria-labelledby="location-h">
-      <h2 id="location-h" className="font-semibold">{m("locationTitle")}</h2>
+      <div className="flex items-center justify-between gap-2">
+        <h2 id="location-h" className="font-semibold">{m("locationTitle")}</h2>
+        {onSaved && !verified && !editing && (
+          <button type="button" data-testid="edit-location" className="rounded-md border border-[var(--pt-line)] px-3 py-1 text-sm"
+            onClick={() => setEditing(true)}>{m("editLocation")}</button>
+        )}
+      </div>
+      {editing && (
+        <div className="mt-3 flex flex-col gap-2" data-testid="location-editor">
+          <p className="text-sm text-[var(--pt-muted)]">{m(asset.title ? "editLocationDeedHint" : "locationConfirmedHint")}</p>
+          <LocationPicker embedded onConfirm={(loc) => void save(loc)} />
+          {error && <Notice kind="error" testId="location-error">{m(error)}</Notice>}
+          {error === "errVersionConflict" && (
+            <button type="button" className="self-start text-sm underline"
+              onClick={() => { setEditing(false); setError(null); onReload?.(); }}>{m("loadLatest")}</button>
+          )}
+          <button type="button" className="self-start rounded-md border border-[var(--pt-line)] px-3 py-1.5"
+            onClick={() => { setEditing(false); setError(null); }}>{m("cancel")}</button>
+        </div>
+      )}
       <p className="mt-1 text-sm" data-testid="asset-address">{address}</p>
       {point ? (
         <div className="mt-3 flex flex-col gap-1">

@@ -298,6 +298,7 @@ describe("errorKey", () => {
     [409, { detail: { code: "TITLE_ALREADY_REGISTERED" } }, "errTitleTaken"],
     [422, { detail: { code: "INVALID_LTD" } }, "errInvalidLtd"],
     [409, { detail: { code: "TITLE_LOCKED" } }, "errTitleLocked"],
+    [409, { detail: { code: "LOCATION_LOCKED" } }, "errLocationLocked"],
     [409, { detail: { code: "NOT_SHAREABLE" } }, "errNotShareable"],
     [409, { detail: { code: "SHARE_LIMIT" } }, "errShareLimit"],
     [422, { detail: { code: "OWNERSHIP_NEEDS_DOCUMENTS" } }, "errOwnershipNeedsDocument"],
