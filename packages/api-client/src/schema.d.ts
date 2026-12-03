@@ -1363,6 +1363,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/shared-valuation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Open Shared Valuation
+         * @description No sign-in: the link holder (a lender) reads one valuation. Every view re-checks the link (U-4).
+         */
+        post: operations["open_shared_valuation_api_v1_shared_valuation_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/valuations/{evaluation_id}": {
         parameters: {
             query?: never;
@@ -1374,6 +1394,41 @@ export interface paths {
         get: operations["get_valuation_api_v1_valuations__evaluation_id__get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/valuations/{evaluation_id}/shares": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Shares */
+        get: operations["list_shares_api_v1_valuations__evaluation_id__shares_get"];
+        put?: never;
+        /** Create Share */
+        post: operations["create_share_api_v1_valuations__evaluation_id__shares_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/valuations/{evaluation_id}/shares/{share_id}/revoke": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Revoke Share */
+        post: operations["revoke_share_api_v1_valuations__evaluation_id__shares__share_id__revoke_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3227,6 +3282,140 @@ export interface components {
             pending_proposal_id: string | null;
             /** Proposals */
             proposals: components["schemas"]["Proposal"][];
+        };
+        /** Share */
+        Share: {
+            /** Active */
+            active: boolean;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Expires At
+             * Format: date-time
+             */
+            expires_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Label */
+            label: string | null;
+            /** Last Viewed At */
+            last_viewed_at: string | null;
+            /** Revoked At */
+            revoked_at: string | null;
+            /** View Count */
+            view_count: number;
+        };
+        /** ShareCreated */
+        ShareCreated: {
+            /** Active */
+            active: boolean;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Expires At
+             * Format: date-time
+             */
+            expires_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Label */
+            label: string | null;
+            /** Last Viewed At */
+            last_viewed_at: string | null;
+            /** Revoked At */
+            revoked_at: string | null;
+            /**
+             * Token
+             * @description Shown once; only its hash is kept
+             */
+            token: string;
+            /** View Count */
+            view_count: number;
+        };
+        /** ShareIn */
+        ShareIn: {
+            /**
+             * Days
+             * @description Days until the link stops working
+             * @default 7
+             */
+            days: number;
+            /**
+             * Label
+             * @description Who the link is for; shown only to the owner
+             */
+            label?: string | null;
+        };
+        /** SharedLookup */
+        SharedLookup: {
+            /** Token */
+            token: string;
+        };
+        /**
+         * SharedValuation
+         * @description The allowlisted view a link holder gets (threat model U-2).
+         */
+        SharedValuation: {
+            /** Adjustments */
+            adjustments: components["schemas"]["AppliedAdjustment"][];
+            /** Asset Type */
+            asset_type: string;
+            /** Confidence */
+            confidence: string | null;
+            /** Criteria */
+            criteria: {
+                [key: string]: string;
+            };
+            /** Currency */
+            currency: string;
+            /** Disclaimer */
+            disclaimer: {
+                [key: string]: string;
+            };
+            /** Eligible Area Sqm */
+            eligible_area_sqm: string;
+            /** Evaluation No */
+            evaluation_no: string;
+            /** Evaluation Type */
+            evaluation_type: string;
+            /**
+             * Expires At
+             * Format: date-time
+             */
+            expires_at: string;
+            /** Indicative Value */
+            indicative_value: string | null;
+            /**
+             * Issued At
+             * Format: date-time
+             */
+            issued_at: string;
+            /** Limitations */
+            limitations: string[];
+            /** Range High Value */
+            range_high_value: string | null;
+            /** Range Low Value */
+            range_low_value: string | null;
+            /** Reproducible */
+            reproducible: boolean;
+            /** Superseded */
+            superseded: boolean;
+            /** Zone Level */
+            zone_level: string | null;
+            /** Zone Name Lo */
+            zone_name_lo: string | null;
         };
         /**
          * SiteFacts
@@ -8541,6 +8730,60 @@ export interface operations {
             };
         };
     };
+    open_shared_valuation_api_v1_shared_valuation_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SharedLookup"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SharedValuation"];
+                };
+            };
+            /** @description Wrong, expired or revoked link (same answer) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description TOO_MANY: try again later */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description SERVICE_BUSY: no database connection was free in time (Retry-After) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     get_valuation_api_v1_valuations__evaluation_id__get: {
         parameters: {
             query?: never;
@@ -8572,6 +8815,183 @@ export interface operations {
                 content?: never;
             };
             /** @description Valuation not found, or not visible to the caller (same answer) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    list_shares_api_v1_valuations__evaluation_id__shares_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-correlation-id"?: string | null;
+                authorization?: string | null;
+            };
+            path: {
+                evaluation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Share"][];
+                };
+            };
+            /** @description Sign-in required: the bearer token is missing or invalid (WWW-Authenticate) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Valuation not found, or not visible to the caller (same answer) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    create_share_api_v1_valuations__evaluation_id__shares_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-correlation-id"?: string | null;
+                authorization?: string | null;
+            };
+            path: {
+                evaluation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ShareIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShareCreated"];
+                };
+            };
+            /** @description Sign-in required: the bearer token is missing or invalid (WWW-Authenticate) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Valuation not found, or not visible to the caller (same answer) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description NOT_SHAREABLE: only a current issued valuation; SHARE_LIMIT: too many live links */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    revoke_share_api_v1_valuations__evaluation_id__shares__share_id__revoke_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-correlation-id"?: string | null;
+                authorization?: string | null;
+            };
+            path: {
+                evaluation_id: string;
+                share_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Share"];
+                };
+            };
+            /** @description Sign-in required: the bearer token is missing or invalid (WWW-Authenticate) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Valuation or link not found, or not visible to the caller (same answer) */
             404: {
                 headers: {
                     [name: string]: unknown;

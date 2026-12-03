@@ -45,6 +45,9 @@ export type ClaimRequestIn = components["schemas"]["ClaimRequestIn"];
 export type StoredDocument = components["schemas"]["Document"];
 export type Evaluation = components["schemas"]["Evaluation"];
 export type EvaluationSummary = components["schemas"]["EvaluationSummary"];
+export type ValuationShare = components["schemas"]["Share"];               // WP-0130
+export type ValuationShareCreated = components["schemas"]["ShareCreated"];
+export type SharedValuation = components["schemas"]["SharedValuation"];
 export type ValuationEligibility = components["schemas"]["Eligibility"];
 export type PriceObservation = components["schemas"]["PriceObservation"];
 export type ZoneMarket = components["schemas"]["ZoneMarket"];
@@ -125,7 +128,7 @@ export type ErrorKey =
   | "errMapsLink" | "errMapsLinkDown" | "errOcrDown" | "errVersionConflict" | "errAssetArchived" | "errOpenValuation" | "errNoBuildingsOnLand" | "errOwnersOnly" | "errHasBuildings"
   | "errAccountSuspended" | "errCompanyRepNotVerified" | "errRelatedToAsset" | "errValuationSuperseded"
   | "errConsentOutdated" | "errNotArchived" | "errTypeNotAllowed" | "errEmptyFile" | "errCriteriaIncomplete"
-  | "errSubmitInProgress" | "errSubmitChanged";
+  | "errSubmitInProgress" | "errSubmitChanged" | "errNotShareable" | "errShareLimit";
 
 /** Map an API refusal (status + parsed body) to the message the user should see. */
 export function errorKey(status: number | undefined, data: unknown): ErrorKey {
@@ -148,6 +151,8 @@ export function errorKey(status: number | undefined, data: unknown): ErrorKey {
   if (code === "INVALID_LTD") return "errInvalidLtd";
   if (code === "TITLE_LOCKED") return "errTitleLocked";
   if (code === "LOCATION_LOCKED") return "errLocationLocked";
+  if (code === "NOT_SHAREABLE") return "errNotShareable";   // WP-0130
+  if (code === "SHARE_LIMIT") return "errShareLimit";
   if (code === "OWNERSHIP_NEEDS_DOCUMENTS") return "errOwnershipNeedsDocument";
   if (code === "NO_SUCH_TITLE") return "errNoSuchTitle";
   if (code === "TITLE_ARCHIVED") return "errTitleArchived";
