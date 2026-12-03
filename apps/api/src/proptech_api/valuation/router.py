@@ -31,6 +31,7 @@ from sqlalchemy import Connection, text
 from sqlalchemy.exc import IntegrityError
 
 from proptech_api.asset.router import current_title_id, my_parties, related_asset_ids, require_active
+from proptech_api.notifications.outbox import notify
 from proptech_api.shared_kernel import idempotency as idem
 from proptech_api.shared_kernel.codes import ALPHABET
 from proptech_api.identity.access import Caller, _require_consents, _require_valuer, caller, transaction
@@ -77,6 +78,8 @@ class Eligibility(BaseModel):
     blocked_parties: list[PartyEligibility]
     criteria: dict[str, list[str]]      # the questions the customer answers: code → levels
     disclaimer: dict[str, str]
+    # WP-0129 (fix E): review reasons already certain before any answer, so the owner knows a valuer will decide.
+    review_expected: list[str] = []
 
 
 class AppliedAdjustment(BaseModel):
@@ -164,8 +167,16 @@ def _eligibility(conn: Connection, c: Caller, asset_id: uuid.UUID) -> tuple[list
 @router.get("/assets/{asset_id}/valuation-eligibility", response_model=Eligibility)
 def valuation_eligibility(asset_id: uuid.UUID, c: Caller = Depends(caller), conn: Connection = Depends(get_connection)):
     eligible, blocked = _eligibility(conn, c, asset_id)
+    expected: list[str] = []
+    if eligible:
+        # The same checks request_valuation makes first, read-only; the guard band depends on the answers.
+        snap = _snapshot(conn, asset_id, eligible[0].party_id)
+        if snap["asset"]["type"] != "LAND":
+            expected.append("BUILDING_VALUE_UNAVAILABLE")
+        elif _select_zone(conn, snap, "LAK", datetime.now(timezone.utc).date())[0].confidence is mkt.Confidence.INSUFFICIENT:
+            expected.append("INSUFFICIENT_MARKET_EVIDENCE")
     return Eligibility(eligible_parties=eligible, blocked_parties=blocked, disclaimer=DISCLAIMER,
-                       criteria={k: list(crit.CRITERIA[k]) for k in USER_CRITERIA})
+                       criteria={k: list(crit.CRITERIA[k]) for k in USER_CRITERIA}, review_expected=expected)
 
 
 # --- computing ---------------------------------------------------------------------------------
@@ -340,6 +351,13 @@ def request_valuation(asset_id: uuid.UUID, body: EvaluationIn, response: Respons
                         :conf, :input_digest, :result_digest, :at)
                     RETURNING id
                 """), record).scalar_one()
+                if record["outcome"] == "REVIEW_REQUIRED":
+                    # Fix E: every active valuation officer hears of the new case, except the person who asked.
+                    valuers = conn.execute(text("""SELECT DISTINCT account_id FROM identity_projection.staff_role_grant
+                        WHERE role = 'valuation_officer' AND status = 'ACTIVE' AND (expires_at IS NULL OR expires_at > now())
+                          AND account_id <> :me"""), {"me": c.account.id}).scalars().all()
+                    for valuer in valuers:
+                        notify(conn, valuer, "VALUATION_REVIEW_NEEDED", "RECEIVED", eid)
         except IntegrityError:
             raise HTTPException(status_code=409, detail={"code": "VALUATION_SUPERSEDED",
                                 "detail": "another valuation of this asset was just issued; reload and retry"})

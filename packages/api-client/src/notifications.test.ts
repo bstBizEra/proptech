@@ -18,6 +18,7 @@ describe("notifications", () => {
     expect(notificationHref(n("CONTACT_RECEIVED", "RECEIVED"))).toBe("/admin/platform#q-contact");
     expect(notificationHref(n("STAFF_ROLE_EXPIRING", "EXPIRING"))).toBe("/account");            // WP-0106: the officer
     expect(notificationHref(n("STAFF_ROLE_EXPIRING", "RENEWAL_DUE"))).toBe("/admin/platform#q-staff");   // administrators renew it
+    expect(notificationHref(n("VALUATION_REVIEW_NEEDED", "RECEIVED"))).toBe("/valuer");          // WP-0129: the review desk
   });
 
   it("maps kind × outcome to a catalog key, unknown pairs to a generic one", () => {
@@ -28,10 +29,12 @@ describe("notifications", () => {
     expect(notificationKey(n("CONTACT_RECEIVED", "RECEIVED"))).toBe("ntf_CONTACT_RECEIVED_RECEIVED");
     expect(notificationKey(n("STAFF_ROLE_EXPIRING", "EXPIRING"))).toBe("ntf_STAFF_ROLE_EXPIRING_EXPIRING");
     expect(notificationKey(n("STAFF_ROLE_EXPIRING", "RENEWAL_DUE"))).toBe("ntf_STAFF_ROLE_EXPIRING_RENEWAL_DUE");
+    expect(notificationKey(n("VALUATION_REVIEW_NEEDED", "RECEIVED"))).toBe("ntf_VALUATION_REVIEW_NEEDED_RECEIVED");
   });
 
   it("tells which links lead into the website-only admin area", () => {
     expect(isAdminArea("/admin/platform#q-contact") && isAdminArea("/admin/platform#q-staff")).toBe(true);
+    expect(isAdminArea("/valuer")).toBe(true);                                                  // the mobile app has no desk
     expect(isAdminArea("/account") || isAdminArea("/assets/a1")).toBe(false);
   });
 });

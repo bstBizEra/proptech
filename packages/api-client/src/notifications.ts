@@ -11,7 +11,7 @@ export const NOTIFICATION_MESSAGES = [
   "MANDATE_DECIDED_VERIFIED", "MANDATE_DECIDED_REJECTED", "MANDATE_DECIDED_REVOKED",
   "VALUATION_REVIEWED_ISSUED", "VALUATION_REVIEWED_DECLINED",
   "STAFF_ROLE_DECIDED_VERIFIED", "STAFF_ROLE_DECIDED_REVOKED", "CONTACT_RECEIVED_RECEIVED",
-  "STAFF_ROLE_EXPIRING_EXPIRING", "STAFF_ROLE_EXPIRING_RENEWAL_DUE",
+  "STAFF_ROLE_EXPIRING_EXPIRING", "STAFF_ROLE_EXPIRING_RENEWAL_DUE", "VALUATION_REVIEW_NEEDED_RECEIVED",
 ] as const;
 export type NotificationMessageKey = `ntf_${(typeof NOTIFICATION_MESSAGES)[number]}` | "ntf_OTHER";
 
@@ -25,9 +25,12 @@ export const ADMIN_INBOX = "/admin/platform#q-contact";
 /** The admin area's staff roles section (WP-0106), also web only. */
 export const ADMIN_STAFF = "/admin/platform#q-staff";
 
-/** Links into the admin area: the mobile app has none and stays on its notification list. */
+/** The valuation review desk (WP-0129), web only like the admin area. */
+export const VALUER_CASES = "/valuer";
+
+/** Links into the staff areas (admin, valuer desks): the mobile app has none and stays on its notification list. */
 export function isAdminArea(href: string): boolean {
-  return href.startsWith("/admin");
+  return href.startsWith("/admin") || href.startsWith("/valuer");
 }
 
 /** Same paths on web and mobile. Without a link (a refusal), go to the list the person can still see. */
@@ -41,5 +44,6 @@ export function notificationHref(n: Pick<AppNotification, "kind" | "link_type" |
   if (n.kind === "CONTACT_RECEIVED") return ADMIN_INBOX;        // web only: the mobile app has no admin area (WP-0057)
   // WP-0106: the officer checks their role on the account page; administrators renew it in the admin area.
   if (n.kind === "STAFF_ROLE_EXPIRING") return n.outcome === "RENEWAL_DUE" ? ADMIN_STAFF : "/account";
+  if (n.kind === "VALUATION_REVIEW_NEEDED") return VALUER_CASES;  // WP-0129: the case waits on the review desk
   return "/assets";
 }

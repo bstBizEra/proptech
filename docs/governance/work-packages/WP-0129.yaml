@@ -1,0 +1,58 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0129
+stage: 8
+objective: Tell valuation officers at once when a valuation lands in REVIEW_REQUIRED, and tell the owner before requesting that the case will go to a valuer instead of getting an automated figure.
+outcome: 'A request that ends in REVIEW_REQUIRED writes one VALUATION_REVIEW_NEEDED/RECEIVED notification to every active valuation officer except the requester, in the same transaction, linking to the /valuer desk (web only; the mobile app hides it like admin links); GET /assets/{id}/valuation-eligibility returns review_expected (BUILDING_VALUE_UNAVAILABLE for non-land assets, INSUFFICIENT_MARKET_EVIDENCE when the zone has too few verified prices) and the web valuation panel shows it as a notice before the request.'
+problem: 'The experience map of 2026-12-03 (https://claude.ai/artifact/XMwGPvamTH7oGcqwayRoBS, fix E) proved from code: request_valuation records REVIEW_REQUIRED with no notification to any valuer (valuers only see the case by opening /valuer), and the owner learns that no figure will come only after requesting, because eligibility did not predict the review reasons.'
+scope:
+  in:
+  - apps/api/src/proptech_api/notifications/outbox.py (new kind), database/migrations/versions/0028_valuation_review_notifications.py (kind CHECK constraint)
+  - apps/api/src/proptech_api/valuation/router.py (review_expected on eligibility; valuer notifications), apps/api/tests/test_valuation_db.py
+  - contracts/openapi/openapi.json and packages/api-client/src/schema.d.ts (regenerated), docs/api/error-codes.md (regenerated; line numbers only)
+  - packages/api-client/src/notifications.ts and notifications.test.ts (message key, /valuer link, web-only)
+  - apps/web/components/property/ValuationPanel.tsx (notice)
+  - packages/i18n/src/index.ts (2 new keys, en and lo), docs/l10n/lao-review (regenerated)
+  - docs/governance/work-packages/WP-0129.yaml, docs/database/data-dictionary.md (head 0028 and the new kind)
+  out:
+  - 'Seeding verified market evidence per pilot zone: it needs real verified prices (an external fact) and cannot be invented'
+  - Email or push delivery beyond the existing outbox dispatch
+  - Predicting ADJUSTMENTS_OUTSIDE_GUARD_BAND, which depends on the answers the owner has not given yet
+  - The mobile valuation panel notice
+requirements:
+- FR-VAL-01
+- NFR-I18-01
+risks:
+- 'RISK: review_expected is a prediction from today''s zone evidence; the request re-evaluates and may differ if prices are verified in between'
+- 'RISK: with no active valuer, nobody is notified; the case still shows on /valuer'
+- 'RISK: new Lao strings are pending native-speaker review (TCP-C3)'
+- 'RISK: database tests and Web E2E cannot run on this machine; CI runs them'
+authority:
+  risk_class: R2
+  grant: 'Operator instruction in session 2026-12-03: "Start fix E from the experience map".'
+  protected_surfaces_touched:
+  - database/migrations/ (0028 widens the notification kind CHECK constraint; downgrade refuses while such rows exist)
+  - contracts/openapi/openapi.json (one additive response field; no route changes)
+roles:
+  proposer: Implementation Agent (experience map), accepted by the operator
+  implementer: Implementation Agent (this runtime)
+  reviewer: Operator, through the pull request
+  verifier: CI on the pushed revision (API, Database, Clients, Web E2E)
+  conflict_analysis: The implementer ran typecheck, unit tests, the API suite without a database and the catalog checks locally but cannot approve; CI and the operator verify and merge. The ballot is the operator's review; independence is limited to one runtime plus CI.
+dependencies: []
+budget:
+  timebox: one round
+  retry_limit: 2
+  circuit_breaker: If a database or E2E test fails twice for a reason outside this scope, stop and report
+acceptance_criteria:
+- 'With one verified price in the zone, eligibility returns review_expected [INSUFFICIENT_MARKET_EVIDENCE]; after the request every active valuer except the requester has one VALUATION_REVIEW_NEEDED/RECEIVED notification and the owner has none; with three verified prices review_expected is empty (test_valuation_db.py)'
+- notificationHref sends VALUATION_REVIEW_NEEDED to /valuer and isAdminArea hides it on mobile (notifications.test.ts)
+- OpenAPI contract test passes; typecheck and unit tests pass for i18n, api-client, web and mobile; CI is green
+evidence_obligations:
+- Local tsc, vitest and pytest totals and the catalog check output
+- CI run ids on the pushed revision
+rollback: git revert of the WP-0129 commit and alembic downgrade to 0027 (refused while VALUATION_REVIEW_NEEDED rows exist; delete those notifications first)
+completion_conditions:
+- The pull request is merged by the operator with CI green
+invalidation_conditions:
+- The operator decides valuers must be notified by a channel other than the in-app inbox
+status: IN_PROGRESS

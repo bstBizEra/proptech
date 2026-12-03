@@ -75,6 +75,12 @@ export function ValuationPanel({ assetId, lang, readOnly }: { assetId: string; l
               </select>
             </Field>
           )}
+          {/* WP-0129 (fix E): said before asking, not after - this request goes to a valuer, who is notified. */}
+          {elig.review_expected.length > 0 && (
+            <Notice kind="ok" testId="valuation-review-expected">
+              {m("valuationGoesToValuer")} {elig.review_expected.map((r) => m(`review_${r}` as MessageKey)).join(" ")}
+            </Notice>
+          )}
           <div>
             <h3 className="font-semibold">{m("criteriaTitle")}</h3>
             <p className="text-xs text-[var(--pt-muted)]">{m("criteriaHint")}</p>

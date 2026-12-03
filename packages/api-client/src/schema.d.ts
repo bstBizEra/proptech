@@ -2096,6 +2096,11 @@ export interface components {
             };
             /** Eligible Parties */
             eligible_parties: components["schemas"]["PartyEligibility"][];
+            /**
+             * Review Expected
+             * @default []
+             */
+            review_expected: string[];
         };
         /** Enquiry */
         Enquiry: {
@@ -2538,7 +2543,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "ASSET_CLAIM_DECIDED" | "ASSET_REQUEST_DECIDED" | "ASSET_PARTY_ADDED" | "MANDATE_DECIDED" | "VALUATION_REVIEWED" | "STAFF_ROLE_DECIDED" | "CONTACT_RECEIVED" | "STAFF_ROLE_EXPIRING";
+            kind: "ASSET_CLAIM_DECIDED" | "ASSET_REQUEST_DECIDED" | "ASSET_PARTY_ADDED" | "MANDATE_DECIDED" | "VALUATION_REVIEWED" | "STAFF_ROLE_DECIDED" | "CONTACT_RECEIVED" | "STAFF_ROLE_EXPIRING" | "VALUATION_REVIEW_NEEDED";
             /** Link Id */
             link_id: string | null;
             /** Link Type */
