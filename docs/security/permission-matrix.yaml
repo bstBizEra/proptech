@@ -566,6 +566,42 @@ routes:
   platform_admin: deny
   sdd_action: none
   gate: caller; the evaluation's asset must be in related_asset_ids, otherwise 404
+- method: POST
+  path: /api/v1/valuations/{evaluation_id}/shares
+  anonymous: deny
+  customer: deny
+  owner: allow
+  valuation_officer: deny
+  platform_admin: deny
+  sdd_action: none
+  gate: caller; the valuation must be visible to the caller (their party, related asset), otherwise 404 (WP-0130)
+- method: GET
+  path: /api/v1/valuations/{evaluation_id}/shares
+  anonymous: deny
+  customer: deny
+  owner: allow
+  valuation_officer: deny
+  platform_admin: deny
+  sdd_action: none
+  gate: caller; the valuation must be visible to the caller (their party, related asset), otherwise 404 (WP-0130)
+- method: POST
+  path: /api/v1/valuations/{evaluation_id}/shares/{share_id}/revoke
+  anonymous: deny
+  customer: deny
+  owner: allow
+  valuation_officer: deny
+  platform_admin: deny
+  sdd_action: none
+  gate: caller; the valuation must be visible to the caller (their party, related asset), otherwise 404 (WP-0130)
+- method: POST
+  path: /api/v1/shared-valuation
+  anonymous: allow
+  customer: allow
+  owner: allow
+  valuation_officer: allow
+  platform_admin: allow
+  sdd_action: none
+  gate: no caller dependency; the link token is the credential (hash lookup, expiry, revocation, per-source budget; WP-0130)
 - method: GET
   path: /api/v1/admin/valuations
   anonymous: deny

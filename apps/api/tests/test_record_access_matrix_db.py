@@ -64,6 +64,9 @@ CASES = {
     ("POST", "/api/v1/assets/{asset_id}/valuations"): {"json": "VALUATION"},
     ("GET", "/api/v1/assets/{asset_id}/valuations"): {},
     ("GET", "/api/v1/valuations/{evaluation_id}"): {},
+    ("POST", "/api/v1/valuations/{evaluation_id}/shares"): {"json": {}},
+    ("GET", "/api/v1/valuations/{evaluation_id}/shares"): {},
+    ("POST", "/api/v1/valuations/{evaluation_id}/shares/{share_id}/revoke"): {},
     ("POST", "/api/v1/notifications/{notification_id}/read"): {},
 }
 # Routes answered by membership of an asset or organization; a former member must lose them.
@@ -95,7 +98,7 @@ def records(land, noy, conn, store, scanner):
         "asset_id": land["id"], "building_asset_id": building_asset["id"], "building_id": building.json()["id"],
         "org_id": org.json()["id"], "invitation_id": str(uuid.uuid4()), "document_id": doc.json()["id"],
         "request_id": land["my_relationships"][0]["id"], "evaluation_id": evaluation.json()["id"],
-        "notification_id": items[0]["id"],
+        "notification_id": items[0]["id"], "share_id": str(uuid.uuid4()),
     }
 
 
