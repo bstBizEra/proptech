@@ -149,7 +149,8 @@ export function Landing() {
   const [lang] = useLang();
   const m = (k: MessageKey) => t(lang, k);
   const { me } = useMe();
-  const registerHref = me ? "/assets/new" : `/auth/login?returnTo=${encodeURIComponent("/assets/new")}&lang=${lang}`;
+  // WP-0127: everyone starts at the guide, which sends each person to their first unfinished step.
+  const registerHref = "/start";
   const primary = "inline-flex items-center justify-center rounded-md bg-[var(--pt-brand)] px-5 py-3 font-semibold text-[var(--pt-brand-ink)]";
   const section = "mx-auto w-full max-w-6xl px-4";
   useReveal();

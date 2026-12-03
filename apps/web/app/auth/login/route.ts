@@ -16,6 +16,8 @@ export async function GET(request: NextRequest) {
   const nonce = client.randomNonce();
   const returnTo = safeReturnTo(request.nextUrl.searchParams.get("returnTo"));
   const lang = request.nextUrl.searchParams.get("lang") === "en" ? "en" : "lo";
+  // Keycloak application-initiated action: re-sends the verification link to a signed-in user (WP-0127).
+  const verify = request.nextUrl.searchParams.get("action") === "verify-email";
 
   const url = client.buildAuthorizationUrl(await oidcConfiguration(cfg), {
     redirect_uri: `${cfg.appBaseUrl}/auth/callback`,
@@ -25,6 +27,7 @@ export async function GET(request: NextRequest) {
     state,
     nonce,
     ui_locales: `${lang} en`,
+    ...(verify ? { kc_action: "VERIFY_EMAIL" } : {}),
   });
   (await cookies()).set(TX_COOKIE, await seal({ verifier, state, nonce, returnTo }, cfg.sessionKey, 600), {
     httpOnly: true, sameSite: "lax", secure: cfg.appBaseUrl.startsWith("https://"), path: "/auth", maxAge: 600,
