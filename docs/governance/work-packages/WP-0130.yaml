@@ -27,13 +27,12 @@ requirements:
 - FR-AUD-01
 - NFR-I18-01
 dependencies:
-- ref: 'WP-0129 (PR #107, migration 0028): this branch is stacked on it'
-  status: PENDING
+- ref: 'WP-0129 (PR #107, migration 0028, merged as 6ef59b4): migration 0029 revises 0028'
+  status: MET
 risks:
 - 'RISK: anyone holding the link sees the figure until it expires or is revoked; the owner is told this, links last at most 30 days and every view is counted and audited'
 - 'RISK: the lookup budget is per process and per source; behind an unlisted proxy all traffic shares one budget (same as P-1; FU-9)'
 - 'RISK: a link to a valuation that is later superseded keeps working and says a newer one exists; the owner can revoke it'
-- 'RISK: stacked on WP-0129 (migration 0029 revises 0028); PR #107 must merge first'
 - 'RISK: new Lao strings are pending native-speaker review (TCP-C3)'
 - 'RISK: database tests and Web E2E cannot run on this machine; CI runs them'
 authority:
