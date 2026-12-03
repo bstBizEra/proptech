@@ -35,6 +35,7 @@ other module at runtime.
 
 | Module | Imports |
 |---|---|
+| `analytics` | `identity`, `reference`, `shared_kernel` |
 | `asset` | `evidence`, `identity`, `notifications`, `reference`, `shared_kernel` |
 | `company` | `evidence`, `identity`, `notifications`, `reference`, `shared_kernel` |
 | `contact` | `identity`, `notifications`, `reference`, `shared_kernel` |
@@ -96,6 +97,7 @@ restricted.
 
 | Schema | Written by |
 |---|---|
+| `analytics` | `analytics` |
 | `asset` | `asset` |
 | `audit` | `identity` |
 | `contact` | `contact` |

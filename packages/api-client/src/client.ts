@@ -56,6 +56,7 @@ export type ReviewProposal = components["schemas"]["Proposal"];
 export type StaffGrant = components["schemas"]["StaffGrant"];
 export type Enquiry = components["schemas"]["Enquiry"];
 export type EnquiryIn = components["schemas"]["EnquiryIn"];
+export type Funnel = components["schemas"]["Funnel"];
 export type ReferenceUnitState = components["schemas"]["ReferenceUnitState"];
 export type ReferenceRevision = components["schemas"]["ReferenceRevision"];
 export type VillageSearchHit = components["schemas"]["VillageSearchHit"];

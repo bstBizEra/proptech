@@ -188,3 +188,11 @@ Each is a candidate for the operator; none is opened by this document.
 | FU-9 | Shared rate limiting (Redis is already in the stack) for OCR, contact, Maps link and a general per-account limit; confirm the proxy topology so `X-Forwarded-For` is trustworthy | O-4, M-2, P-1, X-6 | medium | |
 | FU-10 | Dependency scan, secret scan and SBOM in CI | X-4, X-5 | medium | |
 | FU-11 | Sharing threat model controls U-1–U-6 written into the U5 Work Package | §12 | — | Before U5 starts |
+
+> **Status note (2026-12-03, WP-0132, extend-only):** the "Analytics purpose creep" row above is now applicable.
+> The first analytics surface counts two pre-account funnel steps (`LANDING_VIEW`, `REGISTER_START`) as daily totals
+> in `analytics.funnel_daily` (day, step, count): no account, address, device, cookie or body is stored, the
+> browser skips the count under Global Privacy Control or Do Not Track, and a per-source hourly budget (memory
+> only, FU-9) limits inflation. Later steps are counted from records already kept. Only platform admins read
+> totals (`GET /api/v1/admin/funnel`), and the purpose is limited to the ratified KPIs SI-1 and SI-3. Adding a
+> step, an identifier or a third-party service is a new purpose and needs its own Work Package and review.

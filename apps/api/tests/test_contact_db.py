@@ -155,3 +155,48 @@ def test_each_new_message_notifies_active_admins_only_and_names_no_sender(client
     assert notices(noy) == []                                                # customers are never told
     assert client.post(SEND, json=enquiry(website="http://bot.example")).status_code == 202
     assert len(notices(admin)) == 2                                          # the spam trap notifies no one
+
+
+# --- WP-0132 (experience map fix H): anonymous funnel counts and the ratified KPIs ---------------------
+
+from proptech_api.analytics import router as analytics_router  # noqa: E402
+
+FUNNEL = "/api/v1/admin/funnel"
+
+
+@pytest.fixture(autouse=True)
+def fresh_funnel_budget():
+    analytics_router._recent.clear()
+    yield
+    analytics_router._recent.clear()
+
+
+def test_steps_are_counted_without_identity_and_only_admins_read_the_totals(client, admin, noy, conn) -> None:
+    before = admin.get(FUNNEL).json()["stops"]
+    for step in ("LANDING_VIEW", "LANDING_VIEW", "REGISTER_START"):
+        assert client.post(f"/api/v1/funnel/{step}").status_code == 204
+    assert client.post("/api/v1/funnel/PROFILE_VIEW").status_code == 422          # only the allowed steps
+    rows = conn.execute(text("SELECT * FROM analytics.funnel_daily")).mappings().all()
+    assert {tuple(r.keys()) for r in rows} == {("day", "step", "count")}           # nothing about the visitor
+    after = admin.get(FUNNEL).json()
+    assert after["stops"]["landing_view"] == before["landing_view"] + 2
+    assert after["stops"]["register_start"] == before["register_start"] + 1
+    assert noy.get(FUNNEL).status_code == 403 and client.get(FUNNEL).status_code == 401
+    assert admin.get(FUNNEL, params={"days": 0}).status_code == 422
+
+
+def test_kpis_follow_the_charter_formulas(client, admin, noy) -> None:
+    noy.get("/api/v1/me")
+    for _ in range(4):
+        client.post("/api/v1/funnel/REGISTER_START")
+    f = admin.get(FUNNEL, params={"days": 7}).json()
+    si1, si3 = f["kpis"]["SI-1"], f["kpis"]["SI-3"]
+    assert si1["numerator"] == f["stops"]["account_created"] >= 1 and si1["denominator"] == f["stops"]["register_start"] >= 4
+    assert si1["value"] == round(si1["numerator"] / si1["denominator"], 4) and si1["target"] == 0.6
+    assert si3["target"] == 0.7 and (si3["value"] is None) == (si3["denominator"] == 0)
+
+
+def test_one_source_cannot_inflate_a_count(client) -> None:
+    codes = [client.post("/api/v1/funnel/LANDING_VIEW").status_code for _ in range(analytics_router.EVENTS_PER_HOUR + 1)]
+    assert codes[:-1] == [204] * analytics_router.EVENTS_PER_HOUR and codes[-1] == 429
+    assert client.post("/api/v1/funnel/REGISTER_START").status_code == 204          # each step has its own budget

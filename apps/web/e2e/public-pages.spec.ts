@@ -99,3 +99,25 @@ test("the step journey links to each step and marks the one in view", async ({ p
   await expect(page.locator("#step-3")).toBeInViewport();
   await expect(journey.locator('[aria-current="step"]')).toHaveCount(1);
 });
+
+// WP-0132 (experience map fix H): a home-page visit is an anonymous count, and admins read the route and KPIs.
+test("a home page visit is counted without identity; an admin sees the route and both KPIs", async ({ page, browser }) => {
+  test.skip(!PASSWORD, "PROPTECH_DEV_USER_PASSWORD not set: no identity provider for this run");
+  const beacon = page.waitForRequest((r) => r.url().endsWith("/api/v1/funnel/LANDING_VIEW"));
+  await page.goto("/");
+  const sent = await beacon;
+  expect(sent.method()).toBe("POST");
+  expect(sent.postData() ?? "").toBe("");                                             // no body, nothing about the visitor
+  expect((await sent.response())?.status()).toBe(204);
+
+  const admin = await (await browser.newContext()).newPage();
+  await admin.goto("/auth/login?returnTo=%2Fadmin%2Fplatform");
+  await admin.locator("#username").fill("admin.test");
+  await admin.locator("#password").fill(PASSWORD!);
+  await admin.locator("#kc-login").click();
+  await admin.waitForURL("http://localhost:3000/admin/platform");
+  const funnel = admin.getByTestId("admin-funnel");
+  await expect(funnel.getByTestId("kpi-SI-1")).toContainText("ເປົ້າໝາຍ 60%");
+  await expect(funnel.getByTestId("kpi-SI-3")).toContainText("ເປົ້າໝາຍ 70%");
+  expect(Number(await funnel.getByTestId("funnel-landing_view").textContent())).toBeGreaterThan(0);
+});

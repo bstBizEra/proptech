@@ -47,6 +47,7 @@ CONSTRAINT_KIND = {"p": "PK", "f": "FK", "u": "UNIQUE", "x": "EXCLUDE", "c": "CH
 # Where each built schema sits in the SDD's target dictionary (docs/spec/BPP-SDD-001/docs/DATA_DICTIONARY.md),
 # following the table-by-table comparison in section 2.11 of docs/backlog/BPP-SDD-001-gap-analysis.md.
 SDD_GROUPS = {
+    "analytics": "none (anonymous daily funnel counts for KPIs SI-1 and SI-3, WP-0132)",
     "asset": "`property.records`, `property.interests`, `property.buildings`, `property.geometries`",
     "audit": "`governance.audit_events`",
     "contact": "none (public enquiries are outside the SDD)",
