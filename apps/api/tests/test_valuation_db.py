@@ -1,5 +1,6 @@
 """Indicative valuation of verified assets (WP-0021; VS-2: FR-VAL-01..05/07/08/10, FR-MKT-01..05, AB-03/07/08/09)."""
 
+import hashlib
 import os
 from decimal import Decimal
 
@@ -14,6 +15,7 @@ if not DB_URL:
     pytest.skip("TEST_DATABASE_URL not set", allow_module_level=True)
 
 from proptech_api.valuation import router as val  # noqa: E402
+from proptech_api.valuation import share  # noqa: E402
 from tests.evidence_support import PDF, PNG, scanner, store, upload  # noqa: E402,F401  (pytest fixtures)
 from tests.profiles_support import (  # noqa: E402,F401  (pytest fixtures)
     User, admin, audit, client, conn, engine, grant_valuer, idp, noy, other, unit_ids, valuer,
@@ -383,3 +385,119 @@ def test_an_archived_asset_cannot_be_valued(land, noy) -> None:
                     headers={"If-Match": f'"{v}"'}).status_code == 200
     r = value(noy, land)
     assert (r.status_code, r.json()["detail"]["code"]) == (409, "ASSET_ARCHIVED")
+
+
+# --- read-only share links (WP-0130, experience map fix F; threat model §12 U-1, U-2, U-4, U-5) ----------
+
+ALLOWLIST = {"evaluation_no", "evaluation_type", "asset_type", "currency", "indicative_value", "range_low_value",
+             "range_high_value", "confidence", "issued_at", "superseded", "eligible_area_sqm", "zone_name_lo",
+             "zone_level", "criteria", "adjustments", "limitations", "reproducible", "disclaimer", "expires_at"}
+
+
+@pytest.fixture(autouse=True)
+def fresh_share_budget():
+    share._recent.clear()
+    yield
+    share._recent.clear()
+
+
+def issued(noy, land, valuer, analyst, conn):
+    three_prices(valuer, analyst, conn)
+    r = value(noy, land)
+    assert r.status_code == 201 and r.json()["outcome"] == "ISSUED", r.text
+    return r.json()
+
+
+def open_link(client, token):
+    return client.post("/api/v1/shared-valuation", json={"token": token})
+
+
+def test_a_lender_sees_only_the_allowlist_and_the_owner_sees_the_view(land, noy, other, client, valuer, analyst,
+                                                                       conn) -> None:
+    v = issued(noy, land, valuer, analyst, conn)
+    url = f"/api/v1/valuations/{v['id']}/shares"
+    assert other.post(url, json={}).status_code == 404                     # not theirs: same answer as unknown
+    assert noy.post(url, json={"days": 31}).status_code == 422
+    r = noy.post(url, json={"days": 7, "label": " Bank A "})
+    assert r.status_code == 201, r.text
+    s = r.json()
+    assert (s["label"], s["active"], s["view_count"]) == ("Bank A", True, 0) and len(s["token"]) >= 43
+    stored = conn.execute(text("SELECT token_sha256 FROM valuation.share WHERE id = :s"), {"s": s["id"]}).scalar()
+    assert stored == hashlib.sha256(s["token"].encode()).hexdigest() != s["token"]   # only the hash is kept (U-1)
+
+    seen = open_link(client, s["token"])                                    # no sign-in
+    assert seen.status_code == 200, seen.text
+    assert seen.headers["cache-control"] == "no-store"
+    body = seen.json()
+    assert set(body) == ALLOWLIST                                           # U-2: nothing beyond the allowlist
+    assert (body["indicative_value"], body["range_low_value"], body["range_high_value"]) == (
+        v["indicative_value"], v["range_low_value"], v["range_high_value"])
+    assert body["asset_type"] == "LAND" and body["disclaimer"] == v["disclaimer"] and body["reproducible"] is True
+    for private in (v["snapshot"]["deed"]["ltd_number"], v["party_name_lo"], v["asset_code"], v["asset_id"]):
+        assert private not in seen.text
+
+    listed = noy.get(url).json()
+    assert [(x["id"], x["view_count"]) for x in listed] == [(s["id"], 1)] and listed[0]["last_viewed_at"]
+    assert "token" not in listed[0]
+    assert other.get(url).status_code == 404
+    assert (audit(conn, "VALUATION_SHARE_CREATED"), audit(conn, "VALUATION_SHARE_VIEWED")) == (1, 1)
+
+
+def test_wrong_expired_and_revoked_links_get_the_same_answer(land, noy, other, client, valuer, analyst, conn) -> None:
+    v = issued(noy, land, valuer, analyst, conn)
+    url = f"/api/v1/valuations/{v['id']}/shares"
+    expired, revoked = noy.post(url, json={}).json(), noy.post(url, json={}).json()
+    conn.execute(text("UPDATE valuation.share SET created_at = now() - interval '10 days', "
+                      "expires_at = now() - interval '1 day' WHERE id = :s"), {"s": expired["id"]})
+    assert other.post(f"{url}/{revoked['id']}/revoke").status_code == 404
+    r = noy.post(f"{url}/{revoked['id']}/revoke")
+    assert r.status_code == 200 and r.json()["active"] is False and r.json()["revoked_at"]
+    assert noy.post(f"{url}/{revoked['id']}/revoke").status_code == 200    # again: no change, no second event
+    assert audit(conn, "VALUATION_SHARE_REVOKED") == 1
+
+    answers = [open_link(client, t) for t in ("x" * 43, expired["token"], revoked["token"])]
+    assert {a.status_code for a in answers} == {404}
+    assert len({a.text for a in answers}) == 1                              # U-1: one answer for all three
+    assert audit(conn, "VALUATION_SHARE_VIEWED") == 0
+    assert {x["id"]: x["view_count"] for x in noy.get(url).json()} == {expired["id"]: 0, revoked["id"]: 0}
+
+
+def test_only_a_current_issued_valuation_is_shared_and_live_links_are_capped(land, noy, client, valuer, analyst,
+                                                                              conn) -> None:
+    review = value(noy, land).json()                                        # no verified prices yet
+    assert review["outcome"] == "REVIEW_REQUIRED"
+    r = noy.post(f"/api/v1/valuations/{review['id']}/shares", json={})
+    assert r.status_code == 409 and r.json()["detail"]["code"] == "NOT_SHAREABLE"
+
+    v = issued(noy, land, valuer, analyst, conn)
+    url = f"/api/v1/valuations/{v['id']}/shares"
+    links = [noy.post(url, json={}) for _ in range(share.ACTIVE_PER_EVALUATION)]
+    assert {x.status_code for x in links} == {201}
+    over = noy.post(url, json={})
+    assert over.status_code == 409 and over.json()["detail"]["code"] == "SHARE_LIMIT"
+
+    newer = value(noy, land).json()                                         # supersedes v
+    assert newer["supersedes_id"] == v["id"]
+    assert noy.post(url, json={}).json()["detail"]["code"] == "NOT_SHAREABLE"
+    old = open_link(client, links[0].json()["token"]).json()
+    assert old["superseded"] is True                                        # the lender learns a newer one exists
+    wrong = noy.post(f"/api/v1/valuations/{newer['id']}/shares/{links[0].json()['id']}/revoke")
+    assert wrong.status_code == 404                                         # a link is revoked only under its valuation
+    assert open_link(client, links[1].json()["token"]).status_code == 200
+
+
+def test_a_link_dies_with_its_creators_access(land, noy, client, valuer, analyst, conn) -> None:
+    v = issued(noy, land, valuer, analyst, conn)
+    token = noy.post(f"/api/v1/valuations/{v['id']}/shares", json={}).json()["token"]
+    assert open_link(client, token).status_code == 200
+    conn.execute(text("UPDATE identity_projection.account SET status = 'SUSPENDED' WHERE id = :a"),
+                 {"a": noy.get("/api/v1/me").json()["account_id"]})
+    assert open_link(client, token).status_code == 404
+    assert audit(conn, "VALUATION_SHARE_VIEWED") == 1                       # the refused view left no trace
+
+
+def test_link_lookups_are_budgeted_per_source(land, noy, client, valuer, analyst, conn, monkeypatch) -> None:
+    v = issued(noy, land, valuer, analyst, conn)
+    token = noy.post(f"/api/v1/valuations/{v['id']}/shares", json={}).json()["token"]
+    monkeypatch.setattr(share, "LOOKUPS_PER_HOUR", 2)
+    assert [open_link(client, t).status_code for t in (token, "y" * 43, token)] == [200, 404, 429]
