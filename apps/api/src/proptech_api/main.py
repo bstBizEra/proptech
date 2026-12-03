@@ -22,6 +22,7 @@ from proptech_api.valuation_engine.engine import MODEL_VERSION
 from proptech_api.valuation.market import router as market_admin_router
 from proptech_api.valuation.review import router as review_admin_router
 from proptech_api.valuation.router import admin_router as valuation_admin_router, router as valuation_router
+from proptech_api.valuation.share import router as valuation_share_router
 from proptech_api.contact.router import router as contact_router
 from proptech_api.notifications.router import router as notifications_router
 from proptech_api.ocr.router import router as ocr_router
@@ -47,6 +48,7 @@ app.include_router(asset_admin_router)
 app.include_router(asset_register_router)
 app.include_router(valuation_router)
 app.include_router(valuation_admin_router)
+app.include_router(valuation_share_router)
 app.include_router(market_admin_router)
 app.include_router(review_admin_router)
 app.include_router(notifications_router)
