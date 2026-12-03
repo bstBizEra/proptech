@@ -958,6 +958,8 @@ const en = {
   startOpen: "Open the getting-started guide",
   verifyEmailAction: "Send me the verification link",
   profileNext: "Next: register your property",
+  valuationGoesToValuer: "This request will go to a valuation officer instead of getting an automated figure, and they are told at once.",
+  ntf_VALUATION_REVIEW_NEEDED_RECEIVED: "A valuation needs your review.",
 } as const;
 
 export type MessageKey = keyof typeof en;
@@ -1915,6 +1917,8 @@ const lo: Record<MessageKey, string> = {
   startOpen: "ເປີດຄູ່ມືເລີ່ມຕົ້ນ",
   verifyEmailAction: "ສົ່ງລິ້ງຢືນຢັນໃຫ້ຂ້ອຍ",
   profileNext: "ຕໍ່ໄປ: ລົງທະບຽນຊັບສິນຂອງທ່ານ",
+  valuationGoesToValuer: "ຄຳຂໍນີ້ຈະສົ່ງໄປຫາເຈົ້າໜ້າທີ່ປະເມີນມູນຄ່າ ແທນການຄິດໄລ່ອັດຕະໂນມັດ, ແລະ ເຂົາເຈົ້າຈະໄດ້ຮັບແຈ້ງທັນທີ.",
+  ntf_VALUATION_REVIEW_NEEDED_RECEIVED: "ມີການປະເມີນມູນຄ່າ ທີ່ລໍຖ້າການກວດສອບຂອງທ່ານ.",
 };
 
 const catalogs: Record<Lang, Record<MessageKey, string>> = { en, lo };

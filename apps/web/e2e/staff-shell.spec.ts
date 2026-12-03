@@ -27,6 +27,23 @@ test("a platform admin lands on the register and has no review desks (WP-0125)",
   await expect(page.getByTestId("reference-data")).toBeAttached();
 });
 
+test("a desk page loads once when the sidebar appears after it (WP-0123)", async ({ page }) => {
+  // /bff/me is asked by the site header, then the page's access check, then the sidebar (effects run in tree order,
+  // children first). Let the first two answer and hold the sidebar's: the page must not remount and fetch again.
+  let me = 0;
+  await page.route(/\/bff\/me$/, async (route) => {
+    if (me++ > 1) await new Promise((done) => setTimeout(done, 1500));
+    return route.continue();
+  });
+  const loads: string[] = [];
+  page.on("request", (r) => { if (/\/bff\/admin\/asset-claims\?status=CLAIMED$/.test(r.url())) loads.push(r.url()); });
+  await signIn(page, "admin.test", "/admin/assets");
+  await expect(page.getByTestId("staff-nav")).toBeVisible();
+  await expect(page.getByTestId("queue-asset-claims")).toBeAttached();
+  await page.waitForLoadState("networkidle");
+  expect(loads).toHaveLength(1);
+});
+
 test("the asset register filters in the URL and opens an audited record", async ({ page }) => {
   await signIn(page, "admin.test", "/admin/register");               // WP-0122
   await expect(page.getByTestId("register").or(page.getByTestId("register-empty"))).toBeVisible();
