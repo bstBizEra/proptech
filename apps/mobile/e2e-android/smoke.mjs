@@ -9,13 +9,20 @@ import { adb, dismissSystemDialog, evidence, notes, PKG, screen, scrollIntoView,
 
 const VIENTIANE = { lat: "17.9757", lon: "102.6331" };
 const MAX_GPS_RETRIES = 3;
+const TAP_LOST_MS = 20_000;
+// Each device call is bounded, but a step making many of them on a device that stopped answering is not: run
+// 46971814179 sat in one step until the job's 12-minute limit, with no evidence. Fail the step itself first.
+const STEP_LIMIT_MS = 3 * 60_000;
 const steps = [];
 let failed = 0;
 
 async function step(name, fn) {
   const t0 = Date.now();
+  let timer;
   try {
-    await fn();
+    await Promise.race([fn(), new Promise((_, reject) => {
+      timer = setTimeout(() => reject(new Error(`did not finish within ${STEP_LIMIT_MS / 60_000} min`)), STEP_LIMIT_MS);
+    })]);
     steps.push(`PASS ${name} (${((Date.now() - t0) / 1000).toFixed(1)}s)`);
   } catch (e) {
     failed++;
@@ -23,6 +30,7 @@ async function step(name, fn) {
     await evidence(name.replace(/\W+/g, "-").toLowerCase(), e.xml ?? (await screen().catch(() => ({}))).xml);
     throw e;
   } finally {
+    clearTimeout(timer);
     console.log(steps.at(-1));
   }
 }
@@ -43,24 +51,31 @@ try {
     await new Promise((r) => setTimeout(r, 3000));                 // let the providers take the fix
     await adb("emu", "geo", "fix", VIENTIANE.lon, VIENTIANE.lat);
     await tap({ id: "use-gps" });
+    let tappedAt = Date.now();
     const deadline = Date.now() + 90_000;                         // a starved emulator renders slowly
     let retries = 0;
     for (;;) {                                                      // a fresh fix can take a few seconds
       const s = await screen();
       if (await dismissSystemDialog(s.nodes, "#suggestion")) continue;   // the dialog hides the app (run 42070011074)
       const err = s.nodes.find((n) => n.id === "locate-error");
-      if (err) {
+      // Every tap that reaches the app shows #locating until it ends in #locate-error or #suggestion. None of the three
+      // means the tap was dropped (run 46971814179: 90 s with none of them and no request to the API).
+      const lost = !err && Date.now() - tappedAt > TAP_LOST_MS
+        && !s.nodes.some((n) => n.id === "locating" || n.id === "suggestion");
+      if (err || lost) {
         // The app gives up on a fix after 20 s and says so; a person taps the button again. A starved emulator can miss
         // that window (run 42097502116), so do what the person does - at most 3 times - and fail only after that.
+        const why = err ? `the app reported: ${err.text}` : `the tap did not register within ${TAP_LOST_MS / 1000}s`;
         if (retries === MAX_GPS_RETRIES || Date.now() > deadline) {
-          throw Object.assign(new Error(`the app reported a location error after ${retries} retries: ${err.text}`), { xml: s.xml });
+          throw Object.assign(new Error(`no position after ${retries} retries; ${why}`), { xml: s.xml });
         }
         retries++;
-        notes.push(`tapped #use-gps again after the app reported: ${err.text}`);
+        notes.push(`tapped #use-gps again: ${why}`);
         await adb("emu", "geo", "fix", VIENTIANE.lon, VIENTIANE.lat);
         await tap({ id: "use-gps" });
+        tappedAt = Date.now();
         // The tap clears the old message (POSITION_REQUESTED); wait for that so it is not counted as a new failure.
-        for (const until = Date.now() + 15_000; Date.now() < until; await new Promise((r) => setTimeout(r, 1000))) {
+        for (const until = Date.now() + 15_000; err && Date.now() < until; await new Promise((r) => setTimeout(r, 1000))) {
           if (!(await screen()).nodes.some((n) => n.id === "locate-error")) break;
         }
         continue;

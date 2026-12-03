@@ -1,0 +1,51 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0133
+stage: 8
+objective: Stop the Android emulator CI job failing at random in its GPS steps, so pull requests that do not touch the mobile location flow are not blocked.
+outcome: The emulator boot waits until the guest is idle before the smoke starts; the GPS step notices a tap the device dropped and repeats it; no smoke step can run into the job's 12-minute limit without failing and leaving evidence.
+problem: 'PR #109 (run 46971814179) failed twice in a row on a change the smoke never opens. Attempt 2 (job 143813029017): "System UI isn''t responding" was waited out at launch, then 90 s passed with no #locating, no #locate-error and no #suggestion, the API log has no /reference/locate request, and dumpsys location shows no registration from the app. The reducer shows #locating after every tap that reaches the app and always ends it in an error or a suggestion, so the #use-gps tap was dropped by the starved device. The test re-taps only on #locate-error, so it waited out the 90 s. Attempt 1 (job 143788292150) passed GPS, then sat in the accept-and-confirm step until the 12-minute step limit: every adb call there is bounded at 45 s, but a step that makes many of them on a device that stopped answering is not. The smoke starts about 30 s after boot_completed, while Play services and package optimisation still keep the 2 guest vCPUs busy. Ruled out: the 20 s fix window (no #locate-error ever showed) and the location provider (location enabled, gps provider enabled; the app never asked).'
+scope:
+  in:
+  - .github/scripts/android_emulator.sh (wait for an idle guest, logging the load)
+  - apps/mobile/e2e-android/smoke.mjs (dropped-tap detection on #use-gps, a 3-minute limit per step)
+  - apps/mobile/src/LocationPickerScreen.tsx (testID on the existing "locating" text)
+  - docs/governance/work-packages/WP-0133.yaml
+  out:
+  - A larger runner or more emulator cores (a cost decision for the operator)
+  - Changing the app's 20 s fix window or the location flow
+requirements:
+- NFR-REL-01
+risks:
+- 'RISK: the guest load may never fall below 2.0 on this runner; the wait is capped at 5 min and logs every reading, so the job is no worse than today and the readings show the real threshold'
+- 'RISK: a re-tap while a fix is in progress; the reducer ignores stale responses, so a second tap is harmless'
+authority:
+  risk_class: R3
+  grant: 'Operator task 2026-12-03 from the parent session: make the Android emulator job stop failing intermittently in its GPS steps; a CI script change is R3, so the PR is a draft and the operator merges.'
+  protected_surfaces_touched:
+  - .github/scripts/android_emulator.sh
+roles:
+  proposer: Implementation Agent (this runtime), from runs 46971814179 attempts 1 and 2
+  implementer: Implementation Agent (this runtime)
+  reviewer: Operator, through the draft pull request
+  verifier: CI on the pushed revision (Android emulator job on several consecutive runs)
+  conflict_analysis: The implementer cannot approve its own change; CI runs and the operator verify and merge.
+dependencies: []
+budget:
+  timebox: one round
+  retry_limit: 3
+  circuit_breaker: If the Android job still fails in the GPS steps on two of the verification runs, stop and report the evidence instead of widening the change
+acceptance_criteria:
+- The boot log shows the guest load readings and whether it settled before "emulator ready"
+- A dropped #use-gps tap is repeated and noted, not waited out to the 90 s deadline
+- No smoke step can outlast 3 minutes; a step that does fails with evidence before the job limit
+- The Android emulator job passes on at least three consecutive runs of the pushed revision
+- ci.yml passes on the pushed revision
+evidence_obligations:
+- Job ids of the failing runs and the evidence read from them (above)
+- Job ids of the consecutive passing Android runs, with their guest load readings and NOTE lines
+rollback: git revert of the WP-0133 commit
+completion_conditions:
+- The draft pull request is marked ready and merged by the operator with CI green
+invalidation_conditions:
+- The Android job fails in the GPS steps again with the device settled, which would point at a different cause
+status: IN_PROGRESS
