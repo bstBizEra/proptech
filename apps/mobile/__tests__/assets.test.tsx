@@ -127,11 +127,12 @@ test("portfolio lists my assets with my role and status, and leads to detail and
 
 // --- detail -----------------------------------------------------------------------
 
-test("detail shows the deed, parties and the nine review states; an unreviewed deed can be corrected", async () => {
+test("detail shows the deed, parties and that nobody checked it; an unreviewed deed can be corrected", async () => {
   await render(<AssetScreen id={ASSET} />);
   expect(await screen.findByTestId("deed-ltd")).toHaveTextContent(LTD);
   expect(screen.getByTestId("deed-parties")).toHaveTextContent(/ທ້າວ ສົມໃຈ \(50%\)/);
-  expect(screen.getByTestId("vs-TITLEHOLDER")).toHaveTextContent(part(lo("vs_UNVERIFIED")));
+  expect(screen.getByTestId("verification-none")).toHaveTextContent(part(lo("verificationNone")));   // WP-0131: one line, not nine
+  expect(screen.queryByTestId("vs-TITLEHOLDER")).toBeNull();
   await fireEvent.press(screen.getByTestId("edit-deed"));
   expect(screen.getByTestId("deed-ltd_number")).toHaveDisplayValue(LTD);                // loaded from the stored deed
   await fireEvent.changeText(screen.getByTestId("deed-barcode"), "LA-2");

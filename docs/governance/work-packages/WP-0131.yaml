@@ -1,0 +1,49 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0131
+stage: 8
+objective: Finish fix G - stop the deed panel from listing nine "not checked" rows under "Review status" when nothing will ever be reviewed, and say once, plainly, that the deed details are used as entered.
+outcome: 'On the web asset page and the mobile asset screen, a deed whose nine domains are all unverified shows one sentence (verification-none) under the heading "Checks on this deed": nobody checked the details against the paper deed, they are used as entered, and every valuation says so. A deed with any other state (verified, needs review, rejected) still shows all nine rows.'
+problem: 'The experience map of 2026-12-03 (https://claude.ai/artifact/XMwGPvamTH7oGcqwayRoBS, fix G) listed five items. WP-0126 (PR #104, merged 34d86ba) shipped four: landing copy, company document hints, mobile holder filter and link requests, admin notification links. The fifth was left: since WP-0125 removed admin review for customers, the asset page shows nine rows reading "As you entered it - not checked" under "Review status" forever (apps/web/app/assets/[id]/page.tsx:140-149, apps/mobile/src/property/AssetScreen.tsx:120-130), promising a review that does not come.'
+scope:
+  in:
+  - apps/web/app/assets/[id]/page.tsx and apps/mobile/src/property/AssetScreen.tsx (one-sentence state)
+  - packages/i18n/src/index.ts (verificationTitle reworded, verificationNone added, en and lo), docs/l10n/lao-review (regenerated)
+  - apps/mobile/__tests__/assets.test.tsx, apps/web/e2e/assets.spec.ts
+  - docs/governance/work-packages/WP-0131.yaml
+  out:
+  - The admin review desks and the verification API (unchanged; a reviewer can still verify, and the rows then show)
+  - The vs_* state labels (unchanged; they show whenever any domain is not UNVERIFIED)
+requirements:
+- FR-TTL-07
+- NFR-I18-01
+risks:
+- 'RISK: new Lao strings are pending native-speaker review (TCP-C3)'
+- 'RISK: Web E2E cannot run on this machine; CI runs it'
+authority:
+  risk_class: R1
+  grant: 'Operator instruction in session 2026-12-03: "Start fix G from the experience map".'
+  protected_surfaces_touched: []
+roles:
+  proposer: Implementation Agent (experience map), accepted by the operator
+  implementer: Implementation Agent (this runtime)
+  reviewer: Operator, through the pull request
+  verifier: CI on the pushed revision (Clients, Web E2E)
+  conflict_analysis: The implementer ran typecheck, unit tests and the catalog checks locally but cannot approve; CI and the operator verify and merge.
+dependencies: []
+budget:
+  timebox: one round
+  retry_limit: 2
+  circuit_breaker: If an E2E test fails twice for a reason outside this scope, stop and report
+acceptance_criteria:
+- 'Mobile: an unreviewed deed shows verification-none with the new sentence and no vs-* rows (assets.test.tsx); a verified domain still shows its row'
+- 'Web: a new owner''s deed shows verification-none (assets.spec.ts); a deed with a consistency warning still shows TITLE_IDENTITY as needs review, and a reviewer-verified titleholder still shows as verified (admin-assets.spec.ts)'
+- Typecheck and unit tests pass for i18n, web and mobile; the Lao review is regenerated; CI is green
+evidence_obligations:
+- Local tsc and test totals and the catalog check output
+- CI run ids on the pushed revision
+rollback: git revert of the WP-0131 commit (copy and rendering only)
+completion_conditions:
+- The pull request is merged by the operator with CI green
+invalidation_conditions:
+- The operator brings back routine admin review of customer deeds
+status: IN_PROGRESS

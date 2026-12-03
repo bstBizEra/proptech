@@ -119,7 +119,9 @@ export function AssetScreen({ id }: { id: string }) {
             </Card>
             <Card testID="verification">
               <Text style={styles.h2}>{m("verificationTitle")}</Text>
-              {DEED_DOMAINS.map((d) => (
+              {DEED_DOMAINS.every((d) => (ti.verification[d] ?? "UNVERIFIED") === "UNVERIFIED") ? (
+                <Text testID="verification-none" style={{ lineHeight: 22 }}>{m("verificationNone")}</Text>
+              ) : DEED_DOMAINS.map((d) => (
                 <View key={d} testID={`vs-${d}`} style={{ flexDirection: "row", justifyContent: "space-between", gap: 8 }}>
                   <Text style={{ flex: 1, lineHeight: 22 }}>{m(`dom_${d}` as MessageKey)}</Text>
                   <Text style={ti.verification[d] === "VERIFIED" ? { fontWeight: "600", color: colors.brand } : undefined}>
