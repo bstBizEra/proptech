@@ -210,6 +210,22 @@ def test_too_little_evidence_goes_to_review_without_a_value(land, noy, admin, an
     assert noy.get("/api/v1/admin/valuations").status_code == 403
 
 
+def test_the_owner_is_told_first_and_every_valuer_hears_of_the_case(land, noy, admin, analyst, conn, valuer) -> None:
+    """WP-0129 (fix E): no silent wait on either side of a case that needs a valuer."""
+    verified_price(valuer, analyst, conn, "1000000", "Lao Valuers Co")
+    url = f"/api/v1/assets/{land['id']}/valuation-eligibility"
+    assert noy.get(url).json()["review_expected"] == ["INSUFFICIENT_MARKET_EVIDENCE"]   # said before asking
+    v = value(noy, land).json()
+    assert v["outcome"] == "REVIEW_REQUIRED"
+    for staff in (valuer, analyst):
+        items = staff.get("/api/v1/notifications").json()["items"]
+        assert [(n["kind"], n["outcome"], n["link_id"]) for n in items if n["kind"] == "VALUATION_REVIEW_NEEDED"] ==             [("VALUATION_REVIEW_NEEDED", "RECEIVED", None)]
+    assert not [n for n in noy.get("/api/v1/notifications").json()["items"] if n["kind"] == "VALUATION_REVIEW_NEEDED"]
+    verified_price(valuer, analyst, conn, "1100000", "Mekong Appraisal")
+    verified_price(valuer, analyst, conn, "1200000", "Vientiane Survey")
+    assert noy.get(url).json()["review_expected"] == []                                  # enough evidence now
+
+
 def test_stacked_adjustments_outside_the_guard_band_go_to_review(land, noy, admin, analyst, conn, valuer) -> None:
     three_prices(valuer, analyst, conn)
     v = value(noy, land, POOR).json()

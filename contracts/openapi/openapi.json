@@ -2225,6 +2225,14 @@
             },
             "title": "Eligible Parties",
             "type": "array"
+          },
+          "review_expected": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Review Expected",
+            "type": "array"
           }
         },
         "required": [
@@ -3361,7 +3369,8 @@
               "VALUATION_REVIEWED",
               "STAFF_ROLE_DECIDED",
               "CONTACT_RECEIVED",
-              "STAFF_ROLE_EXPIRING"
+              "STAFF_ROLE_EXPIRING",
+              "VALUATION_REVIEW_NEEDED"
             ],
             "title": "Kind",
             "type": "string"

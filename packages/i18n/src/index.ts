@@ -943,6 +943,8 @@ const en = {
   editLocation: "Correct the location",
   editLocationDeedHint: "The deed moves with it: its number is checked against the new place, and the deed's location goes back to unverified.",
   errLocationLocked: "A reviewer verified this location; ask them to change it.",
+  valuationGoesToValuer: "This request will go to a valuation officer instead of getting an automated figure, and they are told at once.",
+  ntf_VALUATION_REVIEW_NEEDED_RECEIVED: "A valuation needs your review.",
 } as const;
 
 export type MessageKey = keyof typeof en;
@@ -1885,6 +1887,8 @@ const lo: Record<MessageKey, string> = {
   editLocation: "ແກ້ໄຂທີ່ຕັ້ງ",
   editLocationDeedHint: "ໃບຕາດິນຈະຍ້າຍນຳ: ເລກທີໃບຕາດິນຈະຖືກກວດກັບທີ່ຕັ້ງໃໝ່, ແລະ ທີ່ຕັ້ງຂອງໃບຕາດິນຈະກັບເປັນຍັງບໍ່ໄດ້ກວດສອບ.",
   errLocationLocked: "ຜູ້ກວດສອບໄດ້ຢືນຢັນທີ່ຕັ້ງນີ້ແລ້ວ; ກະລຸນາແຈ້ງເຂົາເຈົ້າເພື່ອແກ້ໄຂ.",
+  valuationGoesToValuer: "ຄຳຂໍນີ້ຈະສົ່ງໄປຫາເຈົ້າໜ້າທີ່ປະເມີນມູນຄ່າ ແທນການຄິດໄລ່ອັດຕະໂນມັດ, ແລະ ເຂົາເຈົ້າຈະໄດ້ຮັບແຈ້ງທັນທີ.",
+  ntf_VALUATION_REVIEW_NEEDED_RECEIVED: "ມີການປະເມີນມູນຄ່າ ທີ່ລໍຖ້າການກວດສອບຂອງທ່ານ.",
 };
 
 const catalogs: Record<Lang, Record<MessageKey, string>> = { en, lo };
