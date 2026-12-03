@@ -1,0 +1,65 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0127
+stage: 8
+objective: Guide a new owner from the landing page to the new-asset form (account, verified email, terms and name, property), with progress and a next step on every screen, and make Keycloak verify the email before the app is reached.
+outcome: 'The landing CTA opens /start, which reads the account, consents, profile and assets and shows four steps with a progress bar and one "next" action; the realm requires a verified email and sends the link through SMTP (Mailpit in compose and CI); a signed-in unverified account can ask for the link again (Keycloak application-initiated action VERIFY_EMAIL); the saved profile and the new-asset refusals point to the guide.'
+problem: 'The experience map of 2026-12-03 (https://claude.ai/artifact/XMwGPvamTH7oGcqwayRoBS, fix A) proved from code: the landing CTA goes straight to sign-in for /assets/new (apps/web/components/Landing.tsx:151); an unverified account sees "please verify" with no way to do it (apps/web/app/account/page.tsx:71) because the realm had verifyEmail false and no SMTP server (infrastructure/keycloak/realm/proptech-realm.json:12), so contact_verified never became true for a self-registered user and POST /assets refused them (identity/accounts.py:63, asset/router.py:288); the profile page gives no next step after saving.'
+scope:
+  in:
+  - apps/web/app/start/page.tsx (new), apps/web/components/Landing.tsx, apps/web/app/account/page.tsx, apps/web/app/profile/page.tsx, apps/web/app/assets/new/page.tsx
+  - apps/web/app/auth/login/route.ts (action=verify-email adds kc_action=VERIFY_EMAIL)
+  - infrastructure/keycloak/realm/proptech-realm.json (verifyEmail true, smtpServer from PROPTECH_SMTP_* with Mailpit defaults)
+  - infrastructure/compose/docker-compose.yml (Mailpit, digest-pinned; Keycloak SMTP env)
+  - .github/workflows/ci.yml (Mailpit beside Keycloak in the Web E2E job)
+  - apps/web/e2e/onboarding.spec.ts and mailpit.ts (new), auth.spec.ts, organizations.spec.ts, apps/web/playwright.config.ts
+  - packages/i18n/src/index.ts (19 new keys, en and lo), docs/l10n/lao-review (regenerated)
+  - docs/governance/work-packages/WP-0127.yaml
+  out:
+  - 'Production mail: SMTP host, sender, TLS and credentials are the operator''s; the realm reads PROPTECH_SMTP_HOST/PORT/FROM/STARTTLS and sends without SMTP authentication'
+  - 'Phone (SMS OTP) verification from FR-REG-02: no SMS provider exists'
+  - Lao text in the verification email itself (Keycloak's email theme is not customised; the Lao login pages are)
+  - The mobile app's onboarding
+  - Fixes D, E, F and H of the experience map
+requirements:
+- FR-REG-01
+- FR-REG-02
+- NFR-I18-01
+risks:
+- 'RISK: every environment now needs a mail server; without one Keycloak cannot send the link and a new account cannot finish signing in. Production SMTP is set by the operator before release'
+- 'RISK: an existing unverified account is held at Keycloak''s verify-email page at its next sign-in instead of entering the app as PENDING_VERIFICATION; FR-REG-01''s acceptance wording ("status PENDING_VERIFICATION") now describes the IdP, not an app record'
+- 'RISK: a realm change reaches an existing Keycloak only on a fresh import; running dev and pilot instances keep verifyEmail false until re-imported or changed in the admin console'
+- 'RISK: new Lao strings are pending native-speaker review, like the rest of the catalog (TCP-C3)'
+- 'RISK: Web E2E cannot run on this machine (no Docker); CI runs it, including the new Mailpit-backed journey'
+authority:
+  risk_class: R3
+  grant: 'Operator instruction in session 2026-12-03 ("Then start fix A from the experience map") and the operator''s answer to the verification question: "Keycloak email link (Recommended)" - turn on email verification in the realm, add a Verify my email step, Mailpit in local compose, production mail stays with the operator.'
+  protected_surfaces_touched:
+  - .github/workflows/ci.yml (Mailpit container and Keycloak SMTP env in the Web E2E job; no gate removed or weakened)
+  - infrastructure/keycloak/realm/proptech-realm.json (security policy - verified email required at sign-in)
+roles:
+  proposer: Implementation Agent (experience map), accepted by the operator
+  implementer: Implementation Agent (this runtime)
+  reviewer: Operator, through the pull request (R3)
+  verifier: CI on the pushed revision (Clients, Web E2E with Keycloak and Mailpit)
+  conflict_analysis: The implementer ran typecheck, unit tests and the catalog checks locally but cannot approve; CI and the operator verify, and only the operator merges an R3 change.
+dependencies:
+- ref: WP-0126 / PR #104 (flow fixes B, C, G), this branch's base
+  status: PENDING
+budget:
+  timebox: one round
+  retry_limit: 2
+  circuit_breaker: If the Web E2E job fails twice for a reason outside this scope, stop and report
+acceptance_criteria:
+- A new user goes landing CTA -> /start -> Keycloak registration -> verification mail in Mailpit -> link -> /start with two steps done -> profile (terms, name) -> /start with three done and a next action to /assets/new (apps/web/e2e/onboarding.spec.ts)
+- An unverified account is held at Keycloak's verify-email page and a link is mailed (auth.spec.ts); it cannot reach company registration (organizations.spec.ts); the API still refuses it (tests/test_profiles_db.py test_organization_creation_preconditions)
+- /auth/login?action=verify-email sends kc_action=VERIFY_EMAIL; the account page offers it to a PENDING_VERIFICATION account
+- Typecheck and unit tests pass for i18n and web; the Lao review check passes; CI is green
+evidence_obligations:
+- Local tsc, vitest totals and the catalog check output
+- CI run ids on the pushed revision
+rollback: 'git revert of the WP-0127 commit; on a running Keycloak, set Verify email off in the realm''s login settings'
+completion_conditions:
+- The pull request is merged by the operator with CI green
+invalidation_conditions:
+- The operator chooses another verification method (SMS OTP or an in-app code) before merge
+status: IN_PROGRESS

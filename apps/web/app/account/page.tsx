@@ -69,7 +69,11 @@ export default function AccountPage() {
         </div>
       )}
       {me?.status === "PENDING_VERIFICATION" && (
-        <p role="status" className="mt-3 rounded-md bg-[var(--pt-warn-bg)] p-3 text-sm">{m("pendingHelp")}</p>
+        <p role="status" className="mt-3 rounded-md bg-[var(--pt-warn-bg)] p-3 text-sm">
+          {m("pendingHelp")}{" "}
+          <a className="font-semibold underline" data-testid="verify-email"
+            href={`/auth/login?action=verify-email&returnTo=${encodeURIComponent("/account")}&lang=${lang}`}>{m("verifyEmailAction")}</a>
+        </p>
       )}
     </main>
   );

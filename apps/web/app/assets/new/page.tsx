@@ -137,6 +137,7 @@ export default function NewAssetPage() {
           {m(error)}
           {/* WP-0126: every refusal here leaves a way forward. */}
           {error === "errNeedProfile" && <> <Link href="/profile" className="font-semibold underline" data-testid="go-profile">{m("goToProfile")}</Link></>}
+          {(error === "errNeedConsent" || error === "errNeedVerified") && <> <Link href="/start" className="font-semibold underline" data-testid="go-start">{m("startOpen")}</Link></>}
           {error === "errTitleTaken" && <> <Link href="/contact" className="font-semibold underline" data-testid="contact-about-deed"
             onClick={() => remember(CONTACT_DEED_KEY, deed.ltd_number.trim())}>{m("contactAboutDeed")}</Link></>}
         </Notice>

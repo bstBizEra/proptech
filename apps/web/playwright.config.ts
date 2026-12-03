@@ -23,6 +23,6 @@ export default defineConfig({
   projects: [
     { name: "desktop", use: { ...devices["Desktop Chrome"] } },
     // Journeys that share IdP/database state (lockout, unique registration numbers) run once, on desktop.
-    { name: "mobile-web", use: { ...devices["Pixel 7"] }, testIgnore: /(auth|load-errors|organizations|admin-invitations|documents|assets|admin-assets|asset-requests|valuation|valuation-review|staff-roles|reference-data)\.spec\.ts/ },
+    { name: "mobile-web", use: { ...devices["Pixel 7"] }, testIgnore: /(auth|onboarding|load-errors|organizations|admin-invitations|documents|assets|admin-assets|asset-requests|valuation|valuation-review|staff-roles|reference-data)\.spec\.ts/ },
   ],
 });

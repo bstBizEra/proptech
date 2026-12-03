@@ -102,11 +102,18 @@ services:
       PROPTECH_WEB_CLIENT_SECRET: ${PROPTECH_WEB_CLIENT_SECRET:?set in .env, never committed}
       PROPTECH_WEB_ORIGIN: ${PROPTECH_WEB_ORIGIN:-http://localhost:3000}
       PROPTECH_DEV_USER_PASSWORD: ${PROPTECH_DEV_USER_PASSWORD:?set in .env, never committed}
+      PROPTECH_SMTP_HOST: localhost # Mailpit below; production mail is set by the operator (WP-0127)
+      PROPTECH_SMTP_PORT: "1025"
     network_mode: host # WSL rootless podman: no /dev/net/tun for slirp4netns; host networking for local dev only
     volumes:
       - ../keycloak/realm/proptech-realm.json:/opt/keycloak/data/import/proptech-realm.json:ro
       - ../keycloak/dev/proptech-users-0.json:/opt/keycloak/data/import/proptech-users-0.json:ro # dev only
       - ../keycloak/themes/proptech:/opt/keycloak/themes/proptech:ro # Lao + English login pages (WP-0032)
+
+  mailpit:
+    # Catches every mail Keycloak sends in dev (verification links, WP-0127): read them at http://localhost:8025.
+    image: docker.io/axllent/mailpit:v1.34.1@sha256:1c0beb8db617aa61841cfcbb166529a6c246f606059038e3b0bf08d609fbfb3d
+    network_mode: host # SMTP on 1025, web UI on 8025; local dev only
 
 volumes:
   pgdata:

@@ -1,6 +1,7 @@
 "use client";
 
 import { t, type MessageKey } from "@proptech/i18n";
+import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 
 import { AddressCard } from "@/components/AddressCard";
@@ -114,6 +115,11 @@ export default function ProfilePage() {
         disabled={!hasProfile || !!failed} onResult={addressSaved} />
       {!hasProfile && <p className="text-xs text-[var(--pt-muted)]" data-testid="home-address-needs-profile">{m("homeAddressNeedsProfile")}</p>}
       {message && <Notice kind={message.kind} testId="profile-message">{m(message.key)}</Notice>}
+      {/* WP-0127: once the profile is saved, point to the next step of the guide. */}
+      {hasProfile && allAccepted && (
+        <Link href="/start" data-testid="profile-next"
+          className="self-start rounded-md bg-[var(--pt-brand)] px-3 py-2 font-semibold text-[var(--pt-brand-ink)]">{m("profileNext")}</Link>
+      )}
     </main>
   );
 }
