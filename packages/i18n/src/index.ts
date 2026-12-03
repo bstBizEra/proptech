@@ -939,6 +939,8 @@ const en = {
   contactDeedPrefill: "I hold rights on land whose title deed is already registered on BizProp+. Deed number:",
   deedUploadFailed: "The asset is saved, but the deed image did not upload. Attach it again under Deed images.",
   scanPendingHint: "A file waiting for the security scan opens only for you. Others can open it once it passes.",
+  valuationGoesToValuer: "This request will go to a valuation officer instead of getting an automated figure, and they are told at once.",
+  ntf_VALUATION_REVIEW_NEEDED_RECEIVED: "A valuation needs your review.",
 } as const;
 
 export type MessageKey = keyof typeof en;
@@ -1877,6 +1879,8 @@ const lo: Record<MessageKey, string> = {
   contactDeedPrefill: "ຂ້ອຍມີສິດໃນທີ່ດິນທີ່ໃບຕາດິນໄດ້ລົງທະບຽນໃນ BizProp+ ແລ້ວ. ເລກທີໃບຕາດິນ:",
   deedUploadFailed: "ບັນທຶກຊັບສິນແລ້ວ, ແຕ່ອັບໂຫຼດຮູບໃບຕາດິນບໍ່ສຳເລັດ. ກະລຸນາແນບອີກຄັ້ງໃນສ່ວນຮູບໃບຕາດິນ.",
   scanPendingHint: "ໄຟລ໌ທີ່ລໍຖ້າການກວດຄວາມປອດໄພ ເປີດໄດ້ສະເພາະທ່ານ. ຄົນອື່ນເປີດໄດ້ເມື່ອກວດຜ່ານແລ້ວ.",
+  valuationGoesToValuer: "ຄຳຂໍນີ້ຈະສົ່ງໄປຫາເຈົ້າໜ້າທີ່ປະເມີນມູນຄ່າ ແທນການຄິດໄລ່ອັດຕະໂນມັດ, ແລະ ເຂົາເຈົ້າຈະໄດ້ຮັບແຈ້ງທັນທີ.",
+  ntf_VALUATION_REVIEW_NEEDED_RECEIVED: "ມີການປະເມີນມູນຄ່າ ທີ່ລໍຖ້າການກວດສອບຂອງທ່ານ.",
 };
 
 const catalogs: Record<Lang, Record<MessageKey, string>> = { en, lo };
