@@ -3,6 +3,7 @@
 import { t, type MessageKey } from "@proptech/i18n";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
+import { countStep } from "./funnel";
 import { HeroTerrain } from "./HeroTerrain";
 import { MapBackdrop } from "./MapBackdrop";
 import { delay, SiteFooter, useReveal, Wordmark } from "./Site";
@@ -152,6 +153,9 @@ export function Landing() {
   const primary = "inline-flex items-center justify-center rounded-md bg-[var(--pt-brand)] px-5 py-3 font-semibold text-[var(--pt-brand-ink)]";
   const section = "mx-auto w-full max-w-6xl px-4";
   useReveal();
+  useEffect(() => countStep("LANDING_VIEW"), []);
+  // A signed-out click starts registration (SI-1's denominator); a signed-in one only adds a property.
+  const started = () => { if (!me) countStep("REGISTER_START"); };
 
   return (
     <main className="flex flex-col">
@@ -165,7 +169,7 @@ export function Landing() {
           </h1>
           <p className="max-w-[34rem] text-lg text-[var(--pt-muted)]">{m("landHeroLead")}</p>
           <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-            <a href={registerHref} data-testid="land-register" className={primary}>{m("registerAsset")}</a>
+            <a href={registerHref} data-testid="land-register" className={primary} onClick={started}>{m("registerAsset")}</a>
             <a href="#how" className="font-semibold text-[var(--pt-brand)] underline-offset-4 hover:underline">{m("landCtaHow")}</a>
           </div>
         </div>
@@ -285,7 +289,7 @@ export function Landing() {
         <div data-reveal className="flex flex-col gap-5 md:col-span-6">
           <h2 id="close-title" className="text-3xl font-bold leading-normal tracking-tight sm:text-4xl">{m("landCloseTitle")}</h2>
           <p className="text-lg text-[var(--pt-muted)]">{m("landCloseBody")}</p>
-          <a href={registerHref} className={`${primary} self-start`}>{m("registerAsset")}</a>
+          <a href={registerHref} className={`${primary} self-start`} onClick={started}>{m("registerAsset")}</a>
         </div>
         <div className="md:col-span-6">
           {/* 400x119 brand-board crop: shown at most at its native width (a full band needs a high-resolution original). */}

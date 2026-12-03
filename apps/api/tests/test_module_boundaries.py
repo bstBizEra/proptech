@@ -24,6 +24,7 @@ DOC = ROOT / "docs" / "architecture" / "module-boundaries.md"
 # Baseline at origin/main 8f83198 (2026-12-01), plus worker -> staff (WP-0106; see the document).
 # Shrink it; do not grow it without a reviewed reason.
 ALLOWED_EDGES: dict[str, set[str]] = {
+    "analytics": {"identity", "reference", "shared_kernel"},
     "asset": {"evidence", "identity", "notifications", "reference", "shared_kernel"},
     "company": {"evidence", "identity", "notifications", "reference", "shared_kernel"},
     "contact": {"identity", "notifications", "reference", "shared_kernel"},
@@ -41,6 +42,7 @@ ALLOWED_EDGES: dict[str, set[str]] = {
 
 # (importing module, defining module path, private name)
 ALLOWED_PRIVATE: set[tuple[str, str, str]] = {
+    ("analytics", "identity.access", "_require_admin"),
     ("asset", "identity.access", "_person_party_id"),
     ("asset", "identity.access", "_require_admin"),
     ("asset", "identity.access", "_require_consents"),
@@ -68,6 +70,7 @@ ALLOWED_PRIVATE: set[tuple[str, str, str]] = {
 }
 
 ALLOWED_WRITES: dict[str, set[str]] = {
+    "analytics": {"analytics"},
     "asset": {"asset"},
     "audit": {"identity"},
     "contact": {"contact"},
