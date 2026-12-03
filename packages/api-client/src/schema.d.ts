@@ -140,6 +140,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/funnel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Funnel
+         * @description Platform admin: the route from landing page to an issued valuation, and SI-1 and SI-3, over the last days.
+         */
+        get: operations["funnel_api_v1_admin_funnel_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/inbox": {
         parameters: {
             query?: never;
@@ -902,6 +922,26 @@ export interface paths {
         put?: never;
         /** Document Url */
         post: operations["document_url_api_v1_documents__document_id__url_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/funnel/{step}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Count Step
+         * @description No sign-in and no body: add one to today's count for this step.
+         */
+        post: operations["count_step_api_v1_funnel__step__post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2438,6 +2478,27 @@ export interface components {
              */
             status: "VERIFIED" | "REJECTED" | "REVIEW_REQUIRED";
         };
+        /** Funnel */
+        Funnel: {
+            /** Kpis */
+            kpis: {
+                [key: string]: components["schemas"]["Kpi"];
+            };
+            /**
+             * Since
+             * Format: date
+             */
+            since: string;
+            /** Stops */
+            stops: {
+                [key: string]: number;
+            };
+            /**
+             * Until
+             * Format: date
+             */
+            until: string;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -2507,6 +2568,17 @@ export interface components {
              * @enum {string}
              */
             role: "DIRECTOR" | "AUTHORIZED_SIGNATORY" | "DELEGATE";
+        };
+        /** Kpi */
+        Kpi: {
+            /** Denominator */
+            denominator: number;
+            /** Numerator */
+            numerator: number;
+            /** Target */
+            target: number;
+            /** Value */
+            value: number | null;
         };
         /** LocateResult */
         LocateResult: {
@@ -4307,6 +4379,54 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AdminDocument"][];
+                };
+            };
+            /** @description Sign-in required: the bearer token is missing or invalid (WWW-Authenticate) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    funnel_api_v1_admin_funnel_get: {
+        parameters: {
+            query?: {
+                days?: number;
+            };
+            header?: {
+                "x-correlation-id"?: string | null;
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Funnel"];
                 };
             };
             /** @description Sign-in required: the bearer token is missing or invalid (WWW-Authenticate) */
@@ -7279,6 +7399,49 @@ export interface operations {
                 };
             };
             /** @description SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured; or Document storage is not configured */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    count_step_api_v1_funnel__step__post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                step: "LANDING_VIEW" | "REGISTER_START";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description TOO_MANY: try again later */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description SERVICE_BUSY: no database connection was free in time (Retry-After) */
             503: {
                 headers: {
                     [name: string]: unknown;

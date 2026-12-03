@@ -863,6 +863,24 @@ routes:
   platform_admin: allow
   sdd_action: none
   gate: no caller dependency; anonymous enquiry form
+- method: POST
+  path: /api/v1/funnel/{step}
+  anonymous: allow
+  customer: allow
+  owner: allow
+  valuation_officer: allow
+  platform_admin: allow
+  sdd_action: none
+  gate: no caller dependency; anonymous daily count per step, per-source budget (WP-0132)
+- method: GET
+  path: /api/v1/admin/funnel
+  anonymous: deny
+  customer: deny
+  owner: deny
+  valuation_officer: deny
+  platform_admin: allow
+  sdd_action: none
+  gate: caller + _require_admin
 - method: GET
   path: /api/v1/admin/contact
   anonymous: deny
