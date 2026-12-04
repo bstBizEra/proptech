@@ -223,7 +223,7 @@ export function LocationPickerScreen({ headerRight, onConfirm, initialLang = "lo
       <Text style={styles.hint}>{m("mapHint")} · {m("attribution")}</Text>
 
       <ScrollView contentContainerStyle={styles.panel} keyboardShouldPersistTaps="handled">
-        {state.locating && <Text>{m("locating")}</Text>}
+        {state.locating && <Text testID="locating">{m("locating")}</Text>}
         {state.error && (
           <Text testID="locate-error" accessibilityRole="alert" style={styles.warn}>{m(FAILURE_MESSAGE[state.error])}</Text>
         )}

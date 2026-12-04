@@ -42,4 +42,18 @@ for s in window_animation_scale transition_animation_scale animator_duration_sca
   "$ADB" shell settings put global "$s" 0
 done
 "$ADB" shell input keyevent 82    # dismiss the lock screen
+
+# Booted is not idle: Play services and package optimisation keep the guest's 2 vCPUs busy for minutes after
+# boot_completed, and taps sent then are dropped (run 46971814179: "System UI isn't responding" at launch, then the
+# #use-gps tap never reached the app). Wait until the guest's 1-minute load is below 2.0 on two readings in a row,
+# at most 5 min, and log each reading so a slow settle is visible.
+calm=0
+for i in $(seq 1 60); do
+  load="$("$ADB" shell cat /proc/loadavg 2>/dev/null | cut -d' ' -f1 || true)"
+  echo "guest load ${load:-?} at $((i * 5))s after boot"
+  if awk -v l="${load:-99}" 'BEGIN { exit !(l < 2.0) }'; then calm=$((calm + 1)); else calm=0; fi
+  [ "$calm" -ge 2 ] && break
+  sleep 5
+done
+[ "$calm" -ge 2 ] && echo "guest settled" || echo "guest still busy after 300s; continuing"
 echo "emulator ready (API $API)"
