@@ -1,4 +1,4 @@
-# BPP-INIT-001 | v1.0.0-rc.9
+# BPP-INIT-001 | v1.0.0-rc.10
 
 Repository bootstrap proposal, not an initialized repository. Start with docs/REPOSITORY_BOOTSTRAP.md and OPEN_DECISIONS.md. `scaffold/` contains inert templates; `scripts/initialize.py` previews a copy into a new directory only. No dependencies selected or installed. Baseline holds all 14 previous binary releases unmodified. No runtime or stakeholder approval.
 
@@ -28,3 +28,5 @@ rc.9 keeps every rc.8 file. It adds two files and appends sections to three:
 - [GAP_ANALYSIS.md](GAP_ANALYSIS.md): the rc.8 proposal compared with the repository, part by part.
 
 The repository is not greenfield. Do not run the rc.8 procedure (`scaffold/`, `scripts/initialize.py`) against it; the INIT-01 to INIT-16 documents stay as the historical proposal. "Decided in code" is not a G0 sign-off, and this release grants no runtime or stakeholder approval.
+
+v1.0.0-rc.10: re-checked against bprop main (8e07bbe); scaffold, env and compose examples aligned. See CHANGELOG.md and GAP_DISPOSITION.md.

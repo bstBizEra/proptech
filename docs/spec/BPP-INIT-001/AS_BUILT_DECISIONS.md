@@ -32,3 +32,21 @@ Status values: `DECIDED_IN_CODE` (choice exists in code, with a ballot or ADR wh
 ## Not checked for this release
 
 Port bindings (D4), permission seeds (D5), licences other than OSM (D7), agent sandbox behaviour (D8). These are named so a later release can check them; they are not claimed either way.
+
+## v1.0.0-rc.10 re-check at `8e07bbe`
+Every row above re-checked against bprop 8e07bbea4202c06413e84ff8841d44440a71ddac. Rows above are kept as written; this table is the current state.
+
+| Row | v1.0.0-rc.9 | At `8e07bbe` | Evidence | Note |
+| --- | --- | --- | --- | --- |
+| D1 | DECIDED_IN_CODE | DECIDED_IN_CODE | AGENTS.md; README.md; docs/governance/stage-state.md | Holds. Remote is bstBizEra/proptech; Stage 0 BOOTSTRAP_VERIFIED (BALLOT-0002). |
+| D2 | DECIDED_IN_CODE | DECIDED_IN_CODE | package.json; pnpm-workspace.yaml; apps/web/package.json; apps/mobile/package.json; .github/workflows/ci.yml | Holds. Versions unchanged; React Native 0.86.3 can be added to the row. |
+| D3 | DECIDED_IN_CODE | DECIDED_IN_CODE | apps/api/pyproject.toml; database/pyproject.toml; database/migrations/versions/0023_idempotency_keys.py | CHANGED evidence: 23 revisions (0001–0023). Alembic 1.16.4 per database/pyproject.toml. Still no backend ADR. |
+| D4 | PARTIAL | PARTIAL | infrastructure/compose/docker-compose.yml; infrastructure/compose/docker-compose.windows.yml; infrastructure/compose/otel-collector-config.yaml | CHANGED: ports now checked. Base file uses host networking; service ports: Postgres 5433, Redis 6379, SeaweedFS S3 8333, clamd 3310, OCR 8884, OTel 4317/4318, Keycloak 8080. Windows override publishes the same ports on 127.0.0.1 and [::1] only. Still PARTIAL: OCR image has no digest. Unverified risk (inferred from SeaweedFS defaults, not run): weed server's volume server also defaults to 8080, which would collide with Keycloak under host networking. |
+| D5 | PARTIAL | DECIDED_IN_CODE | database/migrations/versions/0013_staff_role_grants.py; apps/api/src/proptech_api/identity/access.py; infrastructure/keycloak/realm/proptech-realm.json; docs/adr/ADR-0001-identity-oidc.md; database/seed; .github/workflows/ci.yml | CHANGED: permission seeds now checked. Roles are IdP realm roles (customer, valuation_officer, platform_admin) checked in identity/access.py; valuation_officer counts only through identity_projection.staff_role_grant (migration 0013, ADR-0001 Amendment 1, WP-0031), which seeds no rows: grants are proposed and approved at runtime by two admins. No permission table. Reference geography is loaded from database/seed by proptech_api.reference.load. Approval record: ADR-0001 Amendment 1. |
+| D6 | PARTIAL (production IdP reserved) | PARTIAL (production IdP reserved) | docs/adr/ADR-0001-identity-oidc.md; docs/adr/ADR-0002-single-tenant-pilot.md; infrastructure/keycloak/realm/proptech-realm.json | Holds. |
+| D7 | PARTIAL | PARTIAL | apps/api/src/proptech_api/reference/loaders.py; apps/api/src/proptech_api/reference/router.py; database/seed/build_lao_admin_seed.py | Holds. Still not checked: NGD 2019 district boundaries, map tiles (NEXT_PUBLIC_MAP_STYLE_URL has no default provider), Tesseract Lao/English models. |
+| D8 | PARTIAL | PARTIAL | AGENTS.md; docs/governance/authority-matrix.md; .github/scripts/check_wp_admission.py | Holds. Mechanical Work Package admission runs in CI; no agent sandbox tests. |
+| D9 | DECIDED_IN_CODE | DECIDED_IN_CODE | apps/api/pyproject.toml; apps/web/package.json; apps/mobile/package.json; packages/api-client/package.json | Holds. Mobile Jest is 29.7.0 with jest-expo 57.0.6. |
+| D10 | PARTIAL (CD open) | PARTIAL (CD open) | .github/workflows/ci.yml; .github/workflows | Holds. Same 5 jobs, 0 secrets.* references; CI generates per-run masked secrets. No CD workflow. |
+| D11 | OPEN | OPEN | docs/governance/work-packages | Holds. |
+| D12 | OPEN | OPEN | infrastructure/keycloak/dev/proptech-users-0.json | Holds. Only dev identities are seeded. |

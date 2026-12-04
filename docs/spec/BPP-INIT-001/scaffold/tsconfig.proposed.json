@@ -2,9 +2,7 @@
   "compilerOptions": {
     "strict": true,
     "noEmit": true,
-    "noUncheckedIndexedAccess": true,
-    "exactOptionalPropertyTypes": true,
     "isolatedModules": true
   },
-  "note": "Merge compilerOptions only after G0; not executable Next.js configuration."
+  "note": "Example aligned to bprop 8e07bbe (bstBizEra/proptech main, 8e07bbea4202c06413e84ff8841d44440a71ddac). Shared options only. apps/web/tsconfig.json adds the Next.js settings (target ES2022, moduleResolution bundler, jsx react-jsx, next plugin). packages/api-client and packages/i18n also set noUncheckedIndexedAccess; apps/mobile extends expo/tsconfig.base with strict. No workspace sets exactOptionalPropertyTypes, so it was removed."
 }

@@ -1,15 +1,15 @@
 {
-  "name": "bizprop",
+  "//": "Example aligned to bprop 8e07bbe (bstBizEra/proptech main, 8e07bbea4202c06413e84ff8841d44440a71ddac). Mirrors the repository root package.json. pnpm reads workspaces from pnpm-workspace.yaml (apps/web, apps/mobile, packages/*), not a workspaces field. TypeScript 5.9.3 is pinned per workspace, not at the root. check:contracts is scaffold-only: it checks this package's contract sources.",
+  "name": "proptech-clients",
   "private": true,
-  "version": "0.1.0-alpha.1",
-  "workspaces": [
-    "apps/*",
-    "packages/*"
-  ],
-  "scripts": {
-    "check:contracts": "node scripts/check-contracts.mjs"
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=22"
   },
-  "devDependencies": {
-    "typescript": "G0_SELECT_EXACT_VERSION"
+  "scripts": {
+    "gen:api": "pnpm --filter @proptech/api-client gen",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
+    "check:contracts": "node scripts/check-contracts.mjs"
   }
 }

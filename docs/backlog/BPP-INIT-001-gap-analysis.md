@@ -2,6 +2,8 @@
 
 **Compared:** [BPP-INIT-001 v1.0.0-rc.9](../spec/BPP-INIT-001/README.md) (BizProp+ repository bootstrap package, 1 December 2026) against the repository at `main` `58a0e3d`. `main` has since moved to `8559478`; the only change between them is `docs/governance/work-packages/WP-0063.yaml`, so every row below still holds.
 
+**rc.10 (WP-0107):** the spec copy is now [v1.0.0-rc.10](../spec/BPP-INIT-001/README.md), re-checked against `main` `8e07bbe`. Its [`GAP_DISPOSITION.md`](../spec/BPP-INIT-001/GAP_DISPOSITION.md) is the package's own per-gap view; the I-rows below stay this repository's view. The operator issuing rc.10 means the recommendation for N-1 below ("no further INIT release") did not stand.
+
 **Purpose:** say what the bootstrap proposal still means for a repository that already exists, and list the gaps worth a Work Package.
 
 **Status of this document:** advisory. It proposes; it authorizes nothing. The package is a proposal (AGENTS.md §3, level 11).

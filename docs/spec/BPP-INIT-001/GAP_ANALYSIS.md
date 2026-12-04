@@ -73,3 +73,41 @@ Counted from the tables above: 32 rows: MATCHES 3, SUPERSEDED 20, GAP 9.
 ## How to use this file
 
 The SUPERSEDED rows mean rc.8's procedure must not be run on this repository. `scripts/initialize.py` copies `scaffold/` into a new directory only, so it cannot harm the repository, but its output would not match it. The GAP rows are candidate Work Packages; none is authorized by this release.
+
+## v1.0.0-rc.10 re-check at `8e07bbe`
+Every row above re-checked against bprop 8e07bbea4202c06413e84ff8841d44440a71ddac. Rows above are kept as written; this table is the current state.
+
+| Row | v1.0.0-rc.9 | At `8e07bbe` | Evidence | Note |
+| --- | --- | --- | --- | --- |
+| `apps/web` (presentation and BFF) | MATCHES | MATCHES | apps/web/package.json; apps/web/next.config.ts | Holds. Next.js 16.4.6 BFF; /api/v1 rewritten to API_ORIGIN. |
+| `apps/api` (HTTP composition) | MATCHES | MATCHES | apps/api/src/proptech_api/main.py | Holds. FastAPI app, version string 0.11.0. |
+| `apps/worker` (async dispatch) | GAP | GAP | apps/worker/README.md; apps/api/src/proptech_api/notifications/dispatch.py; apps/api/src/proptech_api/contact/purge.py | Holds: README only. Background work runs as python -m modules of the API package (push dispatch loop, contact purge); see N-3. |
+| — (`apps/mobile` (Expo; TCP-0001)) | SUPERSEDED (added) | SUPERSEDED (added) | apps/mobile/package.json | Holds. Expo 57.0.29, React Native 0.86.3. First cell is an em dash; Repository cell quoted to disambiguate. |
+| `packages/domain` (M01–M17 rules) | SUPERSEDED | SUPERSEDED | apps/api/src/proptech_api | Holds. Same 14 module directories; shared_kernel gained idempotency.py (WP-0090). |
+| `packages/persistence` | SUPERSEDED | SUPERSEDED | apps/api/pyproject.toml; apps/api/src/proptech_api/reference/db.py | Holds. SQLAlchemy 2.0.43 inside the API. |
+| `packages/contracts` | SUPERSEDED | SUPERSEDED | contracts/openapi/openapi.json; contracts/schemas; contracts/valuation | Holds. OpenAPI changed since rc.9: Idempotency-Key accepted on four create routes (WP-0090). |
+| `packages/adapters` | SUPERSEDED | SUPERSEDED | apps/api/src/proptech_api/evidence/storage.py; apps/api/src/proptech_api/evidence/scanner.py; apps/api/src/proptech_api/ocr/client.py | Holds. |
+| — (`packages/api-client`, `packages/i18n`) | SUPERSEDED (added) | SUPERSEDED (added) | packages/api-client/package.json; packages/i18n/package.json | Holds. First cell is an em dash; Repository cell quoted to disambiguate. |
+| `db/proposed` (not auto-migrated) | SUPERSEDED | SUPERSEDED | database/migrations/versions; database/migrations/versions/0023_idempotency_keys.py | CHANGED evidence: 23 Alembic revisions (0001–0023), not 22. 0023_idempotency_keys added by WP-0090. |
+| `tests/{unit,integration,contract,e2e,security}` | SUPERSEDED | SUPERSEDED | apps/api/tests; apps/web/e2e; apps/api/tests/test_idempotency_db.py; apps/api/tests/test_record_access_matrix_db.py | Holds. test_idempotency_db.py (WP-0090) and test_record_access_matrix_db.py (WP-0093) added and run in db-tests. |
+| Import-boundary checks (UI must not import persistence) | GAP | GAP | .github/workflows/ci.yml | Holds. No boundary tool in ci.yml; its header says security scans and SBOM arrive later. See N-7. |
+| `reference/ops/compose.yaml`, not started | SUPERSEDED | SUPERSEDED | infrastructure/compose/docker-compose.yml; infrastructure/compose/docker-compose.windows.yml | Holds. rc.10 compose.yaml files now copy the repository file. |
+| `reference/ops/.env.example` | SUPERSEDED | SUPERSEDED | infrastructure/compose/.env.example | Holds. rc.10 .env.example files now mirror it. |
+| — (`infrastructure/keycloak/` ... `infrastructure/terraform/`) | SUPERSEDED (added) | SUPERSEDED (added) | infrastructure/keycloak/realm/proptech-realm.json; infrastructure/keycloak/themes; infrastructure/ocr/Dockerfile; infrastructure/seaweedfs/s3-identities.sh; infrastructure/helm/README.md; infrastructure/terraform/README.md | Holds. helm and terraform are still README only. First cell is an em dash; Repository cell quoted to disambiguate. |
+| All images pinned by digest | GAP (one image) | GAP (one image) | infrastructure/compose/docker-compose.yml; infrastructure/ocr/Dockerfile | Holds. localhost/bst-ocr:0.1.0 has no digest; its Debian base image is digest-pinned. |
+| Sentinel versions in `package.proposed.json`; no lockfile | SUPERSEDED | SUPERSEDED | pnpm-lock.yaml; apps/api/pyproject.toml; apps/api/uv.lock; database/uv.lock | Holds. rc.10 package.proposed.json now mirrors the root package.json. |
+| SBOM and dependency scan recorded | GAP | GAP | .github/workflows/ci.yml | Holds. No SBOM, audit or scanner step. See N-8. |
+| CI actions pinned by reviewed SHA | MATCHES | MATCHES | .github/workflows/ci.yml | Holds. All 15 uses: lines pin a 40-character SHA (checkout v7.0.1, setup-node v7.1.0, setup-uv v10.0.1, pnpm/action-setup v6.1.0). |
+| Disposable DB review only | SUPERSEDED | SUPERSEDED | .github/workflows/ci.yml | Holds. db-tests runs migrations and now test_idempotency_db.py and test_record_access_matrix_db.py. |
+| Backend framework chosen by ADR | GAP (record) | GAP (record) | docs/adr/ADR-0001-identity-oidc.md; docs/adr/ADR-0002-single-tenant-pilot.md; docs/technology-freeze.md | Holds. docs/adr has only ADR-0001 and ADR-0002; FastAPI comes from TF-001. |
+| Frontend bootstrap | SUPERSEDED | SUPERSEDED | apps/web/e2e; apps/web/playwright.config.ts | Holds. |
+| Worker bootstrap | GAP | GAP | apps/worker/README.md | Holds. See N-3. |
+| No generation | SUPERSEDED | SUPERSEDED | packages/api-client/package.json; packages/api-client/src/schema.d.ts | Holds. schema.d.ts regenerated for WP-0090. |
+| 52 validation schemas under `scaffold/packages/contracts/validation/` | GAP (not compared field by field) | GAP (not compared field by field) | contracts/schemas | Holds. contracts/schemas still holds the 8 governance schemas. See N-1. |
+| Test runners not chosen | SUPERSEDED | SUPERSEDED | apps/api/pyproject.toml; apps/web/package.json; apps/mobile/package.json | Holds. |
+| Agent claims disabled | SUPERSEDED | SUPERSEDED | AGENTS.md; docs/governance/authority-matrix.md; .github/scripts/check_wp_admission.py | Holds. CI also runs the Work Package admission check. |
+| Agent sandbox tests | GAP | GAP | .github/workflows/ci.yml; apps/api/tests | Holds. No sandbox test in CI, apps/api/tests, AGENTS.md or the authority matrix. |
+| `reference/ops/verify-proposal.yml`, inactive | SUPERSEDED | SUPERSEDED | .github/workflows/ci.yml | Holds. 5 jobs (api-tests, db-tests, clients, web-e2e, android-e2e); 0 secrets.* references. |
+| CD pipeline | GAP | GAP | .github/workflows | Holds. .github/workflows holds only ci.yml and README.md. |
+| First sprint plan | SUPERSEDED | SUPERSEDED | docs/governance/work-packages; docs/governance/work-packages/WP-0090.yaml; docs/governance/work-packages/WP-0092.yaml; docs/governance/work-packages/WP-0093.yaml; docs/governance/work-packages/WP-0095.yaml | Holds. WP-0090, WP-0092, WP-0093 and WP-0095 added since rc.9. |
+| G0 evidence via `templates/G0_EVIDENCE.md` | SUPERSEDED | SUPERSEDED | docs/governance/stage-state.md; docs/spec/BPP-G0-001 | Holds. BPP-G0-001 is imported under docs/spec as a reference. |

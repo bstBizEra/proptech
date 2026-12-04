@@ -1,0 +1,948 @@
+{
+  "commit": "8e07bbea4202c06413e84ff8841d44440a71ddac",
+  "recheck": [
+    {
+      "doc": "GAP_ANALYSIS.md",
+      "row": "`apps/web` (presentation and BFF)",
+      "rc9": "MATCHES",
+      "rc10": "MATCHES",
+      "evidence": [
+        "apps/web/package.json",
+        "apps/web/next.config.ts"
+      ],
+      "note": "Holds. Next.js 16.4.6 BFF; /api/v1 rewritten to API_ORIGIN."
+    },
+    {
+      "doc": "GAP_ANALYSIS.md",
+      "row": "`apps/api` (HTTP composition)",
+      "rc9": "MATCHES",
+      "rc10": "MATCHES",
+      "evidence": [
+        "apps/api/src/proptech_api/main.py"
+      ],
+      "note": "Holds. FastAPI app, version string 0.11.0."
+    },
+    {
+      "doc": "GAP_ANALYSIS.md",
+      "row": "`apps/worker` (async dispatch)",
+      "rc9": "GAP",
+      "rc10": "GAP",
+      "evidence": [
+        "apps/worker/README.md",
+        "apps/api/src/proptech_api/notifications/dispatch.py",
+        "apps/api/src/proptech_api/contact/purge.py"
+      ],
+      "note": "Holds: README only. Background work runs as python -m modules of the API package (push dispatch loop, contact purge); see N-3."
+    },
+    {
+      "doc": "GAP_ANALYSIS.md",
+      "row": "— (`apps/mobile` (Expo; TCP-0001))",
+      "rc9": "SUPERSEDED (added)",
+      "rc10": "SUPERSEDED (added)",
+      "evidence": [
+        "apps/mobile/package.json"
+      ],
+      "note": "Holds. Expo 57.0.29, React Native 0.86.3. First cell is an em dash; Repository cell quoted to disambiguate."
+    },
+    {
+      "doc": "GAP_ANALYSIS.md",
+      "row": "`packages/domain` (M01–M17 rules)",
+      "rc9": "SUPERSEDED",
+      "rc10": "SUPERSEDED",
+      "evidence": [
+        "apps/api/src/proptech_api"
+      ],
+      "note": "Holds. Same 14 module directories; shared_kernel gained idempotency.py (WP-0090)."
+    },
+    {
+      "doc": "GAP_ANALYSIS.md",
+      "row": "`packages/persistence`",
+      "rc9": "SUPERSEDED",
+      "rc10": "SUPERSEDED",
+      "evidence": [
+        "apps/api/pyproject.toml",
+        "apps/api/src/proptech_api/reference/db.py"
+      ],
+      "note": "Holds. SQLAlchemy 2.0.43 inside the API."
+    },
+    {
+      "doc": "GAP_ANALYSIS.md",
+      "row": "`packages/contracts`",
+      "rc9": "SUPERSEDED",
+      "rc10": "SUPERSEDED",
+      "evidence": [
+        "contracts/openapi/openapi.json",
+        "contracts/schemas",
+        "contracts/valuation"
+      ],
+      "note": "Holds. OpenAPI changed since rc.9: Idempotency-Key accepted on four create routes (WP-0090)."
+    },
+    {
+      "doc": "GAP_ANALYSIS.md",
+      "row": "`packages/adapters`",
+      "rc9": "SUPERSEDED",
+      "rc10": "SUPERSEDED",
+      "evidence": [
+        "apps/api/src/proptech_api/evidence/storage.py",
+        "apps/api/src/proptech_api/evidence/scanner.py",
+        "apps/api/src/proptech_api/ocr/client.py"
+      ],
+      "note": "Holds."
+    },
+    {
+      "doc": "GAP_ANALYSIS.md",
+      "row": "— (`packages/api-client`, `packages/i18n`)",
+      "rc9": "SUPERSEDED (added)",
+      "rc10": "SUPERSEDED (added)",
+      "evidence": [
+        "packages/api-client/package.json",
+        "packages/i18n/package.json"
+      ],
+      "note": "Holds. First cell is an em dash; Repository cell quoted to disambiguate."
+    },
+    {
+      "doc": "GAP_ANALYSIS.md",
+      "row": "`db/proposed` (not auto-migrated)",
+      "rc9": "SUPERSEDED",
+      "rc10": "SUPERSEDED",
+      "evidence": [
+        "database/migrations/versions",
+        "database/migrations/versions/0023_idempotency_keys.py"
+      ],
+      "note": "CHANGED evidence: 23 Alembic revisions (0001–0023), not 22. 0023_idempotency_keys added by WP-0090."
+    },
+    {
+      "doc": "GAP_ANALYSIS.md",
+      "row": "`tests/{unit,integration,contract,e2e,security}`",
+      "rc9": "SUPERSEDED",
+      "rc10": "SUPERSEDED",
+      "evidence": [
+        "apps/api/tests",
+        "apps/web/e2e",
+        "apps/api/tests/test_idempotency_db.py",
+        "apps/api/tests/test_record_access_matrix_db.py"
+      ],
+      "note": "Holds. test_idempotency_db.py (WP-0090) and test_record_access_matrix_db.py (WP-0093) added and run in db-tests."
+    },
+    {
+      "doc": "GAP_ANALYSIS.md",
+      "row": "Import-boundary checks (UI must not import persistence)",
+      "rc9": "GAP",
+      "rc10": "GAP",
+      "evidence": [
+        ".github/workflows/ci.yml"
+      ],
+      "note": "Holds. No boundary tool in ci.yml; its header says security scans and SBOM arrive later. See N-7."
+    },
+    {
+      "doc": "GAP_ANALYSIS.md",
+      "row": "`reference/ops/compose.yaml`, not started",
+      "rc9": "SUPERSEDED",
+      "rc10": "SUPERSEDED",
+      "evidence": [
+        "infrastructure/compose/docker-compose.yml",
+        "infrastructure/compose/docker-compose.windows.yml"
+      ],
+      "note": "Holds. rc.10 compose.yaml files now copy the repository file."
+    },
+    {
+      "doc": "GAP_ANALYSIS.md",
+      "row": "`reference/ops/.env.example`",
+      "rc9": "SUPERSEDED",
+      "rc10": "SUPERSEDED",
+      "evidence": [
+        "infrastructure/compose/.env.example"
+      ],
+      "note": "Holds. rc.10 .env.example files now mirror it."
+    },
+    {
+      "doc": "GAP_ANALYSIS.md",
+      "row": "— (`infrastructure/keycloak/` ... `infrastructure/terraform/`)",
+      "rc9": "SUPERSEDED (added)",
+      "rc10": "SUPERSEDED (added)",
+      "evidence": [
+        "infrastructure/keycloak/realm/proptech-realm.json",
+        "infrastructure/keycloak/themes",
+        "infrastructure/ocr/Dockerfile",
+        "infrastructure/seaweedfs/s3-identities.sh",
+        "infrastructure/helm/README.md",
+        "infrastructure/terraform/README.md"
+      ],
+      "note": "Holds. helm and terraform are still README only. First cell is an em dash; Repository cell quoted to disambiguate."
+    },
+    {
+      "doc": "GAP_ANALYSIS.md",
+      "row": "All images pinned by digest",
+      "rc9": "GAP (one image)",
+      "rc10": "GAP (one image)",
+      "evidence": [
+        "infrastructure/compose/docker-compose.yml",
+        "infrastructure/ocr/Dockerfile"
+      ],
+      "note": "Holds. localhost/bst-ocr:0.1.0 has no digest; its Debian base image is digest-pinned."
+    },
+    {
+      "doc": "GAP_ANALYSIS.md",
+      "row": "Sentinel versions in `package.proposed.json`; no lockfile",
+      "rc9": "SUPERSEDED",
+      "rc10": "SUPERSEDED",
+      "evidence": [
+        "pnpm-lock.yaml",
+        "apps/api/pyproject.toml",
+        "apps/api/uv.lock",
+        "database/uv.lock"
+      ],
+      "note": "Holds. rc.10 package.proposed.json now mirrors the root package.json."
+    },
+    {
+      "doc": "GAP_ANALYSIS.md",
+      "row": "SBOM and dependency scan recorded",
+      "rc9": "GAP",
+      "rc10": "GAP",
+      "evidence": [
+        ".github/workflows/ci.yml"
+      ],
+      "note": "Holds. No SBOM, audit or scanner step. See N-8."
+    },
+    {
+      "doc": "GAP_ANALYSIS.md",
+      "row": "CI actions pinned by reviewed SHA",
+      "rc9": "MATCHES",
+      "rc10": "MATCHES",
+      "evidence": [
+        ".github/workflows/ci.yml"
+      ],
+      "note": "Holds. All 15 uses: lines pin a 40-character SHA (checkout v7.0.1, setup-node v7.1.0, setup-uv v10.0.1, pnpm/action-setup v6.1.0)."
+    },
+    {
+      "doc": "GAP_ANALYSIS.md",
+      "row": "Disposable DB review only",
+      "rc9": "SUPERSEDED",
+      "rc10": "SUPERSEDED",
+      "evidence": [
+        ".github/workflows/ci.yml"
+      ],
+      "note": "Holds. db-tests runs migrations and now test_idempotency_db.py and test_record_access_matrix_db.py."
+    },
+    {
+      "doc": "GAP_ANALYSIS.md",
+      "row": "Backend framework chosen by ADR",
+      "rc9": "GAP (record)",
+      "rc10": "GAP (record)",
+      "evidence": [
+        "docs/adr/ADR-0001-identity-oidc.md",
+        "docs/adr/ADR-0002-single-tenant-pilot.md",
+        "docs/technology-freeze.md"
+      ],
+      "note": "Holds. docs/adr has only ADR-0001 and ADR-0002; FastAPI comes from TF-001."
+    },
+    {
+      "doc": "GAP_ANALYSIS.md",
+      "row": "Frontend bootstrap",
+      "rc9": "SUPERSEDED",
+      "rc10": "SUPERSEDED",
+      "evidence": [
+        "apps/web/e2e",
+        "apps/web/playwright.config.ts"
+      ],
+      "note": "Holds."
+    },
+    {
+      "doc": "GAP_ANALYSIS.md",
+      "row": "Worker bootstrap",
+      "rc9": "GAP",
+      "rc10": "GAP",
+      "evidence": [
+        "apps/worker/README.md"
+      ],
+      "note": "Holds. See N-3."
+    },
+    {
+      "doc": "GAP_ANALYSIS.md",
+      "row": "No generation",
+      "rc9": "SUPERSEDED",
+      "rc10": "SUPERSEDED",
+      "evidence": [
+        "packages/api-client/package.json",
+        "packages/api-client/src/schema.d.ts"
+      ],
+      "note": "Holds. schema.d.ts regenerated for WP-0090."
+    },
+    {
+      "doc": "GAP_ANALYSIS.md",
+      "row": "52 validation schemas under `scaffold/packages/contracts/validation/`",
+      "rc9": "GAP (not compared field by field)",
+      "rc10": "GAP (not compared field by field)",
+      "evidence": [
+        "contracts/schemas"
+      ],
+      "note": "Holds. contracts/schemas still holds the 8 governance schemas. See N-1."
+    },
+    {
+      "doc": "GAP_ANALYSIS.md",
+      "row": "Test runners not chosen",
+      "rc9": "SUPERSEDED",
+      "rc10": "SUPERSEDED",
+      "evidence": [
+        "apps/api/pyproject.toml",
+        "apps/web/package.json",
+        "apps/mobile/package.json"
+      ],
+      "note": "Holds."
+    },
+    {
+      "doc": "GAP_ANALYSIS.md",
+      "row": "Agent claims disabled",
+      "rc9": "SUPERSEDED",
+      "rc10": "SUPERSEDED",
+      "evidence": [
+        "AGENTS.md",
+        "docs/governance/authority-matrix.md",
+        ".github/scripts/check_wp_admission.py"
+      ],
+      "note": "Holds. CI also runs the Work Package admission check."
+    },
+    {
+      "doc": "GAP_ANALYSIS.md",
+      "row": "Agent sandbox tests",
+      "rc9": "GAP",
+      "rc10": "GAP",
+      "evidence": [
+        ".github/workflows/ci.yml",
+        "apps/api/tests"
+      ],
+      "note": "Holds. No sandbox test in CI, apps/api/tests, AGENTS.md or the authority matrix."
+    },
+    {
+      "doc": "GAP_ANALYSIS.md",
+      "row": "`reference/ops/verify-proposal.yml`, inactive",
+      "rc9": "SUPERSEDED",
+      "rc10": "SUPERSEDED",
+      "evidence": [
+        ".github/workflows/ci.yml"
+      ],
+      "note": "Holds. 5 jobs (api-tests, db-tests, clients, web-e2e, android-e2e); 0 secrets.* references."
+    },
+    {
+      "doc": "GAP_ANALYSIS.md",
+      "row": "CD pipeline",
+      "rc9": "GAP",
+      "rc10": "GAP",
+      "evidence": [
+        ".github/workflows"
+      ],
+      "note": "Holds. .github/workflows holds only ci.yml and README.md."
+    },
+    {
+      "doc": "GAP_ANALYSIS.md",
+      "row": "First sprint plan",
+      "rc9": "SUPERSEDED",
+      "rc10": "SUPERSEDED",
+      "evidence": [
+        "docs/governance/work-packages",
+        "docs/governance/work-packages/WP-0090.yaml",
+        "docs/governance/work-packages/WP-0092.yaml",
+        "docs/governance/work-packages/WP-0093.yaml",
+        "docs/governance/work-packages/WP-0095.yaml"
+      ],
+      "note": "Holds. WP-0090, WP-0092, WP-0093 and WP-0095 added since rc.9."
+    },
+    {
+      "doc": "GAP_ANALYSIS.md",
+      "row": "G0 evidence via `templates/G0_EVIDENCE.md`",
+      "rc9": "SUPERSEDED",
+      "rc10": "SUPERSEDED",
+      "evidence": [
+        "docs/governance/stage-state.md",
+        "docs/spec/BPP-G0-001"
+      ],
+      "note": "Holds. BPP-G0-001 is imported under docs/spec as a reference."
+    },
+    {
+      "doc": "AS_BUILT_DECISIONS.md",
+      "row": "D1",
+      "rc9": "DECIDED_IN_CODE",
+      "rc10": "DECIDED_IN_CODE",
+      "evidence": [
+        "AGENTS.md",
+        "README.md",
+        "docs/governance/stage-state.md"
+      ],
+      "note": "Holds. Remote is bstBizEra/proptech; Stage 0 BOOTSTRAP_VERIFIED (BALLOT-0002)."
+    },
+    {
+      "doc": "AS_BUILT_DECISIONS.md",
+      "row": "D2",
+      "rc9": "DECIDED_IN_CODE",
+      "rc10": "DECIDED_IN_CODE",
+      "evidence": [
+        "package.json",
+        "pnpm-workspace.yaml",
+        "apps/web/package.json",
+        "apps/mobile/package.json",
+        ".github/workflows/ci.yml"
+      ],
+      "note": "Holds. Versions unchanged; React Native 0.86.3 can be added to the row."
+    },
+    {
+      "doc": "AS_BUILT_DECISIONS.md",
+      "row": "D3",
+      "rc9": "DECIDED_IN_CODE",
+      "rc10": "DECIDED_IN_CODE",
+      "evidence": [
+        "apps/api/pyproject.toml",
+        "database/pyproject.toml",
+        "database/migrations/versions/0023_idempotency_keys.py"
+      ],
+      "note": "CHANGED evidence: 23 revisions (0001–0023). Alembic 1.16.4 per database/pyproject.toml. Still no backend ADR."
+    },
+    {
+      "doc": "AS_BUILT_DECISIONS.md",
+      "row": "D4",
+      "rc9": "PARTIAL",
+      "rc10": "PARTIAL",
+      "evidence": [
+        "infrastructure/compose/docker-compose.yml",
+        "infrastructure/compose/docker-compose.windows.yml",
+        "infrastructure/compose/otel-collector-config.yaml"
+      ],
+      "note": "CHANGED: ports now checked. Base file uses host networking; service ports: Postgres 5433, Redis 6379, SeaweedFS S3 8333, clamd 3310, OCR 8884, OTel 4317/4318, Keycloak 8080. Windows override publishes the same ports on 127.0.0.1 and [::1] only. Still PARTIAL: OCR image has no digest. Unverified risk (inferred from SeaweedFS defaults, not run): weed server's volume server also defaults to 8080, which would collide with Keycloak under host networking."
+    },
+    {
+      "doc": "AS_BUILT_DECISIONS.md",
+      "row": "D5",
+      "rc9": "PARTIAL",
+      "rc10": "DECIDED_IN_CODE",
+      "evidence": [
+        "database/migrations/versions/0013_staff_role_grants.py",
+        "apps/api/src/proptech_api/identity/access.py",
+        "infrastructure/keycloak/realm/proptech-realm.json",
+        "docs/adr/ADR-0001-identity-oidc.md",
+        "database/seed",
+        ".github/workflows/ci.yml"
+      ],
+      "note": "CHANGED: permission seeds now checked. Roles are IdP realm roles (customer, valuation_officer, platform_admin) checked in identity/access.py; valuation_officer counts only through identity_projection.staff_role_grant (migration 0013, ADR-0001 Amendment 1, WP-0031), which seeds no rows: grants are proposed and approved at runtime by two admins. No permission table. Reference geography is loaded from database/seed by proptech_api.reference.load. Approval record: ADR-0001 Amendment 1."
+    },
+    {
+      "doc": "AS_BUILT_DECISIONS.md",
+      "row": "D6",
+      "rc9": "PARTIAL (production IdP reserved)",
+      "rc10": "PARTIAL (production IdP reserved)",
+      "evidence": [
+        "docs/adr/ADR-0001-identity-oidc.md",
+        "docs/adr/ADR-0002-single-tenant-pilot.md",
+        "infrastructure/keycloak/realm/proptech-realm.json"
+      ],
+      "note": "Holds."
+    },
+    {
+      "doc": "AS_BUILT_DECISIONS.md",
+      "row": "D7",
+      "rc9": "PARTIAL",
+      "rc10": "PARTIAL",
+      "evidence": [
+        "apps/api/src/proptech_api/reference/loaders.py",
+        "apps/api/src/proptech_api/reference/router.py",
+        "database/seed/build_lao_admin_seed.py"
+      ],
+      "note": "Holds. Still not checked: NGD 2019 district boundaries, map tiles (NEXT_PUBLIC_MAP_STYLE_URL has no default provider), Tesseract Lao/English models."
+    },
+    {
+      "doc": "AS_BUILT_DECISIONS.md",
+      "row": "D8",
+      "rc9": "PARTIAL",
+      "rc10": "PARTIAL",
+      "evidence": [
+        "AGENTS.md",
+        "docs/governance/authority-matrix.md",
+        ".github/scripts/check_wp_admission.py"
+      ],
+      "note": "Holds. Mechanical Work Package admission runs in CI; no agent sandbox tests."
+    },
+    {
+      "doc": "AS_BUILT_DECISIONS.md",
+      "row": "D9",
+      "rc9": "DECIDED_IN_CODE",
+      "rc10": "DECIDED_IN_CODE",
+      "evidence": [
+        "apps/api/pyproject.toml",
+        "apps/web/package.json",
+        "apps/mobile/package.json",
+        "packages/api-client/package.json"
+      ],
+      "note": "Holds. Mobile Jest is 29.7.0 with jest-expo 57.0.6."
+    },
+    {
+      "doc": "AS_BUILT_DECISIONS.md",
+      "row": "D10",
+      "rc9": "PARTIAL (CD open)",
+      "rc10": "PARTIAL (CD open)",
+      "evidence": [
+        ".github/workflows/ci.yml",
+        ".github/workflows"
+      ],
+      "note": "Holds. Same 5 jobs, 0 secrets.* references; CI generates per-run masked secrets. No CD workflow."
+    },
+    {
+      "doc": "AS_BUILT_DECISIONS.md",
+      "row": "D11",
+      "rc9": "OPEN",
+      "rc10": "OPEN",
+      "evidence": [
+        "docs/governance/work-packages"
+      ],
+      "note": "Holds."
+    },
+    {
+      "doc": "AS_BUILT_DECISIONS.md",
+      "row": "D12",
+      "rc9": "OPEN",
+      "rc10": "OPEN",
+      "evidence": [
+        "infrastructure/keycloak/dev/proptech-users-0.json"
+      ],
+      "note": "Holds. Only dev identities are seeded."
+    }
+  ],
+  "files": {
+    "scaffold/config/backend.env.example": {
+      "content": "# Example aligned to bprop 8e07bbe (bstBizEra/proptech main, 8e07bbea4202c06413e84ff8841d44440a71ddac).\n# Service: apps/api (FastAPI). Run: cd apps/api && uv run uvicorn proptech_api.main:app --port 8000 --timeout-keep-alive 75\n# No secret values here: fill blanks from your local .env or secret store, never commit them.\n# Integrations switch on by presence: unset storage, scanner or OCR fails closed (503 or PENDING), with no fallback.\n# The API reads no telemetry setting at this commit (no OTEL_* name; decision N-4).\n\n# Database\n# DATABASE_URL: required. SQLAlchemy URL, e.g. postgresql+psycopg://proptech:<password>@localhost:5433/proptech (compose Postgres listens on 5433). Alembic reads the same name: database/migrations/env.py. Read in apps/api/src/proptech_api/reference/db.py.\nDATABASE_URL=\n# DB_POOL_SIZE: optional. Connection pool size. Read in apps/api/src/proptech_api/reference/db.py.\nDB_POOL_SIZE=5\n# DB_MAX_OVERFLOW: optional. Extra connections above the pool. Read in apps/api/src/proptech_api/reference/db.py.\nDB_MAX_OVERFLOW=10\n# DB_ACQUIRE_TIMEOUT_S: optional. Seconds to wait for a pooled connection; kept below the BFF's 20 s read deadline. Read in apps/api/src/proptech_api/reference/db.py.\nDB_ACQUIRE_TIMEOUT_S=10\n\n# Identity (ADR-0001: provider-neutral OIDC resource server)\n# OIDC_ISSUER: required. Issuer URL; local Keycloak: http://localhost:8080/realms/proptech. Unset: authenticated routes fail (IdentityNotConfigured). Read in apps/api/src/proptech_api/identity/tokens.py.\nOIDC_ISSUER=\n# OIDC_AUDIENCE: required. Expected token audience; local: proptech-api. Read in apps/api/src/proptech_api/identity/tokens.py.\nOIDC_AUDIENCE=\n# OIDC_JWKS_URL: optional. Default: <OIDC_ISSUER>/protocol/openid-connect/certs (Keycloak path). Set it for another IdP. Read in apps/api/src/proptech_api/identity/tokens.py.\n# OIDC_JWKS_URL=\n\n# Evidence object store (S3-compatible; SeaweedFS locally). Set all four or none: unset answers 503, never a local fallback.\n# S3_ENDPOINT: required as a group. Local: http://localhost:8333. Read in apps/api/src/proptech_api/evidence/storage.py.\nS3_ENDPOINT=\n# S3_BUCKET: required as a group. Local: proptech-evidence. Read in apps/api/src/proptech_api/evidence/storage.py.\nS3_BUCKET=\n# S3_ACCESS_KEY: required as a group. Secret. The proptech-api identity: Read/Write on the evidence bucket only. Read in apps/api/src/proptech_api/evidence/storage.py.\nS3_ACCESS_KEY=\n# S3_SECRET_KEY: required as a group. Secret. Read in apps/api/src/proptech_api/evidence/storage.py.\nS3_SECRET_KEY=\n# S3_PUBLIC_ENDPOINT: optional. Host used in presigned GET URLs. Default: S3_ENDPOINT. Read in apps/api/src/proptech_api/evidence/storage.py.\n# S3_PUBLIC_ENDPOINT=\n# S3_REGION: optional. Signing region. Keep a value: a blank value is passed through as-is. Read in apps/api/src/proptech_api/evidence/storage.py.\nS3_REGION=us-east-1\n# S3_SSE: optional. Server-side encryption value for PutObject. Default: none. Read in apps/api/src/proptech_api/evidence/storage.py.\n# S3_SSE=\n\n# Malware scanner (ClamAV clamd INSTREAM)\n# CLAMD_HOST: optional. Local: localhost. Unset: uploaded documents stay PENDING. Read in apps/api/src/proptech_api/evidence/scanner.py.\n# CLAMD_HOST=\n# CLAMD_PORT: optional. clamd port. Read in apps/api/src/proptech_api/evidence/scanner.py.\nCLAMD_PORT=3310\n\n# Deed OCR (self-hosted Tesseract service, infrastructure/ocr)\n# OCR_URL: optional. Local: http://localhost:8884. Unset: the OCR endpoint answers 503 OCR_UNAVAILABLE. Read in apps/api/src/proptech_api/ocr/client.py.\n# OCR_URL=\n\n# Diagnostics\n# PROPTECH_REQUEST_LOG: optional. \"1\" logs each request's start and end (CI evidence). Default: off. Read in apps/api/src/proptech_api/main.py.\n# PROPTECH_REQUEST_LOG=\n",
+      "sources": [
+        "apps/api/src/proptech_api/evidence/scanner.py",
+        "apps/api/src/proptech_api/evidence/storage.py",
+        "apps/api/src/proptech_api/identity/tokens.py",
+        "apps/api/src/proptech_api/main.py",
+        "apps/api/src/proptech_api/ocr/client.py",
+        "apps/api/src/proptech_api/reference/db.py",
+        "scripts/local-windows.ps1",
+        ".github/workflows/ci.yml"
+      ],
+      "summary": "Replaced proposed BPP_* names with the names the FastAPI service reads (DATABASE_URL, DB_*, OIDC_*, S3_*, CLAMD_*, OCR_URL, PROPTECH_REQUEST_LOG); dropped BPP_*_ENABLED flags and the telemetry endpoint the code does not read."
+    },
+    "scaffold/config/web.env.example": {
+      "content": "# Example aligned to bprop 8e07bbe (bstBizEra/proptech main, 8e07bbea4202c06413e84ff8841d44440a71ddac).\n# Service: apps/web (Next.js BFF). Run: cd apps/web && pnpm dev  (http://localhost:3000)\n# Server-only unless the name starts with NEXT_PUBLIC_. No secret values here.\n\n# BFF sign-in (ADR-0001 section 4). Read per request; any missing required value makes the auth routes answer 503.\n# OIDC_ISSUER: required. Local: http://localhost:8080/realms/proptech. Must equal the API's OIDC_ISSUER. Read in apps/web/lib/auth/config.ts.\nOIDC_ISSUER=\n# OIDC_CLIENT_ID: required. Confidential client; local: proptech-web. Read in apps/web/lib/auth/config.ts.\nOIDC_CLIENT_ID=\n# OIDC_CLIENT_SECRET: required. Secret. Locally the same value as PROPTECH_WEB_CLIENT_SECRET in infrastructure/compose/.env. Read in apps/web/lib/auth/config.ts.\nOIDC_CLIENT_SECRET=\n# APP_BASE_URL: required. Public origin of the web app; local: http://localhost:3000. Read in apps/web/lib/auth/config.ts.\nAPP_BASE_URL=\n# SESSION_SECRET: required. Secret. 32 random bytes, base64 (openssl rand -base64 32); any other length is refused. Read in apps/web/lib/auth/config.ts.\nSESSION_SECRET=\n\n# API proxy: the browser only talks to this origin; /api/v1 is rewritten to the API.\n# API_ORIGIN: optional. FastAPI origin. Also read by apps/web/lib/auth/config.ts. Read in apps/web/next.config.ts.\nAPI_ORIGIN=http://localhost:8000\n\n# Build-time (inlined into the browser bundle; never put a secret in NEXT_PUBLIC_*)\n# NEXT_PUBLIC_MAP_STYLE_URL: optional. Licensed vector-tile style. Unset: only PropTech boundary layers are drawn. Read in apps/web/components/LocationMap.tsx.\n# NEXT_PUBLIC_MAP_STYLE_URL=\n# NEXT_PUBLIC_E2E: optional. \"1\" exposes the map object to Playwright. Test builds only, never production. Read in apps/web/components/LocationMap.tsx.\n# NEXT_PUBLIC_E2E=\n\n# Diagnostics and tooling\n# PROPTECH_REQUEST_LOG: optional. \"1\" logs BFF request start and end. Default: off. Read in apps/web/lib/bff/requestLog.ts.\n# PROPTECH_REQUEST_LOG=\n# NEXT_TELEMETRY_DISABLED: optional. Read by Next.js itself, not by repository code; CI and scripts/local-windows.ps1 set it. Read in .github/workflows/ci.yml.\nNEXT_TELEMETRY_DISABLED=1\n\n# Web E2E only (Playwright); not read by the running app\n# PROPTECH_DEV_USER_PASSWORD: test only. Dev-user password from infrastructure/compose/.env. Dev and CI only. Read in apps/web/e2e/global-setup.ts.\n# PROPTECH_DEV_USER_PASSWORD=\n# WEB_URL: test only. Default: http://localhost:3000. Read in apps/web/playwright.config.ts.\n# WEB_URL=\n# CHROMIUM_PATH: test only. Browser executable. Default: Playwright's bundled Chromium. Read in apps/web/playwright.config.ts.\n# CHROMIUM_PATH=\n",
+      "sources": [
+        ".github/workflows/ci.yml",
+        "apps/web/components/LocationMap.tsx",
+        "apps/web/e2e/global-setup.ts",
+        "apps/web/lib/auth/config.ts",
+        "apps/web/lib/bff/requestLog.ts",
+        "apps/web/next.config.ts",
+        "apps/web/playwright.config.ts",
+        "scripts/local-windows.ps1"
+      ],
+      "summary": "Replaced BPP_API_BASE_URL, SESSION_STORE_URL, SESSION_ENCRYPTION_KEY and feature flags with what the BFF reads: OIDC_*, APP_BASE_URL, SESSION_SECRET, API_ORIGIN, NEXT_PUBLIC_MAP_STYLE_URL; added test-only names."
+    },
+    "scaffold/config/mobile.env.example": {
+      "content": "# Example aligned to bprop 8e07bbe (bstBizEra/proptech main, 8e07bbea4202c06413e84ff8841d44440a71ddac).\n# NEW in rc.10: rc.9 had no mobile file. Client: apps/mobile (Expo, TCP-0001).\n# Run: cd apps/mobile && EXPO_PUBLIC_API_URL=http://10.0.2.2:8000 pnpm android   (README.md)\n# Every name is optional: config.ts has a localhost default for each endpoint.\n\n# Inlined by Expo from EXPO_PUBLIC_* at bundle time: public values only, never a secret.\n# EXPO_PUBLIC_API_URL: optional. Default: http://localhost:8000. Android emulator in CI: http://10.0.2.2:8000. Release builds must use HTTPS. Read in apps/mobile/src/config.ts.\n# EXPO_PUBLIC_API_URL=\n# EXPO_PUBLIC_OIDC_ISSUER: optional. Default: http://localhost:8080/realms/proptech. Must match the API's OIDC_ISSUER exactly. Read in apps/mobile/src/config.ts.\n# EXPO_PUBLIC_OIDC_ISSUER=\n# EXPO_PUBLIC_OIDC_CLIENT_ID: optional. Public PKCE client. Default: proptech-mobile. Read in apps/mobile/src/config.ts.\n# EXPO_PUBLIC_OIDC_CLIENT_ID=\n# EXPO_PUBLIC_MAP_STYLE_URL: optional. Licensed vector-tile style. Unset: only PropTech boundary layers. Read in apps/mobile/src/config.ts.\n# EXPO_PUBLIC_MAP_STYLE_URL=\n# EXPO_PUBLIC_EAS_PROJECT_ID: optional. EAS project id for Expo push tokens (WP-0026). Unset: the build has no push and the toggle says so. Read in apps/mobile/src/config.ts.\n# EXPO_PUBLIC_EAS_PROJECT_ID=\n\n# CI and Android E2E only\n# PROPTECH_CI_CLEARTEXT: test only. \"1\" allows cleartext HTTP in the Android manifest for the CI emulator. Never in a release build. Read in apps/mobile/plugins/with-ci-cleartext.js.\n# PROPTECH_CI_CLEARTEXT=\n# APP_ID: test only. Default: la.bst.proptech.dev. Read in apps/mobile/e2e-android/driver.mjs.\n# APP_ID=\n# E2E_OUT: test only. Default: e2e-android/out. Read in apps/mobile/e2e-android/driver.mjs.\n# E2E_OUT=\n# ADB_TIMEOUT_MS: test only. Default: 45000. Read in apps/mobile/e2e-android/driver.mjs.\n# ADB_TIMEOUT_MS=\n# ADB_BIN: test only. Default: adb. Read in apps/mobile/e2e-android/driver.mjs.\n# ADB_BIN=\n",
+      "sources": [
+        "apps/mobile/e2e-android/driver.mjs",
+        "apps/mobile/plugins/with-ci-cleartext.js",
+        "apps/mobile/src/config.ts",
+        "README.md"
+      ],
+      "summary": "New file: the Expo client's EXPO_PUBLIC_* bundle-time settings and its CI/E2E-only names."
+    },
+    "scaffold/config/worker.env.example": {
+      "content": "# Example aligned to bprop 8e07bbe (bstBizEra/proptech main, 8e07bbea4202c06413e84ff8841d44440a71ddac).\n# apps/worker is reserved and empty at this commit (apps/worker/README.md). Background jobs run as\n# modules of the API package instead: notifications.dispatch, evidence.provision, contact.purge (README.md).\n# No secret values here. Batch and retry limits are code constants, not settings (dispatch batch 50, backoff 2^n minutes).\n\n# Shared by every job (they use the API's engine, so DB_POOL_SIZE, DB_MAX_OVERFLOW and DB_ACQUIRE_TIMEOUT_S from backend.env.example apply too)\n# DATABASE_URL: required. Same database and role as the API: the repository has no separate restricted job credential (decision N-3). Read in apps/api/src/proptech_api/reference/db.py.\nDATABASE_URL=\n\n# Push delivery: python -m proptech_api.notifications.dispatch [--once]. Without both values it prints a notice, exits 0 and touches nothing.\n# PUSH_PROVIDER: optional. \"expo\" enables delivery. Any other value or unset: delivery off. Read in apps/api/src/proptech_api/notifications/dispatch.py.\n# PUSH_PROVIDER=\n# EXPO_ACCESS_TOKEN: optional. Secret. Expo push access token; a refused credential halts the loop with exit 1. Read in apps/api/src/proptech_api/notifications/dispatch.py.\n# EXPO_ACCESS_TOKEN=\n# PUSH_INTERVAL_SECONDS: optional. Seconds between passes when not run with --once. Read in apps/api/src/proptech_api/notifications/dispatch.py.\nPUSH_INTERVAL_SECONDS=15\n\n# Bucket provisioning, deploy time: python -m proptech_api.evidence.provision. Exits 2 unless all four are set.\n# S3_ENDPOINT: required as a group. Local: http://localhost:8333. Read in apps/api/src/proptech_api/evidence/provision.py.\nS3_ENDPOINT=\n# S3_BUCKET: required as a group. Local: proptech-evidence. Read in apps/api/src/proptech_api/evidence/provision.py.\nS3_BUCKET=\n# S3_ADMIN_ACCESS_KEY: required as a group. Secret. The proptech-provisioner identity (Admin); never give it to the API. Read in apps/api/src/proptech_api/evidence/provision.py.\nS3_ADMIN_ACCESS_KEY=\n# S3_ADMIN_SECRET_KEY: required as a group. Secret. Read in apps/api/src/proptech_api/evidence/provision.py.\nS3_ADMIN_SECRET_KEY=\n# S3_REGION: optional. Signing region. Read in apps/api/src/proptech_api/evidence/provision.py.\nS3_REGION=us-east-1\n\n# Contact retention purge, daily: python -m proptech_api.contact.purge. Needs only DATABASE_URL.\n",
+      "sources": [
+        "apps/api/src/proptech_api/evidence/provision.py",
+        "apps/api/src/proptech_api/notifications/dispatch.py",
+        "apps/api/src/proptech_api/reference/db.py",
+        "apps/worker/README.md",
+        "apps/api/src/proptech_api/contact/purge.py",
+        "README.md"
+      ],
+      "summary": "Replaced BPP_WORKER_* names with the jobs that exist (push dispatch, bucket provisioning, contact purge) and the names they read; records that jobs share the API's DATABASE_URL."
+    },
+    "scaffold/config/integration.env.example": {
+      "content": "# Example aligned to bprop 8e07bbe (bstBizEra/proptech main, 8e07bbea4202c06413e84ff8841d44440a71ddac).\n# Provider-side settings for the local reference integrations in infrastructure/: what each provider container or service reads.\n# The application-side names (OIDC_*, S3_*, CLAMD_*, OCR_URL) are in backend.env.example and web.env.example.\n# No secret values here: blanks are secrets you generate locally.\n\n# Identity provider: Keycloak (reference IdP, ADR-0001). Container settings.\n# KC_BOOTSTRAP_ADMIN_USERNAME: optional. Keycloak bootstrap admin user. Read in infrastructure/compose/docker-compose.yml.\nKC_BOOTSTRAP_ADMIN_USERNAME=admin\n# KC_BOOTSTRAP_ADMIN_PASSWORD: required. Secret. Read in infrastructure/compose/docker-compose.yml.\nKC_BOOTSTRAP_ADMIN_PASSWORD=\n\n# Realm import placeholders: Keycloak substitutes ${NAME} when it imports the realm and dev users.\n# PROPTECH_WEB_CLIENT_SECRET: required. Secret of the proptech-web client; the web's OIDC_CLIENT_SECRET must equal it. Read in infrastructure/keycloak/realm/proptech-realm.json.\nPROPTECH_WEB_CLIENT_SECRET=\n# PROPTECH_WEB_ORIGIN: optional. Redirect and web origin of proptech-web (compose default). Read in infrastructure/keycloak/realm/proptech-realm.json.\nPROPTECH_WEB_ORIGIN=http://localhost:3000\n# PROPTECH_DEV_USER_PASSWORD: required. Secret. Password of the dev users. Dev and CI only, never production. Read in infrastructure/keycloak/dev/proptech-users-0.json.\nPROPTECH_DEV_USER_PASSWORD=\n\n# Object store: SeaweedFS S3 gateway. Identities are rendered from these at start; no anonymous identity exists.\n# S3_BUCKET: required. Evidence bucket; the API identity may only Read and Write it. Read in infrastructure/seaweedfs/s3-identities.sh.\nS3_BUCKET=proptech-evidence\n# S3_ACCESS_KEY: required. Secret. proptech-api identity. Read in infrastructure/seaweedfs/s3-identities.sh.\nS3_ACCESS_KEY=\n# S3_SECRET_KEY: required. Secret. Read in infrastructure/seaweedfs/s3-identities.sh.\nS3_SECRET_KEY=\n# S3_ADMIN_ACCESS_KEY: required. Secret. proptech-provisioner identity (Admin). Read in infrastructure/seaweedfs/s3-identities.sh.\nS3_ADMIN_ACCESS_KEY=\n# S3_ADMIN_SECRET_KEY: required. Secret. Read in infrastructure/seaweedfs/s3-identities.sh.\nS3_ADMIN_SECRET_KEY=\n\n# Malware scanner: ClamAV container\n# CLAMAV_NO_FRESHCLAMD: optional. Use the bundled signature database offline. Drop it where egress allows signature updates. Read in infrastructure/compose/docker-compose.yml.\nCLAMAV_NO_FRESHCLAMD=true\n\n# Deed OCR service: infrastructure/ocr (Tesseract, Lao and English models). The Dockerfile sets these defaults.\n# OCR_PORT: optional. Listen port; the API's OCR_URL points here. Read in infrastructure/ocr/server.py.\nOCR_PORT=8884\n# OCR_LANGS: optional. Tesseract language models. Read in infrastructure/ocr/server.py.\nOCR_LANGS=lao+eng\n# OCR_MAX_PAGES: optional. Pages read per document. Read in infrastructure/ocr/server.py.\nOCR_MAX_PAGES=3\n\n# Push provider (Expo): EXPO_ACCESS_TOKEN, see worker.env.example. Map tiles: NEXT_PUBLIC_MAP_STYLE_URL (web.env.example), EXPO_PUBLIC_MAP_STYLE_URL (mobile.env.example).\n\n# Not in the repository at this commit (rc.9 proposed them; decision N-6): geocoder, PDF renderer, public-share origin, tenant API, intelligence endpoint.\n",
+      "sources": [
+        "infrastructure/compose/docker-compose.yml",
+        "infrastructure/keycloak/dev/proptech-users-0.json",
+        "infrastructure/keycloak/realm/proptech-realm.json",
+        "infrastructure/ocr/server.py",
+        "infrastructure/seaweedfs/s3-identities.sh",
+        "infrastructure/keycloak/README.md",
+        "infrastructure/ocr/Dockerfile"
+      ],
+      "summary": "Replaced BPP_* endpoint and secret-ref names with the settings Keycloak, SeaweedFS, ClamAV and the OCR service read; lists rc.9 integrations that do not exist."
+    },
+    "scaffold/infra/.env.example": {
+      "content": "# Example aligned to bprop 8e07bbe (bstBizEra/proptech main, 8e07bbea4202c06413e84ff8841d44440a71ddac).\n# Mirrors infrastructure/compose/.env.example (same names, same placeholder values) plus optional KC_BOOTSTRAP_ADMIN_USERNAME.\n# Copy to infrastructure/compose/.env in the repository (gitignored). Secrets never enter the repository (TF-001 section 15).\n# \"required\" names use ${NAME:?} in docker-compose.yml: compose refuses to start when they are unset or empty.\n# The placeholders satisfy that check, so replace every change-me value before use.\n\n# Postgres + PostGIS (listens on 5433)\n# POSTGRES_DB: optional. Default: proptech. Read in infrastructure/compose/docker-compose.yml.\nPOSTGRES_DB=proptech\n# POSTGRES_USER: optional. Default: proptech. Read in infrastructure/compose/docker-compose.yml.\nPOSTGRES_USER=proptech\n# POSTGRES_PASSWORD: required. Placeholder: replace locally. Read in infrastructure/compose/docker-compose.yml.\nPOSTGRES_PASSWORD=change-me-locally\n\n# Object storage (SeaweedFS S3). Generate your own values; never commit real ones.\n# S3_BUCKET: optional. Default: proptech-evidence. Read in infrastructure/compose/docker-compose.yml.\nS3_BUCKET=proptech-evidence\n# S3_ACCESS_KEY: required. Placeholder: replace locally. Read in infrastructure/compose/docker-compose.yml.\nS3_ACCESS_KEY=change-me-api-key\n# S3_SECRET_KEY: required. Placeholder: replace locally. Read in infrastructure/compose/docker-compose.yml.\nS3_SECRET_KEY=change-me-api-secret\n# S3_ADMIN_ACCESS_KEY: required. Placeholder: replace locally. Read in infrastructure/compose/docker-compose.yml.\nS3_ADMIN_ACCESS_KEY=change-me-provisioner-key\n# S3_ADMIN_SECRET_KEY: required. Placeholder: replace locally. Read in infrastructure/compose/docker-compose.yml.\nS3_ADMIN_SECRET_KEY=change-me-provisioner-secret\n\n# Keycloak\n# KC_BOOTSTRAP_ADMIN_USERNAME: optional. Default: admin. Not in the repository's .env.example. Read in infrastructure/compose/docker-compose.yml.\n# KC_BOOTSTRAP_ADMIN_USERNAME=\n# KC_BOOTSTRAP_ADMIN_PASSWORD: required. Placeholder: replace locally. Read in infrastructure/compose/docker-compose.yml.\nKC_BOOTSTRAP_ADMIN_PASSWORD=change-me-locally\n# PROPTECH_WEB_CLIENT_SECRET: required. Placeholder: replace locally. The web's OIDC_CLIENT_SECRET uses the same value. Read in infrastructure/compose/docker-compose.yml.\nPROPTECH_WEB_CLIENT_SECRET=change-me-locally\n# PROPTECH_DEV_USER_PASSWORD: required. Placeholder: replace locally. Dev users only. Read in infrastructure/compose/docker-compose.yml.\nPROPTECH_DEV_USER_PASSWORD=change-me-locally\n# PROPTECH_WEB_ORIGIN: optional. Default: http://localhost:3000. Read in infrastructure/compose/docker-compose.yml.\nPROPTECH_WEB_ORIGIN=http://localhost:3000\n",
+      "sources": [
+        "infrastructure/compose/.env.example",
+        "infrastructure/compose/docker-compose.yml"
+      ],
+      "summary": "Replaced the PostGIS 16 + MinIO proposal (BPP_DB_*, BPP_S3_*, *_IMAGE) with the repository's compose variables: POSTGRES_*, S3_*, KC_BOOTSTRAP_ADMIN_*, PROPTECH_*."
+    },
+    "reference/ops/.env.example": {
+      "content": "# Example aligned to bprop 8e07bbe (bstBizEra/proptech main, 8e07bbea4202c06413e84ff8841d44440a71ddac).\n# Mirrors infrastructure/compose/.env.example (same names, same placeholder values) plus optional KC_BOOTSTRAP_ADMIN_USERNAME.\n# Copy to infrastructure/compose/.env in the repository (gitignored). Secrets never enter the repository (TF-001 section 15).\n# \"required\" names use ${NAME:?} in docker-compose.yml: compose refuses to start when they are unset or empty.\n# The placeholders satisfy that check, so replace every change-me value before use.\n\n# Postgres + PostGIS (listens on 5433)\n# POSTGRES_DB: optional. Default: proptech. Read in infrastructure/compose/docker-compose.yml.\nPOSTGRES_DB=proptech\n# POSTGRES_USER: optional. Default: proptech. Read in infrastructure/compose/docker-compose.yml.\nPOSTGRES_USER=proptech\n# POSTGRES_PASSWORD: required. Placeholder: replace locally. Read in infrastructure/compose/docker-compose.yml.\nPOSTGRES_PASSWORD=change-me-locally\n\n# Object storage (SeaweedFS S3). Generate your own values; never commit real ones.\n# S3_BUCKET: optional. Default: proptech-evidence. Read in infrastructure/compose/docker-compose.yml.\nS3_BUCKET=proptech-evidence\n# S3_ACCESS_KEY: required. Placeholder: replace locally. Read in infrastructure/compose/docker-compose.yml.\nS3_ACCESS_KEY=change-me-api-key\n# S3_SECRET_KEY: required. Placeholder: replace locally. Read in infrastructure/compose/docker-compose.yml.\nS3_SECRET_KEY=change-me-api-secret\n# S3_ADMIN_ACCESS_KEY: required. Placeholder: replace locally. Read in infrastructure/compose/docker-compose.yml.\nS3_ADMIN_ACCESS_KEY=change-me-provisioner-key\n# S3_ADMIN_SECRET_KEY: required. Placeholder: replace locally. Read in infrastructure/compose/docker-compose.yml.\nS3_ADMIN_SECRET_KEY=change-me-provisioner-secret\n\n# Keycloak\n# KC_BOOTSTRAP_ADMIN_USERNAME: optional. Default: admin. Not in the repository's .env.example. Read in infrastructure/compose/docker-compose.yml.\n# KC_BOOTSTRAP_ADMIN_USERNAME=\n# KC_BOOTSTRAP_ADMIN_PASSWORD: required. Placeholder: replace locally. Read in infrastructure/compose/docker-compose.yml.\nKC_BOOTSTRAP_ADMIN_PASSWORD=change-me-locally\n# PROPTECH_WEB_CLIENT_SECRET: required. Placeholder: replace locally. The web's OIDC_CLIENT_SECRET uses the same value. Read in infrastructure/compose/docker-compose.yml.\nPROPTECH_WEB_CLIENT_SECRET=change-me-locally\n# PROPTECH_DEV_USER_PASSWORD: required. Placeholder: replace locally. Dev users only. Read in infrastructure/compose/docker-compose.yml.\nPROPTECH_DEV_USER_PASSWORD=change-me-locally\n# PROPTECH_WEB_ORIGIN: optional. Default: http://localhost:3000. Read in infrastructure/compose/docker-compose.yml.\nPROPTECH_WEB_ORIGIN=http://localhost:3000\n",
+      "sources": [
+        "infrastructure/compose/.env.example",
+        "infrastructure/compose/docker-compose.yml"
+      ],
+      "summary": "Replaced the PostGIS 16 + MinIO proposal (BPP_DB_*, BPP_S3_*, *_IMAGE) with the repository's compose variables: POSTGRES_*, S3_*, KC_BOOTSTRAP_ADMIN_*, PROPTECH_*."
+    },
+    "scaffold/infra/compose.yaml": {
+      "content": "# Example aligned to bprop 8e07bbe (bstBizEra/proptech main, 8e07bbea4202c06413e84ff8841d44440a71ddac).\n# Verbatim copy of infrastructure/compose/docker-compose.yml at that commit. It is a reference, not a runnable file from this package:\n# the relative mounts and build context (../seaweedfs, ../keycloak, ../ocr, ./otel-collector-config.yaml)\n# resolve only from infrastructure/compose in the repository. Run it there:\n#   cd infrastructure/compose && cp .env.example .env && podman-compose up -d          (WSL2, rootless Podman)\n#   docker compose -f docker-compose.yml -f docker-compose.windows.yml up -d           (Windows, Docker Desktop)\n# Host networking (below) publishes nothing; each service listens on its own port. The Windows override\n# (infrastructure/compose/docker-compose.windows.yml) swaps that for loopback-only published ports:\n#   postgres-postgis: [\"127.0.0.1:5433:5433\", \"[::1]:5433:5433\"]\n#   redis: [\"127.0.0.1:6379:6379\", \"[::1]:6379:6379\"]\n#   s3-compatible-storage: [\"127.0.0.1:8333:8333\", \"[::1]:8333:8333\"]\n#   malware-scanner: [\"127.0.0.1:3310:3310\", \"[::1]:3310:3310\"]\n#   ocr: [\"127.0.0.1:8884:8884\", \"[::1]:8884:8884\"]\n#   otel-collector: [\"127.0.0.1:4317:4317\", \"[::1]:4317:4317\", \"127.0.0.1:4318:4318\", \"[::1]:4318:4318\"]\n#   keycloak: [\"127.0.0.1:8080:8080\", \"[::1]:8080:8080\"]\n# Exception to digest pinning: localhost/bst-ocr:0.1.0 is built locally (GAP row \"All images pinned by digest\", D4).\n# ----------------------------------------------------------------------------------------------------\n# PropTech local/integration environment (TF-001 §12).\n#\n# Container engine: PODMAN (rootless) — operator directive 2026-08-19. This file\n# stays compose-spec so `podman-compose` and docker-compose both consume it;\n# TF-001 freezes \"OCI-compatible containers\", which Podman satisfies. Image\n# names are fully qualified because Podman does not assume docker.io.\n#\n# This slice provides the four infrastructure services; proptech-web,\n# proptech-api and proptech-worker join as their images materialize in later\n# slices. TF-001 §3 requires immutable image digests in the effective baseline:\n# the tags below are digest-pinned (tag@sha256:...) on first verified pull —\n# tracked as an open freeze task, not an accepted end state.\n\nname: proptech\n\nservices:\n  postgres-postgis:\n    image: docker.io/postgis/postgis:17-3.6-alpine@sha256:92774d862d74a7f06ea5d7d10bd2ad1532cc270520ab290948f6fef9026ea0fa\n    # Port 5433: a native system PostgreSQL occupies 5432 on this WSL host.\n    command: [\"postgres\", \"-p\", \"5433\"]\n    environment:\n      POSTGRES_DB: ${POSTGRES_DB:-proptech}\n      POSTGRES_USER: ${POSTGRES_USER:-proptech}\n      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set in .env, never committed}\n    network_mode: host # WSL rootless podman: no /dev/net/tun for slirp4netns; host networking for local dev only\n    volumes:\n      - pgdata:/var/lib/postgresql/data\n    healthcheck:\n      test: [\"CMD-SHELL\", \"pg_isready -p 5433 -U ${POSTGRES_USER:-proptech} -d ${POSTGRES_DB:-proptech}\"]\n      interval: 5s\n      timeout: 3s\n      retries: 10\n\n  redis:\n    # Non-authoritative cache/rate control only — never the system of record (TF-001 §4).\n    image: docker.io/library/redis:7-alpine@sha256:e7723ff73d963f5cc6d9c4643ea3d989527a402a319239054e9472a7fb9219a2\n    network_mode: host # WSL rootless podman: no /dev/net/tun for slirp4netns; host networking for local dev only\n    healthcheck:\n      test: [\"CMD\", \"redis-cli\", \"ping\"]\n      interval: 5s\n      timeout: 3s\n      retries: 10\n\n  s3-compatible-storage:\n    # SeaweedFS (Apache-2.0) S3 gateway. MinIO was the original choice, but its Docker Hub\n    # repository no longer exists (verified 2026-10-28: \"repository does not exist\"), so the\n    # previous digest could not be pulled. Any S3-compatible store works: the API only uses\n    # PutObject (with x-amz-checksum-sha256), GetObject, DeleteObject and SigV4 presigned GETs.\n    image: docker.io/chrislusf/seaweedfs:4.48@sha256:4e61d15fd35994cb1e43e1e553dff106794841fd9a99ade2fc8c8bfce4d7872d\n    entrypoint: [\"/bin/sh\", \"-c\"]\n    # Identities are rendered from the environment at start (never committed): an Admin\n    # provisioner and an API identity limited to Read/Write on the evidence bucket.\n    command:\n      - /opt/proptech/s3-identities.sh > /tmp/s3.json && exec weed server -dir=/data -s3 -s3.port=8333 -s3.config=/tmp/s3.json\n    environment:\n      S3_BUCKET: ${S3_BUCKET:-proptech-evidence}\n      S3_ACCESS_KEY: ${S3_ACCESS_KEY:?set in .env, never committed}\n      S3_SECRET_KEY: ${S3_SECRET_KEY:?set in .env, never committed}\n      S3_ADMIN_ACCESS_KEY: ${S3_ADMIN_ACCESS_KEY:?set in .env, never committed}\n      S3_ADMIN_SECRET_KEY: ${S3_ADMIN_SECRET_KEY:?set in .env, never committed}\n    network_mode: host # WSL rootless podman: no /dev/net/tun for slirp4netns; host networking for local dev only\n    volumes:\n      - ../seaweedfs/s3-identities.sh:/opt/proptech/s3-identities.sh:ro\n      - s3data:/data\n\n  malware-scanner:\n    # ClamAV daemon for FR-DOC-03 (INSTREAM on :3310). The image ships a signature database,\n    # so it works offline; enable freshclam (drop CLAMAV_NO_FRESHCLAMD) where egress allows.\n    image: docker.io/clamav/clamav:1.5.3@sha256:d06c1d6a451d616e1dd79b42f44c8c8c291bba9cf4e75ebc4d0e43c1c6dd87bb\n    environment:\n      CLAMAV_NO_FRESHCLAMD: \"true\"\n    network_mode: host # WSL rootless podman: no /dev/net/tun for slirp4netns; host networking for local dev only\n    healthcheck:\n      test: [\"CMD\", \"clamdcheck.sh\"]\n      interval: 15s\n      timeout: 10s\n      retries: 20\n\n  ocr:\n    # BizProp+ OCR (WP-0051): Tesseract with the Lao and English models for deed capture. Built here\n    # (infrastructure/ocr) from a digest-pinned Debian base; self-hosted so deed images stay in-house.\n    # The API reaches it on OCR_URL (http://localhost:8884); nothing is stored by the service.\n    build: ../ocr\n    image: localhost/bst-ocr:0.1.0\n    network_mode: host # WSL rootless podman: no /dev/net/tun for slirp4netns; host networking for local dev only\n\n  otel-collector:\n    image: docker.io/otel/opentelemetry-collector-contrib:0.116.0@sha256:70217a89d27c678ead44f196d80aa8c2717cb68d0301dbdc40331dbec0a3e605\n    command: [\"--config=/etc/otelcol/config.yaml\"]\n    volumes:\n      - ./otel-collector-config.yaml:/etc/otelcol/config.yaml:ro\n    network_mode: host # WSL rootless podman: no /dev/net/tun for slirp4netns; host networking for local dev only\n\n  keycloak:\n    # Reference OIDC IdP for dev/pilot (ADR-0001). Dev mode uses embedded storage;\n    # production runs Keycloak on PostgreSQL with HA (ADR-0001 open items).\n    image: docker.io/keycloak/keycloak:26.8.1@sha256:a78d6b79572168cb25886b80a8b5b8d4ed4390743e3eecb810538683e209dd6b\n    command: [\"start-dev\", \"--import-realm\", \"--http-port=8080\", \"--hostname=http://localhost:8080\"]\n    environment:\n      KC_BOOTSTRAP_ADMIN_USERNAME: ${KC_BOOTSTRAP_ADMIN_USERNAME:-admin}\n      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KC_BOOTSTRAP_ADMIN_PASSWORD:?set in .env, never committed}\n      PROPTECH_WEB_CLIENT_SECRET: ${PROPTECH_WEB_CLIENT_SECRET:?set in .env, never committed}\n      PROPTECH_WEB_ORIGIN: ${PROPTECH_WEB_ORIGIN:-http://localhost:3000}\n      PROPTECH_DEV_USER_PASSWORD: ${PROPTECH_DEV_USER_PASSWORD:?set in .env, never committed}\n    network_mode: host # WSL rootless podman: no /dev/net/tun for slirp4netns; host networking for local dev only\n    volumes:\n      - ../keycloak/realm/proptech-realm.json:/opt/keycloak/data/import/proptech-realm.json:ro\n      - ../keycloak/dev/proptech-users-0.json:/opt/keycloak/data/import/proptech-users-0.json:ro # dev only\n      - ../keycloak/themes/proptech:/opt/keycloak/themes/proptech:ro # Lao + English login pages (WP-0032)\n\nvolumes:\n  pgdata:\n  s3data:\n",
+      "sources": [
+        "infrastructure/compose/docker-compose.yml",
+        "infrastructure/compose/docker-compose.windows.yml",
+        "infrastructure/compose/otel-collector-config.yaml"
+      ],
+      "summary": "Replaced the PostGIS 16 + MinIO proposal with the repository's seven services (PostGIS 17-3.6-alpine, Redis 7, SeaweedFS 4.48, ClamAV 1.5.3, OCR, OTel Collector 0.116.0, Keycloak 26.8.1), digests and ports."
+    },
+    "reference/ops/compose.yaml": {
+      "content": "# Example aligned to bprop 8e07bbe (bstBizEra/proptech main, 8e07bbea4202c06413e84ff8841d44440a71ddac).\n# Verbatim copy of infrastructure/compose/docker-compose.yml at that commit. It is a reference, not a runnable file from this package:\n# the relative mounts and build context (../seaweedfs, ../keycloak, ../ocr, ./otel-collector-config.yaml)\n# resolve only from infrastructure/compose in the repository. Run it there:\n#   cd infrastructure/compose && cp .env.example .env && podman-compose up -d          (WSL2, rootless Podman)\n#   docker compose -f docker-compose.yml -f docker-compose.windows.yml up -d           (Windows, Docker Desktop)\n# Host networking (below) publishes nothing; each service listens on its own port. The Windows override\n# (infrastructure/compose/docker-compose.windows.yml) swaps that for loopback-only published ports:\n#   postgres-postgis: [\"127.0.0.1:5433:5433\", \"[::1]:5433:5433\"]\n#   redis: [\"127.0.0.1:6379:6379\", \"[::1]:6379:6379\"]\n#   s3-compatible-storage: [\"127.0.0.1:8333:8333\", \"[::1]:8333:8333\"]\n#   malware-scanner: [\"127.0.0.1:3310:3310\", \"[::1]:3310:3310\"]\n#   ocr: [\"127.0.0.1:8884:8884\", \"[::1]:8884:8884\"]\n#   otel-collector: [\"127.0.0.1:4317:4317\", \"[::1]:4317:4317\", \"127.0.0.1:4318:4318\", \"[::1]:4318:4318\"]\n#   keycloak: [\"127.0.0.1:8080:8080\", \"[::1]:8080:8080\"]\n# Exception to digest pinning: localhost/bst-ocr:0.1.0 is built locally (GAP row \"All images pinned by digest\", D4).\n# ----------------------------------------------------------------------------------------------------\n# PropTech local/integration environment (TF-001 §12).\n#\n# Container engine: PODMAN (rootless) — operator directive 2026-08-19. This file\n# stays compose-spec so `podman-compose` and docker-compose both consume it;\n# TF-001 freezes \"OCI-compatible containers\", which Podman satisfies. Image\n# names are fully qualified because Podman does not assume docker.io.\n#\n# This slice provides the four infrastructure services; proptech-web,\n# proptech-api and proptech-worker join as their images materialize in later\n# slices. TF-001 §3 requires immutable image digests in the effective baseline:\n# the tags below are digest-pinned (tag@sha256:...) on first verified pull —\n# tracked as an open freeze task, not an accepted end state.\n\nname: proptech\n\nservices:\n  postgres-postgis:\n    image: docker.io/postgis/postgis:17-3.6-alpine@sha256:92774d862d74a7f06ea5d7d10bd2ad1532cc270520ab290948f6fef9026ea0fa\n    # Port 5433: a native system PostgreSQL occupies 5432 on this WSL host.\n    command: [\"postgres\", \"-p\", \"5433\"]\n    environment:\n      POSTGRES_DB: ${POSTGRES_DB:-proptech}\n      POSTGRES_USER: ${POSTGRES_USER:-proptech}\n      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set in .env, never committed}\n    network_mode: host # WSL rootless podman: no /dev/net/tun for slirp4netns; host networking for local dev only\n    volumes:\n      - pgdata:/var/lib/postgresql/data\n    healthcheck:\n      test: [\"CMD-SHELL\", \"pg_isready -p 5433 -U ${POSTGRES_USER:-proptech} -d ${POSTGRES_DB:-proptech}\"]\n      interval: 5s\n      timeout: 3s\n      retries: 10\n\n  redis:\n    # Non-authoritative cache/rate control only — never the system of record (TF-001 §4).\n    image: docker.io/library/redis:7-alpine@sha256:e7723ff73d963f5cc6d9c4643ea3d989527a402a319239054e9472a7fb9219a2\n    network_mode: host # WSL rootless podman: no /dev/net/tun for slirp4netns; host networking for local dev only\n    healthcheck:\n      test: [\"CMD\", \"redis-cli\", \"ping\"]\n      interval: 5s\n      timeout: 3s\n      retries: 10\n\n  s3-compatible-storage:\n    # SeaweedFS (Apache-2.0) S3 gateway. MinIO was the original choice, but its Docker Hub\n    # repository no longer exists (verified 2026-10-28: \"repository does not exist\"), so the\n    # previous digest could not be pulled. Any S3-compatible store works: the API only uses\n    # PutObject (with x-amz-checksum-sha256), GetObject, DeleteObject and SigV4 presigned GETs.\n    image: docker.io/chrislusf/seaweedfs:4.48@sha256:4e61d15fd35994cb1e43e1e553dff106794841fd9a99ade2fc8c8bfce4d7872d\n    entrypoint: [\"/bin/sh\", \"-c\"]\n    # Identities are rendered from the environment at start (never committed): an Admin\n    # provisioner and an API identity limited to Read/Write on the evidence bucket.\n    command:\n      - /opt/proptech/s3-identities.sh > /tmp/s3.json && exec weed server -dir=/data -s3 -s3.port=8333 -s3.config=/tmp/s3.json\n    environment:\n      S3_BUCKET: ${S3_BUCKET:-proptech-evidence}\n      S3_ACCESS_KEY: ${S3_ACCESS_KEY:?set in .env, never committed}\n      S3_SECRET_KEY: ${S3_SECRET_KEY:?set in .env, never committed}\n      S3_ADMIN_ACCESS_KEY: ${S3_ADMIN_ACCESS_KEY:?set in .env, never committed}\n      S3_ADMIN_SECRET_KEY: ${S3_ADMIN_SECRET_KEY:?set in .env, never committed}\n    network_mode: host # WSL rootless podman: no /dev/net/tun for slirp4netns; host networking for local dev only\n    volumes:\n      - ../seaweedfs/s3-identities.sh:/opt/proptech/s3-identities.sh:ro\n      - s3data:/data\n\n  malware-scanner:\n    # ClamAV daemon for FR-DOC-03 (INSTREAM on :3310). The image ships a signature database,\n    # so it works offline; enable freshclam (drop CLAMAV_NO_FRESHCLAMD) where egress allows.\n    image: docker.io/clamav/clamav:1.5.3@sha256:d06c1d6a451d616e1dd79b42f44c8c8c291bba9cf4e75ebc4d0e43c1c6dd87bb\n    environment:\n      CLAMAV_NO_FRESHCLAMD: \"true\"\n    network_mode: host # WSL rootless podman: no /dev/net/tun for slirp4netns; host networking for local dev only\n    healthcheck:\n      test: [\"CMD\", \"clamdcheck.sh\"]\n      interval: 15s\n      timeout: 10s\n      retries: 20\n\n  ocr:\n    # BizProp+ OCR (WP-0051): Tesseract with the Lao and English models for deed capture. Built here\n    # (infrastructure/ocr) from a digest-pinned Debian base; self-hosted so deed images stay in-house.\n    # The API reaches it on OCR_URL (http://localhost:8884); nothing is stored by the service.\n    build: ../ocr\n    image: localhost/bst-ocr:0.1.0\n    network_mode: host # WSL rootless podman: no /dev/net/tun for slirp4netns; host networking for local dev only\n\n  otel-collector:\n    image: docker.io/otel/opentelemetry-collector-contrib:0.116.0@sha256:70217a89d27c678ead44f196d80aa8c2717cb68d0301dbdc40331dbec0a3e605\n    command: [\"--config=/etc/otelcol/config.yaml\"]\n    volumes:\n      - ./otel-collector-config.yaml:/etc/otelcol/config.yaml:ro\n    network_mode: host # WSL rootless podman: no /dev/net/tun for slirp4netns; host networking for local dev only\n\n  keycloak:\n    # Reference OIDC IdP for dev/pilot (ADR-0001). Dev mode uses embedded storage;\n    # production runs Keycloak on PostgreSQL with HA (ADR-0001 open items).\n    image: docker.io/keycloak/keycloak:26.8.1@sha256:a78d6b79572168cb25886b80a8b5b8d4ed4390743e3eecb810538683e209dd6b\n    command: [\"start-dev\", \"--import-realm\", \"--http-port=8080\", \"--hostname=http://localhost:8080\"]\n    environment:\n      KC_BOOTSTRAP_ADMIN_USERNAME: ${KC_BOOTSTRAP_ADMIN_USERNAME:-admin}\n      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KC_BOOTSTRAP_ADMIN_PASSWORD:?set in .env, never committed}\n      PROPTECH_WEB_CLIENT_SECRET: ${PROPTECH_WEB_CLIENT_SECRET:?set in .env, never committed}\n      PROPTECH_WEB_ORIGIN: ${PROPTECH_WEB_ORIGIN:-http://localhost:3000}\n      PROPTECH_DEV_USER_PASSWORD: ${PROPTECH_DEV_USER_PASSWORD:?set in .env, never committed}\n    network_mode: host # WSL rootless podman: no /dev/net/tun for slirp4netns; host networking for local dev only\n    volumes:\n      - ../keycloak/realm/proptech-realm.json:/opt/keycloak/data/import/proptech-realm.json:ro\n      - ../keycloak/dev/proptech-users-0.json:/opt/keycloak/data/import/proptech-users-0.json:ro # dev only\n      - ../keycloak/themes/proptech:/opt/keycloak/themes/proptech:ro # Lao + English login pages (WP-0032)\n\nvolumes:\n  pgdata:\n  s3data:\n",
+      "sources": [
+        "infrastructure/compose/docker-compose.yml",
+        "infrastructure/compose/docker-compose.windows.yml",
+        "infrastructure/compose/otel-collector-config.yaml"
+      ],
+      "summary": "Replaced the PostGIS 16 + MinIO proposal with the repository's seven services (PostGIS 17-3.6-alpine, Redis 7, SeaweedFS 4.48, ClamAV 1.5.3, OCR, OTel Collector 0.116.0, Keycloak 26.8.1), digests and ports."
+    },
+    "scaffold/package.proposed.json": {
+      "content": "{\n  \"//\": \"Example aligned to bprop 8e07bbe (bstBizEra/proptech main, 8e07bbea4202c06413e84ff8841d44440a71ddac). Mirrors the repository root package.json. pnpm reads workspaces from pnpm-workspace.yaml (apps/web, apps/mobile, packages/*), not a workspaces field. TypeScript 5.9.3 is pinned per workspace, not at the root. check:contracts is scaffold-only: it checks this package's contract sources.\",\n  \"name\": \"proptech-clients\",\n  \"private\": true,\n  \"packageManager\": \"pnpm@10.28.0\",\n  \"engines\": {\n    \"node\": \">=22\"\n  },\n  \"scripts\": {\n    \"gen:api\": \"pnpm --filter @proptech/api-client gen\",\n    \"typecheck\": \"pnpm -r typecheck\",\n    \"test\": \"pnpm -r test\",\n    \"check:contracts\": \"node scripts/check-contracts.mjs\"\n  }\n}\n",
+      "sources": [
+        "package.json",
+        "pnpm-workspace.yaml",
+        "apps/web/package.json",
+        "packages/api-client/package.json"
+      ],
+      "summary": "npm workspaces + G0 TypeScript sentinel replaced by the repository root: name proptech-clients, packageManager pnpm@10.28.0, engines node >=22, scripts gen:api/typecheck/test."
+    },
+    "scaffold/tsconfig.proposed.json": {
+      "content": "{\n  \"compilerOptions\": {\n    \"strict\": true,\n    \"noEmit\": true,\n    \"isolatedModules\": true\n  },\n  \"note\": \"Example aligned to bprop 8e07bbe (bstBizEra/proptech main, 8e07bbea4202c06413e84ff8841d44440a71ddac). Shared options only. apps/web/tsconfig.json adds the Next.js settings (target ES2022, moduleResolution bundler, jsx react-jsx, next plugin). packages/api-client and packages/i18n also set noUncheckedIndexedAccess; apps/mobile extends expo/tsconfig.base with strict. No workspace sets exactOptionalPropertyTypes, so it was removed.\"\n}\n",
+      "sources": [
+        "apps/web/tsconfig.json",
+        "apps/mobile/tsconfig.json",
+        "packages/api-client/tsconfig.json",
+        "packages/i18n/tsconfig.json"
+      ],
+      "summary": "Dropped exactOptionalPropertyTypes (no workspace uses it) and noted noUncheckedIndexedAccess is set only in packages/*."
+    },
+    "scaffold/ci/verify-proposal.yml": {
+      "content": "# Example aligned to bprop 8e07bbe (bstBizEra/proptech main, 8e07bbea4202c06413e84ff8841d44440a71ddac).\n# Inactive outside .github/workflows. Actions pinned by commit SHA as in the repository's ci.yml (TF-001 section 3).\nname: Proposed static checks\non: [workflow_dispatch]\npermissions:\n  contents: read\njobs:\n  static:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1\n      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0\n        with:\n          node-version: 22.22.0\n      - run: node scripts/check-contracts.mjs\n",
+      "sources": [
+        ".github/workflows/ci.yml"
+      ],
+      "summary": "Pinned actions/checkout and added actions/setup-node by the repository's commit SHAs, Node 22.22.0; was actions/checkout@v4 (floating tag)."
+    },
+    "scaffold/README.md": {
+      "content": "# BizProp+ greenfield scaffold (historical)\n\nExample aligned to bprop 8e07bbe (bstBizEra/proptech main, 8e07bbea4202c06413e84ff8841d44440a71ddac).\n\nThis scaffold is the rc.8 greenfield proposal. The repository `bstBizEra/proptech` already exists and is the\nsource of truth: exact versions, `pnpm-lock.yaml`, `apps/api/uv.lock`, Alembic migrations and an active CI.\nDo not copy this scaffold into the repository. See `../GAP_ANALYSIS.md` and `../AS_BUILT_DECISIONS.md`.\n\nFiles aligned to the repository in rc.10, as examples only:\n\n- `config/*.env.example`: the environment names each service reads, with the file that reads each one.\n- `infra/.env.example`, `infra/compose.yaml`: copies of `infrastructure/compose/` (run them there, not here).\n- `package.proposed.json`, `tsconfig.proposed.json`, `ci/verify-proposal.yml`: the repository's package\n  manager, TypeScript options and SHA-pinned actions.\n\nEverything else here (contracts, proposed SQL, app stubs, policies) is unchanged rc.8 text; decision N-1 covers its future.\n",
+      "sources": [
+        "package.json",
+        "pnpm-lock.yaml",
+        "apps/api/uv.lock",
+        "database/migrations/versions",
+        ".github/workflows/ci.yml",
+        "infrastructure/compose"
+      ],
+      "summary": "\"Not buildable until G0 approves versions\" replaced: the repository has exact versions and lockfiles; the scaffold is marked historical and the aligned files are listed."
+    }
+  },
+  "gaps": [
+    {
+      "area": "config",
+      "item": "Backend env names",
+      "rc9": "BPP_DATABASE_URL, BPP_OIDC_*, BPP_STORAGE_*, BPP_SCANNER_ENDPOINT etc.; none is read by the API",
+      "disposition": "FIXED",
+      "where": "scaffold/config/backend.env.example"
+    },
+    {
+      "area": "config",
+      "item": "Web env names",
+      "rc9": "BPP_API_BASE_URL, SESSION_STORE_URL, SESSION_ENCRYPTION_KEY, BPP_ENABLE_*; none is read by the BFF",
+      "disposition": "FIXED",
+      "where": "scaffold/config/web.env.example"
+    },
+    {
+      "area": "config",
+      "item": "Mobile env names",
+      "rc9": "No mobile file; apps/mobile reads EXPO_PUBLIC_* names",
+      "disposition": "FIXED",
+      "where": "scaffold/config/mobile.env.example (new)"
+    },
+    {
+      "area": "config",
+      "item": "Worker env names",
+      "rc9": "BPP_WORKER_* for an apps/worker that does not exist",
+      "disposition": "FIXED",
+      "where": "scaffold/config/worker.env.example"
+    },
+    {
+      "area": "config",
+      "item": "Integration env names",
+      "rc9": "BPP_* endpoints and *_SECRET_REF names; none is read",
+      "disposition": "FIXED",
+      "where": "scaffold/config/integration.env.example"
+    },
+    {
+      "area": "infra",
+      "item": "Local stack variables (scaffold)",
+      "rc9": "PostGIS 16-3.4 + MinIO, BPP_DB_*/BPP_S3_* names",
+      "disposition": "FIXED",
+      "where": "scaffold/infra/.env.example"
+    },
+    {
+      "area": "infra",
+      "item": "Local stack variables (reference/ops)",
+      "rc9": "Same as scaffold, with MinIO image and bpp-local user",
+      "disposition": "FIXED",
+      "where": "reference/ops/.env.example"
+    },
+    {
+      "area": "infra",
+      "item": "Compose services (scaffold)",
+      "rc9": "db + objectstore (MinIO), published ports 55488/59000/59001",
+      "disposition": "FIXED",
+      "where": "scaffold/infra/compose.yaml"
+    },
+    {
+      "area": "infra",
+      "item": "Compose services (reference/ops)",
+      "rc9": "Same as scaffold",
+      "disposition": "FIXED",
+      "where": "reference/ops/compose.yaml"
+    },
+    {
+      "area": "scaffold",
+      "item": "package.proposed.json",
+      "rc9": "npm workspaces field, TypeScript G0 sentinel",
+      "disposition": "FIXED",
+      "where": "scaffold/package.proposed.json"
+    },
+    {
+      "area": "scaffold",
+      "item": "tsconfig.proposed.json",
+      "rc9": "exactOptionalPropertyTypes and noUncheckedIndexedAccess for all",
+      "disposition": "FIXED",
+      "where": "scaffold/tsconfig.proposed.json"
+    },
+    {
+      "area": "scaffold",
+      "item": "ci/verify-proposal.yml",
+      "rc9": "actions/checkout@v4 floating tag; no Node setup",
+      "disposition": "FIXED",
+      "where": "scaffold/ci/verify-proposal.yml"
+    },
+    {
+      "area": "scaffold",
+      "item": "scaffold/README.md",
+      "rc9": "Not buildable until G0 approves versions",
+      "disposition": "FIXED",
+      "where": "scaffold/README.md"
+    },
+    {
+      "area": "scaffold",
+      "item": "scaffold/AGENTS.md left unchanged",
+      "rc9": "Candidate overlay citing package-internal IDs (85 tasks, MASTER_INDEX); it says never to replace the repository's AGENTS.md, which governs. No repo path or version contradicts it",
+      "disposition": "OPEN N-1",
+      "where": "N-1"
+    },
+    {
+      "area": "scaffold",
+      "item": "scaffold/PLAN.md left unchanged",
+      "rc9": "Step 0 says select the stack; the stack is frozen (TF-001) and the repository is at Stage 4. Module-plan prose, not a path or version",
+      "disposition": "OPEN N-1",
+      "where": "N-1"
+    },
+    {
+      "area": "scaffold",
+      "item": "scaffold/.gitignore left unchanged",
+      "rc9": "No contradiction: the repository .gitignore covers it except coverage/ and *.local",
+      "disposition": "OPEN N-1",
+      "where": "N-1"
+    },
+    {
+      "area": "scaffold",
+      "item": "scaffold/scripts/check-contracts.mjs left unchanged",
+      "rc9": "Checks the scaffold's own contract sources (78 operations, 85 tasks), not the repository's OpenAPI; consistent within the scaffold",
+      "disposition": "OPEN N-1",
+      "where": "N-1"
+    },
+    {
+      "area": "scaffold",
+      "item": "reference/ops/verify-proposal.yml not reviewed",
+      "rc9": "Outside this pass's file list; also uses actions/checkout@v4 (floating tag)",
+      "disposition": "OPEN N-1",
+      "where": "N-1"
+    },
+    {
+      "area": "scaffold",
+      "item": "config/adapter-policy.proposed.json and runtime-policy.proposed.json left unchanged",
+      "rc9": "No repository equivalent: integrations switch on by env presence and fail closed; no policy file exists to align to",
+      "disposition": "OPEN N-5",
+      "where": "N-5"
+    },
+    {
+      "area": "config",
+      "item": "Feature kill switches",
+      "rc9": "BPP_*_ENABLED flags in backend/web/worker/integration env",
+      "disposition": "OPEN N-5",
+      "where": "N-5"
+    },
+    {
+      "area": "config",
+      "item": "Telemetry endpoint",
+      "rc9": "BPP_TELEMETRY_ENDPOINT; the OTel collector runs but no app reads an OTEL_* name",
+      "disposition": "OPEN N-4",
+      "where": "N-4"
+    },
+    {
+      "area": "config",
+      "item": "Proposed integrations absent",
+      "rc9": "Geocoder, PDF renderer, public-share origin, tenant API, intelligence endpoint",
+      "disposition": "OPEN N-6",
+      "where": "N-6"
+    },
+    {
+      "area": "structure",
+      "item": "apps/worker",
+      "rc9": "GAP: README only",
+      "disposition": "OPEN N-3",
+      "where": "N-3"
+    },
+    {
+      "area": "structure",
+      "item": "Worker bootstrap",
+      "rc9": "GAP: not built",
+      "disposition": "OPEN N-3",
+      "where": "N-3"
+    },
+    {
+      "area": "structure",
+      "item": "Import-boundary checks",
+      "rc9": "GAP: no boundary check in CI",
+      "disposition": "OPEN N-7",
+      "where": "N-7"
+    },
+    {
+      "area": "infra",
+      "item": "All images pinned by digest",
+      "rc9": "GAP: localhost/bst-ocr:0.1.0",
+      "disposition": "OPEN D4",
+      "where": "AS_BUILT_DECISIONS.md D4"
+    },
+    {
+      "area": "infra",
+      "item": "Port 8080 overlap (unverified)",
+      "rc9": "Not in rc.9; SeaweedFS volume default 8080 vs Keycloak 8080 under host networking, inferred and not run",
+      "disposition": "OPEN D4",
+      "where": "AS_BUILT_DECISIONS.md D4"
+    },
+    {
+      "area": "dependencies",
+      "item": "SBOM and dependency scan",
+      "rc9": "GAP: none in ci.yml",
+      "disposition": "OPEN N-8",
+      "where": "N-8"
+    },
+    {
+      "area": "backend",
+      "item": "Backend framework ADR",
+      "rc9": "GAP (record): FastAPI only via TF-001",
+      "disposition": "OPEN D3",
+      "where": "AS_BUILT_DECISIONS.md D3"
+    },
+    {
+      "area": "contracts",
+      "item": "52 scaffold validation schemas",
+      "rc9": "GAP: not compared with contracts/",
+      "disposition": "OPEN N-1",
+      "where": "N-1"
+    },
+    {
+      "area": "agents",
+      "item": "Agent sandbox tests",
+      "rc9": "GAP: none",
+      "disposition": "OPEN D8",
+      "where": "AS_BUILT_DECISIONS.md D8"
+    },
+    {
+      "area": "ci",
+      "item": "CD pipeline",
+      "rc9": "GAP: none",
+      "disposition": "OPEN D10",
+      "where": "AS_BUILT_DECISIONS.md D10"
+    },
+    {
+      "area": "identity",
+      "item": "Production IdP",
+      "rc9": "PARTIAL: reserved to the operator",
+      "disposition": "OPEN D6",
+      "where": "AS_BUILT_DECISIONS.md D6"
+    },
+    {
+      "area": "licensing",
+      "item": "Provider licences beyond OSM",
+      "rc9": "PARTIAL: NGD boundaries, map tiles, OCR models unchecked",
+      "disposition": "OPEN D7",
+      "where": "AS_BUILT_DECISIONS.md D7"
+    },
+    {
+      "area": "delivery",
+      "item": "Sprint staffing",
+      "rc9": "OPEN",
+      "disposition": "OPEN D11",
+      "where": "AS_BUILT_DECISIONS.md D11"
+    },
+    {
+      "area": "data",
+      "item": "Data sharing rights",
+      "rc9": "OPEN: dev identities only",
+      "disposition": "OPEN D12",
+      "where": "AS_BUILT_DECISIONS.md D12"
+    },
+    {
+      "area": "governance",
+      "item": "BPP-INIT-001 reference copy in the repository is rc.9",
+      "rc9": "rc.9 imported under docs/spec/BPP-INIT-001 as a hash-checked reference (PR #55, WP-0095); rc.10 is not imported",
+      "disposition": "OPEN N-2",
+      "where": "N-2"
+    }
+  ],
+  "new_decisions": [
+    {
+      "id": "N-1",
+      "title": "Future of the greenfield scaffold",
+      "options": "(a) Mark scaffold/ and scripts/initialize.py historical and stop aligning them (rc.10 README already says historical). (b) Keep aligning example files each release, and compare the 52 validation schemas with contracts/ field by field. (c) Remove scaffold/ from the package and keep only the gap and decision records."
+    },
+    {
+      "id": "N-2",
+      "title": "Update the BPP-INIT-001 reference copy to rc.10",
+      "options": "(a) Replace docs/spec/BPP-INIT-001 (rc.9, imported by WP-0095) with rc.10 through a Work Package, as WP-0096 does for BPP-UI-001 rc.8. (b) Keep rc.9 as the repository reference and hold rc.10 operator-side."
+    },
+    {
+      "id": "N-3",
+      "title": "Background-job runtime and credentials",
+      "options": "(a) Build apps/worker (TF-001 section 13) and move notifications.dispatch and contact.purge into it. (b) Keep jobs as python -m modules of the API package and record that in TF-001 or an ADR. Either way: (c) give jobs a separate, narrower database role than the API, or (d) accept the shared DATABASE_URL with a recorded exception."
+    },
+    {
+      "id": "N-4",
+      "title": "Telemetry export",
+      "options": "(a) Add the OpenTelemetry SDK to the API and BFF, reading OTEL_EXPORTER_OTLP_ENDPOINT, to feed the running collector. (b) Remove the collector from compose until a Work Package needs it. (c) Keep both as is and record the collector as idle."
+    },
+    {
+      "id": "N-5",
+      "title": "Integration enablement model",
+      "options": "(a) Keep presence-based enablement (unset env means fail closed) and drop the adapter and runtime policy proposals. (b) Add explicit enable flags or an adapter allow-list file that the code checks. (c) Presence-based now, flags when a production admission gate needs them."
+    },
+    {
+      "id": "N-6",
+      "title": "Proposed integrations with no code",
+      "options": "(a) Drop geocoder, PDF renderer, public-share origin, tenant API and intelligence endpoint from the package until a Work Package adds them. (b) Keep them listed as planned, with the owning Work Package named."
+    },
+    {
+      "id": "N-7",
+      "title": "Dependency-boundary check in CI",
+      "options": "(a) Add a boundary check (for example import-linter for apps/api modules, a lint rule for apps/web) as a CI step. (b) Rely on review and record an exception. (c) Defer until a second backend module boundary is needed."
+    },
+    {
+      "id": "N-8",
+      "title": "SBOM and dependency scanning",
+      "options": "(a) Add SBOM generation and a dependency vulnerability scan job to ci.yml with SHA-pinned actions. (b) Run them only at release-candidate assembly (Stage 10). (c) Defer with a recorded exception."
+    }
+  ]
+}
