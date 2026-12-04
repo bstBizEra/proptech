@@ -13,6 +13,11 @@ on:
 permissions:
   contents: read
 
+# A newer push to a pull request cancels its older run; main pushes each get their own group and always finish (WP-0135).
+concurrency:
+  group: ci-${{ github.head_ref || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
   api-tests:
     name: API tests (golden vectors, guards, health)
@@ -255,8 +260,36 @@ jobs:
           docker logs keycloak 2>&1 | tail -n 50
           docker logs s3 2>&1 | tail -n 20; docker logs clamd 2>&1 | tail -n 20
 
+  changes:
+    name: Which slow jobs this change needs
+    runs-on: ubuntu-latest
+    outputs:
+      android: ${{ steps.diff.outputs.android }}
+    steps:
+      - name: Checkout (the merge commit and its base)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+      - name: Diff against the base
+        id: diff
+        env:
+          EVENT: ${{ github.event_name }}
+        # Fails open: anything but a pull request, or a diff that cannot be read, runs the Android job (WP-0135).
+        run: |
+          if [ "$EVENT" != pull_request ]; then echo "android=true" >> "$GITHUB_OUTPUT"; echo "$EVENT: run every job"; exit 0; fi
+          if ! files=$(git diff --name-only HEAD^1 HEAD); then echo "android=true" >> "$GITHUB_OUTPUT"; echo "diff failed: run every job"; exit 0; fi
+          echo "$files"
+          # The Android job builds apps/mobile with the workspace packages and runs it against the API and database.
+          if echo "$files" | grep -qE '^(apps/mobile/|apps/api/|database/|packages/|contracts/|\.github/|package\.json$|pnpm-lock\.yaml$|pnpm-workspace\.yaml$)'; then
+            echo "android=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "android=false" >> "$GITHUB_OUTPUT"; echo "no Android input changed: Android job skipped"
+          fi
+
   android-e2e:
     name: Android emulator (release APK on API 34 against API + PostGIS)
+    needs: changes
+    if: needs.changes.outputs.android == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 75     # build ~18-22 min + boot after it (<=15, in the wait step) + smoke (12) + evidence (5)
     services:
@@ -310,6 +343,15 @@ jobs:
         run: |
           nohup uv run uvicorn proptech_api.main:app --host 0.0.0.0 --port 8000 --timeout-keep-alive 75 > /tmp/api.log 2>&1 &
           for i in $(seq 1 30); do curl -fsS localhost:8000/health && break; sleep 1; done
+      - name: Restore Gradle dependencies
+        # Downloaded dependencies and the wrapper only, never build outputs, so a cache cannot change what is built (WP-0135).
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml', 'apps/mobile/app.json') }}
+          restore-keys: gradle-${{ runner.os }}-
       - name: Build the release APK (Expo prebuild, x86_64 only)
         run: |
           pnpm install --frozen-lockfile
