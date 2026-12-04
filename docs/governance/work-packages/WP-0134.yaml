@@ -43,9 +43,9 @@ acceptance_criteria:
 - Web E2E passes on at least three consecutive runs of the pushed revision
 evidence_obligations:
 - Job ids of the failing runs and the evidence read from them (above)
-- Local Linux reproduction on fresh databases - admin-assets without the flag: 3 of 4 and 4 of 6 runs failed; with it: 8 of 8 passed
+- 'Local Linux reproduction on fresh databases - admin-assets without the flag failed 3 of 4 and 4 of 6 runs; with it, 8 of 8 passed'
 - Chrome trace, tcpdump and net-log of a stalled step (session scratchpad; summarized in the problem field)
-- Job ids of the consecutive passing CI runs (pending: GitHub Actions does not start jobs until the account's billing is fixed)
+- 'Job ids of the consecutive passing CI runs (pending - GitHub Actions does not start jobs until the account''s billing is fixed)'
 rollback: git revert of the WP-0134 commits
 completion_conditions:
 - The draft pull request is marked ready and merged by the operator with CI green
