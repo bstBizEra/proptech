@@ -133,7 +133,9 @@ test("the owner sees the verified claim and a deed locked for review; the reject
 });
 
 test("a non-admin cannot reach the claims queue or its API", async ({ page }) => {
+  // Run 47054256769: the page stayed on "Loading…" (no /bff/me answer seen) for 5 s (WP-0134).
+  const traced = traceBrowser(page, { watch: ["admin-only"] });
   await signIn(page, "noy.test", "/admin/register");
-  await expect(page.getByTestId("admin-only")).toBeVisible();
+  await traced(() => expect(page.getByTestId("admin-only")).toBeVisible());
   expect((await page.request.get("/bff/admin/asset-claims")).status()).toBe(403);
 });

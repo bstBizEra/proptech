@@ -1,4 +1,4 @@
-import type { Frame, Page } from "@playwright/test";
+import type { Frame, Page, Request } from "@playwright/test";
 
 /**
  * Browser-side timeline for a check that intermittently times out in CI (WP-0038, WP-0039, ROUND-0035/0036
@@ -26,10 +26,24 @@ export function traceBrowser(
   const rel = (epochMs: number) => `+${((epochMs - t0) / 1000).toFixed(2)}s`;
   const at = () => rel(Date.now());
   const path = (url: string) => new URL(url).pathname;
-  page.on("request", (r) => { if (mine(path(r.url()))) log.push(`${at()} → ${r.method()} ${path(r.url())}`); });
+  // WP-0134: every request's start, so a slow one outside `mine` (a page, a script, a prefetch) shows too.
+  const started = new Map<Request, number>();
+  const other: string[] = [];
+  const otherDone = (r: Request, how: string) => {
+    const s = started.get(r);
+    started.delete(r);
+    if (s !== undefined && !mine(path(r.url())) && Date.now() - s > 1000) other.push(`${rel(s)} → ${rel(Date.now())} ${how} ${r.resourceType()} ${path(r.url())}`);
+  };
+  page.on("request", (r) => { started.set(r, Date.now()); if (mine(path(r.url()))) log.push(`${at()} → ${r.method()} ${path(r.url())}`); });
   page.on("response", (r) => { if (mine(path(r.url()))) log.push(`${at()} ⇠ ${r.status()} ${path(r.url())}`); });
-  page.on("requestfinished", (r) => { if (mine(path(r.url()))) log.push(`${at()} ← done ${path(r.url())}`); });
-  page.on("requestfailed", (r) => { if (mine(path(r.url()))) log.push(`${at()} ✗ ${r.failure()?.errorText ?? "failed"} ${path(r.url())}`); });
+  page.on("requestfinished", (r) => {
+    otherDone(r, "done");
+    if (!mine(path(r.url()))) return;
+    // Chromium's own timing, ms after → : "sent" late = queued in the browser; "headers" late after a prompt send = the server.
+    const t = r.timing();
+    log.push(`${at()} ← done ${path(r.url())} (sent +${Math.round(t.requestStart)}ms, headers +${Math.round(t.responseStart)}ms)`);
+  });
+  page.on("requestfailed", (r) => { otherDone(r, "failed"); if (mine(path(r.url()))) log.push(`${at()} ✗ ${r.failure()?.errorText ?? "failed"} ${path(r.url())}`); });
   page.on("domcontentloaded", () => log.push(`${at()} page domcontentloaded ${path(page.url())}`));
   page.on("load", () => log.push(`${at()} page load ${path(page.url())}`));
   page.on("framenavigated", (f) => { if (f === page.mainFrame()) log.push(`${at()} main frame navigated ${path(f.url())}`); });
@@ -71,7 +85,9 @@ export function traceBrowser(
     try {
       return await check();
     } catch (e) {
-      const lines = [`Browser timeline (${at()} at failure):`, ...(log.length ? log : ["(none)"]), "", "Frames at failure:"];
+      const open = [...started].filter(([r]) => !mine(path(r.url()))).map(([r, s]) => `${rel(s)} → still open ${r.resourceType()} ${path(r.url())}`);
+      const lines = [`Browser timeline (${at()} at failure, t0=${t0} epoch ms, as in the BFF log's at=):`, ...(log.length ? log : ["(none)"]), "",
+        "Other requests over 1 s or still open:", ...(other.length + open.length ? [...other, ...open] : ["(none)"]), "", "Frames at failure:"];
       for (const [i, f] of page.frames().entries()) {
         const s = await frameState(f);
         const name = `${i}${f === page.mainFrame() ? " (main)" : ""} ${path(f.url() || "about:blank")}`;

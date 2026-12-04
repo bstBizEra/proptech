@@ -17,13 +17,13 @@ export async function logged<T extends { status: number }>(
   const id = ++next;
   const t0 = Date.now();
   const timing: BffTiming = {};
-  log(`bff req ${id} start ${method} ${path}`);
+  log(`bff req ${id} start ${method} ${path} at=${t0}`);   // at=: epoch ms, to line up with the browser timeline (WP-0134)
   let status = "ERR";
   try {
     const res = await handle(timing);
     status = String(res.status);
     return res;
   } finally {
-    log(`bff req ${id} end ${status} ${method} ${path} ${Date.now() - t0}ms auth=${timing.authMs ?? "-"}ms`);
+    log(`bff req ${id} end ${status} ${method} ${path} ${Date.now() - t0}ms auth=${timing.authMs ?? "-"}ms at=${Date.now()}`);
   }
 }
