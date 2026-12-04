@@ -6,7 +6,8 @@ outcome: The emulator boot waits until the guest is idle before the smoke starts
 problem: 'PR #109 (run 46971814179) failed twice in a row on a change the smoke never opens. Attempt 2 (job 143813029017): "System UI isn''t responding" was waited out at launch, then 90 s passed with no #locating, no #locate-error and no #suggestion, the API log has no /reference/locate request, and dumpsys location shows no registration from the app. The reducer shows #locating after every tap that reaches the app and always ends it in an error or a suggestion, so the #use-gps tap was dropped by the starved device. The test re-taps only on #locate-error, so it waited out the 90 s. Attempt 1 (job 143788292150) passed GPS, then sat in the accept-and-confirm step until the 12-minute step limit: every adb call there is bounded at 45 s, but a step that makes many of them on a device that stopped answering is not. The smoke starts about 30 s after boot_completed, while Play services and package optimisation still keep the 2 guest vCPUs busy. Ruled out: the 20 s fix window (no #locate-error ever showed) and the location provider (location enabled, gps provider enabled; the app never asked).'
 scope:
   in:
-  - .github/scripts/android_emulator.sh (wait for an idle guest, logging the load)
+  - .github/scripts/android_emulator.sh (wait for an idle guest, at most 7 min, logging the load)
+  - .github/workflows/ci.yml (the emulator wait step allows boot plus a 7-minute settle)
   - apps/mobile/e2e-android/smoke.mjs (dropped-tap detection on #use-gps, a 3-minute limit per step)
   - apps/mobile/src/LocationPickerScreen.tsx (testID on the existing "locating" text)
   - docs/governance/work-packages/WP-0133.yaml
@@ -16,13 +17,14 @@ scope:
 requirements:
 - NFR-REL-01
 risks:
-- 'RISK: the guest load may never fall below 2.0 on this runner; the wait is capped at 5 min and logs every reading, so the job is no worse than today and the readings show the real threshold'
+- 'RISK: the guest load may never fall below 2.0 on this runner; the wait is capped at 7 min and logs every reading, so the job is no worse than today and the readings show the real threshold'
 - 'RISK: a re-tap while a fix is in progress; the reducer ignores stale responses, so a second tap is harmless'
 authority:
   risk_class: R3
   grant: 'Operator task 2026-12-03 from the parent session: make the Android emulator job stop failing intermittently in its GPS steps; a CI script change is R3, so the PR is a draft and the operator merges.'
   protected_surfaces_touched:
   - .github/scripts/android_emulator.sh
+  - .github/workflows/ci.yml
 roles:
   proposer: Implementation Agent (this runtime), from runs 46971814179 attempts 1 and 2
   implementer: Implementation Agent (this runtime)

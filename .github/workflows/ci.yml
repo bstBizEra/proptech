@@ -254,7 +254,7 @@ jobs:
   android-e2e:
     name: Android emulator (release APK on API 34 against API + PostGIS)
     runs-on: ubuntu-latest
-    timeout-minutes: 75     # build ~18-22 min + boot after it (<=15, in the wait step) + smoke (12) + evidence (5)
+    timeout-minutes: 75     # build ~18-22 min + boot and settle after it (<=20, in the wait step) + smoke (12) + evidence (5)
     services:
       postgres:
         image: docker.io/postgis/postgis:17-3.6-alpine@sha256:92774d862d74a7f06ea5d7d10bd2ad1532cc270520ab290948f6fef9026ea0fa
@@ -335,9 +335,9 @@ jobs:
           df -h /
           nohup .github/scripts/android_emulator.sh > /tmp/emulator-boot.log 2>&1 &
       - name: Wait for the emulator and install
-        timeout-minutes: 15
+        timeout-minutes: 20     # boot + up to 7 min settle (WP-0133) + install
         run: |
-          for i in $(seq 1 120); do grep -qE "emulator ready|emulator exited|did not boot|not visible" /tmp/emulator-boot.log && break; sleep 5; done
+          for i in $(seq 1 156); do grep -qE "emulator ready|emulator exited|did not boot|not visible" /tmp/emulator-boot.log && break; sleep 5; done
           cat /tmp/emulator-boot.log
           grep -q "emulator ready" /tmp/emulator-boot.log
           timeout 300 adb install -r apps/mobile/android/app/build/outputs/apk/release/app-release.apk
