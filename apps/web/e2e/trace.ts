@@ -86,7 +86,7 @@ export function traceBrowser(
       return await check();
     } catch (e) {
       const open = [...started].filter(([r]) => !mine(path(r.url()))).map(([r, s]) => `${rel(s)} → still open ${r.resourceType()} ${path(r.url())}`);
-      const lines = [`Browser timeline (${at()} at failure):`, ...(log.length ? log : ["(none)"]), "",
+      const lines = [`Browser timeline (${at()} at failure, t0=${t0} epoch ms, as in the BFF log's at=):`, ...(log.length ? log : ["(none)"]), "",
         "Other requests over 1 s or still open:", ...(other.length + open.length ? [...other, ...open] : ["(none)"]), "", "Frames at failure:"];
       for (const [i, f] of page.frames().entries()) {
         const s = await frameState(f);
