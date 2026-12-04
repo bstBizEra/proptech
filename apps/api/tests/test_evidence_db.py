@@ -119,6 +119,120 @@ def test_many_streams_are_bounded_work_not_a_denial_of_service() -> None:
     assert time.perf_counter() - started < 5
 
 
+def _pdf_with_image(body: bytes, length: bytes | None = None, extra: bytes = b"") -> bytes:
+    """A PDF with one image stream; `length` overrides the declared /Length value."""
+    length = str(len(body)).encode() if length is None else length
+    return (b"%PDF-1.7\n7 0 obj\n<< /Type /XObject /Subtype /Image /Filter /DCTDecode /Length " + length + extra
+            + b" >>\nstream\n" + body + b"\nendstream\nendobj\n%%EOF")
+
+
+def _noise_with_names(size: int) -> bytes:
+    """Random image bytes that are certain to contain names the active-content check looks for."""
+    return os.urandom(size // 2) + b"/JS (x) /AA 1 " + os.urandom(size // 2)
+
+
+@pytest.mark.parametrize("mib", [1, 3, 10])
+def test_large_clean_images_are_not_refused_by_chance(mib) -> None:
+    # WP-0119: image bytes are not PDF syntax, so names that random bytes happen to spell are ignored.
+    body = _noise_with_names(mib << 20)
+    assert sniff(_pdf_with_image(body)) == "application/pdf"
+
+
+@pytest.mark.parametrize("pdf", [
+    _pdf_with_image(_noise_with_names(2000), length=b"1000"),               # /Length does not reach "endstream"
+    _pdf_with_image(_noise_with_names(2000), length=b"9 0 R"),              # indirect /Length: not trusted
+    _pdf_with_image(_noise_with_names(2000), extra=b" /Length 12"),         # two /Length values: not trusted
+])
+def test_stream_bytes_are_still_checked_when_the_length_cannot_be_trusted(pdf) -> None:
+    with pytest.raises(Rejected) as e:
+        sniff(pdf)
+    assert e.value.code == "ACTIVE_CONTENT"
+
+
+def test_an_object_hidden_between_a_short_length_and_a_later_endstream_is_refused() -> None:
+    # WP-0119 masking-bypass risk: a reader ends the stream at /Length and parses object 8; so must we.
+    pdf = (b"%PDF-1.7\n7 0 obj\n<< /Subtype /Image /Length 10 >>\nstream\n" + b"\xff" * 10
+           + b"\nendstream\nendobj\n8 0 obj << /JS (app.alert(1)) >> endobj\n9 0 obj\n<< /Length 999 >>\nstream\n"
+           + b"\xff" * 30 + b"\nendstream\nendobj\n%%EOF")
+    with pytest.raises(Rejected) as e:
+        sniff(pdf)
+    assert e.value.code == "ACTIVE_CONTENT"
+
+
+_HIDDEN = b"endobj\n6 0 obj\n<</S/JavaScript/JS(app.alert(1))>>\nendobj\n"
+_CATALOG = b"%PDF-1.7\n1 0 obj<</Type/Catalog/OpenAction 6 0 R>>endobj\n"
+_N = str(len(_HIDDEN)).encode()
+
+
+@pytest.mark.parametrize("pdf", [
+    # Security review of WP-0119, finding 1: "stream" and /Length that a reader sees inside a comment
+    # or a string must not hide the live object that follows.
+    _CATALOG + b"% decoy /Length " + _N + b" stream\n" + _HIDDEN + b"endstream\ntrailer<</Root 1 0 R>>\n",
+    _CATALOG + b"2 0 obj (/Length " + _N + b" >>stream\n) endobj\n% stream\n" + _HIDDEN + b"endstream\n",
+    _CATALOG + b"2 0 obj (x\n3 0 obj << /Length " + _N + b" >>stream\n" + _HIDDEN + b") endstream\n",
+    # A reader can be sent into a body by a cross-reference entry, so a body holding an object is checked.
+    _CATALOG + b"7 0 obj\n<< /Subtype /Image /Length " + str(len(b"\xff\xd8" + _HIDDEN)).encode()
+    + b" >>\nstream\n\xff\xd8" + _HIDDEN + b"\nendstream\nendobj\n",
+])
+def test_review_bypasses_of_the_stream_body_skip_are_refused(pdf) -> None:
+    with pytest.raises(Rejected) as e:
+        sniff(pdf)
+    assert e.value.code == "ACTIVE_CONTENT"
+
+
+def _image_object(body: bytes, prefix: bytes = b"3 0 obj<<") -> bytes:
+    return (b"%PDF-1.7\n1 0 obj<</Type/Catalog/OpenAction 7 0 R>>endobj\n" + prefix + b"/Length "
+            + str(len(body)).encode() + b">>stream\n" + body + b"\nendstream\nendobj\n")
+
+
+_ACTION = b"obj\n<</S/JavaScript/JS(app.alert(1))>>\nendobj\n"
+_KEYS = b"/S /JavaScript /JS (app.alert(1)) "
+
+
+@pytest.mark.parametrize("pdf", [
+    # Second security review of WP-0119: object headers a reader accepts but a bounded pattern missed.
+    _image_object(b"\xff\xd8\xff\xe0" + b"7" + b" " * 70 + b"0 " + _ACTION),
+    _image_object(b"\xff\xd8\xff\xe0" + b"00000000007 0 " + _ACTION),
+    _image_object(b"\xff\xd8\xff\xe0" + b"7 %c\r0 " + _ACTION),
+    # ... and a "stream" keyword that is not the end of the object's own, whole dictionary.
+    b"%PDF-1.7\n1 0 obj\n<< /Type /Catalog /Length " + str(len(_KEYS)).encode()
+    + b" /OpenAction << /Foo << >> stream\n" + _KEYS + b"\nendstream\n",
+    b"%PDF-1.7\n1 0 obj\n[ << /Length " + str(len(_KEYS)).encode() + b" >> stream\n" + _KEYS + b"\nendstream\n",
+    b"%PDF-1.7\n1 0 obj\n<< /OpenAction 2 0 obj << /Length " + str(len(_KEYS)).encode() + b" >> stream\n"
+    + _KEYS + b"\nendstream\n",
+])
+def test_second_review_bypasses_of_the_stream_body_skip_are_refused(pdf) -> None:
+    with pytest.raises(Rejected) as e:
+        sniff(pdf)
+    assert e.value.code == "ACTIVE_CONTENT"
+
+
+def test_many_bodies_full_of_obj_words_are_bounded_work() -> None:
+    import time
+    body = b"\xff\xd8" + b"obj " * 997
+    one = b"9 0 obj<</Length " + str(len(body)).encode() + b">>stream\n" + body + b"\nendstream\nendobj\n"
+    started = time.perf_counter()
+    sniff(b"%PDF-1.5\n" + one * ((10 << 20) // len(one)))
+    assert time.perf_counter() - started < 2
+
+
+def test_long_digit_runs_before_stream_keywords_are_bounded_work() -> None:
+    # Security review of WP-0119, finding 2: 1 MiB of digit runs took 17 s.
+    import time
+    started = time.perf_counter()
+    sniff(b"%PDF-1.5\n" + (b"1" * 2040 + b"stream\n") * 5000)
+    assert time.perf_counter() - started < 2
+
+
+def test_an_uncompressed_object_stream_is_never_skipped() -> None:
+    # An object stream needs no filter; its objects are PDF syntax even though it sits in a stream body.
+    body = b"8 0 << /S /JavaScript /JS (app.alert(1)) >>"
+    with pytest.raises(Rejected) as e:
+        sniff(b"%PDF-1.7\n7 0 obj\n<< /Type /ObjStm /N 1 /First 4 /Length " + str(len(body)).encode()
+              + b" >>\nstream\n" + body + b"\nendstream\nendobj\n%%EOF")
+    assert e.value.code == "ACTIVE_CONTENT"
+
+
 def test_an_object_stream_too_large_to_inspect_is_refused(monkeypatch) -> None:
     monkeypatch.setattr(content, "_INFLATE_LIMIT", 1000)
     with pytest.raises(Rejected) as e:
