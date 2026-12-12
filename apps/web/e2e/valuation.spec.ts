@@ -138,6 +138,32 @@ test("one analyst records market prices; a second analyst verifies them on the e
   await expect(checker.getByTestId("zone-now")).toContainText("1,000,000 LAK – 1,200,000 LAK");
 });
 
+test("an analyst records a price from a social-media post: link checked, price per m² worked out (WP-0138)", async ({ page }) => {
+  await signIn(page, "valuer.test", "/valuer/market");
+  await page.getByLabel("ແຂວງ").selectOption(zone.province);
+  await page.getByLabel("ເມືອງ").selectOption(zone.district);
+  const form = page.getByTestId("record-price");
+  await form.locator("#mk-source").selectOption("SOCIAL_LISTING");
+  await expect(form.locator("#mk-basis")).toHaveValue("ASKING");                       // a post is an asking price
+  await form.locator("#mk-total").fill("300000000");
+  await form.locator("#mk-area").fill("500");
+  await expect(form.locator("#mk-price")).toHaveValue("600000");                       // 300,000,000 ÷ 500 m²
+  await form.getByLabel("ວັນທີຂອງລາຄາ *").fill("01/06/2026");
+  const who = `FB group ${RUN}`;
+  await form.getByLabel("ຈາກ (ບໍລິສັດ, ບຸກຄົນ ຫຼື ບັນຊີ) *").fill(who);
+  await form.locator("#mk-ref").fill("post in the land group");
+  await expect(form.getByTestId("post-link-error")).toBeVisible();
+  await expect(form.getByRole("button", { name: "ບັນທຶກລາຄາ" })).toBeDisabled();
+  const url = `https://www.facebook.com/groups/laoland/posts/${RUN}`;
+  await form.locator("#mk-ref").fill(url);
+  await form.getByRole("button", { name: "ບັນທຶກລາຄາ" }).click();
+  await expect(page.getByTestId("market-message")).toContainText("ຮູບໜ້າຈໍ");          // asks for the screenshot next
+  const card = page.getByTestId(`price-${who}`);
+  await expect(card).toContainText("600,000 LAK");
+  await expect(card.getByTestId("price-source-link")).toHaveAttribute("href", url);
+  await expect(card.getByTestId(`price-docs-${who}`)).toBeVisible();
+});
+
 test("the owner answers six questions and gets an indicative value with its range, limits and proof", async ({ page }) => {
   await signIn(page, "noy.test", `/assets/${asset.id}`);
   const panel = page.getByTestId("valuation-panel");

@@ -1,0 +1,53 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0138
+stage: 8
+objective: Make it quick and safe for a valuation officer to record a land price seen in a social-media or portal post.
+outcome: 'On the market desk, choosing a social or portal listing sets the basis to asking price, the reference field becomes "Link to the post" and refuses anything that is not a full http(s) link before saving, an optional total price and plot area work out the price per m², the saved price shows its link as "Open post" (new tab, no referrer), and the officer is told to attach the screenshot and taken to the new price''s card. An empty district says so instead of showing nothing.'
+problem: 'Role-flow audit of 2026-12-12 (plan https://claude.ai/artifact/QxE24G2mPaGPJ7PvMhqKPJ, valuer finding on listings): Lao land is mostly advertised as a total price in Facebook posts; the desk only took a price per m², accepted any text as the reference until the API refused it, showed the post URL as plain text, and gave no hint that a screenshot is needed before a second officer can verify.'
+scope:
+  in:
+  - apps/web/app/valuer/market/page.tsx
+  - apps/web/e2e/valuation.spec.ts (one new test)
+  - packages/i18n/src/index.ts (7 new keys, en and lo)
+  - docs/governance/work-packages/WP-0138.yaml
+  out:
+  - Fetching or scraping the post itself, or storing its image automatically
+  - Any API or schema change (the API already requires a link for listings)
+  - Mobile
+requirements:
+- FR-MKT-01
+- NFR-I18-01
+dependencies:
+- ref: 'WP-0137 (PR #115): this branch is stacked on it'
+  status: PENDING
+risks:
+- 'RISK: the worked-out price per m² is rounded to 2 decimals; the officer can still edit it'
+- 'RISK: new Lao strings are pending native-speaker review (TCP-C3)'
+authority:
+  risk_class: R1
+  grant: 'Operator approval in the project thread on 2026-12-12 ("proceed") of the role-flow plan, step 3: social-media listing capture'
+  protected_surfaces_touched: []
+roles:
+  proposer: Valuer-flow audit agent (2026-12-12), accepted by the operator
+  implementer: Implementation Agent (this runtime)
+  reviewer: Operator, through the pull request
+  verifier: Local e2e step; CI once GitHub Actions runs again
+  conflict_analysis: Web-only change; the API's existing listing rule stays the authority, the page only checks earlier.
+budget:
+  timebox: one round
+  retry_limit: 2
+  circuit_breaker: If the valuation E2E fails twice for a reason outside this scope, stop and report
+acceptance_criteria:
+- Choosing a social listing sets the basis to ASKING
+- Total price 300,000,000 and area 500 fill 600,000 per m²
+- A reference that is not a link shows an error and keeps the save button disabled
+- The saved price shows an "Open post" link to the URL and its evidence upload
+evidence_obligations:
+- Playwright totals for valuation.spec
+- pnpm -r typecheck
+rollback: git revert of the WP-0138 commit (web and texts only)
+completion_conditions:
+- The pull request is merged by the operator
+invalidation_conditions:
+- The operator decides listing prices should not be recorded at all
+status: IN_PROGRESS
