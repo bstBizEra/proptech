@@ -8,6 +8,9 @@
  */
 export const API_BASE_URL = process.env.EXPO_PUBLIC_API_URL ?? "http://localhost:8000";
 
+/** The web app, where a lender opens a share link (WP-0142); the token goes in the fragment. */
+export const WEB_BASE_URL = process.env.EXPO_PUBLIC_WEB_URL ?? "http://localhost:3000";
+
 /** OIDC issuer and public client (ADR-0001 §5). */
 export const OIDC_ISSUER = process.env.EXPO_PUBLIC_OIDC_ISSUER ?? "http://localhost:8080/realms/proptech";
 export const OIDC_CLIENT_ID = process.env.EXPO_PUBLIC_OIDC_CLIENT_ID ?? "proptech-mobile";

@@ -485,6 +485,14 @@ export function createPropertyApi(
         { params: { path: { asset_id: assetId }, header: idempotency(key) }, body: { currency: "LAK", ...body } })),
     valuation: (id: string) =>
       run(client.GET("/api/v1/valuations/{evaluation_id}", { params: { path: { evaluation_id: id } } })),
+    // WP-0130 share links, used by mobile since WP-0142 (the web goes through its BFF).
+    valuationShares: (id: string) =>
+      run(client.GET("/api/v1/valuations/{evaluation_id}/shares", { params: { path: { evaluation_id: id } } })),
+    createValuationShare: (id: string, days: number, label: string | null) =>
+      run(client.POST("/api/v1/valuations/{evaluation_id}/shares", { params: { path: { evaluation_id: id } }, body: { days, label } })),
+    revokeValuationShare: (id: string, shareId: string) =>
+      runVoid(client.POST("/api/v1/valuations/{evaluation_id}/shares/{share_id}/revoke",
+        { params: { path: { evaluation_id: id, share_id: shareId } } })),
   };
 }
 

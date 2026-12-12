@@ -7,6 +7,7 @@ import { Text } from "../BrandText";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { Card, colors, isNotFound, LoadFailed, Notice, styles, when } from "../ui";
+import { SharePanel } from "./SharePanel";
 import { useCustomer } from "../useCustomer";
 
 /**
@@ -110,6 +111,7 @@ export function ValuationScreen({ id }: { id: string }) {
             <Text key={k} style={[styles.small, { fontFamily: "monospace" }]} selectable>{k}: {val ?? "—"}</Text>
           ))}
         </Card>
+        {v.outcome === "ISSUED" && <SharePanel evaluationId={v.id} />}
       </ScrollView>
     </SafeAreaView>
   );

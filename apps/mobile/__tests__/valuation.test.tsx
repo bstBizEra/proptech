@@ -5,6 +5,7 @@
  */
 import { t } from "@proptech/i18n";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react-native";
+import { Share } from "react-native";
 
 import { ValuationPanel } from "../src/property/ValuationPanel";
 import { ValuationScreen } from "../src/property/ValuationScreen";
@@ -43,7 +44,7 @@ const evaluation = (extra: Record<string, unknown> = {}) => ({
 type Call = { method: string; path: string; body: unknown };
 let calls: Call[];
 let state: { eligible: ReturnType<typeof party>[]; blocked: ReturnType<typeof party>[]; history: unknown[];
-  requestStatus: number; detail: unknown; flaky: number };
+  requestStatus: number; detail: unknown; flaky: number; shares: unknown[] };
 
 const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
@@ -51,7 +52,7 @@ const json = (status: number, body: unknown) =>
 beforeEach(() => {
   calls = [];
   jest.clearAllMocks();
-  state = { eligible: [party("p1", "ນາງ ນ້ອຍ")], blocked: [], history: [], requestStatus: 201, detail: evaluation(), flaky: 0 };
+  state = { eligible: [party("p1", "ນາງ ນ້ອຍ")], blocked: [], history: [], requestStatus: 201, detail: evaluation(), flaky: 0, shares: [] };
   globalThis.fetch = jest.fn(async (req: Request) => {
     const url = new URL(req.url);
     const path = url.pathname.replace("/api/v1", "");
@@ -64,6 +65,16 @@ beforeEach(() => {
     if (route === `GET /assets/${ASSET}/valuations`) return json(200, state.history);
     if (route === `POST /assets/${ASSET}/valuations`) return state.requestStatus === 201
       ? json(201, evaluation({ id: "e-new" })) : json(state.requestStatus, { detail: { code: "NOT_ELIGIBLE", missing: ["RELATIONSHIP_NOT_VERIFIED"] } });
+    if (route === "GET /valuations/e1/shares") return json(200, state.shares);
+    if (route === "POST /valuations/e1/shares") {
+      state.shares = [{ id: "s1", label: (calls.at(-1)!.body as { label: string | null }).label, expires_at: "2026-11-04T12:00:00Z",
+        created_at: "2026-10-28T12:00:00Z", revoked_at: null, view_count: 0, last_viewed_at: null, active: true }];
+      return json(201, { id: "s1", token: "tok-123", expires_at: "2026-11-04T12:00:00Z" });
+    }
+    if (route === "POST /valuations/e1/shares/s1/revoke") {
+      state.shares = state.shares.map((x) => ({ ...(x as object), revoked_at: "2026-10-29T12:00:00Z", active: false }));
+      return json(204, null);
+    }
     if (route === "GET /valuations/e1") return json(200, state.detail);
     if (route === "GET /valuations/flaky") return state.flaky-- > 0 ? json(503, { detail: "down" }) : json(200, state.detail);
     if (route.startsWith("GET /valuations/")) return json(404, { detail: "not found" });
@@ -211,4 +222,25 @@ test("a failed load is not 'not found': it offers a retry that recovers (WP-0142
   expect(screen.queryByTestId("valuation-not-found")).toBeNull();
   await fireEvent.press(screen.getByTestId("valuation-load-error-retry"));
   expect(await screen.findByTestId("disclaimer")).toBeTruthy();
+});
+
+test("the owner shares an issued result through the phone, sees the link once, and revokes it (WP-0142)", async () => {
+  const share = jest.spyOn(Share, "share").mockResolvedValue({ action: "sharedAction" });
+  await render(<ValuationScreen id="e1" />);
+  await fireEvent.press(await screen.findByTestId("share-days-14"));
+  await fireEvent.changeText(screen.getByTestId("share-label"), "BCEL");
+  await fireEvent.press(screen.getByTestId("share-create"));
+  expect(await screen.findByTestId("share-url")).toHaveTextContent("http://localhost:3000/shared#tok-123");
+  expect(calls.find((c) => c.method === "POST")!.body).toEqual({ days: 14, label: "BCEL" });
+  await fireEvent.press(screen.getByTestId("share-send"));
+  expect(share).toHaveBeenCalledWith({ message: "http://localhost:3000/shared#tok-123" });
+  await fireEvent.press(await screen.findByTestId("share-revoke-s1"));
+  await waitFor(() => expect(screen.getByTestId("share-s1")).toHaveTextContent(new RegExp(lo("shareRevoked"))));
+});
+
+test("a result with no figure cannot be shared", async () => {
+  state.detail = evaluation({ outcome: "REVIEW_REQUIRED", indicative_value: null });
+  await render(<ValuationScreen id="e1" />);
+  await screen.findByTestId("disclaimer");
+  expect(screen.queryByTestId("share-panel")).toBeNull();
 });
