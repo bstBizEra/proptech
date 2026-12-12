@@ -55,9 +55,16 @@ def test_a_reviewer_proposes_another_approves_and_the_customer_sees_a_reviewed_f
     r = propose(valuer, review["id"])
     assert r.status_code == 422 and r.json()["detail"]["code"] == "REVIEW_NEEDS_DOCUMENT"
     doc = worksheet(valuer, review["id"])
+    stages = lambda who: [x["review_stage"] for x in who.get("/api/v1/admin/valuations").json()]   # noqa: E731
+    assert stages(valuer) == stages(analyst) == ["NEEDS_PROPOSAL"]
     r = propose(valuer, review["id"], evidence_document_ids=[doc])
     assert r.status_code == 201, r.text
     proposal = r.json()["proposals"][0]
+    # WP-0139: the other officer is told and sees the case as theirs to decide; the maker sees it waiting.
+    assert (stages(valuer), stages(analyst)) == (["YOUR_PROPOSAL"], ["YOUR_DECISION"])
+    told = [(n["kind"], n["outcome"]) for n in analyst.get("/api/v1/notifications").json()["items"]]
+    assert ("VALUATION_PROPOSED", "RECEIVED") in told
+    assert not [n for n in valuer.get("/api/v1/notifications").json()["items"] if n["kind"] == "VALUATION_PROPOSED"]
     # Hand-derived: 600.5 m² × 1,000,000 × 1.10 (paved main road; POI level LOW from the original request = 0%).
     assert {k: Decimal(proposal["preview"][k]) for k in ("indicative_value", "range_low_value", "range_high_value")} == {
         "indicative_value": Decimal("660550000"), "range_low_value": Decimal("594495000"),
@@ -117,7 +124,10 @@ def test_buildings_are_valued_with_a_reviewer_building_value(noy, admin, analyst
     onboarded(noy)
     asset = register(noy, conn, title=deed(), asset_type="LAND_AND_BUILDING").json()
     verify_asset(noy, admin, conn, asset)
+    assert noy.post(f"/api/v1/assets/{asset['id']}/buildings", json={"building_type": "HOUSE", "floor_count": 2}).status_code == 201
     review = case(noy, asset)
+    seen = valuer.get(f"/api/v1/admin/valuations/{review['id']}/review").json()["buildings"]   # WP-0137: the valuer sees them
+    assert [(b["building_type"], b["floor_count"]) for b in seen] == [("HOUSE", 2)]
     doc = worksheet(valuer, review["id"])
     r = propose(valuer, review["id"], evidence_document_ids=[doc])                     # building value 0 on a house
     assert r.status_code == 422 and r.json()["detail"]["code"] == "BUILDING_VALUE_MISMATCH"

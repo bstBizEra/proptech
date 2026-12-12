@@ -28,13 +28,14 @@ from sqlalchemy import Connection, text
 from sqlalchemy.exc import IntegrityError
 
 from proptech_api.asset.admin import _admin_parties, _conflicted_assets
+from proptech_api.asset.buildings import COLUMNS as BUILDING_COLUMNS, Building
 from proptech_api.identity.access import Caller, _require_valuer, caller, transaction
 from proptech_api.shared_kernel.schemas import Strict
 from proptech_api.evidence.citations import scoped_documents
 from proptech_api.notifications.outbox import notify
 from proptech_api.reference.db import get_connection
 from proptech_api.valuation.router import (
-    USER_CRITERIA, _engine_input, _new_evaluation_no,
+    USER_CRITERIA, _engine_input, _new_evaluation_no, active_valuers,
 )
 from proptech_api.valuation_engine import criteria as crit
 from proptech_api.valuation_engine import engine
@@ -119,6 +120,7 @@ class ReviewCase(BaseModel):
     pending_proposal_id: uuid.UUID | None
     proposals: list[Proposal]
     criteria: dict[str, list[str]]           # what a reviewer confirms: code → levels (same catalog as customers)
+    buildings: list[Building] = []           # the asset's current buildings, to judge a building value (WP-0137)
 
 
 # --- the figure a proposal would issue --------------------------------------------------------
@@ -197,7 +199,9 @@ def review_case(evaluation_id: uuid.UUID, c: Caller = Depends(caller), conn: Con
     pending = next((p.id for p in proposals if p.decision is None), None)
     return ReviewCase(evaluation_id=evaluation_id, open=_is_open(case), asset_type=case.asset_type,
                       pending_proposal_id=pending, proposals=proposals,
-                      criteria={k: list(crit.CRITERIA[k]) for k in USER_CRITERIA})
+                      criteria={k: list(crit.CRITERIA[k]) for k in USER_CRITERIA},
+                      buildings=[Building(**b._mapping) for b in conn.execute(text(f"""SELECT {BUILDING_COLUMNS} FROM asset.building
+                          WHERE asset_id = :a AND status = 'ACTIVE' ORDER BY created_at, id"""), {"a": case.asset_id})])
 
 
 @router.post("/valuations/{evaluation_id}/proposals", response_model=ReviewCase, status_code=201)
@@ -235,6 +239,8 @@ def propose(evaluation_id: uuid.UUID, body: ProposalIn, c: Caller = Depends(call
                "docs": body.evidence_document_ids, "a": c.account.id}).scalar_one()
         c.audit(conn, "VALUATION_REVIEW_PROPOSED", "review_proposal", pid,
                 after={"evaluation_id": str(evaluation_id), **body.model_dump(mode="json")})
+        for valuer in active_valuers(conn, c.account.id):     # WP-0139: a second officer must decide it
+            notify(conn, valuer, "VALUATION_PROPOSED", "RECEIVED", pid)
     return review_case(evaluation_id, c, conn)
 
 

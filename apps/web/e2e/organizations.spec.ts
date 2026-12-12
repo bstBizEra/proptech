@@ -55,6 +55,24 @@ test("owner onboards, registers a company, sets its registered address", async (
   await expect(page.getByTestId("org-name")).toHaveText("ບໍລິສັດ ທົດສອບ ອີທູອີ ຈຳກັດ");
   await expect(page.getByTestId("org-tin")).toHaveText("123456789012");          // normalised by the API
   await expect(page.getByTestId("org-level")).toHaveText("ພື້ນຖານ (ຍັງບໍ່ໄດ້ກວດສອບ)");
+  // WP-0141: a new company says what to do next and lists its properties (none yet), with a way to add one.
+  await expect(page.getByTestId("org-next")).toContainText("ຂັ້ນຕອນຕໍ່ໄປ");
+  await expect(page.getByTestId("org-assets")).toContainText("ບໍລິສັດນີ້ຍັງບໍ່ມີຊັບສິນ.");
+  await expect(page.getByTestId("add-company-asset")).toHaveAttribute("href", "/assets/new");
+  // A property held by the company shows on its page.
+  const code = await page.evaluate(async ({ orgId, ltd }) => {
+    const j = async (r: Response) => { if (!r.ok) throw new Error(`${r.status} ${await r.text()}`); return r.json(); };
+    const prov = (await j(await fetch("/api/v1/reference/provinces"))).find((p: { name_en: string }) => p.name_en === "Champasak");
+    const dist = (await j(await fetch(`/api/v1/reference/provinces/${prov.id}/districts`))).find((d: { name_en: string }) => d.name_en === "Khong");
+    const a = await j(await fetch("/bff/assets", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({
+      holder_party_id: orgId, my_role: "OWNER", asset_type: "LAND",
+      location: { province_id: prov.id, district_id: dist.id, village_missing_reason: "NO_VILLAGE_DATA" },
+      title: { ltd_number: ltd, titleholder: { name_lo: "ບໍລິສັດ ທົດສອບ ອີທູອີ ຈຳກັດ", is_registrant: true },
+        right_type: "SOLE", plot_no: "7", deed_area_sqm: "400" } }) }));
+    return a.asset_code as string;
+  }, { orgId: orgUrl.split("/").at(-1)!, ltd: `${String(Date.now()).slice(-6)} 17 004 0007` });
+  await page.reload();
+  await expect(page.getByTestId("org-assets").getByRole("link", { name: code })).toHaveAttribute("href", /^\/assets\/[0-9a-f-]{36}$/);
   await expect(page.getByTestId("org-mandate")).toContainText("ແຈ້ງດ້ວຍຕົນເອງ — ຍັງບໍ່ໄດ້ກວດສອບ");
   await expect(page.getByTestId("reps")).toContainText("ນາງ ນ້ອຍ ທົດສອບ (ທ່ານ)");
 

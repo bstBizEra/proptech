@@ -154,6 +154,11 @@ def propose(body: StaffGrantIn, c: Caller = Depends(caller), conn: Connection = 
         c.audit(conn, "STAFF_ROLE_PROPOSED", "staff_role_grant", grant_id,
                 after={"account_id": str(body.account_id), "role": body.role, "valid_months": body.valid_months},
                 reason=body.reason)
+        # WP-0139: a different administrator must approve it, and the person themselves may not.
+        for admin in conn.execute(text("""SELECT id FROM identity_projection.account
+                WHERE platform_admin AND status = 'ACTIVE' AND id NOT IN (:me, :who)"""),
+                {"me": c.account.id, "who": body.account_id}).scalars():
+            notify(conn, admin, "STAFF_ROLE_PROPOSED", "RECEIVED", grant_id)
     return _grant(conn, c, grant_id)
 
 

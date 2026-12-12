@@ -1,12 +1,13 @@
 import { money, type Evaluation } from "@proptech/api-client";
 import { type MessageKey } from "@proptech/i18n";
 import { useRouter } from "expo-router";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Pressable, ScrollView, View } from "react-native";
 import { Text } from "../BrandText";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import { Card, colors, Notice, styles, when } from "../ui";
+import { Card, colors, isNotFound, LoadFailed, Notice, styles, when } from "../ui";
+import { SharePanel } from "./SharePanel";
 import { useCustomer } from "../useCustomer";
 
 /**
@@ -19,15 +20,19 @@ export function ValuationScreen({ id }: { id: string }) {
   const router = useRouter();
   const [v, setV] = useState<Evaluation | null>(null);
   const [notFound, setNotFound] = useState(false);
-  useEffect(() => {
-    if (status === "signedIn") api.valuation(id).then(setV).catch(() => setNotFound(true));   // not mine → 404, same as missing
-  }, [api, status, id]);
+  const [failed, setFailed] = useState(false);
+  const load = useCallback(() => {
+    setFailed(false);
+    api.valuation(id).then(setV).catch((e) => { if (isNotFound(e)) setNotFound(true); else setFailed(true); });   // WP-0142
+  }, [api, id]);
+  useEffect(() => { if (status === "signedIn") load(); }, [status, load]);
 
   if (status === "signedOut") {
     return <SafeAreaView style={[styles.screen, styles.content]}><Notice kind="error" testID="signed-out">{m("signInRequired")}</Notice></SafeAreaView>;
   }
-  if (notFound) return <SafeAreaView style={[styles.screen, styles.content]}><Notice kind="error" testID="valuation-not-found">404</Notice></SafeAreaView>;
-  if (!v) return <SafeAreaView style={[styles.screen, styles.content]}><Text>{m("loading")}</Text></SafeAreaView>;
+  if (notFound) return <SafeAreaView style={[styles.screen, styles.content]}><Notice kind="error" testID="valuation-not-found">{m("notFoundHere")}</Notice></SafeAreaView>;
+  if (!v) return <SafeAreaView style={[styles.screen, styles.content]}>
+    {failed ? <LoadFailed m={m} onRetry={load} testID="valuation-load-error" /> : <Text>{m("loading")}</Text>}</SafeAreaView>;
 
   const pct = (r: string) => `${Number(r) > 0 ? "+" : ""}${(Number(r) * 100).toFixed(0)}%`;
   const row = (label: MessageKey, value: string, testID?: string) => (
@@ -106,6 +111,7 @@ export function ValuationScreen({ id }: { id: string }) {
             <Text key={k} style={[styles.small, { fontFamily: "monospace" }]} selectable>{k}: {val ?? "—"}</Text>
           ))}
         </Card>
+        {v.outcome === "ISSUED" && <SharePanel evaluationId={v.id} />}
       </ScrollView>
     </SafeAreaView>
   );

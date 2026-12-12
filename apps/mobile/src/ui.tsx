@@ -1,6 +1,6 @@
 /** Small shared building blocks for the signed-in screens (same look as AccountScreen). */
 
-import { dateBoxValue, formatDateTime, isoToDmy, maskDmy, parseDmy } from "@proptech/api-client";
+import { ApiError, dateBoxValue, formatDateTime, isoToDmy, maskDmy, parseDmy } from "@proptech/api-client";
 import type { Lang } from "@proptech/i18n";
 import { useEffect, useState, type ReactNode } from "react";
 import { Pressable, StyleSheet, TextInput, View, type TextInputProps } from "react-native";
@@ -104,6 +104,19 @@ export function Notice({ kind, children, testID }: { kind: "error" | "ok"; child
       style={[styles.notice, { backgroundColor: kind === "error" ? colors.warn : colors.ok }]}>{children}</Text>
   );
 }
+
+/** A load that failed for a reason other than "not found": say so and offer a retry (WP-0142, as the web). */
+export function LoadFailed({ m, onRetry, testID }: { m: (k: "loadFailed" | "retry") => string; onRetry: () => void; testID: string }) {
+  return (
+    <View testID={testID} style={{ gap: 8 }}>
+      <Notice kind="error">{m("loadFailed")}</Notice>
+      <Button title={m("retry")} kind="secondary" onPress={onRetry} testID={`${testID}-retry`} />
+    </View>
+  );
+}
+
+/** 404 and 403 both mean "not found, or not yours" (the API answers the same); anything else is retryable. */
+export const isNotFound = (e: unknown) => e instanceof ApiError && (e.status === 404 || e.status === 403);
 
 export const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg },

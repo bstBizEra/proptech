@@ -3441,7 +3441,9 @@
               "STAFF_ROLE_DECIDED",
               "CONTACT_RECEIVED",
               "STAFF_ROLE_EXPIRING",
-              "VALUATION_REVIEW_NEEDED"
+              "VALUATION_REVIEW_NEEDED",
+              "VALUATION_PROPOSED",
+              "STAFF_ROLE_PROPOSED"
             ],
             "title": "Kind",
             "type": "string"
@@ -5503,6 +5505,14 @@
             "title": "Asset Type",
             "type": "string"
           },
+          "buildings": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/Building"
+            },
+            "title": "Buildings",
+            "type": "array"
+          },
           "criteria": {
             "additionalProperties": {
               "items": {
@@ -5551,6 +5561,139 @@
           "criteria"
         ],
         "title": "ReviewCase",
+        "type": "object"
+      },
+      "ReviewQueueItem": {
+        "properties": {
+          "asset_id": {
+            "format": "uuid",
+            "title": "Asset Id",
+            "type": "string"
+          },
+          "confidence": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confidence"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "evaluation_no": {
+            "title": "Evaluation No",
+            "type": "string"
+          },
+          "evaluation_type": {
+            "title": "Evaluation Type",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "indicative_value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Indicative Value"
+          },
+          "outcome": {
+            "title": "Outcome",
+            "type": "string"
+          },
+          "party_name_lo": {
+            "title": "Party Name Lo",
+            "type": "string"
+          },
+          "range_high_value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Range High Value"
+          },
+          "range_low_value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Range Low Value"
+          },
+          "review_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Review Reason"
+          },
+          "review_stage": {
+            "anyOf": [
+              {
+                "enum": [
+                  "NEEDS_PROPOSAL",
+                  "YOUR_DECISION",
+                  "YOUR_PROPOSAL"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Review Stage"
+          },
+          "superseded": {
+            "title": "Superseded",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "evaluation_no",
+          "evaluation_type",
+          "asset_id",
+          "party_name_lo",
+          "outcome",
+          "review_reason",
+          "currency",
+          "indicative_value",
+          "range_low_value",
+          "range_high_value",
+          "confidence",
+          "created_at",
+          "superseded",
+          "review_stage"
+        ],
+        "title": "ReviewQueueItem",
         "type": "object"
       },
       "Share": {
@@ -11116,7 +11259,7 @@
               "application/json": {
                 "schema": {
                   "items": {
-                    "$ref": "#/components/schemas/EvaluationSummary"
+                    "$ref": "#/components/schemas/ReviewQueueItem"
                   },
                   "title": "Response Admin Valuations Api V1 Admin Valuations Get",
                   "type": "array"

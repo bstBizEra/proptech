@@ -10,6 +10,8 @@ import { Linking } from "react-native";
 
 import { AssetScreen } from "../src/property/AssetScreen";
 
+// AssetScreen opens the map picker to correct the place (WP-0142); the map itself is covered by LocationPickerScreen.test.
+jest.mock("../src/LocationPickerScreen", () => ({ LocationPickerScreen: () => null }));
 jest.mock("../src/auth/AuthProvider", () => ({ useAuth: () => ({ status: "signedIn", getAccessToken: mockGetToken }) }));
 const mockGetToken = async () => "tok-1";
 jest.mock("expo-router", () => ({ useRouter: () => ({ push: jest.fn(), replace: jest.fn() }) }));

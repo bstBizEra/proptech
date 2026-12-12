@@ -105,6 +105,12 @@ test("a customer's land with no price evidence goes to professional review", asy
 
 test("one reviewer proposes a figure on a cited worksheet and cannot approve it", async ({ page }) => {
   const desk = await openCase(page, "valuer.test");
+  // WP-0137: the valuer sees the land and deed being priced, without the customer's asset page.
+  const file = desk.getByTestId("case-file");
+  await expect(file.getByTestId("case-ltd")).toHaveText(LTD.replaceAll(" ", ""));   // stored as digits
+  await expect(file).toContainText("500");
+  await expect(file.getByTestId("case-place")).not.toHaveText("ກຳລັງໂຫຼດ…");
+  await expect(page.locator(`main a[href^="/assets/"]`)).toHaveCount(0);
   const files = desk.getByTestId("review-docs");
   await files.getByLabel("ໄຟລ໌ (PDF, JPEG ຫຼື PNG, ບໍ່ເກີນ 10 MB)").setInputFiles({ name: `worksheet-${RUN}.pdf`, mimeType: "application/pdf", buffer: Buffer.from(PDF) });
   await files.getByRole("button", { name: "ອັບໂຫຼດ" }).click();
@@ -129,6 +135,10 @@ test("one reviewer proposes a figure on a cited worksheet and cannot approve it"
 test("a second reviewer approves; the customer sees a reviewed figure that still is not a certified appraisal", async ({ browser }) => {
   const checker = await (await browser.newContext()).newPage();
   const desk = await openCase(checker, "analyst.test");
+  // WP-0139: on the desk's list the case waits for this officer's decision.
+  await checker.goto("/valuer");
+  await expect(checker.getByTestId("stage-YOUR_DECISION").locator(`a[href="/valuer/cases/${firstCase}"]`)).toBeVisible();
+  await checker.goto(`/valuer/cases/${firstCase}`);
   await desk.getByTestId("decide-proposal").getByLabel("ເຫດຜົນ *").fill("Comparables and worksheet checked");
   // WP-0103: issuing takes a second click; Cancel decides nothing.
   await desk.getByRole("button", { name: "ອະນຸມັດ ແລະ ອອກຜົນ" }).click();

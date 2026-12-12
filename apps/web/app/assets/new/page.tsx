@@ -11,6 +11,7 @@ import { CONTACT_DEED_KEY, DEED_UPLOAD_FAILED_KEY, remember } from "@/components
 import { DeedForm, deedReady, emptyDeed, toPayload } from "@/components/property/DeedForm";
 import { DeedScan, useScannedDeed } from "@/components/property/DeedScan";
 import { Field, inputClass, Notice } from "@/components/Field";
+import { LoadFailed } from "@/components/LoadFailed";
 import { LocationPicker } from "@/components/LocationPicker";
 import { emptySource, SourceFields, sourcePayload, sourceUrlValid } from "@/components/property/SourceFields";
 import { useHolders } from "@/components/property/useHolders";
@@ -25,7 +26,7 @@ export default function NewAssetPage() {
   const [lang] = useLang();
   const m = (k: MessageKey) => t(lang, k);
   const router = useRouter();
-  const holders = useHolders(m("myself"));
+  const { holders, failed: holdersFailed } = useHolders(m("myself"));
   const [holder, setHolder] = useState("");
   const [role, setRole] = useState<string>("OWNER");
   const [assetType, setAssetType] = useState<string>("LAND");
@@ -73,6 +74,7 @@ export default function NewAssetPage() {
   return (
     <main className="mx-auto flex max-w-5xl flex-col gap-4 px-4 py-6">
       <h1 className="text-2xl font-semibold">{m("registerAsset")}</h1>
+      {holdersFailed && <LoadFailed lang={lang} error={holdersFailed} onRetry={() => window.location.reload()} testId="holders-load-error" />}
       <p className="text-sm text-[var(--pt-muted)]">{m("registryDisclaimer")}</p>
 
       <section className={card} aria-labelledby="step-who">

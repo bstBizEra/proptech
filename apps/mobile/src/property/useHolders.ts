@@ -8,14 +8,20 @@ import { useEffect, useState } from "react";
  */
 export function useHolders(api: CustomerApi, signedIn: boolean, myselfLabel: string) {
   const [holders, setHolders] = useState<{ id: string; label: string }[] | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     if (!signedIn) return;
+    setFailed(false);
     void (async () => {
-      const [me, orgs] = await Promise.all([api.profile().catch(() => null), api.organizations().catch(() => [])]);
+      // profile() is null only on 404 (no profile yet); any other failure is a failed load, not "no profile" (WP-0142).
+      let me;
+      try { me = await api.profile(); } catch { setFailed(true); return; }
+      const orgs = await api.organizations().catch(() => []);
       if (!me) { setHolders([]); return; }
       setHolders([{ id: me.party_id, label: `${myselfLabel} — ${me.name_lo}` },
         ...orgs.map((o) => ({ id: o.id, label: o.legal_name_lo }))]);
     })();
-  }, [api, signedIn, myselfLabel]);
-  return holders;
+  }, [api, signedIn, myselfLabel, attempt]);
+  return { holders, failed, retry: () => setAttempt((n) => n + 1) };
 }

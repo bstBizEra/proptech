@@ -21,6 +21,7 @@ jest.mock("expo-secure-store", () => ({
 jest.mock("expo-web-browser", () => ({
   maybeCompleteAuthSession: jest.fn(),
   openAuthSessionAsync: jest.fn(async () => ({ type: "success" })),
+  openBrowserAsync: jest.fn(async () => ({ type: "opened" })),
 }));
 
 const mockDiscovery = {
@@ -130,6 +131,9 @@ test("pending verification shows guidance; language preference is saved with the
   AuthSession.refreshAsync.mockResolvedValueOnce(tokens(4));
   await render(ui());
   expect(await screen.findByText(/ກະລຸນາຢືນຢັນອີເມວ/)).toBeOnTheScreen();
+  await fireEvent.press(screen.getByTestId("verify-email"));                 // WP-0142: the web's verify-email step
+  expect(jest.requireMock("expo-web-browser").openBrowserAsync)
+    .toHaveBeenCalledWith("http://localhost:3000/auth/login?action=verify-email&returnTo=%2Faccount&lang=lo");
   await fireEvent.press(screen.getByTestId("lang-en"));
   await waitFor(() => expect(screen.getByText("Preferred language")).toBeOnTheScreen());
   expect(lastAuth).toBe("Bearer at-4");

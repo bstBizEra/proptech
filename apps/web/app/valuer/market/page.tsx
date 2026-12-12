@@ -18,6 +18,10 @@ import { isValuationOfficer, useMe } from "@/components/useMe";
 const SOURCES = ["APPRAISER_FIRM", "RECORDED_TRANSACTION", "PORTAL_LISTING", "SOCIAL_LISTING", "USER_REPORTED"] as const;
 const BASES = ["APPRAISED", "TRANSACTION", "ASKING"] as const;
 const LISTINGS = new Set(["PORTAL_LISTING", "SOCIAL_LISTING"]);
+const isLink = (v: string) => /^https?:\/\/\S+$/.test(v.trim());
+/** Total ÷ area, to the cent; "" until both are positive numbers (WP-0138). */
+const perSqm = (total: string, area: string) =>
+  Number(total) > 0 && Number(area) > 0 ? (Math.round((Number(total) / Number(area)) * 100) / 100).toString() : "";
 type Message = { kind: "error" | "ok"; key: MessageKey } | null;
 
 /** The checker's side of one price: cite the maker's evidence, confirm redaction for listings, decide. */
@@ -102,6 +106,7 @@ export default function MarketPage() {
   const [village, setVillage] = useState("");
   const [form, setForm] = useState({ source_class: "APPRAISER_FIRM", price_basis: "APPRAISED", unit_price: "", currency: "LAK",
     observed_on: "", contributor: "", source_reference: "" });
+  const [total, setTotal] = useState({ price: "", area: "" });
   const [list, setList] = useState<PriceObservation[]>([]);
   const [zone, setZone] = useState<ZoneMarket | null>(null);
   const [open, setOpen] = useState<string | null>(null);
@@ -125,7 +130,13 @@ export default function MarketPage() {
   const record = async () => {
     setMessage(null);
     const r = await bff("admin/price-observations", { method: "POST", body: { ...form, district_id: district, village_id: village || null } });
-    if (r.ok) { setMessage({ kind: "ok", key: "saved" }); setForm({ ...form, unit_price: "", contributor: "", source_reference: "" }); await load(); }
+    if (r.ok) {
+      setMessage({ kind: "ok", key: LISTINGS.has(form.source_class) ? "savedAttachShot" : "saved" });
+      setForm({ ...form, unit_price: "", contributor: "", source_reference: "" }); setTotal({ price: "", area: "" });
+      await load();
+      // The maker attaches the evidence on the new price's card: take them there (WP-0138).
+      document.getElementById(`price-${(r.data as { id: string }).id}`)?.scrollIntoView({ block: "center" });
+    }
     else setMessage({ kind: "error", key: errorKey(r.status, r.data) });
   };
 
@@ -133,6 +144,14 @@ export default function MarketPage() {
   if (!isValuer) return <main className="mx-auto max-w-5xl px-4 py-6"><Notice kind="error" testId="admin-only">{m("valuerOnly")}</Notice></main>;
   const card = "flex flex-col gap-3 rounded-lg border border-[var(--pt-line)] bg-[var(--pt-surface)] p-4";
   const set = (k: keyof typeof form) => (e: { target: { value: string } }) => setForm({ ...form, [k]: e.target.value });
+  const listing = LISTINGS.has(form.source_class);
+  const badLink = listing && form.source_reference.trim() !== "" && !isLink(form.source_reference);
+  const setTotalField = (k: "price" | "area") => (e: { target: { value: string } }) => {
+    const next = { ...total, [k]: e.target.value };
+    setTotal(next);
+    const u = perSqm(next.price, next.area);
+    if (u) setForm((f) => ({ ...f, unit_price: u }));
+  };
   const name = (u: AdminUnit) => displayName(u, lang).text;
 
   return (
@@ -173,7 +192,9 @@ export default function MarketPage() {
           <h2 className="font-semibold">{m("recordPrice")}</h2>
           <div className="grid gap-3 md:grid-cols-3">
             <Field id="mk-source" label={m("sourceClass")}>
-              <select id="mk-source" className={inputClass} value={form.source_class} onChange={set("source_class")}>
+              <select id="mk-source" className={inputClass} value={form.source_class}
+                onChange={(e) => setForm({ ...form, source_class: e.target.value,
+                  ...(LISTINGS.has(e.target.value) ? { price_basis: "ASKING" } : {}) })}>
                 {SOURCES.map((x) => <option key={x} value={x}>{m(`src_${x}` as MessageKey)}</option>)}
               </select>
             </Field>
@@ -182,8 +203,16 @@ export default function MarketPage() {
                 {BASES.map((x) => <option key={x} value={x}>{m(`basis_${x}` as MessageKey)}</option>)}
               </select>
             </Field>
+            <Field id="mk-total" label={m("totalPrice")}>
+              <input id="mk-total" className={inputClass} inputMode="decimal" value={total.price} onChange={setTotalField("price")} />
+            </Field>
+            <Field id="mk-area" label={m("plotAreaSqm")}>
+              <input id="mk-area" className={inputClass} inputMode="decimal" value={total.area} onChange={setTotalField("area")} />
+            </Field>
             <Field id="mk-price" label={`${m("unitPrice")} *`}>
-              <input id="mk-price" className={inputClass} inputMode="decimal" value={form.unit_price} onChange={set("unit_price")} />
+              <input id="mk-price" className={inputClass} inputMode="decimal" value={form.unit_price} onChange={set("unit_price")}
+                aria-describedby={perSqm(total.price, total.area) ? "mk-price-from" : undefined} />
+              {perSqm(total.price, total.area) && <span id="mk-price-from" className="text-xs text-[var(--pt-muted)]">{m("unitPriceFromTotal")}</span>}
             </Field>
             <Field id="mk-currency" label={m("currencyLabel")}>
               <select id="mk-currency" className={inputClass} value={form.currency} onChange={set("currency")}>
@@ -197,24 +226,31 @@ export default function MarketPage() {
               <input id="mk-contrib" className={inputClass} value={form.contributor} onChange={set("contributor")} />
             </Field>
           </div>
-          <Field id="mk-ref" label={`${m("sourceReference")} *`}>
-            <input id="mk-ref" className={inputClass} value={form.source_reference} onChange={set("source_reference")} />
+          <Field id="mk-ref" label={`${m(listing ? "postLink" : "sourceReference")} *`}>
+            <input id="mk-ref" className={inputClass} type={listing ? "url" : "text"} placeholder={listing ? "https://" : undefined}
+              value={form.source_reference} onChange={set("source_reference")} aria-invalid={badLink}
+              aria-describedby={badLink ? "mk-ref-err" : undefined} />
+            {badLink && <span id="mk-ref-err" className="text-sm text-[var(--pt-danger,inherit)]" data-testid="post-link-error">{m("errPostLink")}</span>}
           </Field>
           <button type="submit" disabled={!(Number(form.unit_price) > 0 && form.observed_on && form.contributor.trim().length >= 2
-            && form.source_reference.trim().length >= 3)}
+            && form.source_reference.trim().length >= 3 && !badLink)}
             className="self-start rounded-md bg-[var(--pt-brand)] px-3 py-2 font-semibold text-[var(--pt-brand-ink)] disabled:opacity-40">{m("recordPrice")}</button>
         </form>
       )}
 
       {failed && <LoadFailed lang={lang} error={failed} onRetry={() => void load()} testId="market-load-error" />}
+      {district && !failed && list.length === 0 && <p className="text-sm text-[var(--pt-muted)]" data-testid="no-prices">{m("noPrices")}</p>}
       <ul className="flex flex-col gap-3" data-testid="price-list">
         {list.map((o) => (
-          <li key={o.id} className={card} data-testid={`price-${o.contributor}`}>
+          <li key={o.id} id={`price-${o.id}`} className={card} data-testid={`price-${o.contributor}`}>
             <div className="flex flex-wrap items-start justify-between gap-2 text-sm">
               <div>
                 <p className="font-semibold">{money(o.unit_price, o.currency)} / m² · {o.zone_name_lo}</p>
                 <p>{m(`src_${o.source_class}` as MessageKey)} · {m(`basis_${o.price_basis}` as MessageKey)} · {formatDate(o.observed_on)} · {o.contributor}</p>
-                <p className="break-all text-[var(--pt-muted)]">{o.source_reference}</p>
+                <p className="break-all text-[var(--pt-muted)]">{isLink(o.source_reference)
+                  ? <a className="underline" href={o.source_reference.trim()} target="_blank" rel="noopener noreferrer nofollow"
+                      data-testid="price-source-link">{m("sourceOpen")} ↗</a>
+                  : o.source_reference}</p>
                 <p><strong data-testid="price-status">{m(`pv_${o.verification}` as MessageKey)}</strong>
                   {o.decision_reason && ` · ${o.decision_reason}`}</p>
               </div>

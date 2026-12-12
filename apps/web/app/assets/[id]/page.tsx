@@ -61,7 +61,7 @@ export default function AssetPage() {
     }
   };
 
-  if (notFound) return <main className="mx-auto max-w-3xl px-4 py-6"><Notice kind="error" testId="asset-not-found">404</Notice></main>;
+  if (notFound) return <main className="mx-auto max-w-3xl px-4 py-6"><Notice kind="error" testId="asset-not-found">{m("notFoundHere")} <a className="font-semibold underline" href="/assets">{m("backToList")}</a></Notice></main>;
   if (!asset) return <main className="mx-auto max-w-3xl px-4 py-6">
     {failed ? <LoadFailed lang={lang} error={failed} onRetry={() => void load()} testId="asset-load-error" /> : m("loading")}</main>;
   const ti = asset.title;

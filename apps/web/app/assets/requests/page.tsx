@@ -21,7 +21,7 @@ const ROLES = ["CO_OWNER", "SPOUSE", "OWNER", "BENEFICIAL_OWNER", "AUTHORIZED_RE
 export default function AssetRequestsPage() {
   const [lang] = useLang();
   const m = (k: MessageKey) => t(lang, k);
-  const holders = useHolders(m("myself"));
+  const { holders, failed: holdersFailed } = useHolders(m("myself"));
   const [requests, setRequests] = useState<ClaimRequest[] | null>(null);
   const [failed, setFailed] = useState<ErrorKey | null>(null);
   const [holder, setHolder] = useState("");
@@ -55,6 +55,7 @@ export default function AssetRequestsPage() {
       <h1 className="text-2xl font-semibold">{m("requestsTitle")}</h1>
       <p className="text-sm text-[var(--pt-muted)]">{m("requestsHint")}</p>
       {message && <Notice kind={message.kind} testId="request-message">{m(message.key)}</Notice>}
+      {holdersFailed && <LoadFailed lang={lang} error={holdersFailed} onRetry={() => window.location.reload()} testId="holders-load-error" />}
 
       <form className={card} onSubmit={(e) => { e.preventDefault(); void send(); }}>
         <h2 className="font-semibold">{m("newRequest")}</h2>

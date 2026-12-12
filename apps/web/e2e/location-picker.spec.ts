@@ -56,7 +56,7 @@ test("cascading selection in Lao, then confirm without village data", async ({ p
   await page.getByLabel("ເມືອງ").selectOption({ label: "ໂຂງ" });            // COD-AB Lao name (WP-0041), was "Khong (EN)"
   await expect(page.getByTestId("no-villages")).toBeVisible();
   await page.getByRole("button", { name: "ຢືນຢັນທີ່ຕັ້ງ" }).click();
-  await expect(page.getByTestId("confirmed")).toContainText('"village_missing_reason": "NO_VILLAGE_DATA"');
+  await expect(page.getByTestId("confirmed-place")).toHaveText("ໂຂງ, ຈຳປາສັກ · ຍັງບໍ່ມີຂໍ້ມູນບ້ານສຳລັບເມືອງນີ້");   // WP-0140: words, not JSON
 });
 
 test("map pick suggests, user accepts, then confirms", async ({ page }) => {
@@ -72,7 +72,7 @@ test("map pick suggests, user accepts, then confirms", async ({ page }) => {
   await suggestion.getByRole("button", { name: "Use this location" }).click();
   await expect(page.getByLabel("District").locator("option:checked")).toHaveText("Xaysetha");
   await page.getByRole("button", { name: "Confirm location" }).click();
-  await expect(page.getByTestId("confirmed")).toContainText('"point_source": "MAP"');
+  await expect(page.getByTestId("confirmed-point")).toContainText("picked on the map");
 });
 
 test("a refused location permission is explained instead of doing nothing (WP-0038)", async ({ page }) => {

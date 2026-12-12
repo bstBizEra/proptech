@@ -19,6 +19,8 @@ describe("notifications", () => {
     expect(notificationHref(n("STAFF_ROLE_EXPIRING", "EXPIRING"))).toBe("/account");            // WP-0106: the officer
     expect(notificationHref(n("STAFF_ROLE_EXPIRING", "RENEWAL_DUE"))).toBe("/admin/platform#q-staff");   // administrators renew it
     expect(notificationHref(n("VALUATION_REVIEW_NEEDED", "RECEIVED"))).toBe("/valuer");          // WP-0129: the review desk
+    expect(notificationHref(n("VALUATION_PROPOSED", "RECEIVED"))).toBe("/valuer");               // WP-0139: second officer
+    expect(notificationHref(n("STAFF_ROLE_PROPOSED", "RECEIVED"))).toBe("/admin/platform#q-staff"); // WP-0139: second admin
   });
 
   it("maps kind × outcome to a catalog key, unknown pairs to a generic one", () => {

@@ -218,13 +218,15 @@ def inbox(user) -> list[tuple]:
 
 
 def test_the_person_is_told_when_the_role_is_granted_and_when_it_is_removed(admin, admin2, candidate, conn) -> None:
+    account(admin2)                                   # an administrator known to the platform (signed in once)
     grant = propose(admin, candidate).json()
     assert inbox(candidate) == []                                          # a proposal alone tells no one
     decide(admin2, grant["id"])
     assert inbox(candidate) == [("STAFF_ROLE_DECIDED", "VERIFIED", None, None)]
     assert admin.post(f"{URL}/{grant['id']}/revoke", json={"reason": "left the desk"}).status_code == 200
     assert inbox(candidate) == [("STAFF_ROLE_DECIDED", "REVOKED", None, None), ("STAFF_ROLE_DECIDED", "VERIFIED", None, None)]
-    assert inbox(admin) == [] and inbox(admin2) == []                      # administrators are not notified
+    # WP-0139: only the second administrator hears of the proposal, never its maker or the person proposed.
+    assert inbox(admin) == [] and inbox(admin2) == [("STAFF_ROLE_PROPOSED", "RECEIVED", None, None)]
     raw = candidate.get("/api/v1/notifications").text
     assert "appointment letter" not in raw and "left the desk" not in raw   # codes only, never the reasons
     subjects = conn.execute(text("SELECT DISTINCT subject_id FROM outbox.notification WHERE kind = 'STAFF_ROLE_DECIDED'")).scalars().all()

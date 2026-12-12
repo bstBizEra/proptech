@@ -1,6 +1,6 @@
 "use client";
 
-import type { EvaluationSummary } from "@proptech/api-client";
+import type { ReviewQueueItem as Case } from "@proptech/api-client";
 import { t, type MessageKey } from "@proptech/i18n";
 import { useEffect, useState } from "react";
 
@@ -11,16 +11,19 @@ import { LoadFailed } from "@/components/LoadFailed";
 import { useLang } from "@/components/useLang";
 import { isValuationOfficer, useMe } from "@/components/useMe";
 
+// WP-0139: the officer's own move first, then open work, then what waits on someone else.
+const STAGES = ["YOUR_DECISION", "NEEDS_PROPOSAL", "YOUR_PROPOSAL"] as const;
+
 /** The valuation desk (WP-0030): cases that need a professional, and market price evidence. Valuation officers only. */
 export default function ValuerPage() {
   const [lang] = useLang();
   const m = (k: MessageKey) => t(lang, k);
   const { me } = useMe();
   const isValuer = isValuationOfficer(me);
-  const [reviews, setReviews] = useState<EvaluationSummary[] | null>(null);
+  const [reviews, setReviews] = useState<Case[] | null>(null);
   const [failed, setFailed] = useState<ErrorKey | null>(null);
   const loadReviews = async () => {
-    const r = await bff<EvaluationSummary[]>("admin/valuations?outcome=REVIEW_REQUIRED");
+    const r = await bff<Case[]>("admin/valuations?outcome=REVIEW_REQUIRED");
     setFailed(r.ok ? null : errorKey(r.status, r.data));
     if (r.ok) setReviews(r.data);             // a failed load is not an empty queue
   };
@@ -46,14 +49,24 @@ export default function ValuerPage() {
         <h2 id="q-valuations" className="text-lg font-semibold">{m("queueValuationReview")} {reviews && `(${reviews.length})`}</h2>
         {failed && <LoadFailed lang={lang} error={failed} onRetry={() => void loadReviews()} testId="valuer-load-error" />}
         {reviews?.length === 0 && <p className="text-[var(--pt-muted)]">{m("queueEmpty")}</p>}
-        <ul className="flex flex-col gap-2 text-sm" data-testid="queue-valuations">
-          {reviews?.map((v) => (
-            <li key={v.id} className={card}>
-              <a className="font-semibold text-[var(--pt-brand)] underline" href={`/valuer/cases/${v.id}`}>{v.evaluation_no}</a>
-              {" "}· {v.party_name_lo} · {when(v.created_at, lang)} · {m(`review_${v.review_reason}` as MessageKey)}
-            </li>
-          ))}
-        </ul>
+        <div className="flex flex-col gap-4" data-testid="queue-valuations">
+          {STAGES.map((stage) => {
+            const items = reviews?.filter((v) => (v.review_stage ?? "NEEDS_PROPOSAL") === stage) ?? [];
+            return items.length > 0 && (
+              <div key={stage} className="flex flex-col gap-2" data-testid={`stage-${stage}`}>
+                <h3 className="font-semibold">{m(`stage_${stage}` as MessageKey)} ({items.length})</h3>
+                <ul className="flex flex-col gap-2 text-sm">
+                  {items.map((v) => (
+                    <li key={v.id} className={card}>
+                      <a className="font-semibold text-[var(--pt-brand)] underline" href={`/valuer/cases/${v.id}`}>{v.evaluation_no}</a>
+                      {" "}· {v.party_name_lo} · {when(v.created_at, lang)} · {m(`review_${v.review_reason}` as MessageKey)}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            );
+          })}
+        </div>
       </section>
     </main>
   );

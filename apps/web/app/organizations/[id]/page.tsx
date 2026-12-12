@@ -1,7 +1,7 @@
 "use client";
 
-import { isoToDmy } from "@proptech/api-client";
-import { t, type MessageKey } from "@proptech/i18n";
+import { isoToDmy, type AssetSummary } from "@proptech/api-client";
+import { displayName, t, type MessageKey } from "@proptech/i18n";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 
@@ -23,6 +23,7 @@ export default function OrganizationPage() {
   const [notFound, setNotFound] = useState(false);
   const [failed, setFailed] = useState<ErrorKey | null>(null);
   const [reps, setReps] = useState<Representative[]>([]);
+  const [assets, setAssets] = useState<AssetSummary[] | null>(null);
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState<Draft>(toDraft(null));
   const [message, setMessage] = useState<{ kind: "error" | "ok"; key: MessageKey } | null>(null);
@@ -38,6 +39,10 @@ export default function OrganizationPage() {
     const reps = await bff<Representative[]>(`organizations/${id}/representatives`);
     setFailed(reps.ok ? null : errorKey(reps.status, reps.data));
     if (reps.ok) setReps(reps.data);
+    // WP-0141: the company's properties are the caller's assets this company holds a relationship on.
+    const a = await bff<AssetSummary[]>("assets");
+    if (a.ok) setAssets(a.data.filter((x) => x.my_relationships.some((rel) => rel.party_id === r.data.id)));
+    else setFailed(errorKey(a.status, a.data));
   }, [id]);
   useEffect(() => { void load(); }, [load]);
 
@@ -57,7 +62,7 @@ export default function OrganizationPage() {
     if (ok) await load();
   }, [load]);
 
-  if (notFound) return <main className="mx-auto max-w-3xl px-4 py-6"><Notice kind="error" testId="org-not-found">404</Notice></main>;
+  if (notFound) return <main className="mx-auto max-w-3xl px-4 py-6"><Notice kind="error" testId="org-not-found">{m("notFoundHere")} <a className="font-semibold underline" href="/organizations">{m("backToList")}</a></Notice></main>;
   if (!org) return <main className="mx-auto max-w-3xl px-4 py-6">
     {failed ? <LoadFailed lang={lang} error={failed} onRetry={() => void load()} testId="org-load-error" /> : m("loading")}</main>;
   const locked = org.verification_level !== "BASIC"; // mirrors the API lock on registration details
@@ -70,6 +75,14 @@ export default function OrganizationPage() {
         {org.legal_name_en && <p className="text-[var(--pt-muted)]">{org.legal_name_en}</p>}
       </header>
       {message && <Notice kind={message.kind} testId="org-message">{m(message.key)}</Notice>}
+      {org.verification_level === "BASIC" && (
+        <section className="rounded-lg border border-[var(--pt-line)] bg-[var(--pt-surface)] p-4" data-testid="org-next">
+          <h2 className="font-semibold">{m("orgNextSteps")}</h2>
+          <ol className="list-decimal ps-5 text-sm">
+            <li>{m("orgNextDocs")}</li><li>{m("orgNextAssets")}</li><li>{m("orgNextInvite")}</li>
+          </ol>
+        </section>
+      )}
 
       <section className="grid gap-4 md:grid-cols-2">
         <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 rounded-lg border border-[var(--pt-line)] bg-[var(--pt-surface)] p-4">
@@ -127,6 +140,21 @@ export default function OrganizationPage() {
             ))}
           </ul>
         </div>
+      </section>
+
+      <section className="flex flex-col gap-2 rounded-lg border border-[var(--pt-line)] bg-[var(--pt-surface)] p-4" data-testid="org-assets">
+        <h2 className="font-semibold">{m("companyAssets")}</h2>
+        {assets?.length === 0 && <p className="text-sm text-[var(--pt-muted)]">{m("noCompanyAssets")}</p>}
+        <ul className="flex flex-col gap-1 text-sm">
+          {assets?.map((a) => (
+            <li key={a.id}>
+              <a className="font-semibold underline" href={`/assets/${a.id}`}>{a.nickname || a.asset_code}</a>
+              {" "}· {m(`atype_${a.asset_type}` as MessageKey)} · {displayName(a.district, lang).text}
+            </li>
+          ))}
+        </ul>
+        <a className="self-start text-sm font-semibold text-[var(--pt-brand)] underline" href="/assets/new" data-testid="add-company-asset">
+          {m("addCompanyAsset")}</a>
       </section>
 
       <AddressCard lang={lang} title="registeredAddress" address={org.registered_address} testId="org-address"

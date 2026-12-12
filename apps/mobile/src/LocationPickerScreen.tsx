@@ -300,7 +300,16 @@ export function LocationPickerScreen({ headerRight, onConfirm, initialLang = "lo
         {confirmed && !onConfirm && (
           <View testID="confirmed" style={styles.ok}>
             <Text style={styles.bold}>✓ {m("confirmed")}</Text>
-            <Text style={styles.small}>{JSON.stringify(confirmed)}</Text>
+            {/* WP-0142: the place in words and the point with its source, not the raw record. */}
+            <Text testID="confirmed-place">
+              {[state.village, state.district, state.province].filter(Boolean).map((u) => displayName(u!, lang).text).join(", ")}
+            </Text>
+            {confirmed.point && (
+              <Text testID="confirmed-point" style={styles.small}>
+                {confirmed.point.lat.toFixed(6)}, {confirmed.point.lon.toFixed(6)}
+                {confirmed.point_source ? ` · ${m(`ptsrc_${confirmed.point_source}` as MessageKey)}` : ""}
+              </Text>
+            )}
           </View>
         )}
       </ScrollView>

@@ -40,7 +40,7 @@ const LTD = "123456 16 001 0021";
 type Call = { method: string; path: string; body: unknown; ifMatch: string | null };
 let calls: Call[];
 let state: { verified: string[]; orgMandate: string; requests: Record<string, unknown>[]; docs: Record<string, unknown>[];
-  taken: boolean; profile: boolean; archived: boolean; role: string };
+  taken: boolean; profile: boolean; archived: boolean; role: string; profileDown?: number };
 
 const json = (status: number, body: unknown) =>
   new Response(body === null ? null : JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
@@ -80,6 +80,7 @@ beforeEach(() => {
     calls.push({ method: req.method, path: path + url.search, body, ifMatch: req.headers.get("If-Match") });
     const route = `${req.method} ${path}`;
     if (route === "GET /me") return json(200, { account_id: "a", status: "ACTIVE", preferred_language: "lo", roles: [], contact_verified: true });
+    if (route === "GET /profile" && (state.profileDown ?? 0) > 0) { state.profileDown!--; return json(503, { detail: "down" }); }
     if (route === "GET /profile") return state.profile ? json(200, { party_id: "p1", name_lo: "ນາງ ນ້ອຍ" }) : json(404, { detail: "no profile" });
     if (route === "GET /organizations") return json(200, [{ id: "org1", legal_name_lo: "ບໍລິສັດ ທົດສອບ", legal_name_en: null,
       enterprise_form: "LIMITED_COMPANY", registration_number: "1", status: "ACTIVE", verification_level: "BASIC",
@@ -93,6 +94,7 @@ beforeEach(() => {
     if (route === `GET /assets/${ASSET}/valuations`) return json(200, []);
     if (route === `GET /assets/${ASSET}`) return json(200, asset());
     if (route.startsWith("GET /assets/")) return json(404, { detail: "not found" });
+    if (route === `PUT /assets/${ASSET}/location`) return json(200, { ...asset(), village: unit("v9", "ບ້ານ ໃໝ່") });
     if (route === `PUT /assets/${ASSET}/title`) return json(200, { ...asset(), title: { ...title(), barcode: body.barcode } });
     if (route === "POST /assets") return state.taken
       ? json(409, { detail: { code: "TITLE_ALREADY_REGISTERED" } }) : json(201, { ...asset(), id: "new-1" });
@@ -223,6 +225,24 @@ test("the portfolio lists archived assets on request, labelled Archived", async 
   void item;
 });
 
+test("a party corrects the place with the record version; a reviewed place is locked (WP-0142)", async () => {
+  await render(<AssetScreen id={ASSET} />);
+  await fireEvent.press(await screen.findByTestId("edit-location"));
+  await fireEvent.press(await screen.findByTestId("fake-confirm"));
+  expect(await screen.findByTestId("asset-message")).toBeOnTheScreen();
+  const put = calls.find((c) => c.method === "PUT" && c.path === `/assets/${ASSET}/location`)!;
+  expect(put.body).toEqual({ province_id: "pv", district_id: "ds", village_id: null, village_missing_reason: "NO_VILLAGE_DATA",
+    point: null, point_source: null });
+  expect(put.ifMatch).toBe('"3"');
+  expect(screen.getByText(/ບ້ານ ໃໝ່/)).toBeOnTheScreen();
+
+  state.verified = ["LOCATION"];
+  await screen.unmount();
+  await render(<AssetScreen id={ASSET} />);
+  await screen.findByTestId("asset-name");
+  expect(screen.queryByTestId("edit-location")).toBeNull();
+});
+
 test("an asset that is not mine looks the same as a missing one", async () => {
   await render(<AssetScreen id="someone-elses" />);
   expect(await screen.findByTestId("asset-not-found")).toBeOnTheScreen();
@@ -230,10 +250,24 @@ test("an asset that is not mine looks the same as a missing one", async () => {
 
 // --- registration -----------------------------------------------------------------
 
+test("a failed profile load is not 'no profile': registration offers a retry that recovers (WP-0142)", async () => {
+  state.profileDown = 1;
+  await render(<NewAssetScreen />);
+  await screen.findByTestId("holders-load-error");
+  expect(screen.queryByTestId("asset-error")).toBeNull();                 // never "create your profile first"
+  await fireEvent.press(screen.getByTestId("holders-load-error-retry"));
+  await waitFor(() => expect(screen.getByTestId("to-where")).toBeEnabled());
+  expect(screen.queryByTestId("holders-load-error")).toBeNull();
+});
+
 async function toDeedStep() {
   await render(<NewAssetScreen />);
   await waitFor(() => expect(screen.getByTestId("to-where")).toBeEnabled());
   await fireEvent.press(screen.getByTestId("my-role-CO_OWNER"));
+  // WP-0142: where the property was found, as on the web; a bad link blocks the next step.
+  await fireEvent.changeText(screen.getByTestId("source-url"), "not a link");
+  expect(screen.getByTestId("to-where")).toBeDisabled();
+  await fireEvent.changeText(screen.getByTestId("source-url"), "https://www.facebook.com/post/1");
   await fireEvent.press(screen.getByTestId("to-where"));
   await fireEvent.press(await screen.findByTestId("fake-confirm"));
   expect(await screen.findByTestId("location-label")).toHaveTextContent("Khong, Champasak");
@@ -255,6 +289,7 @@ test("registration: who → where → deed; submit stays locked until the deed's
   await waitFor(() => expect(mockRouter.replace).toHaveBeenCalledWith("/assets/new-1"));
   const post = calls.find((c) => c.method === "POST" && c.path === "/assets")!;
   expect(post.body).toMatchObject({ holder_party_id: "p1", my_role: "CO_OWNER", asset_type: "LAND", nickname: null,
+    source_url: "https://www.facebook.com/post/1", source_note: null,
     location: { province_id: "pv", district_id: "ds", village_id: null, village_missing_reason: "NO_VILLAGE_DATA" },
     title: { ltd_number: LTD, deed_area_sqm: "900", barcode: null,
       titleholder: { name_lo: "ນາງ ນ້ອຍ", share_pct: null, is_registrant: true },

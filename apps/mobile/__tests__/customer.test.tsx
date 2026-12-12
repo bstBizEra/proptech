@@ -3,6 +3,7 @@
  * Mocked: the session (useAuth → signed in with a token), expo-router, the native picker,
  * and the API — an in-memory fake with the contract's JSON shapes and status codes.
  */
+import { t } from "@proptech/i18n";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react-native";
 import { Share } from "react-native";
 
@@ -46,6 +47,8 @@ let state: {
   mandate: string;
   invites: Record<string, unknown>[];
   member: boolean;
+  assets?: Record<string, unknown>[];
+  orgPatch?: Record<string, unknown>;
   address: Record<string, unknown> | null;
 };
 
@@ -90,13 +93,16 @@ beforeEach(() => {
         village_missing_reason: body.village_missing_reason, address_line: body.address_line, point: null, location_source: "UNKNOWN" };
       return json(204, null);
     }
+    if (route === "GET /assets") return json(200, state.assets ?? []);
     if (route === "GET /organizations") return json(200, []);
     if (route === "POST /organizations") {
       if (body.registration_number === "DUP-1") return json(409, { detail: { code: "DUPLICATE_REGISTRATION" } });
       return json(201, { ...org(), my_mandate: { id: "m1", role: body.my_role, status: "CLAIMED" } });
     }
     if (!state.member && path.startsWith(`/organizations/${ORG}`)) return json(404, { detail: "not found" });
-    if (route === `GET /organizations/${ORG}`) return json(200, org());
+    if (route === `GET /organizations/${ORG}`) return json(200, { ...org(), ...state.orgPatch });
+    if (route === `PATCH /organizations/${ORG}`) { state.orgPatch = { ...state.orgPatch, ...body }; return json(200, { ...org(), ...state.orgPatch }); }
+    if (route === `PUT /organizations/${ORG}/registered-address`) return json(204, null);
     if (route === `GET /organizations/${ORG}/representatives`)
       return json(200, [{ mandate_id: "m1", name_lo: "ນາງ ນ້ອຍ", name_en: null, role: "OWNER", status: state.mandate, is_me: true }]);
     if (route === `GET /organizations/${ORG}/invitations`) return json(200, state.invites);
@@ -228,10 +234,39 @@ test("a verified representative creates, shares and cancels a one-time code", as
   expect(screen.queryByTestId(`revoke-${CODE.slice(-4)}`)).toBeNull();
 });
 
+test("a self-declared company shows next steps and the properties it holds (WP-0142)", async () => {
+  const place = { id: "d", name_lo: "ໂຂງ", name_en: null };
+  const asset = (code: string, partyId: string) => ({ id: `a-${code}`, asset_code: code, asset_type: "LAND", nickname: null,
+    my_relationships: [{ id: "r", party_id: partyId, party_name_lo: "x", role: "OWNER", status: "CLAIMED" }],
+    province: place, district: place, village: null });
+  state.assets = [asset("PT-CO", ORG), asset("PT-MINE", "p")];
+  await render(<OrganizationScreen id={ORG} />);
+  expect(await screen.findByTestId("org-next")).toHaveTextContent(new RegExp(t("lo", "orgNextSteps")));
+  expect(await screen.findByTestId("org-asset-PT-CO")).toBeOnTheScreen();
+  expect(screen.queryByTestId("org-asset-PT-MINE")).toBeNull();           // held by me, not by the company
+  expect(screen.getByTestId("add-company-asset")).toBeOnTheScreen();
+});
+
+test("a representative edits the company and sets its registered address, sending only what changed (WP-0142)", async () => {
+  await render(<OrganizationScreen id={ORG} />);
+  await fireEvent.press(await screen.findByTestId("org-edit"));
+  await fireEvent.changeText(screen.getByTestId("edit_tin"), "999888777666");
+  await fireEvent.press(screen.getByTestId("edit-save"));
+  await waitFor(() => expect(screen.getByTestId("org-tin")).toHaveTextContent("999888777666"));
+  expect(calls.find((c) => c.method === "PATCH")!.body).toEqual({ tax_id: "999888777666" });
+  expect(screen.getByTestId("org-message")).toHaveTextContent(t("lo", "saved"));
+
+  await fireEvent.changeText(screen.getByTestId("org-address-line"), "ຕຶກ 3");
+  await fireEvent.press(screen.getByTestId("org-address-set"));
+  await fireEvent.press(await screen.findByTestId("fake-confirm"));
+  await waitFor(() => expect(calls.find((c) => c.method === "PUT")!.body).toEqual({ province_id: "pv", district_id: "ds",
+    village_id: null, village_missing_reason: "NO_VILLAGE_DATA", address_line: "ຕຶກ 3", point: null, point_source: null }));
+});
+
 test("a non-member gets the same not-found screen as a missing company", async () => {
   state.member = false;
   await render(<OrganizationScreen id={ORG} />);
-  expect(await screen.findByTestId("org-not-found")).toBeOnTheScreen();
+  expect(await screen.findByTestId("org-not-found")).toHaveTextContent(t("lo", "notFoundHere"));
   expect(screen.queryByTestId("org-name")).toBeNull();
 });
 

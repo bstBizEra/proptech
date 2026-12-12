@@ -100,7 +100,7 @@ Recorded for follow-up, not fixed here.
 
 ### `ALREADY_DECIDED`
 
-- Raised at: `apps/api/src/proptech_api/reference/admin.py:328`, `apps/api/src/proptech_api/staff/router.py:170`, `apps/api/src/proptech_api/valuation/review.py:250`
+- Raised at: `apps/api/src/proptech_api/reference/admin.py:328`, `apps/api/src/proptech_api/staff/router.py:175`, `apps/api/src/proptech_api/valuation/review.py:256`
 - Endpoints: `POST /api/v1/admin/reference/{level}/{unit_id}/verification`, `POST /api/v1/admin/staff-roles/{grant_id}/decision`, `POST /api/v1/admin/valuation-proposals/{proposal_id}/decision`
 
 ### `ALREADY_LINKED`
@@ -150,12 +150,12 @@ Recorded for follow-up, not fixed here.
 
 ### `BUILDING_VALUE_MISMATCH`
 
-- Raised at: `apps/api/src/proptech_api/valuation/review.py:221`
+- Raised at: `apps/api/src/proptech_api/valuation/review.py:225`
 - Endpoints: `POST /api/v1/admin/valuations/{evaluation_id}/proposals`
 
 ### `CASE_CLOSED`
 
-- Raised at: `apps/api/src/proptech_api/valuation/review.py:209`, `apps/api/src/proptech_api/valuation/review.py:258`
+- Raised at: `apps/api/src/proptech_api/valuation/review.py:213`, `apps/api/src/proptech_api/valuation/review.py:264`
 - Endpoints: `POST /api/v1/admin/valuation-proposals/{proposal_id}/decision`, `POST /api/v1/admin/valuations/{evaluation_id}/proposals`
 
 ### `CONSENT_REQUIRED`
@@ -170,7 +170,7 @@ Recorded for follow-up, not fixed here.
 
 ### `CRITERIA_INCOMPLETE`
 
-- Raised at: `apps/api/src/proptech_api/valuation/router.py:255`
+- Raised at: `apps/api/src/proptech_api/valuation/router.py:260`
 - Endpoints: `POST /api/v1/assets/{asset_id}/valuations`
 
 ### `DECISION_STALE`
@@ -180,7 +180,7 @@ Recorded for follow-up, not fixed here.
 
 ### `DOCUMENT_NOT_CITABLE`
 
-- Raised at: `apps/api/src/proptech_api/evidence/citations.py:71`, `apps/api/src/proptech_api/valuation/market.py:248`, `apps/api/src/proptech_api/valuation/review.py:225`
+- Raised at: `apps/api/src/proptech_api/evidence/citations.py:71`, `apps/api/src/proptech_api/valuation/market.py:248`, `apps/api/src/proptech_api/valuation/review.py:229`
 - Endpoints: `POST /api/v1/admin/asset-claims/{claim_id}/decision`, `POST /api/v1/admin/mandates/{mandate_id}/decision`, `POST /api/v1/admin/parties/{party_id}/verification-level`, `POST /api/v1/admin/price-observations/{observation_id}/decision`, `POST /api/v1/admin/titles/{title_id}/verification`, `POST /api/v1/admin/valuations/{evaluation_id}/proposals`
 
 ### `DUPLICATE_REGISTRATION`
@@ -240,7 +240,7 @@ Recorded for follow-up, not fixed here.
 
 ### `MAKER_CHECKER`
 
-- Raised at: `apps/api/src/proptech_api/reference/admin.py:323`, `apps/api/src/proptech_api/staff/router.py:167`, `apps/api/src/proptech_api/valuation/market.py:235`, `apps/api/src/proptech_api/valuation/review.py:252`
+- Raised at: `apps/api/src/proptech_api/reference/admin.py:323`, `apps/api/src/proptech_api/staff/router.py:172`, `apps/api/src/proptech_api/valuation/market.py:235`, `apps/api/src/proptech_api/valuation/review.py:258`
 - Endpoints: `POST /api/v1/admin/price-observations/{observation_id}/decision`, `POST /api/v1/admin/reference/{level}/{unit_id}/verification`, `POST /api/v1/admin/staff-roles/{grant_id}/decision`, `POST /api/v1/admin/valuation-proposals/{proposal_id}/decision`
 
 ### `MALWARE_DETECTED`
@@ -260,12 +260,12 @@ Recorded for follow-up, not fixed here.
 
 ### `NOT_ACTIVE`
 
-- Raised at: `apps/api/src/proptech_api/staff/router.py:195`
+- Raised at: `apps/api/src/proptech_api/staff/router.py:200`
 - Endpoints: `POST /api/v1/admin/staff-roles/{grant_id}/revoke`
 
 ### `NOT_ELIGIBLE`
 
-- Raised at: `apps/api/src/proptech_api/valuation/router.py:272`
+- Raised at: `apps/api/src/proptech_api/valuation/router.py:277`
 - Endpoints: `POST /api/v1/assets/{asset_id}/valuations`
 
 ### `NOT_SCANNED`
@@ -305,12 +305,12 @@ Recorded for follow-up, not fixed here.
 
 ### `PROPOSAL_PENDING`
 
-- Raised at: `apps/api/src/proptech_api/valuation/review.py:213`
+- Raised at: `apps/api/src/proptech_api/valuation/review.py:217`
 - Endpoints: `POST /api/v1/admin/valuations/{evaluation_id}/proposals`
 
 ### `RELATED_TO_ASSET`
 
-- Raised at: `apps/api/src/proptech_api/asset/admin.py:100`, `apps/api/src/proptech_api/valuation/review.py:166`
+- Raised at: `apps/api/src/proptech_api/asset/admin.py:100`, `apps/api/src/proptech_api/valuation/review.py:168`
 - Endpoints: `POST /api/v1/admin/asset-claims/{claim_id}/decision`, `POST /api/v1/admin/valuation-proposals/{proposal_id}/decision`, `POST /api/v1/admin/valuations/{evaluation_id}/proposals`
 
 ### `RETIRE_BEFORE_START`
@@ -320,7 +320,7 @@ Recorded for follow-up, not fixed here.
 
 ### `REVIEW_NEEDS_DOCUMENT`
 
-- Raised at: `apps/api/src/proptech_api/valuation/review.py:217`
+- Raised at: `apps/api/src/proptech_api/valuation/review.py:221`
 - Endpoints: `POST /api/v1/admin/valuations/{evaluation_id}/proposals`
 
 ### `SELF_GRANT`
@@ -375,7 +375,7 @@ Recorded for follow-up, not fixed here.
 
 ### `VALUATION_SUPERSEDED`
 
-- Raised at: `apps/api/src/proptech_api/valuation/review.py:320`, `apps/api/src/proptech_api/valuation/router.py:362`
+- Raised at: `apps/api/src/proptech_api/valuation/review.py:326`, `apps/api/src/proptech_api/valuation/router.py:364`
 - Endpoints: `POST /api/v1/admin/valuation-proposals/{proposal_id}/decision`, `POST /api/v1/assets/{asset_id}/valuations`
 
 ### `VILLAGE_EXISTS`
@@ -473,16 +473,16 @@ These send a `detail` string, so `errorKey` falls back to the status or to text 
 - `apps/api/src/proptech_api/valuation/market.py:205 (422)`
 - `apps/api/src/proptech_api/valuation/market.py:233 (404)`
 - `apps/api/src/proptech_api/valuation/market.py:238 (409)`
-- `apps/api/src/proptech_api/valuation/review.py:156 (404)`
-- `apps/api/src/proptech_api/valuation/review.py:247 (404)`
-- `apps/api/src/proptech_api/valuation/router.py:143 (404)`
-- `apps/api/src/proptech_api/valuation/router.py:253 (403)`
-- `apps/api/src/proptech_api/valuation/router.py:259 (422)`
-- `apps/api/src/proptech_api/valuation/router.py:264 (404)`
-- `apps/api/src/proptech_api/valuation/router.py:278 (429)`
-- `apps/api/src/proptech_api/valuation/router.py:457 (404)`
+- `apps/api/src/proptech_api/valuation/review.py:158 (404)`
+- `apps/api/src/proptech_api/valuation/review.py:253 (404)`
+- `apps/api/src/proptech_api/valuation/router.py:148 (404)`
+- `apps/api/src/proptech_api/valuation/router.py:258 (403)`
+- `apps/api/src/proptech_api/valuation/router.py:264 (422)`
+- `apps/api/src/proptech_api/valuation/router.py:269 (404)`
+- `apps/api/src/proptech_api/valuation/router.py:283 (429)`
 - `apps/api/src/proptech_api/valuation/router.py:466 (404)`
-- `apps/api/src/proptech_api/valuation/router.py:485 (404)`
+- `apps/api/src/proptech_api/valuation/router.py:475 (404)`
+- `apps/api/src/proptech_api/valuation/router.py:505 (404)`
 - `apps/api/src/proptech_api/valuation/share.py:106 (404)`
 - `apps/api/src/proptech_api/valuation/share.py:162 (404)`
 - `apps/api/src/proptech_api/valuation/share.py:206 (404)`

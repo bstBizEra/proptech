@@ -258,7 +258,17 @@ export function LocationPicker({ onConfirm, embedded = false }: LocationPickerPr
           {result && (
             <div data-testid="confirmed" className="rounded-md bg-[var(--pt-ok-bg)] p-3 text-sm">
               <p className="font-semibold">✓ {m("confirmed")}</p>
-              <pre className="mt-1 overflow-x-auto text-xs">{JSON.stringify(result, null, 2)}</pre>
+              {/* WP-0140: the place in words, not the raw record handed to the form. */}
+              <p className="mt-1" data-testid="confirmed-place">
+                {[state.village, state.district, state.province].filter(Boolean).map((u) => displayName(u!, lang).text).join(", ")}
+                {!state.village && ` · ${m("noVillages")}`}
+              </p>
+              {result.point && (
+                <p className="text-xs text-[var(--pt-muted)]" data-testid="confirmed-point">
+                  {result.point.lat.toFixed(6)}, {result.point.lon.toFixed(6)}
+                  {result.point_source && ` · ${m(`ptsrc_${result.point_source}` as MessageKey)}`}
+                </p>
+              )}
             </div>
           )}
         </section>

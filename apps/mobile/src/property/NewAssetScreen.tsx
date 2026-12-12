@@ -1,6 +1,6 @@
 import {
-  applyDeedSuggestions, ASSET_ROLES, ASSET_TYPES, deedReady, emptyDeed, errorKeyOf, submitKeys, toPayload,
-  type AssetIn, type ConfirmedLocation, type DeedOcrResult, type ErrorKey,
+  applyDeedSuggestions, ASSET_ROLES, ASSET_TYPES, deedReady, emptyDeed, emptySource, errorKeyOf, sourcePayload,
+  sourceUrlValid, submitKeys, toPayload, type AssetIn, type Source, type ConfirmedLocation, type DeedOcrResult, type ErrorKey,
 } from "@proptech/api-client";
 import type { MessageKey } from "@proptech/i18n";
 import { useRouter } from "expo-router";
@@ -13,7 +13,7 @@ import type { Captured } from "../capture";
 import { DeedFields } from "./DeedFields";
 import { DeedScan } from "./DeedScan";
 import { LocationPickerScreen } from "../LocationPickerScreen";
-import { Button, Card, Check, Choice, Field, Notice, styles } from "../ui";
+import { Button, Card, Check, Choice, Field, LoadFailed, Notice, styles } from "../ui";
 import { useCustomer } from "../useCustomer";
 import { useHolders } from "./useHolders";
 
@@ -28,12 +28,13 @@ type AssetType = (typeof ASSET_TYPES)[number];
 export function NewAssetScreen() {
   const { api, status, lang, m } = useCustomer();
   const router = useRouter();
-  const holders = useHolders(api, status === "signedIn", m("myself"));
+  const { holders, failed: holdersFailed, retry: retryHolders } = useHolders(api, status === "signedIn", m("myself"));
   const [step, setStep] = useState<"who" | "where" | "deed">("who");
   const [holder, setHolder] = useState("");
   const [role, setRole] = useState<Role>("OWNER");
   const [assetType, setAssetType] = useState<AssetType>("LAND");
   const [nickname, setNickname] = useState("");
+  const [source, setSource] = useState<Source>(emptySource);   // WP-0142: where the person found the property, as on the web
   const [location, setLocation] = useState<ConfirmedLocation | null>(null);
   const [locationLabel, setLocationLabel] = useState("");
   const [withDeed, setWithDeed] = useState(true);
@@ -67,7 +68,7 @@ export function NewAssetScreen() {
     setBusy(true); setError(null);
     try {
       const body = {
-        holder_party_id: holder, my_role: role, asset_type: assetType, nickname: nickname.trim() || null,
+        holder_party_id: holder, my_role: role, asset_type: assetType, nickname: nickname.trim() || null, ...sourcePayload(source),
         location: { province_id: location.province_id, district_id: location.district_id, village_id: location.village_id,
           village_missing_reason: location.village_missing_reason, point: location.point, point_source: location.point_source },
         title: withDeed ? toPayload(deed) : null,
@@ -76,10 +77,12 @@ export function NewAssetScreen() {
       keys.succeeded();
       // Attach the scanned deed file to the new deed; a failure here leaves the registration in place
       // (the asset screen can attach it again).
+      let deedFailed = false;
       if (withDeed && deedFile && a.title) {
-        await api.uploadDocument("TITLE", a.title.id, "LAND_TITLE_DEED", deedFile.name, deedFile.bytes).catch(() => undefined);
+        await api.uploadDocument("TITLE", a.title.id, "LAND_TITLE_DEED", deedFile.name, deedFile.bytes).catch(() => { deedFailed = true; });
       }
-      router.replace(`/assets/${a.id}`);
+      // WP-0142: say so on the asset screen, as the web does, instead of dropping the image silently.
+      router.replace(deedFailed ? `/assets/${a.id}?deed=failed` : `/assets/${a.id}`);
     } catch (e) { setError(errorKeyOf(e)); }
     setBusy(false);
   };
@@ -100,6 +103,7 @@ export function NewAssetScreen() {
     <SafeAreaView style={styles.screen}>{/* no stack header: the map step draws its own */}
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         <Text style={styles.title} accessibilityRole="header">{m("registerAsset")}</Text>
+        {holdersFailed && <LoadFailed m={m} onRetry={retryHolders} testID="holders-load-error" />}
         <Text style={styles.small}>{m("registryDisclaimer")}</Text>
 
         {step === "who" && (
@@ -114,7 +118,12 @@ export function NewAssetScreen() {
             <Choice testID="asset-type" label={m("assetType")} value={assetType} onChange={setAssetType}
               options={ASSET_TYPES.map((ty) => ({ value: ty, label: m(`atype_${ty}` as MessageKey) }))} />
             <Field testID="nickname" label={m("nickname")} value={nickname} maxLength={120} onChangeText={setNickname} />
-            <Button testID="to-where" title={m("next")} disabled={!holder} onPress={() => setStep("where")} />
+            <Field testID="source-url" label={m("sourceUrl")} value={source.url} maxLength={500} keyboardType="url"
+              autoCapitalize="none" placeholder="https://www.facebook.com/…" onChangeText={(url) => setSource({ ...source, url })} />
+            {!sourceUrlValid(source) && <Text testID="source-url-error" style={styles.small}>{m("errSourceUrl")}</Text>}
+            <Field testID="source-note" label={m("sourceNote")} value={source.note} maxLength={1000} multiline
+              onChangeText={(note) => setSource({ ...source, note })} />
+            <Button testID="to-where" title={m("next")} disabled={!holder || !sourceUrlValid(source)} onPress={() => setStep("where")} />
           </Card>
         )}
 

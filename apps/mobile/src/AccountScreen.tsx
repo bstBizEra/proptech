@@ -6,7 +6,8 @@ import { Text } from "./BrandText";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { useAuth } from "./auth/AuthProvider";
-import { API_BASE_URL } from "./config";
+import * as WebBrowser from "expo-web-browser";
+import { API_BASE_URL, WEB_BASE_URL } from "./config";
 
 const STATUS: Record<string, MessageKey> = {
   ACTIVE: "statusActive",
@@ -62,6 +63,13 @@ export function AccountScreen({ signedInExtras }: { signedInExtras?: (lang: Lang
           <Text style={styles.label}>{m("accountStatus")}</Text>
           <Text testID="account-status">{m(STATUS[me.status] ?? "statusSuspended")}</Text>
           {me.status === "PENDING_VERIFICATION" && <Text style={styles.warn}>{m("pendingHelp")}</Text>}
+          {me.status === "PENDING_VERIFICATION" && (
+            // WP-0142: the web's verify-email step; the sign-in session in the browser carries over.
+            <Pressable testID="verify-email" accessibilityRole="link" onPress={() => void WebBrowser.openBrowserAsync(
+              `${WEB_BASE_URL}/auth/login?action=verify-email&returnTo=${encodeURIComponent("/account")}&lang=${lang}`)}>
+              <Text style={{ fontWeight: "600", textDecorationLine: "underline" }}>{m("verifyEmailAction")}</Text>
+            </Pressable>
+          )}
           <Text style={styles.label}>{m("preferredLanguage")}</Text>
           <View style={styles.row}>
             {(["lo", "en"] as const).map((l) => (

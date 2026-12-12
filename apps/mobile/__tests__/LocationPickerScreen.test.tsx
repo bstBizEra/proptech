@@ -4,6 +4,7 @@
  * the API is served by a fake fetch with the same JSON shapes as the OpenAPI contract.
  */
 import { fireEvent, render, screen, waitFor } from "@testing-library/react-native";
+import { t } from "@proptech/i18n";
 
 import { LocationPickerScreen } from "../src/LocationPickerScreen";
 
@@ -79,9 +80,10 @@ test("map tap → suggestion → accept → choose village → confirm", async (
   await screen.findByText("ບ້ານທົດສອບ ໜຶ່ງ");
   await waitFor(() => expect(screen.getByTestId("confirm")).toBeEnabled());
   await fireEvent.press(screen.getByTestId("confirm"));
-  const confirmed = await screen.findByTestId("confirmed");
-  expect(confirmed).toHaveTextContent(/"village_id":"v-1"/);
-  expect(confirmed).toHaveTextContent(/"point_source":"MAP"/);
+  await screen.findByTestId("confirmed");
+  // WP-0142: names and the point with its source, not the raw record.
+  expect(screen.getByTestId("confirmed-place")).toHaveTextContent(/^ບ້ານທົດສອບ ໜຶ່ງ, .+, ນະຄອນຫຼວງວຽງຈັນ$/);
+  expect(screen.getByTestId("confirmed-point")).toHaveTextContent(`17.975700, 102.633100 · ${t("lo", "ptsrc_MAP")}`);
 });
 
 test("GPS outside Laos shows the Lao error message", async () => {

@@ -1,31 +1,35 @@
-import { DEED_DOMAINS, deedReady, emptyDeed, errorKeyOf, fromTitle, toPayload, type AssetDetail, type DeedDraft, formatDate } from "@proptech/api-client";
+import { DEED_DOMAINS, deedReady, type ConfirmedLocation, emptyDeed, errorKeyOf, fromTitle, toPayload, type AssetDetail, type DeedDraft, formatDate } from "@proptech/api-client";
 import { displayName, type MessageKey } from "@proptech/i18n";
 import { useCallback, useEffect, useState } from "react";
-import { ScrollView, View } from "react-native";
+import { Pressable, ScrollView, View } from "react-native";
 import { Text } from "../BrandText";
 import { SafeAreaView } from "react-native-safe-area-context";
 
+import { LocationPickerScreen } from "../LocationPickerScreen";
 import { DeedFields } from "./DeedFields";
 import { AssetDetailsPanel } from "./AssetDetailsPanel";
 import { AssetLifecycle } from "./AssetLifecycle";
 import { BuildingsPanel } from "./BuildingsPanel";
 import { DocumentsList } from "./DocumentsList";
-import { Button, Card, colors, Notice, styles } from "../ui";
+import { Button, Card, colors, isNotFound, LoadFailed, Notice, styles } from "../ui";
 import { SiteFactsPanel } from "./SiteFactsPanel";
 import { ValuationPanel } from "./ValuationPanel";
 import { useCustomer } from "../useCustomer";
 
 /** One asset: parties, the deed as captured with its review status, valuation, deed images and site photos. */
-export function AssetScreen({ id }: { id: string }) {
+export function AssetScreen({ id, deedUploadFailed = false }: { id: string; deedUploadFailed?: boolean }) {
   const { api, status, lang, m } = useCustomer();
   const [asset, setAsset] = useState<AssetDetail | null>(null);
   const [notFound, setNotFound] = useState(false);
+  const [failed, setFailed] = useState(false);
   const [editing, setEditing] = useState(false);
+  const [picking, setPicking] = useState(false);   // WP-0142: correcting the place
   const [draft, setDraft] = useState<DeedDraft>(emptyDeed);
   const [message, setMessage] = useState<{ kind: "error" | "ok"; key: MessageKey } | null>(null);
 
   const load = useCallback(async () => {
-    try { setAsset(await api.asset(id)); } catch { setNotFound(true); } // not mine → 404, same as missing
+    setFailed(false);
+    try { setAsset(await api.asset(id)); } catch (e) { if (isNotFound(e)) setNotFound(true); else setFailed(true); }  // WP-0142
   }, [api, id]);
   useEffect(() => { if (status === "signedIn") void load(); }, [status, load]);
 
@@ -38,8 +42,9 @@ export function AssetScreen({ id }: { id: string }) {
   if (status === "signedOut") {
     return <SafeAreaView style={[styles.screen, styles.content]}><Notice kind="error" testID="signed-out">{m("signInRequired")}</Notice></SafeAreaView>;
   }
-  if (notFound) return <SafeAreaView style={[styles.screen, styles.content]}><Notice kind="error" testID="asset-not-found">404</Notice></SafeAreaView>;
-  if (!asset) return <SafeAreaView style={[styles.screen, styles.content]}><Text>{m("loading")}</Text></SafeAreaView>;
+  if (notFound) return <SafeAreaView style={[styles.screen, styles.content]}><Notice kind="error" testID="asset-not-found">{m("notFoundHere")}</Notice></SafeAreaView>;
+  if (!asset) return <SafeAreaView style={[styles.screen, styles.content]}>
+    {failed ? <LoadFailed m={m} onRetry={() => void load()} testID="asset-load-error" /> : <Text>{m("loading")}</Text>}</SafeAreaView>;
 
   const ti = asset.title;
   const archived = asset.status === "ARCHIVED";                                // WP-0075: kept with its history, read-only
@@ -48,6 +53,24 @@ export function AssetScreen({ id }: { id: string }) {
     && ["CLAIMED", "VERIFIED"].includes(r.status));
   const locked = archived || (!!ti && Object.values(ti.verification).includes("VERIFIED"));   // reviewed deeds are corrected by a reviewer
   const saved = (a: AssetDetail) => { setAsset(a); setMessage({ kind: "ok", key: "saved" }); };
+  if (picking) {
+    // WP-0142: the web's place correction (WP-0128); the API audits it and re-checks the deed's parcel.
+    const save = async (loc: ConfirmedLocation) => {
+      setPicking(false);
+      try {
+        saved(await api.saveAssetLocation(asset.id, { province_id: loc.province_id, district_id: loc.district_id,
+          village_id: loc.village_id, village_missing_reason: loc.village_missing_reason, point: loc.point,
+          point_source: loc.point_source }, asset.record_version));
+      } catch (e) { setMessage({ kind: "error", key: errorKeyOf(e) }); }
+    };
+    return (
+      <LocationPickerScreen initialLang={lang} title={m("editLocation")} resolveMapsLink={(url) => api.mapsLink(url)}
+        headerRight={<Pressable testID="location-cancel" accessibilityRole="button" onPress={() => setPicking(false)}>
+          <Text style={styles.link}>{m("back")}</Text></Pressable>}
+        onConfirm={(l) => void save(l)} />
+    );
+  }
+  const placeVerified = ["LOCATION", "TITLE_IDENTITY"].some((d) => ti?.verification[d] === "VERIFIED");   // then a reviewer's
   const lifecycle = <AssetLifecycle asset={asset} canChange={owner} onReload={() => void load()} onChanged={saved} />;
   const row = (label: MessageKey, value: unknown, testID?: string) => (
     <View style={{ flexDirection: "row", gap: 8 }}>
@@ -59,6 +82,7 @@ export function AssetScreen({ id }: { id: string }) {
   return (
     <SafeAreaView style={styles.screen} edges={["bottom", "left", "right"]}>
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+        {deedUploadFailed && <Notice kind="error" testID="deed-upload-failed">{m("deedUploadFailed")}</Notice>}
         <View>
           <Text testID="asset-name" style={styles.title} accessibilityRole="header">{asset.nickname || asset.asset_code}</Text>
           <Text style={styles.small}>
@@ -67,6 +91,11 @@ export function AssetScreen({ id }: { id: string }) {
           <Text style={styles.small}>
             {asset.village ? `${displayName(asset.village, lang).text}, ` : ""}{displayName(asset.district, lang).text}, {displayName(asset.province, lang).text}
           </Text>
+          {!archived && !placeVerified && (
+            <Pressable testID="edit-location" accessibilityRole="button" onPress={() => setPicking(true)}>
+              <Text style={styles.link}>{m("editLocation")}</Text>
+            </Pressable>
+          )}
           <Text style={[styles.small, { marginTop: 4 }]}>{m("registryDisclaimer")}</Text>
         </View>
         {message && <Notice kind={message.kind} testID="asset-message">{m(message.key)}</Notice>}
