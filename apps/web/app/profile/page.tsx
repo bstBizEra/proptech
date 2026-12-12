@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 
 import { AddressCard } from "@/components/AddressCard";
+import { SignInRequired } from "@/components/SignInRequired";
 import { bff, errorKey, type ErrorKey } from "@/components/bff";
 import { Field, inputClass, Notice } from "@/components/Field";
 import { LoadFailed } from "@/components/LoadFailed";
@@ -66,7 +67,7 @@ export default function ProfilePage() {
     if (ok) { const a = await bff<Address>("profile/address"); if (a.ok) setAddress(a.data); }
   }, []);
 
-  if (signedOut) return <main className="mx-auto max-w-xl px-4 py-6"><Notice kind="error">{m("signInRequired")}</Notice></main>;
+  if (signedOut) return <SignInRequired lang={lang} width="max-w-xl" />;
   const allAccepted = consents?.every((c) => c.accepted) ?? false;
 
   return (

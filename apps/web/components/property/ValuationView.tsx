@@ -29,7 +29,7 @@ export function ValuationView({ path, children }: { path: string; children?: (v:
   }, [path]);
   useEffect(() => { void load(); }, [load]);
 
-  if (missing) return <main className="mx-auto max-w-3xl px-4 py-6"><Notice kind="error" testId="valuation-not-found">404</Notice></main>;
+  if (missing) return <main className="mx-auto max-w-3xl px-4 py-6"><Notice kind="error" testId="valuation-not-found">{t(lang, "notFoundHere")}</Notice></main>;
   if (!v) return <main className="mx-auto max-w-3xl px-4 py-6">
     {failed ? <LoadFailed lang={lang} error={failed} onRetry={() => void load()} testId="valuation-view-load-error" /> : m("loading")}</main>;
   const card = "rounded-lg border border-[var(--pt-line)] bg-[var(--pt-surface)] p-4";

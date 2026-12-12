@@ -1,0 +1,54 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0140
+stage: 8
+objective: Remove the dead ends a customer meets on the web app.
+outcome: 'A signed-out visitor on My property, My companies, My profile or an invitation gets a "Sign in" link that returns to the same page. A failure loading who can hold a property is shown as a failed load with a retry, not as "you have no profile". A confirmed location reads as village, district and province names plus coordinates and their source, not a raw JSON record. An asset, company or valuation the customer cannot see says "Not found, or you do not have access to it" (with a way back to the list) instead of a bare "404".'
+problem: 'Customer-flow audit of 2026-12-12 (plan https://claude.ai/artifact/QxE24G2mPaGPJ7PvMhqKPJ). Two findings were left as they are because WP-0125 decided them: the menu has no link to link requests, and a deed already registered sends the customer to Contact, because admin review desks are hidden and nobody would decide a new link request.'
+scope:
+  in:
+  - apps/web/components/SignInRequired.tsx (new); app/assets/page.tsx, app/organizations/page.tsx, app/profile/page.tsx, app/invitations/accept/page.tsx
+  - apps/web/components/property/useHolders.ts; app/assets/new/page.tsx, app/assets/requests/page.tsx
+  - apps/web/components/LocationPicker.tsx
+  - apps/web/app/assets/[id]/page.tsx, app/organizations/[id]/page.tsx, components/property/ValuationView.tsx
+  - apps/web/e2e/location-picker.spec.ts, public-pages.spec.ts
+  - packages/i18n/src/index.ts (4 new keys, en and lo); docs/l10n/lao-review (rebuilt)
+  - docs/governance/work-packages/WP-0140.yaml
+  out:
+  - Offering link requests again (WP-0125 stands)
+  - Mobile (step 7 of the plan)
+  - Terms and privacy pages (waiting for the operator's legal text)
+requirements:
+- NFR-I18-01
+dependencies:
+- ref: 'WP-0139 (PR #117): this branch is stacked on it'
+  status: PENDING
+risks:
+- 'RISK: new Lao strings are pending native-speaker review (TCP-C3)'
+authority:
+  risk_class: R1
+  grant: 'Operator approval in the project thread on 2026-12-12 ("proceed") of the role-flow plan, step 5: customer fixes'
+  protected_surfaces_touched: []
+roles:
+  proposer: Customer-flow audit agent (2026-12-12), accepted by the operator
+  implementer: Implementation Agent (this runtime)
+  reviewer: Operator, through the pull request
+  verifier: Local e2e step (full desktop suite); CI once GitHub Actions runs again
+  conflict_analysis: Web-only; every API answer is unchanged.
+budget:
+  timebox: one round
+  retry_limit: 2
+  circuit_breaker: If the full E2E suite fails twice for a reason outside this scope, stop and report
+acceptance_criteria:
+- Signed out, /assets, /organizations and /profile show a sign-in link with returnTo set to the same page
+- A profile load failure other than 404 shows a retry on Add property and on link requests
+- The location picker shows names and coordinates, no JSON
+- Unknown or hidden asset, company and valuation pages show the access message, not "404"
+evidence_obligations:
+- Playwright totals for the full desktop suite
+- pnpm -r typecheck
+rollback: git revert of the WP-0140 commit (web and texts only)
+completion_conditions:
+- The pull request is merged by the operator
+invalidation_conditions:
+- The operator reopens the link-request path, which would replace the WP-0125 decision
+status: IN_PROGRESS

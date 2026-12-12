@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { bff, errorKey } from "@/components/bff";
+import { SignInRequired } from "@/components/SignInRequired";
 import { Field, inputClass, Notice } from "@/components/Field";
 import type { OrganizationSummary } from "@/components/orgTypes";
 import { useLang } from "@/components/useLang";
@@ -28,7 +29,7 @@ export default function AcceptInvitationPage() {
     setError(errorKey(r.status, r.data));
   };
 
-  if (me === null) return <main className="mx-auto max-w-xl px-4 py-6"><Notice kind="error">{m("signInRequired")}</Notice></main>;
+  if (me === null) return <SignInRequired lang={lang} width="max-w-xl" />;
 
   return (
     <main className="mx-auto flex max-w-xl flex-col gap-4 px-4 py-6">
