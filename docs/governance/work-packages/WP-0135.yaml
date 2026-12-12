@@ -1,0 +1,52 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0135
+stage: 8
+objective: Cut CI wall-clock time and paid runner minutes without dropping any gate a change needs.
+outcome: A newer push to the same pull request cancels its older run; the Android emulator job runs only when the change can affect the mobile build or the API it talks to; the Android build reuses downloaded Gradle dependencies between runs.
+problem: 'The last green main run (47059200817) took about 25 min, and the Android emulator job alone took 24 min of it (Web E2E 8, DB 3, Clients 2, API under 1). ci.yml has no concurrency group, so every push to a pull request leaves its older run going to the end; no path filter, so web-only or docs-only changes pay the full Android job; and no Gradle cache, so every Android build downloads its dependencies again. The repository is private, so all of this is paid minutes.'
+scope:
+  in:
+  - .github/workflows/ci.yml (concurrency group, a changes job that gates the Android job, Gradle dependency cache)
+  - docs/governance/work-packages/WP-0135.yaml
+  out:
+  - Sharding the Playwright suite (a separate measurement first)
+  - A self-hosted or larger runner (a cost decision for the operator)
+  - Gradle build-output caching (dependencies only, so cached state cannot change what is built)
+  - Path gates on any job other than the Android one
+requirements:
+- NFR-REL-01
+risks:
+- 'RISK: a change that affects the Android build lands outside the gated paths and skips the job; the gate fails open (any diff error or non-pull-request event runs the job), main pushes always run it, and the path list covers ci.yml, .github/scripts, the lockfile and workspace files, packages, contracts, the API, the database and the mobile app'
+- 'RISK: a stale Gradle cache; only downloaded dependencies and the wrapper are cached, keyed on the lockfile and app.json, and Gradle verifies what it resolves'
+- 'RISK: a required check named for the Android job; a job skipped by its if condition reports success, so branch protection is not blocked'
+authority:
+  risk_class: R3
+  grant: 'Operator in chat 2026-12-05 ("Yes, open the WP"), after the CI speed-up review: cancel superseded runs, gate the Android job by path, cache Gradle; ci.yml is a protected surface, so the PR is a draft and the operator merges.'
+  protected_surfaces_touched:
+  - .github/workflows/ci.yml
+roles:
+  proposer: Implementation Agent (this runtime), from the job timings of run 47059200817
+  implementer: Implementation Agent (this runtime)
+  reviewer: Operator, through the draft pull request
+  verifier: CI on the pushed revision, plus a web-only pull request that should skip the Android job
+  conflict_analysis: The implementer cannot approve its own change; CI runs and the operator verify and merge.
+dependencies: []
+budget:
+  timebox: one round
+  retry_limit: 3
+  circuit_breaker: If the gate skips the Android job on a change that touches the gated paths, or the cache breaks the Android build, revert that part and report
+acceptance_criteria:
+- Two quick pushes to one pull request leave only the newer run going; pushes to main are never cancelled
+- This pull request (it changes ci.yml) runs the Android job; a pull request that changes only apps/web or docs skips it, and the changes job log lists the files it saw
+- The second Android run on this pull request restores the Gradle cache (cache hit in the log) and the job passes
+- ci.yml passes on the pushed revision
+evidence_obligations:
+- Run id of the cancelled older run
+- Run ids showing the Android job run and skipped, with the changes job output
+- Android job durations with and without the restored cache
+rollback: git revert of the WP-0135 commit
+completion_conditions:
+- The draft pull request is marked ready and merged by the operator with CI green
+invalidation_conditions:
+- The Android build gains an input outside the gated paths
+status: IN_PROGRESS
