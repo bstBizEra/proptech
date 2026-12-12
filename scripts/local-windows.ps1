@@ -9,9 +9,11 @@
   .\scripts\local-windows.ps1 staff   # once, with api + web running: makes valuer.test a valuation officer
   .\scripts\local-windows.ps1 stop    # stop the containers (data is kept)
   .\scripts\local-windows.ps1 env     # only set the app variables in this PowerShell process (used by verify-bizprop)
+  .\scripts\local-windows.ps1 e2e     # all Web E2E tests the way CI runs them (stop api and web first); extra args go to Playwright
   PROPTECH_ENV_FILE=<path to .env>    # a worktree reuses the .env of the checkout that started the containers
 #>
-param([Parameter(Mandatory)][ValidateSet('setup', 'up', 'api', 'web', 'staff', 'stop', 'env')][string]$Step)
+param([Parameter(Mandatory)][ValidateSet('setup', 'up', 'api', 'web', 'staff', 'stop', 'env', 'e2e')][string]$Step,
+      [Parameter(ValueFromRemainingArguments)][string[]]$Rest)
 $ErrorActionPreference = 'Continue'   # native tools write progress to stderr; failures are checked by exit code
 $Root = Split-Path -Parent $PSScriptRoot
 $Compose = Join-Path $Root 'infrastructure\compose'
@@ -52,6 +54,10 @@ function Set-AppEnv {
 function Invoke-Checked([scriptblock]$Block) {
     & $Block
     if ($LASTEXITCODE) { throw "failed (exit $LASTEXITCODE): $Block" }
+}
+
+function Get-Edge {
+    @("${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe", "$env:ProgramFiles\Microsoft\Edge\Application\msedge.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
 }
 
 function Start-Infra {
@@ -113,11 +119,58 @@ switch ($Step) {
         # Valuation officers exist only through a PropTech grant (admin.test proposes, admin2.test approves).
         # Reuses the E2E global setup, driving the Microsoft Edge that ships with Windows.
         Set-AppEnv
-        $env:CHROMIUM_PATH = @("${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe", "$env:ProgramFiles\Microsoft\Edge\Application\msedge.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
+        $env:CHROMIUM_PATH = Get-Edge
         Push-Location (Join-Path $Root 'apps\web')
         try {
             Invoke-Checked { node --no-warnings -e "import('./e2e/global-setup.ts').then(m => m.default({ projects: [{ use: { baseURL: 'http://localhost:3000' } }] })).then(() => console.log('valuer.test and analyst.test are valuation officers'))" }
         } finally { Pop-Location }
+    }
+    'e2e' {
+        # Mirrors CI's web-e2e job (WP-0136): its own fresh database (dev data untouched), CI's test villages and map
+        # features, a production web build, the project's mail catcher, and CI's two workers. With more workers the
+        # cold API, web and Keycloak time out and tests that share a test user collide.
+        foreach ($p in 8000, 3000) {
+            if ((Test-NetConnection localhost -Port $p -WarningAction SilentlyContinue).TcpTestSucceeded) { throw "Port $p is in use: stop api and web first" }
+        }
+        Start-Infra
+        Set-AppEnv
+        $e = Read-DotEnv
+        Push-Location $Compose
+        try {
+            foreach ($sql in 'DROP DATABASE IF EXISTS proptech_e2e WITH (FORCE)', 'CREATE DATABASE proptech_e2e') {
+                Invoke-Checked { docker compose -f docker-compose.yml -f docker-compose.windows.yml exec -T postgres-postgis psql -U $e.POSTGRES_USER -d $e.POSTGRES_DB -p 5433 -qc $sql }
+            }
+        } finally { Pop-Location }
+        $env:DATABASE_URL = "postgresql+psycopg://$($e.POSTGRES_USER):$($e.POSTGRES_PASSWORD)@localhost:5433/proptech_e2e"
+        $env:NEXT_PUBLIC_E2E = '1'
+        $env:MAILPIT_URL = 'http://localhost:8026'   # docker-compose.windows.yml publishes the mail catcher's web UI here
+        $env:CHROMIUM_PATH = Get-Edge
+        Push-Location (Join-Path $Root 'database')
+        try { Invoke-Checked { uv run alembic -c migrations/alembic.ini upgrade head } } finally { Pop-Location }
+        Push-Location (Join-Path $Root 'apps\api')
+        try {
+            Invoke-Checked { uv run python -m proptech_api.evidence.provision }
+            Invoke-Checked { uv run python -m proptech_api.reference.load admin ../../database/seed/geo/lao-provinces.json ../../database/seed/geo/lao-districts-ngd-2019.geojson }
+            Invoke-Checked { uv run python -m proptech_api.reference.load villages tests/fixtures/villages-sample.geojson --source-id TEST-FIXTURE --source-version t1 --id-property vid --name-lo-property name_lo --name-en-property name_en --code-property code }
+            Invoke-Checked { uv run python -m proptech_api.reference.load osm tests/fixtures/overpass-sample.json --source-version test }
+        } finally { Pop-Location }
+        Push-Location (Join-Path $Root 'apps\web')
+        try { Invoke-Checked { npx -y pnpm@10.28.0 build } } finally { Pop-Location }
+        # Child jobs inherit this process's variables (the E2E database included).
+        $jobs = @(
+            Start-Job -ArgumentList (Join-Path $Root 'apps\api') { param($d) Set-Location $d; uv run uvicorn proptech_api.main:app --port 8000 --timeout-keep-alive 75 *>&1 }
+            Start-Job -ArgumentList (Join-Path $Root 'apps\web') { param($d) Set-Location $d; npx -y pnpm@10.28.0 start *>&1 }
+        )
+        try {
+            foreach ($u in 'http://localhost:8000/health', 'http://localhost:3000/', 'http://localhost:3000/auth/login') {
+                foreach ($i in 1..60) { try { $null = Invoke-WebRequest -UseBasicParsing $u -TimeoutSec 10 -MaximumRedirection 0; break } catch { if ($_.Exception.Response) { break }; Start-Sleep 2 } }
+            }
+            Push-Location (Join-Path $Root 'apps\web')
+            try { npx -y pnpm@10.28.0 exec playwright test --project=desktop --workers=2 @Rest; $code = $LASTEXITCODE } finally { Pop-Location }
+        } finally {
+            $jobs | Stop-Job; $jobs | Remove-Job -Force
+        }
+        if ($code) { throw "E2E failed (exit $code); details in apps\web\test-results" }
     }
     'stop' {
         Push-Location $Compose

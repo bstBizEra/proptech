@@ -34,12 +34,24 @@ async function uploadTo(page: Page, panel: string, type: string, file: { name: s
   return box.getByTestId(`${panel}-message`);
 }
 
+/** Accepts the terms and saves a name, so this file does not rely on another spec onboarding noy.test first (WP-0136). */
+async function onboardViaBff(page: Page, name: string) {
+  await page.evaluate(async (n) => {
+    const post = (path: string, body: unknown, method = "POST") =>
+      fetch(`/bff/${path}`, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    for (const c of await (await fetch("/bff/consents")).json()) if (!c.accepted) await post("consents", { document: c.document, version: c.version });
+    await post("profile", { name_lo: n }, "PUT");
+  }, name);
+}
+
 /** Same-origin fetch from inside the page (the BFF refuses cross-origin writes). */
 const bffPost = (page: Page, path: string) =>
   page.evaluate(async (p) => (await fetch(`/bff/${p}`, { method: "POST" })).status, path);
 
 test("a claimant uploads company and role evidence; unsafe files are refused", async ({ page, context }) => {
   await signIn(page, "noy.test", "/organizations");
+  await onboardViaBff(page, "ນາງ ນ້ອຍ ທົດສອບ");
+  await page.reload();
   await page.getByLabel("ຊື່ທາງການ (ລາວ) *").fill("ບໍລິສັດ ເອກະສານ ທົດສອບ ຈຳກັດ");
   await page.getByLabel("ເລກທີທະບຽນວິສາຫະກິດ *").fill(REG);
   await page.getByRole("button", { name: "ລົງທະບຽນບໍລິສັດ" }).click();

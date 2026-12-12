@@ -29,3 +29,9 @@ services:
   keycloak:
     network_mode: !reset null
     ports: ["127.0.0.1:8080:8080", "[::1]:8080:8080"]
+    environment:
+      PROPTECH_SMTP_HOST: host.docker.internal   # the mail catcher's published port, as in CI (WP-0136)
+  mailpit:
+    network_mode: !reset null
+    # Web UI on 8026, not 8025, which other local projects often hold; E2E reads MAILPIT_URL=http://localhost:8026.
+    ports: ["127.0.0.1:1025:1025", "[::1]:1025:1025", "127.0.0.1:8026:8025", "[::1]:8026:8025"]
