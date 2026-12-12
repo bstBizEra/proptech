@@ -1,6 +1,6 @@
 import {
-  applyDeedSuggestions, ASSET_ROLES, ASSET_TYPES, deedReady, emptyDeed, errorKeyOf, submitKeys, toPayload,
-  type AssetIn, type ConfirmedLocation, type DeedOcrResult, type ErrorKey,
+  applyDeedSuggestions, ASSET_ROLES, ASSET_TYPES, deedReady, emptyDeed, emptySource, errorKeyOf, sourcePayload,
+  sourceUrlValid, submitKeys, toPayload, type AssetIn, type Source, type ConfirmedLocation, type DeedOcrResult, type ErrorKey,
 } from "@proptech/api-client";
 import type { MessageKey } from "@proptech/i18n";
 import { useRouter } from "expo-router";
@@ -34,6 +34,7 @@ export function NewAssetScreen() {
   const [role, setRole] = useState<Role>("OWNER");
   const [assetType, setAssetType] = useState<AssetType>("LAND");
   const [nickname, setNickname] = useState("");
+  const [source, setSource] = useState<Source>(emptySource);   // WP-0142: where the person found the property, as on the web
   const [location, setLocation] = useState<ConfirmedLocation | null>(null);
   const [locationLabel, setLocationLabel] = useState("");
   const [withDeed, setWithDeed] = useState(true);
@@ -67,7 +68,7 @@ export function NewAssetScreen() {
     setBusy(true); setError(null);
     try {
       const body = {
-        holder_party_id: holder, my_role: role, asset_type: assetType, nickname: nickname.trim() || null,
+        holder_party_id: holder, my_role: role, asset_type: assetType, nickname: nickname.trim() || null, ...sourcePayload(source),
         location: { province_id: location.province_id, district_id: location.district_id, village_id: location.village_id,
           village_missing_reason: location.village_missing_reason, point: location.point, point_source: location.point_source },
         title: withDeed ? toPayload(deed) : null,
@@ -117,7 +118,12 @@ export function NewAssetScreen() {
             <Choice testID="asset-type" label={m("assetType")} value={assetType} onChange={setAssetType}
               options={ASSET_TYPES.map((ty) => ({ value: ty, label: m(`atype_${ty}` as MessageKey) }))} />
             <Field testID="nickname" label={m("nickname")} value={nickname} maxLength={120} onChangeText={setNickname} />
-            <Button testID="to-where" title={m("next")} disabled={!holder} onPress={() => setStep("where")} />
+            <Field testID="source-url" label={m("sourceUrl")} value={source.url} maxLength={500} keyboardType="url"
+              autoCapitalize="none" placeholder="https://www.facebook.com/…" onChangeText={(url) => setSource({ ...source, url })} />
+            {!sourceUrlValid(source) && <Text testID="source-url-error" style={styles.small}>{m("errSourceUrl")}</Text>}
+            <Field testID="source-note" label={m("sourceNote")} value={source.note} maxLength={1000} multiline
+              onChangeText={(note) => setSource({ ...source, note })} />
+            <Button testID="to-where" title={m("next")} disabled={!holder || !sourceUrlValid(source)} onPress={() => setStep("where")} />
           </Card>
         )}
 

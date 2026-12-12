@@ -245,6 +245,10 @@ async function toDeedStep() {
   await render(<NewAssetScreen />);
   await waitFor(() => expect(screen.getByTestId("to-where")).toBeEnabled());
   await fireEvent.press(screen.getByTestId("my-role-CO_OWNER"));
+  // WP-0142: where the property was found, as on the web; a bad link blocks the next step.
+  await fireEvent.changeText(screen.getByTestId("source-url"), "not a link");
+  expect(screen.getByTestId("to-where")).toBeDisabled();
+  await fireEvent.changeText(screen.getByTestId("source-url"), "https://www.facebook.com/post/1");
   await fireEvent.press(screen.getByTestId("to-where"));
   await fireEvent.press(await screen.findByTestId("fake-confirm"));
   expect(await screen.findByTestId("location-label")).toHaveTextContent("Khong, Champasak");
@@ -266,6 +270,7 @@ test("registration: who → where → deed; submit stays locked until the deed's
   await waitFor(() => expect(mockRouter.replace).toHaveBeenCalledWith("/assets/new-1"));
   const post = calls.find((c) => c.method === "POST" && c.path === "/assets")!;
   expect(post.body).toMatchObject({ holder_party_id: "p1", my_role: "CO_OWNER", asset_type: "LAND", nickname: null,
+    source_url: "https://www.facebook.com/post/1", source_note: null,
     location: { province_id: "pv", district_id: "ds", village_id: null, village_missing_reason: "NO_VILLAGE_DATA" },
     title: { ltd_number: LTD, deed_area_sqm: "900", barcode: null,
       titleholder: { name_lo: "ນາງ ນ້ອຍ", share_pct: null, is_registrant: true },
