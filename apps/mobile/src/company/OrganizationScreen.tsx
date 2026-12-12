@@ -1,14 +1,16 @@
 import {
   errorKeyOf, INVITE_EXPIRY_HOURS, INVITE_ROLES,
-  type Invitation, type InvitationCreated, type Organization, type Representative,
+  type AssetSummary, type Invitation, type InvitationCreated, type Organization, type Representative,
 } from "@proptech/api-client";
 import { displayName, type MessageKey } from "@proptech/i18n";
+import { useRouter } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
-import { ScrollView, Share, View } from "react-native";
+import { Pressable, ScrollView, Share, View } from "react-native";
 import { Text } from "../BrandText";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import { Button, Card, Choice, Notice, styles, when } from "../ui";
+import { DocumentsList } from "../property/DocumentsList";
+import { Button, Card, Choice, isNotFound, LoadFailed, Notice, styles, when } from "../ui";
 import { useCustomer } from "../useCustomer";
 
 type InviteRole = (typeof INVITE_ROLES)[number];
@@ -17,7 +19,10 @@ type Hours = (typeof INVITE_EXPIRY_HOURS)[number];
 export function OrganizationScreen({ id }: { id: string }) {
   const { api, status, lang, m } = useCustomer();
   const [org, setOrg] = useState<Organization | null>(null);
+  const router = useRouter();
   const [notFound, setNotFound] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [assets, setAssets] = useState<AssetSummary[] | null>(null);
   const [reps, setReps] = useState<Representative[]>([]);
   const [invites, setInvites] = useState<Invitation[]>([]);
   const [role, setRole] = useState<InviteRole>("DELEGATE");
@@ -26,12 +31,15 @@ export function OrganizationScreen({ id }: { id: string }) {
   const [message, setMessage] = useState<{ kind: "error" | "ok"; key: MessageKey } | null>(null);
 
   const load = useCallback(async () => {
+    setFailed(false);
     try {
       const o = await api.organization(id);
       setOrg(o);
-      const [r, i] = await Promise.all([api.representatives(id), api.invitations(id)]);
+      const [r, i, a] = await Promise.all([api.representatives(id), api.invitations(id), api.assets()]);
       setReps(r); setInvites(i);
-    } catch { setNotFound(true); } // non-members get 404: same screen as a missing company
+      // WP-0142: the company's properties are my assets on which the company holds a relationship (as the web).
+      setAssets(a.filter((x) => x.my_relationships.some((rel) => rel.party_id === o.id)));
+    } catch (e) { if (isNotFound(e)) setNotFound(true); else setFailed(true); }   // non-members get 404
   }, [api, id]);
   useEffect(() => { if (status === "signedIn") void load(); }, [status, load]);
 
@@ -50,8 +58,9 @@ export function OrganizationScreen({ id }: { id: string }) {
   if (status === "signedOut") {
     return <SafeAreaView style={[styles.screen, styles.content]}><Notice kind="error" testID="signed-out">{m("signInRequired")}</Notice></SafeAreaView>;
   }
-  if (notFound) return <SafeAreaView style={[styles.screen, styles.content]}><Notice kind="error" testID="org-not-found">404</Notice></SafeAreaView>;
-  if (!org) return <SafeAreaView style={[styles.screen, styles.content]}><Text>{m("loading")}</Text></SafeAreaView>;
+  if (notFound) return <SafeAreaView style={[styles.screen, styles.content]}><Notice kind="error" testID="org-not-found">{m("notFoundHere")}</Notice></SafeAreaView>;
+  if (!org) return <SafeAreaView style={[styles.screen, styles.content]}>
+    {failed ? <LoadFailed m={m} onRetry={() => void load()} testID="org-load-error" /> : <Text>{m("loading")}</Text>}</SafeAreaView>;
 
   const canManage = ["CLAIMED", "VERIFIED"].includes(org.my_mandate.status);   // WP-0126: any live representative, as on the web
   const addr = org.registered_address;
@@ -80,6 +89,26 @@ export function OrganizationScreen({ id }: { id: string }) {
           {row(m("registeredAddress"), addr
             ? `${addr.address_line ? `${addr.address_line}, ` : ""}${addr.village ? `${name(addr.village)}, ` : ""}${name(addr.district)}, ${name(addr.province)}`
             : m("noAddress"), "org-address")}
+        </Card>
+
+        {org.verification_level === "BASIC" && (
+          <Card testID="org-next">
+            <Text style={styles.h2}>{m("orgNextSteps")}</Text>
+            {(["orgNextDocs", "orgNextAssets", "orgNextInvite"] as const).map((k, n) => (
+              <Text key={k} style={{ lineHeight: 22 }}>{n + 1}. {m(k)}</Text>
+            ))}
+          </Card>
+        )}
+
+        <Card testID="org-assets">
+          <Text style={styles.h2}>{m("companyAssets")}</Text>
+          {assets?.length === 0 && <Text style={styles.small}>{m("noCompanyAssets")}</Text>}
+          {assets?.map((a) => (
+            <Pressable key={a.id} accessibilityRole="link" testID={`org-asset-${a.asset_code}`} onPress={() => router.push(`/assets/${a.id}`)}>
+              <Text style={styles.link}>{a.nickname || a.asset_code} · {m(`atype_${a.asset_type}` as MessageKey)} · {name(a.district)}</Text>
+            </Pressable>
+          ))}
+          <Button testID="add-company-asset" kind="secondary" title={m("addCompanyAsset")} onPress={() => router.push("/assets/new")} />
         </Card>
 
         <Card testID="reps">
@@ -126,6 +155,13 @@ export function OrganizationScreen({ id }: { id: string }) {
             </View>
           ))}
         </Card>
+
+        <DocumentsList subjectType="PARTY" subjectId={org.id} lang={lang} testID="org-docs"
+          types={["ENTERPRISE_REGISTRATION_CERTIFICATE", "TAX_REGISTRATION_CERTIFICATE", "OTHER"]}
+          title="companyDocuments" hint="companyDocumentsHint" />
+        <DocumentsList subjectType="MANDATE" subjectId={org.my_mandate.id} lang={lang} testID="role-docs"
+          types={["AUTHORIZATION_LETTER", "PERSONAL_ID", "OTHER"]}
+          title="myRoleDocuments" hint="myRoleDocumentsHint" />
       </ScrollView>
     </SafeAreaView>
   );

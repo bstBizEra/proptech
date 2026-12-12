@@ -13,7 +13,7 @@ import type { Captured } from "../capture";
 import { DeedFields } from "./DeedFields";
 import { DeedScan } from "./DeedScan";
 import { LocationPickerScreen } from "../LocationPickerScreen";
-import { Button, Card, Check, Choice, Field, Notice, styles } from "../ui";
+import { Button, Card, Check, Choice, Field, LoadFailed, Notice, styles } from "../ui";
 import { useCustomer } from "../useCustomer";
 import { useHolders } from "./useHolders";
 
@@ -28,7 +28,7 @@ type AssetType = (typeof ASSET_TYPES)[number];
 export function NewAssetScreen() {
   const { api, status, lang, m } = useCustomer();
   const router = useRouter();
-  const holders = useHolders(api, status === "signedIn", m("myself"));
+  const { holders, failed: holdersFailed, retry: retryHolders } = useHolders(api, status === "signedIn", m("myself"));
   const [step, setStep] = useState<"who" | "where" | "deed">("who");
   const [holder, setHolder] = useState("");
   const [role, setRole] = useState<Role>("OWNER");
@@ -76,10 +76,12 @@ export function NewAssetScreen() {
       keys.succeeded();
       // Attach the scanned deed file to the new deed; a failure here leaves the registration in place
       // (the asset screen can attach it again).
+      let deedFailed = false;
       if (withDeed && deedFile && a.title) {
-        await api.uploadDocument("TITLE", a.title.id, "LAND_TITLE_DEED", deedFile.name, deedFile.bytes).catch(() => undefined);
+        await api.uploadDocument("TITLE", a.title.id, "LAND_TITLE_DEED", deedFile.name, deedFile.bytes).catch(() => { deedFailed = true; });
       }
-      router.replace(`/assets/${a.id}`);
+      // WP-0142: say so on the asset screen, as the web does, instead of dropping the image silently.
+      router.replace(deedFailed ? `/assets/${a.id}?deed=failed` : `/assets/${a.id}`);
     } catch (e) { setError(errorKeyOf(e)); }
     setBusy(false);
   };
@@ -100,6 +102,7 @@ export function NewAssetScreen() {
     <SafeAreaView style={styles.screen}>{/* no stack header: the map step draws its own */}
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         <Text style={styles.title} accessibilityRole="header">{m("registerAsset")}</Text>
+        {holdersFailed && <LoadFailed m={m} onRetry={retryHolders} testID="holders-load-error" />}
         <Text style={styles.small}>{m("registryDisclaimer")}</Text>
 
         {step === "who" && (

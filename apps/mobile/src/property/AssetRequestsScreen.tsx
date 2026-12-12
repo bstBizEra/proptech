@@ -7,7 +7,7 @@ import { Text } from "../BrandText";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { DocumentsList } from "./DocumentsList";
-import { Button, Card, Choice, Field, Notice, styles, when } from "../ui";
+import { Button, Card, Choice, Field, LoadFailed, Notice, styles, when } from "../ui";
 import { useCustomer } from "../useCustomer";
 import { useHolders } from "./useHolders";
 
@@ -22,7 +22,7 @@ const ROLES: readonly Role[] = ["CO_OWNER", "SPOUSE", ...ASSET_ROLES.filter((r) 
 export function AssetRequestsScreen() {
   const { api, status, lang, m } = useCustomer();
   const router = useRouter();
-  const holders = useHolders(api, status === "signedIn", m("myself"));
+  const { holders, failed: holdersFailed, retry: retryHolders } = useHolders(api, status === "signedIn", m("myself"));
   const [requests, setRequests] = useState<ClaimRequest[] | null>(null);
   const [holder, setHolder] = useState("");
   const [role, setRole] = useState<Role>("CO_OWNER");
@@ -53,6 +53,7 @@ export function AssetRequestsScreen() {
     <SafeAreaView style={styles.screen} edges={["bottom", "left", "right"]}>
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         <Text style={styles.title} accessibilityRole="header">{m("requestsTitle")}</Text>
+        {holdersFailed && <LoadFailed m={m} onRetry={retryHolders} testID="holders-load-error" />}
         <Text style={styles.small}>{m("requestsHint")}</Text>
         {message && <Notice kind={message.kind} testID="request-message">{m(message.key)}</Notice>}
 

@@ -40,7 +40,7 @@ const LTD = "123456 16 001 0021";
 type Call = { method: string; path: string; body: unknown; ifMatch: string | null };
 let calls: Call[];
 let state: { verified: string[]; orgMandate: string; requests: Record<string, unknown>[]; docs: Record<string, unknown>[];
-  taken: boolean; profile: boolean; archived: boolean; role: string };
+  taken: boolean; profile: boolean; archived: boolean; role: string; profileDown?: number };
 
 const json = (status: number, body: unknown) =>
   new Response(body === null ? null : JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
@@ -80,6 +80,7 @@ beforeEach(() => {
     calls.push({ method: req.method, path: path + url.search, body, ifMatch: req.headers.get("If-Match") });
     const route = `${req.method} ${path}`;
     if (route === "GET /me") return json(200, { account_id: "a", status: "ACTIVE", preferred_language: "lo", roles: [], contact_verified: true });
+    if (route === "GET /profile" && (state.profileDown ?? 0) > 0) { state.profileDown!--; return json(503, { detail: "down" }); }
     if (route === "GET /profile") return state.profile ? json(200, { party_id: "p1", name_lo: "ນາງ ນ້ອຍ" }) : json(404, { detail: "no profile" });
     if (route === "GET /organizations") return json(200, [{ id: "org1", legal_name_lo: "ບໍລິສັດ ທົດສອບ", legal_name_en: null,
       enterprise_form: "LIMITED_COMPANY", registration_number: "1", status: "ACTIVE", verification_level: "BASIC",
@@ -229,6 +230,16 @@ test("an asset that is not mine looks the same as a missing one", async () => {
 });
 
 // --- registration -----------------------------------------------------------------
+
+test("a failed profile load is not 'no profile': registration offers a retry that recovers (WP-0142)", async () => {
+  state.profileDown = 1;
+  await render(<NewAssetScreen />);
+  await screen.findByTestId("holders-load-error");
+  expect(screen.queryByTestId("asset-error")).toBeNull();                 // never "create your profile first"
+  await fireEvent.press(screen.getByTestId("holders-load-error-retry"));
+  await waitFor(() => expect(screen.getByTestId("to-where")).toBeEnabled());
+  expect(screen.queryByTestId("holders-load-error")).toBeNull();
+});
 
 async function toDeedStep() {
   await render(<NewAssetScreen />);

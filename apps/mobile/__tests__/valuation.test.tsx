@@ -43,7 +43,7 @@ const evaluation = (extra: Record<string, unknown> = {}) => ({
 type Call = { method: string; path: string; body: unknown };
 let calls: Call[];
 let state: { eligible: ReturnType<typeof party>[]; blocked: ReturnType<typeof party>[]; history: unknown[];
-  requestStatus: number; detail: unknown };
+  requestStatus: number; detail: unknown; flaky: number };
 
 const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
@@ -51,7 +51,7 @@ const json = (status: number, body: unknown) =>
 beforeEach(() => {
   calls = [];
   jest.clearAllMocks();
-  state = { eligible: [party("p1", "ນາງ ນ້ອຍ")], blocked: [], history: [], requestStatus: 201, detail: evaluation() };
+  state = { eligible: [party("p1", "ນາງ ນ້ອຍ")], blocked: [], history: [], requestStatus: 201, detail: evaluation(), flaky: 0 };
   globalThis.fetch = jest.fn(async (req: Request) => {
     const url = new URL(req.url);
     const path = url.pathname.replace("/api/v1", "");
@@ -65,6 +65,7 @@ beforeEach(() => {
     if (route === `POST /assets/${ASSET}/valuations`) return state.requestStatus === 201
       ? json(201, evaluation({ id: "e-new" })) : json(state.requestStatus, { detail: { code: "NOT_ELIGIBLE", missing: ["RELATIONSHIP_NOT_VERIFIED"] } });
     if (route === "GET /valuations/e1") return json(200, state.detail);
+    if (route === "GET /valuations/flaky") return state.flaky-- > 0 ? json(503, { detail: "down" }) : json(200, state.detail);
     if (route.startsWith("GET /valuations/")) return json(404, { detail: "not found" });
     return json(500, { detail: `unexpected ${route}` });
   }) as unknown as typeof fetch;
@@ -197,8 +198,17 @@ test("a result that no longer reproduces is flagged, not hidden", async () => {
   expect(await screen.findByTestId("reproducible")).toHaveTextContent(part(lo("reproducibleFail")));
 });
 
-test("someone else's or a missing result is a plain 404", async () => {
+test("someone else's or a missing result says not found or no access (WP-0142)", async () => {
   await render(<ValuationScreen id="nope" />);
-  expect(await screen.findByTestId("valuation-not-found")).toHaveTextContent("404");
+  expect(await screen.findByTestId("valuation-not-found")).toHaveTextContent(lo("notFoundHere"));
   expect(screen.queryByTestId("disclaimer")).toBeNull();
+});
+
+test("a failed load is not 'not found': it offers a retry that recovers (WP-0142)", async () => {
+  state.flaky = 1;
+  await render(<ValuationScreen id="flaky" />);
+  await screen.findByTestId("valuation-load-error");
+  expect(screen.queryByTestId("valuation-not-found")).toBeNull();
+  await fireEvent.press(screen.getByTestId("valuation-load-error-retry"));
+  expect(await screen.findByTestId("disclaimer")).toBeTruthy();
 });

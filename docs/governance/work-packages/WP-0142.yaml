@@ -1,0 +1,54 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0142
+stage: 8
+objective: Bring the mobile app's customer and company screens to the web app's behaviour, first slice.
+outcome: 'On the phone: a failed load of an asset, valuation or company offers a retry instead of looking like "not found"; not-found says "Not found, or you do not have access to it" instead of "404"; a failed profile load no longer tells the person to create a profile; a deed image that fails to upload after registration is reported on the asset screen; the location picker shows names and coordinates with their source instead of JSON; the company screen shows next steps, the properties the company holds, company documents and my-role documents.'
+problem: 'Web/mobile comparison of 2026-12-12 (plan https://claude.ai/artifact/QxE24G2mPaGPJ7PvMhqKPJ, step 7). Mobile networks in Laos drop often, and every mobile load error was shown as not-found or no-profile with no retry. The company screen had no guidance, properties or documents.'
+scope:
+  in:
+  - apps/mobile/src/ui.tsx (LoadFailed, isNotFound)
+  - apps/mobile/src/property/AssetScreen.tsx, ValuationScreen.tsx, NewAssetScreen.tsx, AssetRequestsScreen.tsx, useHolders.ts
+  - apps/mobile/app/assets/[id].tsx (deed=failed parameter)
+  - apps/mobile/src/LocationPickerScreen.tsx
+  - apps/mobile/src/company/OrganizationScreen.tsx
+  - apps/mobile/__tests__/assets.test.tsx, customer.test.tsx, valuation.test.tsx, LocationPickerScreen.test.tsx
+  - docs/governance/work-packages/WP-0142.yaml
+  out:
+  - 'Later slices: sharing a valuation and opening shared links, editing company registration details and registered address, editing an asset''s location, source fields on create, guided onboarding, verify-email link'
+  - Any API change
+requirements:
+- NFR-I18-01
+dependencies:
+- ref: 'WP-0141 (PR #119): this branch is stacked on it and reuses its texts'
+  status: PENDING
+risks:
+- 'RISK: the mobile E2E (Maestro on Android) was not run on this PC; jest covers the screens with a fake API'
+- 'RISK: assetPanels.test "site facts" fails on this PC before and after the change: the Windows locale formats 12.5 as "12,5"; CI runs with an English locale'
+authority:
+  risk_class: R1
+  grant: 'Operator approval in the project thread on 2026-12-12 ("proceed") of the role-flow plan, step 7: mobile parity for customer and company screens'
+  protected_surfaces_touched: []
+roles:
+  proposer: Web/mobile comparison agent (2026-12-12)
+  implementer: Implementation Agent (this runtime)
+  reviewer: Operator, through the pull request
+  verifier: Mobile jest suite and typecheck; CI once GitHub Actions runs again
+  conflict_analysis: Mobile-only; the same API calls the web already makes.
+budget:
+  timebox: one round
+  retry_limit: 2
+  circuit_breaker: If jest fails twice for a reason outside this scope, stop and report
+acceptance_criteria:
+- A 503 on a valuation shows a retry, and the retry loads it
+- A 503 on the profile shows a retry on registration, not "create your profile first"
+- Not-found screens show notFoundHere
+- The confirmed location shows names and "lat, lon · source"
+- A BASIC company shows next steps and only the properties the company holds
+evidence_obligations:
+- jest totals; pnpm -r typecheck
+rollback: git revert of the WP-0142 commit (mobile only)
+completion_conditions:
+- The pull request is merged by the operator
+invalidation_conditions:
+- The operator drops the mobile app
+status: IN_PROGRESS

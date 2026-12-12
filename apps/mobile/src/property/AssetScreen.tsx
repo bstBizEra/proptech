@@ -10,22 +10,24 @@ import { AssetDetailsPanel } from "./AssetDetailsPanel";
 import { AssetLifecycle } from "./AssetLifecycle";
 import { BuildingsPanel } from "./BuildingsPanel";
 import { DocumentsList } from "./DocumentsList";
-import { Button, Card, colors, Notice, styles } from "../ui";
+import { Button, Card, colors, isNotFound, LoadFailed, Notice, styles } from "../ui";
 import { SiteFactsPanel } from "./SiteFactsPanel";
 import { ValuationPanel } from "./ValuationPanel";
 import { useCustomer } from "../useCustomer";
 
 /** One asset: parties, the deed as captured with its review status, valuation, deed images and site photos. */
-export function AssetScreen({ id }: { id: string }) {
+export function AssetScreen({ id, deedUploadFailed = false }: { id: string; deedUploadFailed?: boolean }) {
   const { api, status, lang, m } = useCustomer();
   const [asset, setAsset] = useState<AssetDetail | null>(null);
   const [notFound, setNotFound] = useState(false);
+  const [failed, setFailed] = useState(false);
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState<DeedDraft>(emptyDeed);
   const [message, setMessage] = useState<{ kind: "error" | "ok"; key: MessageKey } | null>(null);
 
   const load = useCallback(async () => {
-    try { setAsset(await api.asset(id)); } catch { setNotFound(true); } // not mine → 404, same as missing
+    setFailed(false);
+    try { setAsset(await api.asset(id)); } catch (e) { if (isNotFound(e)) setNotFound(true); else setFailed(true); }  // WP-0142
   }, [api, id]);
   useEffect(() => { if (status === "signedIn") void load(); }, [status, load]);
 
@@ -38,8 +40,9 @@ export function AssetScreen({ id }: { id: string }) {
   if (status === "signedOut") {
     return <SafeAreaView style={[styles.screen, styles.content]}><Notice kind="error" testID="signed-out">{m("signInRequired")}</Notice></SafeAreaView>;
   }
-  if (notFound) return <SafeAreaView style={[styles.screen, styles.content]}><Notice kind="error" testID="asset-not-found">404</Notice></SafeAreaView>;
-  if (!asset) return <SafeAreaView style={[styles.screen, styles.content]}><Text>{m("loading")}</Text></SafeAreaView>;
+  if (notFound) return <SafeAreaView style={[styles.screen, styles.content]}><Notice kind="error" testID="asset-not-found">{m("notFoundHere")}</Notice></SafeAreaView>;
+  if (!asset) return <SafeAreaView style={[styles.screen, styles.content]}>
+    {failed ? <LoadFailed m={m} onRetry={() => void load()} testID="asset-load-error" /> : <Text>{m("loading")}</Text>}</SafeAreaView>;
 
   const ti = asset.title;
   const archived = asset.status === "ARCHIVED";                                // WP-0075: kept with its history, read-only
@@ -59,6 +62,7 @@ export function AssetScreen({ id }: { id: string }) {
   return (
     <SafeAreaView style={styles.screen} edges={["bottom", "left", "right"]}>
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+        {deedUploadFailed && <Notice kind="error" testID="deed-upload-failed">{m("deedUploadFailed")}</Notice>}
         <View>
           <Text testID="asset-name" style={styles.title} accessibilityRole="header">{asset.nickname || asset.asset_code}</Text>
           <Text style={styles.small}>
