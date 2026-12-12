@@ -45,6 +45,7 @@ export type ClaimRequestIn = components["schemas"]["ClaimRequestIn"];
 export type StoredDocument = components["schemas"]["Document"];
 export type Evaluation = components["schemas"]["Evaluation"];
 export type EvaluationSummary = components["schemas"]["EvaluationSummary"];
+export type ReviewQueueItem = components["schemas"]["ReviewQueueItem"];
 export type ValuationShare = components["schemas"]["Share"];               // WP-0130
 export type ValuationShareCreated = components["schemas"]["ShareCreated"];
 export type SharedValuation = components["schemas"]["SharedValuation"];

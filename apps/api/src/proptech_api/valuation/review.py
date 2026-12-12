@@ -35,7 +35,7 @@ from proptech_api.evidence.citations import scoped_documents
 from proptech_api.notifications.outbox import notify
 from proptech_api.reference.db import get_connection
 from proptech_api.valuation.router import (
-    USER_CRITERIA, _engine_input, _new_evaluation_no,
+    USER_CRITERIA, _engine_input, _new_evaluation_no, active_valuers,
 )
 from proptech_api.valuation_engine import criteria as crit
 from proptech_api.valuation_engine import engine
@@ -239,6 +239,8 @@ def propose(evaluation_id: uuid.UUID, body: ProposalIn, c: Caller = Depends(call
                "docs": body.evidence_document_ids, "a": c.account.id}).scalar_one()
         c.audit(conn, "VALUATION_REVIEW_PROPOSED", "review_proposal", pid,
                 after={"evaluation_id": str(evaluation_id), **body.model_dump(mode="json")})
+        for valuer in active_valuers(conn, c.account.id):     # WP-0139: a second officer must decide it
+            notify(conn, valuer, "VALUATION_PROPOSED", "RECEIVED", pid)
     return review_case(evaluation_id, c, conn)
 
 

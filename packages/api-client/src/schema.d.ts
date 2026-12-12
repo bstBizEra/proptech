@@ -2692,7 +2692,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "ASSET_CLAIM_DECIDED" | "ASSET_REQUEST_DECIDED" | "ASSET_PARTY_ADDED" | "MANDATE_DECIDED" | "VALUATION_REVIEWED" | "STAFF_ROLE_DECIDED" | "CONTACT_RECEIVED" | "STAFF_ROLE_EXPIRING" | "VALUATION_REVIEW_NEEDED";
+            kind: "ASSET_CLAIM_DECIDED" | "ASSET_REQUEST_DECIDED" | "ASSET_PARTY_ADDED" | "MANDATE_DECIDED" | "VALUATION_REVIEWED" | "STAFF_ROLE_DECIDED" | "CONTACT_RECEIVED" | "STAFF_ROLE_EXPIRING" | "VALUATION_REVIEW_NEEDED" | "VALUATION_PROPOSED" | "STAFF_ROLE_PROPOSED";
             /** Link Id */
             link_id: string | null;
             /** Link Type */
@@ -3359,6 +3359,48 @@ export interface components {
             pending_proposal_id: string | null;
             /** Proposals */
             proposals: components["schemas"]["Proposal"][];
+        };
+        /** ReviewQueueItem */
+        ReviewQueueItem: {
+            /**
+             * Asset Id
+             * Format: uuid
+             */
+            asset_id: string;
+            /** Confidence */
+            confidence: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Currency */
+            currency: string;
+            /** Evaluation No */
+            evaluation_no: string;
+            /** Evaluation Type */
+            evaluation_type: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Indicative Value */
+            indicative_value: string | null;
+            /** Outcome */
+            outcome: string;
+            /** Party Name Lo */
+            party_name_lo: string;
+            /** Range High Value */
+            range_high_value: string | null;
+            /** Range Low Value */
+            range_low_value: string | null;
+            /** Review Reason */
+            review_reason: string | null;
+            /** Review Stage */
+            review_stage: ("NEEDS_PROPOSAL" | "YOUR_DECISION" | "YOUR_PROPOSAL") | null;
+            /** Superseded */
+            superseded: boolean;
         };
         /** Share */
         Share: {
@@ -5692,7 +5734,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["EvaluationSummary"][];
+                    "application/json": components["schemas"]["ReviewQueueItem"][];
                 };
             };
             /** @description Sign-in required: the bearer token is missing or invalid (WWW-Authenticate) */

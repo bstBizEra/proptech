@@ -118,6 +118,11 @@ class EvaluationSummary(BaseModel):
     superseded: bool
 
 
+class ReviewQueueItem(EvaluationSummary):
+    # WP-0139: whose move it is on an open review case; None outside REVIEW_REQUIRED.
+    review_stage: Literal["NEEDS_PROPOSAL", "YOUR_DECISION", "YOUR_PROPOSAL"] | None
+
+
 class Evaluation(EvaluationSummary):
     asset_code: str
     supersedes_id: uuid.UUID | None
@@ -353,10 +358,7 @@ def request_valuation(asset_id: uuid.UUID, body: EvaluationIn, response: Respons
                 """), record).scalar_one()
                 if record["outcome"] == "REVIEW_REQUIRED":
                     # Fix E: every active valuation officer hears of the new case, except the person who asked.
-                    valuers = conn.execute(text("""SELECT DISTINCT account_id FROM identity_projection.staff_role_grant
-                        WHERE role = 'valuation_officer' AND status = 'ACTIVE' AND (expires_at IS NULL OR expires_at > now())
-                          AND account_id <> :me"""), {"me": c.account.id}).scalars().all()
-                    for valuer in valuers:
+                    for valuer in active_valuers(conn, c.account.id):
                         notify(conn, valuer, "VALUATION_REVIEW_NEEDED", "RECEIVED", eid)
         except IntegrityError:
             raise HTTPException(status_code=409, detail={"code": "VALUATION_SUPERSEDED",
@@ -380,6 +382,13 @@ def _rows(conn: Connection, where: str, params: dict):
         LEFT JOIN customer.organization o ON o.party_id = e.requesting_party_id
         WHERE {where} ORDER BY e.created_at DESC, e.id LIMIT 100
     """), params).all()
+
+
+def active_valuers(conn: Connection, except_account: uuid.UUID) -> list[uuid.UUID]:
+    """Every valuation officer whose grant is in force, except one account (the person acting)."""
+    return conn.execute(text("""SELECT DISTINCT account_id FROM identity_projection.staff_role_grant
+        WHERE role = 'valuation_officer' AND status = 'ACTIVE' AND (expires_at IS NULL OR expires_at > now())
+          AND account_id <> :me"""), {"me": except_account}).scalars().all()
 
 
 def _summary(r) -> EvaluationSummary:
@@ -467,14 +476,25 @@ def get_valuation(evaluation_id: uuid.UUID, c: Caller = Depends(caller), conn: C
     return _load(conn, evaluation_id)
 
 
-@admin_router.get("/valuations", response_model=list[EvaluationSummary])
+@admin_router.get("/valuations", response_model=list[ReviewQueueItem])
 def admin_valuations(outcome: Literal["ISSUED", "REVIEW_REQUIRED", "DECLINED"] = "REVIEW_REQUIRED",
                      open_only: bool = True, c: Caller = Depends(caller), conn: Connection = Depends(get_connection)):
     """Review cases still waiting (not yet superseded by a reviewed result or a newer request) by default."""
     _require_valuer(c)
     where = "e.outcome = :o" + (" AND NOT EXISTS (SELECT 1 FROM valuation.evaluation n WHERE n.supersedes_id = e.id)"
                                 if open_only else "")
-    return [_summary(r) for r in _rows(conn, where, {"o": outcome})]
+    rows = _rows(conn, where, {"o": outcome})
+    # The undecided proposal of each case, if any (one at a time per case, review.py).
+    pending = dict(conn.execute(text("""SELECT p.evaluation_id, p.proposed_by_account FROM valuation.review_proposal p
+        WHERE p.evaluation_id = ANY(:ids)
+          AND NOT EXISTS (SELECT 1 FROM valuation.review_decision d WHERE d.proposal_id = p.id)"""),
+        {"ids": [r.id for r in rows]}).all())
+    def stage(r):
+        if r.outcome != "REVIEW_REQUIRED":
+            return None
+        maker = pending.get(r.id)
+        return "NEEDS_PROPOSAL" if maker is None else "YOUR_PROPOSAL" if maker == c.account.id else "YOUR_DECISION"
+    return [ReviewQueueItem(**_summary(r).model_dump(), review_stage=stage(r)) for r in rows]
 
 
 @admin_router.get("/valuations/{evaluation_id}", response_model=Evaluation,

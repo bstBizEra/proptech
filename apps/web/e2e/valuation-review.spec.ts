@@ -135,6 +135,10 @@ test("one reviewer proposes a figure on a cited worksheet and cannot approve it"
 test("a second reviewer approves; the customer sees a reviewed figure that still is not a certified appraisal", async ({ browser }) => {
   const checker = await (await browser.newContext()).newPage();
   const desk = await openCase(checker, "analyst.test");
+  // WP-0139: on the desk's list the case waits for this officer's decision.
+  await checker.goto("/valuer");
+  await expect(checker.getByTestId("stage-YOUR_DECISION").locator(`a[href="/valuer/cases/${firstCase}"]`)).toBeVisible();
+  await checker.goto(`/valuer/cases/${firstCase}`);
   await desk.getByTestId("decide-proposal").getByLabel("ເຫດຜົນ *").fill("Comparables and worksheet checked");
   // WP-0103: issuing takes a second click; Cancel decides nothing.
   await desk.getByRole("button", { name: "ອະນຸມັດ ແລະ ອອກຜົນ" }).click();
