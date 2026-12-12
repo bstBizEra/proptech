@@ -12,6 +12,7 @@ export const NOTIFICATION_MESSAGES = [
   "VALUATION_REVIEWED_ISSUED", "VALUATION_REVIEWED_DECLINED",
   "STAFF_ROLE_DECIDED_VERIFIED", "STAFF_ROLE_DECIDED_REVOKED", "CONTACT_RECEIVED_RECEIVED",
   "STAFF_ROLE_EXPIRING_EXPIRING", "STAFF_ROLE_EXPIRING_RENEWAL_DUE", "VALUATION_REVIEW_NEEDED_RECEIVED",
+  "VALUATION_PROPOSED_RECEIVED", "STAFF_ROLE_PROPOSED_RECEIVED",
 ] as const;
 export type NotificationMessageKey = `ntf_${(typeof NOTIFICATION_MESSAGES)[number]}` | "ntf_OTHER";
 
@@ -45,5 +46,7 @@ export function notificationHref(n: Pick<AppNotification, "kind" | "link_type" |
   // WP-0106: the officer checks their role on the account page; administrators renew it in the admin area.
   if (n.kind === "STAFF_ROLE_EXPIRING") return n.outcome === "RENEWAL_DUE" ? ADMIN_STAFF : "/account";
   if (n.kind === "VALUATION_REVIEW_NEEDED") return VALUER_CASES;  // WP-0129: the case waits on the review desk
+  if (n.kind === "VALUATION_PROPOSED") return VALUER_CASES;       // WP-0139: a second officer decides it there
+  if (n.kind === "STAFF_ROLE_PROPOSED") return ADMIN_STAFF;       // WP-0139: a second administrator approves it there
   return "/assets";
 }

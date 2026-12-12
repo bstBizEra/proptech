@@ -55,9 +55,16 @@ def test_a_reviewer_proposes_another_approves_and_the_customer_sees_a_reviewed_f
     r = propose(valuer, review["id"])
     assert r.status_code == 422 and r.json()["detail"]["code"] == "REVIEW_NEEDS_DOCUMENT"
     doc = worksheet(valuer, review["id"])
+    stages = lambda who: [x["review_stage"] for x in who.get("/api/v1/admin/valuations").json()]   # noqa: E731
+    assert stages(valuer) == stages(analyst) == ["NEEDS_PROPOSAL"]
     r = propose(valuer, review["id"], evidence_document_ids=[doc])
     assert r.status_code == 201, r.text
     proposal = r.json()["proposals"][0]
+    # WP-0139: the other officer is told and sees the case as theirs to decide; the maker sees it waiting.
+    assert (stages(valuer), stages(analyst)) == (["YOUR_PROPOSAL"], ["YOUR_DECISION"])
+    told = [(n["kind"], n["outcome"]) for n in analyst.get("/api/v1/notifications").json()["items"]]
+    assert ("VALUATION_PROPOSED", "RECEIVED") in told
+    assert not [n for n in valuer.get("/api/v1/notifications").json()["items"] if n["kind"] == "VALUATION_PROPOSED"]
     # Hand-derived: 600.5 m² × 1,000,000 × 1.10 (paved main road; POI level LOW from the original request = 0%).
     assert {k: Decimal(proposal["preview"][k]) for k in ("indicative_value", "range_low_value", "range_high_value")} == {
         "indicative_value": Decimal("660550000"), "range_low_value": Decimal("594495000"),

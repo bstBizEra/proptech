@@ -1,0 +1,62 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0139
+stage: 8
+objective: Tell staff what is waiting for them, and tell the second approver when a maker-checker decision needs them.
+outcome: 'The valuer desk groups open review cases into "Waiting for your decision", "Needs a proposal" and "Your proposals, waiting for a second officer" (GET /admin/valuations gains review_stage). When an officer proposes a figure or a decline, every other active officer gets a VALUATION_PROPOSED notice that opens the desk; when an administrator proposes a staff role, every other active administrator (not the person proposed) gets a STAFF_ROLE_PROPOSED notice that opens the staff roles section.'
+problem: 'Role-flow audit of 2026-12-12 (plan https://claude.ai/artifact/QxE24G2mPaGPJ7PvMhqKPJ, valuer and admin findings): every maker-checker step needs a second person, but nobody was told a decision was waiting, and the valuer desk listed all open cases in one list, so an officer could not see which ones needed their decision. The admin review queues stay hidden (WP-0125), so the admin side is the staff-role notice only.'
+scope:
+  in:
+  - apps/api/src/proptech_api/valuation/router.py (ReviewQueueItem.review_stage, active_valuers shared)
+  - apps/api/src/proptech_api/valuation/review.py and staff/router.py (notify on proposal)
+  - apps/api/src/proptech_api/notifications/outbox.py (two kinds)
+  - database/migrations/versions/0031_second_approval_notifications.py (notification kind check)
+  - apps/api/tests/test_valuation_review_db.py, test_staff_grants_db.py
+  - contracts/openapi/openapi.json, packages/api-client (schema, ReviewQueueItem, notification links and test)
+  - apps/web/app/valuer/page.tsx
+  - packages/i18n/src/index.ts (5 new keys, en and lo); docs/api/error-codes.md and docs/l10n/lao-review (rebuilt)
+  - docs/database/data-dictionary.md (rebuilt for the widened check)
+  - docs/governance/work-packages/WP-0139.yaml
+  out:
+  - Showing the hidden admin review queues again (WP-0125 stands)
+  - A notice for unverified market prices (no per-price recipient rule yet)
+  - Email or push beyond the existing outbox worker
+requirements:
+- FR-VAL-04
+- NFR-I18-01
+dependencies:
+- ref: 'WP-0138 (PR #116): this branch is stacked on it'
+  status: PENDING
+risks:
+- 'RISK: an officer related to the case still sees it under "Waiting for your decision" and is refused on deciding; the review desk already says why'
+- 'RISK: administrators who have never signed in have no account yet and are not notified, as with STAFF_ROLE_EXPIRING'
+- 'RISK: new Lao strings are pending native-speaker review (TCP-C3)'
+authority:
+  risk_class: R2
+  grant: 'Operator approval in the project thread on 2026-12-12 ("proceed") of the role-flow plan, step 4: what is waiting for admins and valuers, and a notice to the second approver'
+  protected_surfaces_touched:
+  - contracts/openapi/openapi.json (one additive response field and two notification kinds)
+  - database/migrations (notification kind check widened; downgrade refuses once such rows exist)
+roles:
+  proposer: Valuer and admin flow audit agents (2026-12-12), accepted by the operator
+  implementer: Implementation Agent (this runtime)
+  reviewer: Operator, through the pull request
+  verifier: Full API suite on a local database and the local e2e step; CI once GitHub Actions runs again
+  conflict_analysis: Notifications are written in the proposing transaction, so a refused proposal tells no one; review_stage reads the same pending-proposal rule as review.py.
+budget:
+  timebox: one round
+  retry_limit: 2
+  circuit_breaker: If the valuer E2E fails twice for a reason outside this scope, stop and report
+acceptance_criteria:
+- Before a proposal both officers see NEEDS_PROPOSAL; after it the maker sees YOUR_PROPOSAL and the other officer YOUR_DECISION
+- The other officer gets VALUATION_PROPOSED / RECEIVED; the maker does not
+- A second administrator gets STAFF_ROLE_PROPOSED / RECEIVED; the proposer and the person proposed do not
+- Both notices open the right web desk
+evidence_obligations:
+- Full pytest totals; api-client vitest totals; pnpm -r typecheck
+- Playwright totals for valuation-review and staff specs
+rollback: git revert of the WP-0139 commit, then alembic downgrade 0030 (refused once these notifications exist; they are permanent)
+completion_conditions:
+- The pull request is merged by the operator
+invalidation_conditions:
+- The operator decides second approvers should not be notified
+status: IN_PROGRESS
