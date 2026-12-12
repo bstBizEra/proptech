@@ -45,6 +45,7 @@ Run from the repository root in PowerShell:
 .\scripts\local-windows.ps1 staff   # once, with api + web running — makes valuer.test / analyst.test valuation officers
 .\scripts\local-windows.ps1 up      # later sessions: start the containers again (then api + web)
 .\scripts\local-windows.ps1 stop    # stop the containers; data is kept
+.\scripts\local-windows.ps1 e2e     # every Web E2E test as CI runs them, on its own database (stop api and web first)
 ```
 
 Sign in with the dev users (`noy.test` customer, `admin.test` / `admin2.test` platform admins, `valuer.test` /

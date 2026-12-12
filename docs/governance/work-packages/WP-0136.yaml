@@ -1,0 +1,54 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0136
+stage: 8
+objective: Run the full Web E2E suite on the operator's Windows PC the way CI runs it, so every role's journey can be proven locally while GitHub Actions is not starting jobs.
+outcome: '`scripts\local-windows.ps1 e2e` resets its own proptech_e2e database, loads the same reference data as CI (provinces, districts, test villages, map features), builds and starts the web and API, and runs the desktop project with two workers against the project mail catcher; documents.spec.ts no longer depends on another spec onboarding noy.test first.'
+problem: 'A local run on 2026-12-12 (Edge, 11 workers, empty villages, no mail catcher) failed 16 of 56 desktop tests. Triage found no product bug: the first wave of 11 parallel specs timed out against a cold API, web and Keycloak; auth and onboarding need mail but the Windows compose override published no mail catcher and Keycloak sent to localhost inside its container; documents.spec.ts passes only if another spec has already accepted the terms for noy.test. GitHub Actions has not started any job since 2026-12-11 (billing), so the local run is the only check for the role-flow work that follows (plan https://claude.ai/artifact/QxE24G2mPaGPJ7PvMhqKPJ).'
+scope:
+  in:
+  - scripts/local-windows.ps1 (new e2e step; Get-Edge shared with the staff step)
+  - infrastructure/compose/docker-compose.windows.yml (mail catcher published on 1025 and 8026; Keycloak SMTP via host.docker.internal, as in CI)
+  - apps/web/e2e/documents.spec.ts (onboards noy.test itself)
+  - README.md (Windows quickstart names the e2e step)
+  - docs/governance/work-packages/WP-0136.yaml
+  out:
+  - CI workflow changes, and the billing block itself (operator action)
+  - Product behaviour; the mobile-web Playwright project and the Android emulator job
+  - Fixing the admin-assets SwiftShader stall (WP-0134, PR #112)
+requirements:
+- NFR-I18-01
+dependencies:
+- ref: Docker Desktop and Microsoft Edge on the operator's PC
+  status: MET
+risks:
+- 'RISK: Edge is not the Chromium CI uses; a failure seen only in Edge is checked again before it is called a product bug'
+- 'RISK: recreating the Keycloak container (new SMTP setting) re-imports the realm; dev users keep their passwords from .env but lose local session state'
+authority:
+  risk_class: R1
+  grant: 'Operator approval in the project thread on 2026-12-12 ("proceed") of the role-flow plan, step 1: make the local test setup match CI'
+  protected_surfaces_touched: []
+roles:
+  proposer: E2E triage agent (role-flow audit, 2026-12-12), accepted by the operator
+  implementer: Implementation Agent (this runtime)
+  reviewer: Operator, through the pull request
+  verifier: The local e2e step on the pushed revision; CI once GitHub Actions runs again
+  conflict_analysis: The implementer ran the step it wrote; the operator reviews the pull request, and CI re-runs the same suite once billing is fixed.
+budget:
+  timebox: one round
+  retry_limit: 2
+  circuit_breaker: If the same spec fails twice with the new setup for a reason outside this scope, record it as a finding for the next Work Package instead of changing tests
+acceptance_criteria:
+- '`local-windows.ps1 e2e` refuses to start while ports 8000 or 3000 are in use, and leaves the dev database untouched'
+- The desktop suite runs with two workers against a fresh proptech_e2e database seeded like CI
+- Keycloak's verification mail reaches the project mail catcher (auth and onboarding specs read it on 8026)
+- documents.spec.ts passes when run alone
+- Every remaining failure is listed with its cause in the pull request
+evidence_obligations:
+- Playwright totals from the local e2e step on the pushed revision
+- The list of remaining failures with causes
+rollback: git revert of the WP-0136 commit; drop database proptech_e2e
+completion_conditions:
+- The pull request is merged by the operator
+invalidation_conditions:
+- CI's web-e2e job changes its seed data, worker count or mail setup
+status: IN_PROGRESS
