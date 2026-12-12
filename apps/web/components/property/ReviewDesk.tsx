@@ -8,6 +8,7 @@ import { bff, errorKey, type ErrorKey } from "@/components/bff";
 import { DocumentsPanel, openDocument, when } from "@/components/DocumentsPanel";
 import { Field, inputClass, Notice } from "@/components/Field";
 import { LoadFailed } from "@/components/LoadFailed";
+import { CaseFile } from "@/components/property/CaseFile";
 import { money } from "@/components/property/money";
 import type { CaseDocument } from "@/components/orgTypes";
 
@@ -87,6 +88,7 @@ export function ReviewDesk({ evaluation, lang }: { evaluation: Evaluation; lang:
         <h2 id="desk-h" className="text-lg font-semibold">{m("reviewDesk")}</h2>
         <p className="text-sm text-[var(--pt-muted)]">{m("reviewDeskHint")}</p>
       </div>
+      <CaseFile snapshot={evaluation.snapshot} buildings={rc.buildings ?? []} lang={lang} />
       {message && <Notice kind={message.kind} testId="review-message">{m(message.key)}</Notice>}
 
       {rc.proposals.length > 0 && (

@@ -1,0 +1,57 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0137
+stage: 8
+objective: Let a valuation officer see the land, deed and buildings of the case they are pricing, instead of pricing from area and criteria alone.
+outcome: 'The valuer case page shows a case file: asset type and code, province/district/village, map position, deed number, deed and survey areas, plot, the state of each deed check and who asked (all from the frozen evaluation snapshot), plus the asset''s current buildings (GET /admin/valuations/{id}/review gains `buildings`). The asset code is no longer a link to the customer''s asset page, which answers 404 to staff.'
+problem: 'Role-flow audit of 2026-12-12 (plan https://claude.ai/artifact/QxE24G2mPaGPJ7PvMhqKPJ, valuer finding 1): the case page linked the asset code to /assets/{id}, which _require_asset refuses for a valuer; Evaluation.snapshot was returned but never rendered; buildings were not available to a valuer at all although a building value must be proposed for any asset with buildings. The case documents (deed image, photos) were already in scope through scoped_documents(EVALUATION).'
+scope:
+  in:
+  - apps/api/src/proptech_api/valuation/review.py (ReviewCase.buildings, read-only, active buildings of the case's asset)
+  - apps/api/tests/test_valuation_review_db.py (the valuer sees the building)
+  - contracts/openapi/openapi.json and packages/api-client/src/schema.d.ts (regenerated; additive field)
+  - apps/web/components/property/CaseFile.tsx (new), ReviewDesk.tsx, ValuationView.tsx
+  - apps/web/e2e/valuation-review.spec.ts (case file shown, no customer asset link)
+  - packages/i18n/src/index.ts (5 new keys, en and lo)
+  - docs/governance/work-packages/WP-0137.yaml
+  out:
+  - Site facts beyond the six criteria answers, and a map widget on the case page
+  - Any write access for valuers to assets, deeds or buildings
+  - The customer's own valuation page (its asset link stays)
+requirements:
+- FR-VAL-04
+- NFR-I18-01
+dependencies:
+- ref: 'WP-0136 (PR #114): local E2E step used to verify this change; this branch is stacked on it'
+  status: PENDING
+risks:
+- 'RISK: buildings are current, not frozen with the snapshot; a building added after the request shows on the case. Acceptable: the reviewer judges today''s building, and the figure it issues is a new immutable evaluation'
+- 'RISK: new Lao strings are pending native-speaker review (TCP-C3)'
+authority:
+  risk_class: R2
+  grant: 'Operator approval in the project thread on 2026-12-12 ("proceed") of the role-flow plan, step 2: the valuer sees the case''s land, deed and documents'
+  protected_surfaces_touched:
+  - contracts/openapi/openapi.json (one additive response field)
+roles:
+  proposer: Valuer-flow audit agent (2026-12-12), accepted by the operator
+  implementer: Implementation Agent (this runtime)
+  reviewer: Operator, through the pull request
+  verifier: Local database tests and the local e2e step; CI once GitHub Actions runs again
+  conflict_analysis: The implementer ran the tests it changed; read access stays inside review_case, which already requires the valuation_officer role, and the field is additive.
+budget:
+  timebox: one round
+  retry_limit: 2
+  circuit_breaker: If the valuer E2E fails twice for a reason outside this scope, stop and report
+acceptance_criteria:
+- GET /admin/valuations/{id}/review lists the asset's active buildings; a customer still gets 403
+- The valuer case page shows the deed number, areas, location names and deed checks from the snapshot, and the buildings
+- The valuer case page has no link to /assets/{id}
+- OpenAPI contract and module-boundary tests pass; typecheck passes for all packages
+evidence_obligations:
+- pytest totals for test_valuation_review_db, test_openapi_contract and test_module_boundaries
+- Playwright totals for valuation-review, valuation and staff-shell
+rollback: git revert of the WP-0137 commit (additive field and UI only; no migration)
+completion_conditions:
+- The pull request is merged by the operator
+invalidation_conditions:
+- The operator decides valuers must see only the frozen snapshot, with no current data
+status: IN_PROGRESS

@@ -40,7 +40,8 @@ export function ValuationView({ path, children }: { path: string; children?: (v:
     <main className="mx-auto flex max-w-4xl flex-col gap-4 px-4 py-6">
       <header>
         <p className="text-sm text-[var(--pt-muted)]">{m("valuationNo")} <span data-testid="valuation-no">{v.evaluation_no}</span> ·{" "}
-          <a className="underline" href={`/assets/${v.asset_id}`}>{v.asset_code}</a> · {when(v.created_at, lang)}
+          {/* Staff are not parties to the asset: its page would 404 for them; the case file shows it (WP-0137). */}
+          {path.startsWith("admin/") ? v.asset_code : <a className="underline" href={`/assets/${v.asset_id}`}>{v.asset_code}</a>} · {when(v.created_at, lang)}
           {v.superseded && <> · <strong>{m("superseded")}</strong></>}</p>
         <h1 className="text-2xl font-semibold">{m("valuationTitle")}</h1>
         <p className="text-sm" data-testid="valuation-type">{m(`type_${v.evaluation_type}` as MessageKey)}</p>
