@@ -21,6 +21,7 @@ export type Address = components["schemas"]["Address"];
 export type AddressIn = components["schemas"]["AddressIn"];
 export type Organization = components["schemas"]["Organization"];
 export type OrganizationIn = components["schemas"]["OrganizationIn"];
+export type OrganizationPatch = components["schemas"]["OrganizationPatch"];
 export type OrganizationSummary = components["schemas"]["OrganizationSummary"];
 export type Representative = components["schemas"]["Representative"];
 export type Invitation = components["schemas"]["Invitation"];
@@ -394,6 +395,11 @@ export function createCompanyApi(
     organizations: () => run(client.GET("/api/v1/organizations")),
     createOrganization: (body: OrganizationIn) => run(client.POST("/api/v1/organizations", { body })),
     organization: (id: string) => run(client.GET("/api/v1/organizations/{org_id}", org(id))),
+    // WP-0142: the web's edit and registered-address calls, for mobile.
+    updateOrganization: (id: string, body: OrganizationPatch) =>
+      run(client.PATCH("/api/v1/organizations/{org_id}", { ...org(id), body })),
+    saveOrganizationAddress: (id: string, body: AddressIn) =>
+      runVoid(client.PUT("/api/v1/organizations/{org_id}/registered-address", { ...org(id), body })),
     representatives: (id: string) => run(client.GET("/api/v1/organizations/{org_id}/representatives", org(id))),
     invitations: (id: string) => run(client.GET("/api/v1/organizations/{org_id}/invitations", org(id))),
     createInvitation: (id: string, role: "DIRECTOR" | "AUTHORIZED_SIGNATORY" | "DELEGATE", expires_in_hours: number) =>
@@ -434,6 +440,10 @@ export function createPropertyApi(
     // WP-0084: details, site facts and buildings, each naming the version it was read at (If-Match).
     updateAsset: (id: string, body: AssetUpdate, recordVersion: number) =>
       run(client.PATCH("/api/v1/assets/{asset_id}", {
+        params: { path: { asset_id: id }, header: { "If-Match": `"${recordVersion}"` } }, body })),
+    // WP-0128 place correction, used by mobile since WP-0142.
+    saveAssetLocation: (id: string, body: AddressIn, recordVersion: number) =>
+      run(client.PUT("/api/v1/assets/{asset_id}/location", {
         params: { path: { asset_id: id }, header: { "If-Match": `"${recordVersion}"` } }, body })),
     saveSiteFacts: (id: string, body: SiteFactsIn, recordVersion: number) =>
       run(client.PUT("/api/v1/assets/{asset_id}/site-facts", {

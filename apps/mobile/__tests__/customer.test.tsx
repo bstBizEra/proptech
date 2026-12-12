@@ -48,6 +48,7 @@ let state: {
   invites: Record<string, unknown>[];
   member: boolean;
   assets?: Record<string, unknown>[];
+  orgPatch?: Record<string, unknown>;
   address: Record<string, unknown> | null;
 };
 
@@ -99,7 +100,9 @@ beforeEach(() => {
       return json(201, { ...org(), my_mandate: { id: "m1", role: body.my_role, status: "CLAIMED" } });
     }
     if (!state.member && path.startsWith(`/organizations/${ORG}`)) return json(404, { detail: "not found" });
-    if (route === `GET /organizations/${ORG}`) return json(200, org());
+    if (route === `GET /organizations/${ORG}`) return json(200, { ...org(), ...state.orgPatch });
+    if (route === `PATCH /organizations/${ORG}`) { state.orgPatch = { ...state.orgPatch, ...body }; return json(200, { ...org(), ...state.orgPatch }); }
+    if (route === `PUT /organizations/${ORG}/registered-address`) return json(204, null);
     if (route === `GET /organizations/${ORG}/representatives`)
       return json(200, [{ mandate_id: "m1", name_lo: "ນາງ ນ້ອຍ", name_en: null, role: "OWNER", status: state.mandate, is_me: true }]);
     if (route === `GET /organizations/${ORG}/invitations`) return json(200, state.invites);
@@ -242,6 +245,22 @@ test("a self-declared company shows next steps and the properties it holds (WP-0
   expect(await screen.findByTestId("org-asset-PT-CO")).toBeOnTheScreen();
   expect(screen.queryByTestId("org-asset-PT-MINE")).toBeNull();           // held by me, not by the company
   expect(screen.getByTestId("add-company-asset")).toBeOnTheScreen();
+});
+
+test("a representative edits the company and sets its registered address, sending only what changed (WP-0142)", async () => {
+  await render(<OrganizationScreen id={ORG} />);
+  await fireEvent.press(await screen.findByTestId("org-edit"));
+  await fireEvent.changeText(screen.getByTestId("edit_tin"), "999888777666");
+  await fireEvent.press(screen.getByTestId("edit-save"));
+  await waitFor(() => expect(screen.getByTestId("org-tin")).toHaveTextContent("999888777666"));
+  expect(calls.find((c) => c.method === "PATCH")!.body).toEqual({ tax_id: "999888777666" });
+  expect(screen.getByTestId("org-message")).toHaveTextContent(t("lo", "saved"));
+
+  await fireEvent.changeText(screen.getByTestId("org-address-line"), "ຕຶກ 3");
+  await fireEvent.press(screen.getByTestId("org-address-set"));
+  await fireEvent.press(await screen.findByTestId("fake-confirm"));
+  await waitFor(() => expect(calls.find((c) => c.method === "PUT")!.body).toEqual({ province_id: "pv", district_id: "ds",
+    village_id: null, village_missing_reason: "NO_VILLAGE_DATA", address_line: "ຕຶກ 3", point: null, point_source: null }));
 });
 
 test("a non-member gets the same not-found screen as a missing company", async () => {

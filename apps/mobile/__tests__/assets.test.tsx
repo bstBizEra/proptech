@@ -94,6 +94,7 @@ beforeEach(() => {
     if (route === `GET /assets/${ASSET}/valuations`) return json(200, []);
     if (route === `GET /assets/${ASSET}`) return json(200, asset());
     if (route.startsWith("GET /assets/")) return json(404, { detail: "not found" });
+    if (route === `PUT /assets/${ASSET}/location`) return json(200, { ...asset(), village: unit("v9", "ບ້ານ ໃໝ່") });
     if (route === `PUT /assets/${ASSET}/title`) return json(200, { ...asset(), title: { ...title(), barcode: body.barcode } });
     if (route === "POST /assets") return state.taken
       ? json(409, { detail: { code: "TITLE_ALREADY_REGISTERED" } }) : json(201, { ...asset(), id: "new-1" });
@@ -222,6 +223,24 @@ test("the portfolio lists archived assets on request, labelled Archived", async 
   await waitFor(() => expect(screen.getByTestId("asset-PT-000001")).toHaveTextContent(part(lo("archivedLabel"))));
   expect(screen.getByTestId("toggle-archived")).toHaveTextContent(part(lo("showCurrentAssets")));
   void item;
+});
+
+test("a party corrects the place with the record version; a reviewed place is locked (WP-0142)", async () => {
+  await render(<AssetScreen id={ASSET} />);
+  await fireEvent.press(await screen.findByTestId("edit-location"));
+  await fireEvent.press(await screen.findByTestId("fake-confirm"));
+  expect(await screen.findByTestId("asset-message")).toBeOnTheScreen();
+  const put = calls.find((c) => c.method === "PUT" && c.path === `/assets/${ASSET}/location`)!;
+  expect(put.body).toEqual({ province_id: "pv", district_id: "ds", village_id: null, village_missing_reason: "NO_VILLAGE_DATA",
+    point: null, point_source: null });
+  expect(put.ifMatch).toBe('"3"');
+  expect(screen.getByText(/ບ້ານ ໃໝ່/)).toBeOnTheScreen();
+
+  state.verified = ["LOCATION"];
+  await screen.unmount();
+  await render(<AssetScreen id={ASSET} />);
+  await screen.findByTestId("asset-name");
+  expect(screen.queryByTestId("edit-location")).toBeNull();
 });
 
 test("an asset that is not mine looks the same as a missing one", async () => {

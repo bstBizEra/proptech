@@ -1,10 +1,11 @@
-import { DEED_DOMAINS, deedReady, emptyDeed, errorKeyOf, fromTitle, toPayload, type AssetDetail, type DeedDraft, formatDate } from "@proptech/api-client";
+import { DEED_DOMAINS, deedReady, type ConfirmedLocation, emptyDeed, errorKeyOf, fromTitle, toPayload, type AssetDetail, type DeedDraft, formatDate } from "@proptech/api-client";
 import { displayName, type MessageKey } from "@proptech/i18n";
 import { useCallback, useEffect, useState } from "react";
-import { ScrollView, View } from "react-native";
+import { Pressable, ScrollView, View } from "react-native";
 import { Text } from "../BrandText";
 import { SafeAreaView } from "react-native-safe-area-context";
 
+import { LocationPickerScreen } from "../LocationPickerScreen";
 import { DeedFields } from "./DeedFields";
 import { AssetDetailsPanel } from "./AssetDetailsPanel";
 import { AssetLifecycle } from "./AssetLifecycle";
@@ -22,6 +23,7 @@ export function AssetScreen({ id, deedUploadFailed = false }: { id: string; deed
   const [notFound, setNotFound] = useState(false);
   const [failed, setFailed] = useState(false);
   const [editing, setEditing] = useState(false);
+  const [picking, setPicking] = useState(false);   // WP-0142: correcting the place
   const [draft, setDraft] = useState<DeedDraft>(emptyDeed);
   const [message, setMessage] = useState<{ kind: "error" | "ok"; key: MessageKey } | null>(null);
 
@@ -51,6 +53,24 @@ export function AssetScreen({ id, deedUploadFailed = false }: { id: string; deed
     && ["CLAIMED", "VERIFIED"].includes(r.status));
   const locked = archived || (!!ti && Object.values(ti.verification).includes("VERIFIED"));   // reviewed deeds are corrected by a reviewer
   const saved = (a: AssetDetail) => { setAsset(a); setMessage({ kind: "ok", key: "saved" }); };
+  if (picking) {
+    // WP-0142: the web's place correction (WP-0128); the API audits it and re-checks the deed's parcel.
+    const save = async (loc: ConfirmedLocation) => {
+      setPicking(false);
+      try {
+        saved(await api.saveAssetLocation(asset.id, { province_id: loc.province_id, district_id: loc.district_id,
+          village_id: loc.village_id, village_missing_reason: loc.village_missing_reason, point: loc.point,
+          point_source: loc.point_source }, asset.record_version));
+      } catch (e) { setMessage({ kind: "error", key: errorKeyOf(e) }); }
+    };
+    return (
+      <LocationPickerScreen initialLang={lang} title={m("editLocation")} resolveMapsLink={(url) => api.mapsLink(url)}
+        headerRight={<Pressable testID="location-cancel" accessibilityRole="button" onPress={() => setPicking(false)}>
+          <Text style={styles.link}>{m("back")}</Text></Pressable>}
+        onConfirm={(l) => void save(l)} />
+    );
+  }
+  const placeVerified = ["LOCATION", "TITLE_IDENTITY"].some((d) => ti?.verification[d] === "VERIFIED");   // then a reviewer's
   const lifecycle = <AssetLifecycle asset={asset} canChange={owner} onReload={() => void load()} onChanged={saved} />;
   const row = (label: MessageKey, value: unknown, testID?: string) => (
     <View style={{ flexDirection: "row", gap: 8 }}>
@@ -71,6 +91,11 @@ export function AssetScreen({ id, deedUploadFailed = false }: { id: string; deed
           <Text style={styles.small}>
             {asset.village ? `${displayName(asset.village, lang).text}, ` : ""}{displayName(asset.district, lang).text}, {displayName(asset.province, lang).text}
           </Text>
+          {!archived && !placeVerified && (
+            <Pressable testID="edit-location" accessibilityRole="button" onPress={() => setPicking(true)}>
+              <Text style={styles.link}>{m("editLocation")}</Text>
+            </Pressable>
+          )}
           <Text style={[styles.small, { marginTop: 4 }]}>{m("registryDisclaimer")}</Text>
         </View>
         {message && <Notice kind={message.kind} testID="asset-message">{m(message.key)}</Notice>}
