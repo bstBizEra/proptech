@@ -5,6 +5,7 @@ import { displayName, t, type MessageKey } from "@proptech/i18n";
 import { useEffect, useRef, useState } from "react";
 
 import { bff, errorKey, type ErrorKey } from "@/components/bff";
+import { SignInRequired } from "@/components/SignInRequired";
 import { Notice } from "@/components/Field";
 import { LoadFailed } from "@/components/LoadFailed";
 import { useLang } from "@/components/useLang";
@@ -29,7 +30,7 @@ export default function AssetsPage() {
   useEffect(() => {
     void load();
   }, [showArchived]);
-  if (signedOut) return <main className="mx-auto max-w-3xl px-4 py-6"><Notice kind="error">{m("signInRequired")}</Notice></main>;
+  if (signedOut) return <SignInRequired lang={lang} />;
 
   return (
     <main className="mx-auto flex max-w-4xl flex-col gap-4 px-4 py-6">

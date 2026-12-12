@@ -4,6 +4,7 @@ import { t, type MessageKey } from "@proptech/i18n";
 import { useEffect, useState } from "react";
 
 import { DateInput } from "@/components/DateInput";
+import { SignInRequired } from "@/components/SignInRequired";
 import { bff, errorKey, type ErrorKey } from "@/components/bff";
 import { Field, inputClass, Notice } from "@/components/Field";
 import { LoadFailed } from "@/components/LoadFailed";
@@ -40,7 +41,7 @@ export default function OrganizationsPage() {
   };
   const set = (k: keyof typeof EMPTY) => (e: { target: { value: string } }) => setForm({ ...form, [k]: e.target.value });
 
-  if (signedOut) return <main className="mx-auto max-w-3xl px-4 py-6"><Notice kind="error">{m("signInRequired")}</Notice></main>;
+  if (signedOut) return <SignInRequired lang={lang} />;
 
   return (
     <main className="mx-auto grid max-w-5xl gap-6 px-4 py-6 md:grid-cols-[1fr_380px]">

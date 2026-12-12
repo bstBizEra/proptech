@@ -53,6 +53,14 @@ test("the language switch shows the current language and sets the page language 
   await expect(page.getByRole("banner").getByRole("button", { name: "Menu" }).or(page.getByRole("banner").getByRole("link", { name: "Sign in" })).first()).toBeVisible();
 });
 
+test("a signed-out visitor on a private page gets a way to sign in and come back (WP-0140)", async ({ page }) => {
+  for (const path of ["/assets", "/organizations", "/profile"]) {
+    await page.goto(path);
+    const link = page.getByTestId("sign-in-required").getByRole("link");
+    await expect(link).toHaveAttribute("href", `/auth/login?returnTo=${encodeURIComponent(path)}&lang=lo`);
+  }
+});
+
 test("projects are labelled examples", async ({ page }) => {
   await page.goto("/projects");
   await expect(page.getByRole("note")).toContainText("ຕົວຢ່າງ");

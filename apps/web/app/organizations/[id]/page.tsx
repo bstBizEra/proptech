@@ -57,7 +57,7 @@ export default function OrganizationPage() {
     if (ok) await load();
   }, [load]);
 
-  if (notFound) return <main className="mx-auto max-w-3xl px-4 py-6"><Notice kind="error" testId="org-not-found">404</Notice></main>;
+  if (notFound) return <main className="mx-auto max-w-3xl px-4 py-6"><Notice kind="error" testId="org-not-found">{m("notFoundHere")} <a className="font-semibold underline" href="/organizations">{m("backToList")}</a></Notice></main>;
   if (!org) return <main className="mx-auto max-w-3xl px-4 py-6">
     {failed ? <LoadFailed lang={lang} error={failed} onRetry={() => void load()} testId="org-load-error" /> : m("loading")}</main>;
   const locked = org.verification_level !== "BASIC"; // mirrors the API lock on registration details
