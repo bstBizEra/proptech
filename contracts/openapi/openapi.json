@@ -5503,6 +5503,14 @@
             "title": "Asset Type",
             "type": "string"
           },
+          "buildings": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/Building"
+            },
+            "title": "Buildings",
+            "type": "array"
+          },
           "criteria": {
             "additionalProperties": {
               "items": {

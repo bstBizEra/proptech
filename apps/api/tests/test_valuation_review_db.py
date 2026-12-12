@@ -117,7 +117,10 @@ def test_buildings_are_valued_with_a_reviewer_building_value(noy, admin, analyst
     onboarded(noy)
     asset = register(noy, conn, title=deed(), asset_type="LAND_AND_BUILDING").json()
     verify_asset(noy, admin, conn, asset)
+    assert noy.post(f"/api/v1/assets/{asset['id']}/buildings", json={"building_type": "HOUSE", "floor_count": 2}).status_code == 201
     review = case(noy, asset)
+    seen = valuer.get(f"/api/v1/admin/valuations/{review['id']}/review").json()["buildings"]   # WP-0137: the valuer sees them
+    assert [(b["building_type"], b["floor_count"]) for b in seen] == [("HOUSE", 2)]
     doc = worksheet(valuer, review["id"])
     r = propose(valuer, review["id"], evidence_document_ids=[doc])                     # building value 0 on a house
     assert r.status_code == 422 and r.json()["detail"]["code"] == "BUILDING_VALUE_MISMATCH"

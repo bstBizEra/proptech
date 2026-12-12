@@ -3339,6 +3339,11 @@ export interface components {
         ReviewCase: {
             /** Asset Type */
             asset_type: string;
+            /**
+             * Buildings
+             * @default []
+             */
+            buildings: components["schemas"]["Building"][];
             /** Criteria */
             criteria: {
                 [key: string]: string[];
