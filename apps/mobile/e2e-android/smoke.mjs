@@ -103,14 +103,15 @@ try {
     for (let swipe = 0; ; swipe++) {
       const s = await screen();
       if (await dismissSystemDialog(s.nodes, "#confirmed")) continue;
-      const box = s.nodes.find((n) => n.id === "confirmed");
+      // WP-0142: the record shows names and "lat, lon · source" (#confirmed-point) instead of JSON.
+      const box = s.nodes.find((n) => n.id === "confirmed-point");
       text = box ? textWithin(s.nodes, box) : "";
-      if (text.includes("point_source")) break;
-      if (swipe === 4) throw Object.assign(new Error(`confirmation record not visible after 4 swipes: ${text || "(no #confirmed)"}`), { xml: s.xml });
+      if (text) break;
+      if (swipe === 4) throw Object.assign(new Error(`confirmation record not visible after 4 swipes: ${text || "(no #confirmed-point)"}`), { xml: s.xml });
       await adb("shell", "input", "swipe", "540", "1800", "540", "900", "400");
       await new Promise((r) => setTimeout(r, 1500));                 // let the scroll settle on a slow device
     }
-    if (!text.includes('"point_source":"GPS"')) throw new Error(`confirmed without the GPS point: ${text}`);
+    if (!/ຈາກຕຳແໜ່ງໂທລະສັບຂອງທ່ານ|from your phone's location/.test(text)) throw new Error(`confirmed without the GPS point: ${text}`);   // ptsrc_GPS, lo or en
   });
 
   await step("account screen, signed out, offers sign-in", async () => {
