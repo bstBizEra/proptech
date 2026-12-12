@@ -1,0 +1,50 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0141
+stage: 8
+objective: Show a company representative what the company holds and what to do next.
+outcome: 'The company page lists the company''s properties (the caller''s assets on which the company holds a relationship), says when there are none, and links to Add property. While the company is self-declared (BASIC) it shows three next steps: upload the registration certificate, add the company''s properties, invite colleagues.'
+problem: 'Company-flow audit of 2026-12-12 (plan https://claude.ai/artifact/QxE24G2mPaGPJ7PvMhqKPJ): after registering a company the page gave no guidance, and nothing showed which properties the company holds. Two findings were left: a rejected representative already no longer sees the company (the list shows only CLAIMED and VERIFIED mandates), and a level-change notice would need the hidden admin review (WP-0125).'
+scope:
+  in:
+  - apps/web/app/organizations/[id]/page.tsx
+  - apps/web/e2e/organizations.spec.ts
+  - packages/i18n/src/index.ts (7 new keys, en and lo); docs/l10n/lao-review (rebuilt)
+  - docs/governance/work-packages/WP-0141.yaml
+  out:
+  - A new API endpoint for company assets (the caller's asset list already carries the holder)
+  - Pre-selecting the company on Add property
+  - Mobile (step 7 of the plan)
+requirements:
+- NFR-I18-01
+dependencies:
+- ref: 'WP-0140 (PR #118): this branch is stacked on it'
+  status: PENDING
+risks:
+- 'RISK: the list shows at most what GET /assets returns to the caller; a company with very many properties would need its own paged endpoint'
+- 'RISK: new Lao strings are pending native-speaker review (TCP-C3)'
+authority:
+  risk_class: R1
+  grant: 'Operator approval in the project thread on 2026-12-12 ("proceed") of the role-flow plan, step 6: company fixes'
+  protected_surfaces_touched: []
+roles:
+  proposer: Company-flow audit agent (2026-12-12), accepted by the operator
+  implementer: Implementation Agent (this runtime)
+  reviewer: Operator, through the pull request
+  verifier: Local e2e step (full desktop suite); CI once GitHub Actions runs again
+  conflict_analysis: Web-only; reads an existing endpoint the caller may already call.
+budget:
+  timebox: one round
+  retry_limit: 2
+  circuit_breaker: If the full E2E suite fails twice for a reason outside this scope, stop and report
+acceptance_criteria:
+- A new company shows next steps and "no property yet" with an Add property link
+- A property registered for the company appears on the company page
+evidence_obligations:
+- Playwright totals for the full desktop suite
+- pnpm -r typecheck
+rollback: git revert of the WP-0141 commit (web and texts only)
+completion_conditions:
+- The pull request is merged by the operator
+invalidation_conditions:
+- The operator moves company assets to their own screen
+status: IN_PROGRESS
