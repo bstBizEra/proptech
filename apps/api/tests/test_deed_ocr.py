@@ -51,6 +51,40 @@ def test_a_tesseract_read_deed_becomes_suggestions() -> None:
     assert r.people == ["ທ້າວ ສົມໃຈ ພົມມະຈັນ", "ນາງ ບົວໄລ ພົມມະຈັນ"]
 
 
+# WP-0147: the older Vientiane layout as Tesseract --psm 6 reads it (invented values), with its mistakes:
+# "+" and "ະ" for ":", a garbled registration-book label, an unreadable area next to the scale whose
+# "1/" was lost, noise after the holder's name, and the issue date stamped in English.
+OLDER_LAYOUT_TEXT = """ສາທາລະນະລັດ ປະຊາທິປະໄຕ ປະຊາຊົນລາວ
+ກະຊວງຊັບພະຍາກອນທໍາມະຊາດ ແລະ ສິ່ງແວດລ້ອມ ທີ່ຕັ້ງຕອນດິນ + 01. 004. 0012. g
+ສິ່ງແວດລ້ອມນະຄອນຫລວງວຽງຈັນ ia ເມືອງ : ສີສັດຕະນາກ
+ເລກທີ 777 ບ້ານ : ໂພນສີນວນ
+ອອກຄັ້ງທີ : 1 ໜ່ວຍ : 12
+ອອກໃຫ້ແກ່ : ນາງ ສົມສີ ທົດສອບ າກຍ ກ ກາປ
+ປື້ມທະບຽນທີຕິນເຫຼ້ມທຶ : 5 ໃບທີ ະ 17 ແຜນທີ່ຕາດິນເລກທີ : B-100-200
+ຕອນດິນເລກທີ : 210 ເນື້ອທີ່ດິນ ະ ອຫຼ ຕາແມັດ, ມາດຕາສ່ວນ : 500.
+ອອກທີ່ :ນະຄອນຫຼວງວຽງຈັນ ວັນທີ,ເດືອນປີ : 12 MAR 2021
+"""
+
+
+def test_the_older_vientiane_layout_becomes_suggestions() -> None:
+    r = extract(OLDER_LAYOUT_TEXT)
+    got = {k: (s.value, s.confidence) for k, s in r.fields.items()}
+    assert got["ltd_number"] == ("000777010040012", "LOW")      # number + location code, joined by us
+    assert got["plot_no"] == ("210", "HIGH")
+    assert got["registration_book_no"] == ("5", "HIGH")
+    assert got["sheet_no"] == ("17", "HIGH")
+    assert got["land_map_no"] == ("B-100-200", "HIGH")
+    assert got["map_scale_denominator"] == ("500", "HIGH")
+    assert got["issue_date"] == ("2021-03-12", "HIGH")
+    assert got["issue_place_lo"] == ("ນະຄອນຫຼວງວຽງຈັນ", "HIGH")
+    assert "deed_area_sqm" not in got                             # the scale's 500 is not taken as the area
+    assert r.people == ["ນາງ ສົມສີ ທົດສອບ"]                    # trailing OCR noise words dropped
+
+
+def test_stamp_noise_after_the_place_label_is_not_offered_as_a_place() -> None:
+    assert "issue_place_lo" not in extract("ອອກທີ່ :ນະ ຈ +. 88 DEC 1").fields
+
+
 def test_lao_digits_and_a_lone_number_are_low_confidence_guesses() -> None:
     r = extract("ໃບຢັ້ງຢືນ\n໐໑໐໑ ໒໓໔໕ ໖໗໘໙ ໐໑໒\nໃຫ້ໄວ້ ໑໕/໐໘/໒໐໑໙")
     assert (r.fields["ltd_number"].value, r.fields["ltd_number"].confidence) == ("010123456789012", "LOW")

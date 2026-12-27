@@ -20,21 +20,29 @@ LAO_DIGITS = str.maketrans("໐໑໒໓໔໕໖໗໘໙", "0123456789")
 DATE = re.compile(r"(?<!\d)(\d{1,2})\s*[/.\-]\s*(\d{1,2})\s*[/.\-]\s*(\d{4})(?!\d)")
 NUMBER = r"(\d[\d,.\s]*\d|\d)"
 AREA_UNITS = r"(?:ມ\s*²|ມ\s*2|ມ2|m\s*²|m\s*2|ຕາແມັດ|ຕາລາງແມັດ|sq\.?\s*m)"
+MONTHS = {m: i for i, m in enumerate(("JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV",
+                                     "DEC"), 1)}
+NAMED_DATE = re.compile(r"(?<!\d)(\d{1,2})\s+(" + "|".join(MONTHS) + r")[A-Z]*\.?\s+(\d{4})(?!\d)", re.I)
+# OCR reads the printed ":" after a label as "ະ" or "+"; neither can start a value.
+LABEL_SEP = " :.-ະ+"
 HONORIFIC = re.compile(r"(?:^|\s)(ທ້າວ|ນາງ|ທ່ານ)\s*([^\d\n:/,()]{2,60})")
 
 # Printed labels (Lao) per field; the value follows the label on the same line.
 LABELS: dict[str, tuple[str, ...]] = {
     "ltd_number": ("ເລກທີໃບຕາດິນ", "ໃບຕາດິນເລກທີ", "ໃບຕາດິນ ເລກທີ"),
     "issue_number": ("ເລກທີອອກ",),
-    "issue_date": ("ວັນທີອອກ", "ອອກໃຫ້ວັນທີ", "ລົງວັນທີ", "ອອກວັນທີ"),
+    "issue_date": ("ວັນທີອອກ", "ອອກໃຫ້ວັນທີ", "ລົງວັນທີ", "ອອກວັນທີ", "ວັນທີ,ເດືອນປີ", "ວັນທີ, ເດືອນປີ"),
     "issue_place_lo": ("ອອກທີ່", "ອອກໃຫ້ທີ່"),
     "acquired_on": ("ວັນທີໄດ້ມາ", "ໄດ້ມາວັນທີ"),
     "term_end": ("ໝົດອາຍຸ", "ສິດໝົດອາຍຸ"),
     "certification_date": ("ວັນທີຢັ້ງຢືນ", "ຢັ້ງຢືນວັນທີ"),
     "plot_no": ("ເລກຕອນດິນ", "ຕອນດິນເລກທີ", "ຕອນເລກທີ"),
-    "sheet_no": ("ເລກແຜ່ນ", "ແຜ່ນເລກທີ", "ແຜ່ນທີ"),
-    "land_map_no": ("ແຜນທີ່ເລກທີ", "ເລກແຜນທີ່"),
-    "registration_book_no": ("ປຶ້ມທະບຽນ", "ສະໝຸດທະບຽນ", "ປຶ້ມເລກທີ"),
+    "sheet_no": ("ເລກແຜ່ນ", "ແຜ່ນເລກທີ", "ແຜ່ນທີ", "ໃບທີ"),
+    "land_map_no": ("ແຜນທີ່ເລກທີ", "ເລກແຜນທີ່", "ແຜນທີ່ຕາດິນເລກທີ"),
+    "registration_book_no": ("ປຶ້ມທະບຽນ", "ປື້ມທະບຽນ", "ສະໝຸດທະບຽນ", "ປຶ້ມເລກທີ"),
+    "map_scale": ("ມາດຕາສ່ວນ",),
+    # WP-0147: the older Vientiane deed prints the location code and the title number apart.
+    "location_code": ("ທີ່ຕັ້ງຕອນດິນ",),
     "deed_area_sqm": ("ເນື້ອທີ່ຕາມໃບຕາດິນ", "ເນື້ອທີ່ທັງໝົດ", "ເນື້ອທີ່"),
     "survey_area_sqm": ("ເນື້ອທີ່ສຳຫຼວດ", "ສຳຫຼວດຕົວຈິງ"),
 }
@@ -58,7 +66,9 @@ class DeedSuggestions:
 
 
 def normalise(text: str) -> str:
-    return "\n".join(re.sub(r"[ \t]+", " ", line).strip() for line in text.translate(LAO_DIGITS).splitlines())
+    """Collapse spaces, Lao digits to ASCII, and a stamped "09 DEC 2022" to "09/12/2022"."""
+    text = NAMED_DATE.sub(lambda m: f"{m.group(1)}/{MONTHS[m.group(2).upper()[:3]]:02d}/{m.group(3)}", text.translate(LAO_DIGITS))
+    return "\n".join(re.sub(r"[ \t]+", " ", line).strip() for line in text.splitlines())
 
 
 def _iso(day: str, month: str, year: str) -> str | None:
@@ -101,7 +111,7 @@ def _after_label(lines: list[str], labels: tuple[str, ...]) -> list[str]:
             if at >= 0:
                 end = at + len(flabel)
                 start = index[end] if end < len(index) else len(line)
-                rest = line[start:].lstrip(" :.-")
+                rest = line[start:].lstrip(LABEL_SEP)
                 if not rest and i + 1 < len(lines):
                     rest = lines[i + 1]
                 out.append(rest)
@@ -117,6 +127,7 @@ def _ltd(text: str) -> str | None:
 
 
 def _area(text: str) -> str | None:
+    text = text.split("ມາດຕາ")[0]  # the scale printed on the same line is not an area
     m = re.search(NUMBER + r"\s*" + AREA_UNITS, text) or re.search(NUMBER, text)
     if not m:
         return None
@@ -128,6 +139,21 @@ def _area(text: str) -> str | None:
     except ValueError:
         return None
     return f"{value:g}" if value > 0 else None
+
+
+# A Lao word cannot start with a following vowel or tone mark (ະ ັ າ ຳ ິ ... ່ ້); OCR noise often does.
+_DEPENDENT = re.compile(r"[\u0eb0-\u0ebc\u0ec8-\u0ecd]")
+
+
+def _noise(word: str) -> bool:
+    return len(word) == 1 or bool(_DEPENDENT.match(word))
+
+
+def _drop_noise(name: str) -> str:
+    """Cut a printed name at the first OCR noise word ("ນາງ ສົມສີ ທົດສອບ າກຍ ກ" → "ນາງ ສົມສີ ທົດສອບ")."""
+    words = name.split()
+    cut = next((i for i, w in enumerate(words) if i > 0 and _noise(w)), len(words))
+    return " ".join(words[:cut])
 
 
 def extract(text: str) -> DeedSuggestions:
@@ -143,6 +169,15 @@ def extract(text: str) -> DeedSuggestions:
     else:
         if v := _ltd(t):
             out.fields["ltd_number"] = Suggestion(v, "LOW")
+
+    # Older layout: "ທີ່ຕັ້ງຕອນດິນ: 01.003.0008" and, on its own line, "ເລກທີ: 539". Joining them into the
+    # 15 digits is our reading of the format, not printed on the deed, so it is LOW.
+    if "ltd_number" not in out.fields:
+        code = next((m for rest in _after_label(lines, LABELS["location_code"])
+                     if (m := re.match(r"(\d{2})\D{1,3}(\d{3})\D{1,3}(\d{4})(?!\d)", rest))), None)
+        record = next((m for line in lines if (m := re.match(r"ເລກທີ\s*[:ະ+]?\s*(\d{1,6})(?!\d)", line))), None)
+        if code and record:
+            out.fields["ltd_number"] = Suggestion(record.group(1).zfill(6) + "".join(code.groups()), "LOW")
 
     # Dates by label; a single unlabeled date is offered as the issue date (LOW).
     for key in DATE_FIELDS:
@@ -181,20 +216,25 @@ def extract(text: str) -> DeedSuggestions:
     # Registry numbers: the first token after the label.
     for key in CODE_FIELDS:
         for rest in _after_label(lines, LABELS[key]):
-            m = re.match(r"([0-9A-Za-z][0-9A-Za-z/\-.ກ-ໟ]{0,30})", rest)
+            # The book's longer label ("ປື້ມທະບຽນທີ່ດິນເຫຼັ້ມທີ : 11") leaves Lao words before the separator;
+            # only there, since "ແຜ່ນທີ" without tone marks also matches the start of "ແຜນທີ່ຕາດິນເລກທີ".
+            skip = r"(?:[ກ-ໟ ]{1,24}[:ະ+]\s*)?" if key == "registration_book_no" else ""
+            m = re.match(skip + r"([0-9A-Za-z][0-9A-Za-z/\-.ກ-ໟ]{0,30})", rest)
             if m:
                 out.fields[key] = Suggestion(m.group(1).rstrip(".-/"), "HIGH")
                 break
 
-    # Map scale "1:2000" / "1 : 2 000".
-    m = re.search(r"1\s*:\s*(\d[\d\s,]{1,8}\d)", t)
+    # Map scale "1:2000" / "1 : 2 000" / "1/500", or the number after "ມາດຕາສ່ວນ" when OCR lost the "1/".
+    m = re.search(r"(?<!\d)1\s*[:/]\s*(\d[\d\s,]{1,8}\d)", t) or next(
+        (m for rest in _after_label(lines, LABELS["map_scale"]) if (m := re.match(r"(\d[\d,]{1,8}\d)", rest))), None)
     if m:
         out.fields["map_scale_denominator"] = Suggestion(re.sub(r"\D", "", m.group(1)), "HIGH")
 
     # Place of issue: the words after the label, up to a date or the line end.
     for rest in _after_label(lines, LABELS["issue_place_lo"]):
         place = re.split(r"ວັນທີ|ວັນທີ່|ລົງວັນ", DATE.split(rest)[0])[0].strip(" ,.:-")
-        if 2 <= len(place) <= 80 and not place[0].isdigit():
+        # A place name is Lao words only; stamp and signature noise ("ນະ ຈ +. 88") is not offered.
+        if 2 <= len(place) <= 80 and re.fullmatch(r"[ກ-ໟ ]+", place) and not _noise(place):
             out.fields["issue_place_lo"] = Suggestion(place, "HIGH")
             break
 
@@ -203,6 +243,7 @@ def extract(text: str) -> DeedSuggestions:
     for m in HONORIFIC.finditer(t):
         name = f"{m.group(1)} {m.group(2).strip(' .,:')}".strip()
         name = re.split(r"\s{2,}|ເກີດ|ອາຍຸ|ສັນຊາດ|ຢູ່ບ້ານ|ບ້ານ", name)[0].strip()
+        name = _drop_noise(name)
         if len(name.split()) >= 2 and name not in seen:
             seen.add(name)
             out.people.append(name)

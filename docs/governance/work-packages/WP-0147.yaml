@@ -1,0 +1,50 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0147
+stage: 8
+objective: Teach the deed OCR import the older Vientiane deed layout, so a phone photo of a real deed fills the form.
+outcome: 'A photo of the older layout (location code plus record number, named-month date, Lao labels with stamp noise) yields title number, book, sheet, map, plot, scale and holder suggestions instead of nothing.'
+problem: 'On 2026-12-27 the operator sent a real deed photo; the OCR service read no fields from it, because Tesseract page mode 3 missed the values and the extractor only knew the newer 15-digit layout and its labels.'
+scope:
+  in:
+  - infrastructure/ocr/server.py (run page modes 6 and 3 and join the text)
+  - apps/api/src/proptech_api/ocr/deed.py (older-layout labels, title number from location code and record number, named months, scale, noise filtering)
+  - apps/api/tests/test_deed_ocr.py (synthetic older-layout fixture with invented values)
+  - docs/governance/work-packages/WP-0147.yaml
+  out:
+  - The real deed photo or any of its holder's personal data; tests use invented values only
+  - Storing the printed deed parts as separate fields and a title number format version (separate design, awaiting the operator)
+  - A district-code check; district codes are not loaded yet
+requirements:
+- FR-TTL-01
+dependencies:
+- ref: 'WP-0051 (deed OCR suggestions)'
+  status: MET
+risks:
+- 'RISK: the older-layout title number is built from OCR digits and offered as LOW confidence; a misread digit (539 read as 599 on the real photo) must be caught by the person checking the form'
+- 'RISK: running two page modes doubles OCR time per page'
+authority:
+  risk_class: R1
+  grant: 'Operator asked in the project thread on 2026-12-27 for OCR import training with the attached deed photo'
+  protected_surfaces_touched: []
+roles:
+  proposer: Implementation Agent (this runtime)
+  implementer: Implementation Agent (this runtime)
+  reviewer: Operator, through the pull request
+  verifier: API pytest for the deed OCR tests, and a local run against the real photo
+  conflict_analysis: Changes OCR suggestion output only; no schema, migration or API contract change.
+budget:
+  timebox: one round
+  retry_limit: 2
+  circuit_breaker: If a second real deed of this layout reads worse than before, stop and report
+acceptance_criteria:
+- The synthetic older-layout text yields title number 000777010040012 at LOW confidence, book, sheet, map, plot, scale and date
+- Stamp noise after the place label is not offered as a place
+- The real photo yields at least 7 fields locally (it read 0 before)
+evidence_obligations:
+- test_deed_ocr pytest totals; field count from the real photo run (values not recorded)
+rollback: git revert of the WP-0147 commit, and rebuild the OCR container
+completion_conditions:
+- The pull request is merged by the operator
+invalidation_conditions:
+- The deed location code turns out not to be province, district and village
+status: IN_PROGRESS
