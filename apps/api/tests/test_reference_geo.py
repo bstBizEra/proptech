@@ -211,6 +211,7 @@ def test_cascading_province_to_district_to_village(client, conn) -> None:
     xaysetha = next(d for d in districts if d["name_en"] == "Xaysetha")
     villages = client.get(f"/api/v1/reference/districts/{xaysetha['id']}/villages").json()
     assert [v["name_en"] for v in villages] == ["Test Village One"]
+    assert (villages[0]["lat"], villages[0]["lon"]) == pytest.approx((17.9757, 102.6331))  # WP-0146: map focus
     assert client.get(f"/api/v1/reference/districts/{xaysetha['id']}/villages",
                       params={"q": "ທົດສອບ"}).json()[0]["code"] == "0001"
 

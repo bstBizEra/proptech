@@ -36,6 +36,16 @@ def ltd_parts(canonical: str) -> dict[str, str]:
     return {"record": canonical[:6], "province": canonical[6:8], "district": canonical[8:11], "village": canonical[11:]}
 
 
+def _village_digits(code: str) -> str:
+    """The deed's 4 village digits for a reference village code.
+
+    NGD codes (WP-0146) are 6 digits, district then village ("104036"); only the village part is
+    compared ("0036"). shortcut: assumes the deed's 4 digits are NGD's village number, not yet
+    confirmed on a real deed; revisit when one is checked."""
+    code = code.strip()
+    return code[-3:].zfill(4) if len(code) >= 6 else code.zfill(4)[-4:]
+
+
 def consistency_warnings(canonical: str, province_code: str | None, district_code: str | None,
                          village_code: str | None) -> list[str]:
     """Compare the number's segments with the chosen location's reference codes, where both exist."""
@@ -44,7 +54,7 @@ def consistency_warnings(canonical: str, province_code: str | None, district_cod
         out.append("LTD_PROVINCE_MISMATCH")
     if district_code and parts["district"] != district_code.strip().zfill(3)[-3:]:
         out.append("LTD_DISTRICT_MISMATCH")
-    if village_code and parts["village"] != village_code.strip().zfill(4)[-4:]:
+    if village_code and parts["village"] != _village_digits(village_code):
         out.append("LTD_VILLAGE_MISMATCH")
     return out
 

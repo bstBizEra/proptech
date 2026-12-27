@@ -29,7 +29,10 @@ export async function GET(request: NextRequest) {
     ui_locales: `${lang} en`,
     ...(verify ? { kc_action: "VERIFY_EMAIL" } : {}),
   });
-  (await cookies()).set(TX_COOKIE, await seal({ verifier, state, nonce, returnTo }, cfg.sessionKey, 600), {
+  // WP-0146: a language the link asked for is applied to the app after sign-in, not only to the sign-in page.
+  const asked = request.nextUrl.searchParams.get("lang");
+  const txLang = asked === "en" || asked === "lo" ? asked : undefined;
+  (await cookies()).set(TX_COOKIE, await seal({ verifier, state, nonce, returnTo, lang: txLang }, cfg.sessionKey, 600), {
     httpOnly: true, sameSite: "lax", secure: cfg.appBaseUrl.startsWith("https://"), path: "/auth", maxAge: 600,
   });
   return NextResponse.redirect(url);

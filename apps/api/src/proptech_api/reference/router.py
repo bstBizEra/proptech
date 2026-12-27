@@ -51,6 +51,9 @@ class AdminUnit(BaseModel):
 class Village(AdminUnit):
     subdistrict_id: uuid.UUID | None
     has_boundary: bool
+    # WP-0146: the village's reference point, so a picker can move the map there; never the asset's own point.
+    lat: float | None = None
+    lon: float | None = None
 
 
 class Subdistrict(AdminUnit):
@@ -144,7 +147,8 @@ def list_villages(
     _require_district(conn, district_id)
     rows = conn.execute(text("""
         SELECT id, village_code AS code, name_lo, name_en, verification_status,
-               subdistrict_id, boundary IS NOT NULL AS has_boundary
+               subdistrict_id, boundary IS NOT NULL AS has_boundary,
+               ST_Y(location) AS lat, ST_X(location) AS lon
         FROM reference.admin_village
         WHERE district_id = :id AND valid_to IS NULL AND verification_status <> 'REJECTED'
           AND (CAST(:sub AS uuid) IS NULL OR subdistrict_id = CAST(:sub AS uuid))
@@ -155,7 +159,7 @@ def list_villages(
         LIMIT 500
     """), {"id": district_id, "sub": subdistrict_id, "q": q})
     return [Village(**_unit(r).model_dump(), subdistrict_id=r.subdistrict_id,
-                    has_boundary=r.has_boundary) for r in rows]
+                    has_boundary=r.has_boundary, lat=r.lat, lon=r.lon) for r in rows]
 
 
 _BOUNDARY_TABLES = {

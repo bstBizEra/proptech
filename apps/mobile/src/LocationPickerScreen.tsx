@@ -22,7 +22,7 @@ import {
   looksLikeMapsLink,
   parseLatLon,
 } from "@proptech/api-client";
-import { displayName, t, type Lang, type MessageKey } from "@proptech/i18n";
+import { displayName, type Lang, type MessageKey, sortByName, t } from "@proptech/i18n";
 import { Picker } from "@react-native-picker/picker";
 import * as Location from "expo-location";
 import { useCallback, useEffect, useMemo, useReducer, useState, type ReactNode } from "react";
@@ -265,7 +265,7 @@ export function LocationPickerScreen({ headerRight, onConfirm, initialLang = "lo
             style={[styles.input, !state.district && styles.disabled]}
           />
         </View>
-        <UnitPicker testID="village" label={m("village")} hideLabel units={villages} value={state.village} lang={lang}
+        <UnitPicker testID="village" label={m("village")} hideLabel units={sortByName(villages, lang)} value={state.village} lang={lang}
           placeholder={m("choose")} enabled={villages.length > 0}
           onChange={(unit) => dispatch({ type: "SELECT_VILLAGE", unit })} />
         {state.villagesAvailable === false && <Text testID="no-villages" style={styles.small}>{m("noVillages")}</Text>}

@@ -8,7 +8,7 @@ import type { MessageKey } from "@proptech/i18n";
 import { useState } from "react";
 
 import { bff, errorKey } from "@/components/bff";
-import { Field, inputClass, Notice } from "@/components/Field";
+import { Field, fieldMessageClass, inputClass, Notice } from "@/components/Field";
 
 // Shared with mobile (WP-0084): empty means unknown and is sent as null, never as 0 or "NO".
 
@@ -60,7 +60,7 @@ export function SiteFactsPanel({ asset, onSaved, onReload, m, readOnly }: {
                   value={draft[k]} onChange={(e) => set(k, e.target.value)}
                   aria-invalid={!siteMetreValid(draft[k]) || undefined} aria-describedby={siteMetreValid(draft[k]) ? undefined : `sf-${k}-error`} />
                 {/* WP-0143: say why Save is greyed out. */}
-                {!siteMetreValid(draft[k]) && <p id={`sf-${k}-error`} className="text-xs" role="alert">{m("needPositiveNumber")}</p>}
+                {!siteMetreValid(draft[k]) && <p id={`sf-${k}-error`} className={fieldMessageClass} role="alert">{m("needPositiveNumber")}</p>}
               </Field>
             ))}
             {select("road_access", m("crit_ROAD_ACCESS"), ROAD, (o) => m(`lvl_ROAD_ACCESS_${o}` as MessageKey))}
@@ -71,7 +71,7 @@ export function SiteFactsPanel({ asset, onSaved, onReload, m, readOnly }: {
             {UTILITIES.map((k) => <div key={k}>{select(k, m(`sf_${k}` as MessageKey), ["YES", "NO"], (o) => m(o === "YES" ? "sfYes" : "sfNo"))}</div>)}
           </fieldset>
           {siteLargerThanDeed(draft.frontage_m, draft.depth_m, asset.deed_area_sqm) && (
-            <p className="text-xs" role="status" data-testid="site-facts-size-warning">{m("sfLargerThanDeed")}</p>)}
+            <p className={fieldMessageClass} role="status" data-testid="site-facts-size-warning">{m("sfLargerThanDeed")}</p>)}
           {error && <Notice kind="error" testId="site-facts-error">{m(error)}</Notice>}
           {error === "errVersionConflict" && (
             <button type="button" className="self-start text-sm underline"
@@ -86,7 +86,7 @@ export function SiteFactsPanel({ asset, onSaved, onReload, m, readOnly }: {
       ) : (
         <>
         {siteLargerThanDeed(f.frontage_m, f.depth_m, asset.deed_area_sqm) && (
-          <p className="text-xs" role="status" data-testid="site-facts-size-warning">{m("sfLargerThanDeed")}</p>)}
+          <p className={fieldMessageClass} role="status" data-testid="site-facts-size-warning">{m("sfLargerThanDeed")}</p>)}
         <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm" data-testid="site-facts-view">
           <dt className="font-medium">{m("sf_frontage_m")}</dt><dd data-testid="sf-frontage">{metres(f.frontage_m)}</dd>
           <dt className="font-medium">{m("sf_depth_m")}</dt><dd>{metres(f.depth_m)}</dd>

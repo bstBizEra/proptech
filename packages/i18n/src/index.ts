@@ -2100,4 +2100,10 @@ export function displayName(unit: Named, lang: Lang): { text: string; fallback: 
   return { text: other ?? "—", fallback: Boolean(other) };
 }
 
+/** WP-0146: order units by the name the reader sees (Lao order in Lao), not by the English name. */
+export function sortByName<T extends Named>(units: readonly T[], lang: Lang): T[] {
+  const collator = new Intl.Collator(lang === "lo" ? "lo" : "en");
+  return [...units].sort((a, b) => collator.compare(displayName(a, lang).text, displayName(b, lang).text));
+}
+
 export const LAO_FONT_STACK = '"Noto Sans Lao", "Noto Sans Lao UI", "Phetsarath OT", "Saysettha OT", sans-serif';

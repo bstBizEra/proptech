@@ -6,7 +6,7 @@ import { client, oidcConfiguration } from "@/lib/auth/oidc";
 import { unseal } from "@/lib/auth/seal";
 import { storeTokens, TX_COOKIE } from "@/lib/auth/session";
 
-interface Tx { verifier: string; state: string; nonce: string; returnTo: string }
+interface Tx { verifier: string; state: string; nonce: string; returnTo: string; lang?: "en" | "lo" }
 
 export async function GET(request: NextRequest) {
   const cfg = configOr503();
@@ -33,5 +33,8 @@ export async function GET(request: NextRequest) {
   } catch {
     return fail("failed"); // state/nonce mismatch, code reuse, invalid ID token…
   }
-  return NextResponse.redirect(`${cfg.appBaseUrl}${tx.returnTo}`, 303);
+  const back = new URL(tx.returnTo, "http://same-origin.invalid");
+  if (tx.lang) back.searchParams.set("lang", tx.lang);
+  const target = back.pathname + back.search + back.hash;
+  return NextResponse.redirect(`${cfg.appBaseUrl}${target}`, 303);
 }

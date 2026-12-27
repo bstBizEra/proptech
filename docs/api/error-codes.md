@@ -250,12 +250,12 @@ Recorded for follow-up, not fixed here.
 
 ### `MAPS_LINK_UNAVAILABLE`
 
-- Raised at: `apps/api/src/proptech_api/reference/router.py:240`
+- Raised at: `apps/api/src/proptech_api/reference/router.py:244`
 - Endpoints: `GET /api/v1/reference/maps-link`
 
 ### `MAPS_LINK_UNREADABLE`
 
-- Raised at: `apps/api/src/proptech_api/reference/router.py:236`
+- Raised at: `apps/api/src/proptech_api/reference/router.py:240`
 - Endpoints: `GET /api/v1/reference/maps-link`
 
 ### `NOT_ACTIVE`
@@ -458,10 +458,10 @@ These send a `detail` string, so `errorKey` falls back to the status or to text 
 - `apps/api/src/proptech_api/profile/router.py:73 (404)`
 - `apps/api/src/proptech_api/reference/admin.py:122 (404)`
 - `apps/api/src/proptech_api/reference/admin.py:233 (422)`
-- `apps/api/src/proptech_api/reference/router.py:203 (422)`
-- `apps/api/src/proptech_api/reference/router.py:261 (404)`
-- `apps/api/src/proptech_api/reference/router.py:83 (422)`
-- `apps/api/src/proptech_api/reference/router.py:88 (404)`
+- `apps/api/src/proptech_api/reference/router.py:207 (422)`
+- `apps/api/src/proptech_api/reference/router.py:265 (404)`
+- `apps/api/src/proptech_api/reference/router.py:86 (422)`
+- `apps/api/src/proptech_api/reference/router.py:91 (404)`
 - `apps/api/src/proptech_api/shared_kernel/addresses.py:21 (422)`
 - `apps/api/src/proptech_api/shared_kernel/addresses.py:23 (422)`
 - `apps/api/src/proptech_api/shared_kernel/addresses.py:27 (422)`

@@ -38,6 +38,8 @@ interface Props {
   selectedProvinceId: string | null;
   selectedDistrictId: string | null;
   point: Point | null;
+  /** WP-0146: zoom to this place (a chosen village) instead of the whole district. */
+  focus?: Point | null;
   /** Omit for a read-only map (the asset page): clicks then pick nothing. */
   onPick?: (point: Point) => void;
   label: string;
@@ -63,7 +65,7 @@ function setData(map: MapLibreMap, id: string, data: object) {
   (map.getSource(id) as GeoJSONSource | undefined)?.setData(data as GeoJSON.GeoJSON);
 }
 
-export function LocationMap({ provinces, districts, selectedProvinceId, selectedDistrictId, point, onPick, label,
+export function LocationMap({ provinces, districts, selectedProvinceId, selectedDistrictId, point, focus, onPick, label,
   heightClass = "h-[320px] md:h-[560px]" }: Props) {
   const container = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
@@ -124,10 +126,11 @@ export function LocationMap({ provinces, districts, selectedProvinceId, selected
       map.setFilter("district-selected", ["==", ["get", "id"], selectedDistrictId ?? ""]);
       const target = (selectedDistrictId && districts && bbox(districts, selectedDistrictId))
         || (selectedProvinceId && provinces && bbox(provinces, selectedProvinceId));
-      if (target) map.fitBounds(target, { padding: 24, maxZoom: 13, duration: 400 });
+      if (focus) { if (!point) map.easeTo({ center: [focus.lon, focus.lat], zoom: 15, duration: 400 }); }
+      else if (target) map.fitBounds(target, { padding: 24, maxZoom: 13, duration: 400 });
     };
     if (ready.current) apply(); else pending.current = apply;
-  }, [provinces, districts, selectedProvinceId, selectedDistrictId, point]);
+  }, [provinces, districts, selectedProvinceId, selectedDistrictId, point, focus?.lat, focus?.lon]);
 
   return (
     <div

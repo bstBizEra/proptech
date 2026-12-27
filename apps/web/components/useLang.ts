@@ -10,6 +10,9 @@ export function useLang(): [Lang, (l: Lang) => void] {
   const [lang, setLang] = useState<Lang>("lo");
   useEffect(() => {
     try {
+      // WP-0146: ?lang= in the address (a shared link, or the return from sign-in) wins and is remembered.
+      const asked = new URLSearchParams(window.location.search).get("lang");
+      if (asked === "en" || asked === "lo") { setLang(asked); localStorage.setItem(KEY, asked); return; }
       const saved = localStorage.getItem(KEY);
       if (saved === "en" || saved === "lo") setLang(saved);
     } catch { /* storage unavailable: keep default */ }
