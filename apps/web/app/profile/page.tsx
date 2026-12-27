@@ -72,59 +72,89 @@ export default function ProfilePage() {
   const allAccepted = consents?.every((c) => c.accepted) ?? false;
   const phoneOk = phoneValid(person.phone ?? "");   // WP-0143
 
+  const consentBox = (
+    <section aria-labelledby="consent-h" data-testid="consents"
+      className="flex flex-col gap-2 rounded-lg border border-[var(--pt-line)] bg-[var(--pt-surface)] p-4">
+      <h2 id="consent-h" className="font-semibold">{m("consentTitle")}</h2>
+      <p className="text-xs text-[var(--pt-muted)]">{m("draftNotice")}</p>
+      {consents?.map((c) => (
+        <label key={c.document} className="flex items-start gap-2">
+          <input type="checkbox" className="mt-1 accent-[var(--pt-brand)]" checked={c.accepted} disabled={c.accepted}
+            onChange={() => accept(c)} data-testid={`consent-${c.document}`} />
+          <span className="flex flex-wrap items-baseline gap-x-2">
+            <span>{m(`accept${c.document}` as MessageKey)}</span>
+            {/* Accepted documents say so in words, so the locked box reads as done rather than broken. */}
+            <span className="whitespace-nowrap text-xs text-[var(--pt-muted)]">
+              {c.accepted ? `${m("consentsAccepted")} · ${c.version}` : `(${c.version})`}</span>
+          </span>
+        </label>
+      ))}
+    </section>
+  );
+
   return (
-    <main className="mx-auto flex max-w-xl flex-col gap-5 px-4 py-6">
+    <main className="mx-auto flex max-w-6xl flex-col gap-5 px-4 py-6">
       <h1 className="text-2xl font-semibold">{m("navProfile")}</h1>
       {failed && <LoadFailed lang={lang} error={failed} onRetry={() => void load()} testId="profile-load-error" />}
-
-      <section aria-labelledby="consent-h" className="flex flex-col gap-2 rounded-lg border border-[var(--pt-line)] bg-[var(--pt-surface)] p-4">
-        <h2 id="consent-h" className="font-semibold">{m("consentTitle")}</h2>
-        <p className="text-xs text-[var(--pt-muted)]">{m("draftNotice")}</p>
-        {consents?.map((c) => (
-          <label key={c.document} className="flex items-center gap-2">
-            <input type="checkbox" checked={c.accepted} disabled={c.accepted} onChange={() => accept(c)}
-              data-testid={`consent-${c.document}`} />
-            <span>{m(`accept${c.document}` as MessageKey)} <span className="text-xs text-[var(--pt-muted)]">({c.version})</span></span>
-          </label>
-        ))}
-      </section>
-
-      <form className="flex flex-col gap-3 rounded-lg border border-[var(--pt-line)] bg-[var(--pt-surface)] p-4"
-        onSubmit={(e) => { e.preventDefault(); void save(); }}>
-        <Field id="name_lo" label={`${m("nameLo")} *`}>
-          <input id="name_lo" required className={inputClass} value={person.name_lo ?? ""} disabled={!allAccepted}
-            onChange={(e) => setPerson({ ...person, name_lo: e.target.value })} />
-        </Field>
-        <Field id="name_en" label={m("nameEn")}>
-          <input id="name_en" className={inputClass} value={person.name_en ?? ""} disabled={!allAccepted}
-            onChange={(e) => setPerson({ ...person, name_en: e.target.value })} />
-        </Field>
-        <Field id="phone" label={m("phone")}>
-          <input id="phone" type="tel" className={inputClass} value={person.phone ?? ""} disabled={!allAccepted}
-            aria-invalid={!phoneOk || undefined} aria-describedby={phoneOk ? undefined : "phone-error"}
-            onChange={(e) => setPerson({ ...person, phone: e.target.value })} />
-          {!phoneOk && <p id="phone-error" className="text-xs" role="alert" data-testid="phone-error">{m("phoneInvalid")}</p>}
-        </Field>
-        <Field id="occupation" label={m("occupation")}>
-          <input id="occupation" className={inputClass} value={person.occupation ?? ""} disabled={!allAccepted}
-            onChange={(e) => setPerson({ ...person, occupation: e.target.value })} />
-        </Field>
-        <button type="submit" disabled={!allAccepted || !!failed || !phoneOk}
-          className="rounded-md bg-[var(--pt-brand)] px-3 py-2 font-semibold text-[var(--pt-brand-ink)] disabled:opacity-40">
-          {m("save")}
-        </button>
-      </form>
-
-      {/* Home address (WP-0072, gap G6): saved once the profile exists; the API answers 409 before that. */}
-      <AddressCard lang={lang} title="homeAddress" address={address} testId="home-address" putPath="profile/address"
-        disabled={!hasProfile || !!failed} onResult={addressSaved} />
-      {!hasProfile && <p className="text-xs text-[var(--pt-muted)]" data-testid="home-address-needs-profile">{m("homeAddressNeedsProfile")}</p>}
       {message && <Notice kind={message.kind} testId="profile-message">{m(message.key)}</Notice>}
-      {/* WP-0127: once the profile is saved, point to the next step of the guide. */}
-      {hasProfile && allAccepted && (
-        <Link href="/start" data-testid="profile-next"
-          className="self-start rounded-md bg-[var(--pt-brand)] px-3 py-2 font-semibold text-[var(--pt-brand-ink)]">{m("profileNext")}</Link>
-      )}
+
+      {/* Desktop: details on the left, home address and its map on the right, both in view.
+          Phone and tablet: one column - details, then address and map, then terms. */}
+      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:grid-rows-[auto_1fr]">
+        <div className="flex min-w-0 flex-col gap-5">
+          {!allAccepted && consentBox}
+
+          <form aria-labelledby="details-h" className="flex flex-col gap-3 rounded-lg border border-[var(--pt-line)] bg-[var(--pt-surface)] p-4"
+            onSubmit={(e) => { e.preventDefault(); void save(); }}>
+            <h2 id="details-h" className="font-semibold">{m("personalDetails")}</h2>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Field id="name_lo" label={`${m("nameLo")} *`}>
+                <input id="name_lo" required autoComplete="name" className={inputClass} value={person.name_lo ?? ""} disabled={!allAccepted}
+                  onChange={(e) => setPerson({ ...person, name_lo: e.target.value })} />
+              </Field>
+              <Field id="name_en" label={m("nameEn")}>
+                <input id="name_en" className={inputClass} value={person.name_en ?? ""} disabled={!allAccepted}
+                  onChange={(e) => setPerson({ ...person, name_en: e.target.value })} />
+              </Field>
+              <Field id="phone" label={m("phone")}>
+                <input id="phone" type="tel" inputMode="tel" autoComplete="tel" className={inputClass} value={person.phone ?? ""}
+                  disabled={!allAccepted} aria-invalid={!phoneOk || undefined}
+                  aria-describedby={phoneOk ? "phone-hint" : "phone-hint phone-error"}
+                  onChange={(e) => setPerson({ ...person, phone: e.target.value })} />
+                <p id="phone-hint" className="text-xs text-[var(--pt-muted)]">{m("phoneHint")}</p>
+                {!phoneOk && <p id="phone-error" className="text-xs" role="alert" data-testid="phone-error">{m("phoneInvalid")}</p>}
+              </Field>
+              <Field id="occupation" label={m("occupation")}>
+                <input id="occupation" className={inputClass} value={person.occupation ?? ""} disabled={!allAccepted}
+                  onChange={(e) => setPerson({ ...person, occupation: e.target.value })} />
+              </Field>
+            </div>
+            <button type="submit" disabled={!allAccepted || !!failed || !phoneOk}
+              className="self-stretch rounded-md bg-[var(--pt-brand)] px-4 py-2 font-semibold text-[var(--pt-brand-ink)] disabled:opacity-40 sm:self-end">
+              {m("save")}
+            </button>
+          </form>
+
+        </div>
+
+        <div className="flex min-w-0 flex-col gap-2 lg:sticky lg:top-4 lg:col-start-2 lg:row-span-2 lg:row-start-1">
+          {/* Home address (WP-0072, gap G6): saved once the profile exists; the API answers 409 before that. */}
+          <AddressCard lang={lang} title="homeAddress" address={address} testId="home-address" putPath="profile/address"
+            disabled={!hasProfile || !!failed} onResult={addressSaved} />
+          {!hasProfile && <p className="text-xs text-[var(--pt-muted)]" data-testid="home-address-needs-profile">{m("homeAddressNeedsProfile")}</p>}
+        </div>
+
+        <div className="flex min-w-0 flex-col gap-5">
+          {allAccepted && consentBox}
+          {/* WP-0127: once the profile is saved, point to the next step of the guide (a link, so Save stays the one main button). */}
+          {hasProfile && allAccepted && (
+            <Link href="/start" data-testid="profile-next" className="self-start font-semibold text-[var(--pt-brand)] underline">
+              {m("profileNext")}
+            </Link>
+          )}
+        </div>
+
+      </div>
     </main>
   );
 }

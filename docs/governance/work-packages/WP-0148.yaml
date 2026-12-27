@@ -1,0 +1,53 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0148
+stage: 8
+objective: Redesign the profile page so personal details, their inputs and the home address map are in view together and fit every screen size.
+outcome: 'On desktop the profile shows details on the left and the home address with its map on the right; on a phone it stacks details, address and map, then terms. The saved home point shows on a map, and the location picker fits the column it sits in.'
+problem: 'Operator review on 2026-12-27: the profile page was a 540 px phone column on desktop with empty space beside it, the map only appeared while editing the address, accepted terms stayed on top and looked broken, and two filled buttons competed.'
+scope:
+  in:
+  - apps/web/app/profile/page.tsx (layout, headings, phone hint, one main button)
+  - apps/web/components/PointMap.tsx (new shared read-only point map)
+  - apps/web/components/AddressCard.tsx (saved point on a map)
+  - apps/web/components/LocationPicker.tsx (columns follow its container; map height fits the screen)
+  - apps/web/components/property/AssetLocation.tsx (uses PointMap; same behaviour)
+  - packages/i18n/src/index.ts (four new Lao and English labels)
+  - docs/governance/work-packages/WP-0148.yaml
+  out:
+  - API or data changes
+  - A profile completeness summary (decision pending with the operator)
+  - Mobile app profile screen
+requirements:
+- NFR-I18-01
+dependencies:
+- ref: 'WP-0072 (home address on the profile)'
+  status: MET
+risks:
+- 'RISK: the location picker now switches to two columns by its container width (Tailwind container query) instead of the window width; on the standalone location page the result is the same, on the asset and company pages it stacks when the card is narrow'
+authority:
+  risk_class: R1
+  grant: 'Operator asked in the project thread on 2026-12-27 to redesign the profile page so content, inputs and the map are all viewable and fit the screen'
+  protected_surfaces_touched: []
+roles:
+  proposer: Operator (project thread)
+  implementer: Implementation Agent (this runtime)
+  reviewer: Operator, through the pull request
+  verifier: Web typecheck, web and i18n unit tests, CI web E2E, live check at 375, 768, 1024 and 1440 px
+  conflict_analysis: Web layout only; existing test ids kept.
+budget:
+  timebox: one round
+  retry_limit: 2
+  circuit_breaker: If CI web E2E fails on the profile, company or asset flows, stop and report
+acceptance_criteria:
+- At 1024 px and wider, personal details and the home address map are side by side without scrolling
+- At 375 px the page is one column with no horizontal scroll, in the order details, address and map, terms
+- A saved home address shows its point on a map; the picker replaces it while editing
+- Existing profile, company and asset E2E test ids still work
+evidence_obligations:
+- tsc result; vitest totals; CI web E2E result; screenshots at four widths
+rollback: git revert of the WP-0148 commit
+completion_conditions:
+- The pull request is merged by the operator
+invalidation_conditions:
+- The operator chooses a different layout in review
+status: IN_PROGRESS

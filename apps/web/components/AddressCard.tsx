@@ -7,6 +7,7 @@ import { useCallback, useEffect, useState } from "react";
 import { bff, errorKey, type ErrorKey } from "./bff";
 import { Field, inputClass } from "./Field";
 import { LocationPicker } from "./LocationPicker";
+import { PointMap } from "./PointMap";
 import { type Address } from "./orgTypes";
 
 /**
@@ -44,6 +45,11 @@ export function AddressCard({ lang, title, address, putPath, testId, disabled, o
           {address.village ? `${name(address.village)}, ` : ""}{name(address.district)}, {name(address.province)}
         </p>
       ) : <p className="text-[var(--pt-muted)]">{m("noAddress")}</p>}
+      {/* The saved point stays in view beside the form; the picker replaces it while editing. */}
+      {address?.point && !picking && (
+        <PointMap point={address.point} provinceId={address.province.id} districtId={address.district.id}
+          label={m(title)} heightClass="h-[40vh] min-h-[220px] max-h-[420px]" />
+      )}
       {!picking ? (
         <button type="button" disabled={disabled} onClick={() => setPicking(true)} data-testid={`${testId}-set`}
           className="self-start rounded-md border border-[var(--pt-brand)] px-3 py-1.5 text-[var(--pt-brand)] disabled:opacity-40">
