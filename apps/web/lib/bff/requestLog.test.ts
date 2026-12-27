@@ -17,8 +17,8 @@ describe("BFF request log", () => {
     const lines: string[] = [];
     await logged("GET", "/bff/admin/titles/t1", async (timing) => { timing.authMs = 7; return { status: 200 }; },
       (l) => lines.push(l));
-    expect(lines[0]).toMatch(/^bff req (\d+) start GET \/bff\/admin\/titles\/t1$/);
-    expect(lines[1]).toMatch(/^bff req (\d+) end 200 GET \/bff\/admin\/titles\/t1 \d+ms auth=7ms$/);
+    expect(lines[0]).toMatch(/^bff req (\d+) start GET \/bff\/admin\/titles\/t1 at=\d+$/);
+    expect(lines[1]).toMatch(/^bff req (\d+) end 200 GET \/bff\/admin\/titles\/t1 \d+ms auth=7ms at=\d+$/);
     expect(lines[0].split(" ")[2]).toBe(lines[1].split(" ")[2]);                   // same request id
   });
 
@@ -26,6 +26,6 @@ describe("BFF request log", () => {
     process.env.PROPTECH_REQUEST_LOG = "1";
     const lines: string[] = [];
     await expect(logged("POST", "/bff/x", async () => { throw new Error("boom"); }, (l) => lines.push(l))).rejects.toThrow("boom");
-    expect(lines[1]).toMatch(/^bff req \d+ end ERR POST \/bff\/x \d+ms auth=-ms$/);
+    expect(lines[1]).toMatch(/^bff req \d+ end ERR POST \/bff\/x \d+ms auth=-ms at=\d+$/);
   });
 });
