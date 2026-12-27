@@ -28,6 +28,12 @@ export const siteFactsPayload = (d: SiteFactsDraft) =>
 /** One metres box: empty (not known) or a positive number. */
 export const siteMetreValid = (v: string) => v === "" || (Number(v) > 0 && Number.isFinite(Number(v)));
 export const siteMetresValid = (d: SiteFactsDraft) => SITE_METRES.every((k) => siteMetreValid(d[k]));
+/** WP-0144: frontage x depth well above the deed area usually means a typo. Plots are not rectangles, so only flag 1.5x or more. */
+export const siteLargerThanDeed = (frontage: unknown, depth: unknown, deedArea: unknown) => {
+  const n = (v: unknown) => (v === null || v === undefined || v === "" ? NaN : Number(v));
+  const f = n(frontage), d = n(depth), a = n(deedArea);
+  return f > 0 && d > 0 && a > 0 && f * d > a * 1.5;
+};
 
 /** WP-0143: a phone number as people write it: digits with optional +, spaces, dashes or brackets, 6–15 digits. */
 export const phoneValid = (s: string) => {
