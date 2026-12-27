@@ -10,6 +10,7 @@ import { SignInRequired } from "@/components/SignInRequired";
 import { bff, errorKey, type ErrorKey } from "@/components/bff";
 import { Field, inputClass, Notice } from "@/components/Field";
 import { LoadFailed } from "@/components/LoadFailed";
+import { MeTabs } from "@/components/MeTabs";
 import { type Address } from "@/components/orgTypes";
 import { useLang } from "@/components/useLang";
 
@@ -95,6 +96,7 @@ export default function ProfilePage() {
   return (
     <main className="mx-auto flex max-w-6xl flex-col gap-5 px-4 py-6">
       <h1 className="text-2xl font-semibold">{m("navProfile")}</h1>
+      <MeTabs lang={lang} />
       {failed && <LoadFailed lang={lang} error={failed} onRetry={() => void load()} testId="profile-load-error" />}
       {message && <Notice kind={message.kind} testId="profile-message">{m(message.key)}</Notice>}
 

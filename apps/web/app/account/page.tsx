@@ -5,6 +5,7 @@ import { useState } from "react";
 
 import { bff, errorKey, type ErrorKey } from "@/components/bff";
 import { Notice } from "@/components/Field";
+import { MeTabs } from "@/components/MeTabs";
 import { useLang } from "@/components/useLang";
 import { type Me, useMe } from "@/components/useMe";
 
@@ -32,8 +33,11 @@ export default function AccountPage() {
   };
 
   return (
-    <main className="mx-auto max-w-xl px-4 py-6">
-      <h1 className="mb-4 text-2xl font-semibold">{m("account")}</h1>
+    <main className="mx-auto flex max-w-6xl flex-col gap-5 px-4 py-6">
+      <h1 className="text-2xl font-semibold">{m("account")}</h1>
+      <MeTabs lang={lang} />
+      {/* Same width and column as the profile details, so the two "Me" pages line up. */}
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]"><div className="flex min-w-0 flex-col">
       {me === undefined && <p>{m("loading")}</p>}
       {me === null && (
         <p data-testid="signed-out">
@@ -75,6 +79,7 @@ export default function AccountPage() {
             href={`/auth/login?action=verify-email&returnTo=${encodeURIComponent("/account")}&lang=${lang}`}>{m("verifyEmailAction")}</a>
         </p>
       )}
+      </div></div>
     </main>
   );
 }
