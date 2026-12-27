@@ -33,8 +33,8 @@ export async function GET(request: NextRequest) {
   } catch {
     return fail("failed"); // state/nonce mismatch, code reuse, invalid ID token…
   }
-  const back = new URL(tx.returnTo, "http://same-origin.invalid");
-  if (tx.lang) back.searchParams.set("lang", tx.lang);
-  const target = back.pathname + back.search + back.hash;
-  return NextResponse.redirect(`${cfg.appBaseUrl}${target}`, 303);
+  const res = NextResponse.redirect(`${cfg.appBaseUrl}${tx.returnTo}`, 303);
+  // WP-0146: hand the language the sign-in link asked for to the app once (useLang reads and clears it).
+  if (tx.lang) res.cookies.set("ui_lang", tx.lang, { sameSite: "lax", path: "/", maxAge: 60 });
+  return res;
 }
