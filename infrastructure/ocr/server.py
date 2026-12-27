@@ -34,12 +34,20 @@ def engine() -> str:
 ENGINE = engine()
 
 
+# WP-0147: --psm 6 (one uniform block) reads the label-and-dotted-line rows of a deed photo that the
+# default --psm 3 drops; 3 still reads clean scans best. Both texts go to the extractor, 6 first.
+PAGE_MODES = ("6", "3")
+
+
 def ocr_image(path: Path) -> str:
-    out = subprocess.run(["tesseract", str(path), "stdout", "-l", LANGS, "--psm", "3"],
-                         capture_output=True, text=True, timeout=PAGE_TIMEOUT_S)
-    if out.returncode != 0:
-        raise RuntimeError("tesseract failed")
-    return out.stdout
+    texts = []
+    for psm in PAGE_MODES:
+        out = subprocess.run(["tesseract", str(path), "stdout", "-l", LANGS, "--psm", psm],
+                             capture_output=True, text=True, timeout=PAGE_TIMEOUT_S)
+        if out.returncode != 0:
+            raise RuntimeError("tesseract failed")
+        texts.append(out.stdout)
+    return "\n".join(texts)
 
 
 def read(data: bytes, media_type: str) -> list[str]:
