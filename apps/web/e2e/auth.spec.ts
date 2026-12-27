@@ -43,6 +43,7 @@ test("verified user signs in via Keycloak (PKCE), sees ACTIVE account, changes l
   await page.reload();
   await expect(page.getByRole("main").getByRole("button", { name: "English" })).toHaveAttribute("aria-pressed", "true");
 
+  await page.getByTestId("account-link").click(); // sign-out sits in the person's menu (WP-0148)
   await page.getByRole("button", { name: "ອອກຈາກລະບົບ" }).click();
   await page.waitForURL("http://localhost:3000/");
   await expect(page.getByRole("navigation").getByRole("link", { name: "ເຂົ້າສູ່ລະບົບ" })).toBeVisible();
