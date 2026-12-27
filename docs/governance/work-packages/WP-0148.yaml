@@ -18,6 +18,7 @@ scope:
   - apps/web/e2e/auth.spec.ts (sign-out now opens the person menu first)
   - apps/web/app/{profile,account,organizations,assets,notifications,invitations}/layout.tsx (area side menu)
   - apps/web/components/staff/StaffShell.tsx and AdminPage.tsx (staff desks use the same frame and page header)
+  - apps/web/app/assets/[id]/page.tsx (record layout - main sections left, location, parties, deed checks and lifecycle in a side panel from 1280 px)
   - apps/web/app/assets/page.tsx (summary tiles and a toolbar - search, type filter, current or archived)
   - apps/web/app/assets, apps/web/app/notifications, apps/web/app/invitations/accept and apps/web/app/valuer pages (page header with breadcrumbs, status and actions; My assets becomes a list view)
   - docs/l10n/lao-review (regenerated)

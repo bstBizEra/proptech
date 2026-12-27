@@ -89,11 +89,12 @@ export default function AssetPage() {
       {message && <Notice kind={message.kind} testId="asset-message">{m(message.key)}</Notice>}
       {archived && <AssetLifecycle asset={asset} m={m} canChange={owner} onReload={() => void load()} onChanged={(a) => { setAsset(a); setMessage({ kind: "ok", key: "saved" }); }} />}
 
+      {/* ERP record layout (WP-0148): the record's own sections in the main column; where it is, who holds it,
+          what was checked and its lifecycle in a side panel from 1280 px. Narrower, the panel follows the main column. */}
+      <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_360px]">
+      <div className="flex min-w-0 flex-col gap-4">
       <AssetDetailsPanel key={asset.id} asset={asset} m={m} onReload={() => void load()} readOnly={archived}
         onSaved={(a) => { setAsset(a); setMessage({ kind: "ok", key: "saved" }); }} />
-
-      <AssetLocation key={`loc:${asset.record_version}`} asset={asset} lang={lang} m={m} onReload={() => void load()}
-        onSaved={archived ? undefined : (a) => { setAsset(a); setMessage({ kind: "ok", key: "saved" }); }} />
 
       <SiteFactsPanel key={`sf:${asset.id}`} asset={asset} m={m} readOnly={archived} onReload={() => void load()}
         onSaved={(a) => { setAsset(a); setMessage({ kind: "ok", key: "saved" }); }} />
@@ -101,15 +102,6 @@ export default function AssetPage() {
       {(asset.asset_type === "LAND_AND_BUILDING" || asset.asset_type === "CONDO") && (
         <BuildingsPanel assetId={asset.id} lang={lang} m={m} readOnly={archived} />
       )}
-
-      <section className={card} aria-labelledby="parties-h">
-        <h2 id="parties-h" className="font-semibold">{m("parties")}</h2>
-        <ul data-testid="relationships" className="text-sm">
-          {asset.relationships.map((r) => (
-            <li key={r.id}>{r.party_name_lo} — {m(`arole_${r.role}` as MessageKey)}, {m(`claim_${r.status}` as MessageKey)}</li>
-          ))}
-        </ul>
-      </section>
 
       {!ti && !editing && !archived && (
         <section className={card}>
@@ -120,7 +112,7 @@ export default function AssetPage() {
       )}
 
       {ti && !editing && (
-        <section className="grid gap-4 md:grid-cols-[1fr_300px]">
+        <section className="grid gap-4">
           <div className={`${card} flex flex-col gap-3`} data-testid="deed">
             {ti.consistency_warnings.map((w) => (
               <Notice key={w} kind="error" testId="deed-warning">{m(`warn_${w}` as MessageKey)}</Notice>
@@ -148,23 +140,6 @@ export default function AssetPage() {
                 onClick={() => { start(fromTitle(ti)); setEditing(true); }}>{m("editDeed")}</button>
             )}
           </div>
-          <div className={card}>
-            <h2 className="mb-2 font-semibold">{m("verificationTitle")}</h2>
-            {/* WP-0131: with no admin review (WP-0125), nine "not checked" rows said nothing; one sentence does. */}
-            {DOMAINS.every((d) => (ti.verification[d] ?? "UNVERIFIED") === "UNVERIFIED") ? (
-              <p className="text-sm" data-testid="verification-none">{m("verificationNone")}</p>
-            ) : (
-            <dl className={dl} data-testid="verification">
-              {DOMAINS.map((d) => (
-                <div key={d} className="contents" data-testid={`vs-${d}`}>
-                  <dt>{m(`dom_${d}` as MessageKey)}</dt>
-                  <dd className={ti.verification[d] === "VERIFIED" ? "font-semibold text-[var(--pt-brand)]" : ""}>
-                    {m(`vs_${ti.verification[d] ?? "UNVERIFIED"}` as MessageKey)}</dd>
-                </div>
-              ))}
-            </dl>
-            )}
-          </div>
         </section>
       )}
 
@@ -185,7 +160,7 @@ export default function AssetPage() {
       {deedUploadFailed && (
         <Notice kind="error" testId="deed-upload-failed">{m("deedUploadFailed")} {m(deedUploadFailed)}</Notice>
       )}
-      <section className="grid gap-4 md:grid-cols-2">
+      <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-1 2xl:grid-cols-2">
         {ti && (
           <DocumentsPanel key={`deed-docs:${deedDocs}`} subjectType="TITLE" subjectId={ti.id} lang={lang} testId="deed-docs" readOnly={archived}
             types={["LAND_TITLE_DEED", "OTHER"]} title="deedDocuments" hint="deedDocumentsHint" />
@@ -194,7 +169,44 @@ export default function AssetPage() {
           types={["SITE_PHOTO", "OTHER"]} title="sitePhotos" hint="sitePhotosHint" />
       </section>
 
+      </div>
+
+      <aside className="flex min-w-0 flex-col gap-4">
+      <AssetLocation key={`loc:${asset.record_version}`} asset={asset} lang={lang} m={m} onReload={() => void load()}
+        onSaved={archived ? undefined : (a) => { setAsset(a); setMessage({ kind: "ok", key: "saved" }); }} />
+
+      <section className={card} aria-labelledby="parties-h">
+        <h2 id="parties-h" className="font-semibold">{m("parties")}</h2>
+        <ul data-testid="relationships" className="text-sm">
+          {asset.relationships.map((r) => (
+            <li key={r.id}>{r.party_name_lo} — {m(`arole_${r.role}` as MessageKey)}, {m(`claim_${r.status}` as MessageKey)}</li>
+          ))}
+        </ul>
+      </section>
+
+      {ti && !editing && (
+          <div className={card} data-testid="verification-card">
+            <h2 className="mb-2 font-semibold">{m("verificationTitle")}</h2>
+            {/* WP-0131: with no admin review (WP-0125), nine "not checked" rows said nothing; one sentence does. */}
+            {DOMAINS.every((d) => (ti.verification[d] ?? "UNVERIFIED") === "UNVERIFIED") ? (
+              <p className="text-sm" data-testid="verification-none">{m("verificationNone")}</p>
+            ) : (
+            <dl className={dl} data-testid="verification">
+              {DOMAINS.map((d) => (
+                <div key={d} className="contents" data-testid={`vs-${d}`}>
+                  <dt>{m(`dom_${d}` as MessageKey)}</dt>
+                  <dd className={ti.verification[d] === "VERIFIED" ? "font-semibold text-[var(--pt-brand)]" : ""}>
+                    {m(`vs_${ti.verification[d] ?? "UNVERIFIED"}` as MessageKey)}</dd>
+                </div>
+              ))}
+            </dl>
+            )}
+          </div>
+      )}
+
       {!archived && owner && <AssetLifecycle asset={asset} m={m} canChange onReload={() => void load()} onChanged={(a) => { setAsset(a); setMessage({ kind: "ok", key: "saved" }); }} />}
+      </aside>
+      </div>
     </WorkspaceShell>
   );
 }
