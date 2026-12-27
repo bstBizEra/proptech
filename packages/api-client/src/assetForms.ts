@@ -25,8 +25,17 @@ export const siteFactsDraft = (f: SiteFacts): SiteFactsDraft =>
 export const siteFactsPayload = (d: SiteFactsDraft) =>
   Object.fromEntries(Object.entries(d).map(([k, v]) => [k, v === "" ? null
     : (SITE_METRES as readonly string[]).includes(k) ? Number(v) : v])) as SiteFactsIn;
-export const siteMetresValid = (d: SiteFactsDraft) =>
-  SITE_METRES.every((k) => d[k] === "" || (Number(d[k]) > 0 && Number.isFinite(Number(d[k]))));
+/** One metres box: empty (not known) or a positive number. */
+export const siteMetreValid = (v: string) => v === "" || (Number(v) > 0 && Number.isFinite(Number(v)));
+export const siteMetresValid = (d: SiteFactsDraft) => SITE_METRES.every((k) => siteMetreValid(d[k]));
+
+/** WP-0143: a phone number as people write it: digits with optional +, spaces, dashes or brackets, 6–15 digits. */
+export const phoneValid = (s: string) => {
+  const v = s.trim();
+  if (!v) return true;
+  const digits = v.replace(/\D/g, "").length;
+  return /^\+?[0-9 ()-]+$/.test(v) && digits >= 6 && digits <= 15;
+};
 
 // --- buildings --------------------------------------------------------------------
 export const BUILDING_TYPES = ["HOUSE", "SHOPHOUSE", "APARTMENT", "OFFICE", "WAREHOUSE", "FACTORY", "OUTBUILDING", "OTHER"] as const;

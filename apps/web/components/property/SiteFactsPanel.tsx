@@ -2,7 +2,7 @@
 
 import {
   LAND_USES as LAND_USE, ROAD_ACCESS as ROAD, SITE_METRES as METRES, siteFactsDraft as toDraft, siteFactsPayload as toPayload,
-  siteMetresValid as metresValid, UTILITIES, type AssetDetail, type SiteFacts as Facts, type SiteFactsDraft as Draft,
+  siteMetreValid, siteMetresValid as metresValid, UTILITIES, type AssetDetail, type SiteFacts as Facts, type SiteFactsDraft as Draft,
 } from "@proptech/api-client";
 import type { MessageKey } from "@proptech/i18n";
 import { useState } from "react";
@@ -57,7 +57,10 @@ export function SiteFactsPanel({ asset, onSaved, onReload, m, readOnly }: {
             {METRES.map((k) => (
               <Field key={k} id={`sf-${k}`} label={m(`sf_${k}` as MessageKey)}>
                 <input id={`sf-${k}`} className={inputClass} type="number" inputMode="decimal" min="0" step="0.01"
-                  value={draft[k]} onChange={(e) => set(k, e.target.value)} />
+                  value={draft[k]} onChange={(e) => set(k, e.target.value)}
+                  aria-invalid={!siteMetreValid(draft[k]) || undefined} aria-describedby={siteMetreValid(draft[k]) ? undefined : `sf-${k}-error`} />
+                {/* WP-0143: say why Save is greyed out. */}
+                {!siteMetreValid(draft[k]) && <p id={`sf-${k}-error`} className="text-xs" role="alert">{m("needPositiveNumber")}</p>}
               </Field>
             ))}
             {select("road_access", m("crit_ROAD_ACCESS"), ROAD, (o) => m(`lvl_ROAD_ACCESS_${o}` as MessageKey))}

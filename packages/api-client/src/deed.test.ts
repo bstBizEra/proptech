@@ -1,6 +1,6 @@
 import { describe, expect, it, test } from "vitest";
 
-import { applyDeedSuggestions, deedReady, emptyDeed, fromTitle, ltdDigits, toPayload, type DeedDraft } from "./deed";
+import { applyDeedSuggestions, deedMissing, deedReady, emptyDeed, fromTitle, ltdDigits, toPayload, type DeedDraft } from "./deed";
 import type { Title } from "./client";
 
 const filled = (patch: Partial<DeedDraft> = {}): DeedDraft => ({
@@ -69,5 +69,15 @@ describe("deed OCR suggestions (WP-0051)", () => {
     expect(next.people.map((p) => [p.role, p.name_lo])).toEqual([["TITLEHOLDER", "ທ້າວ ສົມໃຈ"], ["CO_OWNER", "ນາງ ບົວໄລ"]]);
     expect(filled).toEqual(["ltd_number", "issue_date", "people.0", "people.1"]);
     expect(draft.people).toHaveLength(1);                          // the input draft is not mutated
+  });
+});
+
+describe("deedMissing (WP-0143)", () => {
+  it("names each gap that keeps the deed from being sent", () => {
+    expect(deedMissing(filled())).toEqual([]);
+    expect(deedMissing(filled({ ltd_number: "12345", deed_area_sqm: "-50" }))).toEqual(["needLtd", "needArea"]);
+    expect(deedMissing(filled({ people: [] }))).toEqual(["needHolderName"]);
+    expect(deedMissing(filled({ right_type: "LEASEHOLD", term_end: "" }))).toEqual(["needTermEnd"]);
+    expect(deedReady(filled({ deed_area_sqm: "0" }))).toBe(false);
   });
 });

@@ -1,0 +1,57 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0143
+stage: 8
+objective: Fix the land-registration problems found by the 2026-12-27 audit of adding land on the web (findings 2 to 6).
+outcome: 'On the web: a field the API refuses on registration is named under the error and gets the cursor; a deed date after today is flagged as it is typed; a greyed-out Register button says what is still needed; a greyed-out site-facts Save says which number is wrong; a person with no profile is told at the top of the form, not after filling it; a phone that is not a number is refused on the profile (web and API); an expired sign-in offers a Sign in link instead of a useless Try again.'
+problem: 'Audit in the project thread on 2026-12-27: a future deed date gave "Please check the highlighted fields" with nothing highlighted; Register and site-facts Save stayed greyed out with no reason; "create your profile first" appeared only at the bottom of the filled form; the profile saved "abc123" as a phone; after the sign-in ran out the asset page said "Please sign in" with no way to do it.'
+scope:
+  in:
+  - apps/web/app/assets/new/page.tsx (missing list, named server field errors, profile notice on top, sign-in link)
+  - apps/web/components/DateInput.tsx (futureText), apps/web/components/property/DeedForm.tsx
+  - apps/web/components/property/SiteFactsPanel.tsx (per-field message)
+  - apps/web/app/profile/page.tsx (phone check)
+  - apps/web/components/SignInRequired.tsx (SignInLink), LoadFailed.tsx, DocumentsPanel.tsx
+  - packages/api-client/src/deed.ts (deedMissing), assetForms.ts (siteMetreValid, phoneValid), client.ts (invalidFields), tests
+  - packages/i18n/src/index.ts (en and lo texts), docs/l10n/lao-review (regenerated)
+  - apps/api/src/proptech_api/profile/schemas.py (phone rule on PersonIn only), apps/api/tests/test_profile_phone.py
+  - docs/governance/work-packages/WP-0143.yaml
+  out:
+  - 'Finding 1 (only 4 villages loaded): needs a village data source; operator to decide'
+  - 'Finding 7 (site facts far larger than the deed area, no warning): operator to decide'
+  - Mobile screens (the API phone rule applies to them; their own messages are a later slice)
+requirements:
+- NFR-I18-01
+dependencies: []
+risks:
+- 'RISK: the new Lao texts are machine-written and wait for the Lao review package like the others'
+- 'RISK: the future-date check uses the browser''s date and the API uses the server''s; near midnight they can differ by a day, and the API stays the authority'
+authority:
+  risk_class: R1
+  grant: 'Coordinator decision on 2026-12-27 in the project thread to fix audit findings 2 to 6 in one draft pull request, not merged until the operator reviews it'
+  protected_surfaces_touched: []
+roles:
+  proposer: Audit agent (2026-12-27)
+  implementer: Implementation Agent (this runtime)
+  reviewer: Operator, through the pull request
+  verifier: api-client and web vitest, API pytest, pnpm typecheck, local Playwright E2E
+  conflict_analysis: Web form messages plus one API input rule; no schema or migration change.
+budget:
+  timebox: one round
+  retry_limit: 2
+  circuit_breaker: If the E2E fails twice for a reason outside this scope, stop and report
+acceptance_criteria:
+- 'A 422 naming issue_date shows "Check: Issue date" and focuses that box'
+- Typing a deed issue date after today shows "This date cannot be after today"; Right ends on is not checked
+- With nothing filled the form lists location, title number, titleholder name and area as still needed
+- A negative site-facts number shows a message under that box
+- With no profile the profile notice is at the top of the form
+- The profile refuses "abc123" in the browser and the API answers 422; a phone stored before the rule still loads
+- A load that fails with signInRequired shows a Sign in link back to the same page
+evidence_obligations:
+- vitest totals (api-client, web); pytest for the phone rule and the Lao package; pnpm typecheck; local E2E totals
+rollback: git revert of the WP-0143 commit
+completion_conditions:
+- The pull request is merged by the operator
+invalidation_conditions:
+- The operator redesigns the registration form
+status: IN_PROGRESS

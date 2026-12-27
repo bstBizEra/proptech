@@ -6,6 +6,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import { bff, bffUpload, errorKey, type ErrorKey } from "./bff";
 import { Field, inputClass, Notice } from "./Field";
+import { SignInLink } from "./SignInRequired";
 import { LoadFailed } from "./LoadFailed";
 import type { StoredDocument } from "./orgTypes";
 
@@ -124,7 +125,7 @@ export function DocumentsPanel({ subjectType, subjectId, types, title, hint, lan
           {busy ? m("uploading") : m("upload")}
         </button>
       </form>}
-      {message && <Notice kind={message.kind} testId={`${testId}-message`}>{m(message.key)}</Notice>}
+      {message && <Notice kind={message.kind} testId={`${testId}-message`}>{m(message.key)}{message.key === "signInRequired" && <> <SignInLink lang={lang} /></>}</Notice>}
     </section>
   );
 }
