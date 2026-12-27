@@ -75,3 +75,5 @@ Boundaries for highlight: GET /api/v1/reference/{provinces|districts|villages}/{
 - [OSM WikiProject Laos](https://wiki.openstreetmap.org/wiki/Laos)
 - [OSM Import catalogue: Laos roads, rivers, boundaries](https://wiki.openstreetmap.org/wiki/Import/Catalogue/Laos/RoadsRiversBoundaries)
 - [OpenStreetMap copyright (ODbL)](https://www.openstreetmap.org/copyright)
+
+> **Update 2026-12-27 (WP-0145):** villages now come from the NGD "Village point (Laos, 2015)" dataset, free with citation. See [lao-villages-ngd-2015.md](lao-villages-ngd-2015.md). The "Villages not loaded" row above describes the state before that change.

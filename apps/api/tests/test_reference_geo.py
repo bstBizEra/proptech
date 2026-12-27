@@ -105,6 +105,20 @@ def test_province_boundaries_are_valid_unions_of_districts(conn) -> None:
     assert bad == 0
 
 
+def test_ngd_village_seed_places_all_but_one_and_reloads_as_a_no_op(conn) -> None:
+    """WP-0145: the NGD 2015 village points load under the NGD 2019 districts."""
+    seed = json.loads((SEED / "lao-villages-ngd-2015.geojson").read_text(encoding="utf-8"))
+    args = dict(source_id="NGD-VILLAGE-POINT", source_version="2015", valid_from=date(2015, 1, 1),
+                id_property="vcode", name_lo_property="name_lo", name_en_property="name_en", code_property="vcode")
+    assert import_villages(conn, seed, **args) == {"inserted": 8498, "existing": 0, "unplaced": 1}
+    assert import_villages(conn, seed, **args) == {"inserted": 0, "existing": 8498, "unplaced": 1}
+    row = conn.execute(text("""SELECT v.name_lo, v.name_en, d.name_en FROM reference.admin_village v
+        JOIN reference.admin_district d ON d.id = v.district_id WHERE v.village_code = '101001'""")).one()
+    assert row == ("ໜອງປິງ", "Nongping", "Chanthabuly")
+    assert conn.execute(text("SELECT count(*) FROM reference.admin_village WHERE name_lo LIKE 'ບ.%' "
+                             "OR name_en LIKE 'B.%'")).scalar() == 0
+
+
 def test_imported_rows_start_unverified(conn) -> None:
     statuses = conn.execute(text("""
         SELECT DISTINCT verification_status FROM reference.admin_district

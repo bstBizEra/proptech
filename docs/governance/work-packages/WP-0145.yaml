@@ -1,0 +1,52 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0145
+stage: 8
+objective: Load the full Lao village list so the address and deed forms offer every village, not 4 (audit finding 1 of 2026-12-27).
+outcome: 'The local setup loads 8,499 NGD 2015 village points (8,498 placed in a district) with Lao and English names without the "B." prefix, cites the source next to the map, and documents the 8 villages that need review.'
+problem: 'Audit in the project thread on 2026-12-27: only 4 villages were loaded for the whole country, across 148 districts.'
+scope:
+  in:
+  - database/seed/geo/lao-villages-ngd-2015.geojson, database/seed/build_lao_villages_seed.py, database/seed/geo/SHA256SUMS
+  - scripts/local-windows.ps1 (setup loads the villages)
+  - apps/api/tests/test_reference_geo.py (seed loads, reload is a no-op, no prefix)
+  - packages/i18n/src/index.ts and apps/web/components/LocationMap.tsx (source citation), docs/l10n/lao-review (regenerated)
+  - docs/research/lao-villages-ngd-2015.md (source, licence, placement review), docs/research/lao-admin-boundaries-and-osm.md (dated note)
+  - docs/governance/work-packages/WP-0145.yaml
+  out:
+  - Loading the villages into a staging or production database (no such environment yet)
+  - Fixing the 8 villages listed for review; correcting them needs a newer official source
+  - CI and E2E databases, which keep the synthetic test villages
+requirements:
+- NFR-I18-01
+dependencies: []
+risks:
+- 'RISK: the data is from 2015; villages merged, split or renamed since are missing or out of date'
+- 'RISK: near a district line the 2019 boundary decides the district, which may differ from NGD''s 2015 code (8 villages, listed in the research note)'
+- 'RISK: the new Lao attribution text is machine-written and waits for the Lao review package'
+authority:
+  risk_class: R2
+  grant: 'Operator answered "yes" in the project thread on 2026-12-27 to finding a village source and planning the load; the coordinator then asked for a draft pull request following the plan, not to be merged until the operator reviews it'
+  protected_surfaces_touched: []
+roles:
+  proposer: Audit agent (2026-12-27)
+  implementer: Implementation Agent (this runtime)
+  reviewer: Operator, through the pull request
+  verifier: API pytest against PostGIS, seed checksum, local setup run
+  conflict_analysis: Reference data and its loader call only; no schema, migration or API change.
+budget:
+  timebox: one round
+  retry_limit: 2
+  circuit_breaker: If the seed fails to load twice for a reason outside this scope, stop and report
+acceptance_criteria:
+- The seed holds 8,499 villages with unique codes and no "B." prefix in name_lo or name_en
+- Loading it places 8,498 villages and reports 1 unplaced; loading again inserts nothing
+- The setup step loads it and exits 0
+- The map attribution cites NGD 2015 via Decide Info
+evidence_obligations:
+- pytest totals for test_reference_geo.py; sha256sum of the seed; setup log counts
+rollback: git revert of the WP-0145 commit; loaded rows can be retired by source_id NGD-VILLAGE-POINT
+completion_conditions:
+- The pull request is merged by the operator
+invalidation_conditions:
+- A newer official village list is adopted
+status: IN_PROGRESS
