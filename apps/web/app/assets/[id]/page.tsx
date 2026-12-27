@@ -72,9 +72,10 @@ export default function AssetPage() {
     && ["CLAIMED", "VERIFIED"].includes(r.status));                 // WP-0062: kept with its history, read-only
   const locked = archived || (!!ti && Object.values(ti.verification).includes("VERIFIED"));
   const row = (label: MessageKey, value: unknown, testId?: string) => (
-    <><dt className="font-medium">{m(label)}</dt><dd data-testid={testId}>{value === null || value === undefined || value === "" ? "—" : String(value)}</dd></>
+    <div className="min-w-0"><dt className="text-xs font-medium text-[var(--pt-muted)]">{m(label)}</dt>
+      <dd data-testid={testId} className="break-words">{value === null || value === undefined || value === "" ? "—" : String(value)}</dd></div>
   );
-  const card = "rounded-lg border border-[var(--pt-line)] bg-[var(--pt-surface)] p-4";
+  const card = "@container rounded-lg border border-[var(--pt-line)] bg-[var(--pt-surface)] p-4";
   const dl = "grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm";
 
   return (
@@ -117,7 +118,8 @@ export default function AssetPage() {
             {ti.consistency_warnings.map((w) => (
               <Notice key={w} kind="error" testId="deed-warning">{m(`warn_${w}` as MessageKey)}</Notice>
             ))}
-            <dl className={dl}>
+            {/* WP-0148: the deed as a form sheet - labels over values, two or three a row, so the deed fits one screen. */}
+            <dl className="grid grid-cols-2 gap-x-6 gap-y-3 text-sm @xl:grid-cols-3">
               {row("ltdNumber", ti.ltd_display, "deed-ltd")}
               {row("barcode", ti.barcode)}
               {row("cadastralRef", ti.cadastral_ref)}
