@@ -10,7 +10,7 @@ import { SignInRequired } from "@/components/SignInRequired";
 import { bff, errorKey, type ErrorKey } from "@/components/bff";
 import { Field, inputClass, Notice } from "@/components/Field";
 import { LoadFailed } from "@/components/LoadFailed";
-import { MeTabs } from "@/components/MeTabs";
+import { WorkspaceShell } from "@/components/WorkspaceShell";
 import { type Address } from "@/components/orgTypes";
 import { useLang } from "@/components/useLang";
 
@@ -94,9 +94,13 @@ export default function ProfilePage() {
   );
 
   return (
-    <main className="mx-auto flex max-w-6xl flex-col gap-5 px-4 py-6">
-      <h1 className="text-2xl font-semibold">{m("navProfile")}</h1>
-      <MeTabs lang={lang} />
+    <WorkspaceShell lang={lang} title={m("navProfile")} crumbs={[{ label: m("navGroupMe") }, { label: m("navProfile") }]}
+      actions={
+        // ERP control panel: the form's one main action sits with the title, always in view.
+        <button type="submit" form="profile-form" disabled={!allAccepted || !!failed || !phoneOk}
+          className="min-h-11 rounded-md bg-[var(--pt-brand)] px-5 font-semibold text-[var(--pt-brand-ink)] disabled:opacity-40 lg:min-h-9">
+          {m("save")}
+        </button>}>
       {failed && <LoadFailed lang={lang} error={failed} onRetry={() => void load()} testId="profile-load-error" />}
       {message && <Notice kind={message.kind} testId="profile-message">{m(message.key)}</Notice>}
 
@@ -106,7 +110,7 @@ export default function ProfilePage() {
         <div className="flex min-w-0 flex-col gap-5">
           {!allAccepted && consentBox}
 
-          <form aria-labelledby="details-h" className="flex flex-col gap-3 rounded-lg border border-[var(--pt-line)] bg-[var(--pt-surface)] p-4"
+          <form id="profile-form" aria-labelledby="details-h" className="flex flex-col gap-3 rounded-lg border border-[var(--pt-line)] bg-[var(--pt-surface)] p-4"
             onSubmit={(e) => { e.preventDefault(); void save(); }}>
             <h2 id="details-h" className="font-semibold">{m("personalDetails")}</h2>
             <div className="grid gap-3 sm:grid-cols-2">
@@ -131,10 +135,6 @@ export default function ProfilePage() {
                   onChange={(e) => setPerson({ ...person, occupation: e.target.value })} />
               </Field>
             </div>
-            <button type="submit" disabled={!allAccepted || !!failed || !phoneOk}
-              className="self-stretch rounded-md bg-[var(--pt-brand)] px-4 py-2 font-semibold text-[var(--pt-brand-ink)] disabled:opacity-40 sm:self-end">
-              {m("save")}
-            </button>
           </form>
 
         </div>
@@ -157,6 +157,6 @@ export default function ProfilePage() {
         </div>
 
       </div>
-    </main>
+    </WorkspaceShell>
   );
 }

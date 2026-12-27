@@ -14,6 +14,7 @@ import { InvitationsPanel } from "@/components/company/InvitationsPanel";
 import { LoadFailed } from "@/components/LoadFailed";
 import { ENTERPRISE_FORMS, type Organization, type Representative } from "@/components/orgTypes";
 import { useLang } from "@/components/useLang";
+import { StatusChip, WorkspaceShell } from "@/components/WorkspaceShell";
 
 export default function OrganizationPage() {
   const { id } = useParams<{ id: string }>();
@@ -69,11 +70,10 @@ export default function OrganizationPage() {
   const edit = (k: keyof Draft) => (e: { target: { value: string } }) => setDraft({ ...draft, [k]: e.target.value });
 
   return (
-    <main className="mx-auto flex max-w-5xl flex-col gap-4 px-4 py-6">
-      <header>
-        <h1 className="text-2xl font-semibold" data-testid="org-name">{org.legal_name_lo}</h1>
-        {org.legal_name_en && <p className="text-[var(--pt-muted)]">{org.legal_name_en}</p>}
-      </header>
+    <WorkspaceShell lang={lang} title={org.legal_name_lo} titleTestId="org-name"
+      crumbs={[{ label: m("navGroupCompany") }, { label: m("navOrganizations"), href: "/organizations" }, { label: org.legal_name_lo }]}
+      status={<StatusChip tone={org.verification_level === "BASIC" ? "muted" : "ok"}>{m(`level_${org.verification_level}` as MessageKey)}</StatusChip>}>
+      {org.legal_name_en && <p className="-mt-2 text-[var(--pt-muted)]">{org.legal_name_en}</p>}
       {message && <Notice kind={message.kind} testId="org-message">{m(message.key)}</Notice>}
       {org.verification_level === "BASIC" && (
         <section className="rounded-lg border border-[var(--pt-line)] bg-[var(--pt-surface)] p-4" data-testid="org-next">
@@ -170,7 +170,7 @@ export default function OrganizationPage() {
       </section>
 
       <InvitationsPanel orgId={org.id} lang={lang} />
-    </main>
+    </WorkspaceShell>
   );
 }
 
