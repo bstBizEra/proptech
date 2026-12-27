@@ -2,11 +2,11 @@
 
 import type { AssetSummary } from "@proptech/api-client";
 import { displayName, t, type MessageKey } from "@proptech/i18n";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import { bff, errorKey, type ErrorKey } from "@/components/bff";
 import { SignInRequired } from "@/components/SignInRequired";
-import { Notice } from "@/components/Field";
+import { inputClass, Notice } from "@/components/Field";
 import { LoadFailed } from "@/components/LoadFailed";
 import { useLang } from "@/components/useLang";
 import { primaryAction, WorkspaceShell } from "@/components/WorkspaceShell";
@@ -21,6 +21,8 @@ export default function AssetsPage() {
   const [signedOut, setSignedOut] = useState(false);
   const [failed, setFailed] = useState<ErrorKey | null>(null);
   const [showArchived, setShowArchived] = useState(false);   // WP-0062: archived assets on request
+  const [query, setQuery] = useState("");
+  const [type, setType] = useState("");
   const latest = useRef(0);                   // only the newest load may fill the list (the filter can change mid-load)
   const load = async () => {
     const mine = ++latest.current;
@@ -33,23 +35,62 @@ export default function AssetsPage() {
   useEffect(() => {
     void load();
   }, [showArchived]);
+  // ERP list toolbar (WP-0148): a quick search and a type filter over the loaded list, no new request.
+  const shown = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return assets?.filter((a) => (!type || a.asset_type === type) && (!q || [a.nickname, a.asset_code, a.ltd_display,
+      a.village && displayName(a.village, lang).text, displayName(a.district, lang).text, displayName(a.province, lang).text]
+      .some((v) => v?.toLowerCase().includes(q))));
+  }, [assets, query, type, lang]);
+  const area = assets?.reduce((sum, a) => sum + (a.deed_area_sqm ? Number(a.deed_area_sqm) : 0), 0) ?? 0;
+  const titled = assets?.filter((a) => a.ltd_display).length ?? 0;
+
   if (signedOut) return <SignInRequired lang={lang} />;
 
   return (
     <WorkspaceShell lang={lang} title={m("assetsTitle")} subtitle={m("registryDisclaimer")}
       crumbs={[{ label: m("navGroupProperty") }, { label: m("assetsTitle") }]}
       actions={<a href="/assets/new" data-testid="register-asset" className={primaryAction}>{m("registerAsset")}</a>}>
-      <button type="button" data-testid="toggle-archived" onClick={() => { setAssets(null); setShowArchived((v) => !v); }}
-        className="self-start text-sm text-[var(--pt-brand)] underline">{m(showArchived ? "showCurrentAssets" : "showArchivedAssets")}</button>
+      {/* Summary tiles: what the portfolio holds at a glance. */}
+      {assets && assets.length > 0 && (
+        <dl className="grid grid-cols-3 gap-2 md:gap-3">
+          <Stat label={m("statAssets")} value={assets.length.toLocaleString()} />
+          <Stat label={m("statDeedArea")} value={`${area.toLocaleString()} m²`} />
+          <Stat label={m("statWithTitle")} value={`${titled} / ${assets.length}`} />
+        </dl>
+      )}
+
+      {/* Toolbar: search, type filter, current or archived. */}
+      <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
+        <input type="search" aria-label={m("searchAssets")} placeholder={m("searchAssets")} value={query}
+          onChange={(e) => setQuery(e.target.value)} className={`${inputClass} sm:max-w-xs`} data-testid="asset-search" />
+        <div className="flex gap-2 sm:contents">
+        <select aria-label={m("assetType")} value={type} onChange={(e) => setType(e.target.value)} className={`${inputClass} min-w-0 flex-1 sm:w-auto sm:flex-none`}>
+          <option value="">{m("allTypes")}</option>
+          {["LAND", "LAND_AND_BUILDING", "CONDO"].map((v) => <option key={v} value={v}>{m(`atype_${v}` as MessageKey)}</option>)}
+        </select>
+        <div role="group" aria-label={m("assetsView")} className="flex shrink-0 rounded-md border border-[var(--pt-control)] bg-[var(--pt-surface)] p-0.5 sm:ml-auto">
+          {[false, true].map((arch) => (
+            <button key={String(arch)} type="button" aria-pressed={showArchived === arch} data-testid={arch ? "toggle-archived" : "toggle-current"}
+              onClick={() => { if (showArchived !== arch) { setAssets(null); setShowArchived(arch); } }}
+              className={`min-h-10 rounded px-3 text-sm font-medium ${showArchived === arch
+                ? "bg-[var(--pt-brand)] text-[var(--pt-brand-ink)]" : "text-[var(--pt-muted)] hover:text-[var(--pt-ink)]"}`}>
+              {m(arch ? "assetsArchived" : "assetsCurrent")}
+            </button>
+          ))}
+        </div>
+        </div>
+      </div>
       {failed && <LoadFailed lang={lang} error={failed} onRetry={() => void load()} testId="assets-load-error" />}
       {assets?.length === 0 && <p className="text-[var(--pt-muted)]" data-testid="no-assets">{m(showArchived ? "noArchivedAssets" : "noAssets")}</p>}
+      {!!assets?.length && shown?.length === 0 && <p className="text-[var(--pt-muted)]">{m("noMatches")}</p>}
       {/* ERP list view (WP-0148): one row per asset; the column header shows from 768 px, rows stack on phones. */}
       <div className="overflow-hidden rounded-lg border border-[var(--pt-line)] bg-[var(--pt-surface)]">
         <div aria-hidden="true" className={`hidden border-b border-[var(--pt-line)] bg-[var(--pt-brand-tint)] px-3 py-2 text-xs font-semibold uppercase tracking-wide text-[var(--pt-muted)] md:grid ${COLS}`}>
           <span>{m("colName")}</span><span>{m("ltdNumber")}</span><span>{m("colLocation")}</span><span>{m("myRole")}</span>
         </div>
         <ul data-testid="asset-list">
-          {assets?.map((a) => (
+          {shown?.map((a) => (
             <li key={a.id} className="border-b border-[var(--pt-line)] last:border-0">
               <a href={`/assets/${a.id}`} className={`grid gap-1 px-3 py-2.5 text-sm hover:bg-[var(--pt-brand-tint)] md:items-center md:gap-3 ${COLS}`}>
                 <span><span className="font-semibold text-[var(--pt-brand)]">{a.nickname || a.asset_code}</span>
@@ -64,5 +105,14 @@ export default function AssetsPage() {
         </ul>
       </div>
     </WorkspaceShell>
+  );
+}
+
+function Stat({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="min-w-0 rounded-lg border border-[var(--pt-line)] bg-[var(--pt-surface)] px-3 py-2 md:px-4 md:py-3">
+      <dt className="text-xs font-semibold uppercase tracking-wide text-[var(--pt-muted)]">{label}</dt>
+      <dd className="mt-1 text-lg font-semibold tabular-nums md:text-xl">{value}</dd>
+    </div>
   );
 }
