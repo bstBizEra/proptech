@@ -97,6 +97,8 @@ switch ($Step) {
             Invoke-Checked { uv sync --frozen }
             Invoke-Checked { uv run python -m proptech_api.evidence.provision }
             Invoke-Checked { uv run python -m proptech_api.reference.load admin ../../database/seed/geo/lao-provinces.json ../../database/seed/geo/lao-districts-ngd-2019.geojson }
+            # WP-0145: all 8,499 villages (NGD 2015); re-running skips villages already loaded.
+            Invoke-Checked { uv run python -m proptech_api.reference.load villages ../../database/seed/geo/lao-villages-ngd-2015.geojson --source-id NGD-VILLAGE-POINT --source-version 2015 --id-property vcode --name-lo-property name_lo --name-en-property name_en --code-property vcode --valid-from 2015-01-01 }
         } finally { Pop-Location }
         Push-Location $Root
         try { Invoke-Checked { npx -y pnpm@10.28.0 install --frozen-lockfile } } finally { Pop-Location }

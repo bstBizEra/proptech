@@ -80,7 +80,7 @@ export function LocationMap({ provinces, districts, selectedProvinceId, selected
       style: BASE_STYLE_URL ?? OWN_STYLE,
       bounds: LAOS_BOUNDS,
       fitBoundsOptions: { padding: 16 },
-      attributionControl: { compact: true, customAttribution: "Boundaries © NGD / OCHA (CC BY 3.0 IGO)" },
+      attributionControl: { compact: true, customAttribution: "Boundaries © NGD / OCHA (CC BY 3.0 IGO) · Villages © NGD 2015 via Decide Info" },
     });
     map.addControl(new NavigationControl({ showCompass: false }), "top-right");
     map.on("load", () => {
