@@ -1,0 +1,54 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0134
+stage: 8
+objective: Find and remove the cause of the intermittent Web E2E stall in admin-assets.spec.ts, so pull requests that do not touch the admin claims desk stop failing at random.
+outcome: The admin claims-desk checks pass without a 5 s stall, because the E2E browser no longer runs 2D canvases through SwiftShader; and if a stall ever returns, the browser timeline (send and header timings, epoch start) lines up with the BFF log's epoch times.
+problem: 'Three failures on 2026-12-03 on unrelated branches: PR #106 run 47059442054 job 144090928048 (spec:62, claims row missing 5 s), PR #109 run 47044605692 job 144041149891 (spec:62, deed review missing 5 s after the Review click), PR #105 run 47054256769 job 144073588401 (spec:135, non-admin page on "Loading..." 5 s). Earlier: runs 42060469359, 42068281583, 42103714853, 42153813362, 42177518968 (WP-0038, WP-0043). Evidence read from job 144090928048: the queue rendered at +1.11 s, so AdminGate and useMe had resolved; the queue''s own two GET /bff/admin/asset-claims went out at +1.14 s and their headers came back at +6.99 s; job 144041149891: the three deed-review GETs went out at +0.94 s and came back together at +5.90 s. In both jobs the API log shows those requests served in under 35 ms and the BFF log reports no request slower than 2000 ms, so the time was lost before the BFF handler started. The render path and the duplicate /bff/me calls are ruled out. All failures are within the first five tests of the run: admin-assets.spec.ts is the first spec, run against a web server started seconds earlier. ROOT CAUSE (reproduced 2026-12-04 on a local Linux copy of the CI job: same images, Node 22.22.0, runner capped at 4 vCPU / 16 GB, fresh database per run): the E2E browser runs with --use-angle=swiftshader (WP-0011, so the maps get WebGL), which also puts every 2D canvas on SwiftShader in the shared GPU process. The Keycloak sign-in page draws its terrain background on a 2D canvas several times on load even with reduced motion; measured 17.3 CPU-seconds in the GPU process within 5 s of loading (0.7 with the script blocked, 1.1 with --disable-accelerated-2d-canvas; removing its blur alone changed nothing). admin-assets signs in seven times, so SwiftShader''s threads saturate the 4 vCPUs. A Chrome trace of a stalled step shows one 6.6 s GPU task (a page widget teardown waiting on the GPU) with the page''s main thread blocked for the same 6.6 s, so no JavaScript long task is recorded; tcpdump and Chrome''s net-log show the server''s complete response delivered in about 110 ms and the network idle for the whole gap. Ruled out: the BFF body streaming (buffering it changed nothing), the web server''s event loop (no stall logged), the browser connection pool (all sockets idle), the API.'
+scope:
+  in:
+  - apps/web/playwright.config.ts (the fix - --disable-accelerated-2d-canvas, so 2D canvases render on the CPU in the page while WebGL keeps SwiftShader)
+  - apps/web/e2e/trace.ts (Chromium send and header timings per traced request; any other request over 1 s or still open at failure; t0 in epoch ms)
+  - apps/web/lib/bff/requestLog.ts and its test (at= epoch ms on BFF start and end lines, to line up with the browser timeline)
+  - apps/web/e2e/admin-assets.spec.ts (trace the non-admin check too)
+  - docs/governance/work-packages/WP-0134.yaml
+  out:
+  - Longer timeouts or retries in the spec (they hide the stall, they do not remove it)
+  - The Android emulator job (WP-0133)
+requirements:
+- NFR-REL-01
+risks:
+- 'RISK: 2D canvases now render on the CPU in E2E only; the maps keep WebGL on SwiftShader. Measured locally: full E2E suite 103 passed / 3 failed in 2.7 min with the flag against 62 passed / 21 failed / 35 not run in 5.0 min without; the same assets, organizations and documents failures appear in both runs (documents fails on its own, with and without the flag), so they are environmental or pre-existing, not caused by this change'
+- 'RISK: the Keycloak sign-in background is costly on machines without a GPU too; not changed here (product follow-up)'
+authority:
+  risk_class: R1
+  grant: 'Operator task 2026-12-03 from the parent session: find and fix the root cause of the intermittent admin-assets Web E2E failures; the operator said work on local 2026-12-04. The final change is E2E test configuration and log lines only (no workflow change), so R1; the PR stays a draft until CI runs and the operator merges.'
+  protected_surfaces_touched: []
+roles:
+  proposer: Implementation Agent (this runtime), from jobs 144090928048, 144041149891 and 144073588401
+  implementer: Implementation Agent (this runtime)
+  reviewer: Operator, through the draft pull request
+  verifier: CI on the pushed revision (Web E2E on several consecutive runs)
+  conflict_analysis: The implementer cannot approve its own change; CI runs and the operator verify and merge.
+dependencies:
+- ref: WP-0043 BFF request log and browser trace (the evidence above)
+  status: MET
+budget:
+  timebox: one round
+  retry_limit: 3
+  circuit_breaker: If the evidence does not locate the stall after two instrumented runs, stop and report it instead of guessing a fix
+acceptance_criteria:
+- A stall, if one occurs in CI, is attributed to the browser queue, the web server's event loop, or the server's answer
+- The fix removes that cause; no timeout or retry is raised
+- The temporary repro step is gone from the final revision
+- Web E2E passes on at least three consecutive runs of the pushed revision
+evidence_obligations:
+- Job ids of the failing runs and the evidence read from them (above)
+- 'Local Linux reproduction on fresh databases - admin-assets without the flag failed 3 of 4 and 4 of 6 runs; with it, 8 of 8 passed'
+- Chrome trace, tcpdump and net-log of a stalled step (session scratchpad; summarized in the problem field)
+- 'Job ids of the consecutive passing CI runs (pending - GitHub Actions does not start jobs until the account''s billing is fixed)'
+rollback: git revert of the WP-0134 commits
+completion_conditions:
+- The draft pull request is marked ready and merged by the operator with CI green
+invalidation_conditions:
+- The stall recurs on a warm server, which would point at a different cause
+status: IN_PROGRESS

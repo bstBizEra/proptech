@@ -17,7 +17,9 @@ export default defineConfig({
     reducedMotion: "reduce",
     launchOptions: {
       executablePath: process.env.CHROMIUM_PATH || undefined,
-      args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
+      // SwiftShader gives the maps WebGL. 2D canvases stay on the CPU (WP-0134): on SwiftShader the sign-in page's
+      // terrain canvas cost ~17 CPU-seconds in the shared GPU process per sign-in, and pages waiting on it froze 5-7 s.
+      args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--disable-accelerated-2d-canvas"],
     },
   },
   projects: [
