@@ -60,6 +60,18 @@ export default function AssetsPage() {
         </dl>
       )}
 
+      {/* Breakdown (WP-0148): where the portfolio sits and what it holds; a row filters the list below. */}
+      {assets && assets.length > 0 && (
+        <section aria-label={m("breakdown")} className="grid grid-cols-2 gap-2 md:grid-cols-3 md:gap-3 xl:grid-cols-5">
+          <Breakdown title={m("byProvince")} rows={tally(assets, (a) => displayName(a.province, lang).text)} onPick={setQuery} />
+          <Breakdown title={m("byDistrict")} rows={tally(assets, (a) => displayName(a.district, lang).text)} onPick={setQuery} />
+          <Breakdown title={m("byVillage")} rows={tally(assets, (a) => a.village ? displayName(a.village, lang).text : m("noVillage"))}
+            onPick={(v) => setQuery(v === m("noVillage") ? "" : v)} />
+          <Breakdown title={m("byType")} rows={tally(assets, (a) => a.asset_type)} label={(v) => m(`atype_${v}` as MessageKey)} onPick={setType} />
+          <Breakdown title={m("byRole")} rows={tally(assets, (a) => a.my_relationships.map((r) => r.role))} label={(v) => m(`arole_${v}` as MessageKey)} />
+        </section>
+      )}
+
       {/* Toolbar: search, type filter, current or archived. */}
       <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
         <input type="search" aria-label={m("searchAssets")} placeholder={m("searchAssets")} value={query}
@@ -113,6 +125,42 @@ function Stat({ label, value }: { label: string; value: string }) {
     <div className="min-w-0 rounded-lg border border-[var(--pt-line)] bg-[var(--pt-surface)] px-3 py-2 md:px-4 md:py-3">
       <dt className="text-xs font-semibold uppercase tracking-wide text-[var(--pt-muted)]">{label}</dt>
       <dd className="mt-1 text-lg font-semibold tabular-nums md:text-xl">{value}</dd>
+    </div>
+  );
+}
+
+/** Counts per key, biggest first; a row may count under several keys (an owner who is also a representative). */
+function tally(items: AssetSummary[], key: (a: AssetSummary) => string | string[]): [string, number][] {
+  const counts = new Map<string, number>();
+  for (const a of items) for (const k of new Set([key(a)].flat())) counts.set(k, (counts.get(k) ?? 0) + 1);
+  return [...counts].sort((x, y) => y[1] - x[1] || x[0].localeCompare(y[0]));
+}
+
+function Breakdown({ title, rows, label = (v) => v, onPick }: {
+  title: string; rows: [string, number][]; label?: (v: string) => string; onPick?: (v: string) => void;
+}) {
+  const top = rows[0]?.[1] ?? 1;
+  return (
+    <div className="min-w-0 rounded-lg border border-[var(--pt-line)] bg-[var(--pt-surface)] p-3">
+      <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-[var(--pt-muted)]">{title}</h2>
+      <ul className="flex max-h-44 flex-col gap-1 overflow-y-auto text-sm">
+        {rows.map(([v, n]) => {
+          const body = (
+            <>
+              <span className="relative z-10 min-w-0 truncate">{label(v)}</span>
+              <span className="relative z-10 tabular-nums font-semibold">{n}</span>
+              <span aria-hidden className="absolute inset-y-0 left-0 rounded bg-[var(--pt-brand)]/10" style={{ width: `${(n / top) * 100}%` }} />
+            </>
+          );
+          const cls = "relative flex w-full items-center justify-between gap-2 overflow-hidden rounded px-2 py-1 text-left";
+          return (
+            <li key={v}>
+              {onPick ? <button type="button" onClick={() => onPick(v)} className={`${cls} hover:bg-[var(--pt-bg)]`}>{body}</button>
+                : <div className={cls}>{body}</div>}
+            </li>
+          );
+        })}
+      </ul>
     </div>
   );
 }
