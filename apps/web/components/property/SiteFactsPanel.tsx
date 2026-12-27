@@ -2,7 +2,7 @@
 
 import {
   LAND_USES as LAND_USE, ROAD_ACCESS as ROAD, SITE_METRES as METRES, siteFactsDraft as toDraft, siteFactsPayload as toPayload,
-  siteMetreValid, siteMetresValid as metresValid, UTILITIES, type AssetDetail, type SiteFacts as Facts, type SiteFactsDraft as Draft,
+  siteLargerThanDeed, siteMetreValid, siteMetresValid as metresValid, UTILITIES, type AssetDetail, type SiteFacts as Facts, type SiteFactsDraft as Draft,
 } from "@proptech/api-client";
 import type { MessageKey } from "@proptech/i18n";
 import { useState } from "react";
@@ -70,6 +70,8 @@ export function SiteFactsPanel({ asset, onSaved, onReload, m, readOnly }: {
             <legend className="mb-1 text-sm font-medium">{m("sfUtilities")}</legend>
             {UTILITIES.map((k) => <div key={k}>{select(k, m(`sf_${k}` as MessageKey), ["YES", "NO"], (o) => m(o === "YES" ? "sfYes" : "sfNo"))}</div>)}
           </fieldset>
+          {siteLargerThanDeed(draft.frontage_m, draft.depth_m, asset.deed_area_sqm) && (
+            <p className="text-xs" role="status" data-testid="site-facts-size-warning">{m("sfLargerThanDeed")}</p>)}
           {error && <Notice kind="error" testId="site-facts-error">{m(error)}</Notice>}
           {error === "errVersionConflict" && (
             <button type="button" className="self-start text-sm underline"
@@ -82,6 +84,9 @@ export function SiteFactsPanel({ asset, onSaved, onReload, m, readOnly }: {
           </div>
         </>
       ) : (
+        <>
+        {siteLargerThanDeed(f.frontage_m, f.depth_m, asset.deed_area_sqm) && (
+          <p className="text-xs" role="status" data-testid="site-facts-size-warning">{m("sfLargerThanDeed")}</p>)}
         <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm" data-testid="site-facts-view">
           <dt className="font-medium">{m("sf_frontage_m")}</dt><dd data-testid="sf-frontage">{metres(f.frontage_m)}</dd>
           <dt className="font-medium">{m("sf_depth_m")}</dt><dd>{metres(f.depth_m)}</dd>
@@ -95,6 +100,7 @@ export function SiteFactsPanel({ asset, onSaved, onReload, m, readOnly }: {
           ))}
           <dt className="font-medium">{m("sf_land_use")}</dt><dd data-testid="sf-land-use">{show(f.land_use, (x) => m(`landuse_${x}` as MessageKey))}</dd>
         </dl>
+        </>
       )}
     </section>
   );

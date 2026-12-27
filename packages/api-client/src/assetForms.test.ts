@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { criteriaFromSiteFacts, phoneValid, siteMetreValid, type SiteFacts } from "./assetForms";
+import { criteriaFromSiteFacts, phoneValid, siteLargerThanDeed, siteMetreValid, type SiteFacts } from "./assetForms";
 
 const facts = (f: Partial<SiteFacts>) => ({ frontage_m: null, depth_m: null, road_access: null, road_width_m: null,
   utility_electricity: null, utility_water: null, utility_drainage: null, utility_internet: null, land_use: null, ...f }) as SiteFacts;
@@ -28,5 +28,19 @@ describe("phoneValid and siteMetreValid (WP-0143)", () => {
     expect(siteMetreValid("8")).toBe(true);
     expect(siteMetreValid("-3")).toBe(false);
     expect(siteMetreValid("0")).toBe(false);
+  });
+});
+
+describe("siteLargerThanDeed (WP-0144)", () => {
+  it("flags frontage x depth at 1.5 times the deed area or more", () => {
+    expect(siteLargerThanDeed("100", "100", "800.00")).toBe(true);
+    expect(siteLargerThanDeed(20, 40, "800")).toBe(false);
+    expect(siteLargerThanDeed(30, 40, "800")).toBe(false);
+    expect(siteLargerThanDeed(31, 40, "800")).toBe(true);
+  });
+  it("says nothing when a number is unknown", () => {
+    expect(siteLargerThanDeed("", "100", "800")).toBe(false);
+    expect(siteLargerThanDeed(100, null, "800")).toBe(false);
+    expect(siteLargerThanDeed(100, 100, null)).toBe(false);
   });
 });

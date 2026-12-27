@@ -1,0 +1,47 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0144
+stage: 8
+objective: Warn when the site facts describe a plot far larger than the title deed (audit finding 7 of 2026-12-27).
+outcome: 'On the web asset page, when frontage times depth is 1.5 times the deed area or more, the site-facts form and the saved view show a non-blocking note asking the owner to check the numbers.'
+problem: 'Audit in the project thread on 2026-12-27: site facts of 100 m by 100 m were saved on an 800 m2 deed with no warning.'
+scope:
+  in:
+  - packages/api-client/src/assetForms.ts (siteLargerThanDeed) and assetForms.test.ts
+  - apps/web/components/property/SiteFactsPanel.tsx (note while editing and in the saved view)
+  - packages/i18n/src/index.ts (en and lo text), docs/l10n/lao-review (regenerated)
+  - docs/governance/work-packages/WP-0144.yaml
+  out:
+  - Blocking the save (plots are not rectangles, so the check only warns)
+  - Mobile screens (a later slice can reuse siteLargerThanDeed)
+  - Finding 1, the village list (separate plan)
+requirements:
+- NFR-I18-01
+dependencies: []
+risks:
+- 'RISK: the new Lao text is machine-written and waits for the Lao review package like the others'
+authority:
+  risk_class: R1
+  grant: 'Operator answered "yes" in the project thread on 2026-12-27 to adding the size-mismatch warning'
+  protected_surfaces_touched: []
+roles:
+  proposer: Audit agent (2026-12-27)
+  implementer: Implementation Agent (this runtime)
+  reviewer: Operator, through the pull request
+  verifier: api-client vitest, pnpm typecheck, Lao review package test
+  conflict_analysis: Display-only note on the web; no API, schema or migration change.
+budget:
+  timebox: one round
+  retry_limit: 2
+  circuit_breaker: If a check fails twice for a reason outside this scope, stop and report
+acceptance_criteria:
+- 100 m by 100 m on an 800 m2 deed shows the note; 20 m by 40 m does not
+- An unknown frontage, depth or deed area shows no note
+- Save stays available while the note shows
+evidence_obligations:
+- api-client vitest totals, pnpm typecheck, Lao review package pytest
+rollback: git revert of the WP-0144 commit
+completion_conditions:
+- The pull request is merged by the operator
+invalidation_conditions:
+- The operator redesigns the site-facts form
+status: IN_PROGRESS

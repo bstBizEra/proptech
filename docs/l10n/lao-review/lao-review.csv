@@ -888,6 +888,7 @@ app:needArea,app,shared deed,"the area on the deed, above 0","ເນື້ອທ
 app:needTermEnd,app,shared deed,the date the right ends (leasehold),ວັນທີສິ້ນສຸດສິດ (ສິດເຊົ່າ),,,,,,
 app:checkTheseFields,app,web /assets/new,Check:,ກະລຸນາກວດ:,,,,,,
 app:needPositiveNumber,app,web SiteFactsPanel,"Enter a number above 0, or leave it empty if you don't know.","ໃສ່ຕົວເລກທີ່ຫຼາຍກວ່າ 0, ຫຼື ປະວ່າງໄວ້ຖ້າບໍ່ຮູ້.",,,,,,
+app:sfLargerThanDeed,app,web SiteFactsPanel,Frontage times depth is much larger than the area on the title deed. Please check these numbers.,ໜ້າກວ້າງ ຄູນ ຄວາມເລິກ ໃຫຍ່ກວ່າເນື້ອທີ່ໃນໃບຕາດິນຫຼາຍ. ກະລຸນາກວດສອບຕົວເລກເຫຼົ່ານີ້.,,title deed,,,,
 app:phoneInvalid,app,web /profile,"Enter a phone number of 6 to 15 digits, for example 020 5555 1234.","ໃສ່ເບີໂທ 6 ຫາ 15 ຕົວເລກ, ເຊັ່ນ 020 5555 1234.",,,,,,
 app:mapsLinkLabel,app,mobile LocationPickerScreen; web LocationPicker,Google Maps link or coordinates,ລິ້ງ Google Maps ຫຼື ພິກັດ,,,"Latin text: Google, Maps",,,
 app:mapsLinkHint,app,mobile LocationPickerScreen; web LocationPicker,"Paste a link from Google Maps (Share → Copy link), or latitude, longitude such as 17.975706, 102.633103.","ວາງລິ້ງຈາກ Google Maps (ແບ່ງປັນ → ສຳເນົາລິ້ງ), ຫຼື ເສັ້ນຂະໜານ, ເສັ້ນແວງ ເຊັ່ນ 17.975706, 102.633103.",,,"Latin text: Google, Maps",,,
