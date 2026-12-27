@@ -10,6 +10,7 @@ import { when } from "@/components/DocumentsPanel";
 import { Notice } from "@/components/Field";
 import { LoadFailed } from "@/components/LoadFailed";
 import { useLang } from "@/components/useLang";
+import { secondaryAction, WorkspaceShell } from "@/components/WorkspaceShell";
 
 /**
  * Decisions a person was waiting on (WP-0025). Each line is a catalog message; the details live on
@@ -43,17 +44,11 @@ export default function NotificationsPage() {
   };
 
   return (
-    <main className="mx-auto flex max-w-3xl flex-col gap-4 px-4 py-6">
-      <header className="flex items-start justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold">{m("notificationsTitle")}</h1>
-          <p className="text-sm text-[var(--pt-muted)]">{m("notificationsHint")}</p>
-        </div>
-        {!!box?.unread && (
-          <button type="button" data-testid="mark-all-read" onClick={() => void readAll()}
-            className="rounded-md border border-[var(--pt-line)] px-3 py-1.5 text-sm">{m("markAllRead")}</button>
-        )}
-      </header>
+    <WorkspaceShell lang={lang} title={m("notificationsTitle")} subtitle={m("notificationsHint")}
+      crumbs={[{ label: m("navGroupMe") }, { label: m("notificationsTitle") }]}
+      actions={!!box?.unread && (
+        <button type="button" data-testid="mark-all-read" onClick={() => void readAll()} className={secondaryAction}>{m("markAllRead")}</button>
+      )}>
       {failed && <LoadFailed lang={lang} error={failed} onRetry={() => void load()} testId="notifications-load-error" />}
       {markFailed && <Notice kind="error" testId="mark-read-error">{m("notSaved")} {m(markFailed as MessageKey)}</Notice>}
       {box?.items.length === 0 && <p data-testid="no-notifications" className="text-sm">{m("noNotifications")}</p>}
@@ -69,6 +64,6 @@ export default function NotificationsPage() {
           </li>
         ))}
       </ul>
-    </main>
+    </WorkspaceShell>
   );
 }

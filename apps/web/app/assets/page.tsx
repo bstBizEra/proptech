@@ -9,8 +9,11 @@ import { SignInRequired } from "@/components/SignInRequired";
 import { Notice } from "@/components/Field";
 import { LoadFailed } from "@/components/LoadFailed";
 import { useLang } from "@/components/useLang";
+import { primaryAction, WorkspaceShell } from "@/components/WorkspaceShell";
 
 /** Portfolio (FR-AST-04): only assets reached through my live relationships. */
+const COLS = "md:grid-cols-[minmax(0,1.6fr)_minmax(0,1.3fr)_minmax(0,1.6fr)_minmax(0,1.5fr)]";
+
 export default function AssetsPage() {
   const [lang] = useLang();
   const m = (k: MessageKey) => t(lang, k);
@@ -33,32 +36,33 @@ export default function AssetsPage() {
   if (signedOut) return <SignInRequired lang={lang} />;
 
   return (
-    <main className="mx-auto flex max-w-4xl flex-col gap-4 px-4 py-6">
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h1 className="text-2xl font-semibold">{m("assetsTitle")}</h1>
-        <a href="/assets/new" data-testid="register-asset"
-          className="rounded-md bg-[var(--pt-brand)] px-3 py-2 font-semibold text-[var(--pt-brand-ink)]">{m("registerAsset")}</a>
-      </div>
-      <p className="text-sm text-[var(--pt-muted)]">{m("registryDisclaimer")}</p>
+    <WorkspaceShell lang={lang} title={m("assetsTitle")} subtitle={m("registryDisclaimer")}
+      crumbs={[{ label: m("navGroupProperty") }, { label: m("assetsTitle") }]}
+      actions={<a href="/assets/new" data-testid="register-asset" className={primaryAction}>{m("registerAsset")}</a>}>
       <button type="button" data-testid="toggle-archived" onClick={() => { setAssets(null); setShowArchived((v) => !v); }}
         className="self-start text-sm text-[var(--pt-brand)] underline">{m(showArchived ? "showCurrentAssets" : "showArchivedAssets")}</button>
       {failed && <LoadFailed lang={lang} error={failed} onRetry={() => void load()} testId="assets-load-error" />}
       {assets?.length === 0 && <p className="text-[var(--pt-muted)]" data-testid="no-assets">{m(showArchived ? "noArchivedAssets" : "noAssets")}</p>}
-      <ul className="flex flex-col gap-2" data-testid="asset-list">
-        {assets?.map((a) => (
-          <li key={a.id}>
-            <a href={`/assets/${a.id}`} className="block rounded-lg border border-[var(--pt-line)] bg-[var(--pt-surface)] p-3 hover:border-[var(--pt-brand)]">
-              <p className="font-semibold">{a.nickname || a.asset_code} <span className="text-sm font-normal text-[var(--pt-muted)]">· {m(`atype_${a.asset_type}` as MessageKey)}{a.status === "ARCHIVED" ? ` · ${m("archivedLabel")}` : ""}</span></p>
-              <p className="text-sm">{a.ltd_display ? `${m("ltdNumber")} ${a.ltd_display}` : m("noDeedYet")}
-                {a.deed_area_sqm ? ` · ${Number(a.deed_area_sqm).toLocaleString()} m²` : ""}</p>
-              <p className="text-sm text-[var(--pt-muted)]">
-                {a.village ? `${displayName(a.village, lang).text}, ` : ""}{displayName(a.district, lang).text}, {displayName(a.province, lang).text}
-                {a.my_relationships.map((r) => ` · ${m(`arole_${r.role}` as MessageKey)}: ${m(`claim_${r.status}` as MessageKey)}`).join("")}
-              </p>
-            </a>
-          </li>
-        ))}
-      </ul>
-    </main>
+      {/* ERP list view (WP-0148): one row per asset; the column header shows from 768 px, rows stack on phones. */}
+      <div className="overflow-hidden rounded-lg border border-[var(--pt-line)] bg-[var(--pt-surface)]">
+        <div aria-hidden="true" className={`hidden border-b border-[var(--pt-line)] bg-[var(--pt-brand-tint)] px-3 py-2 text-xs font-semibold uppercase tracking-wide text-[var(--pt-muted)] md:grid ${COLS}`}>
+          <span>{m("colName")}</span><span>{m("ltdNumber")}</span><span>{m("colLocation")}</span><span>{m("myRole")}</span>
+        </div>
+        <ul data-testid="asset-list">
+          {assets?.map((a) => (
+            <li key={a.id} className="border-b border-[var(--pt-line)] last:border-0">
+              <a href={`/assets/${a.id}`} className={`grid gap-1 px-3 py-2.5 text-sm hover:bg-[var(--pt-brand-tint)] md:items-center md:gap-3 ${COLS}`}>
+                <span><span className="font-semibold text-[var(--pt-brand)]">{a.nickname || a.asset_code}</span>
+                  <span className="block text-xs text-[var(--pt-muted)]">{m(`atype_${a.asset_type}` as MessageKey)}{a.status === "ARCHIVED" ? ` · ${m("archivedLabel")}` : ""}</span></span>
+                <span>{a.ltd_display ? <><span className="md:hidden">{m("ltdNumber")} </span>{a.ltd_display}</> : m("noDeedYet")}
+                  {a.deed_area_sqm ? <span className="block text-xs text-[var(--pt-muted)]">{Number(a.deed_area_sqm).toLocaleString()} m²</span> : null}</span>
+                <span className="text-[var(--pt-muted)] md:text-[var(--pt-ink)]">{a.village ? `${displayName(a.village, lang).text}, ` : ""}{displayName(a.district, lang).text}, {displayName(a.province, lang).text}</span>
+                <span className="text-[var(--pt-muted)]">{a.my_relationships.map((r) => `${m(`arole_${r.role}` as MessageKey)}: ${m(`claim_${r.status}` as MessageKey)}`).join(" · ")}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </WorkspaceShell>
   );
 }

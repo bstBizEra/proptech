@@ -72,8 +72,8 @@ export default function OrganizationPage() {
   return (
     <WorkspaceShell lang={lang} title={org.legal_name_lo} titleTestId="org-name"
       crumbs={[{ label: m("navGroupCompany") }, { label: m("navOrganizations"), href: "/organizations" }, { label: org.legal_name_lo }]}
+      subtitle={org.legal_name_en}
       status={<StatusChip tone={org.verification_level === "BASIC" ? "muted" : "ok"}>{m(`level_${org.verification_level}` as MessageKey)}</StatusChip>}>
-      {org.legal_name_en && <p className="-mt-2 text-[var(--pt-muted)]">{org.legal_name_en}</p>}
       {message && <Notice kind={message.kind} testId="org-message">{m(message.key)}</Notice>}
       {org.verification_level === "BASIC" && (
         <section className="rounded-lg border border-[var(--pt-line)] bg-[var(--pt-surface)] p-4" data-testid="org-next">

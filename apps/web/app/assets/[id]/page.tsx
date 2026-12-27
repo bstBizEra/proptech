@@ -19,6 +19,7 @@ import { DEED_UPLOAD_FAILED_KEY, takeOnce } from "@/components/handoff";
 import { Notice } from "@/components/Field";
 import { LoadFailed } from "@/components/LoadFailed";
 import { useLang } from "@/components/useLang";
+import { StatusChip, WorkspaceShell } from "@/components/WorkspaceShell";
 import { ValuationPanel } from "@/components/property/ValuationPanel";
 
 const DOMAINS = ["TITLE_IDENTITY", "LOCATION", "ISSUE_AUTHORITY", "TITLEHOLDER", "SPOUSE_CO_OWNERS", "RIGHTS",
@@ -77,13 +78,14 @@ export default function AssetPage() {
   const dl = "grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm";
 
   return (
-    <main className="mx-auto flex max-w-5xl flex-col gap-4 px-4 py-6">
-      <header>
-        <h1 className="text-2xl font-semibold" data-testid="asset-name">{asset.nickname || asset.asset_code}</h1>
-        <p className="text-[var(--pt-muted)]">{m("assetCode")} <span data-testid="asset-code">{asset.asset_code}</span> · {m(`atype_${asset.asset_type}` as MessageKey)} ·{" "}
+    <WorkspaceShell lang={lang} title={asset.nickname || asset.asset_code} titleTestId="asset-name"
+      crumbs={[{ label: m("navGroupProperty") }, { label: m("assetsTitle"), href: "/assets" }, { label: asset.asset_code }]}
+      status={<StatusChip>{m(`atype_${asset.asset_type}` as MessageKey)}</StatusChip>}
+      subtitle={<>
+        <p>{m("assetCode")} <span data-testid="asset-code">{asset.asset_code}</span> ·{" "}
           {asset.village ? `${displayName(asset.village, lang).text}, ` : ""}{displayName(asset.district, lang).text}, {displayName(asset.province, lang).text}</p>
-        <p className="mt-1 text-xs text-[var(--pt-muted)]">{m("registryDisclaimer")}</p>
-      </header>
+        <p className="mt-1 text-xs">{m("registryDisclaimer")}</p>
+      </>}>
       {message && <Notice kind={message.kind} testId="asset-message">{m(message.key)}</Notice>}
       {archived && <AssetLifecycle asset={asset} m={m} canChange={owner} onReload={() => void load()} onChanged={(a) => { setAsset(a); setMessage({ kind: "ok", key: "saved" }); }} />}
 
@@ -193,6 +195,6 @@ export default function AssetPage() {
       </section>
 
       {!archived && owner && <AssetLifecycle asset={asset} m={m} canChange onReload={() => void load()} onChanged={(a) => { setAsset(a); setMessage({ kind: "ok", key: "saved" }); }} />}
-    </main>
+    </WorkspaceShell>
   );
 }

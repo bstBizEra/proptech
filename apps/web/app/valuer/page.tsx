@@ -9,6 +9,7 @@ import { when } from "@/components/DocumentsPanel";
 import { Notice } from "@/components/Field";
 import { LoadFailed } from "@/components/LoadFailed";
 import { useLang } from "@/components/useLang";
+import { WorkspaceShell } from "@/components/WorkspaceShell";
 import { isValuationOfficer, useMe } from "@/components/useMe";
 
 // WP-0139: the officer's own move first, then open work, then what waits on someone else.
@@ -38,11 +39,8 @@ export default function ValuerPage() {
 
   const card = "rounded-lg border border-[var(--pt-line)] bg-[var(--pt-surface)] p-4";
   return (
-    <main className="mx-auto flex max-w-5xl flex-col gap-5 px-4 py-6">
-      <header>
-        <h1 className="text-2xl font-semibold">{m("valuerTitle")}</h1>
-        <p className="text-sm text-[var(--pt-muted)]">{m("valuerNote")}</p>
-      </header>
+    <WorkspaceShell lang={lang} title={m("valuerTitle")} subtitle={m("valuerNote")}
+      crumbs={[{ label: m("staffNav") }, { label: m("staffNavCases") }]}>
 
       <section aria-labelledby="q-valuations" className="flex flex-col gap-3">
         {/* The market desk is in the staff sidebar (WP-0118), so the small link here is gone (critique UI-16). */}
@@ -68,6 +66,6 @@ export default function ValuerPage() {
           })}
         </div>
       </section>
-    </main>
+    </WorkspaceShell>
   );
 }

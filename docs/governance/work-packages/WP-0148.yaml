@@ -14,6 +14,10 @@ scope:
   - packages/i18n/src/index.ts (four new Lao and English labels)
   - apps/web/components/WorkspaceShell.tsx (ERP-style frame after Odoo and ERPNext - sidebar, breadcrumbs, control panel with title, status and actions)
   - apps/web/app/account/page.tsx, apps/web/app/organizations/page.tsx and apps/web/app/organizations/[id]/page.tsx (moved into the frame; Companies becomes a searchable list view)
+  - apps/web/components/SiteHeader.tsx (signed-in header becomes a Deep Green ERP top bar)
+  - apps/web/app/{profile,account,organizations,assets,notifications,invitations}/layout.tsx (area side menu)
+  - apps/web/components/staff/StaffShell.tsx and AdminPage.tsx (staff desks use the same frame and page header)
+  - apps/web/app/assets, apps/web/app/notifications, apps/web/app/invitations/accept and apps/web/app/valuer pages (page header with breadcrumbs, status and actions; My assets becomes a list view)
   - docs/l10n/lao-review (regenerated)
   - docs/governance/work-packages/WP-0148.yaml
   out:
@@ -47,6 +51,7 @@ acceptance_criteria:
 - A saved home address shows its point on a map; the picker replaces it while editing
 - Existing profile, company and asset E2E test ids still work
 - My profile, My account, Companies and a company page share one ERP-style frame; Companies is a searchable table on wide screens and cards on phones
+- Every signed-in page shows the ERP top bar, its area side menu and a page header; the staff-nav and header test ids stay unique
 evidence_obligations:
 - tsc result; vitest totals; CI web E2E result; screenshots at four widths
 rollback: git revert of the WP-0148 commit

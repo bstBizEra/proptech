@@ -15,6 +15,8 @@ import { StatusChip, WorkspaceShell } from "@/components/WorkspaceShell";
 const EMPTY = { legal_name_lo: "", legal_name_en: "", enterprise_form: "LIMITED_COMPANY", registration_number: "",
                 registration_date: "", tax_id: "", my_role: "OWNER" };
 
+const COLS = "md:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_minmax(0,1.2fr)_minmax(0,1fr)]";
+
 export default function OrganizationsPage() {
   const [lang] = useLang();
   const m = (k: MessageKey) => t(lang, k);
@@ -67,49 +69,28 @@ export default function OrganizationsPage() {
         )}
         {orgs?.length === 0 && <p className="text-[var(--pt-muted)]" data-testid="no-orgs">{m("noOrganizations")}</p>}
         {shown && shown.length === 0 && orgs && orgs.length > 0 && <p className="text-[var(--pt-muted)]">{m("noMatches")}</p>}
-        <div data-testid="org-list">
-          {/* Wide screens: a table, one company per row. */}
-          {shown && shown.length > 0 && (
-            <div className="hidden overflow-hidden rounded-lg border border-[var(--pt-line)] bg-[var(--pt-surface)] md:block">
-              <table className="w-full text-left text-sm">
-                <thead className="border-b border-[var(--pt-line)] bg-[var(--pt-brand-tint)] text-xs uppercase tracking-wide text-[var(--pt-muted)]">
-                  <tr>
-                    <th scope="col" className="px-3 py-2 font-semibold">{m("colName")}</th>
-                    <th scope="col" className="px-3 py-2 font-semibold">{m("enterpriseForm")}</th>
-                    <th scope="col" className="px-3 py-2 font-semibold">{m("myRole")}</th>
-                    <th scope="col" className="px-3 py-2 font-semibold">{m("verificationLevel")}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {shown.map((o) => (
-                    <tr key={o.id} className="border-b border-[var(--pt-line)] last:border-0 hover:bg-[var(--pt-brand-tint)]">
-                      <td className="px-3 py-2.5"><a href={`/organizations/${o.id}`} className="font-semibold text-[var(--pt-brand)] hover:underline">{name(o)}</a></td>
-                      <td className="px-3 py-2.5">{m(`form_${o.enterprise_form}` as MessageKey)}</td>
-                      <td className="px-3 py-2.5">{m(`role_${o.my_mandate.role}` as MessageKey)}
-                        <span className="block text-xs text-[var(--pt-muted)]">{m(`mandate_${o.my_mandate.status}` as MessageKey)}</span></td>
-                      <td className="px-3 py-2.5">{m(`level_${o.verification_level}` as MessageKey)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+        {/* ERP list view (WP-0148): one row per company; the column header shows from 768 px, rows stack on phones. */}
+        {shown && shown.length > 0 && (
+          <div className="overflow-hidden rounded-lg border border-[var(--pt-line)] bg-[var(--pt-surface)]">
+            <div aria-hidden="true" className={`hidden border-b border-[var(--pt-line)] bg-[var(--pt-brand-tint)] px-3 py-2 text-xs font-semibold uppercase tracking-wide text-[var(--pt-muted)] md:grid ${COLS}`}>
+              <span>{m("colName")}</span><span>{m("enterpriseForm")}</span><span>{m("myRole")}</span><span>{m("verificationLevel")}</span>
             </div>
-          )}
-          {/* Phones: the same rows as cards. */}
-          <ul className="flex flex-col gap-2 md:hidden">
-            {shown?.map((o) => (
-              <li key={o.id}>
-                <a href={`/organizations/${o.id}`}
-                  className="block rounded-lg border border-[var(--pt-line)] bg-[var(--pt-surface)] p-3 hover:border-[var(--pt-brand)]">
-                  <p className="font-semibold">{name(o)}</p>
-                  <p className="text-sm text-[var(--pt-muted)]">
-                    {m(`form_${o.enterprise_form}` as MessageKey)} · {m(`role_${o.my_mandate.role}` as MessageKey)} ·{" "}
-                    {m(`mandate_${o.my_mandate.status}` as MessageKey)}
-                  </p>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
+            <ul data-testid="org-list">
+              {shown.map((o) => (
+                <li key={o.id} className="border-b border-[var(--pt-line)] last:border-0">
+                  <a href={`/organizations/${o.id}`} className={`grid gap-1 px-3 py-2.5 text-sm hover:bg-[var(--pt-brand-tint)] md:items-center md:gap-3 ${COLS}`}>
+                    <span className="font-semibold text-[var(--pt-brand)]">{name(o)}</span>
+                    <span>{m(`form_${o.enterprise_form}` as MessageKey)}</span>
+                    <span>{m(`role_${o.my_mandate.role}` as MessageKey)}
+                      <span className="block text-xs text-[var(--pt-muted)]">{m(`mandate_${o.my_mandate.status}` as MessageKey)}</span></span>
+                    <span className="text-[var(--pt-muted)] md:text-[var(--pt-ink)]">{m(`level_${o.verification_level}` as MessageKey)}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+        {!shown?.length && <ul data-testid="org-list" />}
       </section>
 
       <form aria-labelledby="new-org-h" onSubmit={(e) => { e.preventDefault(); void submit(); }}
