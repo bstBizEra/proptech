@@ -3,6 +3,7 @@
 import { t, type Lang, type MessageKey } from "@proptech/i18n";
 
 import type { ErrorKey } from "./bff";
+import { SignInLink } from "./SignInRequired";
 
 /**
  * A load that failed, said out loud (WP-0040). Before, several pages turned a failed BFF load into "Loading…"
@@ -17,8 +18,11 @@ export function LoadFailed({ lang, error, onRetry, testId = "load-error" }: {
     <div role="alert" data-testid={testId}
       className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-[var(--pt-warn-bg)] p-3 text-sm">
       <span>{t(lang, "loadFailed")} {t(lang, error as MessageKey)}</span>
-      <button type="button" className="rounded-md border border-[var(--pt-line)] bg-[var(--pt-surface)] px-3 py-1"
-        data-testid={`${testId}-retry`} onClick={onRetry}>{t(lang, "retry")}</button>
+      {/* WP-0143: an expired sign-in is not fixed by trying again; offer the way back in. */}
+      {error === "signInRequired" ? <SignInLink lang={lang} /> : (
+        <button type="button" className="rounded-md border border-[var(--pt-line)] bg-[var(--pt-surface)] px-3 py-1"
+          data-testid={`${testId}-retry`} onClick={onRetry}>{t(lang, "retry")}</button>
+      )}
     </div>
   );
 }

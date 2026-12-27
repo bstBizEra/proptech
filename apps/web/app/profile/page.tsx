@@ -1,5 +1,6 @@
 "use client";
 
+import { phoneValid } from "@proptech/api-client";
 import { t, type MessageKey } from "@proptech/i18n";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
@@ -69,6 +70,7 @@ export default function ProfilePage() {
 
   if (signedOut) return <SignInRequired lang={lang} width="max-w-xl" />;
   const allAccepted = consents?.every((c) => c.accepted) ?? false;
+  const phoneOk = phoneValid(person.phone ?? "");   // WP-0143
 
   return (
     <main className="mx-auto flex max-w-xl flex-col gap-5 px-4 py-6">
@@ -99,13 +101,15 @@ export default function ProfilePage() {
         </Field>
         <Field id="phone" label={m("phone")}>
           <input id="phone" type="tel" className={inputClass} value={person.phone ?? ""} disabled={!allAccepted}
+            aria-invalid={!phoneOk || undefined} aria-describedby={phoneOk ? undefined : "phone-error"}
             onChange={(e) => setPerson({ ...person, phone: e.target.value })} />
+          {!phoneOk && <p id="phone-error" className="text-xs" role="alert" data-testid="phone-error">{m("phoneInvalid")}</p>}
         </Field>
         <Field id="occupation" label={m("occupation")}>
           <input id="occupation" className={inputClass} value={person.occupation ?? ""} disabled={!allAccepted}
             onChange={(e) => setPerson({ ...person, occupation: e.target.value })} />
         </Field>
-        <button type="submit" disabled={!allAccepted || !!failed}
+        <button type="submit" disabled={!allAccepted || !!failed || !phoneOk}
           className="rounded-md bg-[var(--pt-brand)] px-3 py-2 font-semibold text-[var(--pt-brand-ink)] disabled:opacity-40">
           {m("save")}
         </button>

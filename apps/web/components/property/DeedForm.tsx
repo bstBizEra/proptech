@@ -30,6 +30,7 @@ export function DeedForm({ value, onChange, lang, suggested = {} }: {
     <Field id={`deed-${k}`} label={`${m(label)}${extra.required ? " *" : ""}`} hint={ocrNote(k) ?? extra.hint}>
       {extra.type === "date" ? (
         <DateInput id={`deed-${k}`} value={value[k] as string} required={extra.required} invalidText={m("dateInvalid")}
+          futureText={k === "term_end" ? undefined : m("dateNotFuture")}
           onChange={(iso) => onChange({ ...value, [k]: iso })} />
       ) : (
         <input id={`deed-${k}`} className={inputClass} type={extra.type ?? "text"} inputMode={extra.inputMode}

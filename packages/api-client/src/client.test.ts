@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { ApiError, createAccountApi, createCustomerApi, createPropertyApi, createReferenceApi, errorKey, errorKeyOf, newIdempotencyKey, retryingFetch, submitKeys } from "./client";
+import { ApiError, createAccountApi, createCustomerApi, createPropertyApi, createReferenceApi, errorKey, errorKeyOf, invalidFields, newIdempotencyKey, retryingFetch, submitKeys } from "./client";
 import { money } from "./money";
 
 const respond = (status: number, body: unknown) =>
@@ -410,5 +410,20 @@ describe("Idempotency-Key on create submissions (WP-0100)", () => {
   it("gives the two key refusals their own messages", () => {
     expect(errorKey(409, { detail: { code: "IDEMPOTENCY_KEY_IN_USE" } })).toBe("errSubmitInProgress");
     expect(errorKey(422, { detail: { code: "IDEMPOTENCY_KEY_REUSED" } })).toBe("errSubmitChanged");
+  });
+});
+
+describe("invalidFields (WP-0143)", () => {
+  it("names the fields a 422 refused, once each", () => {
+    const body = { detail: [
+      { loc: ["body", "title", "issue_date"], msg: "Value error, a deed date cannot be in the future" },
+      { loc: ["body", "title", "people", 0, "name_lo"], msg: "too short" },
+      { loc: ["body", "title", "issue_date"], msg: "again" },
+    ] };
+    expect(invalidFields(body)).toEqual(["issue_date", "name_lo"]);
+  });
+  it("is empty for answers that are not field errors", () => {
+    expect(invalidFields({ detail: { code: "INVALID_LTD" } })).toEqual([]);
+    expect(invalidFields(null)).toEqual([]);
   });
 });

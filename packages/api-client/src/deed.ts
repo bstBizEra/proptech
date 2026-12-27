@@ -78,10 +78,19 @@ export function toPayload(d: DeedDraft): TitleIn {
   } as unknown as TitleIn;
 }
 
+/** WP-0143: what still keeps the deed from being sent, as catalog keys, so the form can say so. */
+export type DeedGap = "needLtd" | "needHolderName" | "needArea" | "needTermEnd";
+export function deedMissing(d: DeedDraft): DeedGap[] {
+  const gaps: DeedGap[] = [];
+  if (ltdDigits(d.ltd_number).length !== 15) gaps.push("needLtd");
+  if (!d.people[0]?.name_lo.trim()) gaps.push("needHolderName");
+  if (!(Number(d.deed_area_sqm) > 0)) gaps.push("needArea");
+  if (d.right_type === "LEASEHOLD" && !d.term_end) gaps.push("needTermEnd");
+  return gaps;
+}
+
 /** Ready to submit: the fields the API requires, in a shape it accepts. */
-export const deedReady = (d: DeedDraft) =>
-  ltdDigits(d.ltd_number).length === 15 && !!d.people[0]?.name_lo.trim() && Number(d.deed_area_sqm) > 0
-  && (d.right_type !== "LEASEHOLD" || !!d.term_end);
+export const deedReady = (d: DeedDraft) => deedMissing(d).length === 0;
 
 
 /**

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 import uuid
 from datetime import date
 from typing import Literal
@@ -40,6 +41,21 @@ class PersonIn(Strict):
     def _not_future(cls, v: date | None) -> date | None:
         if v is not None and v > date.today():
             raise ValueError("date_of_birth cannot be in the future")
+        return v
+
+    @field_validator("phone")
+    @classmethod
+    def _phone(cls, v: str | None) -> str | None:
+        # WP-0143: only what the person sends is checked; Person (read back) inherits this,
+        # and a number stored before the rule must still load.
+        if v is None or cls is not PersonIn:
+            return v
+        v = v.strip()
+        digits = sum(ch.isdigit() for ch in v)
+        if not v:
+            return None
+        if not re.fullmatch(r"\+?[0-9 ()-]+", v) or not 6 <= digits <= 15:
+            raise ValueError("phone must be 6 to 15 digits, with optional +, spaces, dashes or brackets")
         return v
 
 

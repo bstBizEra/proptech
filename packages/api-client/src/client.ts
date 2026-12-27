@@ -210,6 +210,20 @@ export function errorKey(status: number | undefined, data: unknown): ErrorKey {
   return "networkError";
 }
 
+/**
+ * WP-0143: the fields a 422 validation answer names (FastAPI `detail: [{loc: [...]}]`), as their last
+ * name in `loc` ("issue_date" for ["body","title","issue_date"]), so the form can point at them.
+ */
+export function invalidFields(data: unknown): string[] {
+  const detail = (data as { detail?: unknown } | null | undefined)?.detail;
+  if (!Array.isArray(detail)) return [];
+  const names = detail.map((d) => {
+    const loc = (d as { loc?: unknown[] }).loc ?? [];
+    return [...loc].reverse().find((p): p is string => typeof p === "string");
+  });
+  return [...new Set(names.filter((n): n is string => !!n && n !== "body"))];
+}
+
 /** `errorKey` for a thrown error (ApiError or anything else). */
 export function errorKeyOf(e: unknown): ErrorKey {
   return e instanceof ApiError ? errorKey(e.status, e.body) : "networkError";
