@@ -3,7 +3,7 @@
 import { dateBoxValue, isoToDmy, maskDmy, parseDmy } from "@proptech/api-client";
 import { useEffect, useState } from "react";
 
-import { inputClass } from "./Field";
+import { fieldMessageClass, inputClass } from "./Field";
 
 /**
  * A date box that reads and writes dd/mm/yyyy (WP-0051) while the value stays ISO (YYYY-MM-DD).
@@ -37,7 +37,7 @@ export function DateInput({ id, value, onChange, required, invalidText, futureTe
           setText(next);
           onChange(dateBoxValue(next));
         }} />
-      {invalid && <p id={`${id}-error`} className="text-xs text-[var(--pt-ink)]" role="alert">{future ? futureText : invalidText}</p>}
+      {invalid && <p id={`${id}-error`} className={fieldMessageClass} role="alert">{future ? futureText : invalidText}</p>}
     </>
   );
 }

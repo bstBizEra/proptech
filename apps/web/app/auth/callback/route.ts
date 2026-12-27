@@ -6,7 +6,7 @@ import { client, oidcConfiguration } from "@/lib/auth/oidc";
 import { unseal } from "@/lib/auth/seal";
 import { storeTokens, TX_COOKIE } from "@/lib/auth/session";
 
-interface Tx { verifier: string; state: string; nonce: string; returnTo: string }
+interface Tx { verifier: string; state: string; nonce: string; returnTo: string; lang?: "en" | "lo" }
 
 export async function GET(request: NextRequest) {
   const cfg = configOr503();
@@ -33,5 +33,8 @@ export async function GET(request: NextRequest) {
   } catch {
     return fail("failed"); // state/nonce mismatch, code reuse, invalid ID token…
   }
-  return NextResponse.redirect(`${cfg.appBaseUrl}${tx.returnTo}`, 303);
+  const res = NextResponse.redirect(`${cfg.appBaseUrl}${tx.returnTo}`, 303);
+  // WP-0146: hand the language the sign-in link asked for to the app once (useLang reads and clears it).
+  if (tx.lang) res.cookies.set("ui_lang", tx.lang, { sameSite: "lax", path: "/", maxAge: 60 });
+  return res;
 }

@@ -42,6 +42,9 @@ def test_lao_digits_and_fullwidth_digits_are_refused_not_silently_converted() ->
     (("1", "3", "37"), []),                      # reference codes without leading zeros
     ((None, None, None), []),                    # nothing to compare: no warning, no guess
     (("01", None, "0038"), ["LTD_VILLAGE_MISMATCH"]),
+    (("01", "003", "003037"), []),               # WP-0146: NGD code = district 003 + village 037
+    (("01", "003", "003038"), ["LTD_VILLAGE_MISMATCH"]),
+    (("01", "003", "1203037"), []),              # 7-digit NGD code (province 12): village part only
 ])
 def test_number_segments_are_compared_only_where_reference_codes_exist(codes, expected) -> None:
     assert consistency_warnings("000001010030037", *codes) == expected

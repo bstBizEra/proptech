@@ -1,0 +1,57 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0146
+stage: 8
+objective: Fix the six problems found when the land title input flow was retested live in Lao on 2026-12-27.
+outcome: 'The deed village check compares the village part of NGD codes, the village list follows Lao order in Lao, choosing a village moves the map there, a sign-in link that asks for a language opens the app in it, and field messages are easy to see.'
+problem: 'Live retest in the project thread on 2026-12-27: since the NGD village list (WP-0145), the 4 deed village digits were compared with the last 4 of a 6-digit NGD code; villages were sorted by English name; the map ignored the chosen village; ?lang= was lost after sign-in; the future-date message was small grey text.'
+scope:
+  in:
+  - apps/api/src/proptech_api/asset/domain.py and apps/api/tests/test_land_title_domain.py (village digits)
+  - apps/api/src/proptech_api/reference/router.py, contracts/openapi/openapi.json, packages/api-client/src/schema.d.ts, apps/api/tests/test_reference_geo.py (village lat/lon)
+  - packages/i18n/src/index.ts (sortByName), apps/web/components/LocationPicker.tsx, apps/web/components/LocationMap.tsx, apps/mobile/src/LocationPickerScreen.tsx
+  - apps/web/app/auth/login/route.ts, apps/web/app/auth/callback/route.ts, apps/web/components/useLang.ts (language from the link)
+  - apps/web/components/Field.tsx, apps/web/components/DateInput.tsx, apps/web/components/property/SiteFactsPanel.tsx (message style)
+  - docs/api/error-codes.md and docs/l10n/lao-review (regenerated)
+  - docs/governance/work-packages/WP-0146.yaml
+  out:
+  - Confirming the deed digit assumption on a real deed; the operator was asked for one
+  - Saving the village point as the asset's map point; the owner still taps their own plot
+  - The leftover test district name, which was a local dev-database row, fixed on that database with an audited reason, not in code
+  - Mobile map focus on the chosen village
+requirements:
+- NFR-I18-01
+dependencies:
+- ref: 'WP-0145 (village list, merged in PR 123)'
+  status: MET
+risks:
+- 'RISK: unconfirmed assumption that a deed''s 4 village digits are NGD''s village number (last 3 digits of the code, zero-padded); if wrong, the warning stays wrong in a different way'
+- 'RISK: E2E reference-data spec edits the Sangthong district on whatever database it runs against; on a dev database it leaves "ສັງທອງ ທົດສອບ" behind again'
+authority:
+  risk_class: R2
+  grant: 'Operator asked in the project chat on 2026-12-27 to fix all six problems from the retest; the coordinator asked for a draft pull request, not to be merged until the operator reviews it'
+  protected_surfaces_touched: []
+roles:
+  proposer: Retest agent (2026-12-27)
+  implementer: Implementation Agent (this runtime)
+  reviewer: Operator, through the pull request
+  verifier: API pytest against PostGIS, web, i18n, api-client and mobile tests, typecheck
+  conflict_analysis: Adds two optional fields to the village list response; no schema or migration change.
+budget:
+  timebox: one round
+  retry_limit: 2
+  circuit_breaker: If the village digit rule is contradicted by a real deed, stop and report
+acceptance_criteria:
+- A deed ending 0037 matches NGD codes 003037 and 1203037 and does not match 003038
+- The villages endpoint returns lat and lon of the village point
+- The village list is ordered by the shown name (Lao order in Lao) on web and mobile
+- Choosing a village moves the web map to it until a point is tapped
+- Signing in from a link with lang=lo opens the app in Lao
+- Date and site-facts messages use a tinted, normal-size style
+evidence_obligations:
+- pytest totals; vitest and jest totals; typecheck results
+rollback: git revert of the WP-0146 commit
+completion_conditions:
+- The pull request is merged by the operator
+invalidation_conditions:
+- A real deed shows the village digits follow a different rule
+status: IN_PROGRESS

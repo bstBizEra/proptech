@@ -9,6 +9,7 @@ import {
   initialPickerState,
   pickerReducer,
   type AdminUnit,
+  type Village,
   type GeoJsonFeatureCollection,
   type PickerError,
   type Point,
@@ -18,7 +19,7 @@ import {
   type MapsLinkPoint,
   parseLatLon,
 } from "@proptech/api-client";
-import { displayName, t, type Lang, type MessageKey } from "@proptech/i18n";
+import { displayName, sortByName, t, type Lang, type MessageKey } from "@proptech/i18n";
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
 
@@ -74,7 +75,7 @@ export function LocationPicker({ onConfirm, embedded = false }: LocationPickerPr
   const [state, dispatch] = useReducer(pickerReducer, initialPickerState);
   const [provinces, setProvinces] = useState<AdminUnit[]>([]);
   const [districts, setDistricts] = useState<AdminUnit[]>([]);
-  const [villages, setVillages] = useState<AdminUnit[]>([]);
+  const [villages, setVillages] = useState<Village[]>([]);
   const [villageQuery, setVillageQuery] = useState("");
   const [provinceShapes, setProvinceShapes] = useState<GeoJsonFeatureCollection | null>(null);
   const [districtShapes, setDistrictShapes] = useState<GeoJsonFeatureCollection | null>(null);
@@ -144,6 +145,11 @@ export function LocationPicker({ onConfirm, embedded = false }: LocationPickerPr
     else setPasteError(errorKey(r.status, r.data));
   };
 
+  const villageList = useMemo(() => sortByName(villages, lang), [villages, lang]);
+  // WP-0146: move the map to the chosen village's reference point; the owner still taps their own plot.
+  const chosen = villages.find((v) => v.id === state.village?.id);
+  const focus = chosen && chosen.lat != null && chosen.lon != null ? { lat: chosen.lat, lon: chosen.lon } : null;
+
   const suggestion = state.suggestion?.result;
   const suggestionRef = useRef<HTMLDivElement>(null);
   // On phones the map sits above the form; bring the suggestion into view after a tap.
@@ -190,7 +196,7 @@ export function LocationPicker({ onConfirm, embedded = false }: LocationPickerPr
               onChange={(e) => setVillageQuery(e.target.value)}
               className="rounded-md border border-[var(--pt-line)] bg-[var(--pt-surface)] px-3 py-2 disabled:opacity-50"
             />
-            <UnitSelect id="village" label={m("village")} hideLabel units={villages} value={state.village} lang={lang}
+            <UnitSelect id="village" label={m("village")} hideLabel units={villageList} value={state.village} lang={lang}
               placeholder={m("choose")} disabled={!state.district || villages.length === 0}
               onChange={(unit) => dispatch({ type: "SELECT_VILLAGE", unit })} />
             {state.villagesAvailable === false && (
@@ -280,6 +286,7 @@ export function LocationPicker({ onConfirm, embedded = false }: LocationPickerPr
             selectedProvinceId={provinceId}
             selectedDistrictId={districtId}
             point={state.point}
+            focus={focus}
             onPick={(p) => pick(p, "MAP")}
             label={m("mapHint")}
           />

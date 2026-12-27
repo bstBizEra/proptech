@@ -3910,6 +3910,10 @@ export interface components {
              * Format: uuid
              */
             id: string;
+            /** Lat */
+            lat?: number | null;
+            /** Lon */
+            lon?: number | null;
             /** Name En */
             name_en: string | null;
             /** Name Lo */
