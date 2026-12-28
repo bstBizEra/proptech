@@ -5,11 +5,17 @@
 import type { AssetDetail, AssetUpdate, Building, BuildingIn, SiteFactsIn } from "./client";
 
 /** Where a hand-captured listing came from: the social-media post link and a free-text note. */
-export interface Source { url: string; note: string }
+/** Where a listing came from. `price` (the post's total asking price, WP-0149) is left out by forms that do not show it,
+ *  so they never clear a price someone else entered. */
+export interface Source { url: string; note: string; price?: string; currency?: "LAK" | "USD" | "THB" }
 export type AssetTypeCode = NonNullable<AssetUpdate["asset_type"]>;
 export const emptySource: Source = { url: "", note: "" };
 export const sourceUrlValid = (s: Source) => !s.url.trim() || /^https?:\/\/\S+$/.test(s.url.trim());
-export const sourcePayload = (s: Source) => ({ source_url: s.url.trim() || null, source_note: s.note.trim() || null });
+export const askingPriceValid = (s: Source) => !s.price?.trim() || (/^\d+(\.\d{1,2})?$/.test(s.price.trim()) && Number(s.price) > 0);
+export const sourcePayload = (s: Source) => ({
+  source_url: s.url.trim() || null, source_note: s.note.trim() || null,
+  ...(s.price === undefined ? {} : { asking_price: s.price.trim() || null, asking_currency: s.currency ?? "LAK" }),
+});
 
 // --- site facts -------------------------------------------------------------------
 export const ROAD_ACCESS = ["PAVED_MAIN_ROAD", "PAVED_SECONDARY", "UNPAVED", "FOOTPATH_ONLY", "NO_LEGAL_ACCESS"] as const;

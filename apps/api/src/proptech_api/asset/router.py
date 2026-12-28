@@ -21,6 +21,7 @@ import uuid
 from typing import Literal
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Response
+from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
 from sqlalchemy import Connection, text
 from sqlalchemy.exc import IntegrityError
@@ -309,12 +310,14 @@ def create_asset(body: a.AssetIn, response: Response, idempotency_key: idem.Idem
                     asset_id = conn.execute(text("""
                         INSERT INTO asset.asset (asset_code, asset_type, nickname, onboarding_source, province_id,
                             district_id, village_id, village_missing_reason, location, location_source, created_by_account,
-                            source_url, source_note)
+                            source_url, source_note, asking_price, asking_currency)
                         VALUES (:code, :type, :nick, :src, :prov, :dist, :vil, :vmr,
                                 CASE WHEN CAST(:lon AS float8) IS NULL THEN NULL
-                                     ELSE ST_SetSRID(ST_MakePoint(:lon, :lat), 4326) END, :lsrc, :acct, :surl, :snote)
+                                     ELSE ST_SetSRID(ST_MakePoint(:lon, :lat), 4326) END, :lsrc, :acct, :surl, :snote,
+                                :ask, :askcur)
                         RETURNING id"""), {
                         "surl": body.source_url, "snote": body.source_note,
+                        "ask": body.asking_price, "askcur": body.asking_currency or "LAK",
                         "code": _new_asset_code(conn), "type": body.asset_type, "nick": body.nickname,
                         "src": "LTD_ID" if body.title else "MANUAL", "prov": loc.province_id, "dist": loc.district_id,
                         "vil": loc.village_id, "vmr": loc.village_missing_reason,
@@ -379,11 +382,15 @@ def update_asset(asset_id: uuid.UUID, body: a.AssetUpdate, response: Response,
     """A related party edits the asset's type, name and capture source; every change is audited and version-checked."""
     with transaction(conn):
         _require_asset(conn, c, asset_id)
-        row = conn.execute(text("""SELECT asset_type, nickname, source_url, source_note, record_version FROM asset.asset
+        row = conn.execute(text("""SELECT asset_type, nickname, source_url, source_note, asking_price, asking_currency, record_version FROM asset.asset
                                    WHERE id = :a FOR UPDATE"""), {"a": asset_id}).one()._asdict()
         require_version(if_match, row.pop("record_version"))
         require_active(conn, asset_id)
         before, after = row, body.model_dump()
+        # A client that predates the asking price (the mobile app) leaves it as it was instead of clearing it.
+        for k in ("asking_price", "asking_currency"):
+            if k not in body.model_fields_set or (k == "asking_currency" and after[k] is None):
+                after[k] = before[k]
         if after["asset_type"] == "LAND" and before["asset_type"] != "LAND" and conn.execute(text(
                 "SELECT 1 FROM asset.building WHERE asset_id = :a AND status = 'ACTIVE'"), {"a": asset_id}).first():
             raise HTTPException(status_code=409, detail={"code": "ASSET_HAS_BUILDINGS",
@@ -391,9 +398,11 @@ def update_asset(asset_id: uuid.UUID, body: a.AssetUpdate, response: Response,
         if after != before:
             conn.execute(text("""UPDATE asset.asset SET asset_type = :asset_type, nickname = :nickname,
                                  source_url = :source_url, source_note = :source_note,
+                                 asking_price = :asking_price, asking_currency = :asking_currency,
                                  record_version = record_version + 1, updated_at = now() WHERE id = :a"""),
                          {**after, "a": asset_id})
-            c.audit(conn, "ASSET_UPDATED", "asset", asset_id, before=before, after=after)
+            # The asking price is a Decimal; the audit row is JSON.
+            c.audit(conn, "ASSET_UPDATED", "asset", asset_id, before=jsonable_encoder(before), after=jsonable_encoder(after))
     detail = load_asset(conn, c, asset_id)
     response.headers["ETag"] = etag(detail.record_version)
     return detail
@@ -636,7 +645,7 @@ def _summary_row(conn: Connection, asset_id: uuid.UUID):
         SELECT x.id, x.asset_code, x.asset_type, x.nickname, x.onboarding_source, x.created_at, x.status, x.record_version,
                x.frontage_m, x.depth_m, x.road_access, x.road_width_m, x.utility_electricity, x.utility_water,
                x.utility_drainage, x.utility_internet, x.land_use,
-               x.source_url, x.source_note,
+               x.source_url, x.source_note, x.asking_price, x.asking_currency,
                x.village_missing_reason, x.location_source, ST_Y(x.location) AS lat, ST_X(x.location) AS lon,
                t.ltd_number, lp.deed_area_sqm,
                p.id AS p_id, p.name_lo AS p_lo, p.name_en AS p_en, d.id AS d_id, d.name_lo AS d_lo, d.name_en AS d_en,
@@ -662,6 +671,7 @@ def _summary(conn: Connection, c: Caller, asset_id: uuid.UUID) -> a.AssetSummary
         id=r.id, asset_code=r.asset_code, asset_type=r.asset_type, nickname=r.nickname,
         onboarding_source=r.onboarding_source, created_at=r.created_at,
         source_url=r.source_url, source_note=r.source_note, status=r.status,
+        asking_price=r.asking_price, asking_currency=r.asking_currency,
         ltd_display=display_ltd(r.ltd_number) if r.ltd_number else None, deed_area_sqm=r.deed_area_sqm,
         province=_unit(r.p_id, r.p_lo, r.p_en), district=_unit(r.d_id, r.d_lo, r.d_en),
         village=_unit(r.v_id, r.v_lo, r.v_en) if r.v_id else None,

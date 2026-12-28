@@ -14,7 +14,7 @@ import { Field, inputClass, Notice } from "@/components/Field";
 import { LoadFailed } from "@/components/LoadFailed";
 import { SignInLink } from "@/components/SignInRequired";
 import { LocationPicker } from "@/components/LocationPicker";
-import { emptySource, SourceFields, sourcePayload, sourceUrlValid } from "@/components/property/SourceFields";
+import { askingPriceValid, emptySource, SourceFields, sourcePayload, sourceUrlValid, type Source } from "@/components/property/SourceFields";
 import { useHolders } from "@/components/property/useHolders";
 import { useLang } from "@/components/useLang";
 import { WorkspaceShell } from "@/components/WorkspaceShell";
@@ -33,7 +33,7 @@ export default function NewAssetPage() {
   const [role, setRole] = useState<string>("OWNER");
   const [assetType, setAssetType] = useState<string>("LAND");
   const [nickname, setNickname] = useState("");
-  const [source, setSource] = useState(emptySource);
+  const [source, setSource] = useState<Source>({ ...emptySource, price: "" });
   const [location, setLocation] = useState<ConfirmedLocation | null>(null);
   const [withDeed, setWithDeed] = useState(true);
   // WP-0051: the deed file read by Lao OCR; fields it filled stay marked until the person edits them.
@@ -48,7 +48,7 @@ export default function NewAssetPage() {
     else if (holders && !holder) setHolder(holders[0]!.id);
   }, [holders, holder]);
 
-  const ready = !!holder && !!location && (!withDeed || deedReady(deed)) && sourceUrlValid(source);
+  const ready = !!holder && !!location && (!withDeed || deedReady(deed)) && sourceUrlValid(source) && askingPriceValid(source);
   // WP-0143: say what still keeps the button greyed out instead of leaving the person to guess.
   const missing: MessageKey[] = [...(location ? [] : ["needLocation" as const]), ...(withDeed ? deedMissing(deed) : []),
     ...(sourceUrlValid(source) ? [] : ["needSourceUrl" as const])];

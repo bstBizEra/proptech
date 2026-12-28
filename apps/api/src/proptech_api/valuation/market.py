@@ -214,6 +214,37 @@ def record_observation(body: PriceObservationIn, c: Caller = Depends(caller), co
     return _load(conn, c, only=oid)[0]
 
 
+class ListingLead(BaseModel):
+    """What an asset's own post says, for a price observation the valuer still records and a second valuer decides (WP-0149)."""
+    asset_code: str
+    province_id: uuid.UUID
+    district_id: uuid.UUID
+    village_id: uuid.UUID | None
+    source_url: str | None
+    asking_price: Decimal | None
+    asking_currency: str
+    deed_area_sqm: Decimal | None
+
+
+@router.get("/valuations/{evaluation_id}/listing", response_model=ListingLead,
+            responses={404: {"description": "No such valuation"}})
+def listing_lead(evaluation_id: uuid.UUID, c: Caller = Depends(caller), conn: Connection = Depends(get_connection)):
+    """The live post link and asking price of the asset a valuation is about. Read only: nothing is recorded here."""
+    _require_valuer(c)
+    row = conn.execute(text("""
+        SELECT x.asset_code, x.province_id, x.district_id, x.village_id, x.source_url, x.asking_price, x.asking_currency,
+               lp.deed_area_sqm
+        FROM valuation.evaluation e
+        JOIN asset.asset x ON x.id = e.asset_id
+        LEFT JOIN asset.asset_parcel ap ON ap.asset_id = x.id AND ap.relationship = 'PRIMARY' AND ap.effective_to IS NULL
+        LEFT JOIN registry.land_parcel lp ON lp.id = ap.parcel_id
+        WHERE e.id = :e
+    """), {"e": evaluation_id}).first()
+    if row is None:
+        raise HTTPException(status_code=404, detail="valuation not found")
+    return ListingLead(**row._mapping)
+
+
 @router.get("/price-observations", response_model=list[PriceObservation])
 def list_observations(district_id: uuid.UUID | None = None,
                       verification: Literal["UNVERIFIED", "VERIFIED", "REJECTED"] | None = None,

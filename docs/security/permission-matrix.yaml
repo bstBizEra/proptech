@@ -657,6 +657,15 @@ routes:
   sdd_action: document.review
   gate: caller + _require_valuer; cited documents must be in the case scope
 - method: GET
+  path: /api/v1/admin/valuations/{evaluation_id}/listing
+  anonymous: deny
+  customer: deny
+  owner: deny
+  valuation_officer: allow
+  platform_admin: deny
+  sdd_action: price.observe
+  gate: caller + _require_valuer
+- method: GET
   path: /api/v1/admin/market/zone
   anonymous: deny
   customer: deny

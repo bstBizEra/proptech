@@ -1,0 +1,62 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0149
+stage: 8
+objective: Let a valuer turn the post an asset was found through into a price for the market survey of its area.
+outcome: 'An asset can keep the total asking price of its post. On a valuation case the valuer opens "Add to market survey", which fills the price form with the asset''s district and village, the post link, the asking price, the deed area and today''s date; the valuer records it and a second valuer decides it as for any listing.'
+problem: 'Operator in the project thread on 2026-12-28: social-media post links (Facebook, TikTok, LINE) should feed the market price survey of the same area that indicative valuation uses. The asset''s post link went nowhere, the asset had no asking price, and the valuer desk could not read either.'
+scope:
+  in:
+  - database/migrations/versions/0032_asset_asking_price.py (asking_price and asking_currency on asset.asset)
+  - apps/api/src/proptech_api/asset/schemas.py and asset/router.py (asking price on create, edit and read; an edit that leaves it out keeps it)
+  - apps/api/src/proptech_api/valuation/market.py (GET /api/v1/admin/valuations/{id}/listing, valuers only, read only)
+  - apps/api/tests/test_assets_db.py and tests/test_valuation_db.py
+  - contracts/openapi/openapi.json and packages/api-client/src/schema.d.ts (regenerated)
+  - packages/api-client/src/assetForms.ts, assetForms.test.ts and client.ts (asking price on the shared source helpers)
+  - apps/web/components/property/SourceFields.tsx, AssetDetailsPanel.tsx and apps/web/app/assets/new/page.tsx (asking price field and view)
+  - apps/web/app/valuer/cases/[id]/page.tsx and apps/web/app/valuer/market/page.tsx (the button and the prefilled form)
+  - packages/i18n/src/index.ts (five new Lao and English labels)
+  - docs/l10n/lao-review (regenerated)
+  - docs/governance/work-packages/WP-0149.yaml
+  out:
+  - Recording a price automatically; the valuer still records it and the maker-checker decision is unchanged
+  - Changes to the valuation snapshot, rules or weights
+  - The asking price on the mobile app (its edits keep the price as it was)
+requirements:
+- FR-MKT-01
+- FR-MKT-02
+dependencies:
+- ref: 'WP-0021 (market price evidence)'
+  status: MET
+- ref: 'WP-0148 follow-up, pull request 127 (merged 2026-12-28)'
+  status: MET
+risks:
+- 'RISK: an asking price is what a seller hoped for, not a sale - mitigated: it is recorded with price basis ASKING and a listing counts only after a second valuer verifies it on a redacted screenshot'
+- 'RISK: the listing endpoint shows a customer''s post link to valuers - mitigated: valuers only (403 otherwise), read only, and the link is a public post the customer chose to share'
+authority:
+  risk_class: R2
+  grant: 'Operator asked in the project thread on 2026-12-28 to build the market survey from post links, then said "Start built" and "Continue next steps"'
+  protected_surfaces_touched:
+  - database schema (one additive, reversible migration)
+roles:
+  proposer: Operator (project thread)
+  implementer: Implementation Agent (this runtime)
+  reviewer: Operator, through the pull request
+  verifier: API DB tests, OpenAPI contract test, web typecheck, web, client and i18n unit tests, CI, live check on the valuer desk
+  conflict_analysis: Additive column with a default; older clients keep the price; the market rules are unchanged.
+budget:
+  timebox: one round
+  retry_limit: 2
+  circuit_breaker: If CI API or web E2E fails on asset or market flows, stop and report
+acceptance_criteria:
+- An owner can save, change and clear the total asking price and its currency with the post link
+- An edit that does not send the asking price leaves it as it was
+- A valuer reads the post link, asking price, place and deed area behind a valuation; anyone else gets 403 and an unknown id 404
+- 'Add to market survey fills the price form with the district, village, link, total price, area, ASKING basis and today; nothing is recorded until the valuer saves'
+evidence_obligations:
+- pytest totals; contract test; tsc; vitest totals; CI result; screenshot of the prefilled form
+rollback: git revert of the WP-0149 commit and alembic downgrade to 0031
+completion_conditions:
+- The pull request is merged by the operator
+invalidation_conditions:
+- The operator chooses a different market survey design in review
+status: IN_PROGRESS
