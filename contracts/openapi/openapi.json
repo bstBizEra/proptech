@@ -1023,14 +1023,20 @@
         "additionalProperties": false,
         "properties": {
           "asking_currency": {
-            "default": "LAK",
-            "enum": [
-              "LAK",
-              "USD",
-              "THB"
+            "anyOf": [
+              {
+                "enum": [
+                  "LAK",
+                  "USD",
+                  "THB"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
             ],
-            "title": "Asking Currency",
-            "type": "string"
+            "title": "Asking Currency"
           },
           "asking_price": {
             "anyOf": [
@@ -1439,14 +1445,20 @@
         "description": "Edit what describes the asset. The deed has its own endpoint; location changes go through review.",
         "properties": {
           "asking_currency": {
-            "default": "LAK",
-            "enum": [
-              "LAK",
-              "USD",
-              "THB"
+            "anyOf": [
+              {
+                "enum": [
+                  "LAK",
+                  "USD",
+                  "THB"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
             ],
-            "title": "Asking Currency",
-            "type": "string"
+            "title": "Asking Currency"
           },
           "asking_price": {
             "anyOf": [

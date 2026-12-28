@@ -116,7 +116,7 @@ class AssetIn(Strict):
     source_url: str | None = SourceUrl
     source_note: str | None = SourceNote
     asking_price: Decimal | None = AskingPrice
-    asking_currency: Currency = "LAK"
+    asking_currency: Currency | None = None   # None: LAK on a new asset, unchanged on an edit
 
 
 class AssetUpdate(Strict):
@@ -126,7 +126,7 @@ class AssetUpdate(Strict):
     source_url: str | None = SourceUrl
     source_note: str | None = SourceNote
     asking_price: Decimal | None = AskingPrice
-    asking_currency: Currency = "LAK"
+    asking_currency: Currency | None = None   # None: LAK on a new asset, unchanged on an edit
 
 
 RoadAccess = Literal["PAVED_MAIN_ROAD", "PAVED_SECONDARY", "UNPAVED", "FOOTPATH_ONLY", "NO_LEGAL_ACCESS"]

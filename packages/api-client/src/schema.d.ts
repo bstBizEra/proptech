@@ -1826,12 +1826,8 @@ export interface components {
         };
         /** AssetIn */
         AssetIn: {
-            /**
-             * Asking Currency
-             * @default LAK
-             * @enum {string}
-             */
-            asking_currency: "LAK" | "USD" | "THB";
+            /** Asking Currency */
+            asking_currency?: ("LAK" | "USD" | "THB") | null;
             /** Asking Price */
             asking_price?: number | string | null;
             /**
@@ -1974,12 +1970,8 @@ export interface components {
          * @description Edit what describes the asset. The deed has its own endpoint; location changes go through review.
          */
         AssetUpdate: {
-            /**
-             * Asking Currency
-             * @default LAK
-             * @enum {string}
-             */
-            asking_currency: "LAK" | "USD" | "THB";
+            /** Asking Currency */
+            asking_currency?: ("LAK" | "USD" | "THB") | null;
             /** Asking Price */
             asking_price?: number | string | null;
             /**

@@ -317,7 +317,7 @@ def create_asset(body: a.AssetIn, response: Response, idempotency_key: idem.Idem
                                 :ask, :askcur)
                         RETURNING id"""), {
                         "surl": body.source_url, "snote": body.source_note,
-                        "ask": body.asking_price, "askcur": body.asking_currency,
+                        "ask": body.asking_price, "askcur": body.asking_currency or "LAK",
                         "code": _new_asset_code(conn), "type": body.asset_type, "nick": body.nickname,
                         "src": "LTD_ID" if body.title else "MANUAL", "prov": loc.province_id, "dist": loc.district_id,
                         "vil": loc.village_id, "vmr": loc.village_missing_reason,
@@ -389,7 +389,7 @@ def update_asset(asset_id: uuid.UUID, body: a.AssetUpdate, response: Response,
         before, after = row, body.model_dump()
         # A client that predates the asking price (the mobile app) leaves it as it was instead of clearing it.
         for k in ("asking_price", "asking_currency"):
-            if k not in body.model_fields_set:
+            if k not in body.model_fields_set or (k == "asking_currency" and after[k] is None):
                 after[k] = before[k]
         if after["asset_type"] == "LAND" and before["asset_type"] != "LAND" and conn.execute(text(
                 "SELECT 1 FROM asset.building WHERE asset_id = :a AND status = 'ACTIVE'"), {"a": asset_id}).first():
