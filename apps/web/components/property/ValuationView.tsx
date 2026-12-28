@@ -75,6 +75,7 @@ export function ValuationView({ path, children }: { path: string; children?: (v:
             <dd data-testid="zone">{v.market.zone_name_lo} ({m(`zone_${v.market.zone_level}` as MessageKey)}) · {v.market.eligible_count} {m("evidenceCount")} · {m(`conf_${v.market.confidence}` as MessageKey)}</dd>
           </>)}
           <dt>{m("referencePrice")}</dt><dd>{money(v.reference_unit_price, v.currency)}</dd>
+          {v.market && <MarketRange v={v} m={m} />}
           {v.land_baseline && (<><dt>{m("landBaseline")}</dt><dd>{money(v.land_baseline, v.currency)}</dd></>)}
         </dl>
         <h3 className="mt-3 text-sm font-semibold">{m("adjustmentsTitle")}</h3>
@@ -109,5 +110,42 @@ export function ValuationView({ path, children }: { path: string; children?: (v:
       </section>
       {children?.(v, lang)}
     </main>
+  );
+}
+
+/**
+ * Where this asset sits among the surveyed prices of its zone (WP-0148): the zone's low-high range per m²,
+ * a tick at the zone reference, a marker at this asset's adjusted land price per m², and the sources counted.
+ */
+function MarketRange({ v, m }: { v: Evaluation; m: (k: MessageKey) => string }) {
+  const mk = v.market!;
+  const low = Number(mk.range_low), high = Number(mk.range_high);
+  if (!mk.range_low || !mk.range_high || !(high > low)) return null;
+  const area = Number(v.eligible_area_sqm);
+  const own = v.adjusted_land_value && area > 0 ? Number(v.adjusted_land_value) / area : null;
+  const at = (x: number) => `${Math.min(100, Math.max(0, ((x - low) / (high - low)) * 100))}%`;
+  const place = own === null ? null : own < low ? "marketBelow" : own > high ? "marketAbove" : "marketWithin";
+  return (
+    <div className="col-span-2 mt-2 flex flex-col gap-1" data-testid="market-range">
+      <p className="font-medium">{m("marketRangeTitle")}</p>
+      <div className="relative mt-5 h-2 rounded-full bg-[var(--pt-brand)]/20" role="img"
+        aria-label={`${money(mk.range_low, v.currency)} – ${money(mk.range_high, v.currency)}${place ? `. ${m(place)}` : ""}`}>
+        {mk.reference_unit_price && <span className="absolute top-[-3px] h-3.5 w-0.5 bg-[var(--pt-muted)]" style={{ left: at(Number(mk.reference_unit_price)) }} />}
+        {own !== null && (
+          <>
+            {/* The label slides with its marker so it never runs off either end of the bar. */}
+            <span className="absolute -top-5 whitespace-nowrap text-xs font-semibold text-[var(--pt-brand)]"
+              style={{ left: at(own), transform: `translateX(-${at(own)})` }}>{m("marketThisAsset")}</span>
+            <span className="absolute top-[-3px] h-3.5 w-3.5 -translate-x-1/2 rounded-full border-2 border-[var(--pt-surface)] bg-[var(--pt-brand)]" style={{ left: at(own) }} />
+          </>
+        )}
+      </div>
+      <div className="flex justify-between text-xs text-[var(--pt-muted)]">
+        <span>{money(mk.range_low, v.currency)}</span><span>{money(mk.range_high, v.currency)}</span>
+      </div>
+      {place && <p data-testid="market-place">{m(place)}: {money(own!.toFixed(0), v.currency)} / m²</p>}
+      <p className="text-xs text-[var(--pt-muted)]" data-testid="market-sources">{m("marketSources")}:{" "}
+        {Object.entries(mk.source_mix).filter(([, n]) => n > 0).map(([k, n]) => `${m(`src_${k}` as MessageKey)} ${n}`).join(" · ")}</p>
+    </div>
   );
 }
