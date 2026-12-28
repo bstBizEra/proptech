@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { criteriaFromSiteFacts, phoneValid, siteLargerThanDeed, siteMetreValid, type SiteFacts } from "./assetForms";
+import { askingPriceValid, criteriaFromSiteFacts, phoneValid, siteLargerThanDeed, siteMetreValid, sourcePayload, type SiteFacts } from "./assetForms";
 
 const facts = (f: Partial<SiteFacts>) => ({ frontage_m: null, depth_m: null, road_access: null, road_width_m: null,
   utility_electricity: null, utility_water: null, utility_drainage: null, utility_internet: null, land_use: null, ...f }) as SiteFacts;
@@ -42,5 +42,18 @@ describe("siteLargerThanDeed (WP-0144)", () => {
     expect(siteLargerThanDeed("", "100", "800")).toBe(false);
     expect(siteLargerThanDeed(100, null, "800")).toBe(false);
     expect(siteLargerThanDeed(100, 100, null)).toBe(false);
+  });
+});
+
+describe("asking price on the source (WP-0149)", () => {
+  it("accepts a positive amount with up to two decimals, or nothing", () => {
+    expect(["", "900000000", "25000.5"].map((price) => askingPriceValid({ url: "", note: "", price }))).toEqual([true, true, true]);
+    expect(["0", "-1", "1.234", "abc"].map((price) => askingPriceValid({ url: "", note: "", price }))).toEqual([false, false, false, false]);
+  });
+  it("sends the price only from a form that shows it, so the mobile app never clears it", () => {
+    expect(sourcePayload({ url: "", note: "" })).toEqual({ source_url: null, source_note: null });
+    expect(sourcePayload({ url: "", note: "", price: " 25000 ", currency: "USD" }))
+      .toEqual({ source_url: null, source_note: null, asking_price: "25000", asking_currency: "USD" });
+    expect(sourcePayload({ url: "", note: "", price: "" })).toMatchObject({ asking_price: null, asking_currency: "LAK" });
   });
 });

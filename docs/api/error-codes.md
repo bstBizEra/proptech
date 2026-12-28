@@ -7,12 +7,12 @@ Each refusal the API sends with a `code` in its body. *Message* is the `@proptec
 `errorKey` in `packages/api-client/src/client.ts` shows for that code and status; the English and Lao
 texts are that key's catalog entries. A code sent with two statuses has one row per status.
 
-60 codes, 60 rows, 86 refusals without a code.
+60 codes, 60 rows, 87 refusals without a code.
 
 | Code | Status | Message | English | Lao | Endpoints |
 | --- | --- | --- | --- | --- | --- |
 | `ACCOUNT_NOT_READY` | 422 | `errAccountNotReady` | This account is not active or has no profile yet. Ask the person to sign in and complete their profile. | ບັນຊີນີ້ຍັງບໍ່ເປີດໃຊ້ ຫຼື ຍັງບໍ່ມີຂໍ້ມູນສ່ວນຕົວ. ໃຫ້ບຸກຄົນນັ້ນເຂົ້າສູ່ລະບົບ ແລະ ປ້ອນຂໍ້ມູນສ່ວນຕົວໃຫ້ຄົບ. | 1 |
-| `ACCOUNT_SUSPENDED` | 403 | `errAccountSuspended` | This account is suspended. Contact BizProp+ support. | ບັນຊີນີ້ຖືກລະງັບການໃຊ້ງານ. ກະລຸນາຕິດຕໍ່ຝ່າຍບໍລິການ BizProp+. | 86 |
+| `ACCOUNT_SUSPENDED` | 403 | `errAccountSuspended` | This account is suspended. Contact BizProp+ support. | ບັນຊີນີ້ຖືກລະງັບການໃຊ້ງານ. ກະລຸນາຕິດຕໍ່ຝ່າຍບໍລິການ BizProp+. | 87 |
 | `ACTIVE_CONTENT` | 415 | `errUnsupportedFile` | Only PDF, JPEG or PNG files are accepted, without scripts or attachments. | ຮັບສະເພາະໄຟລ໌ PDF, JPEG ຫຼື PNG ທີ່ບໍ່ມີສະຄຣິບ ຫຼື ໄຟລ໌ແນບ. | 2 |
 | `ALREADY_DECIDED` | 409 | `errStale` | This item has already been decided. The queue has been refreshed. | ລາຍການນີ້ຖືກຕັດສິນແລ້ວ. ໄດ້ໂຫຼດລາຍການໃໝ່ແລ້ວ. | 3 |
 | `ALREADY_LINKED` | 409 | `errAlreadyLinked` | You already have a request or a link for this deed. | ທ່ານມີຄຳຂໍ ຫຼື ການເຊື່ອມໂຍງກັບໃບຕາດິນນີ້ແລ້ວ. | 1 |
@@ -60,7 +60,7 @@ texts are that key's catalog entries. A code sent with two statuses has one row 
 | `RETIRE_BEFORE_START` | 422 | `errRetireBeforeStart` | A village cannot be retired before the day it began. | ບໍ່ສາມາດຍົກເລີກບ້ານກ່ອນວັນທີທີ່ເລີ່ມນຳໃຊ້. | 1 |
 | `REVIEW_NEEDS_DOCUMENT` | 422 | `errReviewNeedsDocument` | Cite the worksheet, comparables or site photos behind the figure. | ກະລຸນາອ້າງອີງເອກະສານການຄິດໄລ່, ຂໍ້ມູນການຊື້-ຂາຍປຽບທຽບ ຫຼື ຮູບສະຖານທີ່ທີ່ເປັນພື້ນຖານຂອງຕົວເລກ. | 1 |
 | `SELF_GRANT` | 403 | `errSelfGrant` | You cannot propose a staff role for yourself. | ທ່ານບໍ່ສາມາດສະເໜີບົດບາດພະນັກງານໃຫ້ຕົນເອງໄດ້. | 1 |
-| `SERVICE_BUSY` | 503 | `errBusy` | BizProp+ is very busy right now. Wait a few seconds, then try again. | ຕອນນີ້ລະບົບ BizProp+ ມີຜູ້ໃຊ້ຫຼາຍ. ກະລຸນາລໍຖ້າສອງສາມວິນາທີ ແລ້ວລອງໃໝ່. | 98 |
+| `SERVICE_BUSY` | 503 | `errBusy` | BizProp+ is very busy right now. Wait a few seconds, then try again. | ຕອນນີ້ລະບົບ BizProp+ ມີຜູ້ໃຊ້ຫຼາຍ. ກະລຸນາລໍຖ້າສອງສາມວິນາທີ ແລ້ວລອງໃໝ່. | 99 |
 | `SHARE_LIMIT` | 409 | `errShareLimit` | This valuation already has 10 working links. Revoke one first. | ການປະເມີນນີ້ມີລິ້ງທີ່ໃຊ້ໄດ້ຄົບ 10 ລິ້ງແລ້ວ. ກະລຸນາຍົກເລີກລິ້ງໃດໜຶ່ງກ່ອນ. | 1 |
 | `TITLE_ALREADY_REGISTERED` | 409 | `errTitleTaken` | This land title number is already registered on BizProp+. If you hold rights on this land, contact support with your deed. | ເລກທີໃບຕາດິນນີ້ໄດ້ລົງທະບຽນໃນ BizProp+ ແລ້ວ. ຖ້າທ່ານມີສິດໃນທີ່ດິນນີ້, ກະລຸນາຕິດຕໍ່ຝ່າຍບໍລິການພ້ອມໃບຕາດິນ. | 2 |
 | `TITLE_ARCHIVED` | 409 | `errTitleArchived` | This deed is on an archived record on BizProp+. Contact support with your deed so a reviewer can help. | ໃບຕາດິນນີ້ຢູ່ໃນບັນທຶກທີ່ເກັບໄວ້ແລ້ວໃນ BizProp+. ກະລຸນາຕິດຕໍ່ຝ່າຍບໍລິການພ້ອມໃບຕາດິນ ເພື່ອໃຫ້ຜູ້ກວດສອບຊ່ວຍ. | 1 |
@@ -91,7 +91,7 @@ Recorded for follow-up, not fixed here.
 ### `ACCOUNT_SUSPENDED`
 
 - Raised at: `apps/api/src/proptech_api/identity/access.py:55`, `apps/api/src/proptech_api/identity/router.py:89`
-- Endpoints: `GET /api/v1/admin/asset-claims`, `GET /api/v1/admin/assets`, `GET /api/v1/admin/assets/{asset_id}`, `GET /api/v1/admin/contact`, `GET /api/v1/admin/decisions`, `GET /api/v1/admin/documents`, `GET /api/v1/admin/funnel`, `GET /api/v1/admin/inbox`, `GET /api/v1/admin/mandates`, `GET /api/v1/admin/market/zone`, `GET /api/v1/admin/organizations`, `GET /api/v1/admin/price-observations`, `GET /api/v1/admin/reference/districts/{district_id}/villages`, `GET /api/v1/admin/reference/villages`, `GET /api/v1/admin/reference/{level}/{unit_id}`, `GET /api/v1/admin/reference/{level}/{unit_id}/revisions`, `GET /api/v1/admin/staff-roles`, `GET /api/v1/admin/titles/{title_id}`, `GET /api/v1/admin/valuations`, `GET /api/v1/admin/valuations/{evaluation_id}`, `GET /api/v1/admin/valuations/{evaluation_id}/review`, `GET /api/v1/asset-claims`, `GET /api/v1/assets`, `GET /api/v1/assets/{asset_id}`, `GET /api/v1/assets/{asset_id}/buildings`, `GET /api/v1/assets/{asset_id}/valuation-eligibility`, `GET /api/v1/assets/{asset_id}/valuations`, `GET /api/v1/consents`, `GET /api/v1/documents`, `GET /api/v1/notifications`, `GET /api/v1/organizations`, `GET /api/v1/organizations/{org_id}`, `GET /api/v1/organizations/{org_id}/invitations`, `GET /api/v1/organizations/{org_id}/representatives`, `GET /api/v1/profile`, `GET /api/v1/profile/address`, `GET /api/v1/valuations/{evaluation_id}`, `GET /api/v1/valuations/{evaluation_id}/shares`, `PATCH /api/v1/admin/reference/{level}/{unit_id}`, `PATCH /api/v1/assets/{asset_id}`, `PATCH /api/v1/me`, `PATCH /api/v1/organizations/{org_id}`, `POST /api/v1/admin/asset-claims/{claim_id}/decision`, `POST /api/v1/admin/contact/{enquiry_id}/handled`, `POST /api/v1/admin/mandates/{mandate_id}/decision`, `POST /api/v1/admin/parties/{party_id}/verification-level`, `POST /api/v1/admin/price-observations`, `POST /api/v1/admin/price-observations/{observation_id}/decision`, `POST /api/v1/admin/reference/districts/{district_id}/villages`, `POST /api/v1/admin/reference/villages/{village_id}/retire`, `POST /api/v1/admin/reference/{level}/{unit_id}/verification`, `POST /api/v1/admin/staff-roles`, `POST /api/v1/admin/staff-roles/{grant_id}/decision`, `POST /api/v1/admin/staff-roles/{grant_id}/revoke`, `POST /api/v1/admin/titles/{title_id}/verification`, `POST /api/v1/admin/valuation-proposals/{proposal_id}/decision`, `POST /api/v1/admin/valuations/{evaluation_id}/proposals`, `POST /api/v1/asset-claims`, `POST /api/v1/asset-claims/{request_id}/withdraw`, `POST /api/v1/assets`, `POST /api/v1/assets/{asset_id}/archive`, `POST /api/v1/assets/{asset_id}/buildings`, `POST /api/v1/assets/{asset_id}/buildings/{building_id}/remove`, `POST /api/v1/assets/{asset_id}/restore`, `POST /api/v1/assets/{asset_id}/valuations`, `POST /api/v1/consents`, `POST /api/v1/documents`, `POST /api/v1/documents/{document_id}/url`, `POST /api/v1/invitations/accept`, `POST /api/v1/notifications/read-all`, `POST /api/v1/notifications/{notification_id}/read`, `POST /api/v1/ocr/deed`, `POST /api/v1/organizations`, `POST /api/v1/organizations/{org_id}/invitations`, `POST /api/v1/organizations/{org_id}/invitations/{invitation_id}/revoke`, `POST /api/v1/push-devices`, `POST /api/v1/push-devices/unregister`, `POST /api/v1/valuations/{evaluation_id}/shares`, `POST /api/v1/valuations/{evaluation_id}/shares/{share_id}/revoke`, `PUT /api/v1/assets/{asset_id}/buildings/{building_id}`, `PUT /api/v1/assets/{asset_id}/location`, `PUT /api/v1/assets/{asset_id}/site-facts`, `PUT /api/v1/assets/{asset_id}/title`, `PUT /api/v1/organizations/{org_id}/registered-address`, `PUT /api/v1/profile`, `PUT /api/v1/profile/address`
+- Endpoints: `GET /api/v1/admin/asset-claims`, `GET /api/v1/admin/assets`, `GET /api/v1/admin/assets/{asset_id}`, `GET /api/v1/admin/contact`, `GET /api/v1/admin/decisions`, `GET /api/v1/admin/documents`, `GET /api/v1/admin/funnel`, `GET /api/v1/admin/inbox`, `GET /api/v1/admin/mandates`, `GET /api/v1/admin/market/zone`, `GET /api/v1/admin/organizations`, `GET /api/v1/admin/price-observations`, `GET /api/v1/admin/reference/districts/{district_id}/villages`, `GET /api/v1/admin/reference/villages`, `GET /api/v1/admin/reference/{level}/{unit_id}`, `GET /api/v1/admin/reference/{level}/{unit_id}/revisions`, `GET /api/v1/admin/staff-roles`, `GET /api/v1/admin/titles/{title_id}`, `GET /api/v1/admin/valuations`, `GET /api/v1/admin/valuations/{evaluation_id}`, `GET /api/v1/admin/valuations/{evaluation_id}/listing`, `GET /api/v1/admin/valuations/{evaluation_id}/review`, `GET /api/v1/asset-claims`, `GET /api/v1/assets`, `GET /api/v1/assets/{asset_id}`, `GET /api/v1/assets/{asset_id}/buildings`, `GET /api/v1/assets/{asset_id}/valuation-eligibility`, `GET /api/v1/assets/{asset_id}/valuations`, `GET /api/v1/consents`, `GET /api/v1/documents`, `GET /api/v1/notifications`, `GET /api/v1/organizations`, `GET /api/v1/organizations/{org_id}`, `GET /api/v1/organizations/{org_id}/invitations`, `GET /api/v1/organizations/{org_id}/representatives`, `GET /api/v1/profile`, `GET /api/v1/profile/address`, `GET /api/v1/valuations/{evaluation_id}`, `GET /api/v1/valuations/{evaluation_id}/shares`, `PATCH /api/v1/admin/reference/{level}/{unit_id}`, `PATCH /api/v1/assets/{asset_id}`, `PATCH /api/v1/me`, `PATCH /api/v1/organizations/{org_id}`, `POST /api/v1/admin/asset-claims/{claim_id}/decision`, `POST /api/v1/admin/contact/{enquiry_id}/handled`, `POST /api/v1/admin/mandates/{mandate_id}/decision`, `POST /api/v1/admin/parties/{party_id}/verification-level`, `POST /api/v1/admin/price-observations`, `POST /api/v1/admin/price-observations/{observation_id}/decision`, `POST /api/v1/admin/reference/districts/{district_id}/villages`, `POST /api/v1/admin/reference/villages/{village_id}/retire`, `POST /api/v1/admin/reference/{level}/{unit_id}/verification`, `POST /api/v1/admin/staff-roles`, `POST /api/v1/admin/staff-roles/{grant_id}/decision`, `POST /api/v1/admin/staff-roles/{grant_id}/revoke`, `POST /api/v1/admin/titles/{title_id}/verification`, `POST /api/v1/admin/valuation-proposals/{proposal_id}/decision`, `POST /api/v1/admin/valuations/{evaluation_id}/proposals`, `POST /api/v1/asset-claims`, `POST /api/v1/asset-claims/{request_id}/withdraw`, `POST /api/v1/assets`, `POST /api/v1/assets/{asset_id}/archive`, `POST /api/v1/assets/{asset_id}/buildings`, `POST /api/v1/assets/{asset_id}/buildings/{building_id}/remove`, `POST /api/v1/assets/{asset_id}/restore`, `POST /api/v1/assets/{asset_id}/valuations`, `POST /api/v1/consents`, `POST /api/v1/documents`, `POST /api/v1/documents/{document_id}/url`, `POST /api/v1/invitations/accept`, `POST /api/v1/notifications/read-all`, `POST /api/v1/notifications/{notification_id}/read`, `POST /api/v1/ocr/deed`, `POST /api/v1/organizations`, `POST /api/v1/organizations/{org_id}/invitations`, `POST /api/v1/organizations/{org_id}/invitations/{invitation_id}/revoke`, `POST /api/v1/push-devices`, `POST /api/v1/push-devices/unregister`, `POST /api/v1/valuations/{evaluation_id}/shares`, `POST /api/v1/valuations/{evaluation_id}/shares/{share_id}/revoke`, `PUT /api/v1/assets/{asset_id}/buildings/{building_id}`, `PUT /api/v1/assets/{asset_id}/location`, `PUT /api/v1/assets/{asset_id}/site-facts`, `PUT /api/v1/assets/{asset_id}/title`, `PUT /api/v1/organizations/{org_id}/registered-address`, `PUT /api/v1/profile`, `PUT /api/v1/profile/address`
 
 ### `ACTIVE_CONTENT`
 
@@ -110,22 +110,22 @@ Recorded for follow-up, not fixed here.
 
 ### `ASSET_ARCHIVED`
 
-- Raised at: `apps/api/src/proptech_api/asset/router.py:60`, `apps/api/src/proptech_api/asset/router.py:416`, `apps/api/src/proptech_api/evidence/router.py:205`
+- Raised at: `apps/api/src/proptech_api/asset/router.py:61`, `apps/api/src/proptech_api/asset/router.py:425`, `apps/api/src/proptech_api/evidence/router.py:205`
 - Endpoints: `PATCH /api/v1/assets/{asset_id}`, `POST /api/v1/admin/asset-claims/{claim_id}/decision`, `POST /api/v1/assets/{asset_id}/archive`, `POST /api/v1/assets/{asset_id}/buildings`, `POST /api/v1/assets/{asset_id}/buildings/{building_id}/remove`, `POST /api/v1/assets/{asset_id}/restore`, `POST /api/v1/assets/{asset_id}/valuations`, `POST /api/v1/documents`, `PUT /api/v1/assets/{asset_id}/buildings/{building_id}`, `PUT /api/v1/assets/{asset_id}/location`, `PUT /api/v1/assets/{asset_id}/site-facts`, `PUT /api/v1/assets/{asset_id}/title`
 
 ### `ASSET_HAS_BUILDINGS`
 
-- Raised at: `apps/api/src/proptech_api/asset/router.py:389`
+- Raised at: `apps/api/src/proptech_api/asset/router.py:396`
 - Endpoints: `PATCH /api/v1/assets/{asset_id}`
 
 ### `ASSET_HAS_OPEN_VALUATION`
 
-- Raised at: `apps/api/src/proptech_api/asset/router.py:422`
+- Raised at: `apps/api/src/proptech_api/asset/router.py:431`
 - Endpoints: `POST /api/v1/assets/{asset_id}/archive`, `POST /api/v1/assets/{asset_id}/restore`
 
 ### `ASSET_NOT_ARCHIVED`
 
-- Raised at: `apps/api/src/proptech_api/asset/router.py:416`
+- Raised at: `apps/api/src/proptech_api/asset/router.py:425`
 - Endpoints: `POST /api/v1/assets/{asset_id}/archive`, `POST /api/v1/assets/{asset_id}/restore`
 
 ### `ASSET_TYPE_HAS_NO_BUILDINGS`
@@ -135,12 +135,12 @@ Recorded for follow-up, not fixed here.
 
 ### `ASSET_VERSION_CONFLICT`
 
-- Raised at: `apps/api/src/proptech_api/asset/router.py:70`
+- Raised at: `apps/api/src/proptech_api/asset/router.py:71`
 - Endpoints: `PATCH /api/v1/assets/{asset_id}`, `POST /api/v1/assets/{asset_id}/archive`, `POST /api/v1/assets/{asset_id}/buildings/{building_id}/remove`, `POST /api/v1/assets/{asset_id}/restore`, `PUT /api/v1/assets/{asset_id}/buildings/{building_id}`, `PUT /api/v1/assets/{asset_id}/location`, `PUT /api/v1/assets/{asset_id}/site-facts`, `PUT /api/v1/assets/{asset_id}/title`
 
 ### `ASSET_VERSION_REQUIRED`
 
-- Raised at: `apps/api/src/proptech_api/asset/router.py:66`
+- Raised at: `apps/api/src/proptech_api/asset/router.py:67`
 - Endpoints: `PATCH /api/v1/assets/{asset_id}`, `POST /api/v1/assets/{asset_id}/archive`, `POST /api/v1/assets/{asset_id}/buildings/{building_id}/remove`, `POST /api/v1/assets/{asset_id}/restore`, `PUT /api/v1/assets/{asset_id}/buildings/{building_id}`, `PUT /api/v1/assets/{asset_id}/location`, `PUT /api/v1/assets/{asset_id}/site-facts`, `PUT /api/v1/assets/{asset_id}/title`
 
 ### `BAD_CURSOR`
@@ -180,7 +180,7 @@ Recorded for follow-up, not fixed here.
 
 ### `DOCUMENT_NOT_CITABLE`
 
-- Raised at: `apps/api/src/proptech_api/evidence/citations.py:71`, `apps/api/src/proptech_api/valuation/market.py:248`, `apps/api/src/proptech_api/valuation/review.py:229`
+- Raised at: `apps/api/src/proptech_api/evidence/citations.py:71`, `apps/api/src/proptech_api/valuation/market.py:279`, `apps/api/src/proptech_api/valuation/review.py:229`
 - Endpoints: `POST /api/v1/admin/asset-claims/{claim_id}/decision`, `POST /api/v1/admin/mandates/{mandate_id}/decision`, `POST /api/v1/admin/parties/{party_id}/verification-level`, `POST /api/v1/admin/price-observations/{observation_id}/decision`, `POST /api/v1/admin/titles/{title_id}/verification`, `POST /api/v1/admin/valuations/{evaluation_id}/proposals`
 
 ### `DUPLICATE_REGISTRATION`
@@ -220,17 +220,17 @@ Recorded for follow-up, not fixed here.
 
 ### `INVALID_LTD`
 
-- Raised at: `apps/api/src/proptech_api/asset/router.py:268`
+- Raised at: `apps/api/src/proptech_api/asset/router.py:269`
 - Endpoints: `POST /api/v1/asset-claims`, `POST /api/v1/assets`, `PUT /api/v1/assets/{asset_id}/title`
 
 ### `LISTING_NOT_REDACTED`
 
-- Raised at: `apps/api/src/proptech_api/valuation/market.py:244`
+- Raised at: `apps/api/src/proptech_api/valuation/market.py:275`
 - Endpoints: `POST /api/v1/admin/price-observations/{observation_id}/decision`
 
 ### `LOCATION_LOCKED`
 
-- Raised at: `apps/api/src/proptech_api/asset/router.py:504`
+- Raised at: `apps/api/src/proptech_api/asset/router.py:513`
 - Endpoints: `PUT /api/v1/assets/{asset_id}/location`
 
 ### `LOCATION_VILLAGES_ONLY`
@@ -240,7 +240,7 @@ Recorded for follow-up, not fixed here.
 
 ### `MAKER_CHECKER`
 
-- Raised at: `apps/api/src/proptech_api/reference/admin.py:323`, `apps/api/src/proptech_api/staff/router.py:172`, `apps/api/src/proptech_api/valuation/market.py:235`, `apps/api/src/proptech_api/valuation/review.py:258`
+- Raised at: `apps/api/src/proptech_api/reference/admin.py:323`, `apps/api/src/proptech_api/staff/router.py:172`, `apps/api/src/proptech_api/valuation/market.py:266`, `apps/api/src/proptech_api/valuation/review.py:258`
 - Endpoints: `POST /api/v1/admin/price-observations/{observation_id}/decision`, `POST /api/v1/admin/reference/{level}/{unit_id}/verification`, `POST /api/v1/admin/staff-roles/{grant_id}/decision`, `POST /api/v1/admin/valuation-proposals/{proposal_id}/decision`
 
 ### `MALWARE_DETECTED`
@@ -295,12 +295,12 @@ Recorded for follow-up, not fixed here.
 
 ### `OWNERS_ONLY`
 
-- Raised at: `apps/api/src/proptech_api/asset/router.py:410`
+- Raised at: `apps/api/src/proptech_api/asset/router.py:419`
 - Endpoints: `POST /api/v1/assets/{asset_id}/archive`, `POST /api/v1/assets/{asset_id}/restore`
 
 ### `PRICE_NEEDS_DOCUMENT`
 
-- Raised at: `apps/api/src/proptech_api/valuation/market.py:241`
+- Raised at: `apps/api/src/proptech_api/valuation/market.py:272`
 - Endpoints: `POST /api/v1/admin/price-observations/{observation_id}/decision`
 
 ### `PROPOSAL_PENDING`
@@ -331,7 +331,7 @@ Recorded for follow-up, not fixed here.
 ### `SERVICE_BUSY`
 
 - Raised at: `apps/api/src/proptech_api/reference/db.py:70`
-- Endpoints: `GET /api/v1/admin/asset-claims`, `GET /api/v1/admin/assets`, `GET /api/v1/admin/assets/{asset_id}`, `GET /api/v1/admin/contact`, `GET /api/v1/admin/decisions`, `GET /api/v1/admin/documents`, `GET /api/v1/admin/funnel`, `GET /api/v1/admin/inbox`, `GET /api/v1/admin/mandates`, `GET /api/v1/admin/market/zone`, `GET /api/v1/admin/organizations`, `GET /api/v1/admin/price-observations`, `GET /api/v1/admin/reference/districts/{district_id}/villages`, `GET /api/v1/admin/reference/villages`, `GET /api/v1/admin/reference/{level}/{unit_id}`, `GET /api/v1/admin/reference/{level}/{unit_id}/revisions`, `GET /api/v1/admin/staff-roles`, `GET /api/v1/admin/titles/{title_id}`, `GET /api/v1/admin/valuations`, `GET /api/v1/admin/valuations/{evaluation_id}`, `GET /api/v1/admin/valuations/{evaluation_id}/review`, `GET /api/v1/asset-claims`, `GET /api/v1/assets`, `GET /api/v1/assets/{asset_id}`, `GET /api/v1/assets/{asset_id}/buildings`, `GET /api/v1/assets/{asset_id}/valuation-eligibility`, `GET /api/v1/assets/{asset_id}/valuations`, `GET /api/v1/consents`, `GET /api/v1/documents`, `GET /api/v1/me`, `GET /api/v1/notifications`, `GET /api/v1/organizations`, `GET /api/v1/organizations/{org_id}`, `GET /api/v1/organizations/{org_id}/invitations`, `GET /api/v1/organizations/{org_id}/representatives`, `GET /api/v1/profile`, `GET /api/v1/profile/address`, `GET /api/v1/reference/boundaries`, `GET /api/v1/reference/districts/{district_id}/subdistricts`, `GET /api/v1/reference/districts/{district_id}/villages`, `GET /api/v1/reference/locate`, `GET /api/v1/reference/poi-proximity`, `GET /api/v1/reference/provinces`, `GET /api/v1/reference/provinces/{province_id}/districts`, `GET /api/v1/reference/{level}/{unit_id}/boundary`, `GET /api/v1/valuations/{evaluation_id}`, `GET /api/v1/valuations/{evaluation_id}/shares`, `PATCH /api/v1/admin/reference/{level}/{unit_id}`, `PATCH /api/v1/assets/{asset_id}`, `PATCH /api/v1/me`, `PATCH /api/v1/organizations/{org_id}`, `POST /api/v1/admin/asset-claims/{claim_id}/decision`, `POST /api/v1/admin/contact/{enquiry_id}/handled`, `POST /api/v1/admin/mandates/{mandate_id}/decision`, `POST /api/v1/admin/parties/{party_id}/verification-level`, `POST /api/v1/admin/price-observations`, `POST /api/v1/admin/price-observations/{observation_id}/decision`, `POST /api/v1/admin/reference/districts/{district_id}/villages`, `POST /api/v1/admin/reference/villages/{village_id}/retire`, `POST /api/v1/admin/reference/{level}/{unit_id}/verification`, `POST /api/v1/admin/staff-roles`, `POST /api/v1/admin/staff-roles/{grant_id}/decision`, `POST /api/v1/admin/staff-roles/{grant_id}/revoke`, `POST /api/v1/admin/titles/{title_id}/verification`, `POST /api/v1/admin/valuation-proposals/{proposal_id}/decision`, `POST /api/v1/admin/valuations/{evaluation_id}/proposals`, `POST /api/v1/asset-claims`, `POST /api/v1/asset-claims/{request_id}/withdraw`, `POST /api/v1/assets`, `POST /api/v1/assets/{asset_id}/archive`, `POST /api/v1/assets/{asset_id}/buildings`, `POST /api/v1/assets/{asset_id}/buildings/{building_id}/remove`, `POST /api/v1/assets/{asset_id}/restore`, `POST /api/v1/assets/{asset_id}/valuations`, `POST /api/v1/consents`, `POST /api/v1/contact`, `POST /api/v1/documents`, `POST /api/v1/documents/{document_id}/url`, `POST /api/v1/funnel/{step}`, `POST /api/v1/invitations/accept`, `POST /api/v1/notifications/read-all`, `POST /api/v1/notifications/{notification_id}/read`, `POST /api/v1/ocr/deed`, `POST /api/v1/organizations`, `POST /api/v1/organizations/{org_id}/invitations`, `POST /api/v1/organizations/{org_id}/invitations/{invitation_id}/revoke`, `POST /api/v1/push-devices`, `POST /api/v1/push-devices/unregister`, `POST /api/v1/shared-valuation`, `POST /api/v1/valuations/{evaluation_id}/shares`, `POST /api/v1/valuations/{evaluation_id}/shares/{share_id}/revoke`, `PUT /api/v1/assets/{asset_id}/buildings/{building_id}`, `PUT /api/v1/assets/{asset_id}/location`, `PUT /api/v1/assets/{asset_id}/site-facts`, `PUT /api/v1/assets/{asset_id}/title`, `PUT /api/v1/organizations/{org_id}/registered-address`, `PUT /api/v1/profile`, `PUT /api/v1/profile/address`
+- Endpoints: `GET /api/v1/admin/asset-claims`, `GET /api/v1/admin/assets`, `GET /api/v1/admin/assets/{asset_id}`, `GET /api/v1/admin/contact`, `GET /api/v1/admin/decisions`, `GET /api/v1/admin/documents`, `GET /api/v1/admin/funnel`, `GET /api/v1/admin/inbox`, `GET /api/v1/admin/mandates`, `GET /api/v1/admin/market/zone`, `GET /api/v1/admin/organizations`, `GET /api/v1/admin/price-observations`, `GET /api/v1/admin/reference/districts/{district_id}/villages`, `GET /api/v1/admin/reference/villages`, `GET /api/v1/admin/reference/{level}/{unit_id}`, `GET /api/v1/admin/reference/{level}/{unit_id}/revisions`, `GET /api/v1/admin/staff-roles`, `GET /api/v1/admin/titles/{title_id}`, `GET /api/v1/admin/valuations`, `GET /api/v1/admin/valuations/{evaluation_id}`, `GET /api/v1/admin/valuations/{evaluation_id}/listing`, `GET /api/v1/admin/valuations/{evaluation_id}/review`, `GET /api/v1/asset-claims`, `GET /api/v1/assets`, `GET /api/v1/assets/{asset_id}`, `GET /api/v1/assets/{asset_id}/buildings`, `GET /api/v1/assets/{asset_id}/valuation-eligibility`, `GET /api/v1/assets/{asset_id}/valuations`, `GET /api/v1/consents`, `GET /api/v1/documents`, `GET /api/v1/me`, `GET /api/v1/notifications`, `GET /api/v1/organizations`, `GET /api/v1/organizations/{org_id}`, `GET /api/v1/organizations/{org_id}/invitations`, `GET /api/v1/organizations/{org_id}/representatives`, `GET /api/v1/profile`, `GET /api/v1/profile/address`, `GET /api/v1/reference/boundaries`, `GET /api/v1/reference/districts/{district_id}/subdistricts`, `GET /api/v1/reference/districts/{district_id}/villages`, `GET /api/v1/reference/locate`, `GET /api/v1/reference/poi-proximity`, `GET /api/v1/reference/provinces`, `GET /api/v1/reference/provinces/{province_id}/districts`, `GET /api/v1/reference/{level}/{unit_id}/boundary`, `GET /api/v1/valuations/{evaluation_id}`, `GET /api/v1/valuations/{evaluation_id}/shares`, `PATCH /api/v1/admin/reference/{level}/{unit_id}`, `PATCH /api/v1/assets/{asset_id}`, `PATCH /api/v1/me`, `PATCH /api/v1/organizations/{org_id}`, `POST /api/v1/admin/asset-claims/{claim_id}/decision`, `POST /api/v1/admin/contact/{enquiry_id}/handled`, `POST /api/v1/admin/mandates/{mandate_id}/decision`, `POST /api/v1/admin/parties/{party_id}/verification-level`, `POST /api/v1/admin/price-observations`, `POST /api/v1/admin/price-observations/{observation_id}/decision`, `POST /api/v1/admin/reference/districts/{district_id}/villages`, `POST /api/v1/admin/reference/villages/{village_id}/retire`, `POST /api/v1/admin/reference/{level}/{unit_id}/verification`, `POST /api/v1/admin/staff-roles`, `POST /api/v1/admin/staff-roles/{grant_id}/decision`, `POST /api/v1/admin/staff-roles/{grant_id}/revoke`, `POST /api/v1/admin/titles/{title_id}/verification`, `POST /api/v1/admin/valuation-proposals/{proposal_id}/decision`, `POST /api/v1/admin/valuations/{evaluation_id}/proposals`, `POST /api/v1/asset-claims`, `POST /api/v1/asset-claims/{request_id}/withdraw`, `POST /api/v1/assets`, `POST /api/v1/assets/{asset_id}/archive`, `POST /api/v1/assets/{asset_id}/buildings`, `POST /api/v1/assets/{asset_id}/buildings/{building_id}/remove`, `POST /api/v1/assets/{asset_id}/restore`, `POST /api/v1/assets/{asset_id}/valuations`, `POST /api/v1/consents`, `POST /api/v1/contact`, `POST /api/v1/documents`, `POST /api/v1/documents/{document_id}/url`, `POST /api/v1/funnel/{step}`, `POST /api/v1/invitations/accept`, `POST /api/v1/notifications/read-all`, `POST /api/v1/notifications/{notification_id}/read`, `POST /api/v1/ocr/deed`, `POST /api/v1/organizations`, `POST /api/v1/organizations/{org_id}/invitations`, `POST /api/v1/organizations/{org_id}/invitations/{invitation_id}/revoke`, `POST /api/v1/push-devices`, `POST /api/v1/push-devices/unregister`, `POST /api/v1/shared-valuation`, `POST /api/v1/valuations/{evaluation_id}/shares`, `POST /api/v1/valuations/{evaluation_id}/shares/{share_id}/revoke`, `PUT /api/v1/assets/{asset_id}/buildings/{building_id}`, `PUT /api/v1/assets/{asset_id}/location`, `PUT /api/v1/assets/{asset_id}/site-facts`, `PUT /api/v1/assets/{asset_id}/title`, `PUT /api/v1/organizations/{org_id}/registered-address`, `PUT /api/v1/profile`, `PUT /api/v1/profile/address`
 
 ### `SHARE_LIMIT`
 
@@ -340,7 +340,7 @@ Recorded for follow-up, not fixed here.
 
 ### `TITLE_ALREADY_REGISTERED`
 
-- Raised at: `apps/api/src/proptech_api/asset/router.py:332`, `apps/api/src/proptech_api/asset/router.py:351`, `apps/api/src/proptech_api/asset/router.py:600`
+- Raised at: `apps/api/src/proptech_api/asset/router.py:335`, `apps/api/src/proptech_api/asset/router.py:354`, `apps/api/src/proptech_api/asset/router.py:609`
 - Endpoints: `POST /api/v1/assets`, `PUT /api/v1/assets/{asset_id}/title`
 
 ### `TITLE_ARCHIVED`
@@ -350,7 +350,7 @@ Recorded for follow-up, not fixed here.
 
 ### `TITLE_LOCKED`
 
-- Raised at: `apps/api/src/proptech_api/asset/router.py:576`
+- Raised at: `apps/api/src/proptech_api/asset/router.py:585`
 - Endpoints: `PUT /api/v1/assets/{asset_id}/title`
 
 ### `TOO_MANY`
@@ -409,15 +409,15 @@ These send a `detail` string, so `errorKey` falls back to the status or to text 
 - `apps/api/src/proptech_api/asset/requests.py:147 (404)`
 - `apps/api/src/proptech_api/asset/requests.py:83 (403)`
 - `apps/api/src/proptech_api/asset/requests.py:93 (429)`
-- `apps/api/src/proptech_api/asset/router.py:111 (404)`
-- `apps/api/src/proptech_api/asset/router.py:118 (422)`
-- `apps/api/src/proptech_api/asset/router.py:120 (422)`
-- `apps/api/src/proptech_api/asset/router.py:124 (422)`
-- `apps/api/src/proptech_api/asset/router.py:289 (403)`
-- `apps/api/src/proptech_api/asset/router.py:324 (422)`
-- `apps/api/src/proptech_api/asset/router.py:549 (422)`
-- `apps/api/src/proptech_api/asset/router.py:90 (409)`
-- `apps/api/src/proptech_api/asset/router.py:97 (404)`
+- `apps/api/src/proptech_api/asset/router.py:112 (404)`
+- `apps/api/src/proptech_api/asset/router.py:119 (422)`
+- `apps/api/src/proptech_api/asset/router.py:121 (422)`
+- `apps/api/src/proptech_api/asset/router.py:125 (422)`
+- `apps/api/src/proptech_api/asset/router.py:290 (403)`
+- `apps/api/src/proptech_api/asset/router.py:327 (422)`
+- `apps/api/src/proptech_api/asset/router.py:558 (422)`
+- `apps/api/src/proptech_api/asset/router.py:91 (409)`
+- `apps/api/src/proptech_api/asset/router.py:98 (404)`
 - `apps/api/src/proptech_api/company/invitations.py:101 (429)`
 - `apps/api/src/proptech_api/company/invitations.py:140 (404)`
 - `apps/api/src/proptech_api/company/invitations.py:157 (429)`
@@ -471,8 +471,9 @@ These send a `detail` string, so `errorKey` falls back to the status or to text 
 - `apps/api/src/proptech_api/valuation/market.py:199 (429)`
 - `apps/api/src/proptech_api/valuation/market.py:203 (422)`
 - `apps/api/src/proptech_api/valuation/market.py:205 (422)`
-- `apps/api/src/proptech_api/valuation/market.py:233 (404)`
-- `apps/api/src/proptech_api/valuation/market.py:238 (409)`
+- `apps/api/src/proptech_api/valuation/market.py:244 (404)`
+- `apps/api/src/proptech_api/valuation/market.py:264 (404)`
+- `apps/api/src/proptech_api/valuation/market.py:269 (409)`
 - `apps/api/src/proptech_api/valuation/review.py:158 (404)`
 - `apps/api/src/proptech_api/valuation/review.py:253 (404)`
 - `apps/api/src/proptech_api/valuation/router.py:148 (404)`

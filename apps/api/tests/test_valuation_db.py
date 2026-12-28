@@ -349,6 +349,24 @@ def test_only_analysts_touch_market_evidence(noy, admin, conn, store, scanner, v
     assert noy.get("/api/v1/admin/market/zone", params={"district_id": district(conn)}).status_code == 403
 
 
+
+def test_a_valuer_reads_the_post_behind_a_valuation_for_the_market_survey(noy, admin, analyst, conn, store, scanner,
+                                                                          valuer) -> None:
+    """WP-0149: the asset's post link and asking price prefill a price the valuer still records and another decides."""
+    onboarded(noy)
+    post = "https://www.facebook.com/groups/vientiane.land/posts/456"
+    asset = register(noy, conn, title=deed(), source_url=post, asking_price="900000000", asking_currency="LAK").json()
+    assert (asset["asking_price"], asset["asking_currency"]) == ("900000000.00", "LAK")
+    verify_asset(noy, admin, conn, asset)
+    v = value(noy, asset).json()
+    lead = valuer.get(f"/api/v1/admin/valuations/{v['id']}/listing")
+    assert lead.status_code == 200, lead.text
+    assert (lead.json()["source_url"], lead.json()["asking_price"], lead.json()["district_id"]) == (
+        post, "900000000.00", district(conn))
+    assert noy.get(f"/api/v1/admin/valuations/{v['id']}/listing").status_code == 403       # valuers only
+    assert valuer.get(f"/api/v1/admin/valuations/{asset['id']}/listing").status_code == 404
+    assert conn.execute(text("SELECT count(*) FROM valuation.price_observation")).scalar() == 0  # reading records nothing
+
 # --- privacy and pacing -----------------------------------------------------------------------
 
 def test_a_valuation_is_private_to_the_requesting_party(land, noy, other, admin, analyst, conn, valuer) -> None:
