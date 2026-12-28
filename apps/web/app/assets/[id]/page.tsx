@@ -94,11 +94,14 @@ export default function AssetPage() {
           what was checked and its lifecycle in a side panel from 1280 px. Narrower, the panel follows the main column. */}
       <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_360px]">
       <div className="flex min-w-0 flex-col gap-4">
+      {/* Full width (WP-0148): from 1536 px the details and site facts sit side by side. */}
+      <div className="grid items-start gap-4 2xl:grid-cols-2">
       <AssetDetailsPanel key={asset.id} asset={asset} m={m} onReload={() => void load()} readOnly={archived}
         onSaved={(a) => { setAsset(a); setMessage({ kind: "ok", key: "saved" }); }} />
 
       <SiteFactsPanel key={`sf:${asset.id}`} asset={asset} m={m} readOnly={archived} onReload={() => void load()}
         onSaved={(a) => { setAsset(a); setMessage({ kind: "ok", key: "saved" }); }} />
+      </div>
 
       {(asset.asset_type === "LAND_AND_BUILDING" || asset.asset_type === "CONDO") && (
         <BuildingsPanel assetId={asset.id} lang={lang} m={m} readOnly={archived} />
@@ -119,7 +122,7 @@ export default function AssetPage() {
               <Notice key={w} kind="error" testId="deed-warning">{m(`warn_${w}` as MessageKey)}</Notice>
             ))}
             {/* WP-0148: the deed as a form sheet - labels over values, two or three a row, so the deed fits one screen. */}
-            <dl className="grid grid-cols-2 gap-x-6 gap-y-3 text-sm @xl:grid-cols-3">
+            <dl className="grid grid-cols-2 gap-x-6 gap-y-3 text-sm @xl:grid-cols-3 @5xl:grid-cols-4">
               {row("ltdNumber", ti.ltd_display, "deed-ltd")}
               {row("barcode", ti.barcode)}
               {row("cadastralRef", ti.cadastral_ref)}

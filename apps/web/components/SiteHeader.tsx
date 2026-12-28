@@ -68,7 +68,7 @@ export function SiteHeader() {
         {t(lang, "skipToContent")}
       </a>
       <nav aria-label={t(lang, "navMain")}
-        className={`mx-auto flex flex-wrap items-center gap-x-2 px-4 py-2 ${bar ? "max-w-7xl" : "max-w-6xl xl:gap-x-4"}`}>
+        className={`mx-auto flex flex-wrap items-center gap-x-2 px-4 py-2 ${bar ? "w-full" : "max-w-6xl xl:gap-x-4"}`}>
         <a href={bar ? "/assets" : "/"} className="flex items-center gap-2 rounded-md py-1 pr-1 text-lg">
           {/* On the dark bar (and in dark mode) the mark sits on a white tile: its slate bar and white cut-lines need a light ground. */}
           <img src="/brand/bizprop-mark.svg" alt={bar ? "BizProp+" : ""} width={44} height={30}

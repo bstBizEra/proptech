@@ -22,6 +22,8 @@ scope:
   - apps/web/app/assets/[id]/page.tsx (record layout; the deed as a label-over-value form sheet - main sections left, location, parties, deed checks and lifecycle in a side panel from 1280 px)
   - apps/web/app/assets/page.tsx (summary tiles, counts by province, district, village, type and role that filter the list, and a toolbar - search, type filter, current or archived)
   - apps/web/app/assets, apps/web/app/notifications, apps/web/app/invitations/accept and apps/web/app/valuer pages (page header with breadcrumbs, status and actions; My assets becomes a list view)
+  - apps/web/components/WorkspaceShell.tsx and SiteHeader.tsx (signed-in frame and bar run full width); apps/web/app/assets/[id]/page.tsx and components/property/AssetDetailsPanel.tsx (details and site facts side by side from 1536 px, deed four across, label column capped)
+  - apps/web/components/property/ValuationView.tsx (surveyed-price range bar for the zone with this asset's marker, and the count of prices by source)
   - docs/l10n/lao-review (regenerated)
   - docs/governance/work-packages/WP-0148.yaml
   out:
