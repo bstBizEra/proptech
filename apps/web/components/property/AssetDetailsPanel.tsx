@@ -62,7 +62,7 @@ export function AssetDetailsPanel({ asset, onSaved, onReload, m, readOnly }: {
           </div>
         </>
       ) : (
-        <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
+        <dl className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-x-4 gap-y-1 text-sm">
           <dt className="font-medium">{m("assetType")}</dt><dd>{m(`atype_${asset.asset_type}` as MessageKey)}</dd>
           <dt className="font-medium">{m("sourceUrl")}</dt>
           <dd data-testid="source-url" className="break-all">

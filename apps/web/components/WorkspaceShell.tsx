@@ -24,7 +24,7 @@ export const sideLink = (on: boolean) =>
   `flex min-h-11 items-center whitespace-nowrap border-b-2 px-3 text-sm font-medium lg:min-h-9 lg:rounded-md lg:border-0 ${on
     ? "border-[var(--pt-brand)] font-semibold text-[var(--pt-brand)] lg:bg-[var(--pt-brand-tint)]"
     : "border-transparent text-[var(--pt-muted)] hover:text-[var(--pt-ink)] lg:hover:bg-[var(--pt-brand-tint)]"}`;
-export const sideFrame = "mx-auto grid max-w-7xl gap-x-6 gap-y-2 px-4 pt-4 lg:grid-cols-[200px_minmax(0,1fr)] lg:pt-6";
+export const sideFrame = "grid w-full gap-x-6 gap-y-2 px-4 pt-4 lg:grid-cols-[200px_minmax(0,1fr)] lg:pt-6";
 export const sideList = "-mx-4 flex gap-1 overflow-x-auto border-b border-[var(--pt-line)] px-4 lg:mx-0 lg:flex-col lg:overflow-visible lg:border-0 lg:px-0";
 export const sideBody = "min-w-0 [&>main]:max-w-none [&>main]:px-0 [&>main]:pt-2";
 
