@@ -86,10 +86,16 @@ test("details: shows the type and source, and saves type, name and source with t
   expect(screen.getByTestId("details-source-url-error")).toHaveTextContent(lo("errSourceUrl"));
   expect(screen.getByTestId("save-details")).toBeDisabled();
   await fireEvent.changeText(screen.getByTestId("details-source-url"), "https://www.facebook.com/p/2");
+  await fireEvent.changeText(screen.getByTestId("details-asking-price"), "0");                  // WP-0150
+  expect(screen.getByTestId("details-asking-price-error")).toHaveTextContent(lo("errAskingPrice"));
+  expect(screen.getByTestId("save-details")).toBeDisabled();
+  await fireEvent.changeText(screen.getByTestId("details-asking-price"), "25,000");
+  await fireEvent.press(screen.getByTestId("details-asking-currency-USD"));
   await fireEvent.press(screen.getByTestId("save-details"));
   expect(await screen.findByTestId("asset-message")).toHaveTextContent(part(lo("saved")));
   expect(callTo("PATCH", `/assets/${ASSET}`)).toMatchObject({ ifMatch: '"3"',
-    body: { asset_type: "CONDO", nickname: "Riverside", source_url: "https://www.facebook.com/p/2", source_note: null } });
+    body: { asset_type: "CONDO", nickname: "Riverside", source_url: "https://www.facebook.com/p/2", source_note: null,
+      asking_price: "25000", asking_currency: "USD" } });
 });
 
 test("site facts: unknown stays null, a zero length is refused, answers save with the record version", async () => {

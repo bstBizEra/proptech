@@ -1,0 +1,47 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0150
+stage: 8
+objective: Show and edit an asset's asking price on the mobile app, as on the web.
+outcome: 'On the mobile asset screen the details card shows the post''s total asking price, and the edit form and the new-asset form take a price and its currency (LAK, USD or THB), with the same check as the web.'
+problem: 'WP-0149 added the asking price to the API and the web; the mobile app kept the price on edits but did not show or change it.'
+scope:
+  in:
+  - apps/mobile/src/property/AssetDetailsPanel.tsx (asking price in the details view and edit form; shared AskingPrice field)
+  - apps/mobile/src/property/NewAssetScreen.tsx (asking price when registering an asset)
+  - apps/mobile/__tests__/assetPanels.test.tsx
+  - docs/governance/work-packages/WP-0150.yaml
+  out:
+  - API, database or web changes (done in WP-0149)
+requirements:
+- FR-MKT-01
+dependencies:
+- ref: 'WP-0149 (asking price on the asset, pull request 129, merged 2026-12-28)'
+  status: MET
+risks:
+- 'RISK: none beyond WP-0149 - the mobile app uses the same shared rules (askingPriceValid, sourcePayload) as the web'
+authority:
+  risk_class: R1
+  grant: 'Operator in the project thread on 2026-12-28: "start with 1 once PR 129 is merged" (1 = the asking price on the mobile app)'
+  protected_surfaces_touched: []
+roles:
+  proposer: Operator (project thread)
+  implementer: Implementation Agent (this runtime)
+  reviewer: Operator, through the pull request
+  verifier: Mobile typecheck and Jest tests, CI Android emulator job
+  conflict_analysis: Mobile screens only; existing test ids kept.
+budget:
+  timebox: one round
+  retry_limit: 2
+  circuit_breaker: If the CI Android emulator job fails on the asset flow, stop and report
+acceptance_criteria:
+- The details card shows the asking price with its currency, or a dash when there is none
+- Editing sends the asking price and currency with the record version; a zero or non-number price is refused before saving
+- The new-asset form takes an asking price with the same rule
+evidence_obligations:
+- typecheck result; Jest totals; CI result
+rollback: git revert of the WP-0150 commit
+completion_conditions:
+- The pull request is merged by the operator
+invalidation_conditions:
+- The operator chooses a different mobile layout in review
+status: IN_PROGRESS
