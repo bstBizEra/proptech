@@ -9,6 +9,7 @@ scope:
   - apps/mobile/src/property/AssetDetailsPanel.tsx (asking price in the details view and edit form; shared AskingPrice field)
   - apps/mobile/src/property/NewAssetScreen.tsx (asking price when registering an asset)
   - apps/mobile/__tests__/assetPanels.test.tsx
+  - docs/l10n/lao-review (regenerated; it lists where each label is used)
   - docs/governance/work-packages/WP-0150.yaml
   out:
   - API, database or web changes (done in WP-0149)
