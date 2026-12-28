@@ -10,6 +10,7 @@ import { Field, inputClass, Notice } from "@/components/Field";
 import { LoadFailed } from "@/components/LoadFailed";
 import { useHolders } from "@/components/property/useHolders";
 import { useLang } from "@/components/useLang";
+import { WorkspaceShell } from "@/components/WorkspaceShell";
 
 const ROLES = ["CO_OWNER", "SPOUSE", "OWNER", "BENEFICIAL_OWNER", "AUTHORIZED_REPRESENTATIVE", "BORROWER",
   "VALUATION_REQUESTER", "PROPERTY_MANAGER"] as const;
@@ -51,9 +52,8 @@ export default function AssetRequestsPage() {
 
   const card = "flex flex-col gap-3 rounded-lg border border-[var(--pt-line)] bg-[var(--pt-surface)] p-4";
   return (
-    <main className="mx-auto flex max-w-4xl flex-col gap-4 px-4 py-6">
-      <h1 className="text-2xl font-semibold">{m("requestsTitle")}</h1>
-      <p className="text-sm text-[var(--pt-muted)]">{m("requestsHint")}</p>
+    <WorkspaceShell lang={lang} title={m("requestsTitle")} subtitle={m("requestsHint")}
+      crumbs={[{ label: m("navGroupProperty") }, { label: m("navLinkRequests") }]}>
       {message && <Notice kind={message.kind} testId="request-message">{m(message.key)}</Notice>}
       {holdersFailed && <LoadFailed lang={lang} error={holdersFailed} onRetry={() => window.location.reload()} testId="holders-load-error" />}
 
@@ -106,6 +106,6 @@ export default function AssetRequestsPage() {
           </li>
         ))}
       </ul>
-    </main>
+    </WorkspaceShell>
   );
 }

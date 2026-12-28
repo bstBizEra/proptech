@@ -178,7 +178,8 @@ export function LocationPicker({ onConfirm, embedded = false }: LocationPickerPr
         </div>
       </header>
 
-      <div className="grid gap-4 md:grid-cols-[340px_1fr]">
+      {/* Columns follow the space the picker gets, not the window: it also sits in half-width page columns. */}
+      <div className="@container"><div className="grid gap-4 @3xl:grid-cols-[340px_1fr]">
         <section className="flex flex-col gap-3 rounded-lg border border-[var(--pt-line)] bg-[var(--pt-surface)] p-4" aria-label={m("title")}>
           <UnitSelect id="province" label={m("province")} units={provinces} value={state.province} lang={lang}
             placeholder={m("choose")} onChange={(unit) => dispatch({ type: "SELECT_PROVINCE", unit })} />
@@ -279,7 +280,7 @@ export function LocationPicker({ onConfirm, embedded = false }: LocationPickerPr
           )}
         </section>
 
-        <section className="order-first flex flex-col gap-1 md:order-none">
+        <section className="order-first flex flex-col gap-1 @3xl:order-none">
           <LocationMap
             provinces={provinceShapes}
             districts={districtShapes}
@@ -289,10 +290,11 @@ export function LocationPicker({ onConfirm, embedded = false }: LocationPickerPr
             focus={focus}
             onPick={(p) => pick(p, "MAP")}
             label={m("mapHint")}
+            heightClass="h-[45vh] min-h-[260px] max-h-[560px] @3xl:h-[560px]"
           />
           <p className="text-xs text-[var(--pt-muted)]">{m("mapHint")} · {m("attribution")}</p>
         </section>
-      </div>
+      </div></div>
     </div>
   );
 }

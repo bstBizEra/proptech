@@ -13,6 +13,7 @@ import { LoadFailed } from "@/components/LoadFailed";
 import { money } from "@/components/property/money";
 import type { CaseDocument } from "@/components/orgTypes";
 import { useLang } from "@/components/useLang";
+import { WorkspaceShell } from "@/components/WorkspaceShell";
 import { isValuationOfficer, useMe } from "@/components/useMe";
 
 const SOURCES = ["APPRAISER_FIRM", "RECORDED_TRANSACTION", "PORTAL_LISTING", "SOCIAL_LISTING", "USER_REPORTED"] as const;
@@ -155,9 +156,8 @@ export default function MarketPage() {
   const name = (u: AdminUnit) => displayName(u, lang).text;
 
   return (
-    <main className="mx-auto flex max-w-5xl flex-col gap-4 px-4 py-6">
-      <h1 className="text-2xl font-semibold">{m("queueMarket")}</h1>
-      <p className="text-sm text-[var(--pt-muted)]">{m("lim_PROPOSED_METHOD_PARAMETERS")}</p>
+    <WorkspaceShell lang={lang} title={m("queueMarket")} subtitle={m("lim_PROPOSED_METHOD_PARAMETERS")}
+      crumbs={[{ label: m("staffNav") }, { label: m("queueMarket") }]}>
       {message && <div className="sticky top-2 z-10"><Notice kind={message.kind} testId="market-message">{m(message.key)}</Notice></div>}
 
       <section className={card}>
@@ -268,6 +268,6 @@ export default function MarketPage() {
           </li>
         ))}
       </ul>
-    </main>
+    </WorkspaceShell>
   );
 }

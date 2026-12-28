@@ -17,6 +17,7 @@ import { LocationPicker } from "@/components/LocationPicker";
 import { emptySource, SourceFields, sourcePayload, sourceUrlValid } from "@/components/property/SourceFields";
 import { useHolders } from "@/components/property/useHolders";
 import { useLang } from "@/components/useLang";
+import { WorkspaceShell } from "@/components/WorkspaceShell";
 
 const ROLES = ["OWNER", "CO_OWNER", "SPOUSE", "AUTHORIZED_REPRESENTATIVE", "BENEFICIAL_OWNER", "BORROWER",
   "VALUATION_REQUESTER", "PROPERTY_MANAGER"] as const;
@@ -87,8 +88,8 @@ export default function NewAssetPage() {
 
   const card = "flex flex-col gap-3 rounded-lg border border-[var(--pt-line)] bg-[var(--pt-surface)] p-4";
   return (
-    <main className="mx-auto flex max-w-5xl flex-col gap-4 px-4 py-6">
-      <h1 className="text-2xl font-semibold">{m("registerAsset")}</h1>
+    <WorkspaceShell lang={lang} title={m("registerAsset")}
+      crumbs={[{ label: m("navGroupProperty") }, { label: m("assetsTitle"), href: "/assets" }, { label: m("registerAsset") }]}>
       {holdersFailed && <LoadFailed lang={lang} error={holdersFailed} onRetry={() => window.location.reload()} testId="holders-load-error" />}
       <p className="text-sm text-[var(--pt-muted)]">{m("registryDisclaimer")}</p>
       {/* WP-0143: a person with no profile learns it before filling the form, not at the bottom. */}
@@ -175,6 +176,6 @@ export default function NewAssetPage() {
         className="self-start rounded-md bg-[var(--pt-brand)] px-4 py-2 font-semibold text-[var(--pt-brand-ink)] disabled:opacity-40">
         {m("submitAsset")}
       </button>
-    </main>
+    </WorkspaceShell>
   );
 }

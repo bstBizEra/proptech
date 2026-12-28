@@ -9,6 +9,7 @@ import { SignInRequired } from "@/components/SignInRequired";
 import { Field, inputClass, Notice } from "@/components/Field";
 import type { OrganizationSummary } from "@/components/orgTypes";
 import { useLang } from "@/components/useLang";
+import { WorkspaceShell } from "@/components/WorkspaceShell";
 import { useMe } from "@/components/useMe";
 
 /** Redeem a representative invitation code (FR-PRO-02). The code is typed, never put in a URL. */
@@ -32,9 +33,8 @@ export default function AcceptInvitationPage() {
   if (me === null) return <SignInRequired lang={lang} width="max-w-xl" />;
 
   return (
-    <main className="mx-auto flex max-w-xl flex-col gap-4 px-4 py-6">
-      <h1 className="text-2xl font-semibold">{m("acceptTitle")}</h1>
-      <p className="text-[var(--pt-muted)]">{m("acceptHint")}</p>
+    <WorkspaceShell lang={lang} title={m("acceptTitle")} subtitle={m("acceptHint")}
+      crumbs={[{ label: m("navGroupCompany") }, { label: m("navJoinCompany") }]}>
       <form className="flex flex-col gap-3 rounded-lg border border-[var(--pt-line)] bg-[var(--pt-surface)] p-4"
         onSubmit={(e) => { e.preventDefault(); void submit(); }}>
         <Field id="invitation-code" label={m("invitationCode")}>
@@ -48,6 +48,6 @@ export default function AcceptInvitationPage() {
         </button>
         {error && <Notice kind="error" testId="accept-error">{m(error)}</Notice>}
       </form>
-    </main>
+    </WorkspaceShell>
   );
 }

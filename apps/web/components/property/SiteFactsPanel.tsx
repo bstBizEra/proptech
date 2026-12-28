@@ -43,7 +43,7 @@ export function SiteFactsPanel({ asset, onSaved, onReload, m, readOnly }: {
   );
 
   return (
-    <section className="flex flex-col gap-3 rounded-lg border border-[var(--pt-line)] bg-[var(--pt-surface)] p-4" aria-labelledby="site-facts-h"
+    <section className="@container flex flex-col gap-3 rounded-lg border border-[var(--pt-line)] bg-[var(--pt-surface)] p-4" aria-labelledby="site-facts-h"
       data-testid="site-facts">
       <div className="flex items-center justify-between">
         <h2 id="site-facts-h" className="font-semibold">{m("siteFactsTitle")}</h2>
@@ -87,7 +87,7 @@ export function SiteFactsPanel({ asset, onSaved, onReload, m, readOnly }: {
         <>
         {siteLargerThanDeed(f.frontage_m, f.depth_m, asset.deed_area_sqm) && (
           <p className={fieldMessageClass} role="status" data-testid="site-facts-size-warning">{m("sfLargerThanDeed")}</p>)}
-        <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm" data-testid="site-facts-view">
+        <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm @xl:grid-cols-[auto_minmax(0,1fr)_auto_minmax(0,1fr)] @xl:gap-x-6" data-testid="site-facts-view">
           <dt className="font-medium">{m("sf_frontage_m")}</dt><dd data-testid="sf-frontage">{metres(f.frontage_m)}</dd>
           <dt className="font-medium">{m("sf_depth_m")}</dt><dd>{metres(f.depth_m)}</dd>
           <dt className="font-medium">{m("crit_ROAD_ACCESS")}</dt><dd>{show(f.road_access, (x) => m(`lvl_ROAD_ACCESS_${x}` as MessageKey))}</dd>

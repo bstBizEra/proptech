@@ -1,7 +1,7 @@
 "use client";
 
 import { t, type MessageKey } from "@proptech/i18n";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import { DateInput } from "@/components/DateInput";
 import { SignInRequired } from "@/components/SignInRequired";
@@ -10,9 +10,12 @@ import { Field, inputClass, Notice } from "@/components/Field";
 import { LoadFailed } from "@/components/LoadFailed";
 import { ENTERPRISE_FORMS, MANDATE_ROLES, type Organization, type OrganizationSummary } from "@/components/orgTypes";
 import { useLang } from "@/components/useLang";
+import { StatusChip, WorkspaceShell } from "@/components/WorkspaceShell";
 
 const EMPTY = { legal_name_lo: "", legal_name_en: "", enterprise_form: "LIMITED_COMPANY", registration_number: "",
                 registration_date: "", tax_id: "", my_role: "OWNER" };
+
+const COLS = "md:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_minmax(0,1.2fr)_minmax(0,1fr)]";
 
 export default function OrganizationsPage() {
   const [lang] = useLang();
@@ -22,6 +25,7 @@ export default function OrganizationsPage() {
   const [error, setError] = useState<MessageKey | null>(null);
   const [signedOut, setSignedOut] = useState(false);
   const [failed, setFailed] = useState<ErrorKey | null>(null);
+  const [query, setQuery] = useState("");
 
   // A failed load is shown with Try again, never handed to the list as data (WP-0103).
   const load = async () => {
@@ -41,31 +45,52 @@ export default function OrganizationsPage() {
   };
   const set = (k: keyof typeof EMPTY) => (e: { target: { value: string } }) => setForm({ ...form, [k]: e.target.value });
 
+  const name = (o: OrganizationSummary) => (lang === "lo" ? o.legal_name_lo : o.legal_name_en ?? o.legal_name_lo);
+  const shown = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return q ? orgs?.filter((o) => `${o.legal_name_lo} ${o.legal_name_en ?? ""}`.toLowerCase().includes(q)) : orgs;
+  }, [orgs, query]);
+
   if (signedOut) return <SignInRequired lang={lang} />;
 
   return (
-    <main className="mx-auto grid max-w-5xl gap-6 px-4 py-6 md:grid-cols-[1fr_380px]">
-      <section aria-labelledby="orgs-h" className="flex flex-col gap-3">
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h1 id="orgs-h" className="text-2xl font-semibold">{m("navOrganizations")}</h1>
-          <a href="/invitations/accept" data-testid="have-code" className="text-sm text-[var(--pt-brand)] underline">{m("haveCode")}</a>
-        </div>
+    <WorkspaceShell lang={lang} title={m("navOrganizations")} crumbs={[{ label: m("navGroupCompany") }, { label: m("navOrganizations") }]}
+      status={orgs ? <StatusChip>{orgs.length}</StatusChip> : undefined}
+      actions={<a href="/invitations/accept" data-testid="have-code"
+        className="flex min-h-11 items-center rounded-md border border-[var(--pt-line)] px-3 text-sm font-medium lg:min-h-9">{m("haveCode")}</a>}>
+    {/* ERP list view with a quick-create panel beside it (stacked below 1024 px). */}
+    <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_360px]">
+      <section aria-labelledby="orgs-list-h" className="flex min-w-0 flex-col gap-3">
+        <h2 id="orgs-list-h" className="sr-only">{m("navOrganizations")}</h2>
         {failed && <LoadFailed lang={lang} error={failed} onRetry={() => void load()} testId="orgs-load-error" />}
+        {orgs && orgs.length > 0 && (
+          <input type="search" aria-label={m("searchCompanies")} placeholder={m("searchCompanies")} value={query}
+            onChange={(e) => setQuery(e.target.value)} className={`${inputClass} sm:max-w-sm`} data-testid="org-search" />
+        )}
         {orgs?.length === 0 && <p className="text-[var(--pt-muted)]" data-testid="no-orgs">{m("noOrganizations")}</p>}
-        <ul className="flex flex-col gap-2" data-testid="org-list">
-          {orgs?.map((o) => (
-            <li key={o.id}>
-              <a href={`/organizations/${o.id}`}
-                className="block rounded-lg border border-[var(--pt-line)] bg-[var(--pt-surface)] p-3 hover:border-[var(--pt-brand)]">
-                <p className="font-semibold">{lang === "lo" ? o.legal_name_lo : o.legal_name_en ?? o.legal_name_lo}</p>
-                <p className="text-sm text-[var(--pt-muted)]">
-                  {m(`form_${o.enterprise_form}` as MessageKey)} · {m(`role_${o.my_mandate.role}` as MessageKey)} ·{" "}
-                  {m(`mandate_${o.my_mandate.status}` as MessageKey)}
-                </p>
-              </a>
-            </li>
-          ))}
-        </ul>
+        {shown && shown.length === 0 && orgs && orgs.length > 0 && <p className="text-[var(--pt-muted)]">{m("noMatches")}</p>}
+        {/* ERP list view (WP-0148): one row per company; the column header shows from 768 px, rows stack on phones. */}
+        {shown && shown.length > 0 && (
+          <div className="overflow-hidden rounded-lg border border-[var(--pt-line)] bg-[var(--pt-surface)]">
+            <div aria-hidden="true" className={`hidden border-b border-[var(--pt-line)] bg-[var(--pt-brand-tint)] px-3 py-2 text-xs font-semibold uppercase tracking-wide text-[var(--pt-muted)] md:grid ${COLS}`}>
+              <span>{m("colName")}</span><span>{m("enterpriseForm")}</span><span>{m("myRole")}</span><span>{m("verificationLevel")}</span>
+            </div>
+            <ul data-testid="org-list">
+              {shown.map((o) => (
+                <li key={o.id} className="border-b border-[var(--pt-line)] last:border-0">
+                  <a href={`/organizations/${o.id}`} className={`grid gap-1 px-3 py-2.5 text-sm hover:bg-[var(--pt-brand-tint)] md:items-center md:gap-3 ${COLS}`}>
+                    <span className="font-semibold text-[var(--pt-brand)]">{name(o)}</span>
+                    <span>{m(`form_${o.enterprise_form}` as MessageKey)}</span>
+                    <span>{m(`role_${o.my_mandate.role}` as MessageKey)}
+                      <span className="block text-xs text-[var(--pt-muted)]">{m(`mandate_${o.my_mandate.status}` as MessageKey)}</span></span>
+                    <span className="text-[var(--pt-muted)] md:text-[var(--pt-ink)]">{m(`level_${o.verification_level}` as MessageKey)}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+        {!shown?.length && <ul data-testid="org-list" />}
       </section>
 
       <form aria-labelledby="new-org-h" onSubmit={(e) => { e.preventDefault(); void submit(); }}
@@ -109,6 +134,7 @@ export default function OrganizationsPage() {
           </Notice>
         )}
       </form>
-    </main>
+    </div>
+    </WorkspaceShell>
   );
 }

@@ -19,6 +19,7 @@ import { DEED_UPLOAD_FAILED_KEY, takeOnce } from "@/components/handoff";
 import { Notice } from "@/components/Field";
 import { LoadFailed } from "@/components/LoadFailed";
 import { useLang } from "@/components/useLang";
+import { StatusChip, WorkspaceShell } from "@/components/WorkspaceShell";
 import { ValuationPanel } from "@/components/property/ValuationPanel";
 
 const DOMAINS = ["TITLE_IDENTITY", "LOCATION", "ISSUE_AUTHORITY", "TITLEHOLDER", "SPOUSE_CO_OWNERS", "RIGHTS",
@@ -71,27 +72,30 @@ export default function AssetPage() {
     && ["CLAIMED", "VERIFIED"].includes(r.status));                 // WP-0062: kept with its history, read-only
   const locked = archived || (!!ti && Object.values(ti.verification).includes("VERIFIED"));
   const row = (label: MessageKey, value: unknown, testId?: string) => (
-    <><dt className="font-medium">{m(label)}</dt><dd data-testid={testId}>{value === null || value === undefined || value === "" ? "—" : String(value)}</dd></>
+    <div className="min-w-0"><dt className="text-xs font-medium text-[var(--pt-muted)]">{m(label)}</dt>
+      <dd data-testid={testId} className="break-words">{value === null || value === undefined || value === "" ? "—" : String(value)}</dd></div>
   );
-  const card = "rounded-lg border border-[var(--pt-line)] bg-[var(--pt-surface)] p-4";
+  const card = "@container rounded-lg border border-[var(--pt-line)] bg-[var(--pt-surface)] p-4";
   const dl = "grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm";
 
   return (
-    <main className="mx-auto flex max-w-5xl flex-col gap-4 px-4 py-6">
-      <header>
-        <h1 className="text-2xl font-semibold" data-testid="asset-name">{asset.nickname || asset.asset_code}</h1>
-        <p className="text-[var(--pt-muted)]">{m("assetCode")} <span data-testid="asset-code">{asset.asset_code}</span> · {m(`atype_${asset.asset_type}` as MessageKey)} ·{" "}
+    <WorkspaceShell lang={lang} title={asset.nickname || asset.asset_code} titleTestId="asset-name"
+      crumbs={[{ label: m("navGroupProperty") }, { label: m("assetsTitle"), href: "/assets" }, { label: asset.asset_code }]}
+      status={<StatusChip>{m(`atype_${asset.asset_type}` as MessageKey)}</StatusChip>}
+      subtitle={<>
+        <p>{m("assetCode")} <span data-testid="asset-code">{asset.asset_code}</span> ·{" "}
           {asset.village ? `${displayName(asset.village, lang).text}, ` : ""}{displayName(asset.district, lang).text}, {displayName(asset.province, lang).text}</p>
-        <p className="mt-1 text-xs text-[var(--pt-muted)]">{m("registryDisclaimer")}</p>
-      </header>
+        <p className="mt-1 text-xs">{m("registryDisclaimer")}</p>
+      </>}>
       {message && <Notice kind={message.kind} testId="asset-message">{m(message.key)}</Notice>}
       {archived && <AssetLifecycle asset={asset} m={m} canChange={owner} onReload={() => void load()} onChanged={(a) => { setAsset(a); setMessage({ kind: "ok", key: "saved" }); }} />}
 
+      {/* ERP record layout (WP-0148): the record's own sections in the main column; where it is, who holds it,
+          what was checked and its lifecycle in a side panel from 1280 px. Narrower, the panel follows the main column. */}
+      <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_360px]">
+      <div className="flex min-w-0 flex-col gap-4">
       <AssetDetailsPanel key={asset.id} asset={asset} m={m} onReload={() => void load()} readOnly={archived}
         onSaved={(a) => { setAsset(a); setMessage({ kind: "ok", key: "saved" }); }} />
-
-      <AssetLocation key={`loc:${asset.record_version}`} asset={asset} lang={lang} m={m} onReload={() => void load()}
-        onSaved={archived ? undefined : (a) => { setAsset(a); setMessage({ kind: "ok", key: "saved" }); }} />
 
       <SiteFactsPanel key={`sf:${asset.id}`} asset={asset} m={m} readOnly={archived} onReload={() => void load()}
         onSaved={(a) => { setAsset(a); setMessage({ kind: "ok", key: "saved" }); }} />
@@ -99,15 +103,6 @@ export default function AssetPage() {
       {(asset.asset_type === "LAND_AND_BUILDING" || asset.asset_type === "CONDO") && (
         <BuildingsPanel assetId={asset.id} lang={lang} m={m} readOnly={archived} />
       )}
-
-      <section className={card} aria-labelledby="parties-h">
-        <h2 id="parties-h" className="font-semibold">{m("parties")}</h2>
-        <ul data-testid="relationships" className="text-sm">
-          {asset.relationships.map((r) => (
-            <li key={r.id}>{r.party_name_lo} — {m(`arole_${r.role}` as MessageKey)}, {m(`claim_${r.status}` as MessageKey)}</li>
-          ))}
-        </ul>
-      </section>
 
       {!ti && !editing && !archived && (
         <section className={card}>
@@ -118,12 +113,13 @@ export default function AssetPage() {
       )}
 
       {ti && !editing && (
-        <section className="grid gap-4 md:grid-cols-[1fr_300px]">
+        <section className="grid gap-4">
           <div className={`${card} flex flex-col gap-3`} data-testid="deed">
             {ti.consistency_warnings.map((w) => (
               <Notice key={w} kind="error" testId="deed-warning">{m(`warn_${w}` as MessageKey)}</Notice>
             ))}
-            <dl className={dl}>
+            {/* WP-0148: the deed as a form sheet - labels over values, two or three a row, so the deed fits one screen. */}
+            <dl className="grid grid-cols-2 gap-x-6 gap-y-3 text-sm @xl:grid-cols-3">
               {row("ltdNumber", ti.ltd_display, "deed-ltd")}
               {row("barcode", ti.barcode)}
               {row("cadastralRef", ti.cadastral_ref)}
@@ -146,23 +142,6 @@ export default function AssetPage() {
                 onClick={() => { start(fromTitle(ti)); setEditing(true); }}>{m("editDeed")}</button>
             )}
           </div>
-          <div className={card}>
-            <h2 className="mb-2 font-semibold">{m("verificationTitle")}</h2>
-            {/* WP-0131: with no admin review (WP-0125), nine "not checked" rows said nothing; one sentence does. */}
-            {DOMAINS.every((d) => (ti.verification[d] ?? "UNVERIFIED") === "UNVERIFIED") ? (
-              <p className="text-sm" data-testid="verification-none">{m("verificationNone")}</p>
-            ) : (
-            <dl className={dl} data-testid="verification">
-              {DOMAINS.map((d) => (
-                <div key={d} className="contents" data-testid={`vs-${d}`}>
-                  <dt>{m(`dom_${d}` as MessageKey)}</dt>
-                  <dd className={ti.verification[d] === "VERIFIED" ? "font-semibold text-[var(--pt-brand)]" : ""}>
-                    {m(`vs_${ti.verification[d] ?? "UNVERIFIED"}` as MessageKey)}</dd>
-                </div>
-              ))}
-            </dl>
-            )}
-          </div>
         </section>
       )}
 
@@ -183,7 +162,7 @@ export default function AssetPage() {
       {deedUploadFailed && (
         <Notice kind="error" testId="deed-upload-failed">{m("deedUploadFailed")} {m(deedUploadFailed)}</Notice>
       )}
-      <section className="grid gap-4 md:grid-cols-2">
+      <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-1 2xl:grid-cols-2">
         {ti && (
           <DocumentsPanel key={`deed-docs:${deedDocs}`} subjectType="TITLE" subjectId={ti.id} lang={lang} testId="deed-docs" readOnly={archived}
             types={["LAND_TITLE_DEED", "OTHER"]} title="deedDocuments" hint="deedDocumentsHint" />
@@ -192,7 +171,44 @@ export default function AssetPage() {
           types={["SITE_PHOTO", "OTHER"]} title="sitePhotos" hint="sitePhotosHint" />
       </section>
 
+      </div>
+
+      <aside className="flex min-w-0 flex-col gap-4">
+      <AssetLocation key={`loc:${asset.record_version}`} asset={asset} lang={lang} m={m} onReload={() => void load()}
+        onSaved={archived ? undefined : (a) => { setAsset(a); setMessage({ kind: "ok", key: "saved" }); }} />
+
+      <section className={card} aria-labelledby="parties-h">
+        <h2 id="parties-h" className="font-semibold">{m("parties")}</h2>
+        <ul data-testid="relationships" className="text-sm">
+          {asset.relationships.map((r) => (
+            <li key={r.id}>{r.party_name_lo} — {m(`arole_${r.role}` as MessageKey)}, {m(`claim_${r.status}` as MessageKey)}</li>
+          ))}
+        </ul>
+      </section>
+
+      {ti && !editing && (
+          <div className={card} data-testid="verification-card">
+            <h2 className="mb-2 font-semibold">{m("verificationTitle")}</h2>
+            {/* WP-0131: with no admin review (WP-0125), nine "not checked" rows said nothing; one sentence does. */}
+            {DOMAINS.every((d) => (ti.verification[d] ?? "UNVERIFIED") === "UNVERIFIED") ? (
+              <p className="text-sm" data-testid="verification-none">{m("verificationNone")}</p>
+            ) : (
+            <dl className={dl} data-testid="verification">
+              {DOMAINS.map((d) => (
+                <div key={d} className="contents" data-testid={`vs-${d}`}>
+                  <dt>{m(`dom_${d}` as MessageKey)}</dt>
+                  <dd className={ti.verification[d] === "VERIFIED" ? "font-semibold text-[var(--pt-brand)]" : ""}>
+                    {m(`vs_${ti.verification[d] ?? "UNVERIFIED"}` as MessageKey)}</dd>
+                </div>
+              ))}
+            </dl>
+            )}
+          </div>
+      )}
+
       {!archived && owner && <AssetLifecycle asset={asset} m={m} canChange onReload={() => void load()} onChanged={(a) => { setAsset(a); setMessage({ kind: "ok", key: "saved" }); }} />}
-    </main>
+      </aside>
+      </div>
+    </WorkspaceShell>
   );
 }

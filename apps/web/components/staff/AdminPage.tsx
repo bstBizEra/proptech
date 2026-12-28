@@ -5,6 +5,7 @@ import { useState, type ReactNode } from "react";
 
 import { Notice } from "../Field";
 import { useLang } from "../useLang";
+import { WorkspaceShell } from "../WorkspaceShell";
 import { AdminGate } from "./AdminGate";
 
 export type AdminMessage = { kind: "error" | "ok"; key: MessageKey } | null;
@@ -21,13 +22,10 @@ function Body({ title, children }: Parameters<typeof AdminPage>[0]) {
   const [lang] = useLang();
   const [message, setMessage] = useState<AdminMessage>(null);
   return (
-    <main className="mx-auto flex max-w-5xl flex-col gap-5 px-4 py-6">
-      <header>
-        <h1 className="text-2xl font-semibold">{t(lang, title)}</h1>
-        <p className="text-sm text-[var(--pt-muted)]">{t(lang, "adminNote")}</p>
-      </header>
+    <WorkspaceShell lang={lang} title={t(lang, title)} subtitle={t(lang, "adminNote")}
+      crumbs={[{ label: t(lang, "staffNav") }, { label: t(lang, title) }]}>
       {message && <div className="sticky top-2 z-10"><Notice kind={message.kind} testId="admin-message">{t(lang, message.key)}</Notice></div>}
       {children({ lang, onMessage: setMessage })}
-    </main>
+    </WorkspaceShell>
   );
 }
