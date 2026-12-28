@@ -27,8 +27,8 @@ requirements:
 dependencies:
 - ref: 'WP-0021 (market price evidence)'
   status: MET
-- ref: 'WP-0148 follow-up, pull request 127'
-  status: PENDING
+- ref: 'WP-0148 follow-up, pull request 127 (merged 2026-12-28)'
+  status: MET
 risks:
 - 'RISK: an asking price is what a seller hoped for, not a sale - mitigated: it is recorded with price basis ASKING and a listing counts only after a second valuer verifies it on a redacted screenshot'
 - 'RISK: the listing endpoint shows a customer''s post link to valuers - mitigated: valuers only (403 otherwise), read only, and the link is a public post the customer chose to share'
