@@ -53,6 +53,7 @@ export type SharedValuation = components["schemas"]["SharedValuation"];
 export type ValuationEligibility = components["schemas"]["Eligibility"];
 export type PriceObservation = components["schemas"]["PriceObservation"];
 export type ZoneMarket = components["schemas"]["ZoneMarket"];
+export type ListingLead = components["schemas"]["ListingLead"];
 export type ReviewCase = components["schemas"]["ReviewCase"];
 export type ReviewProposal = components["schemas"]["Proposal"];
 export type StaffGrant = components["schemas"]["StaffGrant"];

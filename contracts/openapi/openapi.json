@@ -816,6 +816,22 @@
       },
       "AssetDetail": {
         "properties": {
+          "asking_currency": {
+            "default": "LAK",
+            "title": "Asking Currency",
+            "type": "string"
+          },
+          "asking_price": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Asking Price"
+          },
           "asset_code": {
             "title": "Asset Code",
             "type": "string"
@@ -1006,6 +1022,32 @@
       "AssetIn": {
         "additionalProperties": false,
         "properties": {
+          "asking_currency": {
+            "default": "LAK",
+            "enum": [
+              "LAK",
+              "USD",
+              "THB"
+            ],
+            "title": "Asking Currency",
+            "type": "string"
+          },
+          "asking_price": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 1000000000000.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Asking Price"
+          },
           "asset_type": {
             "enum": [
               "LAND",
@@ -1247,6 +1289,22 @@
       },
       "AssetSummary": {
         "properties": {
+          "asking_currency": {
+            "default": "LAK",
+            "title": "Asking Currency",
+            "type": "string"
+          },
+          "asking_price": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Asking Price"
+          },
           "asset_code": {
             "title": "Asset Code",
             "type": "string"
@@ -1380,6 +1438,32 @@
         "additionalProperties": false,
         "description": "Edit what describes the asset. The deed has its own endpoint; location changes go through review.",
         "properties": {
+          "asking_currency": {
+            "default": "LAK",
+            "enum": [
+              "LAK",
+              "USD",
+              "THB"
+            ],
+            "title": "Asking Currency",
+            "type": "string"
+          },
+          "asking_price": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 1000000000000.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Asking Price"
+          },
           "asset_type": {
             "enum": [
               "LAND",
@@ -3143,6 +3227,86 @@
           "denominator"
         ],
         "title": "Kpi",
+        "type": "object"
+      },
+      "ListingLead": {
+        "description": "What an asset's own post says, for a price observation the valuer still records and a second valuer decides (WP-0149).",
+        "properties": {
+          "asking_currency": {
+            "title": "Asking Currency",
+            "type": "string"
+          },
+          "asking_price": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Asking Price"
+          },
+          "asset_code": {
+            "title": "Asset Code",
+            "type": "string"
+          },
+          "deed_area_sqm": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deed Area Sqm"
+          },
+          "district_id": {
+            "format": "uuid",
+            "title": "District Id",
+            "type": "string"
+          },
+          "province_id": {
+            "format": "uuid",
+            "title": "Province Id",
+            "type": "string"
+          },
+          "source_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Url"
+          },
+          "village_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Village Id"
+          }
+        },
+        "required": [
+          "asset_code",
+          "province_id",
+          "district_id",
+          "village_id",
+          "source_url",
+          "asking_price",
+          "asking_currency",
+          "deed_area_sqm"
+        ],
+        "title": "ListingLead",
         "type": "object"
       },
       "LocateResult": {
@@ -11392,6 +11556,91 @@
           }
         },
         "summary": "Admin Valuation",
+        "tags": [
+          "admin-valuation"
+        ]
+      }
+    },
+    "/api/v1/admin/valuations/{evaluation_id}/listing": {
+      "get": {
+        "description": "The live post link and asking price of the asset a valuation is about. Read only: nothing is recorded here.",
+        "operationId": "listing_lead_api_v1_admin_valuations__evaluation_id__listing_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "evaluation_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Evaluation Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-correlation-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Correlation-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListingLead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
+          "404": {
+            "description": "No such valuation"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured"
+          }
+        },
+        "summary": "Listing Lead",
         "tags": [
           "admin-valuation"
         ]

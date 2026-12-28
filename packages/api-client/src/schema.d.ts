@@ -552,6 +552,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/valuations/{evaluation_id}/listing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Listing Lead
+         * @description The live post link and asking price of the asset a valuation is about. Read only: nothing is recorded here.
+         */
+        get: operations["listing_lead_api_v1_admin_valuations__evaluation_id__listing_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/valuations/{evaluation_id}/proposals": {
         parameters: {
             query?: never;
@@ -1737,6 +1757,13 @@ export interface components {
         };
         /** AssetDetail */
         AssetDetail: {
+            /**
+             * Asking Currency
+             * @default LAK
+             */
+            asking_currency: string;
+            /** Asking Price */
+            asking_price?: string | null;
             /** Asset Code */
             asset_code: string;
             /** Asset Type */
@@ -1799,6 +1826,14 @@ export interface components {
         };
         /** AssetIn */
         AssetIn: {
+            /**
+             * Asking Currency
+             * @default LAK
+             * @enum {string}
+             */
+            asking_currency: "LAK" | "USD" | "THB";
+            /** Asking Price */
+            asking_price?: number | string | null;
             /**
              * Asset Type
              * @enum {string}
@@ -1881,6 +1916,13 @@ export interface components {
         };
         /** AssetSummary */
         AssetSummary: {
+            /**
+             * Asking Currency
+             * @default LAK
+             */
+            asking_currency: string;
+            /** Asking Price */
+            asking_price?: string | null;
             /** Asset Code */
             asset_code: string;
             /** Asset Type */
@@ -1932,6 +1974,14 @@ export interface components {
          * @description Edit what describes the asset. The deed has its own endpoint; location changes go through review.
          */
         AssetUpdate: {
+            /**
+             * Asking Currency
+             * @default LAK
+             * @enum {string}
+             */
+            asking_currency: "LAK" | "USD" | "THB";
+            /** Asking Price */
+            asking_price?: number | string | null;
             /**
              * Asset Type
              * @enum {string}
@@ -2579,6 +2629,34 @@ export interface components {
             target: number;
             /** Value */
             value: number | null;
+        };
+        /**
+         * ListingLead
+         * @description What an asset's own post says, for a price observation the valuer still records and a second valuer decides (WP-0149).
+         */
+        ListingLead: {
+            /** Asking Currency */
+            asking_currency: string;
+            /** Asking Price */
+            asking_price: string | null;
+            /** Asset Code */
+            asset_code: string;
+            /** Deed Area Sqm */
+            deed_area_sqm: string | null;
+            /**
+             * District Id
+             * Format: uuid
+             */
+            district_id: string;
+            /**
+             * Province Id
+             * Format: uuid
+             */
+            province_id: string;
+            /** Source Url */
+            source_url: string | null;
+            /** Village Id */
+            village_id: string | null;
         };
         /** LocateResult */
         LocateResult: {
@@ -5797,6 +5875,61 @@ export interface operations {
                 content?: never;
             };
             /** @description Valuation not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    listing_lead_api_v1_admin_valuations__evaluation_id__listing_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-correlation-id"?: string | null;
+                authorization?: string | null;
+            };
+            path: {
+                evaluation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListingLead"];
+                };
+            };
+            /** @description Sign-in required: the bearer token is missing or invalid (WWW-Authenticate) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No such valuation */
             404: {
                 headers: {
                     [name: string]: unknown;

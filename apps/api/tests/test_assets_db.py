@@ -229,6 +229,19 @@ def test_a_listing_captured_from_social_media_keeps_its_source_and_can_be_edited
                        headers={"If-Match": '"2"'}).status_code == 404                  # unrelated people see nothing
 
 
+def test_the_asking_price_is_kept_when_an_older_client_edits_the_asset(noy, conn) -> None:
+    """WP-0149: the mobile app does not send the asking price yet; its edits must not clear it."""
+    onboarded(noy)
+    asset = register(noy, conn, source_url="https://www.tiktok.com/@land/video/1", asking_price="25000",
+                     asking_currency="USD").json()
+    assert register(noy, conn, asking_price="0").status_code == 422                       # a price is positive
+    old = {"asset_type": "LAND", "nickname": "Old app edit", "source_url": None, "source_note": None}
+    r = noy.patch(f"/api/v1/assets/{asset['id']}", json=old, headers={"If-Match": '"1"'})
+    assert (r.status_code, r.json()["asking_price"], r.json()["asking_currency"]) == (200, "25000.00", "USD")
+    r = noy.patch(f"/api/v1/assets/{asset['id']}", json={**old, "asking_price": None}, headers={"If-Match": '"2"'})
+    assert r.json()["asking_price"] is None                                              # cleared on purpose
+
+
 def test_an_edit_based_on_an_old_version_is_refused_not_overwritten(noy, conn) -> None:
     """WP-0062 slice 2 (BPP-DEV-001 section 15): If-Match carries the version the client read."""
     onboarded(noy)

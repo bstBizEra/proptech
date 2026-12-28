@@ -102,6 +102,8 @@ class TitleIn(Strict):
 
 SourceUrl = Field(default=None, max_length=500, pattern=r"^https?://\S+$")  # e.g. the Facebook / TikTok post
 SourceNote = Field(default=None, max_length=1000)                          # group name, date seen, contact said…
+AskingPrice = Field(default=None, gt=0, le=Decimal("1000000000000"), decimal_places=2)  # the post's total asking price (WP-0149)
+Currency = Literal["LAK", "USD", "THB"]
 
 
 class AssetIn(Strict):
@@ -113,6 +115,8 @@ class AssetIn(Strict):
     title: TitleIn | None = None        # None = manual onboarding; the deed can be added later
     source_url: str | None = SourceUrl
     source_note: str | None = SourceNote
+    asking_price: Decimal | None = AskingPrice
+    asking_currency: Currency = "LAK"
 
 
 class AssetUpdate(Strict):
@@ -121,6 +125,8 @@ class AssetUpdate(Strict):
     nickname: str | None = Field(default=None, max_length=120)
     source_url: str | None = SourceUrl
     source_note: str | None = SourceNote
+    asking_price: Decimal | None = AskingPrice
+    asking_currency: Currency = "LAK"
 
 
 RoadAccess = Literal["PAVED_MAIN_ROAD", "PAVED_SECONDARY", "UNPAVED", "FOOTPATH_ONLY", "NO_LEGAL_ACCESS"]
@@ -171,6 +177,8 @@ class AssetSummary(BaseModel):
     created_at: datetime
     source_url: str | None = None
     source_note: str | None = None
+    asking_price: Decimal | None = None
+    asking_currency: str = "LAK"
     status: str = "ACTIVE"
 
 

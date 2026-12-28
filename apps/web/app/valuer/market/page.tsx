@@ -1,8 +1,8 @@
 "use client";
 
-import { createReferenceApi, type AdminUnit, type PriceObservation, type ZoneMarket, formatDate } from "@proptech/api-client";
+import { createReferenceApi, type AdminUnit, type ListingLead, type PriceObservation, type ZoneMarket, formatDate } from "@proptech/api-client";
 import { displayName, t, type MessageKey } from "@proptech/i18n";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { ConfirmAction } from "@/components/ConfirmAction";
 import { DateInput } from "@/components/DateInput";
@@ -19,6 +19,7 @@ import { isValuationOfficer, useMe } from "@/components/useMe";
 const SOURCES = ["APPRAISER_FIRM", "RECORDED_TRANSACTION", "PORTAL_LISTING", "SOCIAL_LISTING", "USER_REPORTED"] as const;
 const BASES = ["APPRAISED", "TRANSACTION", "ASKING"] as const;
 const LISTINGS = new Set(["PORTAL_LISTING", "SOCIAL_LISTING"]);
+const SOCIAL = /(^|\.)(facebook|fb|tiktok|line|instagram|youtube)\.(com|me|watch)$/i;
 const isLink = (v: string) => /^https?:\/\/\S+$/.test(v.trim());
 /** Total ÷ area, to the cent; "" until both are positive numbers (WP-0138). */
 const perSqm = (total: string, area: string) =>
@@ -114,9 +115,34 @@ export default function MarketPage() {
   const [message, setMessage] = useState<Message>(null);
   const [failed, setFailed] = useState<ErrorKey | null>(null);
 
+  // WP-0149: "Add to market survey" on a valuation opens this page with ?valuation=<id>; the asset's post fills the form,
+  // and the place is chosen once each list has loaded. The valuer still records the price and another one decides it.
+  const lead = useRef<ListingLead | null>(null);
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get("valuation");
+    if (!isValuer || !id) return;
+    void bff<ListingLead>(`admin/valuations/${id}/listing`).then((r) => {
+      if (!r.ok) { setMessage({ kind: "error", key: errorKey(r.status, r.data) }); return; }
+      const l = r.data;
+      if (!l.source_url) { setMessage({ kind: "error", key: "noPostLink" }); return; }
+      lead.current = l;
+      const host = new URL(l.source_url).hostname;
+      const t = { price: l.asking_price ? String(Number(l.asking_price)) : "", area: l.deed_area_sqm ? String(Number(l.deed_area_sqm)) : "" };
+      setTotal(t);
+      setForm((f) => ({ ...f, source_class: SOCIAL.test(host) ? "SOCIAL_LISTING" : "PORTAL_LISTING", price_basis: "ASKING",
+        currency: l.asking_currency, observed_on: new Date().toLocaleDateString("sv"), source_reference: l.source_url!,
+        unit_price: perSqm(t.price, t.area) || "" }));
+      setProvince(l.province_id);
+    });
+  }, [isValuer]);
   useEffect(() => { if (isValuer) void ref.provinces().then(setProvinces); }, [isValuer, ref]);
-  useEffect(() => { setDistricts([]); setDistrict(""); if (province) void ref.districts(province).then(setDistricts); }, [province, ref]);
-  useEffect(() => { setVillages([]); setVillage(""); if (district) void ref.villages(district).then(setVillages).catch(() => setVillages([])); }, [district, ref]);
+  useEffect(() => { setDistricts([]); setDistrict(""); if (province) void ref.districts(province).then((ds) => {
+    setDistricts(ds); if (lead.current?.province_id === province) setDistrict(lead.current.district_id); }); }, [province, ref]);
+  useEffect(() => {
+    setVillages([]); setVillage("");
+    const done = () => { if (lead.current?.district_id === district) { setVillage(lead.current.village_id ?? ""); lead.current = null; } };
+    if (district) void ref.villages(district).then(setVillages).catch(() => setVillages([])).finally(done);
+  }, [district, ref]);
   const load = useCallback(async () => {
     if (!district) { setList([]); setZone(null); setFailed(null); return; }
     const [l, z] = await Promise.all([bff<PriceObservation[]>(`admin/price-observations?district_id=${district}`),

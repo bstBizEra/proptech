@@ -6,7 +6,8 @@ import { useState } from "react";
 
 import { bff, errorKey } from "@/components/bff";
 import { Field, inputClass, Notice } from "@/components/Field";
-import { SourceFields, sourcePayload, sourceUrlValid, type Source } from "@/components/property/SourceFields";
+import { money } from "@/components/property/money";
+import { askingPriceValid, SourceFields, sourcePayload, sourceUrlValid, type Source } from "@/components/property/SourceFields";
 
 const TYPES = ["LAND", "LAND_AND_BUILDING", "CONDO"] as const;
 
@@ -16,7 +17,9 @@ export function AssetDetailsPanel({ asset, onSaved, onReload, m, readOnly }: {
   const [editing, setEditing] = useState(false);
   const [assetType, setAssetType] = useState(asset.asset_type);
   const [nickname, setNickname] = useState(asset.nickname ?? "");
-  const [source, setSource] = useState<Source>({ url: asset.source_url ?? "", note: asset.source_note ?? "" });
+  const fromAsset = (): Source => ({ url: asset.source_url ?? "", note: asset.source_note ?? "",
+    price: asset.asking_price ? String(Number(asset.asking_price)) : "", currency: (asset.asking_currency ?? "LAK") as Source["currency"] });
+  const [source, setSource] = useState<Source>(fromAsset);
   const [error, setError] = useState<MessageKey | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -35,7 +38,7 @@ export function AssetDetailsPanel({ asset, onSaved, onReload, m, readOnly }: {
       <div className="flex items-center justify-between">
         <h2 id="details-h" className="font-semibold">{m("assetDetails")}</h2>
         {!editing && !readOnly && <button type="button" data-testid="edit-details" className="text-sm underline" onClick={() => { setAssetType(asset.asset_type); setNickname(asset.nickname ?? "");
-          setSource({ url: asset.source_url ?? "", note: asset.source_note ?? "" }); setError(null); setEditing(true); }}>{m("edit")}</button>}
+          setSource(fromAsset()); setError(null); setEditing(true); }}>{m("edit")}</button>}
       </div>
       {editing ? (
         <>
@@ -56,7 +59,7 @@ export function AssetDetailsPanel({ asset, onSaved, onReload, m, readOnly }: {
               onClick={() => { setEditing(false); setError(null); onReload(); }}>{m("loadLatest")}</button>
           )}
           <div className="flex gap-2">
-            <button type="button" data-testid="save-details" disabled={busy || !sourceUrlValid(source)} onClick={() => void save()}
+            <button type="button" data-testid="save-details" disabled={busy || !sourceUrlValid(source) || !askingPriceValid(source)} onClick={() => void save()}
               className="rounded-md bg-[var(--pt-brand)] px-4 py-2 font-semibold text-[var(--pt-brand-ink)] disabled:opacity-40">{m("save")}</button>
             <button type="button" className="rounded-md border border-[var(--pt-line)] px-4 py-2" onClick={() => setEditing(false)}>{m("cancel")}</button>
           </div>
@@ -68,6 +71,8 @@ export function AssetDetailsPanel({ asset, onSaved, onReload, m, readOnly }: {
           <dd data-testid="source-url" className="break-all">
             {asset.source_url ? <a href={asset.source_url} target="_blank" rel="noopener noreferrer nofollow" className="text-[var(--pt-brand)] underline">{m("sourceOpen")} ↗</a> : "—"}
           </dd>
+          <dt className="font-medium">{m("askingPrice")}</dt>
+          <dd data-testid="asking-price">{asset.asking_price ? money(asset.asking_price, asset.asking_currency ?? "LAK") : "—"}</dd>
           <dt className="font-medium">{m("sourceNote")}</dt><dd data-testid="source-note" className="whitespace-pre-wrap">{asset.source_note || "—"}</dd>
         </dl>
       )}
