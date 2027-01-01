@@ -1,0 +1,45 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0152
+stage: 8
+objective: Clear the HIGH lockfile advisories that now fail the SBOM gate on every pull request.
+outcome: 'pnpm-lock.yaml resolves ws 7.5.16 and 8.23.4, js-yaml 3.15.3 and 4.3.3, and node-forge 1.7.0, so the Trivy lockfile gate passes again.'
+problem: 'On 2027-01-01 Trivy reported 18 HIGH advisories with known fixes in pnpm-lock.yaml (ws CVE-2026-162250..162253, js-yaml CVE-2026-162278, node-forge CVE-2026-159083 and related); the gate failed on pull request 131, which does not touch dependencies.'
+scope:
+  in:
+  - pnpm-workspace.yaml (overrides, same pattern as WP-0124)
+  - pnpm-lock.yaml
+  - docs/governance/work-packages/WP-0152.yaml
+  out:
+  - Direct dependency upgrades; all three packages are transitive only
+requirements:
+- NFR-SEC-01
+dependencies:
+- ref: 'WP-0124 (ws override pattern)'
+  status: MET
+risks:
+- 'RISK: a transitive patch release changes behaviour; mitigated by patch or minor versions within the same major and the full client test suites'
+authority:
+  risk_class: R1
+  grant: 'Operator in the project thread on 2027-01-01 asked to fix the failing CI job on pull request 131 (the SBOM lockfile gate)'
+  protected_surfaces_touched: []
+roles:
+  proposer: Operator (project thread)
+  implementer: Implementation Agent (this runtime)
+  reviewer: Operator, through the pull request
+  verifier: CI SBOM and advisory scan; typecheck and client tests
+  conflict_analysis: Lockfile only; no application code.
+budget:
+  timebox: one round
+  retry_limit: 2
+  circuit_breaker: If a fixed version breaks a client build or test in CI, stop and report
+acceptance_criteria:
+- The Trivy lockfile gate passes with no new exception
+- Typecheck and client tests pass as before
+evidence_obligations:
+- CI SBOM job result; typecheck and test totals
+rollback: git revert of the WP-0152 commit
+completion_conditions:
+- The pull request is merged by the operator
+invalidation_conditions:
+- A newer advisory appears on the chosen versions
+status: IN_PROGRESS
