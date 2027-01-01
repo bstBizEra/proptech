@@ -1,0 +1,51 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0153
+stage: 8
+objective: Show the valuer market prices before an area is chosen, and put a price reference next to the price fields on a case.
+outcome: 'The market prices page opens on the last area the valuer used or, with none, on the latest prices of every area with those waiting for a decision first; on a case, the area''s current price and range, the figure at calculation and the owner''s asking price per m² sit above the low, reference and high fields, with one button that fills the area''s range.'
+problem: 'UX audit (2 Jan 2027): the market prices page was empty until a province and district were chosen, and the case review asked for per-m² figures with no reference beside them (the stored reference can be empty when the case was calculated before any price existed).'
+scope:
+  in:
+  - apps/web/app/valuer/market/page.tsx (all-areas list, waiting first; last area remembered in the browser)
+  - apps/web/components/property/ReviewDesk.tsx (price reference from the existing listing and zone endpoints)
+  - packages/i18n/src/index.ts (English and Lao labels)
+  - apps/web/e2e/valuation.spec.ts, apps/web/e2e/valuation-review.spec.ts
+  - docs/l10n/lao-review (regenerated)
+  - docs/governance/work-packages/WP-0153.yaml
+  out:
+  - API changes (the list already accepts no district; the listing and zone endpoints already exist)
+  - Approving prices automatically; the maker-checker rule is unchanged
+requirements:
+- FR-MKT-01
+- FR-MKT-05
+dependencies:
+- ref: 'WP-0149 (listing endpoint and asking price)'
+  status: MET
+risks:
+- 'RISK: the all-areas list shows at most 20 prices (the API caps at 200); a valuer with more waiting still sees the waiting ones first'
+authority:
+  risk_class: R1
+  grant: 'Operator in the project thread on 2027-01-01 approved the flow-fix order after the audit and, after merging pull request 131, let the next fix (valuer market prices) proceed'
+  protected_surfaces_touched: []
+roles:
+  proposer: Operator (project thread), from the UX audit
+  implementer: Implementation Agent (this runtime)
+  reviewer: Operator, through the pull request
+  verifier: Typecheck, Playwright valuation and review specs, CI
+  conflict_analysis: Web pages only; reads existing endpoints; the reviewer still enters and submits every figure.
+budget:
+  timebox: one round
+  retry_limit: 2
+  circuit_breaker: If the price reference shows a figure that differs from the market page for the same area, stop and report
+acceptance_criteria:
+- With no area chosen, the market page lists the latest prices of every area, waiting ones first, and says how many wait
+- The page reopens on the last province and district the valuer used; a valuation's post still takes precedence
+- On an open case, the reference shows the area now, the figure at calculation and the owner's asking price per m²; the button fills the three fields from the area's range; with no prices it links to add one
+evidence_obligations:
+- Typecheck; Playwright result; screenshots of the market page and the case reference
+rollback: git revert of the WP-0153 commit
+completion_conditions:
+- The pull request is merged by the operator
+invalidation_conditions:
+- The operator chooses a different layout in review
+status: IN_PROGRESS

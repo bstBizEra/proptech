@@ -116,6 +116,9 @@ test("one analyst records market prices; a second analyst verifies them on the e
 
   const checker = await (await browser.newContext()).newPage();
   await signIn(checker, "analyst.test", "/valuer/market");
+  // WP-0153: before any area is chosen, the checker already sees that prices wait for a decision.
+  await expect(checker.getByTestId("all-areas")).toContainText("ລໍຖ້າການຕັດສິນ");
+  await expect(checker.getByTestId(`price-${FIRMS[0][0]}`).filter({ hasText: `VR-${RUN}-A` })).toBeVisible();
   await checker.getByLabel("ແຂວງ").selectOption(zone.province);
   await checker.getByLabel("ເມືອງ").selectOption(zone.district);
   const item = checker.getByTestId(`price-${FIRMS[0][0]}`).filter({ hasText: `VR-${RUN}-A` });
