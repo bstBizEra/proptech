@@ -117,6 +117,7 @@ test("one reviewer proposes a figure on a cited worksheet and cannot approve it"
   await expect(files.getByTestId(`doc-worksheet-${RUN}.pdf`).getByTestId("scan-status")).toHaveText("ກວດແລ້ວ — ປອດໄພ");
 
   const form = desk.getByTestId("proposal-form");
+  await expect(form.getByTestId("price-reference")).toContainText("ຕອນຄິດໄລ່");              // WP-0153: what to weigh against
   await form.getByLabel("ລາຄາຕ່ຳຕໍ່ ມ² *").fill("700000");
   await form.getByLabel("ລາຄາຕໍ່ ມ² *", { exact: true }).fill("800000");
   await form.getByLabel("ລາຄາສູງຕໍ່ ມ² *").fill("900000");

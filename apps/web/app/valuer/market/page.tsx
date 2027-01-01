@@ -93,6 +93,10 @@ function Decide({ obs, lang, onDone }: { obs: PriceObservation; lang: "lo" | "en
   );
 }
 
+const LAST_AREA = "bprop.market.area";
+/** A price someone else recorded that is still undecided: this valuer may be its checker. */
+const waiting = (o: PriceObservation) => o.verification === "UNVERIFIED" && !o.created_by_me;
+
 /** Market price evidence (FR-MKT-01..05): record, attach evidence, decide (maker ≠ checker), see the zone price. */
 export default function MarketPage() {
   const [lang] = useLang();
@@ -136,21 +140,35 @@ export default function MarketPage() {
     });
   }, [isValuer]);
   useEffect(() => { if (isValuer) void ref.provinces().then(setProvinces); }, [isValuer, ref]);
+  // WP-0153: the page opens on the area the valuer last worked in, unless a valuation's post chose one.
+  const last = useRef<{ province: string; district: string } | null>(null);
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("valuation")) return;
+    try { last.current = JSON.parse(localStorage.getItem(LAST_AREA) ?? "null"); } catch { last.current = null; }
+    if (last.current?.province) setProvince(last.current.province);
+  }, []);
+  useEffect(() => { if (province && district) localStorage.setItem(LAST_AREA, JSON.stringify({ province, district })); }, [province, district]);
   useEffect(() => { setDistricts([]); setDistrict(""); if (province) void ref.districts(province).then((ds) => {
-    setDistricts(ds); if (lead.current?.province_id === province) setDistrict(lead.current.district_id); }); }, [province, ref]);
+    setDistricts(ds);
+    const want = lead.current?.province_id === province ? lead.current.district_id
+      : last.current?.province === province ? last.current.district : "";
+    last.current = null;
+    if (want && ds.some((d) => d.id === want)) setDistrict(want); }); }, [province, ref]);
   useEffect(() => {
     setVillages([]); setVillage("");
     const done = () => { if (lead.current?.district_id === district) { setVillage(lead.current.village_id ?? ""); lead.current = null; } };
     if (district) void ref.villages(district).then(setVillages).catch(() => setVillages([])).finally(done);
   }, [district, ref]);
   const load = useCallback(async () => {
-    if (!district) { setList([]); setZone(null); setFailed(null); return; }
-    const [l, z] = await Promise.all([bff<PriceObservation[]>(`admin/price-observations?district_id=${district}`),
-      bff<ZoneMarket>(`admin/market/zone?district_id=${district}${village ? `&village_id=${village}` : ""}&currency=${form.currency}`)]);
-    const bad = !l.ok ? l : !z.ok ? z : null;
+    // WP-0153: with no area chosen, every area's prices (newest first), so the valuer sees what waits for a decision.
+    const [l, z] = await Promise.all([bff<PriceObservation[]>(`admin/price-observations${district ? `?district_id=${district}` : ""}`),
+      district ? bff<ZoneMarket>(`admin/market/zone?district_id=${district}${village ? `&village_id=${village}` : ""}&currency=${form.currency}`)
+        : Promise.resolve(null)]);
+    if (!z) setZone(null);
+    const bad = !l.ok ? l : z && !z.ok ? z : null;
     setFailed(bad ? errorKey(bad.status, bad.data) : null);   // a failed load is not "no prices"
-    if (l.ok) setList(l.data);
-    if (z.ok) setZone(z.data);
+    if (l.ok) setList(district ? l.data : [...l.data.filter(waiting), ...l.data.filter((o) => !waiting(o))].slice(0, 20));
+    if (z?.ok) setZone(z.data);
   }, [district, village, form.currency]);
   useEffect(() => { void load(); }, [load]);
 
@@ -264,8 +282,15 @@ export default function MarketPage() {
         </form>
       )}
 
+      {!district && (
+        <div data-testid="all-areas">
+          <h2 className="font-semibold">{m("marketAllAreas")}
+            {list.some(waiting) && <span className="text-sm font-normal text-[var(--pt-muted)]" data-numeric> · {list.filter(waiting).length} {m("marketWaiting")}</span>}</h2>
+          <p className="text-sm text-[var(--pt-muted)]">{m("marketChooseArea")}</p>
+        </div>
+      )}
       {failed && <LoadFailed lang={lang} error={failed} onRetry={() => void load()} testId="market-load-error" />}
-      {district && !failed && list.length === 0 && <p className="text-sm text-[var(--pt-muted)]" data-testid="no-prices">{m("noPrices")}</p>}
+      {!failed && list.length === 0 && <p className="text-sm text-[var(--pt-muted)]" data-testid="no-prices">{m("noPrices")}</p>}
       <ul className="flex flex-col gap-3" data-testid="price-list">
         {list.map((o) => (
           <li key={o.id} id={`price-${o.id}`} className={card} data-testid={`price-${o.contributor}`}>

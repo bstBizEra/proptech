@@ -1,6 +1,6 @@
 "use client";
 
-import type { Evaluation, ReviewCase } from "@proptech/api-client";
+import type { Evaluation, ListingLead, ReviewCase, ZoneMarket } from "@proptech/api-client";
 import { t, type Lang, type MessageKey } from "@proptech/i18n";
 import { useCallback, useEffect, useRef, useState } from "react";
 
@@ -162,6 +162,9 @@ export function ReviewDesk({ evaluation, lang }: { evaluation: Evaluation; lang:
                 </Field>
               ))}
             </div>
+            <PriceReference evaluation={evaluation} m={m}
+              onUse={(z) => setForm({ ...form, range_low_unit_price: String(Number(z.range_low)),
+                reference_unit_price: String(Number(z.reference_unit_price)), range_high_unit_price: String(Number(z.range_high)) })} />
             <div className="grid gap-3 md:grid-cols-4">
               <Field id="rc-low" label={`${m("rangeLow")} *`}><input id="rc-low" inputMode="decimal" className={inputClass} value={form.range_low_unit_price} onChange={set("range_low_unit_price")} /></Field>
               <Field id="rc-ref" label={`${m("unitPrice")} *`}><input id="rc-ref" inputMode="decimal" className={inputClass} value={form.reference_unit_price} onChange={set("reference_unit_price")} /></Field>
@@ -211,5 +214,45 @@ export function ReviewDesk({ evaluation, lang }: { evaluation: Evaluation; lang:
           types={["MARKET_EVIDENCE", "SITE_PHOTO", "OTHER"]} title="reviewWorksheets" hint="reviewWorksheetsHint" />
       )}
     </section>
+  );
+}
+
+/**
+ * WP-0153: what to weigh the per-m² figures against, next to the fields - the area's price now (the case may have been
+ * calculated before any price existed), the figure at calculation, and the owner's own asking price. The reviewer decides;
+ * "use" only fills the fields.
+ */
+function PriceReference({ evaluation, m, onUse }: { evaluation: Evaluation; m: (k: MessageKey) => string; onUse: (z: ZoneMarket) => void }) {
+  const [lead, setLead] = useState<ListingLead | null>(null);
+  const [zone, setZone] = useState<ZoneMarket | null>(null);
+  useEffect(() => {
+    void bff<ListingLead>(`admin/valuations/${evaluation.id}/listing`).then(async (l) => {
+      if (!l.ok) return;
+      setLead(l.data);
+      const z = await bff<ZoneMarket>(`admin/market/zone?district_id=${l.data.district_id}`
+        + `${l.data.village_id ? `&village_id=${l.data.village_id}` : ""}&currency=${evaluation.currency}`);
+      if (z.ok) setZone(z.data);
+    });
+  }, [evaluation.id, evaluation.currency]);
+  if (!lead) return null;
+  const asking = lead.asking_price && Number(lead.deed_area_sqm) > 0 ? Number(lead.asking_price) / Number(lead.deed_area_sqm) : null;
+  const usable = zone?.reference_unit_price && zone.range_low && zone.range_high;
+  return (
+    <div className="flex flex-col gap-2 rounded-md bg-[var(--pt-brand-tint)] p-3 text-sm" data-testid="price-reference">
+      <dl className="grid gap-x-4 gap-y-1 sm:grid-cols-[auto_1fr]">
+        <dt className="font-medium">{m("refAreaNow")}</dt>
+        <dd data-testid="ref-area-now" data-numeric>{usable
+          ? `${money(zone!.reference_unit_price!, zone!.currency)} (${money(zone!.range_low!, zone!.currency)} – ${money(zone!.range_high!, zone!.currency)}) · ${zone!.eligible_count} ${m("evidenceCount")}`
+          : <>{m("refAreaNone")} <a className="font-semibold text-[var(--pt-brand)] underline" href={`/valuer/market?valuation=${evaluation.id}`}>{m("addToSurvey")}</a></>}</dd>
+        <dt className="font-medium">{m("refAtCalculation")}</dt>
+        <dd data-numeric>{evaluation.reference_unit_price ? money(evaluation.reference_unit_price, evaluation.currency) : "—"}</dd>
+        <dt className="font-medium">{m("refOwnerAsking")}</dt>
+        <dd data-testid="ref-owner-asking" data-numeric>{asking ? money(asking.toFixed(2), lead.asking_currency) : "—"}</dd>
+      </dl>
+      {usable && (
+        <button type="button" data-testid="use-area-range" onClick={() => onUse(zone!)}
+          className="self-start rounded-md border border-[var(--pt-brand)] px-3 py-1.5 font-semibold text-[var(--pt-brand)]">{m("useAreaRange")}</button>
+      )}
+    </div>
   );
 }
