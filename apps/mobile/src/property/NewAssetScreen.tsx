@@ -1,5 +1,5 @@
 import {
-  applyDeedSuggestions, ASSET_ROLES, ASSET_TYPES, deedReady, emptyDeed, emptySource, errorKeyOf, sourcePayload,
+  applyDeedSuggestions, askingPriceValid, ASSET_ROLES, ASSET_TYPES, deedReady, emptyDeed, emptySource, errorKeyOf, sourcePayload,
   sourceUrlValid, submitKeys, toPayload, type AssetIn, type Source, type ConfirmedLocation, type DeedOcrResult, type ErrorKey,
 } from "@proptech/api-client";
 import type { MessageKey } from "@proptech/i18n";
@@ -16,6 +16,7 @@ import { LocationPickerScreen } from "../LocationPickerScreen";
 import { Button, Card, Check, Choice, Field, LoadFailed, Notice, styles } from "../ui";
 import { useCustomer } from "../useCustomer";
 import { useHolders } from "./useHolders";
+import { AskingPrice } from "./AssetDetailsPanel";
 
 type Role = (typeof ASSET_ROLES)[number];
 type AssetType = (typeof ASSET_TYPES)[number];
@@ -34,7 +35,7 @@ export function NewAssetScreen() {
   const [role, setRole] = useState<Role>("OWNER");
   const [assetType, setAssetType] = useState<AssetType>("LAND");
   const [nickname, setNickname] = useState("");
-  const [source, setSource] = useState<Source>(emptySource);   // WP-0142: where the person found the property, as on the web
+  const [source, setSource] = useState<Source>({ ...emptySource, price: "" });   // WP-0142: where the person found the property, as on the web
   const [location, setLocation] = useState<ConfirmedLocation | null>(null);
   const [locationLabel, setLocationLabel] = useState("");
   const [withDeed, setWithDeed] = useState(true);
@@ -123,7 +124,8 @@ export function NewAssetScreen() {
             {!sourceUrlValid(source) && <Text testID="source-url-error" style={styles.small}>{m("errSourceUrl")}</Text>}
             <Field testID="source-note" label={m("sourceNote")} value={source.note} maxLength={1000} multiline
               onChangeText={(note) => setSource({ ...source, note })} />
-            <Button testID="to-where" title={m("next")} disabled={!holder || !sourceUrlValid(source)} onPress={() => setStep("where")} />
+            <AskingPrice testID="new" source={source} onChange={setSource} />
+            <Button testID="to-where" title={m("next")} disabled={!holder || !sourceUrlValid(source) || !askingPriceValid(source)} onPress={() => setStep("where")} />
           </Card>
         )}
 
