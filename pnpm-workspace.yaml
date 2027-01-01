@@ -4,6 +4,10 @@ packages:
   - packages/*
 
 # WP-0124: CVE-2026-140009 (ws memory exhaustion via unbounded pongs); both lines are transitive only.
+# WP-0152: CVE-2026-162250..162253 (ws), CVE-2026-162278 (js-yaml), CVE-2026-159083 and related (node-forge); transitive only.
 overrides:
-  "ws@>=7 <8": 7.5.14
-  "ws@>=8 <9": ^8.23.1
+  "ws@>=7 <8": 7.5.16
+  "ws@>=8 <9": ^8.23.4
+  "js-yaml@>=3 <4": 3.15.3
+  "js-yaml@>=4 <5": ^4.3.3
+  "node-forge@>=1 <2": ^1.5.0
