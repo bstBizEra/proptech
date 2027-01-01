@@ -6234,6 +6234,21 @@
         "additionalProperties": false,
         "description": "WP-0062: the owner's record of the plot. Every field may be null, and null means unknown (never 0 or NO).",
         "properties": {
+          "corner_plot": {
+            "anyOf": [
+              {
+                "enum": [
+                  "YES",
+                  "NO"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Corner Plot"
+          },
           "depth_m": {
             "anyOf": [
               {
@@ -6249,6 +6264,22 @@
             ],
             "title": "Depth M"
           },
+          "flood_exposure": {
+            "anyOf": [
+              {
+                "enum": [
+                  "NONE_KNOWN",
+                  "OCCASIONAL",
+                  "FREQUENT"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Flood Exposure"
+          },
           "frontage_m": {
             "anyOf": [
               {
@@ -6263,6 +6294,23 @@
               }
             ],
             "title": "Frontage M"
+          },
+          "land_level": {
+            "anyOf": [
+              {
+                "enum": [
+                  "ABOVE_ROAD",
+                  "LEVEL_WITH_ROAD",
+                  "BELOW_ROAD_UP_TO_1M",
+                  "BELOW_ROAD_OVER_1M"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Land Level"
           },
           "land_use": {
             "anyOf": [
@@ -6282,6 +6330,21 @@
               }
             ],
             "title": "Land Use"
+          },
+          "plot_shape": {
+            "anyOf": [
+              {
+                "enum": [
+                  "REGULAR",
+                  "IRREGULAR"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plot Shape"
           },
           "road_access": {
             "anyOf": [
@@ -6384,6 +6447,21 @@
         "additionalProperties": false,
         "description": "WP-0062: the owner's record of the plot. Every field may be null, and null means unknown (never 0 or NO).",
         "properties": {
+          "corner_plot": {
+            "anyOf": [
+              {
+                "enum": [
+                  "YES",
+                  "NO"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Corner Plot"
+          },
           "depth_m": {
             "anyOf": [
               {
@@ -6395,6 +6473,22 @@
             ],
             "title": "Depth M"
           },
+          "flood_exposure": {
+            "anyOf": [
+              {
+                "enum": [
+                  "NONE_KNOWN",
+                  "OCCASIONAL",
+                  "FREQUENT"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Flood Exposure"
+          },
           "frontage_m": {
             "anyOf": [
               {
@@ -6405,6 +6499,23 @@
               }
             ],
             "title": "Frontage M"
+          },
+          "land_level": {
+            "anyOf": [
+              {
+                "enum": [
+                  "ABOVE_ROAD",
+                  "LEVEL_WITH_ROAD",
+                  "BELOW_ROAD_UP_TO_1M",
+                  "BELOW_ROAD_OVER_1M"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Land Level"
           },
           "land_use": {
             "anyOf": [
@@ -6424,6 +6535,21 @@
               }
             ],
             "title": "Land Use"
+          },
+          "plot_shape": {
+            "anyOf": [
+              {
+                "enum": [
+                  "REGULAR",
+                  "IRREGULAR"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plot Shape"
           },
           "road_access": {
             "anyOf": [

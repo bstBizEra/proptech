@@ -78,7 +78,7 @@ export type ChecklistItem = { key: "deed" | "deedPhoto" | "place" | "siteFacts" 
 export function assetChecklist(asset: Pick<AssetDetail, "title" | "point" | "site_facts">, deedFiles: number,
   valuations: Pick<EvaluationSummary, "outcome">[]): ChecklistItem[] {
   // Site facts count as done once they answer what the valuation asks (road access and utilities).
-  const facts = Object.keys(criteriaFromSiteFacts(asset.site_facts)).length === 2;
+  const facts = Object.keys(criteriaFromSiteFacts(asset.site_facts)).length === 6;   // WP-0154: all six valuation answers
   const latest = valuations[0]?.outcome as ChecklistItem["state"] | undefined;   // the API lists newest first
   return [
     { key: "deed", done: !!asset.title },
@@ -89,10 +89,19 @@ export function assetChecklist(asset: Pick<AssetDetail, "title" | "point" | "sit
   ];
 }
 
+/** WP-0154: the other valuation answers kept as site facts, each with the valuation question's code and levels. */
+export const SITE_ANSWERS = {
+  corner_plot: { code: "CORNER_PLOT", levels: ["YES", "NO"] },
+  land_level: { code: "LAND_LEVEL", levels: ["ABOVE_ROAD", "LEVEL_WITH_ROAD", "BELOW_ROAD_UP_TO_1M", "BELOW_ROAD_OVER_1M"] },
+  flood_exposure: { code: "FLOOD_EXPOSURE", levels: ["NONE_KNOWN", "OCCASIONAL", "FREQUENT"] },
+  plot_shape: { code: "PLOT_SHAPE", levels: ["REGULAR", "IRREGULAR"] },
+} as const;
+
 export function criteriaFromSiteFacts(f: SiteFacts | null | undefined): Record<string, string> {
   const out: Record<string, string> = {};
   if (!f) return out;
   if (f.road_access) out.ROAD_ACCESS = f.road_access;
+  for (const [k, { code }] of Object.entries(SITE_ANSWERS)) { const v = f[k as keyof typeof SITE_ANSWERS]; if (v) out[code] = v; }
   const power = f.utility_electricity, water = f.utility_water;
   if (power && water) out.UTILITIES = power === "YES" && water === "YES" ? "FULL" : power === "NO" && water === "NO" ? "NONE" : "PARTIAL";
   return out;

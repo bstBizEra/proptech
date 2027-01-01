@@ -230,7 +230,7 @@ Recorded for follow-up, not fixed here.
 
 ### `LOCATION_LOCKED`
 
-- Raised at: `apps/api/src/proptech_api/asset/router.py:513`
+- Raised at: `apps/api/src/proptech_api/asset/router.py:534`
 - Endpoints: `PUT /api/v1/assets/{asset_id}/location`
 
 ### `LOCATION_VILLAGES_ONLY`
@@ -340,7 +340,7 @@ Recorded for follow-up, not fixed here.
 
 ### `TITLE_ALREADY_REGISTERED`
 
-- Raised at: `apps/api/src/proptech_api/asset/router.py:335`, `apps/api/src/proptech_api/asset/router.py:354`, `apps/api/src/proptech_api/asset/router.py:609`
+- Raised at: `apps/api/src/proptech_api/asset/router.py:335`, `apps/api/src/proptech_api/asset/router.py:354`, `apps/api/src/proptech_api/asset/router.py:630`
 - Endpoints: `POST /api/v1/assets`, `PUT /api/v1/assets/{asset_id}/title`
 
 ### `TITLE_ARCHIVED`
@@ -350,7 +350,7 @@ Recorded for follow-up, not fixed here.
 
 ### `TITLE_LOCKED`
 
-- Raised at: `apps/api/src/proptech_api/asset/router.py:585`
+- Raised at: `apps/api/src/proptech_api/asset/router.py:606`
 - Endpoints: `PUT /api/v1/assets/{asset_id}/title`
 
 ### `TOO_MANY`
@@ -375,7 +375,7 @@ Recorded for follow-up, not fixed here.
 
 ### `VALUATION_SUPERSEDED`
 
-- Raised at: `apps/api/src/proptech_api/valuation/review.py:326`, `apps/api/src/proptech_api/valuation/router.py:364`
+- Raised at: `apps/api/src/proptech_api/valuation/review.py:326`, `apps/api/src/proptech_api/valuation/router.py:365`
 - Endpoints: `POST /api/v1/admin/valuation-proposals/{proposal_id}/decision`, `POST /api/v1/assets/{asset_id}/valuations`
 
 ### `VILLAGE_EXISTS`
@@ -415,7 +415,7 @@ These send a `detail` string, so `errorKey` falls back to the status or to text 
 - `apps/api/src/proptech_api/asset/router.py:125 (422)`
 - `apps/api/src/proptech_api/asset/router.py:290 (403)`
 - `apps/api/src/proptech_api/asset/router.py:327 (422)`
-- `apps/api/src/proptech_api/asset/router.py:558 (422)`
+- `apps/api/src/proptech_api/asset/router.py:579 (422)`
 - `apps/api/src/proptech_api/asset/router.py:91 (409)`
 - `apps/api/src/proptech_api/asset/router.py:98 (404)`
 - `apps/api/src/proptech_api/company/invitations.py:101 (429)`
@@ -481,9 +481,9 @@ These send a `detail` string, so `errorKey` falls back to the status or to text 
 - `apps/api/src/proptech_api/valuation/router.py:264 (422)`
 - `apps/api/src/proptech_api/valuation/router.py:269 (404)`
 - `apps/api/src/proptech_api/valuation/router.py:283 (429)`
-- `apps/api/src/proptech_api/valuation/router.py:466 (404)`
-- `apps/api/src/proptech_api/valuation/router.py:475 (404)`
-- `apps/api/src/proptech_api/valuation/router.py:505 (404)`
+- `apps/api/src/proptech_api/valuation/router.py:467 (404)`
+- `apps/api/src/proptech_api/valuation/router.py:476 (404)`
+- `apps/api/src/proptech_api/valuation/router.py:506 (404)`
 - `apps/api/src/proptech_api/valuation/share.py:106 (404)`
 - `apps/api/src/proptech_api/valuation/share.py:162 (404)`
 - `apps/api/src/proptech_api/valuation/share.py:206 (404)`

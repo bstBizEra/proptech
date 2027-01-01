@@ -1,0 +1,57 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0154
+stage: 8
+objective: Ask the owner each site question once, by keeping all six valuation answers as site facts.
+outcome: 'Corner plot, land level, flooding and plot shape join road access and utilities in the site facts on web and mobile; a valuation on either starts with every answer the facts already give, marked and editable; and an answer given in a valuation fills the matching fact while it is still unknown, without overwriting a fact the owner recorded.'
+problem: 'UX audit and research (2 Jan 2027): the site facts held only two of the six valuation answers, the valuation asked the other four every time, its answers never reached the site facts, and the mobile valuation prefilled nothing.'
+scope:
+  in:
+  - database/migrations/versions/0033_asset_site_answers.py (four nullable columns with the valuation's levels)
+  - apps/api/src/proptech_api/asset (site facts schema and query)
+  - apps/api/src/proptech_api/valuation/router.py (fill unknown facts from a valuation's answers, audited, record version bumped)
+  - packages/api-client (prefill of all six answers; checklist step needs all six)
+  - apps/web and apps/mobile site facts panels; mobile valuation prefill
+  - packages/i18n (site facts hint)
+  - contracts/openapi, packages/api-client/src/schema.d.ts, docs/api/error-codes.md, docs/l10n/lao-review (regenerated)
+  - tests (API DB, api-client, mobile Jest, web Playwright)
+  out:
+  - Changing a valuation's rules, levels or adjustments
+  - Overwriting a known site fact from a valuation answer (the site facts panel stays where a fact is changed)
+requirements:
+- FR-AST-02
+- FR-VAL-01
+- NFR-I18-01
+dependencies:
+- ref: 'WP-0128 (valuation prefill from site facts)'
+  status: MET
+- ref: 'WP-0151 (asset checklist)'
+  status: MET
+risks:
+- 'RISK: the checklist step for site facts now needs all six answers, so existing assets that had road access and both utilities show that step as not done until the owner answers the other four or requests a valuation'
+- 'RISK: a valuation that fills facts bumps the asset record version; a site facts form left open elsewhere then gets a version conflict and reloads instead of erasing the new answers'
+authority:
+  risk_class: R1
+  grant: 'Operator in the project thread on 2027-01-01 approved the flow-fix order after the UX research and, after merging pull request 133, let the next fix (store all six valuation answers in site facts) proceed'
+  protected_surfaces_touched: []
+roles:
+  proposer: Operator (project thread), from the UX audit and research
+  implementer: Implementation Agent (this runtime)
+  reviewer: Operator, through the pull request
+  verifier: API DB tests, unit tests, Playwright asset and valuation specs, CI
+  conflict_analysis: Additive nullable columns; a valuation only fills NULL facts and audits what it filled.
+budget:
+  timebox: one round
+  retry_limit: 2
+  circuit_breaker: If a valuation ever overwrites a known site fact, stop and report
+acceptance_criteria:
+- The site facts panels on web and mobile show and save corner plot, land level, flooding and plot shape with the valuation's levels, empty meaning not known
+- A valuation on web or mobile starts with all six answers the facts give, each marked as coming from the site facts and editable
+- A valuation fills only unknown facts, records it in the audit log and bumps the record version; a known fact is unchanged
+evidence_obligations:
+- API DB test; api-client, web and mobile unit tests; Playwright result; migration upgrade and downgrade on a database
+rollback: git revert of the WP-0154 commit and alembic downgrade to 0032
+completion_conditions:
+- The pull request is merged by the operator
+invalidation_conditions:
+- The operator prefers valuation answers to overwrite known facts
+status: IN_PROGRESS

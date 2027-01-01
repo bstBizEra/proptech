@@ -30,7 +30,7 @@ from pydantic import BaseModel
 from sqlalchemy import Connection, text
 from sqlalchemy.exc import IntegrityError
 
-from proptech_api.asset.router import current_title_id, my_parties, related_asset_ids, require_active
+from proptech_api.asset.router import current_title_id, fill_site_facts, my_parties, related_asset_ids, require_active
 from proptech_api.notifications.outbox import notify
 from proptech_api.shared_kernel import idempotency as idem
 from proptech_api.shared_kernel.codes import ALPHABET
@@ -282,6 +282,7 @@ def request_valuation(asset_id: uuid.UUID, body: EvaluationIn, response: Respons
         if recent >= EVALUATIONS_PER_DAY:
             raise HTTPException(status_code=429, detail="too many valuations today; try again tomorrow")
 
+        fill_site_facts(conn, c, asset_id, body.criteria)
         snap = _snapshot(conn, asset_id, body.party_id)
         as_of = datetime.now(timezone.utc)
         calculated_at = as_of.isoformat(timespec="seconds")

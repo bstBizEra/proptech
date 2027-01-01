@@ -179,6 +179,24 @@ def test_a_later_edit_never_changes_an_issued_valuation(land, noy, admin, analys
     assert [(h["id"], h["superseded"]) for h in history] == [(second["id"], False), (first["id"], True)]
 
 
+def test_answers_fill_unknown_site_facts_and_never_overwrite_known_ones(land, noy, admin, analyst, conn, valuer) -> None:
+    """WP-0154: the owner answers each site question once; a fact they already recorded is kept."""
+    three_prices(valuer, analyst, conn)
+    before = noy.get(f"/api/v1/assets/{land['id']}").json()
+    put = noy.put(f"/api/v1/assets/{land['id']}/site-facts", json={**before["site_facts"], "plot_shape": "IRREGULAR"},
+                  headers={"If-Match": f'"{before['record_version']}"'})
+    assert put.status_code == 200, put.text
+    assert value(noy, land).status_code == 201                                 # answers PLOT_SHAPE = REGULAR
+    after = noy.get(f"/api/v1/assets/{land['id']}").json()
+    f = after["site_facts"]
+    assert f["plot_shape"] == "IRREGULAR"
+    assert [f[k] for k in ("road_access", "corner_plot", "land_level", "flood_exposure", "utility_electricity",
+                           "utility_water")] == ["PAVED_MAIN_ROAD", "NO", "LEVEL_WITH_ROAD", "NONE_KNOWN", "YES", "YES"]
+    assert after["record_version"] == put.json()["record_version"] + 1        # an open form reloads instead of erasing
+    assert value(noy, land, POOR).status_code == 201                          # nothing unknown is left: no change
+    assert noy.get(f"/api/v1/assets/{land['id']}").json()["record_version"] == after["record_version"]
+
+
 def test_valuation_records_are_immutable(land, noy, admin, analyst, conn, valuer) -> None:
     three_prices(valuer, analyst, conn)
     v = value(noy, land).json()
