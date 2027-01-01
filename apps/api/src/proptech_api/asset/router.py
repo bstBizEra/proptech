@@ -486,6 +486,27 @@ def put_site_facts(asset_id: uuid.UUID, body: a.SiteFacts, response: Response,
     return detail
 
 
+# WP-0154: an answer given in a valuation fills the matching site fact while it is still unknown, so the owner is not
+# asked again; a known fact is never overwritten here (the site facts panel is where a fact is changed).
+ANSWER_FACTS = {"ROAD_ACCESS": "road_access", "CORNER_PLOT": "corner_plot", "LAND_LEVEL": "land_level",
+                "FLOOD_EXPOSURE": "flood_exposure", "PLOT_SHAPE": "plot_shape"}
+UTILITY_FACTS = {"FULL": "YES", "NONE": "NO"}          # PARTIAL does not say which of the two is missing
+
+
+def fill_site_facts(conn: Connection, c: Caller, asset_id: uuid.UUID, criteria: dict[str, str]) -> None:
+    fill = {col: criteria[code] for code, col in ANSWER_FACTS.items()}
+    if utility := UTILITY_FACTS.get(criteria["UTILITIES"]):
+        fill |= {"utility_electricity": utility, "utility_water": utility}
+    before = conn.execute(text(f"SELECT {', '.join(fill)} FROM asset.asset WHERE id = :a FOR UPDATE"),
+                          {"a": asset_id}).one()._asdict()
+    new = {k: v for k, v in fill.items() if before[k] is None}
+    if not new:
+        return
+    conn.execute(text(f"""UPDATE asset.asset SET {", ".join(f"{k} = :{k}" for k in new)},
+                          record_version = record_version + 1, updated_at = now() WHERE id = :a"""), {**new, "a": asset_id})
+    c.audit(conn, "ASSET_SITE_FACTS_UPDATED", "asset", asset_id, before={k: None for k in new}, after=new)
+
+
 @router.put("/assets/{asset_id}/location", response_model=a.AssetDetail,
             responses={404: {"description": "asset not found (or not related to the caller)"},
                        409: {"description": "ASSET_ARCHIVED or LOCATION_LOCKED"},
