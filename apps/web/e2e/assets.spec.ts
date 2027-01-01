@@ -186,6 +186,7 @@ test("an owner records site facts and leaves the unknown ones empty", async ({ p
   await facts.getByLabel("ນ້ຳປະປາ").selectOption({ label: "ບໍ່ມີ" });
   await facts.getByLabel("ການນຳໃຊ້ດິນ").selectOption({ label: "ທີ່ຢູ່ອາໄສ" });
   await facts.locator("#sf-road_access").selectOption("UNPAVED");
+  await facts.getByLabel("ດິນມຸມ").selectOption("YES");                              // WP-0154: a valuation question
   await page.getByTestId("save-site-facts").click();
   await expect(page.getByTestId("asset-message")).toHaveText("ບັນທຶກແລ້ວ");
   await expect(facts.getByTestId("sf-frontage")).toHaveText("20.5 m");
@@ -195,6 +196,8 @@ test("an owner records site facts and leaves the unknown ones empty", async ({ p
   // WP-0128: the valuation asks again only what the facts do not answer; utilities need electricity known too.
   await expect(page.locator("#crit-ROAD_ACCESS")).toHaveValue("UNPAVED");
   await expect(page.getByTestId("crit-ROAD_ACCESS-from-facts")).toBeVisible();
+  await expect(facts.getByTestId("sf-corner_plot")).toHaveText("ແມ່ນ");
+  await expect(page.locator("#crit-CORNER_PLOT")).toHaveValue("YES");
   await expect(page.locator("#crit-UTILITIES")).toHaveValue("");
 });
 

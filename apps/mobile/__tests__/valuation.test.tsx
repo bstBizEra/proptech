@@ -115,6 +115,14 @@ test("all six site questions must be answered before a request, which opens the 
   expect(post.body).toEqual({ currency: "LAK", party_id: "p1", criteria: ANSWERS });
 });
 
+test("answers already given as site facts start filled in and are marked", async () => {
+  // WP-0154, as the web panel.
+  await render(<ValuationPanel assetId={ASSET} lang="lo" siteFacts={{ road_access: "UNPAVED", corner_plot: "YES" } as never} />);
+  expect(await screen.findByTestId("crit-ROAD_ACCESS-from-facts")).toHaveTextContent(part(lo("fromSiteFacts")));
+  expect(screen.getByTestId("crit-CORNER_PLOT-from-facts")).toBeTruthy();
+  expect(screen.queryByTestId("crit-PLOT_SHAPE-from-facts")).toBeNull();
+});
+
 test("with two eligible parties the person chooses who it is for", async () => {
   state.eligible = [party("p1", "ນາງ ນ້ອຍ"), party("org1", "ບໍລິສັດ ທົດສອບ", "OWNER")];
   await render(<ValuationPanel assetId={ASSET} lang="lo" />);

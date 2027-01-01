@@ -3611,12 +3611,20 @@ export interface components {
          * @description WP-0062: the owner's record of the plot. Every field may be null, and null means unknown (never 0 or NO).
          */
         "SiteFacts-Input": {
+            /** Corner Plot */
+            corner_plot?: ("YES" | "NO") | null;
             /** Depth M */
             depth_m?: number | string | null;
+            /** Flood Exposure */
+            flood_exposure?: ("NONE_KNOWN" | "OCCASIONAL" | "FREQUENT") | null;
             /** Frontage M */
             frontage_m?: number | string | null;
+            /** Land Level */
+            land_level?: ("ABOVE_ROAD" | "LEVEL_WITH_ROAD" | "BELOW_ROAD_UP_TO_1M" | "BELOW_ROAD_OVER_1M") | null;
             /** Land Use */
             land_use?: ("RESIDENTIAL" | "COMMERCIAL" | "MIXED_USE" | "AGRICULTURAL" | "INDUSTRIAL" | "VACANT") | null;
+            /** Plot Shape */
+            plot_shape?: ("REGULAR" | "IRREGULAR") | null;
             /** Road Access */
             road_access?: ("PAVED_MAIN_ROAD" | "PAVED_SECONDARY" | "UNPAVED" | "FOOTPATH_ONLY" | "NO_LEGAL_ACCESS") | null;
             /** Road Width M */
@@ -3635,12 +3643,20 @@ export interface components {
          * @description WP-0062: the owner's record of the plot. Every field may be null, and null means unknown (never 0 or NO).
          */
         "SiteFacts-Output": {
+            /** Corner Plot */
+            corner_plot?: ("YES" | "NO") | null;
             /** Depth M */
             depth_m?: string | null;
+            /** Flood Exposure */
+            flood_exposure?: ("NONE_KNOWN" | "OCCASIONAL" | "FREQUENT") | null;
             /** Frontage M */
             frontage_m?: string | null;
+            /** Land Level */
+            land_level?: ("ABOVE_ROAD" | "LEVEL_WITH_ROAD" | "BELOW_ROAD_UP_TO_1M" | "BELOW_ROAD_OVER_1M") | null;
             /** Land Use */
             land_use?: ("RESIDENTIAL" | "COMMERCIAL" | "MIXED_USE" | "AGRICULTURAL" | "INDUSTRIAL" | "VACANT") | null;
+            /** Plot Shape */
+            plot_shape?: ("REGULAR" | "IRREGULAR") | null;
             /** Road Access */
             road_access?: ("PAVED_MAIN_ROAD" | "PAVED_SECONDARY" | "UNPAVED" | "FOOTPATH_ONLY" | "NO_LEGAL_ACCESS") | null;
             /** Road Width M */

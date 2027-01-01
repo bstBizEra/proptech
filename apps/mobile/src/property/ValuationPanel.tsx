@@ -1,4 +1,4 @@
-import { errorKeyOf, money, submitKeys, type EvaluationSummary, type ValuationEligibility } from "@proptech/api-client";
+import { criteriaFromSiteFacts, errorKeyOf, money, submitKeys, type EvaluationSummary, type SiteFacts, type ValuationEligibility } from "@proptech/api-client";
 import { type Lang, type MessageKey } from "@proptech/i18n";
 import { useRouter } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -13,13 +13,16 @@ import { useCustomer } from "../useCustomer";
  * missing before one can be calculated, the six site questions, and earlier results (never overwritten).
  */
 /** `readOnly`: history only, no new request (WP-0075: an archived asset is not valued). */
-export function ValuationPanel({ assetId, lang, readOnly = false }: { assetId: string; lang: Lang; readOnly?: boolean }) {
+export function ValuationPanel({ assetId, lang, readOnly = false, siteFacts }: {
+  assetId: string; lang: Lang; readOnly?: boolean; siteFacts?: SiteFacts }) {
   const { api, m } = useCustomer();
   const router = useRouter();
   const [elig, setElig] = useState<ValuationEligibility | null>(null);
   const [history, setHistory] = useState<EvaluationSummary[]>([]);
   const [party, setParty] = useState("");
-  const [answers, setAnswers] = useState<Record<string, string>>({});
+  // WP-0154, as the web panel: answers already given as site facts start filled in, marked, and stay editable.
+  const [fromFacts] = useState(() => criteriaFromSiteFacts(siteFacts));
+  const [answers, setAnswers] = useState<Record<string, string>>(fromFacts);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<MessageKey | null>(null);
   const keys = useRef(submitKeys()).current;   // WP-0100: a retried request cannot start a second valuation
@@ -68,9 +71,12 @@ export function ValuationPanel({ assetId, lang, readOnly = false }: { assetId: s
             <Text style={styles.small}>{m("criteriaHint")}</Text>
           </View>
           {codes.map((c) => (
-            <Choice key={c} testID={`crit-${c}`} label={`${m(`crit_${c}` as MessageKey)} *`} value={answers[c] ?? ""}
-              onChange={(l) => setAnswers({ ...answers, [c]: l })}
-              options={elig.criteria[c]!.map((l) => ({ value: l, label: m(`lvl_${c}_${l}` as MessageKey) }))} />
+            <View key={c}>
+              <Choice testID={`crit-${c}`} label={`${m(`crit_${c}` as MessageKey)} *`} value={answers[c] ?? ""}
+                onChange={(l) => setAnswers({ ...answers, [c]: l })}
+                options={elig.criteria[c]!.map((l) => ({ value: l, label: m(`lvl_${c}_${l}` as MessageKey) }))} />
+              {answers[c] && answers[c] === fromFacts[c] && <Text testID={`crit-${c}-from-facts`} style={styles.small}>{m("fromSiteFacts")}</Text>}
+            </View>
           ))}
           {error && <Notice kind="error" testID="valuation-error">{m(error)}</Notice>}
           <Button testID="request-valuation" title={m("requestValuation")} disabled={!complete || !party || busy} onPress={() => void submit()} />

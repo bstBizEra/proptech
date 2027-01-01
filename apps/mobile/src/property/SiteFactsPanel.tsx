@@ -1,5 +1,5 @@
 import {
-  errorKeyOf, LAND_USES, ROAD_ACCESS, SITE_METRES, siteFactsDraft, siteFactsPayload, siteMetresValid, UTILITIES,
+  errorKeyOf, LAND_USES, ROAD_ACCESS, SITE_ANSWERS, SITE_METRES, siteFactsDraft, siteFactsPayload, siteMetresValid, UTILITIES,
   type AssetDetail, type SiteFacts, type SiteFactsDraft,
 } from "@proptech/api-client";
 import type { MessageKey } from "@proptech/i18n";
@@ -59,6 +59,9 @@ export function SiteFactsPanel({ asset, onSaved, onReload, readOnly }: {
           {choice("land_use", m("sf_land_use"), LAND_USES, (o) => m(`landuse_${o}` as MessageKey))}
           <Text style={styles.label}>{m("sfUtilities")}</Text>
           {UTILITIES.map((k) => choice(k, m(`sf_${k}` as MessageKey), ["YES", "NO"], yesNo))}
+          {/* WP-0154: the valuation's other questions, answered once here. */}
+          {Object.entries(SITE_ANSWERS).map(([k, { code, levels }]) =>
+            choice(k as keyof SiteFacts, m(`crit_${code}` as MessageKey), levels, (o) => m(`lvl_${code}_${o}` as MessageKey)))}
           {error && <Notice kind="error" testID="site-facts-error">{m(error)}</Notice>}
           {error === "errVersionConflict" && (
             <Button testID="site-facts-load-latest" kind="secondary" title={m("loadLatest")}
@@ -75,6 +78,8 @@ export function SiteFactsPanel({ asset, onSaved, onReload, readOnly }: {
           {row(m("sf_road_width_m"), metres(f.road_width_m))}
           {UTILITIES.map((k) => row(m(`sf_${k}` as MessageKey), show(f[k], yesNo), `sf-view-${k}`))}
           {row(m("sf_land_use"), show(f.land_use, (x) => m(`landuse_${x}` as MessageKey)), "sf-land-use")}
+          {Object.entries(SITE_ANSWERS).map(([k, { code }]) =>
+            row(m(`crit_${code}` as MessageKey), show(f[k as keyof SiteFacts], (x) => m(`lvl_${code}_${x}` as MessageKey)), `sf-view-${k}`))}
           {!readOnly && <Button testID="edit-site-facts" kind="secondary" title={m("edit")}
             onPress={() => { setDraft(siteFactsDraft(asset.site_facts)); setError(null); setEditing(true); }} />}
         </>

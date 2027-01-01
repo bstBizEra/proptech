@@ -235,6 +235,27 @@ def _select_zone(conn: Connection, snap: dict, currency: str, as_of: date):
     return result, district, None, eligible, excluded, limitations
 
 
+# WP-0154: an answer given in a valuation fills the matching site fact while it is still unknown, so the owner is not
+# asked again; a known fact is never overwritten here (the site facts panel is where a fact is changed).
+ANSWER_FACTS = {"ROAD_ACCESS": "road_access", "CORNER_PLOT": "corner_plot", "LAND_LEVEL": "land_level",
+                "FLOOD_EXPOSURE": "flood_exposure", "PLOT_SHAPE": "plot_shape"}
+UTILITY_FACTS = {"FULL": "YES", "NONE": "NO"}          # PARTIAL does not say which of the two is missing
+
+
+def _fill_site_facts(conn: Connection, c: Caller, asset_id: uuid.UUID, criteria: dict[str, str]) -> None:
+    fill = {col: criteria[code] for code, col in ANSWER_FACTS.items()}
+    if utility := UTILITY_FACTS.get(criteria["UTILITIES"]):
+        fill |= {"utility_electricity": utility, "utility_water": utility}
+    before = conn.execute(text(f"SELECT {', '.join(fill)} FROM asset.asset WHERE id = :a FOR UPDATE"),
+                          {"a": asset_id}).one()._asdict()
+    new = {k: v for k, v in fill.items() if before[k] is None}
+    if not new:
+        return
+    conn.execute(text(f"""UPDATE asset.asset SET {", ".join(f"{k} = :{k}" for k in new)},
+                          record_version = record_version + 1, updated_at = now() WHERE id = :a"""), {**new, "a": asset_id})
+    c.audit(conn, "ASSET_SITE_FACTS_UPDATED", "asset", asset_id, before={k: None for k in new}, after=new)
+
+
 def _new_evaluation_no(conn: Connection) -> str:
     while True:
         code = "EV-" + "".join(secrets.choice(ALPHABET) for _ in range(8))
@@ -282,6 +303,7 @@ def request_valuation(asset_id: uuid.UUID, body: EvaluationIn, response: Respons
         if recent >= EVALUATIONS_PER_DAY:
             raise HTTPException(status_code=429, detail="too many valuations today; try again tomorrow")
 
+        _fill_site_facts(conn, c, asset_id, body.criteria)
         snap = _snapshot(conn, asset_id, body.party_id)
         as_of = datetime.now(timezone.utc)
         calculated_at = as_of.isoformat(timespec="seconds")

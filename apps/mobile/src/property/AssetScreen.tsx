@@ -170,7 +170,7 @@ export function AssetScreen({ id, deedUploadFailed = false }: { id: string; deed
           </>
         )}
 
-        {ti && !editing && <ValuationPanel key={asset.status} assetId={asset.id} lang={lang} readOnly={archived} />}
+        {ti && !editing && <ValuationPanel key={asset.status} assetId={asset.id} lang={lang} readOnly={archived} siteFacts={asset.site_facts} />}
         {ti && <DocumentsList subjectType="TITLE" subjectId={ti.id} lang={lang} testID="deed-docs" title="deedDocuments" hint="deedDocumentsHint"
           types={archived ? undefined : ["LAND_TITLE_DEED", "OTHER"]} />}
         <DocumentsList subjectType="ASSET" subjectId={asset.id} lang={lang} testID="asset-docs" title="sitePhotos" hint="sitePhotosHint"

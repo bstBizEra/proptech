@@ -1,7 +1,7 @@
 "use client";
 
 import {
-  LAND_USES as LAND_USE, ROAD_ACCESS as ROAD, SITE_METRES as METRES, siteFactsDraft as toDraft, siteFactsPayload as toPayload,
+  LAND_USES as LAND_USE, ROAD_ACCESS as ROAD, SITE_ANSWERS, SITE_METRES as METRES, siteFactsDraft as toDraft, siteFactsPayload as toPayload,
   siteLargerThanDeed, siteMetreValid, siteMetresValid as metresValid, UTILITIES, type AssetDetail, type SiteFacts as Facts, type SiteFactsDraft as Draft,
 } from "@proptech/api-client";
 import type { MessageKey } from "@proptech/i18n";
@@ -65,6 +65,9 @@ export function SiteFactsPanel({ asset, onSaved, onReload, m, readOnly }: {
             ))}
             {select("road_access", m("crit_ROAD_ACCESS"), ROAD, (o) => m(`lvl_ROAD_ACCESS_${o}` as MessageKey))}
             {select("land_use", m("sf_land_use"), LAND_USE, (o) => m(`landuse_${o}` as MessageKey))}
+            {/* WP-0154: the valuation's other questions, answered once here. */}
+            {Object.entries(SITE_ANSWERS).map(([k, { code, levels }]) => <div key={k}>
+              {select(k as keyof Facts, m(`crit_${code}` as MessageKey), levels, (o) => m(`lvl_${code}_${o}` as MessageKey))}</div>)}
           </div>
           <fieldset className="grid gap-3 md:grid-cols-4">
             <legend className="mb-1 text-sm font-medium">{m("sfUtilities")}</legend>
@@ -99,6 +102,12 @@ export function SiteFactsPanel({ asset, onSaved, onReload, m, readOnly }: {
             </div>
           ))}
           <dt className="font-medium">{m("sf_land_use")}</dt><dd data-testid="sf-land-use">{show(f.land_use, (x) => m(`landuse_${x}` as MessageKey))}</dd>
+          {Object.entries(SITE_ANSWERS).map(([k, { code }]) => (
+            <div key={k} className="contents">
+              <dt className="font-medium">{m(`crit_${code}` as MessageKey)}</dt>
+              <dd data-testid={`sf-${k}`}>{show(f[k as keyof Facts], (x) => m(`lvl_${code}_${x}` as MessageKey))}</dd>
+            </div>
+          ))}
         </dl>
         </>
       )}

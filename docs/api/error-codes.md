@@ -170,7 +170,7 @@ Recorded for follow-up, not fixed here.
 
 ### `CRITERIA_INCOMPLETE`
 
-- Raised at: `apps/api/src/proptech_api/valuation/router.py:260`
+- Raised at: `apps/api/src/proptech_api/valuation/router.py:281`
 - Endpoints: `POST /api/v1/assets/{asset_id}/valuations`
 
 ### `DECISION_STALE`
@@ -265,7 +265,7 @@ Recorded for follow-up, not fixed here.
 
 ### `NOT_ELIGIBLE`
 
-- Raised at: `apps/api/src/proptech_api/valuation/router.py:277`
+- Raised at: `apps/api/src/proptech_api/valuation/router.py:298`
 - Endpoints: `POST /api/v1/assets/{asset_id}/valuations`
 
 ### `NOT_SCANNED`
@@ -375,7 +375,7 @@ Recorded for follow-up, not fixed here.
 
 ### `VALUATION_SUPERSEDED`
 
-- Raised at: `apps/api/src/proptech_api/valuation/review.py:326`, `apps/api/src/proptech_api/valuation/router.py:364`
+- Raised at: `apps/api/src/proptech_api/valuation/review.py:326`, `apps/api/src/proptech_api/valuation/router.py:386`
 - Endpoints: `POST /api/v1/admin/valuation-proposals/{proposal_id}/decision`, `POST /api/v1/assets/{asset_id}/valuations`
 
 ### `VILLAGE_EXISTS`
@@ -477,13 +477,13 @@ These send a `detail` string, so `errorKey` falls back to the status or to text 
 - `apps/api/src/proptech_api/valuation/review.py:158 (404)`
 - `apps/api/src/proptech_api/valuation/review.py:253 (404)`
 - `apps/api/src/proptech_api/valuation/router.py:148 (404)`
-- `apps/api/src/proptech_api/valuation/router.py:258 (403)`
-- `apps/api/src/proptech_api/valuation/router.py:264 (422)`
-- `apps/api/src/proptech_api/valuation/router.py:269 (404)`
-- `apps/api/src/proptech_api/valuation/router.py:283 (429)`
-- `apps/api/src/proptech_api/valuation/router.py:466 (404)`
-- `apps/api/src/proptech_api/valuation/router.py:475 (404)`
-- `apps/api/src/proptech_api/valuation/router.py:505 (404)`
+- `apps/api/src/proptech_api/valuation/router.py:279 (403)`
+- `apps/api/src/proptech_api/valuation/router.py:285 (422)`
+- `apps/api/src/proptech_api/valuation/router.py:290 (404)`
+- `apps/api/src/proptech_api/valuation/router.py:304 (429)`
+- `apps/api/src/proptech_api/valuation/router.py:488 (404)`
+- `apps/api/src/proptech_api/valuation/router.py:497 (404)`
+- `apps/api/src/proptech_api/valuation/router.py:527 (404)`
 - `apps/api/src/proptech_api/valuation/share.py:106 (404)`
 - `apps/api/src/proptech_api/valuation/share.py:162 (404)`
 - `apps/api/src/proptech_api/valuation/share.py:206 (404)`

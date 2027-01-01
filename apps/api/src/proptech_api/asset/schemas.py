@@ -133,7 +133,7 @@ RoadAccess = Literal["PAVED_MAIN_ROAD", "PAVED_SECONDARY", "UNPAVED", "FOOTPATH_
 LandUse = Literal["RESIDENTIAL", "COMMERCIAL", "MIXED_USE", "AGRICULTURAL", "INDUSTRIAL", "VACANT"]
 YesNo = Literal["YES", "NO"]
 SITE_FACTS = ("frontage_m", "depth_m", "road_access", "road_width_m", "utility_electricity", "utility_water",
-              "utility_drainage", "utility_internet", "land_use")
+              "utility_drainage", "utility_internet", "land_use", "corner_plot", "land_level", "flood_exposure", "plot_shape")
 
 
 class SiteFacts(Strict):
@@ -147,6 +147,11 @@ class SiteFacts(Strict):
     utility_drainage: YesNo | None = None
     utility_internet: YesNo | None = None
     land_use: LandUse | None = None
+    # WP-0154: the other valuation answers, with the valuation's own levels.
+    corner_plot: YesNo | None = None
+    land_level: Literal["ABOVE_ROAD", "LEVEL_WITH_ROAD", "BELOW_ROAD_UP_TO_1M", "BELOW_ROAD_OVER_1M"] | None = None
+    flood_exposure: Literal["NONE_KNOWN", "OCCASIONAL", "FREQUENT"] | None = None
+    plot_shape: Literal["REGULAR", "IRREGULAR"] | None = None
 
 
 class AssetLifecycleIn(Strict):

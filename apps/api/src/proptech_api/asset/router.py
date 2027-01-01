@@ -644,7 +644,7 @@ def _summary_row(conn: Connection, asset_id: uuid.UUID):
     return conn.execute(text("""
         SELECT x.id, x.asset_code, x.asset_type, x.nickname, x.onboarding_source, x.created_at, x.status, x.record_version,
                x.frontage_m, x.depth_m, x.road_access, x.road_width_m, x.utility_electricity, x.utility_water,
-               x.utility_drainage, x.utility_internet, x.land_use,
+               x.utility_drainage, x.utility_internet, x.land_use, x.corner_plot, x.land_level, x.flood_exposure, x.plot_shape,
                x.source_url, x.source_note, x.asking_price, x.asking_currency,
                x.village_missing_reason, x.location_source, ST_Y(x.location) AS lat, ST_X(x.location) AS lon,
                t.ltd_number, lp.deed_area_sqm,
