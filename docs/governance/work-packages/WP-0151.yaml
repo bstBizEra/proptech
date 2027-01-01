@@ -1,0 +1,51 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0151
+stage: 8
+objective: Tell an owner on the asset page what the record still needs.
+outcome: 'The asset page opens with a short checklist - deed details, deed photo, place on the map, road access and utilities, indicative valuation - each marked done or to do in words and linking to its card; a complete record shows one line.'
+problem: 'UX audit (2 Jan 2027): nothing on the asset page said whether the deed photo, the map point, the site facts or the valuation was still missing, so owners could not tell what to do next.'
+scope:
+  in:
+  - packages/api-client/src/assetForms.ts (assetChecklist, shared so the mobile app can use it later) and its tests
+  - apps/web/app/assets/[id]/page.tsx (checklist block; deed file count and valuation history; anchors on the deed card)
+  - packages/i18n/src/index.ts (English and Lao labels)
+  - apps/web/e2e/assets.spec.ts
+  - docs/l10n/lao-review (regenerated)
+  - docs/governance/work-packages/WP-0151.yaml
+  out:
+  - The same checklist on the asset list and in the mobile app (needs list fields; later)
+  - Storing the other valuation answers in site facts (separate work package)
+requirements:
+- FR-AST-01
+dependencies:
+- ref: 'WP-0128 (site facts fill the valuation answers; reused for the site facts step)'
+  status: MET
+risks:
+- 'RISK: two extra reads when the asset page opens (deed files, valuation history); both are small and already used by the panels'
+authority:
+  risk_class: R1
+  grant: 'Operator in the project thread on 2027-01-01: "start with the checklist on the asset page"'
+  protected_surfaces_touched: []
+roles:
+  proposer: Operator (project thread), from the UX audit
+  implementer: Implementation Agent (this runtime)
+  reviewer: Operator, through the pull request
+  verifier: Vitest (api-client), typecheck, Playwright asset spec, CI
+  conflict_analysis: Read-only addition to one page; no API, schema or data change.
+budget:
+  timebox: one round
+  retry_limit: 2
+  circuit_breaker: If the checklist disagrees with the cards it summarises in any test, stop and report
+acceptance_criteria:
+- A new asset with a deed shows 1 of 5 done, with the deed step done and the others to do
+- Uploading a deed file marks the deed photo step done without a reload
+- A valuation waiting for a valuer counts as done and says so; a declined one does not
+- Each step links to its card; a complete record shows one line; an archived asset shows no checklist
+evidence_obligations:
+- Vitest totals; typecheck result; Playwright result; screenshots at 1440 and 390 px
+rollback: git revert of the WP-0151 commit
+completion_conditions:
+- The pull request is merged by the operator
+invalidation_conditions:
+- The operator chooses a different next-steps design in review
+status: IN_PROGRESS
