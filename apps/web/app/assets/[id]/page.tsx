@@ -1,7 +1,7 @@
 "use client";
 
-import { formatDate } from "@proptech/api-client";
-import type { AssetDetail } from "@proptech/api-client";
+import { assetChecklist, formatDate } from "@proptech/api-client";
+import type { AssetDetail, EvaluationSummary, StoredDocument } from "@proptech/api-client";
 import { displayName, t, type MessageKey } from "@proptech/i18n";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
@@ -45,6 +45,17 @@ export default function AssetPage() {
     if (r.ok) setAsset(r.data); else if (r.status === 404 || r.status === 403) setNotFound(true);
   }, [id]);
   useEffect(() => { void load(); }, [load]);
+  // WP-0151: the next-steps checklist needs the deed files and the valuation history, which the panels load for themselves.
+  const [deedFiles, setDeedFiles] = useState(0);
+  const [valuations, setValuations] = useState<EvaluationSummary[]>([]);
+  const titleId = asset?.title?.id;
+  const countDeedFiles = useCallback(async () => {
+    if (!titleId) { setDeedFiles(0); return; }
+    const r = await bff<StoredDocument[]>(`documents?subject_type=TITLE&subject_id=${titleId}`);
+    if (r.ok) setDeedFiles(r.data.length);
+  }, [titleId]);
+  useEffect(() => { void countDeedFiles(); }, [countDeedFiles]);
+  useEffect(() => { void bff<EvaluationSummary[]>(`assets/${id}/valuations`).then((r) => { if (r.ok) setValuations(r.data); }); }, [id]);
   // WP-0126: the deed image picked on the new-asset page did not upload; tell the person here, once.
   const [deedUploadFailed, setDeedUploadFailed] = useState<MessageKey | null>(null);
   useEffect(() => { setDeedUploadFailed(takeOnce(`${DEED_UPLOAD_FAILED_KEY}:${id}`) as MessageKey | null); }, [id]);
@@ -57,7 +68,7 @@ export default function AssetPage() {
     if (deedFile && r.data.title) {
       const up = await bffUpload(`documents?subject_type=TITLE&subject_id=${r.data.title.id}&document_type=LAND_TITLE_DEED`
         + `&filename=${encodeURIComponent(deedFile.name)}`, deedFile).catch(() => null);
-      if (up?.ok) setDeedDocs((n) => n + 1);                        // remount the deed documents so the file shows
+      if (up?.ok) { setDeedDocs((n) => n + 1); void countDeedFiles(); }   // remount the deed documents so the file shows
       else setDeedUploadFailed(up ? errorKey(up.status, up.data) as MessageKey : "networkError");
     }
   };
@@ -88,6 +99,7 @@ export default function AssetPage() {
         <p className="mt-1 text-xs">{m("registryDisclaimer")}</p>
       </>}>
       {message && <Notice kind={message.kind} testId="asset-message">{m(message.key)}</Notice>}
+      {!archived && <NextSteps items={assetChecklist(asset, deedFiles, valuations)} m={m} />}
       {archived && <AssetLifecycle asset={asset} m={m} canChange={owner} onReload={() => void load()} onChanged={(a) => { setAsset(a); setMessage({ kind: "ok", key: "saved" }); }} />}
 
       {/* ERP record layout (WP-0148): the record's own sections in the main column; where it is, who holds it,
@@ -108,7 +120,7 @@ export default function AssetPage() {
       )}
 
       {!ti && !editing && !archived && (
-        <section className={card}>
+        <section id="deed" className={card}>
           <p className="text-[var(--pt-muted)]">{m("noDeedYet")}</p>
           <button type="button" className="mt-2 rounded-md border border-[var(--pt-brand)] px-3 py-1.5 text-[var(--pt-brand)]"
             onClick={() => { start(emptyDeed()); setEditing(true); }}>{m("addDeed")}</button>
@@ -116,7 +128,7 @@ export default function AssetPage() {
       )}
 
       {ti && !editing && (
-        <section className="grid gap-4">
+        <section id="deed" className="grid gap-4">
           <div className={`${card} flex flex-col gap-3`} data-testid="deed">
             {ti.consistency_warnings.map((w) => (
               <Notice key={w} kind="error" testId="deed-warning">{m(`warn_${w}` as MessageKey)}</Notice>
@@ -168,7 +180,7 @@ export default function AssetPage() {
       <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-1 2xl:grid-cols-2">
         {ti && (
           <DocumentsPanel key={`deed-docs:${deedDocs}`} subjectType="TITLE" subjectId={ti.id} lang={lang} testId="deed-docs" readOnly={archived}
-            types={["LAND_TITLE_DEED", "OTHER"]} title="deedDocuments" hint="deedDocumentsHint" />
+            types={["LAND_TITLE_DEED", "OTHER"]} title="deedDocuments" hint="deedDocumentsHint" onUploaded={() => void countDeedFiles()} />
         )}
         <DocumentsPanel subjectType="ASSET" subjectId={asset.id} lang={lang} testId="asset-docs" readOnly={archived}
           types={["SITE_PHOTO", "OTHER"]} title="sitePhotos" hint="sitePhotosHint" />
@@ -213,5 +225,36 @@ export default function AssetPage() {
       </aside>
       </div>
     </WorkspaceShell>
+  );
+}
+
+// WP-0151: where each step is done on this page (the headings' ids), so a step opens its card.
+const STEP_TARGET = { deed: "#deed", deedPhoto: "#deed-docs-h", place: "#location-h", siteFacts: "#site-facts-h", valuation: "#valuation-h" };
+
+/** What the record still needs: done or to do in words (never colour alone), each step linking to its card. */
+function NextSteps({ items, m }: { items: ReturnType<typeof assetChecklist>; m: (k: MessageKey) => string }) {
+  const done = items.filter((i) => i.done).length;
+  if (done === items.length) return (
+    <p className="rounded-lg border border-[var(--pt-line)] bg-[var(--pt-surface)] px-4 py-3 text-sm font-semibold" data-testid="asset-complete">
+      {m("assetComplete")}</p>
+  );
+  return (
+    <section className="rounded-lg border border-[var(--pt-line)] bg-[var(--pt-surface)] p-4" aria-labelledby="next-steps-h" data-testid="asset-next">
+      <h2 id="next-steps-h" className="font-semibold">{m("assetNextSteps")} <span className="text-sm font-normal text-[var(--pt-muted)]" data-numeric>{done} / {items.length}</span></h2>
+      <ol className="mt-2 grid gap-2 sm:grid-cols-2 xl:grid-cols-5">
+        {items.map((i) => (
+          <li key={i.key} data-testid={`next-${i.key}`} data-done={i.done}>
+            {/* The whole step is the link: a large target on a phone, one row there and a small card from 640 px. */}
+            <a href={STEP_TARGET[i.key]} className="flex h-full min-h-11 items-center gap-2 rounded-md border border-[var(--pt-line)] px-3 py-2 sm:flex-col sm:items-start">
+              <StatusChip tone={i.done ? "ok" : "muted"}>{m(i.done ? "chkDone" : "chkTodo")}</StatusChip>
+              <span className={i.done ? "text-sm" : "text-sm font-semibold text-[var(--pt-brand)] underline"}>
+                {m(`chk_${i.key}` as MessageKey)}
+                {i.state === "REVIEW_REQUIRED" || i.state === "DECLINED" ? ` · ${m(`chk_valuation_${i.state}` as MessageKey)}` : ""}
+              </span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </section>
   );
 }

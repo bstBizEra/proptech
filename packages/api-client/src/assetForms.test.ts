@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { askingPriceValid, criteriaFromSiteFacts, phoneValid, siteLargerThanDeed, siteMetreValid, sourcePayload, type SiteFacts } from "./assetForms";
+import { askingPriceValid, assetChecklist, criteriaFromSiteFacts, phoneValid, siteLargerThanDeed, siteMetreValid, sourcePayload, type SiteFacts } from "./assetForms";
 
 const facts = (f: Partial<SiteFacts>) => ({ frontage_m: null, depth_m: null, road_access: null, road_width_m: null,
   utility_electricity: null, utility_water: null, utility_drainage: null, utility_internet: null, land_use: null, ...f }) as SiteFacts;
@@ -55,5 +55,29 @@ describe("asking price on the source (WP-0149)", () => {
     expect(sourcePayload({ url: "", note: "", price: " 25000 ", currency: "USD" }))
       .toEqual({ source_url: null, source_note: null, asking_price: "25000", asking_currency: "USD" });
     expect(sourcePayload({ url: "", note: "", price: "" })).toMatchObject({ asking_price: null, asking_currency: "LAK" });
+  });
+});
+
+describe("assetChecklist (WP-0151)", () => {
+  const facts = { road_access: "UNPAVED", utility_electricity: "YES", utility_water: "NO" } as SiteFacts;
+  const done = (a: Parameters<typeof assetChecklist>[0], files = 0, vals: { outcome: string }[] = []) =>
+    Object.fromEntries(assetChecklist(a, files, vals).map((i) => [i.key, i.done]));
+  it("a new asset with nothing yet has every step open", () => {
+    expect(done({ title: null, point: null, site_facts: {} as SiteFacts })).toEqual(
+      { deed: false, deedPhoto: false, place: false, siteFacts: false, valuation: false });
+  });
+  it("a deed file counts only once there is a deed, and site facts need road and both utilities", () => {
+    expect(done({ title: null, point: null, site_facts: { road_access: "UNPAVED" } as SiteFacts }, 2).deedPhoto).toBe(false);
+    expect(done({ title: null, point: null, site_facts: { road_access: "UNPAVED" } as SiteFacts }).siteFacts).toBe(false);
+    expect(done({ title: {} as never, point: { type: "Point" }, site_facts: facts }, 1)).toEqual(
+      { deed: true, deedPhoto: true, place: true, siteFacts: true, valuation: false });
+  });
+  it("the latest valuation decides: waiting for a valuer counts, declined does not", () => {
+    const a = { title: null, point: null, site_facts: {} as SiteFacts };
+    expect(assetChecklist(a, 0, [{ outcome: "REVIEW_REQUIRED" }, { outcome: "DECLINED" }])[4]).toEqual(
+      { key: "valuation", done: true, state: "REVIEW_REQUIRED" });
+    expect(assetChecklist(a, 0, [{ outcome: "DECLINED" }, { outcome: "ISSUED" }])[4]).toEqual(
+      { key: "valuation", done: false, state: "DECLINED" });
+    expect(assetChecklist(a, 0, [])[4]!.state).toBe("NONE");
   });
 });

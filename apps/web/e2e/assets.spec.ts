@@ -84,10 +84,15 @@ test("an owner registers land with its deed and attaches the deed image", async 
   await expect(page.getByTestId("asset-no-point")).toBeVisible();
   await expect(page.getByTestId("asset-point")).toHaveCount(0);
 
+  // WP-0151: the checklist says what is left; the deed is in, no file, no map point, no site facts, no valuation.
+  await expect(page.getByTestId("asset-next")).toContainText("1 / 5");
+  await expect(page.getByTestId("next-deed")).toHaveAttribute("data-done", "true");
+  await expect(page.getByTestId("next-deedPhoto")).toHaveAttribute("data-done", "false");
   const docs = page.getByTestId("deed-docs");
   await docs.getByLabel("ໄຟລ໌ (PDF, JPEG ຫຼື PNG, ບໍ່ເກີນ 10 MB)").setInputFiles({ name: "deed-front.png", mimeType: "image/png", buffer: PNG });
   await docs.getByRole("button", { name: "ອັບໂຫຼດ" }).click();
   await expect(docs.getByTestId("doc-deed-front.png").getByTestId("scan-status")).toHaveText("ກວດແລ້ວ — ປອດໄພ");
+  await expect(page.getByTestId("next-deedPhoto")).toHaveAttribute("data-done", "true");   // ticked without a reload
 
   await page.goto("/assets");
   await expect(page.getByTestId("asset-list")).toContainText(`ດິນສວນ ${RECORD}`);

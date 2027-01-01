@@ -2,7 +2,7 @@
  * Form rules for an asset's details, site facts and buildings, shared by web and mobile (WP-0084).
  * Empty always means unknown: it is sent as null, never as 0 or "NO".
  */
-import type { AssetDetail, AssetUpdate, Building, BuildingIn, SiteFactsIn } from "./client";
+import type { AssetDetail, AssetUpdate, Building, BuildingIn, EvaluationSummary, SiteFactsIn } from "./client";
 
 /** Where a hand-captured listing came from: the social-media post link and a free-text note. */
 /** Where a listing came from. `price` (the post's total asking price, WP-0149) is left out by forms that do not show it,
@@ -70,6 +70,25 @@ export const buildingPayload = (d: BuildingDraft) => Object.fromEntries(Object.e
  * matches: road access is the same scale, utilities need both electricity and water known (the engine's
  * UTILITIES criterion is grid electricity + piped water). Anything unknown stays unanswered.
  */
+/** WP-0151: what an asset record still needs, in the order the owner works through it. */
+export type ChecklistItem = { key: "deed" | "deedPhoto" | "place" | "siteFacts" | "valuation"; done: boolean;
+  /** The valuation step only: the latest result, so a case waiting for a valuer reads differently from none. */
+  state?: "NONE" | "ISSUED" | "REVIEW_REQUIRED" | "DECLINED" };
+
+export function assetChecklist(asset: Pick<AssetDetail, "title" | "point" | "site_facts">, deedFiles: number,
+  valuations: Pick<EvaluationSummary, "outcome">[]): ChecklistItem[] {
+  // Site facts count as done once they answer what the valuation asks (road access and utilities).
+  const facts = Object.keys(criteriaFromSiteFacts(asset.site_facts)).length === 2;
+  const latest = valuations[0]?.outcome as ChecklistItem["state"] | undefined;   // the API lists newest first
+  return [
+    { key: "deed", done: !!asset.title },
+    { key: "deedPhoto", done: !!asset.title && deedFiles > 0 },
+    { key: "place", done: !!asset.point },
+    { key: "siteFacts", done: facts },
+    { key: "valuation", done: latest === "ISSUED" || latest === "REVIEW_REQUIRED", state: latest ?? "NONE" },
+  ];
+}
+
 export function criteriaFromSiteFacts(f: SiteFacts | null | undefined): Record<string, string> {
   const out: Record<string, string> = {};
   if (!f) return out;
