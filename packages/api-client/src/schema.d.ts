@@ -2735,6 +2735,11 @@ export interface components {
             preferred_language: "lo" | "en";
             /** Roles */
             roles: string[];
+            /**
+             * Second Step Needed
+             * @default false
+             */
+            second_step_needed: boolean;
             /** Status */
             status: string;
         };
