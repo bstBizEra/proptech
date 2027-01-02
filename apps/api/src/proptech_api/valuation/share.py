@@ -5,8 +5,8 @@ views, each also an audit event (threat model §12 U-4, U-5). The token is 256 r
 stored, and the lookup answers wrong, expired and revoked tokens alike, under a per-source hourly budget (U-1).
 The token travels in a POST body, never in a URL path, so request logs do not hold it; the web page keeps it in
 the URL fragment, which browsers send to no server. What the lender sees is built here from an allowlist (U-2):
-the figure, range, confidence, area, zone, answers, limitations and the binding notice; never the owner's name,
-the deed, the asset code or the location point. No documents are shared (U-6) and there is no PDF yet (U-3).
+the figure, range, confidence, area, zone, answers, limitations, the binding notice, and whether the owner recorded a
+loan on the property (WP-0162; not which lender); never the owner's name, the deed, the asset code or the location point. No documents are shared (U-6) and there is no PDF yet (U-3).
 """
 
 from __future__ import annotations
@@ -86,6 +86,7 @@ class SharedValuation(BaseModel):
     limitations: list[str]
     reproducible: bool
     disclaimer: dict[str, str]
+    pledged: bool = Field(description="The owner says, as of now, that this property already secures a loan; not checked")
     expires_at: datetime
 
 
@@ -207,11 +208,12 @@ def open_shared_valuation(body: SharedLookup, request: Request, response: Respon
         write_audit(conn, principal=None, account_id=None, action="VALUATION_SHARE_VIEWED",
                     resource_type="valuation_share", resource_id=str(s.id))
         v = val._load(conn, s.evaluation_id)
-        asset_type = conn.execute(text("SELECT asset_type FROM asset.asset WHERE id = :a"), {"a": v.asset_id}).scalar_one()
+        asset = conn.execute(text("""SELECT asset_type, EXISTS (SELECT 1 FROM asset.pledge g WHERE g.asset_id = x.id) AS pledged
+                                     FROM asset.asset x WHERE id = :a"""), {"a": v.asset_id}).one()
     return SharedValuation(
-        evaluation_no=v.evaluation_no, evaluation_type=v.evaluation_type, asset_type=asset_type, currency=v.currency,
+        evaluation_no=v.evaluation_no, evaluation_type=v.evaluation_type, asset_type=asset.asset_type, currency=v.currency,
         indicative_value=v.indicative_value, range_low_value=v.range_low_value, range_high_value=v.range_high_value,
         confidence=v.confidence, issued_at=v.created_at, superseded=v.superseded, eligible_area_sqm=v.eligible_area_sqm,
         zone_name_lo=v.market.zone_name_lo if v.market else None, zone_level=v.market.zone_level if v.market else None,
         criteria=v.criteria, adjustments=v.adjustments, limitations=v.limitations, reproducible=v.reproducible,
-        disclaimer=v.disclaimer, expires_at=s.expires_at)
+        disclaimer=v.disclaimer, pledged=asset.pledged, expires_at=s.expires_at)

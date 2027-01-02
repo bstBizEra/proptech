@@ -1,0 +1,229 @@
+# bProp on one Linux server (WP-0158, ADR-0004). Settings come from .env beside this file (see .env.example and README.md).
+#   docker compose up -d --build --wait
+name: bprop
+
+x-base: &base
+  restart: unless-stopped
+  security_opt: ["no-new-privileges:true"]
+  logging: {driver: json-file, options: {max-size: 10m, max-file: "5"}}
+  networks: [bprop]
+
+x-api: &api
+  <<: *base
+  image: localhost/bprop-api
+  build: {context: ../.., dockerfile: infrastructure/production/api.Dockerfile}
+
+x-api-env: &api-env
+  DATABASE_URL: postgresql+psycopg://proptech_app:${DB_APP_PASSWORD:?}@postgres:5432/proptech
+  OIDC_ISSUER: https://${AUTH_HOST:?}/realms/proptech
+  OIDC_AUDIENCE: proptech-api
+  OIDC_JWKS_URL: http://keycloak:8080/realms/proptech/protocol/openid-connect/certs
+  STAFF_SECOND_STEP: "1"
+  S3_ENDPOINT: http://storage:8333
+  S3_PUBLIC_ENDPOINT: https://${FILES_HOST:?}
+  S3_BUCKET: ${S3_BUCKET:?}
+  S3_ACCESS_KEY: ${S3_ACCESS_KEY:?}
+  S3_SECRET_KEY: ${S3_SECRET_KEY:?}
+  S3_SSE: AES256
+  CLAMD_HOST: clamav
+  CLAMD_PORT: "3310"
+  OCR_URL: http://ocr:8884
+  TRUSTED_PROXIES: 172.31.240.0/24
+
+services:
+  proxy:
+    <<: *base
+    image: docker.io/library/caddy:2-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+    ports: ["80:80", "443:443", "443:443/udp"]
+    environment:
+      APP_HOST: ${APP_HOST:?}
+      AUTH_HOST: ${AUTH_HOST:?}
+      FILES_HOST: ${FILES_HOST:?}
+      ACME_EMAIL: ${ACME_EMAIL:?}
+      S3_BUCKET: ${S3_BUCKET:?}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy:/data
+    networks:
+      bprop:
+        aliases: ["${APP_HOST}", "${AUTH_HOST}", "${FILES_HOST}"] # the web app reaches the sign-in server by its public name
+
+  web:
+    <<: *base
+    image: localhost/bprop-web
+    build:
+      context: ../..
+      dockerfile: infrastructure/production/web.Dockerfile
+      args: {NEXT_PUBLIC_MAP_STYLE_URL: "${NEXT_PUBLIC_MAP_STYLE_URL:-}"}
+    environment:
+      API_ORIGIN: http://api:8000
+      APP_BASE_URL: https://${APP_HOST:?}
+      OIDC_ISSUER: https://${AUTH_HOST:?}/realms/proptech
+      OIDC_CLIENT_ID: proptech-web
+      OIDC_CLIENT_SECRET: ${WEB_CLIENT_SECRET:?}
+      SESSION_SECRET: ${SESSION_SECRET:?}
+    depends_on: {api: {condition: service_healthy}}
+
+  api:
+    <<: *api
+    environment: *api-env
+    depends_on:
+      setup: {condition: service_completed_successfully}
+      keycloak: {condition: service_healthy}
+
+  worker:
+    <<: *api
+    command: ["python", "-m", "proptech_api.worker"]
+    environment: {<<: *api-env, WORKER_ENABLED: "1"}
+    healthcheck: {disable: true}
+    depends_on: {setup: {condition: service_completed_successfully}}
+
+  setup: # migrations, bucket, reference data: runs once per deploy
+    <<: *api
+    restart: "no"
+    command: ["sh", "/srv/setup.sh"]
+    healthcheck: {disable: true}
+    environment:
+      OWNER_DATABASE_URL: postgresql+psycopg://proptech:${DB_OWNER_PASSWORD:?}@postgres:5432/proptech
+      S3_ENDPOINT: http://storage:8333
+      S3_BUCKET: ${S3_BUCKET:?}
+      S3_ADMIN_ACCESS_KEY: ${S3_ADMIN_ACCESS_KEY:?}
+      S3_ADMIN_SECRET_KEY: ${S3_ADMIN_SECRET_KEY:?}
+    depends_on:
+      db-setup: {condition: service_completed_successfully}
+      storage: {condition: service_healthy}
+
+  db-setup: # roles and databases: runs once per deploy
+    <<: *base
+    image: docker.io/postgis/postgis:17-3.6-alpine@sha256:92774d862d74a7f06ea5d7d10bd2ad1532cc270520ab290948f6fef9026ea0fa
+    restart: "no"
+    entrypoint: ["sh", "/db-setup.sh"]
+    environment:
+      PGHOST: postgres
+      PGUSER: postgres
+      PGPASSWORD: ${POSTGRES_PASSWORD:?}
+      DB_OWNER_PASSWORD: ${DB_OWNER_PASSWORD:?}
+      DB_APP_PASSWORD: ${DB_APP_PASSWORD:?}
+      DB_KEYCLOAK_PASSWORD: ${DB_KEYCLOAK_PASSWORD:?}
+    volumes: ["./db-setup.sh:/db-setup.sh:ro"]
+    depends_on: {postgres: {condition: service_healthy}}
+
+  postgres:
+    <<: *base
+    image: docker.io/postgis/postgis:17-3.6-alpine@sha256:92774d862d74a7f06ea5d7d10bd2ad1532cc270520ab290948f6fef9026ea0fa
+    environment: {POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?}"}
+    volumes: ["postgres:/var/lib/postgresql/data"]
+    shm_size: 256m
+    stop_grace_period: 1m
+    healthcheck: # over TCP: the image's first start answers on the socket before it is ready
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 24
+
+  storage:
+    <<: *base
+    image: docker.io/chrislusf/seaweedfs:4.48@sha256:4e61d15fd35994cb1e43e1e553dff106794841fd9a99ade2fc8c8bfce4d7872d
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - /opt/proptech/s3-identities.sh > /tmp/s3.json && exec weed server -dir=/data -volume.max=0 -master.volumeSizeLimitMB=1024 -s3 -s3.port=8333 -s3.config=/tmp/s3.json
+    environment:
+      S3_BUCKET: ${S3_BUCKET:?}
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY:?}
+      S3_SECRET_KEY: ${S3_SECRET_KEY:?}
+      S3_ADMIN_ACCESS_KEY: ${S3_ADMIN_ACCESS_KEY:?}
+      S3_ADMIN_SECRET_KEY: ${S3_ADMIN_SECRET_KEY:?}
+      WEED_S3_SSE_KEY: ${S3_ENCRYPTION_KEY:?} # files are encrypted on disk with it; losing it loses them (backups are separate)
+    volumes:
+      - ../seaweedfs/s3-identities.sh:/opt/proptech/s3-identities.sh:ro
+      - storage:/data
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8333/healthz"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  keycloak:
+    <<: *base
+    image: docker.io/keycloak/keycloak:26.8.1@sha256:a78d6b79572168cb25886b80a8b5b8d4ed4390743e3eecb810538683e209dd6b
+    command: ["start", "--import-realm"]
+    environment:
+      KC_HOSTNAME: https://${AUTH_HOST:?}
+      KC_HTTP_ENABLED: "true" # only the proxy reaches it
+      KC_PROXY_HEADERS: xforwarded
+      KC_HEALTH_ENABLED: "true"
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://postgres:5432/keycloak
+      KC_DB_USERNAME: keycloak
+      KC_DB_PASSWORD: ${DB_KEYCLOAK_PASSWORD:?}
+      KC_CACHE: local # one server, one node
+      KC_BOOTSTRAP_ADMIN_USERNAME: bootstrap
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KC_BOOTSTRAP_ADMIN_PASSWORD:?}
+      PROPTECH_WEB_CLIENT_SECRET: ${WEB_CLIENT_SECRET:?}
+      PROPTECH_WEB_ORIGIN: https://${APP_HOST:?}
+      PROPTECH_SMTP_HOST: ${SMTP_HOST:?}
+      PROPTECH_SMTP_PORT: ${SMTP_PORT:?}
+      PROPTECH_SMTP_FROM: ${SMTP_FROM:?}
+      PROPTECH_SMTP_AUTH: "true"
+      PROPTECH_SMTP_USER: ${SMTP_USER:?}
+      PROPTECH_SMTP_PASSWORD: ${SMTP_PASSWORD:?}
+      PROPTECH_SMTP_STARTTLS: ${SMTP_STARTTLS:-true}
+      PROPTECH_SMTP_SSL: ${SMTP_SSL:-false}
+    volumes:
+      - ../keycloak/realm/proptech-realm.json:/opt/keycloak/data/import/proptech-realm.json:ro
+      - ../keycloak/themes/proptech:/opt/keycloak/themes/proptech:ro
+    healthcheck: # the image has no curl
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/9000 && printf 'GET /health/ready HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n' >&3 && grep -q '200 OK' <&3"]
+      interval: 10s
+      timeout: 5s
+      start_period: 60s
+      retries: 30
+    depends_on: {db-setup: {condition: service_completed_successfully}}
+
+  clamav: # keeps its signatures current; uploads are refused while it is down
+    <<: *base
+    image: docker.io/clamav/clamav:1.5.3@sha256:d06c1d6a451d616e1dd79b42f44c8c8c291bba9cf4e75ebc4d0e43c1c6dd87bb
+    volumes: ["clamav:/var/lib/clamav"]
+    healthcheck:
+      test: ["CMD", "clamdcheck.sh"]
+      interval: 15s
+      timeout: 10s
+      start_period: 60s
+      retries: 20
+
+  ocr:
+    <<: *base
+    image: localhost/bst-ocr:0.1.0
+    build: ../ocr
+
+  backup: # not running: ops.sh starts it once a day
+    <<: *base
+    restart: "no"
+    profiles: [backup]
+    image: localhost/bprop-backup
+    build: ../backup
+    environment:
+      PGHOST: postgres
+      PGUSER: postgres
+      PGPASSWORD: ${POSTGRES_PASSWORD:?}
+      S3_ENDPOINT: http://storage:8333
+      S3_BUCKET: ${S3_BUCKET:?}
+      S3_SSE: AES256
+      S3_ADMIN_ACCESS_KEY: ${S3_ADMIN_ACCESS_KEY:?}
+      S3_ADMIN_SECRET_KEY: ${S3_ADMIN_SECRET_KEY:?}
+      RESTIC_REPOSITORY: ${RESTIC_REPOSITORY:?}
+      RESTIC_PASSWORD: ${RESTIC_PASSWORD:?}
+      AWS_ACCESS_KEY_ID: ${BACKUP_ACCESS_KEY_ID:-}
+      AWS_SECRET_ACCESS_KEY: ${BACKUP_SECRET_ACCESS_KEY:-}
+    volumes: ["backup:/work"]
+
+networks:
+  bprop:
+    ipam: {config: [{subnet: 172.31.240.0/24}]} # fixed, so the API can trust the proxy's forwarded address
+
+volumes:
+  caddy:
+  postgres:
+  storage:
+  clamav:
+  backup:

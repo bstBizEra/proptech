@@ -8,6 +8,7 @@ export interface Me {
   preferred_language: "lo" | "en";
   roles: string[];
   contact_verified: boolean;
+  second_step_needed?: boolean;
 }
 
 /** Staff roles (WP-0028): platform administration and valuation are separate desks. */

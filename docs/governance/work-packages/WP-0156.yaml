@@ -1,0 +1,55 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0156
+stage: 8
+objective: Back up the databases and the document files every day, and prove that a restore works.
+outcome: 'One small image dumps the app and sign-in databases, mirrors the document files, checks each file against the checksum the database recorded, and stores an encrypted snapshot with 14 daily, 8 weekly and 6 monthly copies. A restore script puts a snapshot back. CI runs the whole loop on every pull request.'
+problem: 'There was no backup or restore of any kind. Technology freeze sections 12 and 15 require automated backup, backup encryption and restore testing, and the PRD sets RPO 24 hours and RTO 4 hours.'
+scope:
+  in:
+  - infrastructure/backup (Dockerfile, env.sh, backup.sh, restore.sh, README.md)
+  - .github/scripts/backup_drill.sh
+  - .github/workflows/ci.yml (job backup-drill)
+  - docs/governance/work-packages/WP-0156.yaml
+  out:
+  - The daily schedule, the failure alert and the production compose file (next work package)
+  - Choosing and paying for the backup location (operator)
+  - Point-in-time recovery; see risks
+requirements:
+- NFR-REC-01
+- NFR-REC-02
+dependencies:
+- ref: 'WP-0016 (evidence documents, object keys and checksums)'
+  status: MET
+risks:
+- 'RISK: a daily dump can lose up to 24 hours of work - this meets the PRD target; the point-in-time recovery of technology freeze section 12 is left for managed PostgreSQL, since the first launch is on one server'
+- 'RISK: the snapshot password is lost - the README tells the operator to keep a copy off the server'
+- 'RISK: a dump and the file copy are not taken at the same instant - the file list is read before the copy, and a missing or different file fails the run'
+authority:
+  risk_class: R3
+  grant: 'Operator on 2027-01-02: "continue develop until enterprise production, do not over coding", and "Go ahead with all three" (one of the three = one Linux server for the first launch)'
+  protected_surfaces_touched:
+  - .github/workflows/ci.yml (one new job, no existing job changed)
+roles:
+  proposer: Operator (task thread)
+  implementer: Implementation Agent (this runtime)
+  reviewer: Operator, through the pull request
+  verifier: CI job backup-drill
+  conflict_analysis: New files and one new CI job; no application code changed.
+budget:
+  timebox: one round
+  retry_limit: 2
+  circuit_breaker: If a restored database differs from the original, stop and report
+acceptance_criteria:
+- After the database, the files and the working copy are destroyed, a restore gives the same row counts, document records, triggers and file bytes
+- A damaged or missing document file makes the backup fail
+- A restore refuses to replace a live database unless told to
+- Snapshots are encrypted and old ones are removed on a schedule
+evidence_obligations:
+- CI result of backup-drill
+- 'Round 1, 2027-01-02: the drill passed locally in 32 seconds on the pinned images, with migrations at head'
+rollback: git revert of the WP-0156 commit
+completion_conditions:
+- The pull request is merged by the operator
+invalidation_conditions:
+- The operator chooses a managed database with its own backups
+status: IN_PROGRESS
