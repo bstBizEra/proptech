@@ -34,11 +34,12 @@ async function onboard(page: Page, nameLo: string) {
 }
 
 async function pickChampasakKhong(page: Page) {
+  await page.getByTestId("to-where").click();                                // WP-0155: step 1 → step 2
   await page.getByLabel("ແຂວງ").selectOption({ label: "ຈຳປາສັກ" });
   await page.getByLabel("ເມືອງ").selectOption({ label: "ໂຂງ" });            // COD-AB Lao name (WP-0041), was "Khong (EN)"
   await expect(page.getByTestId("no-villages")).toBeVisible();
   await page.getByRole("button", { name: "ຢືນຢັນທີ່ຕັ້ງ" }).click();
-  await expect(page.getByTestId("location-ready")).toBeVisible();
+  await expect(page.getByTestId("location-summary")).toBeVisible();          // confirming opens step 3
 }
 
 async function fillDeed(page: Page, ltd: string, holder: string) {
@@ -64,8 +65,14 @@ test("an owner registers land with its deed and attaches the deed image", async 
 
   await page.getByLabel("ຊື່ເອີ້ນຊັບສິນນີ້ (ບໍ່ບັງຄັບ)").fill(`ດິນສວນ ${RECORD}`);
   const submit = page.getByTestId("submit-asset");
-  await expect(submit).toBeDisabled();                                // no location, no deed yet
+  await expect(page.getByTestId("register-steps").locator("[aria-current=step]")).toContainText("1.");
+  await expect(submit).toBeHidden();                                  // WP-0155: step 1 asks only who and what
   await pickChampasakKhong(page);
+  await expect(page.getByTestId("register-steps").locator("[aria-current=step]")).toContainText("3.");
+  await expect(submit).toBeDisabled();                                // no deed yet
+  await page.getByTestId("back-to-where").click();                    // going back keeps what was entered
+  await expect(page.getByTestId("location-ready")).toBeVisible();
+  await page.getByTestId("to-deed").click();
   await fillDeed(page, LTD, "ນາງ ນ້ອຍ ທົດສອບ");
   await expect(submit).toBeEnabled();
   await submit.click();
