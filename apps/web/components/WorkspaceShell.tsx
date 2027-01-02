@@ -13,8 +13,8 @@ const AREAS: { group: MessageKey; root: string[]; pages: [string, MessageKey][] 
     pages: [["/profile", "navProfile"], ["/account", "account"], ["/notifications", "notificationsTitle"]] },
   { group: "navGroupCompany", root: ["/organizations", "/invitations"],
     pages: [["/organizations", "navOrganizations"], ["/invitations/accept", "navJoinCompany"]] },
-  { group: "navGroupProperty", root: ["/assets"],
-    pages: [["/assets", "assetsTitle"], ["/assets/new", "registerAsset"], ["/assets/requests", "navLinkRequests"]] },
+  { group: "navGroupProperty", root: ["/assets", "/my-posts", "/my-plots", "/prices"],
+    pages: [["/assets", "assetsTitle"], ["/assets/new", "registerAsset"], ["/assets/requests", "navLinkRequests"], ["/my-posts", "navMyPosts"], ["/my-plots", "navMyPlots"], ["/prices", "navPrices"]] },
 ];
 
 const under = (path: string, href: string) => path === href || path.startsWith(`${href}/`);

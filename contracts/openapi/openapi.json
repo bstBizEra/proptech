@@ -2176,6 +2176,39 @@
         "title": "DeviceTokenIn",
         "type": "object"
       },
+      "DistrictPrice": {
+        "properties": {
+          "confidence": {
+            "title": "Confidence",
+            "type": "string"
+          },
+          "district": {
+            "$ref": "#/components/schemas/PostPlace"
+          },
+          "mine": {
+            "description": "The caller has an asset in this district",
+            "title": "Mine",
+            "type": "boolean"
+          },
+          "province": {
+            "$ref": "#/components/schemas/PostPlace"
+          },
+          "unit_price": {
+            "description": "Land price per square metre, rounded to two significant digits",
+            "title": "Unit Price",
+            "type": "string"
+          }
+        },
+        "required": [
+          "province",
+          "district",
+          "unit_price",
+          "confidence",
+          "mine"
+        ],
+        "title": "DistrictPrice",
+        "type": "object"
+      },
       "Document": {
         "properties": {
           "document_type": {
@@ -3563,6 +3596,11 @@
             "title": "Roles",
             "type": "array"
           },
+          "second_step_needed": {
+            "default": false,
+            "title": "Second Step Needed",
+            "type": "boolean"
+          },
           "status": {
             "title": "Status",
             "type": "string"
@@ -3595,6 +3633,296 @@
         "title": "MeUpdate",
         "type": "object"
       },
+      "MyPlotRequest": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "plot_id": {
+            "format": "uuid",
+            "title": "Plot Id",
+            "type": "string"
+          },
+          "plot_number": {
+            "title": "Plot Number",
+            "type": "string"
+          },
+          "plot_state": {
+            "enum": [
+              "AVAILABLE",
+              "RESERVED",
+              "SOLD"
+            ],
+            "title": "Plot State",
+            "type": "string"
+          },
+          "post_id": {
+            "format": "uuid",
+            "title": "Post Id",
+            "type": "string"
+          },
+          "post_title": {
+            "title": "Post Title",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "SENT",
+              "ACCEPTED",
+              "DECLINED",
+              "CANCELLED"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "plot_id",
+          "post_id",
+          "post_title",
+          "plot_number",
+          "plot_state",
+          "status",
+          "created_at"
+        ],
+        "title": "MyPlotRequest",
+        "type": "object"
+      },
+      "MyPost": {
+        "properties": {
+          "area_sqm": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Area Sqm"
+          },
+          "body": {
+            "title": "Body",
+            "type": "string"
+          },
+          "contact_name": {
+            "title": "Contact Name",
+            "type": "string"
+          },
+          "contact_phone": {
+            "title": "Contact Phone",
+            "type": "string"
+          },
+          "currency": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Currency"
+          },
+          "district": {
+            "$ref": "#/components/schemas/PostPlace"
+          },
+          "expired": {
+            "title": "Expired",
+            "type": "boolean"
+          },
+          "expires_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires At"
+          },
+          "has_video": {
+            "title": "Has Video",
+            "type": "boolean"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "place": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Place"
+          },
+          "plots": {
+            "description": "Plots of a land project (WP-0161); 0 for any other post",
+            "title": "Plots",
+            "type": "integer"
+          },
+          "plots_available": {
+            "title": "Plots Available",
+            "type": "integer"
+          },
+          "price": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price"
+          },
+          "price_per": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price Per"
+          },
+          "property_type": {
+            "enum": [
+              "LAND",
+              "LAND_AND_BUILDING",
+              "CONDO",
+              "OTHER"
+            ],
+            "title": "Property Type",
+            "type": "string"
+          },
+          "province": {
+            "$ref": "#/components/schemas/PostPlace"
+          },
+          "published_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published At"
+          },
+          "purpose": {
+            "enum": [
+              "SALE",
+              "RENT",
+              "INVEST"
+            ],
+            "title": "Purpose",
+            "type": "string"
+          },
+          "review_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Review Note"
+          },
+          "status": {
+            "enum": [
+              "PENDING",
+              "PUBLISHED",
+              "REJECTED"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          },
+          "video_embed_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Video Embed Url"
+          },
+          "video_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Video Url"
+          }
+        },
+        "required": [
+          "id",
+          "purpose",
+          "property_type",
+          "title",
+          "province",
+          "district",
+          "place",
+          "area_sqm",
+          "price",
+          "currency",
+          "price_per",
+          "has_video",
+          "plots",
+          "plots_available",
+          "published_at",
+          "body",
+          "contact_name",
+          "contact_phone",
+          "video_url",
+          "video_embed_url",
+          "status",
+          "review_note",
+          "expires_at",
+          "expired",
+          "version",
+          "updated_at"
+        ],
+        "title": "MyPost",
+        "type": "object"
+      },
       "Notification": {
         "properties": {
           "created_at": {
@@ -3619,7 +3947,11 @@
               "STAFF_ROLE_EXPIRING",
               "VALUATION_REVIEW_NEEDED",
               "VALUATION_PROPOSED",
-              "STAFF_ROLE_PROPOSED"
+              "STAFF_ROLE_PROPOSED",
+              "POST_RECEIVED",
+              "POST_DECIDED",
+              "PLOT_REQUESTED",
+              "PLOT_REQUEST_DECIDED"
             ],
             "title": "Kind",
             "type": "string"
@@ -4118,6 +4450,72 @@
         "title": "OtherPartyIn",
         "type": "object"
       },
+      "OwnerPlot": {
+        "properties": {
+          "area_sqm": {
+            "title": "Area Sqm",
+            "type": "string"
+          },
+          "currency": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Currency"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "number": {
+            "title": "Number",
+            "type": "string"
+          },
+          "price": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price"
+          },
+          "requests": {
+            "items": {
+              "$ref": "#/components/schemas/ReceivedRequest"
+            },
+            "title": "Requests",
+            "type": "array"
+          },
+          "state": {
+            "enum": [
+              "AVAILABLE",
+              "RESERVED",
+              "SOLD"
+            ],
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "area_sqm",
+          "price",
+          "currency",
+          "state",
+          "requests"
+        ],
+        "title": "OwnerPlot",
+        "type": "object"
+      },
       "PartyEligibility": {
         "properties": {
           "missing": {
@@ -4499,6 +4897,219 @@
         "title": "Place",
         "type": "object"
       },
+      "Plot": {
+        "properties": {
+          "area_sqm": {
+            "title": "Area Sqm",
+            "type": "string"
+          },
+          "currency": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Currency"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "number": {
+            "title": "Number",
+            "type": "string"
+          },
+          "price": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price"
+          },
+          "state": {
+            "enum": [
+              "AVAILABLE",
+              "RESERVED",
+              "SOLD"
+            ],
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "area_sqm",
+          "price",
+          "currency",
+          "state"
+        ],
+        "title": "Plot",
+        "type": "object"
+      },
+      "PlotIn": {
+        "additionalProperties": false,
+        "properties": {
+          "area_sqm": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Area Sqm"
+          },
+          "currency": {
+            "anyOf": [
+              {
+                "enum": [
+                  "LAK",
+                  "USD",
+                  "THB"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Currency"
+          },
+          "number": {
+            "description": "The plot's number or name on the project's plan",
+            "maxLength": 20,
+            "minLength": 1,
+            "title": "Number",
+            "type": "string"
+          },
+          "price": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price"
+          },
+          "state": {
+            "default": "AVAILABLE",
+            "enum": [
+              "AVAILABLE",
+              "RESERVED",
+              "SOLD"
+            ],
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "number",
+          "area_sqm"
+        ],
+        "title": "PlotIn",
+        "type": "object"
+      },
+      "PlotRequestDecision": {
+        "additionalProperties": false,
+        "properties": {
+          "decision": {
+            "enum": [
+              "ACCEPT",
+              "DECLINE"
+            ],
+            "title": "Decision",
+            "type": "string"
+          }
+        },
+        "required": [
+          "decision"
+        ],
+        "title": "PlotRequestDecision",
+        "type": "object"
+      },
+      "PlotRequestIn": {
+        "additionalProperties": false,
+        "properties": {
+          "contact_name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Contact Name",
+            "type": "string"
+          },
+          "contact_phone": {
+            "maxLength": 32,
+            "title": "Contact Phone",
+            "type": "string"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          },
+          "plot_id": {
+            "format": "uuid",
+            "title": "Plot Id",
+            "type": "string"
+          },
+          "share_contact": {
+            "const": true,
+            "description": "The caller agrees that the project owner gets the name and phone number",
+            "title": "Share Contact",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "plot_id",
+          "contact_name",
+          "contact_phone",
+          "share_contact"
+        ],
+        "title": "PlotRequestIn",
+        "type": "object"
+      },
+      "PlotsIn": {
+        "additionalProperties": false,
+        "properties": {
+          "plots": {
+            "items": {
+              "$ref": "#/components/schemas/PlotIn"
+            },
+            "maxItems": 300,
+            "minItems": 1,
+            "title": "Plots",
+            "type": "array"
+          }
+        },
+        "required": [
+          "plots"
+        ],
+        "title": "PlotsIn",
+        "type": "object"
+      },
       "PoiProximity": {
         "properties": {
           "level": {
@@ -4553,6 +5164,564 @@
         "title": "PointIn",
         "type": "object"
       },
+      "PostCard": {
+        "description": "What the public list shows: no contact details.",
+        "properties": {
+          "area_sqm": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Area Sqm"
+          },
+          "currency": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Currency"
+          },
+          "district": {
+            "$ref": "#/components/schemas/PostPlace"
+          },
+          "has_video": {
+            "title": "Has Video",
+            "type": "boolean"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "place": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Place"
+          },
+          "plots": {
+            "description": "Plots of a land project (WP-0161); 0 for any other post",
+            "title": "Plots",
+            "type": "integer"
+          },
+          "plots_available": {
+            "title": "Plots Available",
+            "type": "integer"
+          },
+          "price": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price"
+          },
+          "price_per": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price Per"
+          },
+          "property_type": {
+            "enum": [
+              "LAND",
+              "LAND_AND_BUILDING",
+              "CONDO",
+              "OTHER"
+            ],
+            "title": "Property Type",
+            "type": "string"
+          },
+          "province": {
+            "$ref": "#/components/schemas/PostPlace"
+          },
+          "published_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published At"
+          },
+          "purpose": {
+            "enum": [
+              "SALE",
+              "RENT",
+              "INVEST"
+            ],
+            "title": "Purpose",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "purpose",
+          "property_type",
+          "title",
+          "province",
+          "district",
+          "place",
+          "area_sqm",
+          "price",
+          "currency",
+          "price_per",
+          "has_video",
+          "plots",
+          "plots_available",
+          "published_at"
+        ],
+        "title": "PostCard",
+        "type": "object"
+      },
+      "PostDecision": {
+        "additionalProperties": false,
+        "properties": {
+          "decision": {
+            "description": "REJECT also takes a published post offline",
+            "enum": [
+              "APPROVE",
+              "REJECT"
+            ],
+            "title": "Decision",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "minLength": 5,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Shown to the author; required to reject",
+            "title": "Note"
+          },
+          "version": {
+            "description": "The version the administrator read",
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "version",
+          "decision"
+        ],
+        "title": "PostDecision",
+        "type": "object"
+      },
+      "PostDetail": {
+        "properties": {
+          "area_sqm": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Area Sqm"
+          },
+          "body": {
+            "title": "Body",
+            "type": "string"
+          },
+          "contact_name": {
+            "title": "Contact Name",
+            "type": "string"
+          },
+          "contact_phone": {
+            "title": "Contact Phone",
+            "type": "string"
+          },
+          "currency": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Currency"
+          },
+          "district": {
+            "$ref": "#/components/schemas/PostPlace"
+          },
+          "has_video": {
+            "title": "Has Video",
+            "type": "boolean"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "place": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Place"
+          },
+          "plots": {
+            "description": "Plots of a land project (WP-0161); 0 for any other post",
+            "title": "Plots",
+            "type": "integer"
+          },
+          "plots_available": {
+            "title": "Plots Available",
+            "type": "integer"
+          },
+          "price": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price"
+          },
+          "price_per": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price Per"
+          },
+          "property_type": {
+            "enum": [
+              "LAND",
+              "LAND_AND_BUILDING",
+              "CONDO",
+              "OTHER"
+            ],
+            "title": "Property Type",
+            "type": "string"
+          },
+          "province": {
+            "$ref": "#/components/schemas/PostPlace"
+          },
+          "published_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published At"
+          },
+          "purpose": {
+            "enum": [
+              "SALE",
+              "RENT",
+              "INVEST"
+            ],
+            "title": "Purpose",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "video_embed_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Video Embed Url"
+          },
+          "video_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Video Url"
+          }
+        },
+        "required": [
+          "id",
+          "purpose",
+          "property_type",
+          "title",
+          "province",
+          "district",
+          "place",
+          "area_sqm",
+          "price",
+          "currency",
+          "price_per",
+          "has_video",
+          "plots",
+          "plots_available",
+          "published_at",
+          "body",
+          "contact_name",
+          "contact_phone",
+          "video_url",
+          "video_embed_url"
+        ],
+        "title": "PostDetail",
+        "type": "object"
+      },
+      "PostIn": {
+        "additionalProperties": false,
+        "properties": {
+          "area_sqm": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Area Sqm"
+          },
+          "body": {
+            "maxLength": 4000,
+            "minLength": 20,
+            "title": "Body",
+            "type": "string"
+          },
+          "contact_name": {
+            "description": "Shown publicly",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Contact Name",
+            "type": "string"
+          },
+          "contact_phone": {
+            "description": "Shown publicly",
+            "maxLength": 32,
+            "title": "Contact Phone",
+            "type": "string"
+          },
+          "contact_public": {
+            "const": true,
+            "description": "The author agrees that the contact details are public",
+            "title": "Contact Public",
+            "type": "boolean"
+          },
+          "currency": {
+            "anyOf": [
+              {
+                "enum": [
+                  "LAK",
+                  "USD",
+                  "THB"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Currency"
+          },
+          "district_id": {
+            "format": "uuid",
+            "title": "District Id",
+            "type": "string"
+          },
+          "place": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Village, road or landmark, in the author's words",
+            "title": "Place"
+          },
+          "price": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price"
+          },
+          "price_per": {
+            "anyOf": [
+              {
+                "enum": [
+                  "TOTAL",
+                  "SQM",
+                  "MONTH",
+                  "YEAR"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price Per"
+          },
+          "property_type": {
+            "enum": [
+              "LAND",
+              "LAND_AND_BUILDING",
+              "CONDO",
+              "OTHER"
+            ],
+            "title": "Property Type",
+            "type": "string"
+          },
+          "province_id": {
+            "format": "uuid",
+            "title": "Province Id",
+            "type": "string"
+          },
+          "purpose": {
+            "enum": [
+              "SALE",
+              "RENT",
+              "INVEST"
+            ],
+            "title": "Purpose",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 120,
+            "minLength": 5,
+            "title": "Title",
+            "type": "string"
+          },
+          "video_link": {
+            "anyOf": [
+              {
+                "maxLength": 2048,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "One public TikTok or Facebook video, reel or post",
+            "title": "Video Link"
+          }
+        },
+        "required": [
+          "purpose",
+          "property_type",
+          "title",
+          "body",
+          "province_id",
+          "district_id",
+          "contact_name",
+          "contact_phone",
+          "contact_public"
+        ],
+        "title": "PostIn",
+        "type": "object"
+      },
+      "PostPlace": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name_en": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name En"
+          },
+          "name_lo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name Lo"
+          }
+        },
+        "required": [
+          "id",
+          "name_lo",
+          "name_en"
+        ],
+        "title": "PostPlace",
+        "type": "object"
+      },
       "Preview": {
         "properties": {
           "combined_factor": {
@@ -4584,6 +5753,123 @@
           "guard_band_overridden"
         ],
         "title": "Preview",
+        "type": "object"
+      },
+      "PriceContribution": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "district": {
+            "$ref": "#/components/schemas/PostPlace"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "observed_on": {
+            "format": "date",
+            "title": "Observed On",
+            "type": "string"
+          },
+          "price_basis": {
+            "title": "Price Basis",
+            "type": "string"
+          },
+          "unit_price": {
+            "title": "Unit Price",
+            "type": "string"
+          },
+          "verification": {
+            "title": "Verification",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "district",
+          "price_basis",
+          "unit_price",
+          "currency",
+          "observed_on",
+          "note",
+          "verification",
+          "created_at"
+        ],
+        "title": "PriceContribution",
+        "type": "object"
+      },
+      "PriceContributionIn": {
+        "additionalProperties": false,
+        "properties": {
+          "currency": {
+            "default": "LAK",
+            "enum": [
+              "LAK",
+              "USD",
+              "THB"
+            ],
+            "title": "Currency",
+            "type": "string"
+          },
+          "district_id": {
+            "format": "uuid",
+            "title": "District Id",
+            "type": "string"
+          },
+          "note": {
+            "description": "How the person knows this price",
+            "maxLength": 500,
+            "minLength": 3,
+            "title": "Note",
+            "type": "string"
+          },
+          "observed_on": {
+            "format": "date",
+            "title": "Observed On",
+            "type": "string"
+          },
+          "price_basis": {
+            "enum": [
+              "TRANSACTION",
+              "ASKING"
+            ],
+            "title": "Price Basis",
+            "type": "string"
+          },
+          "unit_price": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 1000000000000.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Unit Price"
+          }
+        },
+        "required": [
+          "district_id",
+          "price_basis",
+          "unit_price",
+          "observed_on",
+          "note"
+        ],
+        "title": "PriceContributionIn",
         "type": "object"
       },
       "PriceDecisionIn": {
@@ -4623,6 +5909,54 @@
           "reason"
         ],
         "title": "PriceDecisionIn",
+        "type": "object"
+      },
+      "PriceMap": {
+        "properties": {
+          "as_of": {
+            "format": "date",
+            "title": "As Of",
+            "type": "string"
+          },
+          "currency": {
+            "enum": [
+              "LAK",
+              "USD",
+              "THB"
+            ],
+            "title": "Currency",
+            "type": "string"
+          },
+          "disclaimer": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Disclaimer",
+            "type": "object"
+          },
+          "districts": {
+            "items": {
+              "$ref": "#/components/schemas/DistrictPrice"
+            },
+            "title": "Districts",
+            "type": "array"
+          },
+          "suggestions": {
+            "items": {
+              "$ref": "#/components/schemas/SuggestedPost"
+            },
+            "title": "Suggestions",
+            "type": "array"
+          }
+        },
+        "required": [
+          "currency",
+          "as_of",
+          "disclaimer",
+          "districts",
+          "suggestions"
+        ],
+        "title": "PriceMap",
         "type": "object"
       },
       "PriceObservation": {
@@ -4679,6 +6013,10 @@
             "format": "uuid",
             "title": "District Id",
             "type": "string"
+          },
+          "from_user": {
+            "title": "From User",
+            "type": "boolean"
           },
           "id": {
             "format": "uuid",
@@ -4742,6 +6080,7 @@
           "currency",
           "observed_on",
           "contributor",
+          "from_user",
           "source_reference",
           "verification",
           "redaction_confirmed",
@@ -5182,6 +6521,57 @@
           "reason"
         ],
         "title": "ProposalIn",
+        "type": "object"
+      },
+      "ReceivedRequest": {
+        "properties": {
+          "contact_name": {
+            "title": "Contact Name",
+            "type": "string"
+          },
+          "contact_phone": {
+            "title": "Contact Phone",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          },
+          "status": {
+            "enum": [
+              "SENT",
+              "ACCEPTED"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "contact_name",
+          "contact_phone",
+          "message",
+          "created_at"
+        ],
+        "title": "ReceivedRequest",
         "type": "object"
       },
       "RecordParty": {
@@ -6932,7 +8322,8 @@
               "mandates",
               "organizations",
               "asset_claims",
-              "link_requests"
+              "link_requests",
+              "posts"
             ],
             "title": "Queue",
             "type": "string"
@@ -7004,6 +8395,149 @@
           "kind"
         ],
         "title": "Subdistrict",
+        "type": "object"
+      },
+      "SuggestedPost": {
+        "properties": {
+          "area_sqm": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Area Sqm"
+          },
+          "currency": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Currency"
+          },
+          "district": {
+            "$ref": "#/components/schemas/PostPlace"
+          },
+          "has_video": {
+            "title": "Has Video",
+            "type": "boolean"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "place": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Place"
+          },
+          "plots": {
+            "description": "Plots of a land project (WP-0161); 0 for any other post",
+            "title": "Plots",
+            "type": "integer"
+          },
+          "plots_available": {
+            "title": "Plots Available",
+            "type": "integer"
+          },
+          "price": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price"
+          },
+          "price_per": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price Per"
+          },
+          "property_type": {
+            "enum": [
+              "LAND",
+              "LAND_AND_BUILDING",
+              "CONDO",
+              "OTHER"
+            ],
+            "title": "Property Type",
+            "type": "string"
+          },
+          "province": {
+            "$ref": "#/components/schemas/PostPlace"
+          },
+          "published_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published At"
+          },
+          "purpose": {
+            "enum": [
+              "SALE",
+              "RENT",
+              "INVEST"
+            ],
+            "title": "Purpose",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "unit_price": {
+            "description": "The post's asking price per square metre",
+            "title": "Unit Price",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "purpose",
+          "property_type",
+          "title",
+          "province",
+          "district",
+          "place",
+          "area_sqm",
+          "price",
+          "currency",
+          "price_per",
+          "has_video",
+          "plots",
+          "plots_available",
+          "published_at",
+          "unit_price"
+        ],
+        "title": "SuggestedPost",
         "type": "object"
       },
       "Title": {
@@ -9821,6 +11355,194 @@
         "summary": "Admin Set Verification Level",
         "tags": [
           "company"
+        ]
+      }
+    },
+    "/api/v1/admin/posts": {
+      "get": {
+        "description": "Waiting posts oldest first; decided ones newest first.",
+        "operationId": "admin_list_posts_api_v1_admin_posts_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "default": "PENDING",
+              "enum": [
+                "PENDING",
+                "PUBLISHED",
+                "REJECTED"
+              ],
+              "title": "Status",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-correlation-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Correlation-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/MyPost"
+                  },
+                  "title": "Response Admin List Posts Api V1 Admin Posts Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured"
+          }
+        },
+        "summary": "Admin List Posts",
+        "tags": [
+          "posts",
+          "admin-posts"
+        ]
+      }
+    },
+    "/api/v1/admin/posts/{post_id}/decision": {
+      "post": {
+        "description": "Approve a waiting post for 90 days, or reject a waiting or published one.",
+        "operationId": "decide_post_api_v1_admin_posts__post_id__decision_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "post_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Post Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-correlation-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Correlation-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PostDecision"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyPost"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
+          "404": {
+            "description": "Post not found, or not visible to the caller (same answer)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured"
+          }
+        },
+        "summary": "Decide Post",
+        "tags": [
+          "posts",
+          "admin-posts"
         ]
       }
     },
@@ -14572,6 +16294,92 @@
         ]
       }
     },
+    "/api/v1/market/price-map": {
+      "get": {
+        "operationId": "price_map_api_v1_market_price_map_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "currency",
+            "required": false,
+            "schema": {
+              "default": "LAK",
+              "enum": [
+                "LAK",
+                "USD",
+                "THB"
+              ],
+              "title": "Currency",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-correlation-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Correlation-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PriceMap"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured"
+          }
+        },
+        "summary": "Price Map",
+        "tags": [
+          "price-map"
+        ]
+      }
+    },
     "/api/v1/me": {
       "get": {
         "operationId": "get_me_api_v1_me_get",
@@ -14719,6 +16527,1178 @@
         "summary": "Patch Me",
         "tags": [
           "identity"
+        ]
+      }
+    },
+    "/api/v1/my/plot-requests": {
+      "get": {
+        "description": "Plots the caller asked for, newest first; kept in view when the project itself is no longer public.",
+        "operationId": "my_requests_api_v1_my_plot_requests_get",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-correlation-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Correlation-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/MyPlotRequest"
+                  },
+                  "title": "Response My Requests Api V1 My Plot Requests Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured"
+          }
+        },
+        "summary": "My Requests",
+        "tags": [
+          "plots"
+        ]
+      },
+      "post": {
+        "description": "Ask the owner of a public project to reserve one available plot.",
+        "operationId": "ask_for_plot_api_v1_my_plot_requests_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-correlation-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Correlation-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlotRequestIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyPlotRequest"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
+          "404": {
+            "description": "Not found, or not the caller's (same answer)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "429": {
+            "description": "TOO_MANY: too many requests in one day"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured"
+          }
+        },
+        "summary": "Ask For Plot",
+        "tags": [
+          "plots"
+        ]
+      }
+    },
+    "/api/v1/my/plot-requests/{request_id}": {
+      "delete": {
+        "description": "The customer takes the request back; a plot reserved for them is available again.",
+        "operationId": "cancel_request_api_v1_my_plot_requests__request_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "request_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Request Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-correlation-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Correlation-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
+          "404": {
+            "description": "Not found, or not the caller's (same answer)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured"
+          }
+        },
+        "summary": "Cancel Request",
+        "tags": [
+          "plots"
+        ]
+      }
+    },
+    "/api/v1/my/plot-requests/{request_id}/decision": {
+      "post": {
+        "description": "The project owner reserves the plot for this customer, or declines the request.",
+        "operationId": "decide_request_api_v1_my_plot_requests__request_id__decision_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "request_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Request Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-correlation-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Correlation-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlotRequestDecision"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
+          "404": {
+            "description": "Not found, or not the caller's (same answer)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured"
+          }
+        },
+        "summary": "Decide Request",
+        "tags": [
+          "plots"
+        ]
+      }
+    },
+    "/api/v1/my/plots/{plot_id}": {
+      "delete": {
+        "description": "Remove a plot nobody is waiting for.",
+        "operationId": "delete_plot_api_v1_my_plots__plot_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plot_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plot Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-correlation-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Correlation-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
+          "404": {
+            "description": "Not found, or not the caller's (same answer)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured"
+          }
+        },
+        "summary": "Delete Plot",
+        "tags": [
+          "plots"
+        ]
+      },
+      "put": {
+        "description": "Change a plot. Making it available again ends its reservation; selling it declines the requests still waiting.",
+        "operationId": "change_plot_api_v1_my_plots__plot_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plot_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plot Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-correlation-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Correlation-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlotIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Plot"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
+          "404": {
+            "description": "Not found, or not the caller's (same answer)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured"
+          }
+        },
+        "summary": "Change Plot",
+        "tags": [
+          "plots"
+        ]
+      }
+    },
+    "/api/v1/my/posts": {
+      "get": {
+        "operationId": "my_posts_api_v1_my_posts_get",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-correlation-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Correlation-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/MyPost"
+                  },
+                  "title": "Response My Posts Api V1 My Posts Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured"
+          }
+        },
+        "summary": "My Posts",
+        "tags": [
+          "posts"
+        ]
+      },
+      "post": {
+        "operationId": "create_post_api_v1_my_posts_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-correlation-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Correlation-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PostIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyPost"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "429": {
+            "description": "TOO_MANY: too many posts in one day"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured"
+          }
+        },
+        "summary": "Create Post",
+        "tags": [
+          "posts"
+        ]
+      }
+    },
+    "/api/v1/my/posts/{post_id}": {
+      "delete": {
+        "operationId": "delete_post_api_v1_my_posts__post_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "post_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Post Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-correlation-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Correlation-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
+          "404": {
+            "description": "Post not found, or not visible to the caller (same answer)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured"
+          }
+        },
+        "summary": "Delete Post",
+        "tags": [
+          "posts"
+        ]
+      },
+      "put": {
+        "description": "Replace the post. It goes offline and waits for approval again; this also renews an expired post.",
+        "operationId": "edit_post_api_v1_my_posts__post_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "post_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Post Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-correlation-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Correlation-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PostIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyPost"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
+          "404": {
+            "description": "Post not found, or not visible to the caller (same answer)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "429": {
+            "description": "TOO_MANY: too many posts in one day"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured"
+          }
+        },
+        "summary": "Edit Post",
+        "tags": [
+          "posts"
+        ]
+      }
+    },
+    "/api/v1/my/posts/{post_id}/plots": {
+      "get": {
+        "operationId": "my_plots_api_v1_my_posts__post_id__plots_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "post_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Post Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-correlation-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Correlation-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/OwnerPlot"
+                  },
+                  "title": "Response My Plots Api V1 My Posts  Post Id  Plots Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
+          "404": {
+            "description": "Not found, or not the caller's (same answer)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured"
+          }
+        },
+        "summary": "My Plots",
+        "tags": [
+          "plots"
+        ]
+      },
+      "post": {
+        "description": "Add plots to the caller's own post for sale; all of them or none.",
+        "operationId": "add_plots_api_v1_my_posts__post_id__plots_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "post_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Post Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-correlation-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Correlation-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlotsIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/OwnerPlot"
+                  },
+                  "title": "Response Add Plots Api V1 My Posts  Post Id  Plots Post",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
+          "404": {
+            "description": "Not found, or not the caller's (same answer)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured"
+          }
+        },
+        "summary": "Add Plots",
+        "tags": [
+          "plots"
+        ]
+      }
+    },
+    "/api/v1/my/price-contributions": {
+      "get": {
+        "operationId": "my_price_contributions_api_v1_my_price_contributions_get",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-correlation-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Correlation-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PriceContribution"
+                  },
+                  "title": "Response My Price Contributions Api V1 My Price Contributions Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured"
+          }
+        },
+        "summary": "My Price Contributions",
+        "tags": [
+          "price-map"
+        ]
+      },
+      "post": {
+        "description": "Add a price the caller knows. All prices of one account count as one contributor.",
+        "operationId": "contribute_price_api_v1_my_price_contributions_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-correlation-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Correlation-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PriceContributionIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PriceContribution"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "429": {
+            "description": "TOO_MANY: too many prices in one day"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured"
+          }
+        },
+        "summary": "Contribute Price",
+        "tags": [
+          "price-map"
         ]
       }
     },
@@ -15767,6 +18747,220 @@
         "summary": "List Representatives",
         "tags": [
           "company"
+        ]
+      }
+    },
+    "/api/v1/posts": {
+      "get": {
+        "description": "Published posts, newest first; `with_plots` keeps only land projects.",
+        "operationId": "list_posts_api_v1_posts_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "purpose",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "SALE",
+                    "RENT",
+                    "INVEST"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Purpose"
+            }
+          },
+          {
+            "in": "query",
+            "name": "property_type",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "LAND",
+                    "LAND_AND_BUILDING",
+                    "CONDO",
+                    "OTHER"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Property Type"
+            }
+          },
+          {
+            "in": "query",
+            "name": "province_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Province Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "with_plots",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "With Plots",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PostCard"
+                  },
+                  "title": "Response List Posts Api V1 Posts Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After)"
+          }
+        },
+        "summary": "List Posts",
+        "tags": [
+          "posts"
+        ]
+      }
+    },
+    "/api/v1/posts/{post_id}": {
+      "get": {
+        "operationId": "read_post_api_v1_posts__post_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "post_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Post Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "Post not found, or not visible to the caller (same answer)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After)"
+          }
+        },
+        "summary": "Read Post",
+        "tags": [
+          "posts"
+        ]
+      }
+    },
+    "/api/v1/posts/{post_id}/plots": {
+      "get": {
+        "description": "The plots of a published post: size, price and state, nothing about who asked for one.",
+        "operationId": "read_plots_api_v1_posts__post_id__plots_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "post_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Post Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Plot"
+                  },
+                  "title": "Response Read Plots Api V1 Posts  Post Id  Plots Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "Post not found, or not visible to the caller (same answer)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After)"
+          }
+        },
+        "summary": "Read Plots",
+        "tags": [
+          "plots"
         ]
       }
     },
@@ -17194,6 +20388,32 @@
           }
         },
         "summary": "Health"
+      }
+    },
+    "/ready": {
+      "get": {
+        "description": "WP-0158: can this API serve a request right now? Fails (5xx) while the database does not answer.",
+        "operationId": "ready_ready_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "title": "Response Ready Ready Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "503": {
+            "description": "The database is busy; try again"
+          }
+        },
+        "summary": "Ready"
       }
     }
   }

@@ -7,6 +7,7 @@
   social-media listing also needs the analyst to confirm the screenshot is redacted (FR-MKT-02).
 - Unverified listings never count: their screenshot may still carry a seller's personal data
   and nobody has confirmed the post exists (excluded as EVIDENCE_NOT_CONFIRMED).
+- A price a customer added never counts before a valuer verified it (WP-0160, CONTRIBUTION_NOT_CHECKED).
 - Zone datasets are built from the database deterministically and stored once per digest.
 """
 
@@ -34,6 +35,11 @@ SourceClass = Literal["APPRAISER_FIRM", "RECORDED_TRANSACTION", "PORTAL_LISTING"
 Currency = Literal["LAK", "USD", "THB"]
 LISTINGS = {"PORTAL_LISTING", "SOCIAL_LISTING"}
 OBSERVATIONS_PER_HOUR = 60
+
+
+def user_contributor(account_id: uuid.UUID) -> str:
+    """The contributor of every price one customer adds (WP-0160): one person, one vote."""
+    return f"account:{account_id}"
 
 
 class PriceObservationIn(Strict):
@@ -79,6 +85,7 @@ class PriceObservation(BaseModel):
     currency: str
     observed_on: date
     contributor: str
+    from_user: bool          # a customer added it (WP-0160); contributor then only tells customers apart
     source_reference: str
     verification: str
     redaction_confirmed: bool
@@ -112,19 +119,22 @@ class ZoneMarket(BaseModel):
 # --- zone datasets ------------------------------------------------------------------------
 
 def zone_market(conn: Connection, district_id: uuid.UUID, village_id: uuid.UUID | None, currency: str,
-                as_of: date) -> tuple[mkt.MarketReferencePrice, list[uuid.UUID], list[mkt.Exclusion]]:
+                as_of: date, verified_only: bool = False) -> tuple[mkt.MarketReferencePrice, list[uuid.UUID], list[mkt.Exclusion]]:
     """Aggregate a zone (a village, or a whole district) from stored observations. Pure given the rows."""
     rows = conn.execute(text("""
-        SELECT id, source_class, price_basis, unit_price, currency, observed_on, verification, contributor
+        SELECT id, source_class, price_basis, unit_price, currency, observed_on, verification, contributor, created_by_account
         FROM valuation.price_observation
-        WHERE district_id = :d AND (CAST(:v AS uuid) IS NULL OR village_id = :v)
-    """), {"d": district_id, "v": village_id}).all()
+        WHERE district_id = :d AND (CAST(:v AS uuid) IS NULL OR village_id = :v) AND (NOT :only OR verification = 'VERIFIED')
+    """), {"d": district_id, "v": village_id, "only": verified_only}).all()
     zone = f"V:{village_id}" if village_id else f"D:{district_id}"
     pre_excluded: list[mkt.Exclusion] = []
     observations: list[mkt.PriceObservation] = []
     for r in rows:
         if r.source_class in LISTINGS and r.verification == "UNVERIFIED":
             pre_excluded.append(mkt.Exclusion(str(r.id), "EVIDENCE_NOT_CONFIRMED"))
+            continue
+        if r.verification == "UNVERIFIED" and r.contributor == user_contributor(r.created_by_account):
+            pre_excluded.append(mkt.Exclusion(str(r.id), "CONTRIBUTION_NOT_CHECKED"))
             continue
         observations.append(mkt.PriceObservation(
             observation_id=str(r.id), zone_code=zone, source_class=mkt.SourceClass(r.source_class),
@@ -177,7 +187,8 @@ def _zone(result: mkt.MarketReferencePrice, district_id: uuid.UUID, village_id: 
 def _load(conn: Connection, c: Caller, only: uuid.UUID | None = None, district_id: uuid.UUID | None = None,
           verification: str | None = None) -> list[PriceObservation]:
     rows = conn.execute(text("""
-        SELECT o.*, COALESCE(v.name_lo, v.name_en, d.name_lo, d.name_en) AS zone_name_lo, o.created_by_account = :me AS created_by_me
+        SELECT o.*, COALESCE(v.name_lo, v.name_en, d.name_lo, d.name_en) AS zone_name_lo, o.created_by_account = :me AS created_by_me,
+               o.contributor = 'account:' || o.created_by_account AS from_user
         FROM valuation.price_observation o
         JOIN reference.admin_district d ON d.id = o.district_id
         LEFT JOIN reference.admin_village v ON v.id = o.village_id

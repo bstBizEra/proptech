@@ -16,7 +16,7 @@ Asset code and the shared kernel never import `profile` or `company`.
 
 ## How the test reads the code
 
-- **Modules** are the 15 packages under `proptech_api/`. `main.py`, `export_openapi.py` and
+- **Modules** are the 17 packages under `proptech_api/`. `main.py`, `export_openapi.py` and
   `openapi_responses.py` are the composition root and may import any module.
 - **Imports** are read with `ast`, including late imports inside functions. Imports under
   `if TYPE_CHECKING:` are type-only and do not count as runtime edges; today there is one,
@@ -30,7 +30,7 @@ Asset code and the shared kernel never import `profile` or `company`.
 
 ## Allowed module imports
 
-46 runtime edges between 13 importing modules. `observability` and `shared_kernel` import no
+50 runtime edges between 14 importing modules. `observability` and `shared_kernel` import no
 other module at runtime.
 
 | Module | Imports |
@@ -43,10 +43,11 @@ other module at runtime.
 | `identity` | `reference` |
 | `notifications` | `identity`, `reference` |
 | `ocr` | `evidence`, `identity` |
+| `posts` | `identity`, `notifications`, `reference`, `shared_kernel` |
 | `profile` | `identity`, `reference`, `shared_kernel` |
 | `reference` | `identity`, `shared_kernel`, `valuation_engine` |
 | `staff` | `identity`, `notifications`, `reference`, `shared_kernel` |
-| `valuation` | `asset`, `evidence`, `identity`, `notifications`, `reference`, `shared_kernel`, `valuation_engine` |
+| `valuation` | `asset`, `evidence`, `identity`, `notifications`, `posts`, `reference`, `shared_kernel`, `valuation_engine` |
 | `valuation_engine` | `shared_kernel` |
 | `worker` | `contact`, `evidence`, `identity`, `reference`, `staff` |
 
@@ -59,6 +60,9 @@ edge. The 4 edges added since are the new `worker` module's (WP-0098); no other 
 existing `contact` and `evidence` jobs. #67 merged to `main` just before this test (PR #72), so
 the edge was not in the baseline and `main` at `f85b2d0` failed the test. Recorded here as an
 allowed edge, not as debt: the worker is the dispatcher for scheduled module jobs.
+
+**Added 2027-01-02: `posts` (WP-0159, plots of land projects in WP-0161).** The property posts module follows `contact`: the same four imports, its own
+schema, and the caller and admin checks of `identity.access`.
 
 ## Known debt
 
@@ -77,10 +81,10 @@ with their own Work Packages; this baseline only stops new debt.
 
 ### Private imports across modules
 
-24 (importing module, private name) pairs:
+26 (importing module, private name) pairs:
 
-- `identity.access._require_admin` — `asset`, `company`, `contact`, `evidence`, `reference`, `staff`
-- `identity.access._require_consents` — `asset`, `company`, `profile`, `valuation`
+- `identity.access._require_admin` — `asset`, `company`, `contact`, `evidence`, `posts`, `reference`, `staff`
+- `identity.access._require_consents` — `asset`, `company`, `posts`, `profile`, `valuation`
 - `identity.access._person_party_id` — `asset`, `company`, `evidence`, `profile`
 - `identity.access._require_valuer` — `evidence`, `valuation`
 - `identity.access._missing_consents` — `profile`
@@ -105,6 +109,7 @@ restricted.
 | `evidence` | `evidence` |
 | `identity_projection` | `identity`, `staff` |
 | `outbox` | `notifications` |
+| `posts` | `posts` |
 | `reference` | `reference` |
 | `registry` | `asset` |
 | `valuation` | `valuation` |

@@ -26,7 +26,7 @@ export function Wordmark({ suffix }: { suffix?: string }) {
 }
 
 /** Public pages, in the order the header and footer list them. */
-export const PUBLIC_PAGES = [["/projects", "navProjects"], ["/services", "navServices"], ["/about", "navAbout"], ["/contact", "navContact"]] as const;
+export const PUBLIC_PAGES = [["/posts", "navPosts"], ["/projects", "navProjects"], ["/services", "navServices"], ["/about", "navAbout"], ["/contact", "navContact"]] as const;
 
 /**
  * Elements marked data-reveal that start below the fold fade up once as they scroll into view. Content

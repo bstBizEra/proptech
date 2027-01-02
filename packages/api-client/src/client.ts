@@ -59,6 +59,14 @@ export type ReviewProposal = components["schemas"]["Proposal"];
 export type StaffGrant = components["schemas"]["StaffGrant"];
 export type Enquiry = components["schemas"]["Enquiry"];
 export type EnquiryIn = components["schemas"]["EnquiryIn"];
+export type PostCard = components["schemas"]["PostCard"];               // WP-0159
+export type PriceMap = components["schemas"]["PriceMap"];               // WP-0160
+export type PriceContribution = components["schemas"]["PriceContribution"];
+export type PostDetail = components["schemas"]["PostDetail"];
+export type MyPost = components["schemas"]["MyPost"];
+export type Plot = components["schemas"]["Plot"];                       // WP-0161
+export type OwnerPlot = components["schemas"]["OwnerPlot"];
+export type MyPlotRequest = components["schemas"]["MyPlotRequest"];
 export type Funnel = components["schemas"]["Funnel"];
 export type ReferenceUnitState = components["schemas"]["ReferenceUnitState"];
 export type ReferenceRevision = components["schemas"]["ReferenceRevision"];
@@ -132,6 +140,7 @@ export type ErrorKey =
   | "errMapsLink" | "errMapsLinkDown" | "errOcrDown" | "errVersionConflict" | "errAssetArchived" | "errOpenValuation" | "errNoBuildingsOnLand" | "errOwnersOnly" | "errHasBuildings"
   | "errAccountSuspended" | "errCompanyRepNotVerified" | "errRelatedToAsset" | "errValuationSuperseded"
   | "errConsentOutdated" | "errNotArchived" | "errTypeNotAllowed" | "errEmptyFile" | "errCriteriaIncomplete"
+  | "errVideoLink" | "errVideoLinkDown" | "errPlotNumberTaken" | "errPlotRequestsOpen" | "errPlotGone"
   | "errSubmitInProgress" | "errSubmitChanged" | "errNotShareable" | "errShareLimit";
 
 /** Map an API refusal (status + parsed body) to the message the user should see. */
@@ -144,6 +153,11 @@ export function errorKey(status: number | undefined, data: unknown): ErrorKey {
   if (status === 415) return "errUnsupportedFile";
   if (status === 503 && code === "SERVICE_BUSY") return "errBusy";   // WP-0046: too many requests at once, not storage
   if (code === "MAPS_LINK_UNAVAILABLE") return "errMapsLinkDown";     // WP-0051
+  if (code === "VIDEO_LINK_UNAVAILABLE") return "errVideoLinkDown";   // WP-0159
+  if (code === "VIDEO_LINK_UNREADABLE") return "errVideoLink";
+  if (code === "PLOT_NUMBER_TAKEN") return "errPlotNumberTaken";      // WP-0161
+  if (code === "PLOT_REQUESTS_OPEN") return "errPlotRequestsOpen";
+  if (code === "PLOT_NOT_AVAILABLE" || code === "PLOT_NOT_FOUND") return "errPlotGone";
   if (code === "OCR_UNAVAILABLE") return "errOcrDown";
   if (code === "MAPS_LINK_UNREADABLE") return "errMapsLink";
   if (status === 503) return "errStorage";

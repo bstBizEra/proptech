@@ -8,7 +8,7 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
-STARTERS = [ROOT / ".github" / "workflows" / "ci.yml"]
+STARTERS = [ROOT / ".github" / "workflows" / "ci.yml", ROOT / "infrastructure" / "production" / "api.Dockerfile"]
 MIN_KEEP_ALIVE_S = 30
 
 
