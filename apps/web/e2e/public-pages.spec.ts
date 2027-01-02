@@ -22,7 +22,7 @@ async function headerLink(page: Page, name: string) {
 
 test("signed-out header links to every public page, in Lao", async ({ page }) => {
   await page.goto("/");
-  for (const [name, path, heading] of [["ໂຄງການ", "/projects", "ໂຄງການ"], ["ບໍລິການ", "/services", "ບໍລິການ"],
+  for (const [name, path, heading] of [["ປະກາດຊັບສິນ", "/posts", "ປະກາດຊັບສິນ"], ["ໂຄງການ", "/projects", "ໂຄງການ"], ["ບໍລິການ", "/services", "ບໍລິການ"],
     ["ກ່ຽວກັບພວກເຮົາ", "/about", "ກ່ຽວກັບ BizProp+"], ["ຕິດຕໍ່ພວກເຮົາ", "/contact", "ຕິດຕໍ່ພວກເຮົາ"]] as const) {
     await (await headerLink(page, name)).click();
     await expect(page).toHaveURL(new RegExp(`${path}$`));

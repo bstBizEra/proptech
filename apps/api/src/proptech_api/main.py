@@ -29,6 +29,7 @@ from proptech_api.analytics.router import router as analytics_router
 from proptech_api.contact.router import router as contact_router
 from proptech_api.notifications.router import router as notifications_router
 from proptech_api.ocr.router import router as ocr_router
+from proptech_api.posts.router import router as posts_router
 from proptech_api.staff.router import router as staff_router
 from proptech_api.staff.inbox import router as staff_inbox_router
 from proptech_api.reference.admin import router as reference_admin_router
@@ -61,6 +62,7 @@ app.include_router(staff_inbox_router)
 app.include_router(reference_admin_router)
 app.include_router(ocr_router)
 app.include_router(contact_router)
+app.include_router(posts_router)
 declare_dependency_responses(app)    # WP-0088: 401/503 raised by shared dependencies appear in the contract
 
 

@@ -25,6 +25,7 @@ export function securityHeaders(env: Record<string, string | undefined> = proces
     "img-src 'self' data: blob:",
     "font-src 'self' data:",
     `connect-src ${connect}${dev ? " ws:" : ""}`,                        // dev: hot reload socket
+    "frame-src https://www.tiktok.com https://www.facebook.com",          // players in property posts (WP-0159)
     "worker-src 'self' blob:",                                            // MapLibre worker
     "frame-ancestors 'none'",
     "object-src 'none'",

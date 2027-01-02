@@ -3,7 +3,7 @@
 import type { MessageKey } from "@proptech/i18n";
 import { useEffect, useState, type ReactNode } from "react";
 
-import { CONTACT_DEED_KEY, takeOnce } from "./handoff";
+import { CONTACT_DEED_KEY, CONTACT_POST_KEY, takeOnce } from "./handoff";
 import { MapBackdrop } from "./MapBackdrop";
 import { delay, PageHero, PRIMARY, SECTION, SiteFooter, useM, useReveal, Wordmark } from "./Site";
 import { useMe } from "./useMe";
@@ -29,7 +29,7 @@ function Check() {
   );
 }
 
-function Shell({ children }: { children: ReactNode }) {
+export function Shell({ children }: { children: ReactNode }) {
   useReveal();
   return <main className="flex flex-col">{children}<SiteFooter /></main>;
 }
@@ -109,13 +109,15 @@ const ICON: Record<string, ReactNode> = {
   map: <><path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10z" /><circle cx="12" cy="11" r="2.2" /></>,
   docs: <><path d="M12 3l7 3v5c0 4.4-3 8.2-7 10-4-1.8-7-5.6-7-10V6z" /><path d="M9 12l2 2 4-4" /></>,
   value: <><path d="M4 20h16" /><path d="M7 16v-4M12 16V8M17 16v-7" /></>,
+  post: <><path d="M4 10v4h3l7 4V6l-7 4z" /><path d="M17.5 9.5a3.5 3.5 0 0 1 0 5" /></>,
   org: <><path d="M4 21V7l8-4 8 4v14" /><path d="M9 21v-5h6v5M9 10h.01M15 10h.01" /></>,
 };
 
 export function ServicesPage() {
   const { m } = useM();
   const items = [["register", "svcRegisterTitle", "svcRegister"], ["ocr", "svcOcrTitle", "svcOcr"], ["map", "svcMapTitle", "svcMap"],
-    ["docs", "svcDocsTitle", "svcDocs"], ["value", "svcValueTitle", "svcValue"], ["org", "svcOrgTitle", "svcOrg"]] as const;
+    ["docs", "svcDocsTitle", "svcDocs"], ["value", "svcValueTitle", "svcValue"], ["org", "svcOrgTitle", "svcOrg"],
+    ["post", "svcPostsTitle", "svcPosts"]] as const;
   return (
     <Shell>
       <PageHero title={m("servicesTitle")} lead={m("servicesLead")} backdrop="grid" />
@@ -128,6 +130,7 @@ export function ServicesPage() {
               </span>
               <h2 className="text-lg font-semibold">{m(title)}</h2>
               <p className="text-[var(--pt-muted)]">{m(body)}</p>
+              {icon === "post" && <a href="/posts" className="font-semibold text-[var(--pt-brand)] underline-offset-4 hover:underline">{m("postAll")}</a>}
             </li>
           ))}
         </ul>
@@ -225,8 +228,12 @@ export function ContactPage() {
   const registerHref = useRegisterHref();
   const [state, setState] = useState<"idle" | "sending" | "sent" | "busy" | "failed">("idle");
   // WP-0126: arriving from "this deed is already registered", the message starts with that deed number.
-  const [deedNo, setDeedNo] = useState("");
-  useEffect(() => { setDeedNo((takeOnce(CONTACT_DEED_KEY) ?? "").slice(0, 60)); }, []);
+  // WP-0159: arriving from "Report this post", it starts with that post.
+  const [handed, setHanded] = useState<[MessageKey, string] | null>(null);
+  useEffect(() => {
+    const deed = takeOnce(CONTACT_DEED_KEY), post = takeOnce(CONTACT_POST_KEY);
+    setHanded(deed ? ["contactDeedPrefill", deed.slice(0, 60)] : post ? ["contactPostPrefill", post.slice(0, 200)] : null);
+  }, []);
   const input = "w-full rounded-md border border-[var(--pt-control)] bg-[var(--pt-surface)] px-3 py-2";
   const field = (id: string, label: MessageKey, el: ReactNode, hint?: MessageKey) => (
     <div className="flex flex-col gap-1">
@@ -269,8 +276,8 @@ export function ContactPage() {
               </select>
             ))}
           </div>
-          {field("c-msg", "contactMessage", <textarea id="c-msg" key={deedNo} name="message" required minLength={10} maxLength={3000} rows={6} className={input}
-            defaultValue={deedNo ? `${m("contactDeedPrefill")} ${deedNo}` : undefined} />, "contactMessageHint")}
+          {field("c-msg", "contactMessage", <textarea id="c-msg" key={handed?.[1]} name="message" required minLength={10} maxLength={3000} rows={6} className={input}
+            defaultValue={handed ? `${m(handed[0])} ${handed[1]}` : undefined} />, "contactMessageHint")}
           {/* Spam trap: hidden from people and screen readers; bots that fill it are answered but nothing is kept. */}
           <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
             <label htmlFor="c-website">Website</label>
