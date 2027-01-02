@@ -2,7 +2,7 @@
 
 **Status:** PROPOSED. The operator asked for subscriptions to different services on 2027-01-02; plans, prices and the
 way to pay are still theirs. Their merge of the pull request accepts this record.
-**Date:** 2027-01-02 · **WP:** WP-0163 · **Deviates from:** ADR-0002 decision 1 ("no … entitlements … are built now")
+**Date:** 2027-01-02 · **WP:** WP-0163, WP-0165 · **Deviates from:** ADR-0002 decision 1 ("no … entitlements … are built now")
 for one thing: a person's own subscription to a service. Workspaces, memberships and `tenant_id` stay deferred.
 
 ## Context
@@ -21,6 +21,9 @@ The operator wants users to subscribe to different services. Nothing decides yet
    administrator finds the payment and starts the subscription, never their own.
 5. **Nothing a person already has is taken away.** The check stands before a new valuation, a new or changed post, new
    plots and the price map. Assets, finished valuations and published posts stay readable when a subscription ends.
+6. **A plan may begin with 7 or 14 free days** (WP-0165; the operator on 2027-01-02: "Free for trial as 07 or 14 days,
+   then paid account subscription"). The person starts the trial alone, once, and only if they never had any of the
+   plan's services. Nothing is charged when it ends: the services close until they pay. Paying early keeps the free days.
 
 ## Alternatives
 

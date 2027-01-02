@@ -49,6 +49,11 @@ Each person opens the sign-in page, chooses "Forgot password" to set their own p
 authenticator app when the staff desk asks for it. Until then the desk stays closed. They give every other staff
 role inside the app, where one proposes and the other approves.
 
+### Plans and the free trial
+
+While no plan is offered, every service is free. Before you open to the public, one administrator signs in and adds the
+plan under Subscriptions: its services, price, length, free trial (7 or 14 days) and how to pay.
+
 ### Daily backup and the alert
 
 `crontab -e`, as the user that runs Docker:

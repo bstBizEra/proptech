@@ -74,6 +74,10 @@ export default function SubscriptionsPage() {
             {data.plans.map((p) => (
               <li key={p.id} className={CARD} data-testid="plan">
                 <PlanFacts plan={p} lang={lang} />
+                {p.trial_days > 0 && !data.mine.some((s) => s.starts_at && s.plan.services.some((x) => p.services.includes(x))) && (
+                  <button type="button" className={primaryAction}
+                    onClick={() => void act("my/subscriptions", { method: "POST", body: { plan_id: p.id, trial: true } }, "trialStarted")}>{m("planTry")}</button>
+                )}
                 {!data.mine.some((s) => s.plan.id === p.id && s.status === "REQUESTED") && (
                   <button type="button" className={primaryAction}
                     onClick={() => void act("my/subscriptions", { method: "POST", body: { plan_id: p.id } }, "subscriptionAsked")}>{m("planAsk")}</button>

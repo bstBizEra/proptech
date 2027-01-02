@@ -3679,6 +3679,8 @@ export interface components {
             price: string;
             /** Services */
             services: ("VALUATION" | "POSTS" | "LAND_PROJECTS" | "PRICES")[];
+            /** Trial Days */
+            trial_days: number;
         };
         /** PlanIn */
         PlanIn: {
@@ -3702,6 +3704,13 @@ export interface components {
             price: number | string;
             /** Services */
             services: ("VALUATION" | "POSTS" | "LAND_PROJECTS" | "PRICES")[];
+            /**
+             * Trial Days
+             * @description Free days for a person new to these services; 0 is no trial
+             * @default 0
+             * @enum {integer}
+             */
+            trial_days: 0 | 7 | 14;
         };
         /** Pledge */
         Pledge: {
@@ -4925,6 +4934,8 @@ export interface components {
              * @enum {string}
              */
             status: "REQUESTED" | "ACTIVE" | "DECLINED" | "CANCELLED" | "STOPPED";
+            /** Trial */
+            trial: boolean;
         };
         /** SubscriptionDecision */
         SubscriptionDecision: {
@@ -4946,6 +4957,12 @@ export interface components {
              * Format: uuid
              */
             plan_id: string;
+            /**
+             * Trial
+             * @description Start the plan's free trial now instead of asking to pay
+             * @default false
+             */
+            trial: boolean;
         };
         /** SuggestedPost */
         SuggestedPost: {
@@ -10438,6 +10455,13 @@ export interface operations {
             };
             /** @description Not found, or not the caller's (same answer) */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description TRIAL_USED: no trial on this plan, or the person already had one of its services */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

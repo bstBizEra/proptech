@@ -7,7 +7,7 @@ Each refusal the API sends with a `code` in its body. *Message* is the `@proptec
 `errorKey` in `packages/api-client/src/client.ts` shows for that code and status; the English and Lao
 texts are that key's catalog entries. A code sent with two statuses has one row per status.
 
-71 codes, 71 rows, 93 refusals without a code.
+72 codes, 72 rows, 93 refusals without a code.
 
 | Code | Status | Message | English | Lao | Endpoints |
 | --- | --- | --- | --- | --- | --- |
@@ -75,6 +75,7 @@ texts are that key's catalog entries. A code sent with two statuses has one row 
 | `TITLE_ARCHIVED` | 409 | `errTitleArchived` | This deed is on an archived record on BizProp+. Contact support with your deed so a reviewer can help. | ໃບຕາດິນນີ້ຢູ່ໃນບັນທຶກທີ່ເກັບໄວ້ແລ້ວໃນ BizProp+. ກະລຸນາຕິດຕໍ່ຝ່າຍບໍລິການພ້ອມໃບຕາດິນ ເພື່ອໃຫ້ຜູ້ກວດສອບຊ່ວຍ. | 1 |
 | `TITLE_LOCKED` | 409 | `errTitleLocked` | Parts of this deed are verified; ask a reviewer to change it. | ບາງພາກຂອງໃບຕາດິນນີ້ກວດສອບແລ້ວ; ກະລຸນາແຈ້ງຜູ້ກວດສອບເພື່ອແກ້ໄຂ. | 1 |
 | `TOO_MANY` | 429 | `errTooMany` | Too many attempts or open codes. Please try again later. | ພະຍາຍາມຫຼາຍເກີນໄປ ຫຼື ມີລະຫັດເປີດຢູ່ຫຼາຍເກີນ. ກະລຸນາລອງໃໝ່ພາຍຫຼັງ. | 8 |
+| `TRIAL_USED` | 409 | `errTrialUsed` | You already used these services, so the free trial is not available. Choose the plan to go on. | ທ່ານເຄີຍໃຊ້ບໍລິການເຫຼົ່ານີ້ແລ້ວ ຈຶ່ງທົດລອງໃຊ້ຟຣີບໍ່ໄດ້. ເລືອກແພັກເກດ ເພື່ອໃຊ້ຕໍ່. | 1 |
 | `TYPE_NOT_ALLOWED` | 422 | `errTypeNotAllowed` | This document type cannot be attached here. | ບໍ່ສາມາດແນບເອກະສານປະເພດນີ້ຢູ່ບ່ອນນີ້ໄດ້. | 1 |
 | `UNIT_RETIRED` | 409 | `errUnitRetired` | This unit is no longer current. | ຫົວໜ່ວຍນີ້ບໍ່ໄດ້ນຳໃຊ້ແລ້ວ. | 4 |
 | `UNSUPPORTED_TYPE` | 415 | `errUnsupportedFile` | Only PDF, JPEG or PNG files are accepted, without scripts or attachments. | ຮັບສະເພາະໄຟລ໌ PDF, JPEG ຫຼື PNG ທີ່ບໍ່ມີສະຄຣິບ ຫຼື ໄຟລ໌ແນບ. | 2 |
@@ -96,7 +97,7 @@ Recorded for follow-up, not fixed here.
 
 ### `ACCOUNT_NOT_ACTIVE`
 
-- Raised at: `apps/api/src/proptech_api/posts/plots.py:115`, `apps/api/src/proptech_api/posts/router.py:200`, `apps/api/src/proptech_api/subscriptions/router.py:108`, `apps/api/src/proptech_api/valuation/price_map.py:171`
+- Raised at: `apps/api/src/proptech_api/posts/plots.py:115`, `apps/api/src/proptech_api/posts/router.py:200`, `apps/api/src/proptech_api/subscriptions/router.py:118`, `apps/api/src/proptech_api/valuation/price_map.py:171`
 - Endpoints: `POST /api/v1/my/plot-requests`, `POST /api/v1/my/plot-requests/{request_id}/decision`, `POST /api/v1/my/posts`, `POST /api/v1/my/posts/{post_id}/plots`, `POST /api/v1/my/price-contributions`, `POST /api/v1/my/subscriptions`, `PUT /api/v1/my/plots/{plot_id}`, `PUT /api/v1/my/posts/{post_id}`
 
 ### `ACCOUNT_NOT_READY`
@@ -116,7 +117,7 @@ Recorded for follow-up, not fixed here.
 
 ### `ALREADY_DECIDED`
 
-- Raised at: `apps/api/src/proptech_api/reference/admin.py:328`, `apps/api/src/proptech_api/staff/router.py:175`, `apps/api/src/proptech_api/subscriptions/router.py:197`, `apps/api/src/proptech_api/valuation/review.py:256`
+- Raised at: `apps/api/src/proptech_api/reference/admin.py:328`, `apps/api/src/proptech_api/staff/router.py:175`, `apps/api/src/proptech_api/subscriptions/router.py:225`, `apps/api/src/proptech_api/valuation/review.py:256`
 - Endpoints: `POST /api/v1/admin/reference/{level}/{unit_id}/verification`, `POST /api/v1/admin/staff-roles/{grant_id}/decision`, `POST /api/v1/admin/subscriptions/{subscription_id}/decision`, `POST /api/v1/admin/valuation-proposals/{proposal_id}/decision`
 
 ### `ALREADY_LINKED`
@@ -256,7 +257,7 @@ Recorded for follow-up, not fixed here.
 
 ### `MAKER_CHECKER`
 
-- Raised at: `apps/api/src/proptech_api/posts/router.py:301`, `apps/api/src/proptech_api/reference/admin.py:323`, `apps/api/src/proptech_api/staff/router.py:172`, `apps/api/src/proptech_api/subscriptions/router.py:182`, `apps/api/src/proptech_api/valuation/market.py:277`, `apps/api/src/proptech_api/valuation/review.py:258`
+- Raised at: `apps/api/src/proptech_api/posts/router.py:301`, `apps/api/src/proptech_api/reference/admin.py:323`, `apps/api/src/proptech_api/staff/router.py:172`, `apps/api/src/proptech_api/subscriptions/router.py:210`, `apps/api/src/proptech_api/valuation/market.py:277`, `apps/api/src/proptech_api/valuation/review.py:258`
 - Endpoints: `POST /api/v1/admin/posts/{post_id}/decision`, `POST /api/v1/admin/price-observations/{observation_id}/decision`, `POST /api/v1/admin/reference/{level}/{unit_id}/verification`, `POST /api/v1/admin/staff-roles/{grant_id}/decision`, `POST /api/v1/admin/subscriptions/{subscription_id}/decision`, `POST /api/v1/admin/valuation-proposals/{proposal_id}/decision`
 
 ### `MALWARE_DETECTED`
@@ -316,7 +317,7 @@ Recorded for follow-up, not fixed here.
 
 ### `PLAN_CLOSED`
 
-- Raised at: `apps/api/src/proptech_api/subscriptions/router.py:113`
+- Raised at: `apps/api/src/proptech_api/subscriptions/router.py:123`
 - Endpoints: `POST /api/v1/my/subscriptions`
 
 ### `PLOT_NOT_AVAILABLE`
@@ -391,7 +392,7 @@ Recorded for follow-up, not fixed here.
 
 ### `SUBSCRIPTION_NOT_FOUND`
 
-- Raised at: `apps/api/src/proptech_api/subscriptions/router.py:135`, `apps/api/src/proptech_api/subscriptions/router.py:159`, `apps/api/src/proptech_api/subscriptions/router.py:180`
+- Raised at: `apps/api/src/proptech_api/subscriptions/router.py:163`, `apps/api/src/proptech_api/subscriptions/router.py:187`, `apps/api/src/proptech_api/subscriptions/router.py:208`
 - Endpoints: `DELETE /api/v1/my/subscriptions/{subscription_id}`, `POST /api/v1/admin/plans/{plan_id}/close`, `POST /api/v1/admin/subscriptions/{subscription_id}/decision`
 
 ### `TITLE_ALREADY_REGISTERED`
@@ -411,8 +412,13 @@ Recorded for follow-up, not fixed here.
 
 ### `TOO_MANY`
 
-- Raised at: `apps/api/src/proptech_api/analytics/router.py:60`, `apps/api/src/proptech_api/contact/router.py:94`, `apps/api/src/proptech_api/contact/router.py:104`, `apps/api/src/proptech_api/posts/plots.py:300`, `apps/api/src/proptech_api/posts/router.py:212`, `apps/api/src/proptech_api/subscriptions/router.py:118`, `apps/api/src/proptech_api/valuation/price_map.py:178`, `apps/api/src/proptech_api/valuation/share.py:200`
+- Raised at: `apps/api/src/proptech_api/analytics/router.py:60`, `apps/api/src/proptech_api/contact/router.py:94`, `apps/api/src/proptech_api/contact/router.py:104`, `apps/api/src/proptech_api/posts/plots.py:300`, `apps/api/src/proptech_api/posts/router.py:212`, `apps/api/src/proptech_api/subscriptions/router.py:130`, `apps/api/src/proptech_api/valuation/price_map.py:178`, `apps/api/src/proptech_api/valuation/share.py:200`
 - Endpoints: `POST /api/v1/contact`, `POST /api/v1/funnel/{step}`, `POST /api/v1/my/plot-requests`, `POST /api/v1/my/posts`, `POST /api/v1/my/price-contributions`, `POST /api/v1/my/subscriptions`, `POST /api/v1/shared-valuation`, `PUT /api/v1/my/posts/{post_id}`
+
+### `TRIAL_USED`
+
+- Raised at: `apps/api/src/proptech_api/subscriptions/router.py:151`
+- Endpoints: `POST /api/v1/my/subscriptions`
 
 ### `TYPE_NOT_ALLOWED`
 

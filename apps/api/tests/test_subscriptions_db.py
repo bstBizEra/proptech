@@ -107,6 +107,29 @@ def test_decline_stop_and_take_back(client, author, other, admin, draft) -> None
     assert ("SUBSCRIPTION_DECIDED", "REJECTED", None) in notices(author)
 
 
+def test_free_trial_once_then_paid(author, other, admin, draft, conn) -> None:
+    other.onboard()
+    assert author.post(MINE, json={"plan_id": plan(admin, "PRICES")["id"], "trial": True}).json()["detail"]["code"] == "TRIAL_USED"  # none offered
+    p = plan(admin, trial_days=14)
+    trial = author.post(MINE, json={"plan_id": p["id"], "trial": True})
+    assert trial.status_code == 201, trial.text
+    trial = trial.json()
+    assert (trial["trial"], trial["running"]) == (True, True)
+    assert conn.execute(text("SELECT ends_at - starts_at FROM subscriptions.subscription WHERE id = :i"), {"i": trial["id"]}).scalar().days == 14
+    assert post(author, draft).status_code == 201 and post(other, draft).status_code == 402    # nobody had to decide it
+    assert author.post(MINE, json={"plan_id": p["id"], "trial": True}).status_code == 409
+    sub = author.post(MINE, json={"plan_id": p["id"]}).json()                                 # paying early loses no free days
+    assert decide(admin, sub).json()["starts_at"] == trial["ends_at"]
+
+    conn.execute(text("UPDATE subscriptions.subscription SET starts_at = starts_at - INTERVAL '2 months', ends_at = ends_at - INTERVAL '2 months'"))
+    assert post(author, draft).status_code == 402                                              # the trial ends by itself
+    again = plan(admin, "POSTS", "PRICES", trial_days=7)
+    assert author.post(MINE, json={"plan_id": again["id"], "trial": True}).status_code == 409  # a new plan is not a new trial
+    assert other.post(MINE, json={"plan_id": again["id"], "trial": True}).status_code == 201
+    bad = {**{k: p[k] for k in ("name_lo", "name_en", "services", "price", "currency", "months", "how_to_pay")}, "trial_days": 30}
+    assert admin.post("/api/v1/admin/plans", json=bad).status_code == 422
+
+
 def test_who_may_sell_and_decide(author, admin) -> None:
     p = plan(admin)
     sub = author.post(MINE, json={"plan_id": p["id"]}).json()

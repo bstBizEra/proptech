@@ -14,7 +14,7 @@ import { primaryAction, secondaryAction } from "@/components/WorkspaceShell";
 
 const TABS = ["REQUESTED", "ACTIVE", "DECLINED", "STOPPED"] as const;
 const CARD = "flex flex-col items-start gap-2 rounded-lg border border-[var(--pt-line)] bg-[var(--pt-surface)] p-4";
-const EMPTY = { name_lo: "", name_en: "", services: [] as string[], price: "", currency: "LAK", months: "1", how_to_pay: "" };
+const EMPTY = { name_lo: "", name_en: "", services: [] as string[], price: "", currency: "LAK", months: "1", trial_days: "14", how_to_pay: "" };
 
 /** Plans and paid requests (WP-0163): the administrator finds the payment by its code, then starts the subscription. */
 export default function AdminSubscriptionsPage() {
@@ -111,7 +111,7 @@ function PlanForm({ lang, onAdd }: { lang: Lang; onAdd: (body: unknown) => Promi
   );
   const submit = async () => {
     setBusy(true);
-    if (await onAdd({ ...f, months: Number(f.months) })) setF(EMPTY);
+    if (await onAdd({ ...f, months: Number(f.months), trial_days: Number(f.trial_days) })) setF(EMPTY);
     setBusy(false);
   };
   return (
@@ -131,7 +131,7 @@ function PlanForm({ lang, onAdd }: { lang: Lang; onAdd: (body: unknown) => Promi
           </label>
         ))}
       </fieldset>
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="grid gap-3 sm:grid-cols-2">
         {input("price", "planPrice", { type: "number", min: "0.01", step: "0.01" })}
         <Field id="plan-currency" label={m("planCurrency")}>
           <select id="plan-currency" className={inputClass} value={f.currency} onChange={(e) => setF({ ...f, currency: e.target.value })}>
@@ -139,6 +139,11 @@ function PlanForm({ lang, onAdd }: { lang: Lang; onAdd: (body: unknown) => Promi
           </select>
         </Field>
         {input("months", "planLength", { type: "number", min: 1, max: 36, step: 1 })}
+        <Field id="plan-trial" label={m("planTrialDays")}>
+          <select id="plan-trial" className={inputClass} value={f.trial_days} onChange={(e) => setF({ ...f, trial_days: e.target.value })}>
+            {(["0", "7", "14"] as const).map((d) => <option key={d} value={d}>{m(`planTrial_${d}`)}</option>)}
+          </select>
+        </Field>
       </div>
       <Field id="plan-how" label={`${m("planHowToPay")} *`} hint={m("planHowToPayHint")}>
         <textarea id="plan-how" className={inputClass} rows={3} required minLength={10} maxLength={1000} value={f.how_to_pay} onChange={(e) => setF({ ...f, how_to_pay: e.target.value })} />

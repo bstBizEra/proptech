@@ -4966,6 +4966,10 @@
             },
             "title": "Services",
             "type": "array"
+          },
+          "trial_days": {
+            "title": "Trial Days",
+            "type": "integer"
           }
         },
         "required": [
@@ -4976,6 +4980,7 @@
           "price",
           "currency",
           "months",
+          "trial_days",
           "how_to_pay",
           "closed_at"
         ],
@@ -5045,6 +5050,17 @@
             "title": "Services",
             "type": "array",
             "uniqueItems": true
+          },
+          "trial_days": {
+            "default": 0,
+            "description": "Free days for a person new to these services; 0 is no trial",
+            "enum": [
+              0,
+              7,
+              14
+            ],
+            "title": "Trial Days",
+            "type": "integer"
           }
         },
         "required": [
@@ -8708,6 +8724,10 @@
             ],
             "title": "Status",
             "type": "string"
+          },
+          "trial": {
+            "title": "Trial",
+            "type": "boolean"
           }
         },
         "required": [
@@ -8715,6 +8735,7 @@
           "plan",
           "code",
           "status",
+          "trial",
           "running",
           "note",
           "starts_at",
@@ -8764,6 +8785,12 @@
             "format": "uuid",
             "title": "Plan Id",
             "type": "string"
+          },
+          "trial": {
+            "default": false,
+            "description": "Start the plan's free trial now instead of asking to pay",
+            "title": "Trial",
+            "type": "boolean"
           }
         },
         "required": [
@@ -18861,6 +18888,9 @@
           },
           "404": {
             "description": "Not found, or not the caller's (same answer)"
+          },
+          "409": {
+            "description": "TRIAL_USED: no trial on this plan, or the person already had one of its services"
           },
           "422": {
             "content": {

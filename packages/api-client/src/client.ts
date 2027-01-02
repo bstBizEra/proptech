@@ -144,7 +144,7 @@ export type ErrorKey =
   | "errAccountSuspended" | "errCompanyRepNotVerified" | "errRelatedToAsset" | "errValuationSuperseded"
   | "errConsentOutdated" | "errNotArchived" | "errTypeNotAllowed" | "errEmptyFile" | "errCriteriaIncomplete"
   | "errVideoLink" | "errVideoLinkDown" | "errPlotNumberTaken" | "errPlotRequestsOpen" | "errPlotGone"
-  | "errSubscriptionNeeded" | "errPlanClosed" | "errSubmitInProgress" | "errSubmitChanged" | "errNotShareable" | "errShareLimit";
+  | "errSubscriptionNeeded" | "errPlanClosed" | "errTrialUsed" | "errSubmitInProgress" | "errSubmitChanged" | "errNotShareable" | "errShareLimit";
 
 /** Map an API refusal (status + parsed body) to the message the user should see. */
 export function errorKey(status: number | undefined, data: unknown): ErrorKey {
@@ -163,6 +163,7 @@ export function errorKey(status: number | undefined, data: unknown): ErrorKey {
   if (code === "PLOT_NOT_AVAILABLE" || code === "PLOT_NOT_FOUND") return "errPlotGone";
   if (code === "SUBSCRIPTION_NEEDED") return "errSubscriptionNeeded";  // WP-0163
   if (code === "PLAN_CLOSED") return "errPlanClosed";
+  if (code === "TRIAL_USED") return "errTrialUsed";
   if (code === "OCR_UNAVAILABLE") return "errOcrDown";
   if (code === "MAPS_LINK_UNREADABLE") return "errMapsLink";
   if (status === 503) return "errStorage";

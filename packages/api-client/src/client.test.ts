@@ -282,6 +282,7 @@ describe("errorKey", () => {
     [429, { detail: "too many" }, "errTooMany"],
     [402, { detail: { code: "SUBSCRIPTION_NEEDED", service: "POSTS" } }, "errSubscriptionNeeded"],
     [404, { detail: { code: "PLAN_CLOSED" } }, "errPlanClosed"],
+    [409, { detail: { code: "TRIAL_USED" } }, "errTrialUsed"],
     [409, { detail: { code: "DUPLICATE_REGISTRATION" } }, "errDuplicate"],
     [409, { detail: "create your personal profile first" }, "errNeedProfile"],
     [409, { detail: "you already represent this organization" }, "errAlreadyMember"],
