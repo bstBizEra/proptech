@@ -1116,6 +1116,78 @@ routes:
   sdd_action: none
   gate: caller + _require_admin, never on one's own post
 - method: GET
+  path: /api/v1/plans
+  anonymous: deny
+  customer: allow
+  owner: allow
+  valuation_officer: allow
+  platform_admin: allow
+  sdd_action: none
+  gate: caller; open plans, the same for everyone
+- method: GET
+  path: /api/v1/my/subscriptions
+  anonymous: deny
+  customer: scoped
+  owner: scoped
+  valuation_officer: scoped
+  platform_admin: scoped
+  sdd_action: none
+  gate: caller; only the caller's own
+- method: POST
+  path: /api/v1/my/subscriptions
+  anonymous: deny
+  customer: allow
+  owner: allow
+  valuation_officer: allow
+  platform_admin: allow
+  sdd_action: none
+  gate: caller + ACTIVE account + consents, daily budget; an open plan (WP-0163)
+- method: DELETE
+  path: /api/v1/my/subscriptions/{subscription_id}
+  anonymous: deny
+  customer: deny
+  owner: allow
+  valuation_officer: deny
+  platform_admin: deny
+  sdd_action: none
+  gate: caller made the request (404 otherwise); only before it starts
+- method: POST
+  path: /api/v1/admin/plans
+  anonymous: deny
+  customer: deny
+  owner: deny
+  valuation_officer: deny
+  platform_admin: allow
+  sdd_action: none
+  gate: caller + _require_admin
+- method: POST
+  path: /api/v1/admin/plans/{plan_id}/close
+  anonymous: deny
+  customer: deny
+  owner: deny
+  valuation_officer: deny
+  platform_admin: allow
+  sdd_action: none
+  gate: caller + _require_admin
+- method: GET
+  path: /api/v1/admin/subscriptions
+  anonymous: deny
+  customer: deny
+  owner: deny
+  valuation_officer: deny
+  platform_admin: allow
+  sdd_action: none
+  gate: caller + _require_admin; shows the payment code, never who asked
+- method: POST
+  path: /api/v1/admin/subscriptions/{subscription_id}/decision
+  anonymous: deny
+  customer: deny
+  owner: deny
+  valuation_officer: deny
+  platform_admin: allow
+  sdd_action: none
+  gate: caller + _require_admin, never on one's own subscription
+- method: GET
   path: /health
   anonymous: allow
   customer: allow

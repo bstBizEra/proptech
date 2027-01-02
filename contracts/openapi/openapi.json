@@ -3963,7 +3963,9 @@
               "POST_RECEIVED",
               "POST_DECIDED",
               "PLOT_REQUESTED",
-              "PLOT_REQUEST_DECIDED"
+              "PLOT_REQUEST_DECIDED",
+              "SUBSCRIPTION_REQUESTED",
+              "SUBSCRIPTION_DECIDED"
             ],
             "title": "Kind",
             "type": "string"
@@ -4907,6 +4909,154 @@
           "name_en"
         ],
         "title": "Place",
+        "type": "object"
+      },
+      "Plan": {
+        "properties": {
+          "closed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closed At"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "how_to_pay": {
+            "title": "How To Pay",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "months": {
+            "title": "Months",
+            "type": "integer"
+          },
+          "name_en": {
+            "title": "Name En",
+            "type": "string"
+          },
+          "name_lo": {
+            "title": "Name Lo",
+            "type": "string"
+          },
+          "price": {
+            "title": "Price",
+            "type": "string"
+          },
+          "services": {
+            "items": {
+              "enum": [
+                "VALUATION",
+                "POSTS",
+                "LAND_PROJECTS",
+                "PRICES"
+              ],
+              "type": "string"
+            },
+            "title": "Services",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "name_lo",
+          "name_en",
+          "services",
+          "price",
+          "currency",
+          "months",
+          "how_to_pay",
+          "closed_at"
+        ],
+        "title": "Plan",
+        "type": "object"
+      },
+      "PlanIn": {
+        "additionalProperties": false,
+        "properties": {
+          "currency": {
+            "enum": [
+              "LAK",
+              "USD",
+              "THB"
+            ],
+            "title": "Currency",
+            "type": "string"
+          },
+          "how_to_pay": {
+            "description": "Shown to people who ask for the plan",
+            "maxLength": 1000,
+            "minLength": 10,
+            "title": "How To Pay",
+            "type": "string"
+          },
+          "months": {
+            "maximum": 36.0,
+            "minimum": 1.0,
+            "title": "Months",
+            "type": "integer"
+          },
+          "name_en": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Name En",
+            "type": "string"
+          },
+          "name_lo": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Name Lo",
+            "type": "string"
+          },
+          "price": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Price"
+          },
+          "services": {
+            "items": {
+              "enum": [
+                "VALUATION",
+                "POSTS",
+                "LAND_PROJECTS",
+                "PRICES"
+              ],
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Services",
+            "type": "array",
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "name_lo",
+          "name_en",
+          "services",
+          "price",
+          "currency",
+          "months",
+          "how_to_pay"
+        ],
+        "title": "PlanIn",
         "type": "object"
       },
       "Pledge": {
@@ -8489,6 +8639,139 @@
         "title": "Subdistrict",
         "type": "object"
       },
+      "Subscription": {
+        "properties": {
+          "code": {
+            "description": "Written on the payment, so an administrator can find it",
+            "title": "Code",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "ends_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ends At"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "plan": {
+            "$ref": "#/components/schemas/Plan"
+          },
+          "running": {
+            "title": "Running",
+            "type": "boolean"
+          },
+          "starts_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Starts At"
+          },
+          "status": {
+            "enum": [
+              "REQUESTED",
+              "ACTIVE",
+              "DECLINED",
+              "CANCELLED",
+              "STOPPED"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "plan",
+          "code",
+          "status",
+          "running",
+          "note",
+          "starts_at",
+          "ends_at",
+          "created_at"
+        ],
+        "title": "Subscription",
+        "type": "object"
+      },
+      "SubscriptionDecision": {
+        "additionalProperties": false,
+        "properties": {
+          "decision": {
+            "enum": [
+              "START",
+              "DECLINE",
+              "STOP"
+            ],
+            "title": "Decision",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "minLength": 5,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Shown to the person; required to decline or stop",
+            "title": "Note"
+          }
+        },
+        "required": [
+          "decision"
+        ],
+        "title": "SubscriptionDecision",
+        "type": "object"
+      },
+      "SubscriptionIn": {
+        "additionalProperties": false,
+        "properties": {
+          "plan_id": {
+            "format": "uuid",
+            "title": "Plan Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "plan_id"
+        ],
+        "title": "SubscriptionIn",
+        "type": "object"
+      },
       "SuggestedPost": {
         "properties": {
           "area_sqm": {
@@ -11450,6 +11733,175 @@
         ]
       }
     },
+    "/api/v1/admin/plans": {
+      "post": {
+        "description": "Offer a plan. From now on its services need a subscription.",
+        "operationId": "add_plan_api_v1_admin_plans_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-correlation-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Correlation-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Plan"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured"
+          }
+        },
+        "summary": "Add Plan",
+        "tags": [
+          "subscriptions",
+          "admin-subscriptions"
+        ]
+      }
+    },
+    "/api/v1/admin/plans/{plan_id}/close": {
+      "post": {
+        "description": "Stop offering a plan. Running subscriptions go on to their end; waiting requests can still be started.",
+        "operationId": "close_plan_api_v1_admin_plans__plan_id__close_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plan_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plan Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-correlation-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Correlation-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Plan"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
+          "404": {
+            "description": "Not found, or not the caller's (same answer)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured"
+          }
+        },
+        "summary": "Close Plan",
+        "tags": [
+          "subscriptions",
+          "admin-subscriptions"
+        ]
+      }
+    },
     "/api/v1/admin/posts": {
       "get": {
         "description": "Waiting posts oldest first; decided ones newest first.",
@@ -13069,6 +13521,196 @@
         "summary": "Revoke",
         "tags": [
           "admin-staff"
+        ]
+      }
+    },
+    "/api/v1/admin/subscriptions": {
+      "get": {
+        "description": "Waiting requests oldest first; the others newest first.",
+        "operationId": "admin_subscriptions_api_v1_admin_subscriptions_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "default": "REQUESTED",
+              "enum": [
+                "REQUESTED",
+                "ACTIVE",
+                "DECLINED",
+                "CANCELLED",
+                "STOPPED"
+              ],
+              "title": "Status",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-correlation-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Correlation-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Subscription"
+                  },
+                  "title": "Response Admin Subscriptions Api V1 Admin Subscriptions Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured"
+          }
+        },
+        "summary": "Admin Subscriptions",
+        "tags": [
+          "subscriptions",
+          "admin-subscriptions"
+        ]
+      }
+    },
+    "/api/v1/admin/subscriptions/{subscription_id}/decision": {
+      "post": {
+        "description": "START a paid request (after any running period of the same plan), DECLINE a waiting one, or STOP a started one.",
+        "operationId": "decide_api_v1_admin_subscriptions__subscription_id__decision_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "subscription_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Subscription Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-correlation-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Correlation-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubscriptionDecision"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Subscription"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
+          "404": {
+            "description": "Not found, or not the caller's (same answer)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured"
+          }
+        },
+        "summary": "Decide",
+        "tags": [
+          "subscriptions",
+          "admin-subscriptions"
         ]
       }
     },
@@ -15960,6 +16602,9 @@
           "401": {
             "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
           },
+          "402": {
+            "description": "SUBSCRIPTION_NEEDED: an open plan sells this service and the caller has no running subscription to it"
+          },
           "409": {
             "description": "IDEMPOTENCY_KEY_IN_USE: the same key is being used by a concurrent request"
           },
@@ -16725,6 +17370,9 @@
           },
           "401": {
             "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
+          "402": {
+            "description": "SUBSCRIPTION_NEEDED: an open plan sells this service and the caller has no running subscription to it"
           },
           "422": {
             "content": {
@@ -17529,6 +18177,9 @@
           "401": {
             "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
           },
+          "402": {
+            "description": "SUBSCRIPTION_NEEDED: an open plan sells this service and the caller has no running subscription to it"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -17698,6 +18349,9 @@
           },
           "401": {
             "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
+          "402": {
+            "description": "SUBSCRIPTION_NEEDED: an open plan sells this service and the caller has no running subscription to it"
           },
           "404": {
             "description": "Post not found, or not visible to the caller (same answer)"
@@ -17887,6 +18541,9 @@
           "401": {
             "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
           },
+          "402": {
+            "description": "SUBSCRIPTION_NEEDED: an open plan sells this service and the caller has no running subscription to it"
+          },
           "404": {
             "description": "Not found, or not the caller's (same answer)"
           },
@@ -18065,6 +18722,244 @@
         "summary": "Contribute Price",
         "tags": [
           "price-map"
+        ]
+      }
+    },
+    "/api/v1/my/subscriptions": {
+      "get": {
+        "operationId": "my_subscriptions_api_v1_my_subscriptions_get",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-correlation-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Correlation-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Subscription"
+                  },
+                  "title": "Response My Subscriptions Api V1 My Subscriptions Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured"
+          }
+        },
+        "summary": "My Subscriptions",
+        "tags": [
+          "subscriptions"
+        ]
+      },
+      "post": {
+        "operationId": "ask_for_plan_api_v1_my_subscriptions_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-correlation-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Correlation-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubscriptionIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Subscription"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
+          "404": {
+            "description": "Not found, or not the caller's (same answer)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "429": {
+            "description": "TOO_MANY: too many requests in one day"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured"
+          }
+        },
+        "summary": "Ask For Plan",
+        "tags": [
+          "subscriptions"
+        ]
+      }
+    },
+    "/api/v1/my/subscriptions/{subscription_id}": {
+      "delete": {
+        "description": "Take back a request that has not started. A running subscription simply ends on its date.",
+        "operationId": "take_back_api_v1_my_subscriptions__subscription_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "subscription_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Subscription Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-correlation-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Correlation-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
+          "404": {
+            "description": "Not found, or not the caller's (same answer)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured"
+          }
+        },
+        "summary": "Take Back",
+        "tags": [
+          "subscriptions"
         ]
       }
     },
@@ -19113,6 +20008,82 @@
         "summary": "List Representatives",
         "tags": [
           "company"
+        ]
+      }
+    },
+    "/api/v1/plans": {
+      "get": {
+        "description": "Plans a person can ask for; none means every service is open without a subscription.",
+        "operationId": "list_plans_api_v1_plans_get",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-correlation-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Correlation-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Plan"
+                  },
+                  "title": "Response List Plans Api V1 Plans Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured"
+          }
+        },
+        "summary": "List Plans",
+        "tags": [
+          "subscriptions"
         ]
       }
     },

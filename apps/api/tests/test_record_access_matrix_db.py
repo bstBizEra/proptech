@@ -80,6 +80,7 @@ CASES = {
     ("DELETE", "/api/v1/my/plots/{plot_id}"): {},
     ("POST", "/api/v1/my/plot-requests/{request_id}/decision"): {"json": {"decision": "ACCEPT"}, "ids": {"request_id": "plot_request_id"}},
     ("DELETE", "/api/v1/my/plot-requests/{request_id}"): {"ids": {"request_id": "plot_request_id"}},
+    ("DELETE", "/api/v1/my/subscriptions/{subscription_id}"): {},
 }
 # Routes answered by membership of an asset or organization; a former member must lose them.
 MEMBERSHIP_PREFIXES = ("/api/v1/assets/", "/api/v1/organizations/", "/api/v1/valuations/")
@@ -115,7 +116,12 @@ def records(land, noy, conn, store, scanner):
     plot_request = conn.execute(text("""
         INSERT INTO posts.plot_request (plot_id, customer_account, contact_name, contact_phone)
         SELECT l.id, o.author_account, 'Noy', '020 5555 1234' FROM posts.plot l JOIN posts.post o ON o.id = l.post_id RETURNING id""")).scalar()
+    subscription = conn.execute(text("""
+        WITH p AS (INSERT INTO subscriptions.plan (name_lo, name_en, services, price, currency, months, how_to_pay, created_by, closed_at)
+                   SELECT 'P', 'P', '{POSTS}', 1, 'LAK', 1, 'Pay at the office', author_account, now() FROM posts.post RETURNING id, created_by)
+        INSERT INTO subscriptions.subscription (plan_id, account_id, code) SELECT id, created_by, 'TESTCODE' FROM p RETURNING id""")).scalar()
     return {
+        "subscription_id": str(subscription),
         "post_id": post.json()["id"], "plot_id": plots.json()[0]["id"], "plot_request_id": str(plot_request),
         "asset_id": land["id"], "building_asset_id": building_asset["id"], "building_id": building.json()["id"],
         "pledge_id": pledge.json()["id"],

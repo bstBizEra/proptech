@@ -24,6 +24,7 @@ from proptech_api.notifications.outbox import notify
 from proptech_api.posts.router import NOT_FOUND, PUBLIC_POSTS, check_phone
 from proptech_api.reference.db import get_connection
 from proptech_api.shared_kernel.schemas import Strict
+from proptech_api.subscriptions.access import NEEDED, require_service
 
 router = APIRouter(prefix="/api/v1", tags=["plots"])
 
@@ -197,13 +198,14 @@ def my_plots(post_id: uuid.UUID, c: Caller = Depends(caller), conn: Connection =
     return _owner_plots(conn, post_id)
 
 
-@router.post("/my/posts/{post_id}/plots", response_model=list[OwnerPlot], status_code=201, responses=_404)
+@router.post("/my/posts/{post_id}/plots", response_model=list[OwnerPlot], status_code=201, responses={**_404, **NEEDED})
 def add_plots(post_id: uuid.UUID, body: PlotsIn, c: Caller = Depends(caller), conn: Connection = Depends(get_connection)) -> list[OwnerPlot]:
     """Add plots to the caller's own post for sale; all of them or none."""
     _require_active(c)
     with transaction(conn):
         if _own_post(conn, post_id, c.account.id, lock=True).purpose != "SALE":
             raise HTTPException(status_code=422, detail="only a post for sale has plots")
+        require_service(conn, c.account.id, "LAND_PROJECTS")
         _number_taken(conn, post_id, [p.number for p in body.plots])
         have = conn.execute(text("SELECT count(*) FROM posts.plot WHERE post_id = :i"), {"i": post_id}).scalar()
         if have + len(body.plots) > PLOTS_PER_POST:

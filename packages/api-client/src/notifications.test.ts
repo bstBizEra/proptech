@@ -25,6 +25,8 @@ describe("notifications", () => {
     expect(notificationHref(n("POST_DECIDED", "REJECTED"))).toBe("/my-posts");
     expect(notificationHref(n("PLOT_REQUESTED", "RECEIVED"))).toBe("/my-posts");                    // WP-0161: the owner
     expect(notificationHref(n("PLOT_REQUEST_DECIDED", "VERIFIED"))).toBe("/my-plots");             // the customer
+    expect(notificationHref(n("SUBSCRIPTION_REQUESTED", "RECEIVED"))).toBe("/admin/subscriptions"); // WP-0163
+    expect(notificationHref(n("SUBSCRIPTION_DECIDED", "VERIFIED"))).toBe("/subscriptions");
   });
 
   it("maps kind × outcome to a catalog key, unknown pairs to a generic one", () => {
@@ -41,7 +43,7 @@ describe("notifications", () => {
   it("tells which links lead into the website-only admin area", () => {
     expect(isAdminArea("/admin/platform#q-contact") && isAdminArea("/admin/platform#q-staff")).toBe(true);
     expect(isAdminArea("/valuer")).toBe(true);                                                  // the mobile app has no desk
-    expect(isAdminArea("/my-plots")).toBe(true);
+    expect(isAdminArea("/my-plots") && isAdminArea("/subscriptions")).toBe(true);
     expect(isAdminArea("/my-posts")).toBe(true);                                                // posts are website-only
     expect(isAdminArea("/account") || isAdminArea("/assets/a1")).toBe(false);
   });

@@ -67,6 +67,8 @@ export type PostDetail = components["schemas"]["PostDetail"];
 export type MyPost = components["schemas"]["MyPost"];
 export type Plot = components["schemas"]["Plot"];                       // WP-0161
 export type OwnerPlot = components["schemas"]["OwnerPlot"];
+export type Plan = components["schemas"]["Plan"];
+export type Subscription = components["schemas"]["Subscription"];
 export type MyPlotRequest = components["schemas"]["MyPlotRequest"];
 export type Funnel = components["schemas"]["Funnel"];
 export type ReferenceUnitState = components["schemas"]["ReferenceUnitState"];
@@ -142,7 +144,7 @@ export type ErrorKey =
   | "errAccountSuspended" | "errCompanyRepNotVerified" | "errRelatedToAsset" | "errValuationSuperseded"
   | "errConsentOutdated" | "errNotArchived" | "errTypeNotAllowed" | "errEmptyFile" | "errCriteriaIncomplete"
   | "errVideoLink" | "errVideoLinkDown" | "errPlotNumberTaken" | "errPlotRequestsOpen" | "errPlotGone"
-  | "errSubmitInProgress" | "errSubmitChanged" | "errNotShareable" | "errShareLimit";
+  | "errSubscriptionNeeded" | "errPlanClosed" | "errSubmitInProgress" | "errSubmitChanged" | "errNotShareable" | "errShareLimit";
 
 /** Map an API refusal (status + parsed body) to the message the user should see. */
 export function errorKey(status: number | undefined, data: unknown): ErrorKey {
@@ -159,6 +161,8 @@ export function errorKey(status: number | undefined, data: unknown): ErrorKey {
   if (code === "PLOT_NUMBER_TAKEN") return "errPlotNumberTaken";      // WP-0161
   if (code === "PLOT_REQUESTS_OPEN") return "errPlotRequestsOpen";
   if (code === "PLOT_NOT_AVAILABLE" || code === "PLOT_NOT_FOUND") return "errPlotGone";
+  if (code === "SUBSCRIPTION_NEEDED") return "errSubscriptionNeeded";  // WP-0163
+  if (code === "PLAN_CLOSED") return "errPlanClosed";
   if (code === "OCR_UNAVAILABLE") return "errOcrDown";
   if (code === "MAPS_LINK_UNREADABLE") return "errMapsLink";
   if (status === 503) return "errStorage";

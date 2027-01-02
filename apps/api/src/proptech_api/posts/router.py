@@ -26,6 +26,7 @@ from proptech_api.posts import video
 from proptech_api.reference.db import get_connection
 from proptech_api.reference.maps_link import MapsLinkUnavailable
 from proptech_api.shared_kernel.schemas import Strict
+from proptech_api.subscriptions.access import NEEDED, require_service
 
 router = APIRouter(prefix="/api/v1", tags=["posts"])
 
@@ -198,6 +199,7 @@ def _submit(conn: Connection, c: Caller, v: dict) -> None:
     if c.account.status != "ACTIVE":
         raise HTTPException(status_code=403, detail={"code": "ACCOUNT_NOT_ACTIVE", "detail": "verify your contact details first"})
     _require_consents(conn, c)
+    require_service(conn, c.account.id, "POSTS")
     if not conn.execute(text("""SELECT 1 FROM reference.admin_district
                                 WHERE id = :d AND province_id = :p AND valid_to IS NULL"""),
                         {"d": v["district_id"], "p": v["province_id"]}).first():
@@ -230,7 +232,7 @@ def my_posts(c: Caller = Depends(caller), conn: Connection = Depends(get_connect
 
 
 @router.post("/my/posts", response_model=MyPost, status_code=201,
-             responses={429: {"description": "TOO_MANY: too many posts in one day"}})
+             responses={**NEEDED, 429: {"description": "TOO_MANY: too many posts in one day"}})
 def create_post(body: PostIn, c: Caller = Depends(caller), conn: Connection = Depends(get_connection)) -> MyPost:
     v = _values(body)
     with transaction(conn):
@@ -244,7 +246,7 @@ def create_post(body: PostIn, c: Caller = Depends(caller), conn: Connection = De
 
 
 @router.put("/my/posts/{post_id}", response_model=MyPost,
-            responses={**NOT_FOUND, 429: {"description": "TOO_MANY: too many posts in one day"}})
+            responses={**NOT_FOUND, **NEEDED, 429: {"description": "TOO_MANY: too many posts in one day"}})
 def edit_post(post_id: uuid.UUID, body: PostIn, c: Caller = Depends(caller),
               conn: Connection = Depends(get_connection)) -> MyPost:
     """Replace the post. It goes offline and waits for approval again; this also renews an expired post."""

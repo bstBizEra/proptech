@@ -25,6 +25,7 @@ from proptech_api.posts.router import POST_SELECT, PUBLIC_POSTS, PostCard, PostP
 from proptech_api.reference.db import get_connection
 from proptech_api.shared_kernel.schemas import Strict
 from proptech_api.valuation.market import Currency, user_contributor, zone_market
+from proptech_api.subscriptions.access import NEEDED, require_service
 from proptech_api.valuation.router import DISCLAIMER
 from proptech_api.valuation_engine import market_evidence as mkt
 
@@ -87,8 +88,9 @@ def _two_digits(price: Decimal) -> Decimal:
     return Decimal(f"{Decimal(f'{price:.1e}'):f}")   # the outer format turns 1.2E+6 into 1200000
 
 
-@router.get("/market/price-map", response_model=PriceMap)
+@router.get("/market/price-map", response_model=PriceMap, responses=NEEDED)
 def price_map(currency: Currency = "LAK", c: Caller = Depends(caller), conn: Connection = Depends(get_connection)) -> PriceMap:
+    require_service(conn, c.account.id, "PRICES")
     today = date.today()
     mine = set(conn.execute(text("SELECT district_id FROM asset.asset WHERE id = ANY(:a) AND status <> 'ARCHIVED'"),
                             {"a": related_asset_ids(conn, c.account.id)}).scalars())

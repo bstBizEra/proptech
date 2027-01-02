@@ -59,6 +59,7 @@ SDD_GROUPS = {
     "public": "none (Alembic bookkeeping)",
     "reference": "`ref.admin_units`, `property.pois`",
     "registry": "`registry.identity_links`, `property.interests`, `docs.extracted_fields`",
+    "subscriptions": "none (service plans and who subscribed, WP-0163)",
     "valuation": "`property.price_observations` (phase 2 to 5 valuation model)",
     "workflow": "none (Idempotency-Key records, WP-0090, BPP-BE-001 BE-D06; background jobs, WP-0098, BE-13 and BE-D11)",
 }

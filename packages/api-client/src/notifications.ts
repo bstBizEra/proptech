@@ -15,6 +15,7 @@ export const NOTIFICATION_MESSAGES = [
   "VALUATION_PROPOSED_RECEIVED", "STAFF_ROLE_PROPOSED_RECEIVED",
   "POST_RECEIVED_RECEIVED", "POST_DECIDED_VERIFIED", "POST_DECIDED_REJECTED",
   "PLOT_REQUESTED_RECEIVED", "PLOT_REQUESTED_ENDED", "PLOT_REQUEST_DECIDED_VERIFIED", "PLOT_REQUEST_DECIDED_REJECTED",
+  "SUBSCRIPTION_REQUESTED_RECEIVED", "SUBSCRIPTION_DECIDED_VERIFIED", "SUBSCRIPTION_DECIDED_REJECTED",
 ] as const;
 export type NotificationMessageKey = `ntf_${(typeof NOTIFICATION_MESSAGES)[number]}` | "ntf_OTHER";
 
@@ -36,10 +37,13 @@ export const MY_POSTS = "/my-posts";
 export const ADMIN_POSTS = "/admin/posts";
 /** Plots a customer asked for in a land project (WP-0161). */
 export const MY_PLOTS = "/my-plots";
+/** Service plans (WP-0163): the person's own page, and the desk that starts a paid request. */
+export const SUBSCRIPTIONS = "/subscriptions";
+export const ADMIN_SUBSCRIPTIONS = "/admin/subscriptions";
 
 /** Links into the website-only areas (admin, valuer desks, posts): the mobile app stays on its notification list. */
 export function isAdminArea(href: string): boolean {
-  return href.startsWith("/admin") || href.startsWith("/valuer") || href.startsWith(MY_POSTS) || href.startsWith(MY_PLOTS);
+  return ["/admin", "/valuer", MY_POSTS, MY_PLOTS, SUBSCRIPTIONS].some((area) => href.startsWith(area));
 }
 
 /** Same paths on web and mobile. Without a link (a refusal), go to the list the person can still see. */
@@ -59,5 +63,7 @@ export function notificationHref(n: Pick<AppNotification, "kind" | "link_type" |
   if (n.kind === "POST_RECEIVED") return ADMIN_POSTS;             // WP-0159
   if (n.kind === "POST_DECIDED" || n.kind === "PLOT_REQUESTED") return MY_POSTS;   // WP-0161: the project's owner answers there
   if (n.kind === "PLOT_REQUEST_DECIDED") return MY_PLOTS;
+  if (n.kind === "SUBSCRIPTION_REQUESTED") return ADMIN_SUBSCRIPTIONS;   // WP-0163
+  if (n.kind === "SUBSCRIPTION_DECIDED") return SUBSCRIPTIONS;
   return "/assets";
 }
