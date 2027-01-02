@@ -3,9 +3,9 @@
 Anyone reads published posts without signing in. A signed-in person writes, edits and deletes their own. Every
 version waits for an administrator, who approves exactly the version they read (`version` in the decision); an edit
 takes the post offline until it is approved again. A post is public for 90 days and only while its author's
-account is active. The contact name and phone are what the author chose to publish; they are never copied from the
-profile, and the audit trail and notifications carry neither them nor the text. bProp does not check the property
-itself, and the pages say so. One TikTok or Facebook link may go with a post (see `video.py`).
+account is active. The contact name and phone are what the author chose to publish: the page offers the profile's in
+the form, and only what the author sends with their consent is used. The audit trail and notifications carry neither
+them nor the text. bProp does not check the property itself, and the pages say so. One TikTok or Facebook link may go with a post (see `video.py`).
 """
 
 from __future__ import annotations

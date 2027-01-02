@@ -10,6 +10,7 @@ import { Field, inputClass, Notice } from "@/components/Field";
 import { LoadFailed } from "@/components/LoadFailed";
 import { UnitSelect } from "@/components/LocationPicker";
 import { POST_TYPES, PostFacts, PURPOSES, useUnits } from "@/components/Posts";
+import { plain, usePrefillAsset, useProfileContact } from "@/components/usePrefill";
 import { SignInRequired } from "@/components/SignInRequired";
 import { useLang } from "@/components/useLang";
 import { useMe } from "@/components/useMe";
@@ -44,10 +45,23 @@ export default function MyPostsPage() {
     if (r.ok) setPosts(r.data);
   }, []);
   const signedIn = !!me;
+  // WP-0166: what bProp already knows is filled in, in view and open to change; only what is still empty is filled.
+  const contact = useProfileContact();
+  const asset = usePrefillAsset();
+  const [filled, setFilled] = useState(false);
+  useEffect(() => {
+    if (contact) setForm((f) => ({ ...f, contact_name: f.contact_name || contact.contact_name, contact_phone: f.contact_phone || contact.contact_phone }));
+  }, [contact]);
+  useEffect(() => {
+    if (!asset) return;
+    setForm((f) => ({ ...f, property_type: asset.asset_type, place: asset.village?.name_lo ?? asset.village?.name_en ?? "",
+      area_sqm: plain(asset.deed_area_sqm), price: plain(asset.asking_price), currency: asset.asking_currency ?? "LAK" }));
+    setProvince(asset.province); setDistrict(asset.district); setFilled(true);
+  }, [asset]);
   useEffect(() => { if (signedIn) void load(); }, [signedIn, load]);
 
   const say = (kind: "error" | "ok", key: MessageKey) => { setMessage({ kind, key }); top.current?.scrollIntoView({ block: "nearest" }); };
-  const reset = () => { setForm(EMPTY); setEditing(null); setProvince(null); setDistrict(null); setAgreed(false); };
+  const reset = () => { setForm({ ...EMPTY, ...contact }); setFilled(false); setEditing(null); setProvince(null); setDistrict(null); setAgreed(false); };
   const edit = (p: MyPost) => {
     setMessage(null);
     setEditing(p.id);
@@ -91,6 +105,7 @@ export default function MyPostsPage() {
       <form className={card} data-testid="post-form" onSubmit={(e) => { e.preventDefault(); void send(); }}>
         <h2 className="font-semibold">{m(editing ? "postEdit" : "postWrite")}</h2>
         {editing && <p className="text-sm text-[var(--pt-muted)]">{m("postEditNote")}</p>}
+        {asset && filled && !editing && <p className="text-sm text-[var(--pt-muted)]" data-testid="filled-from">{m("filledFrom")} {asset.nickname || asset.asset_code}</p>}
         <div className="grid gap-3 sm:grid-cols-2">
           <Field id="p-purpose" label={m("postPurpose")}>
             <select {...field("purpose")} onChange={(e) => setForm((f) => ({ ...f, purpose: e.target.value, price_per: perFor(e.target.value)[0]! }))}>

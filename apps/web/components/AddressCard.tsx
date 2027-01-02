@@ -60,7 +60,7 @@ export function AddressCard({ lang, title, address, putPath, testId, disabled, o
           <Field id={`${testId}-line`} label={m("addressLine")}>
             <input id={`${testId}-line`} className={inputClass} value={line} onChange={(e) => setLine(e.target.value)} />
           </Field>
-          <LocationPicker embedded onConfirm={save} />
+          <LocationPicker embedded saved={address} onConfirm={save} />
         </>
       )}
     </section>

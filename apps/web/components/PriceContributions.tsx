@@ -11,6 +11,7 @@ import { Field, inputClass, Notice } from "./Field";
 import { LoadFailed } from "./LoadFailed";
 import { UnitSelect } from "./LocationPicker";
 import { useUnits } from "./Posts";
+import { usePrefillAsset } from "./usePrefill";
 import { primaryAction, StatusChip } from "./WorkspaceShell";
 
 const EMPTY = { price_basis: "TRANSACTION", unit_price: "", currency: "LAK", observed_on: "", note: "" };
@@ -33,6 +34,17 @@ export function PriceContributions({ lang, provinces }: { lang: Lang; provinces:
     if (r.ok) setList(r.data);
   }, []);
   useEffect(() => { void load(); }, [load]);
+  // WP-0166: opened from a property, the place comes from it, and for bare land its asking price per m²: a house's price is not a land price.
+  const asset = usePrefillAsset();
+  const [filled, setFilled] = useState(false);
+  useEffect(() => {
+    if (!asset) return;
+    setProvince(asset.province); setDistrict(asset.district); setFilled(true);
+    const area = Number(asset.deed_area_sqm);
+    if (asset.asset_type === "LAND" && asset.asking_price && area > 0) setForm((f) => ({ ...f, price_basis: "ASKING", currency: asset.asking_currency ?? "LAK",
+      unit_price: String(Number((Number(asset.asking_price) / area).toFixed(2))) }));
+    document.getElementById("price-form")?.scrollIntoView();
+  }, [asset]);
 
   const send = async () => {
     if (!district) return;
@@ -41,7 +53,7 @@ export function PriceContributions({ lang, provinces }: { lang: Lang; provinces:
       body: { ...form, unit_price: form.unit_price.replace(/[\s,]/g, ""), note: form.note.trim(), district_id: district.id } });
     setSending(false);
     if (!r.ok) { setMessage({ kind: "error", key: r.status === 429 ? "priceTooMany" : errorKey(r.status, r.data) }); return; }
-    setForm(EMPTY); setMessage({ kind: "ok", key: "priceSent" });
+    setForm(EMPTY); setFilled(false); setMessage({ kind: "ok", key: "priceSent" });
     await load();
   };
   const field = (k: keyof typeof EMPTY) => ({ id: `pc-${k}`, className: inputClass, value: form[k],
@@ -50,9 +62,10 @@ export function PriceContributions({ lang, provinces }: { lang: Lang; provinces:
 
   return (
     <>
-      <form className={card} data-testid="price-form" onSubmit={(e) => { e.preventDefault(); void send(); }}>
+      <form id="price-form" className={card} data-testid="price-form" onSubmit={(e) => { e.preventDefault(); void send(); }}>
         <h2 className="text-lg font-semibold">{m("priceAdd")}</h2>
         <p className="text-sm text-[var(--pt-muted)]">{m("priceAddHint")}</p>
+        {asset && filled && <p className="text-sm text-[var(--pt-muted)]" data-testid="filled-from">{m("filledFrom")} {asset.nickname || asset.asset_code}</p>}
         {message && <Notice kind={message.kind} testId="price-message">{m(message.key)}</Notice>}
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           <UnitSelect id="pc-province" label={`${m("province")} *`} units={provinces} value={province} lang={lang} placeholder={m("choose")}

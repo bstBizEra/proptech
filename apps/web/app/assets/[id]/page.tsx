@@ -19,7 +19,7 @@ import { DEED_UPLOAD_FAILED_KEY, takeOnce } from "@/components/handoff";
 import { Notice } from "@/components/Field";
 import { LoadFailed } from "@/components/LoadFailed";
 import { useLang } from "@/components/useLang";
-import { StatusChip, WorkspaceShell } from "@/components/WorkspaceShell";
+import { secondaryAction, StatusChip, WorkspaceShell } from "@/components/WorkspaceShell";
 import { PledgePanel } from "@/components/property/PledgePanel";
 import { ValuationPanel } from "@/components/property/ValuationPanel";
 
@@ -93,6 +93,10 @@ export default function AssetPage() {
   return (
     <WorkspaceShell lang={lang} title={asset.nickname || asset.asset_code} titleTestId="asset-name"
       crumbs={[{ label: m("navGroupProperty") }, { label: m("assetsTitle"), href: "/assets" }, { label: asset.asset_code }]}
+      actions={owner && !archived && <>
+        <a href={`/my-posts?asset=${asset.id}`} className={secondaryAction}>{m("sellOrRent")}</a>
+        <a href={`/prices?asset=${asset.id}`} className={secondaryAction}>{m("addAPrice")}</a>
+      </>}
       status={<StatusChip>{m(`atype_${asset.asset_type}` as MessageKey)}</StatusChip>}
       subtitle={<>
         <p>{m("assetCode")} <span data-testid="asset-code">{asset.asset_code}</span> ·{" "}

@@ -2,7 +2,7 @@
 
 import { money, type Plot } from "@proptech/api-client";
 import { t, type Lang, type MessageKey } from "@proptech/i18n";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import { bff, errorKey } from "./bff";
 import { Field, inputClass, Notice } from "./Field";
@@ -10,6 +10,7 @@ import { LoadFailed } from "./LoadFailed";
 import { PRIMARY } from "./Site";
 import { SignInLink } from "./SignInRequired";
 import { useMe } from "./useMe";
+import { useProfileContact } from "./usePrefill";
 import { usePublic } from "./usePublic";
 
 /** Plots of a land project (WP-0161): the plan as numbered cells, one plot's facts, and a request to reserve it. */
@@ -68,6 +69,9 @@ function AskForm({ plot, lang, onRefused }: { plot: Plot; lang: Lang; onRefused:
   const m = (k: MessageKey) => t(lang, k);
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
+  // WP-0166: the profile already holds these; the buyer sees them and can change them before agreeing to share.
+  const contact = useProfileContact();
+  useEffect(() => { if (contact) { setName((v) => v || contact.contact_name); setPhone((v) => v || contact.contact_phone); } }, [contact]);
   const [note, setNote] = useState("");
   const [agreed, setAgreed] = useState(false);
   const [sending, setSending] = useState(false);

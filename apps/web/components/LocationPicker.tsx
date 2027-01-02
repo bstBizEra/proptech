@@ -6,7 +6,7 @@ import {
   confirmedLocation,
   type ConfirmedLocation,
   createReferenceApi,
-  initialPickerState,
+  savedPickerState,
   pickerReducer,
   type AdminUnit,
   type Village,
@@ -66,13 +66,21 @@ export function UnitSelect({ id, label, units, value, onChange, lang, placeholde
 interface LocationPickerProps {
   /** Embedded use (e.g. a registered-address form): called once each time the user confirms. */
   onConfirm?: (location: ConfirmedLocation) => void;
+  /** The place already saved: the picker opens on it (WP-0166). */
+  saved?: Parameters<typeof savedPickerState>[0];
   /** Hide the page heading when embedded in another page. */
   embedded?: boolean;
 }
 
-export function LocationPicker({ onConfirm, embedded = false }: LocationPickerProps = {}) {
+export function LocationPicker({ onConfirm, saved, embedded = false }: LocationPickerProps = {}) {
   const [lang] = useLang();
-  const [state, dispatch] = useReducer(pickerReducer, initialPickerState);
+  const [state, dispatch] = useReducer(pickerReducer, saved, savedPickerState);
+  // The saved point belongs to the saved place: choosing another place drops it. A point tapped now stays.
+  const [savedPoint] = useState(state.point);
+  const choose = (action: Parameters<typeof dispatch>[0]) => {
+    dispatch(action);
+    if (savedPoint && state.point === savedPoint) dispatch({ type: "CLEAR_POINT" });
+  };
   const [provinces, setProvinces] = useState<AdminUnit[]>([]);
   const [districts, setDistricts] = useState<AdminUnit[]>([]);
   const [villages, setVillages] = useState<Village[]>([]);
@@ -182,10 +190,10 @@ export function LocationPicker({ onConfirm, embedded = false }: LocationPickerPr
       <div className="@container"><div className="grid gap-4 @3xl:grid-cols-[340px_1fr]">
         <section className="flex flex-col gap-3 rounded-lg border border-[var(--pt-line)] bg-[var(--pt-surface)] p-4" aria-label={m("title")}>
           <UnitSelect id="province" label={m("province")} units={provinces} value={state.province} lang={lang}
-            placeholder={m("choose")} onChange={(unit) => dispatch({ type: "SELECT_PROVINCE", unit })} />
+            placeholder={m("choose")} onChange={(unit) => choose({ type: "SELECT_PROVINCE", unit })} />
           <UnitSelect id="district" label={m("district")} units={districts} value={state.district} lang={lang}
             placeholder={m("choose")} disabled={!state.province}
-            onChange={(unit) => dispatch({ type: "SELECT_DISTRICT", unit })} />
+            onChange={(unit) => choose({ type: "SELECT_DISTRICT", unit })} />
           <div className="flex flex-col gap-1">
             <label htmlFor="village-search" className="text-sm font-medium">{m("village")}</label>
             <input
@@ -199,7 +207,7 @@ export function LocationPicker({ onConfirm, embedded = false }: LocationPickerPr
             />
             <UnitSelect id="village" label={m("village")} hideLabel units={villageList} value={state.village} lang={lang}
               placeholder={m("choose")} disabled={!state.district || villages.length === 0}
-              onChange={(unit) => dispatch({ type: "SELECT_VILLAGE", unit })} />
+              onChange={(unit) => choose({ type: "SELECT_VILLAGE", unit })} />
             {state.villagesAvailable === false && (
               <p className="text-sm text-[var(--pt-muted)]" data-testid="no-villages">{m("noVillages")}</p>
             )}
