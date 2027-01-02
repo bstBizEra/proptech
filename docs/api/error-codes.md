@@ -96,7 +96,7 @@ Recorded for follow-up, not fixed here.
 
 ### `ACCOUNT_NOT_ACTIVE`
 
-- Raised at: `apps/api/src/proptech_api/posts/plots.py:115`, `apps/api/src/proptech_api/posts/router.py:200`, `apps/api/src/proptech_api/subscriptions/router.py:108`, `apps/api/src/proptech_api/valuation/price_map.py:153`
+- Raised at: `apps/api/src/proptech_api/posts/plots.py:115`, `apps/api/src/proptech_api/posts/router.py:200`, `apps/api/src/proptech_api/subscriptions/router.py:108`, `apps/api/src/proptech_api/valuation/price_map.py:171`
 - Endpoints: `POST /api/v1/my/plot-requests`, `POST /api/v1/my/plot-requests/{request_id}/decision`, `POST /api/v1/my/posts`, `POST /api/v1/my/posts/{post_id}/plots`, `POST /api/v1/my/price-contributions`, `POST /api/v1/my/subscriptions`, `PUT /api/v1/my/plots/{plot_id}`, `PUT /api/v1/my/posts/{post_id}`
 
 ### `ACCOUNT_NOT_READY`
@@ -411,7 +411,7 @@ Recorded for follow-up, not fixed here.
 
 ### `TOO_MANY`
 
-- Raised at: `apps/api/src/proptech_api/analytics/router.py:60`, `apps/api/src/proptech_api/contact/router.py:94`, `apps/api/src/proptech_api/contact/router.py:104`, `apps/api/src/proptech_api/posts/plots.py:300`, `apps/api/src/proptech_api/posts/router.py:212`, `apps/api/src/proptech_api/subscriptions/router.py:118`, `apps/api/src/proptech_api/valuation/price_map.py:160`, `apps/api/src/proptech_api/valuation/share.py:200`
+- Raised at: `apps/api/src/proptech_api/analytics/router.py:60`, `apps/api/src/proptech_api/contact/router.py:94`, `apps/api/src/proptech_api/contact/router.py:104`, `apps/api/src/proptech_api/posts/plots.py:300`, `apps/api/src/proptech_api/posts/router.py:212`, `apps/api/src/proptech_api/subscriptions/router.py:118`, `apps/api/src/proptech_api/valuation/price_map.py:178`, `apps/api/src/proptech_api/valuation/share.py:200`
 - Endpoints: `POST /api/v1/contact`, `POST /api/v1/funnel/{step}`, `POST /api/v1/my/plot-requests`, `POST /api/v1/my/posts`, `POST /api/v1/my/price-contributions`, `POST /api/v1/my/subscriptions`, `POST /api/v1/shared-valuation`, `PUT /api/v1/my/posts/{post_id}`
 
 ### `TYPE_NOT_ALLOWED`
@@ -545,7 +545,7 @@ These send a `detail` string, so `errorKey` falls back to the status or to text 
 - `apps/api/src/proptech_api/valuation/market.py:255 (404)`
 - `apps/api/src/proptech_api/valuation/market.py:275 (404)`
 - `apps/api/src/proptech_api/valuation/market.py:280 (409)`
-- `apps/api/src/proptech_api/valuation/price_map.py:163 (422)`
+- `apps/api/src/proptech_api/valuation/price_map.py:181 (422)`
 - `apps/api/src/proptech_api/valuation/review.py:158 (404)`
 - `apps/api/src/proptech_api/valuation/review.py:253 (404)`
 - `apps/api/src/proptech_api/valuation/router.py:149 (404)`

@@ -135,3 +135,18 @@ def test_suggestions_are_land_posts_at_or_under_the_district_price(noy, admin, v
     found = noy.get(MAP).json()["suggestions"]
     assert {(s["title"], s["unit_price"]) for s in found} == {("Under the price", "1000000.00"), ("Asked per square metre", "1300000.00")}
     assert "5555" not in str(found)
+
+
+def test_the_kept_prices_are_worked_out_again_only_when_a_price_is_checked(noy, valuer, analyst, conn, store, scanner,
+                                                                           monkeypatch) -> None:
+    """WP-0164: a visit reads the prices already worked out; a newly checked price shows at the next visit."""
+    onboarded(noy)
+    three(valuer, analyst, conn)
+    worked_out = []
+    real = price_map.zone_market
+    monkeypatch.setattr(price_map, "zone_market", lambda *a, **k: worked_out.append(a) or real(*a, **k))
+    first = noy.get(MAP).json()
+    assert noy.get(MAP).json() == first and len(worked_out) == 1
+    verified_price(valuer, analyst, conn, "1900000", "Champa Land")
+    verified_price(valuer, analyst, conn, "1900000", "Lao Survey")
+    assert noy.get(MAP).json()["districts"][0]["unit_price"] != first["districts"][0]["unit_price"] and len(worked_out) == 2

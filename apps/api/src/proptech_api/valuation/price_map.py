@@ -88,26 +88,44 @@ def _two_digits(price: Decimal) -> Decimal:
     return Decimal(f"{Decimal(f'{price:.1e}'):f}")   # the outer format turns 1.2E+6 into 1200000
 
 
+_kept: dict[str, tuple[tuple, dict[uuid.UUID, tuple[Decimal, str]]]] = {}
+
+
+def _district_prices(conn: Connection, currency: str, today: date) -> dict[uuid.UUID, tuple[Decimal, str]]:
+    """Price and confidence by district, kept until a price is checked or the day changes (WP-0164). Observations are
+    never deleted and are decided once, so their number and the latest decision say whether anything changed."""
+    checked = conn.execute(text("""SELECT count(*), max(decided_at) FROM valuation.price_observation
+                                   WHERE verification = 'VERIFIED' AND currency = :c"""), {"c": currency}).one()
+    basis = (today, *checked)
+    if (kept := _kept.get(currency)) and kept[0] == basis:
+        return kept[1]
+    prices = {}
+    for d in conn.execute(text("""SELECT district_id FROM valuation.price_observation
+                                  WHERE verification = 'VERIFIED' AND currency = :c
+                                  GROUP BY district_id HAVING count(*) >= :n"""),
+                          {"c": currency, "n": mkt.MIN_ELIGIBLE_OBSERVATIONS}).scalars().all():
+        zone, *_ = zone_market(conn, d, None, currency, today, verified_only=True)
+        if zone.reference_unit_price is not None:
+            prices[d] = (_two_digits(zone.reference_unit_price), zone.confidence.value)
+    _kept[currency] = (basis, prices)
+    return prices
+
+
 @router.get("/market/price-map", response_model=PriceMap, responses=NEEDED)
 def price_map(currency: Currency = "LAK", c: Caller = Depends(caller), conn: Connection = Depends(get_connection)) -> PriceMap:
     require_service(conn, c.account.id, "PRICES")
     today = date.today()
     mine = set(conn.execute(text("SELECT district_id FROM asset.asset WHERE id = ANY(:a) AND status <> 'ARCHIVED'"),
                             {"a": related_asset_ids(conn, c.account.id)}).scalars())
+    prices = _district_prices(conn, currency, today)
     rows = conn.execute(text("""
         SELECT d.id, d.name_lo, d.name_en, p.id AS p_id, p.name_lo AS p_lo, p.name_en AS p_en
         FROM reference.admin_district d JOIN reference.admin_province p ON p.id = d.province_id
-        WHERE d.id IN (SELECT district_id FROM valuation.price_observation WHERE verification = 'VERIFIED' AND currency = :c
-                       GROUP BY district_id HAVING count(*) >= :n)
-        ORDER BY p.name_en, d.name_en"""), {"c": currency, "n": mkt.MIN_ELIGIBLE_OBSERVATIONS}).all()
-    districts = []
-    for r in rows:
-        zone, *_ = zone_market(conn, r.id, None, currency, today, verified_only=True)
-        if zone.reference_unit_price is not None:
-            districts.append(DistrictPrice(
-                province=PostPlace(id=r.p_id, name_lo=r.p_lo, name_en=r.p_en),
-                district=PostPlace(id=r.id, name_lo=r.name_lo, name_en=r.name_en),
-                unit_price=_two_digits(zone.reference_unit_price), confidence=zone.confidence.value, mine=r.id in mine))
+        WHERE d.id = ANY(:ids) ORDER BY p.name_en, d.name_en"""), {"ids": list(prices)})
+    districts = [DistrictPrice(
+        province=PostPlace(id=r.p_id, name_lo=r.p_lo, name_en=r.p_en),
+        district=PostPlace(id=r.id, name_lo=r.name_lo, name_en=r.name_en),
+        unit_price=prices[r.id][0], confidence=prices[r.id][1], mine=r.id in mine) for r in rows]
     return PriceMap(currency=currency, as_of=today, disclaimer=DISCLAIMER, districts=districts,
                     suggestions=_suggestions(conn, currency, districts))
 
