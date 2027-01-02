@@ -117,7 +117,7 @@ jobs:
             tests/test_evidence_db.py tests/test_evidence_integration.py tests/test_assets_db.py \
             tests/test_asset_requests_db.py tests/test_valuation_db.py \
             tests/test_valuation_review_db.py tests/test_evidence_metadata.py tests/test_notifications_db.py tests/test_push_db.py tests/test_staff_roles_db.py tests/test_staff_grants_db.py tests/test_contact_db.py \
-            tests/test_reference_admin_db.py tests/test_db_pool_db.py tests/test_claim_archive_race_db.py tests/test_data_dictionary_db.py tests/test_idempotency_db.py tests/test_record_access_matrix_db.py tests/test_worker_db.py tests/test_staff_reminders_db.py
+            tests/test_reference_admin_db.py tests/test_db_pool_db.py tests/test_claim_archive_race_db.py tests/test_data_dictionary_db.py tests/test_idempotency_db.py tests/test_record_access_matrix_db.py tests/test_worker_db.py tests/test_staff_reminders_db.py tests/test_posts_db.py tests/test_price_map_db.py tests/test_plots_db.py tests/test_subscriptions_db.py
 
   backup-drill:
     name: Backup and restore drill (back up, lose everything, restore, compare)
@@ -135,6 +135,18 @@ jobs:
             database/uv.lock
       - name: Run the drill
         run: .github/scripts/backup_drill.sh
+
+  production-smoke:
+    name: Production server (start it whole, sign in, upload, back up, restore, break it)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Point the test names at this machine
+        run: echo "127.0.0.1 bprop.internal auth.bprop.internal files.bprop.internal" | sudo tee -a /etc/hosts
+      - name: Run the smoke test
+        run: .github/scripts/production_smoke.sh
 
   clients:
     name: Clients (typecheck, unit tests, contract drift, web build, mobile bundles)

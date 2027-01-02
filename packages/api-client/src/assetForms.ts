@@ -2,7 +2,7 @@
  * Form rules for an asset's details, site facts and buildings, shared by web and mobile (WP-0084).
  * Empty always means unknown: it is sent as null, never as 0 or "NO".
  */
-import type { AssetDetail, AssetUpdate, Building, BuildingIn, EvaluationSummary, SiteFactsIn } from "./client";
+import type { AssetDetail, AssetSummary, AssetUpdate, Building, BuildingIn, EvaluationSummary, SiteFactsIn } from "./client";
 
 /** Where a hand-captured listing came from: the social-media post link and a free-text note. */
 /** Where a listing came from. `price` (the post's total asking price, WP-0149) is left out by forms that do not show it,
@@ -75,7 +75,7 @@ export type ChecklistItem = { key: "deed" | "deedPhoto" | "place" | "siteFacts" 
   /** The valuation step only: the latest result, so a case waiting for a valuer reads differently from none. */
   state?: "NONE" | "ISSUED" | "REVIEW_REQUIRED" | "DECLINED" };
 
-export function assetChecklist(asset: Pick<AssetDetail, "title" | "point" | "site_facts">, deedFiles: number,
+export function assetChecklist(asset: { title: unknown } & Pick<AssetSummary, "point" | "site_facts">, deedFiles: number,
   valuations: Pick<EvaluationSummary, "outcome">[]): ChecklistItem[] {
   // Site facts count as done once they answer what the valuation asks (road access and utilities).
   const facts = Object.keys(criteriaFromSiteFacts(asset.site_facts)).length === 6;   // WP-0154: all six valuation answers
@@ -88,6 +88,9 @@ export function assetChecklist(asset: Pick<AssetDetail, "title" | "point" | "sit
     { key: "valuation", done: latest === "ISSUED" || latest === "REVIEW_REQUIRED", state: latest ?? "NONE" },
   ];
 }
+/** WP-0167: the same checklist from a property in a list, which carries what it reads. */
+export const summaryChecklist = (a: AssetSummary) =>
+  assetChecklist({ ...a, title: a.ltd_display }, a.deed_files, a.latest_valuation ? [{ outcome: a.latest_valuation }] : []);
 
 /** WP-0154: the other valuation answers kept as site facts, each with the valuation question's code and levels. */
 export const SITE_ANSWERS = {

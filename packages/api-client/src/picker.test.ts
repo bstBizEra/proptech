@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { AdminUnit, LocateResult } from "./client";
-import { canConfirm, confirmedLocation, initialPickerState, pickerReducer, type PickerAction, type PickerState } from "./picker";
+import { canConfirm, confirmedLocation, initialPickerState, pickerReducer, savedPickerState, type PickerAction, type PickerState } from "./picker";
 
 const unit = (id: string, name_en: string): AdminUnit => ({
   id, code: null, name_lo: null, name_en, verification_status: "UNVERIFIED",
@@ -142,5 +142,14 @@ describe("confirm", () => {
                   { type: "SELECT_PROVINCE", unit: CH });
     expect(s.confirmed).toBe(false);
     expect(confirmedLocation(s)).toBeNull();
+  });
+
+  it("opens on a saved place, and only a place chosen again drops its point (WP-0166)", () => {
+    const saved = savedPickerState({ province: VT, district: XAYSETHA, village: V1, point: THAT_LUANG, location_source: "MAP" });
+    expect(canConfirm(saved)).toBe(true);
+    expect(confirmedLocation(pickerReducer(saved, { type: "CONFIRM" }))).toEqual({
+      province_id: "p-vt", district_id: "d-xs", village_id: V1.id, village_missing_reason: null, point: THAT_LUANG, point_source: "MAP" });
+    expect(pickerReducer(saved, { type: "CLEAR_POINT" })).toMatchObject({ point: null, pointSource: null, village: V1 });
+    expect(savedPickerState(null)).toBe(initialPickerState);
   });
 });

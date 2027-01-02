@@ -42,7 +42,7 @@ export function AssetLocation({ asset, lang, m, onSaved, onReload }: {
       {editing && (
         <div className="mt-3 flex flex-col gap-2" data-testid="location-editor">
           <p className="text-sm text-[var(--pt-muted)]">{m(asset.title ? "editLocationDeedHint" : "locationConfirmedHint")}</p>
-          <LocationPicker embedded onConfirm={(loc) => void save(loc)} />
+          <LocationPicker embedded saved={{ ...asset, point }} onConfirm={(loc) => void save(loc)} />
           {error && <Notice kind="error" testId="location-error">{m(error)}</Notice>}
           {error === "errVersionConflict" && (
             <button type="button" className="self-start text-sm underline"

@@ -1,0 +1,57 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0160
+stage: 8
+objective: Show users land prices by district as a shaded map, suggest land for sale at or under them, and let users add prices they know.
+outcome: 'A signed-in user sees one rounded price per square metre for each district with enough checked prices, as colours on the map and as a table, and the published land posts at or under that price, their own districts first. They can add a price with a document; it counts only after a valuer checked it.'
+problem: 'The operator asked for price data from several sources and for a heatmap with recommendations. Prices could only be entered by staff, and no user could see them outside one valuation.'
+scope:
+  in:
+  - apps/api valuation/price_map.py (price map, suggestions, own contributions) on the existing price_observation table
+  - Price evidence upload by the contributor while the price waits for a decision
+  - apps/web /prices, colours per district in the existing map component, links in the header and side menu
+  out:
+  - Collecting prices automatically from any site, which FR-MKT-02 forbids for Facebook and TikTok
+  - Prices by village, price history and the mobile app's own screen
+  - Any use of customers' assets or valuations in the map
+requirements:
+- FR-MKT-03
+- FR-MKT-04
+- FR-MKT-06
+- NFR-PRV-01
+dependencies:
+- ref: "WP-0159 (property posts)"
+  status: PENDING
+risks:
+- 'RISK: a customer''s price or property could be worked out from the map - only checked prices count, from at least three contributors, as one number rounded to two digits per district, with no counts, range or contributor'
+- 'RISK: one person pushes a price - all prices of one account count as one contributor, ten a day at most, and a valuer checks each against a document'
+- 'RISK: users read the price as a certified value - the same disclaimer as on valuations stands beside it'
+authority:
+  risk_class: R3
+  grant: 'Operator on 2027-01-02: "continue develop until enterprise production, do not over coding", and "Price Data Collection from Multi Sources, All assets are the data of bprop as heatmap & recommendation to users"'
+  protected_surfaces_touched:
+  - docs/security/permission-matrix.yaml (three new endpoints)
+  - .github/workflows/ci.yml (the new test file in the API job)
+roles:
+  proposer: Operator (task thread)
+  implementer: Implementation Agent (this runtime)
+  reviewer: Operator, through the pull request
+  verifier: CI jobs Database tests and Web E2E
+  conflict_analysis: Built on the WP-0159 branch, whose posts it suggests; WP-0156 to WP-0159 merge first.
+budget:
+  timebox: one round
+  retry_limit: 2
+  circuit_breaker: If this needs a new table or a background job, stop and report
+acceptance_criteria:
+- An unchecked price changes nothing on the map
+- A district with fewer than three contributors shows no price
+- The answer holds no contributor, count, range, asset or valuation, and tells only the caller which districts hold their own property
+- A contributor can add a document to their own price only until it is decided, and never reads staff documents
+- Every colour on the map is also in the table as a number
+evidence_obligations:
+- CI result of the Database tests (test_price_map_db.py) and Web E2E (prices.spec.ts)
+rollback: git revert of the WP-0160 commit; there is no migration
+completion_conditions:
+- The pull request is merged by the operator
+invalidation_conditions:
+- The operator decides against showing prices to users
+status: IN_PROGRESS

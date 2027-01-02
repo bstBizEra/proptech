@@ -1,0 +1,51 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0167
+stage: 8
+objective: Show a signed-in person what to do next, and order the menu by what they came to do.
+outcome: 'Home lists what waits for the person, then one next step for each property with a button that opens it. The menu has five parts: Home, My properties, Sell and rent, Prices, Companies.'
+problem: 'After signing in a person had a list of records and a menu that mixed records, posts, plots and prices under one heading. What to do next was shown only inside each property page, one at a time.'
+scope:
+  in:
+  - apps/web Home page, header, side menu, page crumbs, side menu on the public posts pages for signed-in people
+  - apps/api asset list, with the place, site facts, number of deed files and latest valuation result it already stores
+  - packages/api-client one shared rule for the steps of a record
+  - packages/i18n Lao and English texts
+  out:
+  - A database change
+  - Reports, charts or settings on Home
+  - Photos on a post and buyer messages
+  - apps/web/app/assets/new (changed by WP-0155)
+  - The mobile app
+requirements:
+- NFR-SEC-02
+dependencies:
+- ref: WP-0166 (enter once)
+  status: PENDING
+risks:
+- 'RISK: a person does not find a page where it used to be - every address is unchanged, and the staff menu is unchanged'
+authority:
+  risk_class: R1
+  grant: 'Operator on 2027-01-02: "Build it", the answer to "Should I build the Home page and the new menu next?"'
+  protected_surfaces_touched: []
+roles:
+  proposer: Operator (task thread)
+  implementer: Implementation Agent (this runtime)
+  reviewer: Operator, through the pull request
+  verifier: CI jobs Web E2E and API tests
+  conflict_analysis: Built on the WP-0166 branch; WP-0156 to WP-0166 merge first.
+budget:
+  timebox: one round
+  retry_limit: 2
+  circuit_breaker: If this needs a database change, stop and report
+acceptance_criteria:
+- Home shows the first open step of each property, and its button opens that step
+- A refused or ended post and unread notifications show on Home
+- The menu has five parts, and the open part is marked
+evidence_obligations:
+- CI result of Web E2E (home.spec.ts), the asset list test (test_valuation_db.py) and the api-client unit tests (assetForms.test.ts)
+rollback: git revert of the WP-0167 commit
+completion_conditions:
+- The pull request is merged by the operator
+invalidation_conditions:
+- The operator chooses other menu parts
+status: IN_PROGRESS

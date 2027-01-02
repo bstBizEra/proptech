@@ -19,7 +19,9 @@ import { DEED_UPLOAD_FAILED_KEY, takeOnce } from "@/components/handoff";
 import { Notice } from "@/components/Field";
 import { LoadFailed } from "@/components/LoadFailed";
 import { useLang } from "@/components/useLang";
-import { StatusChip, WorkspaceShell } from "@/components/WorkspaceShell";
+import { secondaryAction, StatusChip, WorkspaceShell } from "@/components/WorkspaceShell";
+import { NextSteps } from "@/components/property/NextSteps";
+import { PledgePanel } from "@/components/property/PledgePanel";
 import { ValuationPanel } from "@/components/property/ValuationPanel";
 
 const DOMAINS = ["TITLE_IDENTITY", "LOCATION", "ISSUE_AUTHORITY", "TITLEHOLDER", "SPOUSE_CO_OWNERS", "RIGHTS",
@@ -45,6 +47,9 @@ export default function AssetPage() {
     if (r.ok) setAsset(r.data); else if (r.status === 404 || r.status === 403) setNotFound(true);
   }, [id]);
   useEffect(() => { void load(); }, [load]);
+  // WP-0167: a step opened from Home lands on its card, which exists only once the record has loaded.
+  const loaded = !!asset;
+  useEffect(() => { if (loaded && location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView(); }, [loaded]);
   // WP-0151: the next-steps checklist needs the deed files and the valuation history, which the panels load for themselves.
   const [deedFiles, setDeedFiles] = useState(0);
   const [valuations, setValuations] = useState<EvaluationSummary[]>([]);
@@ -91,7 +96,11 @@ export default function AssetPage() {
 
   return (
     <WorkspaceShell lang={lang} title={asset.nickname || asset.asset_code} titleTestId="asset-name"
-      crumbs={[{ label: m("navGroupProperty") }, { label: m("assetsTitle"), href: "/assets" }, { label: asset.asset_code }]}
+      crumbs={[{ label: m("navMyProperties") }, { label: m("assetsTitle"), href: "/assets" }, { label: asset.asset_code }]}
+      actions={owner && !archived && <>
+        <a href={`/my-posts?asset=${asset.id}`} className={secondaryAction}>{m("sellOrRent")}</a>
+        <a href={`/prices?asset=${asset.id}`} className={secondaryAction}>{m("addAPrice")}</a>
+      </>}
       status={<StatusChip>{m(`atype_${asset.asset_type}` as MessageKey)}</StatusChip>}
       subtitle={<>
         <p>{m("assetCode")} <span data-testid="asset-code">{asset.asset_code}</span> ·{" "}
@@ -201,6 +210,8 @@ export default function AssetPage() {
         </ul>
       </section>
 
+      <PledgePanel assetId={asset.id} lang={lang} readOnly={archived} />
+
       {ti && !editing && (
           <div className={card} data-testid="verification-card">
             <h2 className="mb-2 font-semibold">{m("verificationTitle")}</h2>
@@ -225,36 +236,5 @@ export default function AssetPage() {
       </aside>
       </div>
     </WorkspaceShell>
-  );
-}
-
-// WP-0151: where each step is done on this page (the headings' ids), so a step opens its card.
-const STEP_TARGET = { deed: "#deed", deedPhoto: "#deed-docs-h", place: "#location-h", siteFacts: "#site-facts-h", valuation: "#valuation-h" };
-
-/** What the record still needs: done or to do in words (never colour alone), each step linking to its card. */
-function NextSteps({ items, m }: { items: ReturnType<typeof assetChecklist>; m: (k: MessageKey) => string }) {
-  const done = items.filter((i) => i.done).length;
-  if (done === items.length) return (
-    <p className="rounded-lg border border-[var(--pt-line)] bg-[var(--pt-surface)] px-4 py-3 text-sm font-semibold" data-testid="asset-complete">
-      {m("assetComplete")}</p>
-  );
-  return (
-    <section className="rounded-lg border border-[var(--pt-line)] bg-[var(--pt-surface)] p-4" aria-labelledby="next-steps-h" data-testid="asset-next">
-      <h2 id="next-steps-h" className="font-semibold">{m("assetNextSteps")} <span className="text-sm font-normal text-[var(--pt-muted)]" data-numeric>{done} / {items.length}</span></h2>
-      <ol className="mt-2 grid gap-2 sm:grid-cols-2 xl:grid-cols-5">
-        {items.map((i) => (
-          <li key={i.key} data-testid={`next-${i.key}`} data-done={i.done}>
-            {/* The whole step is the link: a large target on a phone, one row there and a small card from 640 px. */}
-            <a href={STEP_TARGET[i.key]} className="flex h-full min-h-11 items-center gap-2 rounded-md border border-[var(--pt-line)] px-3 py-2 sm:flex-col sm:items-start">
-              <StatusChip tone={i.done ? "ok" : "muted"}>{m(i.done ? "chkDone" : "chkTodo")}</StatusChip>
-              <span className={i.done ? "text-sm" : "text-sm font-semibold text-[var(--pt-brand)] underline"}>
-                {m(`chk_${i.key}` as MessageKey)}
-                {i.state === "REVIEW_REQUIRED" || i.state === "DECLINED" ? ` · ${m(`chk_valuation_${i.state}` as MessageKey)}` : ""}
-              </span>
-            </a>
-          </li>
-        ))}
-      </ol>
-    </section>
   );
 }

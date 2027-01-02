@@ -131,7 +131,8 @@ INBOX = "/api/v1/admin/inbox"
 INBOX_LISTS = {"mandates": ("/api/v1/admin/mandates", "granted_at"),
                "organizations": ("/api/v1/admin/organizations", "created_at"),
                "asset_claims": ("/api/v1/admin/asset-claims", "created_at"),
-               "link_requests": ("/api/v1/admin/asset-claims?status=REQUESTED", "created_at")}
+               "link_requests": ("/api/v1/admin/asset-claims?status=REQUESTED", "created_at"),
+               "posts": ("/api/v1/admin/posts", "updated_at")}
 
 
 def test_inbox_counts_and_oldest_match_each_queue_list(client, admin, noy, valuer) -> None:

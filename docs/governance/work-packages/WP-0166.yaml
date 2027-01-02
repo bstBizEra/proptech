@@ -1,0 +1,50 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0166
+stage: 8
+objective: Let a person type a detail once and start every service from what bProp already holds.
+outcome: 'From a property, an owner opens a post or a price with the place, type, size and asking price filled in. Posts and plot requests start with the name and phone of the profile. Changing a saved place opens it as saved. Every filled detail is in view and can be changed before it is sent.'
+problem: 'Posts, plot requests, price contributions and the place picker all started empty, so a person typed again what their property record and profile already held. Correcting a saved place without tapping the map again also removed its saved point.'
+scope:
+  in:
+  - apps/web my-posts, prices, the property page, plot requests and the place picker
+  - packages/api-client place picker state (start from a saved place, drop a saved point)
+  - packages/i18n three texts in Lao and English
+  - apps/api posts module, its description only
+  out:
+  - A stored link between a post and a property
+  - Photos on a post, buyer messages, a signed-in home page and the menu
+  - apps/web/app/assets/new (changed by WP-0155)
+  - The mobile app
+requirements:
+- NFR-SEC-02
+dependencies:
+- ref: "WP-0159 (posts), WP-0160 (prices), WP-0161 (plots)"
+  status: PENDING
+risks:
+- 'RISK: a person publishes their profile phone without noticing - it is shown in the form, and the post still needs the separate consent box'
+authority:
+  risk_class: R1
+  grant: 'Operator on 2027-01-02: "Review business flow & help me to re-design the business flow with productivity of friendly UI design, not duplicate input."'
+  protected_surfaces_touched: []
+roles:
+  proposer: Operator (task thread)
+  implementer: Implementation Agent (this runtime)
+  reviewer: Operator, through the pull request
+  verifier: CI job Web E2E
+  conflict_analysis: Built on the WP-0165 branch; WP-0156 to WP-0165 merge first.
+budget:
+  timebox: one round
+  retry_limit: 2
+  circuit_breaker: If this needs a database change, stop and report
+acceptance_criteria:
+- A post and a price opened from a property show its place, size and asking price
+- The name and phone come from the profile, and the consent box starts empty
+- A saved place opens as saved; its point stays unless another place is chosen
+evidence_obligations:
+- CI result of Web E2E (enter-once.spec.ts) and the api-client unit tests (picker.test.ts)
+rollback: git revert of the WP-0166 commit
+completion_conditions:
+- The pull request is merged by the operator
+invalidation_conditions:
+- The operator wants forms to start empty
+status: IN_PROGRESS

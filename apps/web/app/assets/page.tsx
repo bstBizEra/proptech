@@ -49,7 +49,7 @@ export default function AssetsPage() {
 
   return (
     <WorkspaceShell lang={lang} title={m("assetsTitle")} subtitle={m("registryDisclaimer")}
-      crumbs={[{ label: m("navGroupProperty") }, { label: m("assetsTitle") }]}
+      crumbs={[{ label: m("navMyProperties") }, { label: m("assetsTitle") }]}
       actions={<a href="/assets/new" data-testid="register-asset" className={primaryAction}>{m("registerAsset")}</a>}>
       {/* Summary tiles: what the portfolio holds at a glance. */}
       {assets && assets.length > 0 && (
@@ -106,7 +106,7 @@ export default function AssetsPage() {
             <li key={a.id} className="border-b border-[var(--pt-line)] last:border-0">
               <a href={`/assets/${a.id}`} className={`grid gap-1 px-3 py-2.5 text-sm hover:bg-[var(--pt-brand-tint)] md:items-center md:gap-3 ${COLS}`}>
                 <span><span className="font-semibold text-[var(--pt-brand)]">{a.nickname || a.asset_code}</span>
-                  <span className="block text-xs text-[var(--pt-muted)]">{m(`atype_${a.asset_type}` as MessageKey)}{a.status === "ARCHIVED" ? ` · ${m("archivedLabel")}` : ""}</span></span>
+                  <span className="block text-xs text-[var(--pt-muted)]">{m(`atype_${a.asset_type}` as MessageKey)}{a.status === "ARCHIVED" ? ` · ${m("archivedLabel")}` : ""}{a.pledged ? ` · ${m("pledgedLabel")}` : ""}</span></span>
                 <span>{a.ltd_display ? <><span className="md:hidden">{m("ltdNumber")} </span>{a.ltd_display}</> : m("noDeedYet")}
                   {a.deed_area_sqm ? <span className="block text-xs text-[var(--pt-muted)]">{Number(a.deed_area_sqm).toLocaleString()} m²</span> : null}</span>
                 <span className="text-[var(--pt-muted)] md:text-[var(--pt-ink)]">{a.village ? `${displayName(a.village, lang).text}, ` : ""}{displayName(a.district, lang).text}, {displayName(a.province, lang).text}</span>

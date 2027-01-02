@@ -1,0 +1,56 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0163
+stage: 8
+objective: Let an administrator sell a service by subscription, and let a person subscribe, without BizProp+ taking money.
+outcome: 'An administrator writes a plan with its services, price, length and how to pay. While it is offered, those services need a subscription. A person chooses it, gets a payment code, and an administrator starts the subscription when the payment has arrived. With no plan, nothing changes.'
+problem: 'The operator asked for subscriptions to different services. Nothing recorded plans or who had paid, and prices and the way to pay are not decided.'
+scope:
+  in:
+  - docs/adr/ADR-0005-subscriptions.md
+  - apps/api subscriptions module with migration 0037 (plan, subscription, two notification kinds)
+  - A subscription check before a new valuation, a new or changed post, new plots and the price map
+  - apps/web pages /subscriptions and /admin/subscriptions
+  out:
+  - Plans, prices and payment accounts themselves (the operator's)
+  - Online payment, automatic renewal, refunds, tax invoices and reminders
+  - Company subscriptions and the mobile app's own screens
+requirements:
+- NFR-SEC-02
+dependencies:
+- ref: "WP-0159, WP-0160, WP-0161 (the services a plan can sell)"
+  status: PENDING
+- ref: "ADR-0005 accepted by the operator"
+  status: PENDING
+risks:
+- 'RISK: a plan closes a service for people who relied on it - the admin page says so beside the form, closing the plan opens the service again, and existing records stay readable'
+- 'RISK: an administrator gives themselves or a friend a subscription - never their own, and every decision is in the audit log'
+- 'ASSUMPTION: people write the code on their transfer; without it the administrator asks them'
+authority:
+  risk_class: R2
+  grant: 'Operator on 2027-01-02: "continue develop until enterprise production, do not over coding", and "Users Subscription to Different Services"'
+  protected_surfaces_touched:
+  - database migration 0037
+  - docs/security/permission-matrix.yaml (eight new endpoints)
+roles:
+  proposer: Operator (task thread)
+  implementer: Implementation Agent (this runtime)
+  reviewer: Operator, through the pull request
+  verifier: CI jobs Database tests and Web E2E
+  conflict_analysis: Built on the WP-0162 branch; WP-0156 to WP-0162 merge first.
+budget:
+  timebox: one round
+  retry_limit: 2
+  circuit_breaker: If this needs a price decision or a payment provider, stop and report
+acceptance_criteria:
+- With no open plan every service works without a subscription
+- An open plan refuses its services to people without a running subscription, and no other service
+- Only another administrator than the person starts, declines or stops a subscription
+- A subscription runs for the plan's months, a renewal follows the running one, and a closed plan keeps its subscribers
+evidence_obligations:
+- CI result of the Database tests (test_subscriptions_db.py, test_record_access_matrix_db.py) and Web E2E (subscriptions.spec.ts)
+rollback: close every plan, which opens all services again; or git revert of the WP-0163 commit
+completion_conditions:
+- The pull request is merged by the operator
+invalidation_conditions:
+- The operator decides against selling services by subscription
+status: IN_PROGRESS

@@ -9,12 +9,14 @@ import { useMe } from "./useMe";
 
 /** Each signed-in area and its pages, as an ERP app menu lists them (WP-0148). The top bar picks the area. */
 const AREAS: { group: MessageKey; root: string[]; pages: [string, MessageKey][] }[] = [
-  { group: "navGroupMe", root: ["/profile", "/account", "/notifications"],
-    pages: [["/profile", "navProfile"], ["/account", "account"], ["/notifications", "notificationsTitle"]] },
+  { group: "navGroupMe", root: ["/profile", "/account", "/subscriptions", "/notifications"],
+    pages: [["/profile", "navProfile"], ["/account", "account"], ["/subscriptions", "navSubscriptions"], ["/notifications", "notificationsTitle"]] },
   { group: "navGroupCompany", root: ["/organizations", "/invitations"],
     pages: [["/organizations", "navOrganizations"], ["/invitations/accept", "navJoinCompany"]] },
-  { group: "navGroupProperty", root: ["/assets"],
+  { group: "navMyProperties", root: ["/assets"],
     pages: [["/assets", "assetsTitle"], ["/assets/new", "registerAsset"], ["/assets/requests", "navLinkRequests"]] },
+  { group: "navSell", root: ["/my-posts", "/my-plots", "/posts"],
+    pages: [["/my-posts", "navMyPosts"], ["/my-plots", "navMyPlots"], ["/posts", "navPosts"]] },
 ];
 
 const under = (path: string, href: string) => path === href || path.startsWith(`${href}/`);
