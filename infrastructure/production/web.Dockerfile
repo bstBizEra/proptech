@@ -6,6 +6,7 @@ COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
 COPY apps/web/package.json apps/web/
 COPY apps/mobile/package.json apps/mobile/
 COPY packages packages
+COPY patches patches
 RUN pnpm install --frozen-lockfile --filter "@proptech/web..."
 COPY apps/web apps/web
 ARG NEXT_PUBLIC_MAP_STYLE_URL=
