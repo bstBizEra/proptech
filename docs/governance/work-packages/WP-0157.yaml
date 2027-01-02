@@ -1,0 +1,59 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0157
+stage: 8
+objective: A staff account can no longer be taken over with its password alone.
+outcome: 'The realm asks for an authenticator code after the password and says so in the access token. With STAFF_SECOND_STEP=1 the API holds platform_admin and valuation_officer back until the sign-in included a code; the staff pages then explain it and lead through the set-up, in Lao and English. The realm can also use a mail server that needs a login.'
+problem: 'Threat model S-9 and X-3 (high): one leaked staff password opened every customer record. The realm sent mail without a login, which no production mail provider accepts, so nobody could verify an address or reset a password.'
+scope:
+  in:
+  - infrastructure/keycloak (realm flows, amr mapper, smtpServer, Lao messages, README)
+  - apps/api/src/proptech_api/identity (tokens, staff, router)
+  - apps/web (sign-in route, StaffShell, SiteHeader, useMe)
+  - packages/i18n/src/index.ts
+  - contracts/openapi/openapi.json and packages/api-client/src/schema.d.ts (one new /me field)
+  - docs/security/threat-model.md
+  - docs/l10n/lao-review (generated)
+  - docs/governance/work-packages/WP-0157.yaml
+  out:
+  - Turning STAFF_SECOND_STEP on; the production setup does that (next work package)
+  - A second step for customers, SMS codes and recovery codes
+  - Staff desks on mobile; the app has none
+requirements:
+- FR-REG-04
+dependencies:
+- ref: 'WP-0031 (staff roles resolved in one place, identity/staff.py)'
+  status: MET
+risks:
+- 'RISK: someone with a stolen password sets the authenticator up first - new staff set it up the day they get the role (README); an account that has one is always asked for the code'
+- 'RISK: a lost phone locks staff out - a realm administrator removes the credential (README)'
+- 'RISK: the realm file is read only when the realm is first created - existing development realms keep working without the second step, which stays off there'
+authority:
+  risk_class: R2
+  grant: 'Operator on 2027-01-02: "continue develop until enterprise production, do not over coding"'
+  protected_surfaces_touched:
+  - contracts/openapi/openapi.json (one field added to /me)
+roles:
+  proposer: Operator (task thread)
+  implementer: Implementation Agent (this runtime)
+  reviewer: Operator, through the pull request
+  verifier: CI
+  conflict_analysis: 'Pull request 135 also regenerates docs/l10n/lao-review/lao-review.csv; whichever merges second regenerates it again.'
+budget:
+  timebox: one round
+  retry_limit: 2
+  circuit_breaker: If a customer or a development sign-in breaks, stop and report
+acceptance_criteria:
+- With STAFF_SECOND_STEP=1 both staff roles are held back unless the token's amr holds otp, and customers are not affected
+- Without the setting nothing changes
+- An account with an authenticator is always asked for the code, also after a password reset by mail
+- The code screens are in Lao and English
+- The realm sends mail through a server that needs a login
+evidence_obligations:
+- CI results of the API, database, client and web E2E jobs
+- 'Round 1, 2027-01-02, against the pinned Keycloak 26.8.1: first sign-in gave amr []; after the set-up, password and code gave amr [otp], kept by a token refresh; a password reset by mail (Mailpit with a login) changed the password and did not sign the person in'
+rollback: git revert of the WP-0157 commit
+completion_conditions:
+- The pull request is merged by the operator
+invalidation_conditions:
+- The operator selects another identity provider
+status: IN_PROGRESS

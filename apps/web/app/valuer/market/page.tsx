@@ -297,7 +297,7 @@ export default function MarketPage() {
             <div className="flex flex-wrap items-start justify-between gap-2 text-sm">
               <div>
                 <p className="font-semibold">{money(o.unit_price, o.currency)} / m² · {o.zone_name_lo}</p>
-                <p>{m(`src_${o.source_class}` as MessageKey)} · {m(`basis_${o.price_basis}` as MessageKey)} · {formatDate(o.observed_on)} · {o.contributor}</p>
+                <p>{m(`src_${o.source_class}` as MessageKey)} · {m(`basis_${o.price_basis}` as MessageKey)} · {formatDate(o.observed_on)} · {o.from_user ? m("priceFromUser") : o.contributor}</p>
                 <p className="break-all text-[var(--pt-muted)]">{isLink(o.source_reference)
                   ? <a className="underline" href={o.source_reference.trim()} target="_blank" rel="noopener noreferrer nofollow"
                       data-testid="price-source-link">{m("sourceOpen")} ↗</a>

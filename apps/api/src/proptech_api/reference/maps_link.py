@@ -99,13 +99,13 @@ def parse_coordinates(url: str) -> Coordinates:
     raise MapsLinkError("the link has no coordinates")
 
 
-class _NoRedirect(urllib.request.HTTPRedirectHandler):
+class NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):  # noqa: ANN001, ARG002
         return None  # read Location ourselves, one hop at a time
 
 
-def _next_hop(url: str, opener: urllib.request.OpenerDirector) -> str | None:
-    request = urllib.request.Request(url, method="HEAD", headers={"User-Agent": "BizProp+ maps-link reader"})
+def next_hop(url: str, opener: urllib.request.OpenerDirector) -> str | None:
+    request = urllib.request.Request(url, method="HEAD", headers={"User-Agent": "BizProp+ link reader"})
     try:
         with opener.open(request, timeout=TIMEOUT_S) as response:
             response.read(0)
@@ -125,10 +125,10 @@ def resolve(url: str, opener: urllib.request.OpenerDirector | None = None) -> Co
         raise MapsLinkError("not a Google Maps link")
     if not is_short_link(url):
         return parse_coordinates(url)
-    opener = opener or urllib.request.build_opener(_NoRedirect)
+    opener = opener or urllib.request.build_opener(NoRedirect)
     current = url
     for _ in range(MAX_HOPS):
-        nxt = _next_hop(current, opener)
+        nxt = next_hop(current, opener)
         if nxt is None:
             break
         parts = urllib.parse.urlsplit(nxt)

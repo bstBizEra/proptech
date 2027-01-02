@@ -1,0 +1,47 @@
+# The only public entrance: HTTPS for the three names, certificates issued and renewed automatically.
+{
+	email {$ACME_EMAIL}
+}
+
+(common) {
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		-Server
+	}
+	log {
+		output stdout
+		format console
+	}
+}
+
+{$APP_HOST} {
+	import common
+	encode zstd gzip
+	@api path /api/v1/* /health /ready
+	reverse_proxy @api api:8000
+	reverse_proxy web:3000
+}
+
+{$AUTH_HOST} {
+	import common
+	# The sign-in server's administration is not on the internet: use kcadm.sh on the server (README).
+	@admin path /admin /admin/* /realms/master /realms/master/* /metrics /health /health/*
+	respond @admin 404
+	reverse_proxy keycloak:8080
+}
+
+{$FILES_HOST} {
+	import common
+	# Only the short-lived signed links the API hands out; everything else is refused here or by the store.
+	@signed {
+		method GET HEAD
+		path /{$S3_BUCKET}/*
+		query X-Amz-Signature=*
+	}
+	handle @signed {
+		reverse_proxy storage:8333
+	}
+	handle {
+		respond 404
+	}
+}

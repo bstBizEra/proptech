@@ -59,7 +59,7 @@ export function SiteHeader() {
         : "text-[var(--pt-muted)] hover:bg-[var(--pt-brand-tint)] hover:text-[var(--pt-ink)]"}`,
     };
   };
-  const staff = !!me && (isPlatformAdmin(me) || isValuationOfficer(me));
+  const staff = !!me && (isPlatformAdmin(me) || isValuationOfficer(me) || !!me.second_step_needed);
 
   return (
     <header className={`relative z-30 border-b text-sm ${bar ? "border-transparent bg-[var(--pt-deep)] text-[var(--pt-deep-ink)]" : "border-[var(--pt-line)] bg-[var(--pt-surface)]"}`}>
@@ -84,9 +84,10 @@ export function SiteHeader() {
           {me ? (
             <>
               <a {...tab("/organizations", ["/invitations"])}>{t(lang, "navOrganizations")}</a>
-              <a {...tab("/assets")} data-testid="assets-link">{t(lang, "navAssets")}</a>
+              <a {...tab("/assets", ["/my-posts", "/prices"])} data-testid="assets-link">{t(lang, "navAssets")}</a>
               {staff && <span aria-hidden="true" className="my-1 h-px bg-white/15 xl:mx-1 xl:my-0 xl:h-5 xl:w-px" />}
               {isValuationOfficer(me) && <a {...tab("/valuer")} data-testid="valuer-link">{t(lang, "navValuer")}</a>}
+              {me.second_step_needed && <a {...tab("/admin")} data-testid="second-step-link">{t(lang, "staffNav")}</a>}
               {isPlatformAdmin(me) && <a {...tab("/admin")} data-testid="admin-link">{t(lang, "navAdmin")}</a>}
             </>
           ) : me === null ? (

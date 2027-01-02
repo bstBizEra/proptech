@@ -5,7 +5,8 @@ Domain routes are mounted per module under /api/v1/ (TF-001 §8).
 
 import os
 
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI
+from sqlalchemy import Connection, text
 
 from proptech_api.asset.admin import router as asset_admin_router
 from proptech_api.asset.register import router as asset_register_router
@@ -17,9 +18,11 @@ from proptech_api.company.router import router as company_router
 from proptech_api.profile.router import router as profile_router
 from proptech_api.evidence.router import router as evidence_router
 from proptech_api.identity.router import router as identity_router
+from proptech_api.reference.db import get_connection
 from proptech_api.reference.router import router as reference_router
 from proptech_api.valuation_engine.engine import MODEL_VERSION
 from proptech_api.valuation.market import router as market_admin_router
+from proptech_api.valuation.price_map import router as price_map_router
 from proptech_api.valuation.review import router as review_admin_router
 from proptech_api.valuation.router import admin_router as valuation_admin_router, router as valuation_router
 from proptech_api.valuation.share import router as valuation_share_router
@@ -27,6 +30,7 @@ from proptech_api.analytics.router import router as analytics_router
 from proptech_api.contact.router import router as contact_router
 from proptech_api.notifications.router import router as notifications_router
 from proptech_api.ocr.router import router as ocr_router
+from proptech_api.posts.router import router as posts_router
 from proptech_api.staff.router import router as staff_router
 from proptech_api.staff.inbox import router as staff_inbox_router
 from proptech_api.reference.admin import router as reference_admin_router
@@ -59,9 +63,18 @@ app.include_router(staff_inbox_router)
 app.include_router(reference_admin_router)
 app.include_router(ocr_router)
 app.include_router(contact_router)
+app.include_router(posts_router)
+app.include_router(price_map_router)
 declare_dependency_responses(app)    # WP-0088: 401/503 raised by shared dependencies appear in the contract
 
 
 @app.get("/health")
 def health() -> dict[str, str]:
     return {"status": "ok", "valuation_model_version": MODEL_VERSION}
+
+
+@app.get("/ready", responses={503: {"description": "The database is busy; try again"}})
+def ready(conn: Connection = Depends(get_connection)) -> dict[str, str]:
+    """WP-0158: can this API serve a request right now? Fails (5xx) while the database does not answer."""
+    conn.execute(text("SELECT 1"))
+    return {"status": "ok"}
