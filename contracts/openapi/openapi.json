@@ -3563,6 +3563,11 @@
             "title": "Roles",
             "type": "array"
           },
+          "second_step_needed": {
+            "default": false,
+            "title": "Second Step Needed",
+            "type": "boolean"
+          },
           "status": {
             "title": "Status",
             "type": "string"
