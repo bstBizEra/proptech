@@ -54,7 +54,7 @@
   "jest": {
     "preset": "jest-expo",
     "transformIgnorePatterns": [
-      "node_modules/(?!((jest-)?react-native|@react-native(-community)?|expo(nent)?|expo-[a-z-]+|@expo(nent)?/.*|expo-router|expo-modules-core|@expo-google-fonts/.*|@maplibre|@proptech|openapi-fetch)/)"
+      "node_modules/(?!((jest-)?react-native|@react-native(-community)?|expo(nent)?|expo-[a-z-]+|@expo(nent)?/.*|expo-router|expo-modules-core|@expo-google-fonts/.*|@maplibre|@proptech|openapi-fetch|decode-uri-component)/)"
     ]
   }
 }
