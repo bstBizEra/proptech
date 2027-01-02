@@ -11,6 +11,7 @@ scope:
   - a pnpm patch under patches/ and package.json patchedDependencies, only if M-1 chooses the patch route
   - .github/trivyignore.yaml and docs/governance/exceptions/EXC-0002.yaml (remove the decode-uri-component entry; close EXC-0002 if it is then empty)
   - docs/governance/work-packages/WP-0110.yaml
+  - .gitattributes (patch files keep LF on a Windows checkout)
   out:
   - Web (apps/web) and API dependencies
   - Expo or React Native upgrades beyond what M-1 requires
