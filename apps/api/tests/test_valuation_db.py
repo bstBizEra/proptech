@@ -427,7 +427,7 @@ def test_an_archived_asset_cannot_be_valued(land, noy) -> None:
 
 ALLOWLIST = {"evaluation_no", "evaluation_type", "asset_type", "currency", "indicative_value", "range_low_value",
              "range_high_value", "confidence", "issued_at", "superseded", "eligible_area_sqm", "zone_name_lo",
-             "zone_level", "criteria", "adjustments", "limitations", "reproducible", "disclaimer", "expires_at"}
+             "zone_level", "criteria", "adjustments", "limitations", "reproducible", "disclaimer", "pledged", "expires_at"}
 
 
 @pytest.fixture(autouse=True)
@@ -477,6 +477,38 @@ def test_a_lender_sees_only_the_allowlist_and_the_owner_sees_the_view(land, noy,
     assert "token" not in listed[0]
     assert other.get(url).status_code == 404
     assert (audit(conn, "VALUATION_SHARE_CREATED"), audit(conn, "VALUATION_SHARE_VIEWED")) == (1, 1)
+
+
+def test_a_loan_on_the_property_is_the_owners_record_and_a_lender_learns_only_that_it_exists(
+        land, noy, other, client, valuer, analyst, conn) -> None:
+    v = issued(noy, land, valuer, analyst, conn)
+    token = noy.post(f"/api/v1/valuations/{v['id']}/shares", json={}).json()["token"]
+    asset = f"/api/v1/assets/{land['id']}"
+    url = f"{asset}/pledges"
+    assert open_link(client, token).json()["pledged"] is False and noy.get(asset).json()["pledged"] is False
+
+    loan = {"lender": " Bank B ", "pledged_on": "2026-01-05", "due_on": "2031-01-05"}
+    assert noy.post(url, json={**loan, "due_on": "2025-01-05"}).status_code == 422
+    assert noy.post(url, json={**loan, "lender": "  "}).status_code == 422
+    added = noy.post(url, json=loan)
+    assert added.status_code == 201 and added.json()["lender"] == "Bank B", added.text
+    assert noy.get(url).json() == [added.json()]
+    assert noy.get("/api/v1/assets").json()[0]["pledged"] is True
+    seen = open_link(client, token)                                         # live, on a link made before the loan
+    assert seen.json()["pledged"] is True and "Bank B" not in seen.text
+    assert other.get(url).status_code == other.post(url, json=loan).status_code == 404
+    kept = conn.execute(text("SELECT after::text FROM audit.audit_event WHERE action = 'PLEDGE_ADDED'")).scalar()
+    assert "2026-01-05" in kept and "Bank B" not in kept
+
+    version = noy.get(asset).json()["record_version"]
+    archived = noy.post(f"{asset}/archive", json={"reason": "sold"}, headers={"If-Match": f'"{version}"'})
+    assert archived.status_code == 200, archived.text
+    assert client.delete(f"{url}/{added.json()['id']}", headers=noy.h()).status_code == noy.post(url, json=loan).status_code == 409
+    noy.post(f"{asset}/restore", json={"reason": "kept"}, headers={"If-Match": f'"{version + 1}"'})
+    assert client.delete(f"{url}/{added.json()['id']}", headers=noy.h()).status_code == 204
+    assert client.delete(f"{url}/{added.json()['id']}", headers=noy.h()).status_code == 404
+    assert noy.get(url).json() == [] and open_link(client, token).json()["pledged"] is False
+    assert audit(conn, "PLEDGE_DELETED") == 1
 
 
 def test_wrong_expired_and_revoked_links_get_the_same_answer(land, noy, other, client, valuer, analyst, conn) -> None:

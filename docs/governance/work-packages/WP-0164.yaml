@@ -1,0 +1,50 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0164
+stage: 8
+objective: Answer reads in under 500 ms (p95) with 100 people at once, on a national amount of data.
+outcome: 'The asset list takes the same few queries for one asset or a hundred, and the price map keeps the prices it worked out until another price is checked.'
+problem: 'With 20,000 posts, 20,000 assets and 15,000 checked prices, 100 people at once waited 4 to 9 seconds for every read. The asset list asked the database three times per asset, the price map once or more per district on every visit, and both held up everyone else.'
+scope:
+  in:
+  - apps/api asset list read set by set
+  - apps/api price map keeps the price per district in memory, tied to the number of checked prices and the latest decision
+  - perf/load_baseline.py reads posts and the price map too, and works again with today's 60 s sign-ins and title check; one recorded run
+  out:
+  - A shared cache or any new service
+  - Response shapes, permissions and the way a price is worked out (unchanged)
+requirements:
+- NFR-PRF-01
+- NFR-PRF-03
+dependencies:
+- ref: "WP-0160 (the price map)"
+  status: PENDING
+risks:
+- 'RISK: an old price stays on the map - every visit compares the number of checked prices, the latest decision and the day, and a test checks a new price shows at once'
+- 'RISK: one person sees what belongs to another - only district prices that everyone sees are kept; the mark on the caller''s own districts is worked out per visit'
+authority:
+  risk_class: R1
+  grant: 'Operator on 2027-01-02: "continue develop until enterprise production, do not over coding"'
+  protected_surfaces_touched: []
+roles:
+  proposer: Implementation Agent (load test on the finished build)
+  implementer: Implementation Agent (this runtime)
+  reviewer: Operator, through the pull request
+  verifier: CI jobs Database tests and Web E2E
+  conflict_analysis: Built on the WP-0163 branch; WP-0156 to WP-0163 merge first.
+budget:
+  timebox: one round
+  retry_limit: 2
+  circuit_breaker: If this needs a cache server or a second API process, stop and report
+acceptance_criteria:
+- Reads stay under 500 ms (p95) with 100 people at once on 20,000 posts, 20,000 assets and 15,000 checked prices
+- A newly checked price shows at the next visit to the map
+- The asset list returns the same content and order as before
+evidence_obligations:
+- CI result of the Database tests (test_price_map_db.py, test_assets_db.py)
+- Load test on one machine, before and after, reported in the pull request
+rollback: git revert of the WP-0164 commit
+completion_conditions:
+- The pull request is merged by the operator
+invalidation_conditions:
+- More than one API process is run and the measured numbers no longer hold
+status: IN_PROGRESS

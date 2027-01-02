@@ -1,3 +1,4 @@
+import { resolve } from "node:path";
 import type { NextConfig } from "next";
 import { securityHeaders } from "./lib/securityHeaders";
 
@@ -8,6 +9,8 @@ const apiOrigin = process.env.API_ORIGIN ?? "http://localhost:8000";
 const config: NextConfig = {
   transpilePackages: ["@proptech/api-client", "@proptech/i18n"],
   poweredByHeader: false,
+  // WP-0158: the production image carries only the files the server needs; nothing else builds this way.
+  ...(process.env.NEXT_STANDALONE === "1" ? { output: "standalone" as const, outputFileTracingRoot: resolve(process.cwd(), "../..") } : {}),
   // `next upgrade --agent=security` keeps this app on patched releases (WP-0050).
   experimental: { agentUpgrade: "security" },
   // The valuation desk moved from /admin to /valuer (WP-0030); old links and bookmarks still land.

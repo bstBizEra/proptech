@@ -3,6 +3,7 @@
 import {
   Map as MapLibreMap,
   NavigationControl,
+  type ExpressionSpecification,
   type GeoJSONSource,
   type MapMouseEvent,
   type StyleSpecification,
@@ -42,6 +43,9 @@ interface Props {
   focus?: Point | null;
   /** Omit for a read-only map (the asset page): clicks then pick nothing. */
   onPick?: (point: Point) => void;
+  /** WP-0160: a colour and a hover text per district id (the price map), and the district a click lands on. */
+  shades?: Record<string, { color: string; text: string }>;
+  onDistrict?: (id: string) => void;
   label: string;
   heightClass?: string;
 }
@@ -65,7 +69,7 @@ function setData(map: MapLibreMap, id: string, data: object) {
   (map.getSource(id) as GeoJSONSource | undefined)?.setData(data as GeoJSON.GeoJSON);
 }
 
-export function LocationMap({ provinces, districts, selectedProvinceId, selectedDistrictId, point, focus, onPick, label,
+export function LocationMap({ provinces, districts, selectedProvinceId, selectedDistrictId, point, focus, onPick, shades, onDistrict, label,
   heightClass = "h-[320px] md:h-[560px]" }: Props) {
   const container = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
@@ -74,6 +78,8 @@ export function LocationMap({ provinces, districts, selectedProvinceId, selected
   const pending = useRef<(() => void) | null>(null);
   const onPickRef = useRef(onPick);
   onPickRef.current = onPick;
+  const district = useRef({ shades, onDistrict });
+  district.current = { shades, onDistrict };
 
   useEffect(() => {
     if (!container.current) return;
@@ -106,6 +112,9 @@ export function LocationMap({ provinces, districts, selectedProvinceId, selected
       pending.current = null;
     });
     map.on("click", (e: MapMouseEvent) => onPickRef.current?.({ lat: Number(e.lngLat.lat.toFixed(6)), lon: Number(e.lngLat.lng.toFixed(6)) }));
+    map.on("click", "district-fill", (e) => district.current.onDistrict?.(String(e.features?.[0]?.properties.id)));
+    map.on("mousemove", "district-fill", (e) => { map.getCanvas().title = district.current.shades?.[String(e.features?.[0]?.properties.id)]?.text ?? ""; });
+    map.on("mouseleave", "district-fill", () => { map.getCanvas().title = ""; });
     mapRef.current = map;
     if (process.env.NEXT_PUBLIC_E2E === "1") (window as unknown as { __proptechMap: MapLibreMap }).__proptechMap = map;
     return () => { map.remove(); mapRef.current = null; ready.current = false; };
@@ -123,6 +132,12 @@ export function LocationMap({ provinces, districts, selectedProvinceId, selected
         : EMPTY);
       map.setPaintProperty("province-fill", "fill-color",
         ["case", ["==", ["get", "id"], selectedProvinceId ?? ""], "#e4f2ec", "#ffffff"]);
+      if (shades) {
+        const colors = Object.entries(shades).flatMap(([id, s]) => [id, s.color]);
+        map.setPaintProperty("district-fill", "fill-color", colors.length === 0 ? "#ffffff"
+          : ["match", ["get", "id"], ...colors, "#ffffff"] as unknown as ExpressionSpecification);
+        map.setPaintProperty("district-fill", "fill-opacity", 0.9);
+      }
       map.setFilter("district-selected", ["==", ["get", "id"], selectedDistrictId ?? ""]);
       const target = (selectedDistrictId && districts && bbox(districts, selectedDistrictId))
         || (selectedProvinceId && provinces && bbox(provinces, selectedProvinceId));
@@ -130,7 +145,7 @@ export function LocationMap({ provinces, districts, selectedProvinceId, selected
       else if (target) map.fitBounds(target, { padding: 24, maxZoom: 13, duration: 400 });
     };
     if (ready.current) apply(); else pending.current = apply;
-  }, [provinces, districts, selectedProvinceId, selectedDistrictId, point, focus?.lat, focus?.lon]);
+  }, [provinces, districts, selectedProvinceId, selectedDistrictId, point, focus?.lat, focus?.lon, shades]);
 
   return (
     <div

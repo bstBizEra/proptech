@@ -17,7 +17,8 @@ export async function GET(request: NextRequest) {
   const returnTo = safeReturnTo(request.nextUrl.searchParams.get("returnTo"));
   const lang = request.nextUrl.searchParams.get("lang") === "en" ? "en" : "lo";
   // Keycloak application-initiated action: re-sends the verification link to a signed-in user (WP-0127).
-  const verify = request.nextUrl.searchParams.get("action") === "verify-email";
+  // WP-0157: "second-step" sets up an authenticator app; "again" asks for the password and code afresh.
+  const action = request.nextUrl.searchParams.get("action");
 
   const url = client.buildAuthorizationUrl(await oidcConfiguration(cfg), {
     redirect_uri: `${cfg.appBaseUrl}/auth/callback`,
@@ -27,7 +28,9 @@ export async function GET(request: NextRequest) {
     state,
     nonce,
     ui_locales: `${lang} en`,
-    ...(verify ? { kc_action: "VERIFY_EMAIL" } : {}),
+    ...(action === "verify-email" ? { kc_action: "VERIFY_EMAIL" } : {}),
+    ...(action === "second-step" ? { kc_action: "CONFIGURE_TOTP" } : {}),
+    ...(action === "again" ? { prompt: "login" } : {}),
   });
   // WP-0146: a language the link asked for is applied to the app after sign-in, not only to the sign-in page.
   const asked = request.nextUrl.searchParams.get("lang");

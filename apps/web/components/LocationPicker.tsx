@@ -39,7 +39,7 @@ const FAILURE_MESSAGE: Record<PickerError, MessageKey> = {
   LOCATION_DENIED: "locationDenied",
 };
 
-function UnitSelect({ id, label, units, value, onChange, lang, placeholder, disabled, hideLabel }: {
+export function UnitSelect({ id, label, units, value, onChange, lang, placeholder, disabled, hideLabel }: {
   id: string; label: string; units: AdminUnit[]; value: AdminUnit | null;
   onChange: (u: AdminUnit | null) => void; lang: Lang; placeholder: string; disabled?: boolean; hideLabel?: boolean;
 }) {

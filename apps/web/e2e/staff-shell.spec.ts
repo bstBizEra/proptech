@@ -21,7 +21,7 @@ test("a platform admin lands on the register and has no review desks (WP-0125)",
   await page.waitForURL("**/admin/register");                              // /admin now opens the register
   const nav = page.getByTestId("staff-nav");
   await expect(nav.getByRole("link", { name: "ທະບຽນຊັບສິນ" })).toHaveAttribute("aria-current", "page");
-  await expect(nav.getByRole("link")).toHaveCount(2);                       // register and platform only
+  await expect(nav.getByRole("link")).toHaveCount(4);                       // register, property posts (WP-0159), subscriptions (WP-0163) and platform
   await nav.getByRole("link", { name: "ລະບົບ" }).click();
   await page.waitForURL("**/admin/platform");
   await expect(page.getByTestId("reference-data")).toBeAttached();
