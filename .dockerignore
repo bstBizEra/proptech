@@ -1,0 +1,13 @@
+# Only the production images build from the repository root (infrastructure/production).
+**/node_modules
+**/.venv
+**/.next
+**/__pycache__
+**/.env*
+**/*.tsbuildinfo
+.git
+docs
+perf
+apps/mobile/*
+!apps/mobile/package.json
+apps/web/e2e

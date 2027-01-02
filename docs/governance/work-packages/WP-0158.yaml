@@ -1,0 +1,64 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0158
+stage: 8
+objective: Run all of bProp on one Linux server, safely, from a short runbook.
+outcome: 'One compose file starts the web app, API, worker, database, sign-in, document store, virus scanner and deed reader behind automatic HTTPS. The app uses a database account that cannot change the schema. One command each makes the settings, a backup, a restore and a health check, and silence from that check raises the alert. CI starts the whole server, uses it, breaks it and restores it.'
+problem: 'The repository had no production images, setup or runbook, no health check that covers the database, no alert, and the API connected as the owner of the schema.'
+scope:
+  in:
+  - infrastructure/production
+  - .dockerignore, .gitignore (the last-backup marker)
+  - apps/api GET /ready, apps/web/next.config.ts (standalone output, only for the image)
+  - .github/scripts/production_smoke.sh and production_smoke.py
+  - .github/workflows/ci.yml (job production-smoke) and sbom.yml (production images)
+  - docs/adr/ADR-0004-one-server-first-launch.md
+  out:
+  - Choosing and paying for the host, domain, mail, map and backup location, and the go-live (operator)
+  - Kubernetes, managed PostgreSQL and point-in-time recovery (ADR-0004)
+requirements:
+- NFR-AVL-01
+- NFR-REC-01
+- NFR-REC-02
+dependencies:
+- ref: 'WP-0156 (backup and restore)'
+  status: PENDING
+- ref: 'WP-0157 (second sign-in step for staff)'
+  status: PENDING
+risks:
+- 'RISK: one server is a single point of failure - accepted by the operator for the first launch; ADR-0004 says when to move on'
+- 'RISK: the smoke test uses certificates from a private authority - real certificates are issued only on the real names, so the runbook checks them at install'
+- 'RISK: realm changes do not reach a running sign-in server by themselves - the runbook says so'
+authority:
+  risk_class: R3
+  grant: 'Operator on 2027-01-02: "continue develop until enterprise production, do not over coding", and "Go ahead with all three" (one of the three = one Linux server for the first launch)'
+  protected_surfaces_touched:
+  - .github/workflows/ci.yml (one new job)
+  - .github/workflows/sbom.yml (more images reported; the lockfile gate is unchanged)
+  - docs/security/permission-matrix.yaml (GET /ready)
+roles:
+  proposer: Operator (task thread)
+  implementer: Implementation Agent (this runtime)
+  reviewer: Operator, through the pull request
+  verifier: CI job production-smoke
+  conflict_analysis: Mostly new files. Built on the WP-0156 and WP-0157 branches, so those merge first.
+budget:
+  timebox: one round
+  retry_limit: 2
+  circuit_breaker: If the app cannot work with the limited database account, stop and report
+acceptance_criteria:
+- The whole server starts from the runbook's commands on an empty machine
+- Plain HTTP redirects to HTTPS, and the sign-in server's administration does not answer from outside
+- Staff roles stay held back until a sign-in with an authenticator code
+- An upload is scanned, stored encrypted, and opens only through a signed link
+- The app's database account cannot create, alter, truncate or drop a table
+- The health check is silent without a fresh backup and when the database stops, and calls the alert address when all is well
+- A restore brings back the state of the backup
+evidence_obligations:
+- CI result of production-smoke
+- 'Round 1, 2027-01-02: the smoke test passed locally on the pinned images, except that the deed reader was a stand-in because its package source is not reachable from the development machine'
+rollback: git revert of the WP-0158 commit; nothing else uses these files
+completion_conditions:
+- The pull request is merged by the operator
+invalidation_conditions:
+- The operator chooses a different kind of hosting
+status: IN_PROGRESS

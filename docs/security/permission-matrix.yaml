@@ -917,3 +917,12 @@ routes:
   platform_admin: allow
   sdd_action: none
   gate: liveness probe, no dependencies
+- method: GET
+  path: /ready
+  anonymous: allow
+  customer: allow
+  owner: allow
+  valuation_officer: allow
+  platform_admin: allow
+  sdd_action: none
+  gate: readiness probe, asks the database SELECT 1

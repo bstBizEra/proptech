@@ -3563,6 +3563,11 @@
             "title": "Roles",
             "type": "array"
           },
+          "second_step_needed": {
+            "default": false,
+            "title": "Second Step Needed",
+            "type": "boolean"
+          },
           "status": {
             "title": "Status",
             "type": "string"
@@ -17194,6 +17199,32 @@
           }
         },
         "summary": "Health"
+      }
+    },
+    "/ready": {
+      "get": {
+        "description": "WP-0158: can this API serve a request right now? Fails (5xx) while the database does not answer.",
+        "operationId": "ready_ready_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "title": "Response Ready Ready Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "503": {
+            "description": "The database is busy; try again"
+          }
+        },
+        "summary": "Ready"
       }
     }
   }

@@ -1,4 +1,4 @@
-# WP-0099: CycloneDX SBOMs for the three lockfiles and the seven compose images, scanned
+# WP-0099: CycloneDX SBOMs for the three lockfiles and every pinned image under infrastructure/, scanned
 # against advisories. Operator decisions 2026-12-01:
 #   S-2: the three lockfiles fail on CRITICAL and HIGH that have a known fix; images are
 #        report-only. Accepted findings live in .github/trivyignore.yaml, each with an expiry
@@ -41,8 +41,8 @@ jobs:
           for lock in pnpm-lock.yaml apps/api/uv.lock database/uv.lock; do
             trivy fs --quiet --format cyclonedx --output "/out/$(echo "$lock" | tr '/.' '__').cdx.json" "/src/$lock"
           done
-          # Every digest-pinned image in the compose file, so the list cannot drift from it.
-          refs=$(grep -oE 'docker\.io/[^ ]+@sha256:[0-9a-f]{64}' infrastructure/compose/docker-compose.yml)
+          # Every digest-pinned image, development and production, so the list cannot drift.
+          refs=$(grep -rhoE 'docker\.io/[^ ]+@sha256:[0-9a-f]{64}' infrastructure | sort -u)
           for ref in $refs; do
             trivy image --quiet --format cyclonedx --output "/out/$(echo "${ref%@*}" | sed 's#docker.io/##; s#[/:]#_#g').cdx.json" "$ref"
           done
