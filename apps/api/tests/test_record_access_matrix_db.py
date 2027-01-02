@@ -60,6 +60,9 @@ CASES = {
         "json": {"building_type": "SHOPHOUSE"}, "headers": VERSION, "ids": {"asset_id": "building_asset_id"}},
     ("POST", "/api/v1/assets/{asset_id}/buildings/{building_id}/remove"): {
         "json": REASON, "headers": VERSION, "ids": {"asset_id": "building_asset_id"}},
+    ("GET", "/api/v1/assets/{asset_id}/pledges"): {},
+    ("POST", "/api/v1/assets/{asset_id}/pledges"): {"json": {"lender": "Bank B", "pledged_on": "2026-01-05"}},
+    ("DELETE", "/api/v1/assets/{asset_id}/pledges/{pledge_id}"): {},
     ("POST", "/api/v1/asset-claims/{request_id}/withdraw"): {},
     ("GET", "/api/v1/assets/{asset_id}/valuation-eligibility"): {},
     ("POST", "/api/v1/assets/{asset_id}/valuations"): {"json": "VALUATION"},
@@ -96,6 +99,8 @@ def records(land, noy, conn, store, scanner):
     building_asset = register(noy, conn, asset_type="LAND_AND_BUILDING").json()
     building = noy.post(f"/api/v1/assets/{building_asset['id']}/buildings", json={"building_type": "HOUSE"})
     assert building.status_code == 201, building.text
+    pledge = noy.post(f"/api/v1/assets/{land['id']}/pledges", json={"lender": "Bank A", "pledged_on": "2026-01-05"})
+    assert pledge.status_code == 201, pledge.text
     org = noy.create_org()
     assert org.status_code == 201, org.text
     doc = upload(noy, "PARTY", party, "PERSONAL_ID", PDF, "id.pdf")
@@ -113,6 +118,7 @@ def records(land, noy, conn, store, scanner):
     return {
         "post_id": post.json()["id"], "plot_id": plots.json()[0]["id"], "plot_request_id": str(plot_request),
         "asset_id": land["id"], "building_asset_id": building_asset["id"], "building_id": building.json()["id"],
+        "pledge_id": pledge.json()["id"],
         "org_id": org.json()["id"], "invitation_id": str(uuid.uuid4()), "document_id": doc.json()["id"],
         "request_id": land["my_relationships"][0]["id"], "evaluation_id": evaluation.json()["id"],
         "notification_id": items[0]["id"], "share_id": str(uuid.uuid4()),

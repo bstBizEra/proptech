@@ -903,6 +903,12 @@
             "title": "Onboarding Source",
             "type": "string"
           },
+          "pledged": {
+            "default": false,
+            "description": "Its owner recorded a loan this property secures",
+            "title": "Pledged",
+            "type": "boolean"
+          },
           "point": {
             "anyOf": [
               {
@@ -1377,6 +1383,12 @@
           "onboarding_source": {
             "title": "Onboarding Source",
             "type": "string"
+          },
+          "pledged": {
+            "default": false,
+            "description": "Its owner recorded a loan this property secures",
+            "title": "Pledged",
+            "type": "boolean"
           },
           "province": {
             "additionalProperties": true,
@@ -4897,6 +4909,80 @@
         "title": "Place",
         "type": "object"
       },
+      "Pledge": {
+        "properties": {
+          "due_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due On"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "lender": {
+            "title": "Lender",
+            "type": "string"
+          },
+          "pledged_on": {
+            "format": "date",
+            "title": "Pledged On",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "lender",
+          "pledged_on",
+          "due_on"
+        ],
+        "title": "Pledge",
+        "type": "object"
+      },
+      "PledgeIn": {
+        "additionalProperties": false,
+        "properties": {
+          "due_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null when there is no agreed end date",
+            "title": "Due On"
+          },
+          "lender": {
+            "maxLength": 120,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Lender",
+            "type": "string"
+          },
+          "pledged_on": {
+            "format": "date",
+            "title": "Pledged On",
+            "type": "string"
+          }
+        },
+        "required": [
+          "lender",
+          "pledged_on"
+        ],
+        "title": "PledgeIn",
+        "type": "object"
+      },
       "Plot": {
         "properties": {
           "area_sqm": {
@@ -7543,6 +7629,11 @@
             "title": "Limitations",
             "type": "array"
           },
+          "pledged": {
+            "description": "The owner says, as of now, that this property already secures a loan; not checked",
+            "title": "Pledged",
+            "type": "boolean"
+          },
           "range_high_value": {
             "anyOf": [
               {
@@ -7615,6 +7706,7 @@
           "limitations",
           "reproducible",
           "disclaimer",
+          "pledged",
           "expires_at"
         ],
         "title": "SharedValuation",
@@ -14978,6 +15070,280 @@
           }
         },
         "summary": "Put Location",
+        "tags": [
+          "assets"
+        ]
+      }
+    },
+    "/api/v1/assets/{asset_id}/pledges": {
+      "get": {
+        "operationId": "list_pledges_api_v1_assets__asset_id__pledges_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "asset_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Asset Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-correlation-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Correlation-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Pledge"
+                  },
+                  "title": "Response List Pledges Api V1 Assets  Asset Id  Pledges Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
+          "404": {
+            "description": "Asset or loan record not found, or not visible to the caller (same answer)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured"
+          }
+        },
+        "summary": "List Pledges",
+        "tags": [
+          "assets"
+        ]
+      },
+      "post": {
+        "operationId": "add_pledge_api_v1_assets__asset_id__pledges_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "asset_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Asset Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-correlation-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Correlation-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PledgeIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Pledge"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
+          "404": {
+            "description": "Asset or loan record not found, or not visible to the caller (same answer)"
+          },
+          "409": {
+            "description": "ASSET_ARCHIVED"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured"
+          }
+        },
+        "summary": "Add Pledge",
+        "tags": [
+          "assets"
+        ]
+      }
+    },
+    "/api/v1/assets/{asset_id}/pledges/{pledge_id}": {
+      "delete": {
+        "description": "The loan is repaid, or the record was a mistake.",
+        "operationId": "delete_pledge_api_v1_assets__asset_id__pledges__pledge_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "asset_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Asset Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "pledge_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Pledge Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-correlation-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Correlation-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
+          "404": {
+            "description": "Asset or loan record not found, or not visible to the caller (same answer)"
+          },
+          "409": {
+            "description": "ASSET_ARCHIVED"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured"
+          }
+        },
+        "summary": "Delete Pledge",
         "tags": [
           "assets"
         ]

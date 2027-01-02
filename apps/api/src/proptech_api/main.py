@@ -11,6 +11,7 @@ from sqlalchemy import Connection, text
 from proptech_api.asset.admin import router as asset_admin_router
 from proptech_api.asset.register import router as asset_register_router
 from proptech_api.asset.buildings import router as asset_buildings_router
+from proptech_api.asset.pledges import router as asset_pledges_router
 from proptech_api.asset.requests import router as asset_requests_router
 from proptech_api.asset.router import router as asset_router
 from proptech_api.company.invitations import router as invitations_router
@@ -49,6 +50,7 @@ app.include_router(invitations_router)
 app.include_router(evidence_router)
 app.include_router(asset_router)
 app.include_router(asset_buildings_router)
+app.include_router(asset_pledges_router)
 app.include_router(asset_requests_router)
 app.include_router(asset_admin_router)
 app.include_router(asset_register_router)

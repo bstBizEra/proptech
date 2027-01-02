@@ -20,6 +20,7 @@ import { Notice } from "@/components/Field";
 import { LoadFailed } from "@/components/LoadFailed";
 import { useLang } from "@/components/useLang";
 import { StatusChip, WorkspaceShell } from "@/components/WorkspaceShell";
+import { PledgePanel } from "@/components/property/PledgePanel";
 import { ValuationPanel } from "@/components/property/ValuationPanel";
 
 const DOMAINS = ["TITLE_IDENTITY", "LOCATION", "ISSUE_AUTHORITY", "TITLEHOLDER", "SPOUSE_CO_OWNERS", "RIGHTS",
@@ -200,6 +201,8 @@ export default function AssetPage() {
           ))}
         </ul>
       </section>
+
+      <PledgePanel assetId={asset.id} lang={lang} readOnly={archived} />
 
       {ti && !editing && (
           <div className={card} data-testid="verification-card">

@@ -823,6 +823,44 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/assets/{asset_id}/pledges": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Pledges */
+        get: operations["list_pledges_api_v1_assets__asset_id__pledges_get"];
+        put?: never;
+        /** Add Pledge */
+        post: operations["add_pledge_api_v1_assets__asset_id__pledges_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/assets/{asset_id}/pledges/{pledge_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete Pledge
+         * @description The loan is repaid, or the record was a mistake.
+         */
+        delete: operations["delete_pledge_api_v1_assets__asset_id__pledges__pledge_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/assets/{asset_id}/restore": {
         parameters: {
             query?: never;
@@ -2097,6 +2135,12 @@ export interface components {
             nickname: string | null;
             /** Onboarding Source */
             onboarding_source: string;
+            /**
+             * Pledged
+             * @description Its owner recorded a loan this property secures
+             * @default false
+             */
+            pledged: boolean;
             /** Point */
             point: {
                 [key: string]: unknown;
@@ -2250,6 +2294,12 @@ export interface components {
             nickname: string | null;
             /** Onboarding Source */
             onboarding_source: string;
+            /**
+             * Pledged
+             * @description Its owner recorded a loan this property secures
+             * @default false
+             */
+            pledged: boolean;
             /** Province */
             province: {
                 [key: string]: unknown;
@@ -3468,6 +3518,38 @@ export interface components {
             /** Name Lo */
             name_lo: string | null;
         };
+        /** Pledge */
+        Pledge: {
+            /** Due On */
+            due_on: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Lender */
+            lender: string;
+            /**
+             * Pledged On
+             * Format: date
+             */
+            pledged_on: string;
+        };
+        /** PledgeIn */
+        PledgeIn: {
+            /**
+             * Due On
+             * @description Null when there is no agreed end date
+             */
+            due_on?: string | null;
+            /** Lender */
+            lender: string;
+            /**
+             * Pledged On
+             * Format: date
+             */
+            pledged_on: string;
+        };
         /** Plot */
         Plot: {
             /** Area Sqm */
@@ -4421,6 +4503,11 @@ export interface components {
             issued_at: string;
             /** Limitations */
             limitations: string[];
+            /**
+             * Pledged
+             * @description The owner says, as of now, that this property already secures a loan; not checked
+             */
+            pledged: boolean;
             /** Range High Value */
             range_high_value: string | null;
             /** Range Low Value */
@@ -7863,6 +7950,188 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    list_pledges_api_v1_assets__asset_id__pledges_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-correlation-id"?: string | null;
+                authorization?: string | null;
+            };
+            path: {
+                asset_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Pledge"][];
+                };
+            };
+            /** @description Sign-in required: the bearer token is missing or invalid (WWW-Authenticate) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Asset or loan record not found, or not visible to the caller (same answer) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    add_pledge_api_v1_assets__asset_id__pledges_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-correlation-id"?: string | null;
+                authorization?: string | null;
+            };
+            path: {
+                asset_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PledgeIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Pledge"];
+                };
+            };
+            /** @description Sign-in required: the bearer token is missing or invalid (WWW-Authenticate) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Asset or loan record not found, or not visible to the caller (same answer) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description ASSET_ARCHIVED */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    delete_pledge_api_v1_assets__asset_id__pledges__pledge_id__delete: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-correlation-id"?: string | null;
+                authorization?: string | null;
+            };
+            path: {
+                asset_id: string;
+                pledge_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sign-in required: the bearer token is missing or invalid (WWW-Authenticate) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Asset or loan record not found, or not visible to the caller (same answer) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description ASSET_ARCHIVED */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
             };
             /** @description SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured */
             503: {

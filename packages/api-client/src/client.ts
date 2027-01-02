@@ -32,6 +32,7 @@ export type AssetSummary = components["schemas"]["AssetSummary"];
 export type AssetDetail = components["schemas"]["AssetDetail"];
 export type Building = components["schemas"]["Building"];
 export type BuildingIn = components["schemas"]["BuildingIn"];
+export type Pledge = components["schemas"]["Pledge"];                       // WP-0162
 export type AssetUpdate = components["schemas"]["AssetUpdate"];
 export type SiteFactsIn = components["schemas"]["SiteFacts-Input"];
 export type Title = components["schemas"]["Title"];

@@ -668,6 +668,7 @@ def _summary_row(conn: Connection, asset_id: uuid.UUID):
                x.utility_drainage, x.utility_internet, x.land_use, x.corner_plot, x.land_level, x.flood_exposure, x.plot_shape,
                x.source_url, x.source_note, x.asking_price, x.asking_currency,
                x.village_missing_reason, x.location_source, ST_Y(x.location) AS lat, ST_X(x.location) AS lon,
+               EXISTS (SELECT 1 FROM asset.pledge g WHERE g.asset_id = x.id) AS pledged,
                t.ltd_number, lp.deed_area_sqm,
                p.id AS p_id, p.name_lo AS p_lo, p.name_en AS p_en, d.id AS d_id, d.name_lo AS d_lo, d.name_en AS d_en,
                v.id AS v_id, v.name_lo AS v_lo, v.name_en AS v_en
@@ -691,7 +692,7 @@ def _summary(conn: Connection, c: Caller, asset_id: uuid.UUID) -> a.AssetSummary
     return a.AssetSummary(
         id=r.id, asset_code=r.asset_code, asset_type=r.asset_type, nickname=r.nickname,
         onboarding_source=r.onboarding_source, created_at=r.created_at,
-        source_url=r.source_url, source_note=r.source_note, status=r.status,
+        source_url=r.source_url, source_note=r.source_note, status=r.status, pledged=r.pledged,
         asking_price=r.asking_price, asking_currency=r.asking_currency,
         ltd_display=display_ltd(r.ltd_number) if r.ltd_number else None, deed_area_sqm=r.deed_area_sqm,
         province=_unit(r.p_id, r.p_lo, r.p_en), district=_unit(r.d_id, r.d_lo, r.d_en),

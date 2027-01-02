@@ -72,6 +72,11 @@ export function SharedValuationView() {
       <p className="mt-1 text-sm">{m("valueRange")}: {money(v.range_low_value, v.currency)} – {money(v.range_high_value, v.currency)}</p>
       {v.confidence && <p className="text-sm">{m("confidenceLabel")}: <strong>{m(`conf_${v.confidence}` as MessageKey)}</strong></p>}
     </section>
+    <section className={card} aria-labelledby="sh-loan">
+      <h2 id="sh-loan" className="mb-2 font-semibold">{m("sharedLoanTitle")}</h2>
+      <p className="text-sm" data-testid="shared-loan">{m(v.pledged ? "sharedLoanYes" : "sharedLoanNo")}</p>
+      <p className="mt-1 text-sm text-[var(--pt-muted)]">{m("sharedLoanCheck")}</p>
+    </section>
     <section className={card} aria-labelledby="sh-in">
       <h2 id="sh-in" className="mb-2 font-semibold">{m("inputsTitle")}</h2>
       <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">

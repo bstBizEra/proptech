@@ -168,6 +168,19 @@ test("a second reviewer approves; the customer sees a reviewed figure that still
   await expect(owner.getByTestId("disclaimer")).toContainText("not an official government valuation");
   await expect(owner.getByTestId("reproducible")).toContainText("✓");
 
+  // WP-0162: the owner records a loan on the property; the lender learns that one exists, not who lent.
+  const valuationPage = owner.url();
+  await owner.goto(`/assets/${asset.id}`);
+  const loans = owner.getByTestId("pledge-panel");
+  await loans.getByTestId("pledge-add").click();
+  await loans.getByLabel("ຜູ້ໃຫ້ກູ້").fill("Test Bank");
+  await loans.getByLabel("ວັນທີເລີ່ມ").fill("2026-01-05");
+  await loans.getByTestId("pledge-save").click();
+  await expect(loans.getByTestId("pledge-list")).toContainText("Test Bank");
+  await owner.goto("/assets");
+  await expect(owner.getByTestId("asset-list")).toContainText("ຄ້ຳປະກັນເງິນກູ້");
+  await owner.goto(valuationPage);
+
   // WP-0130 (fix F): a read-only link for a lender, opened signed out, counted, then revoked.
   const panel = owner.getByTestId("share-panel");
   await panel.getByLabel(/ສົ່ງໃຫ້ໃຜ/).fill("Bank E2E");
@@ -178,6 +191,8 @@ test("a second reviewer approves; the customer sees a reviewed figure that still
   await lender.goto(link);
   await expect(lender.getByTestId("shared-value")).toHaveText("440,000,000 LAK");
   await expect(lender.getByTestId("shared-disclaimer")).toContainText("not an official government valuation");
+  await expect(lender.getByTestId("shared-loan")).toContainText("ຄ້ຳປະກັນເງິນກູ້ຢູ່ແລ້ວ");
+  await expect(lender.locator("main")).not.toContainText("Test Bank");
   await expect(lender.locator("main")).not.toContainText(asset.code);
   await expect(lender.locator("main")).not.toContainText("somchai");
   await owner.reload();

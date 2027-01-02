@@ -476,6 +476,33 @@ routes:
   platform_admin: deny
   sdd_action: property.edit
   gate: caller + _require_asset + require_active + If-Match version
+- method: GET
+  path: /api/v1/assets/{asset_id}/pledges
+  anonymous: deny
+  customer: deny
+  owner: allow
+  valuation_officer: deny
+  platform_admin: deny
+  sdd_action: property.read
+  gate: caller + _require_asset
+- method: POST
+  path: /api/v1/assets/{asset_id}/pledges
+  anonymous: deny
+  customer: deny
+  owner: allow
+  valuation_officer: deny
+  platform_admin: deny
+  sdd_action: property.edit
+  gate: caller + _require_asset + require_active
+- method: DELETE
+  path: /api/v1/assets/{asset_id}/pledges/{pledge_id}
+  anonymous: deny
+  customer: deny
+  owner: allow
+  valuation_officer: deny
+  platform_admin: deny
+  sdd_action: property.edit
+  gate: caller + _require_asset + require_active
 - method: POST
   path: /api/v1/asset-claims
   anonymous: deny
