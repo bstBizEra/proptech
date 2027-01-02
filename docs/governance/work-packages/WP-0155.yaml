@@ -1,0 +1,47 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0155
+stage: 8
+objective: Split the web asset registration into three steps, as on mobile.
+outcome: 'The web register page shows one step at a time (who and what, then where, then the deed) with a step indicator, Next and Back buttons that keep what was entered, confirming the location opening the deed step, and a refused field opening the step that holds it.'
+problem: 'UX audit and research (2 Jan 2027): registering an asset on the web was one very long form, while mobile already used three steps.'
+scope:
+  in:
+  - apps/web/app/assets/new/page.tsx
+  - apps/web/e2e/assets.spec.ts, apps/web/e2e/asset-requests.spec.ts
+  - docs/governance/work-packages/WP-0155.yaml
+  out:
+  - API, fields and validation (unchanged)
+  - Saving a half-filled registration between visits
+requirements:
+- FR-AST-02
+dependencies:
+- ref: 'WP-0143 (register form field messages)'
+  status: MET
+risks:
+- 'RISK: steps already passed are hidden, not unmounted, so their fields keep their values; the map mounts only on its own step so it sizes correctly'
+authority:
+  risk_class: R1
+  grant: 'Operator in the project thread on 2027-01-01 approved the flow-fix order after the UX research and, after pull request 134 merged, asked for the next steps'
+  protected_surfaces_touched: []
+roles:
+  proposer: Operator (project thread), from the UX audit and research
+  implementer: Implementation Agent (this runtime)
+  reviewer: Operator, through the pull request
+  verifier: Typecheck, Playwright asset and request specs, CI
+  conflict_analysis: One web page; the request body and its checks are unchanged.
+budget:
+  timebox: one round
+  retry_limit: 2
+  circuit_breaker: If a step change ever loses an entered value, stop and report
+acceptance_criteria:
+- The page shows one step at a time with a step indicator marking the current step
+- Next in step 1 is enabled only when a holder is chosen and the source fields are valid; confirming a location opens step 3
+- Back keeps every entered value; a field the API refuses opens its step and takes focus
+evidence_obligations:
+- Typecheck; Playwright result; screenshots at desktop and phone width
+rollback: git revert of the WP-0155 commit
+completion_conditions:
+- The pull request is merged by the operator
+invalidation_conditions:
+- The operator prefers a different step split in review
+status: IN_PROGRESS
