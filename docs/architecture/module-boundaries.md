@@ -47,7 +47,7 @@ other module at runtime.
 | `profile` | `identity`, `reference`, `shared_kernel` |
 | `reference` | `identity`, `shared_kernel`, `valuation_engine` |
 | `staff` | `identity`, `notifications`, `reference`, `shared_kernel` |
-| `valuation` | `asset`, `evidence`, `identity`, `notifications`, `reference`, `shared_kernel`, `valuation_engine` |
+| `valuation` | `asset`, `evidence`, `identity`, `notifications`, `posts`, `reference`, `shared_kernel`, `valuation_engine` |
 | `valuation_engine` | `shared_kernel` |
 | `worker` | `contact`, `evidence`, `identity`, `reference`, `staff` |
 

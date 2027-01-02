@@ -1025,6 +1025,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/market/price-map": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Price Map */
+        get: operations["price_map_api_v1_market_price_map_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me": {
         parameters: {
             query?: never;
@@ -1077,6 +1094,27 @@ export interface paths {
         post?: never;
         /** Delete Post */
         delete: operations["delete_post_api_v1_my_posts__post_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/my/price-contributions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My Price Contributions */
+        get: operations["my_price_contributions_api_v1_my_price_contributions_get"];
+        put?: never;
+        /**
+         * Contribute Price
+         * @description Add a price the caller knows. All prices of one account count as one contributor.
+         */
+        post: operations["contribute_price_api_v1_my_price_contributions_post"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -2327,6 +2365,23 @@ export interface components {
             /** Token */
             token: string;
         };
+        /** DistrictPrice */
+        DistrictPrice: {
+            /** Confidence */
+            confidence: string;
+            district: components["schemas"]["PostPlace"];
+            /**
+             * Mine
+             * @description The caller has an asset in this district
+             */
+            mine: boolean;
+            province: components["schemas"]["PostPlace"];
+            /**
+             * Unit Price
+             * @description Land price per square metre, rounded to two significant digits
+             */
+            unit_price: string;
+        };
         /** Document */
         Document: {
             /** Document Type */
@@ -3427,6 +3482,66 @@ export interface components {
             /** Range Low Value */
             range_low_value: string;
         };
+        /** PriceContribution */
+        PriceContribution: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Currency */
+            currency: string;
+            district: components["schemas"]["PostPlace"];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Note */
+            note: string;
+            /**
+             * Observed On
+             * Format: date
+             */
+            observed_on: string;
+            /** Price Basis */
+            price_basis: string;
+            /** Unit Price */
+            unit_price: string;
+            /** Verification */
+            verification: string;
+        };
+        /** PriceContributionIn */
+        PriceContributionIn: {
+            /**
+             * Currency
+             * @default LAK
+             * @enum {string}
+             */
+            currency: "LAK" | "USD" | "THB";
+            /**
+             * District Id
+             * Format: uuid
+             */
+            district_id: string;
+            /**
+             * Note
+             * @description How the person knows this price
+             */
+            note: string;
+            /**
+             * Observed On
+             * Format: date
+             */
+            observed_on: string;
+            /**
+             * Price Basis
+             * @enum {string}
+             */
+            price_basis: "TRANSACTION" | "ASKING";
+            /** Unit Price */
+            unit_price: number | string;
+        };
         /** PriceDecisionIn */
         PriceDecisionIn: {
             /**
@@ -3443,6 +3558,27 @@ export interface components {
              * @default false
              */
             redaction_confirmed: boolean;
+        };
+        /** PriceMap */
+        PriceMap: {
+            /**
+             * As Of
+             * Format: date
+             */
+            as_of: string;
+            /**
+             * Currency
+             * @enum {string}
+             */
+            currency: "LAK" | "USD" | "THB";
+            /** Disclaimer */
+            disclaimer: {
+                [key: string]: string;
+            };
+            /** Districts */
+            districts: components["schemas"]["DistrictPrice"][];
+            /** Suggestions */
+            suggestions: components["schemas"]["SuggestedPost"][];
         };
         /** PriceObservation */
         PriceObservation: {
@@ -3468,6 +3604,8 @@ export interface components {
              * Format: uuid
              */
             district_id: string;
+            /** From User */
+            from_user: boolean;
             /**
              * Id
              * Format: uuid
@@ -4175,6 +4313,47 @@ export interface components {
             name_lo: string | null;
             /** Verification Status */
             verification_status: string;
+        };
+        /** SuggestedPost */
+        SuggestedPost: {
+            /** Area Sqm */
+            area_sqm: string | null;
+            /** Currency */
+            currency: string | null;
+            district: components["schemas"]["PostPlace"];
+            /** Has Video */
+            has_video: boolean;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Place */
+            place: string | null;
+            /** Price */
+            price: string | null;
+            /** Price Per */
+            price_per: string | null;
+            /**
+             * Property Type
+             * @enum {string}
+             */
+            property_type: "LAND" | "LAND_AND_BUILDING" | "CONDO" | "OTHER";
+            province: components["schemas"]["PostPlace"];
+            /** Published At */
+            published_at: string | null;
+            /**
+             * Purpose
+             * @enum {string}
+             */
+            purpose: "SALE" | "RENT" | "INVEST";
+            /** Title */
+            title: string;
+            /**
+             * Unit Price
+             * @description The post's asking price per square metre
+             */
+            unit_price: string;
         };
         /** Title */
         Title: {
@@ -8195,6 +8374,54 @@ export interface operations {
             };
         };
     };
+    price_map_api_v1_market_price_map_get: {
+        parameters: {
+            query?: {
+                currency?: "LAK" | "USD" | "THB";
+            };
+            header?: {
+                "x-correlation-id"?: string | null;
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PriceMap"];
+                };
+            };
+            /** @description Sign-in required: the bearer token is missing or invalid (WWW-Authenticate) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     get_me_api_v1_me_get: {
         parameters: {
             query?: never;
@@ -8503,6 +8730,109 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
+            };
+            /** @description SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    my_price_contributions_api_v1_my_price_contributions_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-correlation-id"?: string | null;
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PriceContribution"][];
+                };
+            };
+            /** @description Sign-in required: the bearer token is missing or invalid (WWW-Authenticate) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    contribute_price_api_v1_my_price_contributions_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-correlation-id"?: string | null;
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PriceContributionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PriceContribution"];
+                };
+            };
+            /** @description Sign-in required: the bearer token is missing or invalid (WWW-Authenticate) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description TOO_MANY: too many prices in one day */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured */
             503: {

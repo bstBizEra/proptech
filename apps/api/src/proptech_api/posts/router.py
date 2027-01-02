@@ -122,18 +122,18 @@ class PostDecision(Strict):
         return self
 
 
-_SELECT = """
+POST_SELECT = """
     SELECT o.*, now() >= o.expires_at AS expired, p.name_lo AS p_lo, p.name_en AS p_en, d.name_lo AS d_lo, d.name_en AS d_en
     FROM posts.post o
     JOIN reference.admin_province p ON p.id = o.province_id
     JOIN reference.admin_district d ON d.id = o.district_id
 """
-_PUBLIC = """o.status = 'PUBLISHED' AND o.expires_at > now()
+PUBLIC_POSTS = """o.status = 'PUBLISHED' AND o.expires_at > now()
     AND EXISTS (SELECT 1 FROM identity_projection.account a WHERE a.id = o.author_account AND a.status = 'ACTIVE')"""
 _NOT_FOUND = {"code": "POST_NOT_FOUND", "detail": "post not found"}
 
 
-def _fields(r) -> dict:
+def post_fields(r) -> dict:
     m = dict(r._mapping)
     return {**m, "province": PostPlace(id=r.province_id, name_lo=r.p_lo, name_en=r.p_en),
             "district": PostPlace(id=r.district_id, name_lo=r.d_lo, name_en=r.d_en),
@@ -142,7 +142,7 @@ def _fields(r) -> dict:
 
 
 def _one(conn: Connection, post_id: uuid.UUID) -> MyPost:
-    return MyPost(**_fields(conn.execute(text(f"{_SELECT} WHERE o.id = :i"), {"i": post_id}).one()))
+    return MyPost(**post_fields(conn.execute(text(f"{POST_SELECT} WHERE o.id = :i"), {"i": post_id}).one()))
 
 
 NOT_FOUND = {404: {"description": "Post not found, or not visible to the caller (same answer)"}}
@@ -152,21 +152,21 @@ NOT_FOUND = {404: {"description": "Post not found, or not visible to the caller 
 def list_posts(purpose: Purpose | None = None, property_type: PropertyType | None = None,
                province_id: uuid.UUID | None = None, conn: Connection = Depends(get_connection)) -> list[PostCard]:
     """Published posts, newest first."""
-    rows = conn.execute(text(f"""{_SELECT} WHERE {_PUBLIC}
+    rows = conn.execute(text(f"""{POST_SELECT} WHERE {PUBLIC_POSTS}
         AND (CAST(:purpose AS text) IS NULL OR o.purpose = :purpose)
         AND (CAST(:type AS text) IS NULL OR o.property_type = :type)
         AND (CAST(:province AS uuid) IS NULL OR o.province_id = :province)
         ORDER BY o.published_at DESC, o.id LIMIT 200"""),
         {"purpose": purpose, "type": property_type, "province": province_id})
-    return [PostCard(**_fields(r)) for r in rows]
+    return [PostCard(**post_fields(r)) for r in rows]
 
 
 @router.get("/posts/{post_id}", response_model=PostDetail, responses=NOT_FOUND)
 def read_post(post_id: uuid.UUID, conn: Connection = Depends(get_connection)) -> PostDetail:
-    row = conn.execute(text(f"{_SELECT} WHERE o.id = :i AND {_PUBLIC}"), {"i": post_id}).first()
+    row = conn.execute(text(f"{POST_SELECT} WHERE o.id = :i AND {PUBLIC_POSTS}"), {"i": post_id}).first()
     if row is None:
         raise HTTPException(status_code=404, detail=_NOT_FOUND)
-    return PostDetail(**_fields(row))
+    return PostDetail(**post_fields(row))
 
 
 def _values(body: PostIn) -> dict:
@@ -218,8 +218,8 @@ def _version_id(post_id: uuid.UUID, version: int) -> uuid.UUID:
 
 @router.get("/my/posts", response_model=list[MyPost])
 def my_posts(c: Caller = Depends(caller), conn: Connection = Depends(get_connection)) -> list[MyPost]:
-    rows = conn.execute(text(f"{_SELECT} WHERE o.author_account = :me ORDER BY o.updated_at DESC LIMIT 200"), {"me": c.account.id})
-    return [MyPost(**_fields(r)) for r in rows]
+    rows = conn.execute(text(f"{POST_SELECT} WHERE o.author_account = :me ORDER BY o.updated_at DESC LIMIT 200"), {"me": c.account.id})
+    return [MyPost(**post_fields(r)) for r in rows]
 
 
 @router.post("/my/posts", response_model=MyPost, status_code=201,
@@ -269,7 +269,7 @@ def admin_list_posts(status: Status = Query(default="PENDING"), c: Caller = Depe
     """Waiting posts oldest first; decided ones newest first."""
     _require_admin(c)
     order = "o.updated_at" if status == "PENDING" else "o.updated_at DESC"
-    return [MyPost(**_fields(r)) for r in conn.execute(text(f"{_SELECT} WHERE o.status = :s ORDER BY {order} LIMIT 200"), {"s": status})]
+    return [MyPost(**post_fields(r)) for r in conn.execute(text(f"{POST_SELECT} WHERE o.status = :s ORDER BY {order} LIMIT 200"), {"s": status})]
 
 
 @router.post("/admin/posts/{post_id}/decision", response_model=MyPost, tags=["admin-posts"], responses=NOT_FOUND)

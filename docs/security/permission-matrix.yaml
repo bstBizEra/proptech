@@ -927,6 +927,33 @@ routes:
   sdd_action: none
   gate: no caller dependency; approved and current posts only (WP-0159)
 - method: GET
+  path: /api/v1/market/price-map
+  anonymous: deny
+  customer: allow
+  owner: allow
+  valuation_officer: allow
+  platform_admin: allow
+  sdd_action: none
+  gate: caller; one rounded price per district from checked prices only; marks the caller's own districts to the caller alone
+- method: GET
+  path: /api/v1/my/price-contributions
+  anonymous: deny
+  customer: scoped
+  owner: scoped
+  valuation_officer: scoped
+  platform_admin: scoped
+  sdd_action: none
+  gate: caller; only the caller's own contributions
+- method: POST
+  path: /api/v1/my/price-contributions
+  anonymous: deny
+  customer: allow
+  owner: allow
+  valuation_officer: allow
+  platform_admin: allow
+  sdd_action: none
+  gate: caller + ACTIVE account + consents, daily budget; counts only after a valuer verifies it
+- method: GET
   path: /api/v1/my/posts
   anonymous: deny
   customer: scoped

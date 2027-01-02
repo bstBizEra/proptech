@@ -22,6 +22,7 @@ from proptech_api.reference.db import get_connection
 from proptech_api.reference.router import router as reference_router
 from proptech_api.valuation_engine.engine import MODEL_VERSION
 from proptech_api.valuation.market import router as market_admin_router
+from proptech_api.valuation.price_map import router as price_map_router
 from proptech_api.valuation.review import router as review_admin_router
 from proptech_api.valuation.router import admin_router as valuation_admin_router, router as valuation_router
 from proptech_api.valuation.share import router as valuation_share_router
@@ -63,6 +64,7 @@ app.include_router(reference_admin_router)
 app.include_router(ocr_router)
 app.include_router(contact_router)
 app.include_router(posts_router)
+app.include_router(price_map_router)
 declare_dependency_responses(app)    # WP-0088: 401/503 raised by shared dependencies appear in the contract
 
 

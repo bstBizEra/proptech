@@ -53,6 +53,7 @@ ALLOWED_TYPES = {
     "ASSET": {"SITE_PHOTO", "OTHER"},
     "REQUEST": {"LAND_TITLE_DEED", "PERSONAL_ID", "AUTHORIZATION_LETTER", "OTHER"},
     "PRICE": {"MARKET_EVIDENCE", "OTHER"},
+    "MY_PRICE": {"MARKET_EVIDENCE", "OTHER"},
     "REVIEW": {"MARKET_EVIDENCE", "SITE_PHOTO", "OTHER"},
 }
 UPLOADS_PER_HOUR = 30
@@ -98,9 +99,13 @@ class DocumentUrl(BaseModel):
 def _subject_kind(conn: Connection, c: Caller, subject_type: str, subject_id: uuid.UUID) -> str | None:
     """PERSON / ORGANIZATION / MANDATE / TITLE / ASSET / REQUEST / PRICE when the caller may read and upload for this subject."""
     if subject_type == "PRICE_OBSERVATION":
-        # Market evidence behind a price (report, contract, redacted listing screenshot): analysts only (WP-0021).
-        exists = conn.execute(text("SELECT 1 FROM valuation.price_observation WHERE id = :o"), {"o": subject_id}).first()
-        return "PRICE" if exists and "valuation_officer" in c.principal.roles else None
+        # Market evidence behind a price (report, contract, redacted listing screenshot): analysts (WP-0021), and the
+        # person who added the price, for their own files while it waits for a decision (WP-0160).
+        row = conn.execute(text("""SELECT verification = 'UNVERIFIED' AND created_by_account = :me AS mine
+                                   FROM valuation.price_observation WHERE id = :o"""), {"o": subject_id, "me": c.account.id}).first()
+        if row and "valuation_officer" in c.principal.roles:
+            return "PRICE"
+        return "MY_PRICE" if row and row.mine else None
     if subject_type == "EVALUATION":
         # A reviewer's worksheet, comparables or site photos for a valuation in professional review (WP-0022).
         exists = conn.execute(text("SELECT 1 FROM valuation.evaluation WHERE id = :e"), {"e": subject_id}).first()
@@ -285,13 +290,14 @@ def _store_document(data: bytes, subject_type: str, subject_id: uuid.UUID, docum
 @router.get("/documents", response_model=list[Document])
 def list_documents(subject_type: SubjectType, subject_id: uuid.UUID, c: Caller = Depends(caller),
                    conn: Connection = Depends(get_connection)) -> list[Document]:
-    _require_subject(conn, c, subject_type, subject_id)
+    kind = _require_subject(conn, c, subject_type, subject_id)
     rows = conn.execute(text("""
         SELECT d.id, d.document_type, d.media_type, d.size_bytes, d.sha256, d.original_filename, d.uploaded_at,
                d.scan_status, d.uploaded_by_account = :a AS uploaded_by_me
         FROM evidence.document_link l JOIN evidence.document d ON d.id = l.document_id
-        WHERE l.subject_type = :t AND l.subject_id = :s ORDER BY d.uploaded_at DESC LIMIT 100
-    """), {"t": subject_type, "s": subject_id, "a": c.account.id})
+        WHERE l.subject_type = :t AND l.subject_id = :s AND (NOT :own OR d.uploaded_by_account = :a)
+        ORDER BY d.uploaded_at DESC LIMIT 100
+    """), {"t": subject_type, "s": subject_id, "a": c.account.id, "own": kind == "MY_PRICE"})
     return [Document(**r._mapping) for r in rows]
 
 
@@ -307,7 +313,8 @@ def _readable(conn: Connection, c: Caller, document_id: uuid.UUID):
         return doc
     if "valuation_officer" in c.principal.roles and _in_valuation_scope(conn, document_id):
         return doc
-    return doc if any(_subject_kind(conn, c, link.subject_type, link.subject_id) for link in links) else None
+    kinds = {_subject_kind(conn, c, link.subject_type, link.subject_id) for link in links} - {None}
+    return doc if kinds - {"MY_PRICE"} or (kinds and doc.uploaded_by_account == c.account.id) else None
 
 
 @router.post("/documents/{document_id}/url", response_model=DocumentUrl)
