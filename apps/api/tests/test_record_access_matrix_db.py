@@ -69,6 +69,8 @@ CASES = {
     ("GET", "/api/v1/valuations/{evaluation_id}/shares"): {},
     ("POST", "/api/v1/valuations/{evaluation_id}/shares/{share_id}/revoke"): {},
     ("POST", "/api/v1/notifications/{notification_id}/read"): {},
+    ("PUT", "/api/v1/my/posts/{post_id}"): {"json": "POST"},
+    ("DELETE", "/api/v1/my/posts/{post_id}"): {},
 }
 # Routes answered by membership of an asset or organization; a former member must lose them.
 MEMBERSHIP_PREFIXES = ("/api/v1/assets/", "/api/v1/organizations/", "/api/v1/valuations/")
@@ -81,7 +83,7 @@ def test_every_owner_only_record_route_has_a_case() -> None:
 
 @pytest.fixture
 def records(land, noy, conn, store, scanner):
-    """noy's records: verified LAND asset (claim, notification), a valuation, a building asset, an org, a document."""
+    """noy's records: verified LAND asset (claim, notification), a valuation, a building asset, an org, a document, a post."""
     party = me(noy)
     evaluation = value(noy, land)
     assert evaluation.status_code == 201, evaluation.text
@@ -95,7 +97,10 @@ def records(land, noy, conn, store, scanner):
     notes = noy.get("/api/v1/notifications").json()
     items = notes["items"] if isinstance(notes, dict) else notes
     assert items, "the claim decision should have notified noy"
+    post = noy.post("/api/v1/my/posts", json=_post_body(conn))
+    assert post.status_code == 201, post.text
     return {
+        "post_id": post.json()["id"],
         "asset_id": land["id"], "building_asset_id": building_asset["id"], "building_id": building.json()["id"],
         "org_id": org.json()["id"], "invitation_id": str(uuid.uuid4()), "document_id": doc.json()["id"],
         "request_id": land["my_relationships"][0]["id"], "evaluation_id": evaluation.json()["id"],
@@ -103,15 +108,24 @@ def records(land, noy, conn, store, scanner):
     }
 
 
+def _post_body(conn):
+    province, district, *_ = unit_ids(conn, "Vientiane Capital", "Chanthabuly")
+    return {"purpose": "SALE", "property_type": "LAND", "title": "Land near the river", "body": "Flat land with road access.",
+            "province_id": str(province), "district_id": str(district), "contact_name": "Noy",
+            "contact_phone": "+856 20 5555 1234", "contact_public": True}
+
+
 def _call(user, conn, method, path, ids, case):
     names = {k: ids[v] for k, v in case.get("ids", {}).items()}
     url = path.format(**{**ids, **names})
     body = case.get("json")
-    body = {"ADDRESS": location(conn), "DEED": deed(),
+    body = {"ADDRESS": location(conn), "DEED": deed(), "POST": _post_body(conn),
             "VALUATION": {"party_id": me(user), "criteria": NEUTRAL}}.get(body, body) if isinstance(body, str) else body
     kw = {"headers": case.get("headers")} if case.get("headers") else {}
     if body is not None:
         kw["json"] = body
+    if method == "DELETE":
+        return user.client.delete(url, headers=user.h())
     return {"GET": user.get, "POST": user.post, "PUT": user.put, "PATCH": user.patch}[method](url, **kw)
 
 
