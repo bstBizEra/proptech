@@ -3563,6 +3563,11 @@
             "title": "Roles",
             "type": "array"
           },
+          "second_step_needed": {
+            "default": false,
+            "title": "Second Step Needed",
+            "type": "boolean"
+          },
           "status": {
             "title": "Status",
             "type": "string"
@@ -3595,6 +3600,222 @@
         "title": "MeUpdate",
         "type": "object"
       },
+      "MyPost": {
+        "properties": {
+          "area_sqm": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Area Sqm"
+          },
+          "body": {
+            "title": "Body",
+            "type": "string"
+          },
+          "contact_name": {
+            "title": "Contact Name",
+            "type": "string"
+          },
+          "contact_phone": {
+            "title": "Contact Phone",
+            "type": "string"
+          },
+          "currency": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Currency"
+          },
+          "district": {
+            "$ref": "#/components/schemas/PostPlace"
+          },
+          "expired": {
+            "title": "Expired",
+            "type": "boolean"
+          },
+          "expires_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires At"
+          },
+          "has_video": {
+            "title": "Has Video",
+            "type": "boolean"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "place": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Place"
+          },
+          "price": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price"
+          },
+          "price_per": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price Per"
+          },
+          "property_type": {
+            "enum": [
+              "LAND",
+              "LAND_AND_BUILDING",
+              "CONDO",
+              "OTHER"
+            ],
+            "title": "Property Type",
+            "type": "string"
+          },
+          "province": {
+            "$ref": "#/components/schemas/PostPlace"
+          },
+          "published_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published At"
+          },
+          "purpose": {
+            "enum": [
+              "SALE",
+              "RENT",
+              "INVEST"
+            ],
+            "title": "Purpose",
+            "type": "string"
+          },
+          "review_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Review Note"
+          },
+          "status": {
+            "enum": [
+              "PENDING",
+              "PUBLISHED",
+              "REJECTED"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          },
+          "video_embed_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Video Embed Url"
+          },
+          "video_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Video Url"
+          }
+        },
+        "required": [
+          "id",
+          "purpose",
+          "property_type",
+          "title",
+          "province",
+          "district",
+          "place",
+          "area_sqm",
+          "price",
+          "currency",
+          "price_per",
+          "has_video",
+          "published_at",
+          "body",
+          "contact_name",
+          "contact_phone",
+          "video_url",
+          "video_embed_url",
+          "status",
+          "review_note",
+          "expires_at",
+          "expired",
+          "version",
+          "updated_at"
+        ],
+        "title": "MyPost",
+        "type": "object"
+      },
       "Notification": {
         "properties": {
           "created_at": {
@@ -3619,7 +3840,9 @@
               "STAFF_ROLE_EXPIRING",
               "VALUATION_REVIEW_NEEDED",
               "VALUATION_PROPOSED",
-              "STAFF_ROLE_PROPOSED"
+              "STAFF_ROLE_PROPOSED",
+              "POST_RECEIVED",
+              "POST_DECIDED"
             ],
             "title": "Kind",
             "type": "string"
@@ -4551,6 +4774,542 @@
           "lon"
         ],
         "title": "PointIn",
+        "type": "object"
+      },
+      "PostCard": {
+        "description": "What the public list shows: no contact details.",
+        "properties": {
+          "area_sqm": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Area Sqm"
+          },
+          "currency": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Currency"
+          },
+          "district": {
+            "$ref": "#/components/schemas/PostPlace"
+          },
+          "has_video": {
+            "title": "Has Video",
+            "type": "boolean"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "place": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Place"
+          },
+          "price": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price"
+          },
+          "price_per": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price Per"
+          },
+          "property_type": {
+            "enum": [
+              "LAND",
+              "LAND_AND_BUILDING",
+              "CONDO",
+              "OTHER"
+            ],
+            "title": "Property Type",
+            "type": "string"
+          },
+          "province": {
+            "$ref": "#/components/schemas/PostPlace"
+          },
+          "published_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published At"
+          },
+          "purpose": {
+            "enum": [
+              "SALE",
+              "RENT",
+              "INVEST"
+            ],
+            "title": "Purpose",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "purpose",
+          "property_type",
+          "title",
+          "province",
+          "district",
+          "place",
+          "area_sqm",
+          "price",
+          "currency",
+          "price_per",
+          "has_video",
+          "published_at"
+        ],
+        "title": "PostCard",
+        "type": "object"
+      },
+      "PostDecision": {
+        "additionalProperties": false,
+        "properties": {
+          "decision": {
+            "description": "REJECT also takes a published post offline",
+            "enum": [
+              "APPROVE",
+              "REJECT"
+            ],
+            "title": "Decision",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "minLength": 5,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Shown to the author; required to reject",
+            "title": "Note"
+          },
+          "version": {
+            "description": "The version the administrator read",
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "version",
+          "decision"
+        ],
+        "title": "PostDecision",
+        "type": "object"
+      },
+      "PostDetail": {
+        "properties": {
+          "area_sqm": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Area Sqm"
+          },
+          "body": {
+            "title": "Body",
+            "type": "string"
+          },
+          "contact_name": {
+            "title": "Contact Name",
+            "type": "string"
+          },
+          "contact_phone": {
+            "title": "Contact Phone",
+            "type": "string"
+          },
+          "currency": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Currency"
+          },
+          "district": {
+            "$ref": "#/components/schemas/PostPlace"
+          },
+          "has_video": {
+            "title": "Has Video",
+            "type": "boolean"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "place": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Place"
+          },
+          "price": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price"
+          },
+          "price_per": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price Per"
+          },
+          "property_type": {
+            "enum": [
+              "LAND",
+              "LAND_AND_BUILDING",
+              "CONDO",
+              "OTHER"
+            ],
+            "title": "Property Type",
+            "type": "string"
+          },
+          "province": {
+            "$ref": "#/components/schemas/PostPlace"
+          },
+          "published_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published At"
+          },
+          "purpose": {
+            "enum": [
+              "SALE",
+              "RENT",
+              "INVEST"
+            ],
+            "title": "Purpose",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "video_embed_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Video Embed Url"
+          },
+          "video_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Video Url"
+          }
+        },
+        "required": [
+          "id",
+          "purpose",
+          "property_type",
+          "title",
+          "province",
+          "district",
+          "place",
+          "area_sqm",
+          "price",
+          "currency",
+          "price_per",
+          "has_video",
+          "published_at",
+          "body",
+          "contact_name",
+          "contact_phone",
+          "video_url",
+          "video_embed_url"
+        ],
+        "title": "PostDetail",
+        "type": "object"
+      },
+      "PostIn": {
+        "additionalProperties": false,
+        "properties": {
+          "area_sqm": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Area Sqm"
+          },
+          "body": {
+            "maxLength": 4000,
+            "minLength": 20,
+            "title": "Body",
+            "type": "string"
+          },
+          "contact_name": {
+            "description": "Shown publicly",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Contact Name",
+            "type": "string"
+          },
+          "contact_phone": {
+            "description": "Shown publicly",
+            "maxLength": 32,
+            "title": "Contact Phone",
+            "type": "string"
+          },
+          "contact_public": {
+            "const": true,
+            "description": "The author agrees that the contact details are public",
+            "title": "Contact Public",
+            "type": "boolean"
+          },
+          "currency": {
+            "anyOf": [
+              {
+                "enum": [
+                  "LAK",
+                  "USD",
+                  "THB"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Currency"
+          },
+          "district_id": {
+            "format": "uuid",
+            "title": "District Id",
+            "type": "string"
+          },
+          "place": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Village, road or landmark, in the author's words",
+            "title": "Place"
+          },
+          "price": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price"
+          },
+          "price_per": {
+            "anyOf": [
+              {
+                "enum": [
+                  "TOTAL",
+                  "SQM",
+                  "MONTH",
+                  "YEAR"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price Per"
+          },
+          "property_type": {
+            "enum": [
+              "LAND",
+              "LAND_AND_BUILDING",
+              "CONDO",
+              "OTHER"
+            ],
+            "title": "Property Type",
+            "type": "string"
+          },
+          "province_id": {
+            "format": "uuid",
+            "title": "Province Id",
+            "type": "string"
+          },
+          "purpose": {
+            "enum": [
+              "SALE",
+              "RENT",
+              "INVEST"
+            ],
+            "title": "Purpose",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 120,
+            "minLength": 5,
+            "title": "Title",
+            "type": "string"
+          },
+          "video_link": {
+            "anyOf": [
+              {
+                "maxLength": 2048,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "One public TikTok or Facebook video, reel or post",
+            "title": "Video Link"
+          }
+        },
+        "required": [
+          "purpose",
+          "property_type",
+          "title",
+          "body",
+          "province_id",
+          "district_id",
+          "contact_name",
+          "contact_phone",
+          "contact_public"
+        ],
+        "title": "PostIn",
+        "type": "object"
+      },
+      "PostPlace": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name_en": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name En"
+          },
+          "name_lo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name Lo"
+          }
+        },
+        "required": [
+          "id",
+          "name_lo",
+          "name_en"
+        ],
+        "title": "PostPlace",
         "type": "object"
       },
       "Preview": {
@@ -6932,7 +7691,8 @@
               "mandates",
               "organizations",
               "asset_claims",
-              "link_requests"
+              "link_requests",
+              "posts"
             ],
             "title": "Queue",
             "type": "string"
@@ -9821,6 +10581,194 @@
         "summary": "Admin Set Verification Level",
         "tags": [
           "company"
+        ]
+      }
+    },
+    "/api/v1/admin/posts": {
+      "get": {
+        "description": "Waiting posts oldest first; decided ones newest first.",
+        "operationId": "admin_list_posts_api_v1_admin_posts_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "default": "PENDING",
+              "enum": [
+                "PENDING",
+                "PUBLISHED",
+                "REJECTED"
+              ],
+              "title": "Status",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-correlation-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Correlation-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/MyPost"
+                  },
+                  "title": "Response Admin List Posts Api V1 Admin Posts Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured"
+          }
+        },
+        "summary": "Admin List Posts",
+        "tags": [
+          "posts",
+          "admin-posts"
+        ]
+      }
+    },
+    "/api/v1/admin/posts/{post_id}/decision": {
+      "post": {
+        "description": "Approve a waiting post for 90 days, or reject a waiting or published one.",
+        "operationId": "decide_post_api_v1_admin_posts__post_id__decision_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "post_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Post Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-correlation-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Correlation-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PostDecision"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyPost"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
+          "404": {
+            "description": "Post not found, or not visible to the caller (same answer)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured"
+          }
+        },
+        "summary": "Decide Post",
+        "tags": [
+          "posts",
+          "admin-posts"
         ]
       }
     },
@@ -14722,6 +15670,336 @@
         ]
       }
     },
+    "/api/v1/my/posts": {
+      "get": {
+        "operationId": "my_posts_api_v1_my_posts_get",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-correlation-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Correlation-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/MyPost"
+                  },
+                  "title": "Response My Posts Api V1 My Posts Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured"
+          }
+        },
+        "summary": "My Posts",
+        "tags": [
+          "posts"
+        ]
+      },
+      "post": {
+        "operationId": "create_post_api_v1_my_posts_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-correlation-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Correlation-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PostIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyPost"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "429": {
+            "description": "TOO_MANY: too many posts in one day"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured"
+          }
+        },
+        "summary": "Create Post",
+        "tags": [
+          "posts"
+        ]
+      }
+    },
+    "/api/v1/my/posts/{post_id}": {
+      "delete": {
+        "operationId": "delete_post_api_v1_my_posts__post_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "post_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Post Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-correlation-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Correlation-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
+          "404": {
+            "description": "Post not found, or not visible to the caller (same answer)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured"
+          }
+        },
+        "summary": "Delete Post",
+        "tags": [
+          "posts"
+        ]
+      },
+      "put": {
+        "description": "Replace the post. It goes offline and waits for approval again; this also renews an expired post.",
+        "operationId": "edit_post_api_v1_my_posts__post_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "post_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Post Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-correlation-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Correlation-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PostIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyPost"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
+          "404": {
+            "description": "Post not found, or not visible to the caller (same answer)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "429": {
+            "description": "TOO_MANY: too many posts in one day"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured"
+          }
+        },
+        "summary": "Edit Post",
+        "tags": [
+          "posts"
+        ]
+      }
+    },
     "/api/v1/notifications": {
       "get": {
         "operationId": "inbox_api_v1_notifications_get",
@@ -15767,6 +17045,156 @@
         "summary": "List Representatives",
         "tags": [
           "company"
+        ]
+      }
+    },
+    "/api/v1/posts": {
+      "get": {
+        "description": "Published posts, newest first.",
+        "operationId": "list_posts_api_v1_posts_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "purpose",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "SALE",
+                    "RENT",
+                    "INVEST"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Purpose"
+            }
+          },
+          {
+            "in": "query",
+            "name": "property_type",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "LAND",
+                    "LAND_AND_BUILDING",
+                    "CONDO",
+                    "OTHER"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Property Type"
+            }
+          },
+          {
+            "in": "query",
+            "name": "province_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Province Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PostCard"
+                  },
+                  "title": "Response List Posts Api V1 Posts Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After)"
+          }
+        },
+        "summary": "List Posts",
+        "tags": [
+          "posts"
+        ]
+      }
+    },
+    "/api/v1/posts/{post_id}": {
+      "get": {
+        "operationId": "read_post_api_v1_posts__post_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "post_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Post Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "Post not found, or not visible to the caller (same answer)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After)"
+          }
+        },
+        "summary": "Read Post",
+        "tags": [
+          "posts"
         ]
       }
     },
@@ -17194,6 +18622,32 @@
           }
         },
         "summary": "Health"
+      }
+    },
+    "/ready": {
+      "get": {
+        "description": "WP-0158: can this API serve a request right now? Fails (5xx) while the database does not answer.",
+        "operationId": "ready_ready_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "title": "Response Ready Ready Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "503": {
+            "description": "The database is busy; try again"
+          }
+        },
+        "summary": "Ready"
       }
     }
   }

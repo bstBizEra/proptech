@@ -21,6 +21,8 @@ describe("notifications", () => {
     expect(notificationHref(n("VALUATION_REVIEW_NEEDED", "RECEIVED"))).toBe("/valuer");          // WP-0129: the review desk
     expect(notificationHref(n("VALUATION_PROPOSED", "RECEIVED"))).toBe("/valuer");               // WP-0139: second officer
     expect(notificationHref(n("STAFF_ROLE_PROPOSED", "RECEIVED"))).toBe("/admin/platform#q-staff"); // WP-0139: second admin
+    expect(notificationHref(n("POST_RECEIVED", "RECEIVED"))).toBe("/admin/posts");                  // WP-0159
+    expect(notificationHref(n("POST_DECIDED", "REJECTED"))).toBe("/my-posts");
   });
 
   it("maps kind × outcome to a catalog key, unknown pairs to a generic one", () => {
@@ -37,6 +39,7 @@ describe("notifications", () => {
   it("tells which links lead into the website-only admin area", () => {
     expect(isAdminArea("/admin/platform#q-contact") && isAdminArea("/admin/platform#q-staff")).toBe(true);
     expect(isAdminArea("/valuer")).toBe(true);                                                  // the mobile app has no desk
+    expect(isAdminArea("/my-posts")).toBe(true);                                                // posts are website-only
     expect(isAdminArea("/account") || isAdminArea("/assets/a1")).toBe(false);
   });
 });

@@ -35,6 +35,8 @@ class Principal:
     roles: frozenset[str]
     contact_verified: bool
     preferred_language: str | None
+    second_step: bool = False             # this sign-in included an authenticator code (WP-0157)
+    second_step_needed: bool = False      # staff roles were held back because it did not (identity/staff.py)
 
 
 @dataclass(frozen=True)
@@ -90,12 +92,14 @@ class TokenVerifier:
         roles = claims.get("roles") or []
         if not isinstance(roles, list) or not all(isinstance(r, str) for r in roles):
             raise InvalidToken("malformed roles claim")
+        amr = claims.get("amr")
         return Principal(
             issuer=claims["iss"],
             subject=claims["sub"],
             roles=frozenset(roles),
             contact_verified=bool(claims.get("email_verified") or claims.get("phone_number_verified")),
             preferred_language=claims.get("locale") if claims.get("locale") in ("lo", "en") else None,
+            second_step=isinstance(amr, list) and "otp" in amr,
         )
 
 

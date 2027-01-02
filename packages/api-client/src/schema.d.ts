@@ -262,6 +262,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/posts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Admin List Posts
+         * @description Waiting posts oldest first; decided ones newest first.
+         */
+        get: operations["admin_list_posts_api_v1_admin_posts_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/posts/{post_id}/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Decide Post
+         * @description Approve a waiting post for 90 days, or reject a waiting or published one.
+         */
+        post: operations["decide_post_api_v1_admin_posts__post_id__decision_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/price-observations": {
         parameters: {
             query?: never;
@@ -1003,6 +1043,45 @@ export interface paths {
         patch: operations["patch_me_api_v1_me_patch"];
         trace?: never;
     };
+    "/api/v1/my/posts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My Posts */
+        get: operations["my_posts_api_v1_my_posts_get"];
+        put?: never;
+        /** Create Post */
+        post: operations["create_post_api_v1_my_posts_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/my/posts/{post_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Edit Post
+         * @description Replace the post. It goes offline and waits for approval again; this also renews an expired post.
+         */
+        put: operations["edit_post_api_v1_my_posts__post_id__put"];
+        post?: never;
+        /** Delete Post */
+        delete: operations["delete_post_api_v1_my_posts__post_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/notifications": {
         parameters: {
             query?: never;
@@ -1168,6 +1247,43 @@ export interface paths {
         };
         /** List Representatives */
         get: operations["list_representatives_api_v1_organizations__org_id__representatives_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/posts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Posts
+         * @description Published posts, newest first.
+         */
+        get: operations["list_posts_api_v1_posts_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/posts/{post_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Post */
+        get: operations["read_post_api_v1_posts__post_id__get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1504,6 +1620,26 @@ export interface paths {
         };
         /** Health */
         get: operations["health_health_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ready": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ready
+         * @description WP-0158: can this API serve a request right now? Fails (5xx) while the database does not answer.
+         */
+        get: operations["ready_ready_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2735,6 +2871,11 @@ export interface components {
             preferred_language: "lo" | "en";
             /** Roles */
             roles: string[];
+            /**
+             * Second Step Needed
+             * @default false
+             */
+            second_step_needed: boolean;
             /** Status */
             status: string;
         };
@@ -2745,6 +2886,70 @@ export interface components {
              * @enum {string}
              */
             preferred_language: "lo" | "en";
+        };
+        /** MyPost */
+        MyPost: {
+            /** Area Sqm */
+            area_sqm: string | null;
+            /** Body */
+            body: string;
+            /** Contact Name */
+            contact_name: string;
+            /** Contact Phone */
+            contact_phone: string;
+            /** Currency */
+            currency: string | null;
+            district: components["schemas"]["PostPlace"];
+            /** Expired */
+            expired: boolean;
+            /** Expires At */
+            expires_at: string | null;
+            /** Has Video */
+            has_video: boolean;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Place */
+            place: string | null;
+            /** Price */
+            price: string | null;
+            /** Price Per */
+            price_per: string | null;
+            /**
+             * Property Type
+             * @enum {string}
+             */
+            property_type: "LAND" | "LAND_AND_BUILDING" | "CONDO" | "OTHER";
+            province: components["schemas"]["PostPlace"];
+            /** Published At */
+            published_at: string | null;
+            /**
+             * Purpose
+             * @enum {string}
+             */
+            purpose: "SALE" | "RENT" | "INVEST";
+            /** Review Note */
+            review_note: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "PENDING" | "PUBLISHED" | "REJECTED";
+            /** Title */
+            title: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Version */
+            version: number;
+            /** Video Embed Url */
+            video_embed_url: string | null;
+            /** Video Url */
+            video_url: string | null;
         };
         /** Notification */
         Notification: {
@@ -2762,7 +2967,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "ASSET_CLAIM_DECIDED" | "ASSET_REQUEST_DECIDED" | "ASSET_PARTY_ADDED" | "MANDATE_DECIDED" | "VALUATION_REVIEWED" | "STAFF_ROLE_DECIDED" | "CONTACT_RECEIVED" | "STAFF_ROLE_EXPIRING" | "VALUATION_REVIEW_NEEDED" | "VALUATION_PROPOSED" | "STAFF_ROLE_PROPOSED";
+            kind: "ASSET_CLAIM_DECIDED" | "ASSET_REQUEST_DECIDED" | "ASSET_PARTY_ADDED" | "MANDATE_DECIDED" | "VALUATION_REVIEWED" | "STAFF_ROLE_DECIDED" | "CONTACT_RECEIVED" | "STAFF_ROLE_EXPIRING" | "VALUATION_REVIEW_NEEDED" | "VALUATION_PROPOSED" | "STAFF_ROLE_PROPOSED" | "POST_RECEIVED" | "POST_DECIDED";
             /** Link Id */
             link_id: string | null;
             /** Link Type */
@@ -3031,6 +3236,183 @@ export interface components {
             lat: number;
             /** Lon */
             lon: number;
+        };
+        /**
+         * PostCard
+         * @description What the public list shows: no contact details.
+         */
+        PostCard: {
+            /** Area Sqm */
+            area_sqm: string | null;
+            /** Currency */
+            currency: string | null;
+            district: components["schemas"]["PostPlace"];
+            /** Has Video */
+            has_video: boolean;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Place */
+            place: string | null;
+            /** Price */
+            price: string | null;
+            /** Price Per */
+            price_per: string | null;
+            /**
+             * Property Type
+             * @enum {string}
+             */
+            property_type: "LAND" | "LAND_AND_BUILDING" | "CONDO" | "OTHER";
+            province: components["schemas"]["PostPlace"];
+            /** Published At */
+            published_at: string | null;
+            /**
+             * Purpose
+             * @enum {string}
+             */
+            purpose: "SALE" | "RENT" | "INVEST";
+            /** Title */
+            title: string;
+        };
+        /** PostDecision */
+        PostDecision: {
+            /**
+             * Decision
+             * @description REJECT also takes a published post offline
+             * @enum {string}
+             */
+            decision: "APPROVE" | "REJECT";
+            /**
+             * Note
+             * @description Shown to the author; required to reject
+             */
+            note?: string | null;
+            /**
+             * Version
+             * @description The version the administrator read
+             */
+            version: number;
+        };
+        /** PostDetail */
+        PostDetail: {
+            /** Area Sqm */
+            area_sqm: string | null;
+            /** Body */
+            body: string;
+            /** Contact Name */
+            contact_name: string;
+            /** Contact Phone */
+            contact_phone: string;
+            /** Currency */
+            currency: string | null;
+            district: components["schemas"]["PostPlace"];
+            /** Has Video */
+            has_video: boolean;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Place */
+            place: string | null;
+            /** Price */
+            price: string | null;
+            /** Price Per */
+            price_per: string | null;
+            /**
+             * Property Type
+             * @enum {string}
+             */
+            property_type: "LAND" | "LAND_AND_BUILDING" | "CONDO" | "OTHER";
+            province: components["schemas"]["PostPlace"];
+            /** Published At */
+            published_at: string | null;
+            /**
+             * Purpose
+             * @enum {string}
+             */
+            purpose: "SALE" | "RENT" | "INVEST";
+            /** Title */
+            title: string;
+            /** Video Embed Url */
+            video_embed_url: string | null;
+            /** Video Url */
+            video_url: string | null;
+        };
+        /** PostIn */
+        PostIn: {
+            /** Area Sqm */
+            area_sqm?: number | string | null;
+            /** Body */
+            body: string;
+            /**
+             * Contact Name
+             * @description Shown publicly
+             */
+            contact_name: string;
+            /**
+             * Contact Phone
+             * @description Shown publicly
+             */
+            contact_phone: string;
+            /**
+             * Contact Public
+             * @description The author agrees that the contact details are public
+             * @constant
+             */
+            contact_public: true;
+            /** Currency */
+            currency?: ("LAK" | "USD" | "THB") | null;
+            /**
+             * District Id
+             * Format: uuid
+             */
+            district_id: string;
+            /**
+             * Place
+             * @description Village, road or landmark, in the author's words
+             */
+            place?: string | null;
+            /** Price */
+            price?: number | string | null;
+            /** Price Per */
+            price_per?: ("TOTAL" | "SQM" | "MONTH" | "YEAR") | null;
+            /**
+             * Property Type
+             * @enum {string}
+             */
+            property_type: "LAND" | "LAND_AND_BUILDING" | "CONDO" | "OTHER";
+            /**
+             * Province Id
+             * Format: uuid
+             */
+            province_id: string;
+            /**
+             * Purpose
+             * @enum {string}
+             */
+            purpose: "SALE" | "RENT" | "INVEST";
+            /** Title */
+            title: string;
+            /**
+             * Video Link
+             * @description One public TikTok or Facebook video, reel or post
+             */
+            video_link?: string | null;
+        };
+        /** PostPlace */
+        PostPlace: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name En */
+            name_en: string | null;
+            /** Name Lo */
+            name_lo: string | null;
         };
         /** Preview */
         Preview: {
@@ -3774,7 +4156,7 @@ export interface components {
              * Queue
              * @enum {string}
              */
-            queue: "mandates" | "organizations" | "asset_claims" | "link_requests";
+            queue: "mandates" | "organizations" | "asset_claims" | "link_requests" | "posts";
         };
         /** Subdistrict */
         Subdistrict: {
@@ -4862,6 +5244,113 @@ export interface operations {
             };
             /** @description Sign-in required: the bearer token is missing or invalid (WWW-Authenticate) */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    admin_list_posts_api_v1_admin_posts_get: {
+        parameters: {
+            query?: {
+                status?: "PENDING" | "PUBLISHED" | "REJECTED";
+            };
+            header?: {
+                "x-correlation-id"?: string | null;
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyPost"][];
+                };
+            };
+            /** @description Sign-in required: the bearer token is missing or invalid (WWW-Authenticate) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    decide_post_api_v1_admin_posts__post_id__decision_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-correlation-id"?: string | null;
+                authorization?: string | null;
+            };
+            path: {
+                post_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PostDecision"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyPost"];
+                };
+            };
+            /** @description Sign-in required: the bearer token is missing or invalid (WWW-Authenticate) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Post not found, or not visible to the caller (same answer) */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -7802,6 +8291,228 @@ export interface operations {
             };
         };
     };
+    my_posts_api_v1_my_posts_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-correlation-id"?: string | null;
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyPost"][];
+                };
+            };
+            /** @description Sign-in required: the bearer token is missing or invalid (WWW-Authenticate) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    create_post_api_v1_my_posts_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-correlation-id"?: string | null;
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PostIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyPost"];
+                };
+            };
+            /** @description Sign-in required: the bearer token is missing or invalid (WWW-Authenticate) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description TOO_MANY: too many posts in one day */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    edit_post_api_v1_my_posts__post_id__put: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-correlation-id"?: string | null;
+                authorization?: string | null;
+            };
+            path: {
+                post_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PostIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyPost"];
+                };
+            };
+            /** @description Sign-in required: the bearer token is missing or invalid (WWW-Authenticate) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Post not found, or not visible to the caller (same answer) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description TOO_MANY: too many posts in one day */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    delete_post_api_v1_my_posts__post_id__delete: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-correlation-id"?: string | null;
+                authorization?: string | null;
+            };
+            path: {
+                post_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sign-in required: the bearer token is missing or invalid (WWW-Authenticate) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Post not found, or not visible to the caller (same answer) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     inbox_api_v1_notifications_get: {
         parameters: {
             query?: never;
@@ -8435,6 +9146,91 @@ export interface operations {
                 };
             };
             /** @description SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    list_posts_api_v1_posts_get: {
+        parameters: {
+            query?: {
+                purpose?: ("SALE" | "RENT" | "INVEST") | null;
+                property_type?: ("LAND" | "LAND_AND_BUILDING" | "CONDO" | "OTHER") | null;
+                province_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PostCard"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description SERVICE_BUSY: no database connection was free in time (Retry-After) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    read_post_api_v1_posts__post_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                post_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PostDetail"];
+                };
+            };
+            /** @description Post not found, or not visible to the caller (same answer) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description SERVICE_BUSY: no database connection was free in time (Retry-After) */
             503: {
                 headers: {
                     [name: string]: unknown;
@@ -9390,6 +10186,35 @@ export interface operations {
                         [key: string]: string;
                     };
                 };
+            };
+        };
+    };
+    ready_ready_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: string;
+                    };
+                };
+            };
+            /** @description The database is busy; try again */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
