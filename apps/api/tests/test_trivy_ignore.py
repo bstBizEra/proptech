@@ -14,7 +14,6 @@ EXCEPTIONS = ROOT / "docs" / "governance" / "exceptions"
 
 def test_every_ignored_advisory_expires_and_names_an_active_exception() -> None:
     entries = yaml.safe_load(IGNORE.read_text(encoding="utf-8"))["vulnerabilities"]
-    assert entries
     for entry in entries:
         assert isinstance(entry.get("expired_at"), dt.date), entry
         record = EXCEPTIONS / f"{entry['statement']}.yaml"

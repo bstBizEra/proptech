@@ -32,7 +32,7 @@ roles:
   conflict_analysis: The implementer recommends a route but cannot choose it; the operator decides M-1 and merges.
 dependencies:
 - ref: 'WP-0099 / PR #73 (sbom.yml gate and EXC-0002), so the result can be shown by the gate'
-  status: PENDING
+  status: MET
 budget:
   timebox: one round after M-1, finished before 2027-01-08 to leave a week before EXC-0002 expires
   retry_limit: 2
@@ -46,10 +46,12 @@ evidence_obligations:
 - Operator decision record for M-1
 - pnpm why decode-uri-component before and after
 - sbom.yml run id showing the pnpm-lock.yaml gate passing; CI run id on the pushed revision
+- "Operator decision M-1, 2027-01-02, in session: 'Go ahead with all three', answering a choice card whose second item was a small fix to one mobile library because its security exception ends on Jan 15. Route (b) in a narrower form: query-string 7.1.3 is patched by one line to read the default export, and a pnpm override resolves the published, fixed decode-uri-component 0.5.1, so this repository maintains no decoder of its own."
+- "Round 1 2027-01-02, base main e3396f2: typecheck passes, jest 107 tests pass (3 new in apps/mobile/__tests__/queryString.test.ts, one with a 20,000-escape input), and the iOS and Android bundles export. The emulator run is left to CI."
 rollback: git revert of the WP-0110 commit restores the previous lockfile and the ignore entry (which stops applying on 2027-01-15)
 completion_conditions:
 - The pull request carrying the chosen route is merged by the operator
 invalidation_conditions:
 - An expo-router 57.x release drops query-string or a patched decode-uri-component 0.2.x is published, which turns this into a patch-level update
 - The mobile app is retired or replaced (TCP-0001)
-status: READY
+status: IN_PROGRESS
