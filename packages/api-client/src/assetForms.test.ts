@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { askingPriceValid, assetChecklist, criteriaFromSiteFacts, phoneValid, siteLargerThanDeed, siteMetreValid, sourcePayload, type SiteFacts } from "./assetForms";
+import { askingPriceValid, assetChecklist, criteriaFromSiteFacts, phoneValid, siteLargerThanDeed, siteMetreValid, sourcePayload, summaryChecklist, type SiteFacts } from "./assetForms";
+import type { AssetSummary } from "./client";
 
 const facts = (f: Partial<SiteFacts>) => ({ frontage_m: null, depth_m: null, road_access: null, road_width_m: null,
   utility_electricity: null, utility_water: null, utility_drainage: null, utility_internet: null, land_use: null,
@@ -85,5 +86,12 @@ describe("assetChecklist (WP-0151)", () => {
     expect(assetChecklist(a, 0, [{ outcome: "DECLINED" }, { outcome: "ISSUED" }])[4]).toEqual(
       { key: "valuation", done: false, state: "DECLINED" });
     expect(assetChecklist(a, 0, [])[4]!.state).toBe("NONE");
+  });
+  it("an asset in the list answers the same steps as its page (WP-0167)", () => {
+    const row = { ltd_display: null, point: null, site_facts: {}, deed_files: 0, latest_valuation: null } as unknown as AssetSummary;
+    const undone = (a: AssetSummary) => summaryChecklist(a).filter((s) => !s.done).map((s) => s.key);
+    expect(undone(row)).toEqual(["deed", "deedPhoto", "place", "siteFacts", "valuation"]);
+    expect(undone({ ...row, ltd_display: "0123", deed_files: 1, latest_valuation: "ISSUED" })).toEqual(["place", "siteFacts"]);
+    expect(undone({ ...row, latest_valuation: "DECLINED" })).toContain("valuation");
   });
 });

@@ -71,6 +71,12 @@ export default function MyPostsPage() {
     setProvince(p.province as AdminUnit); setDistrict(p.district as AdminUnit); setAgreed(false);
     top.current?.scrollIntoView();
   };
+  // WP-0167: Home opens one post to correct and send again (`?edit=`), once, when the list has loaded.
+  const opened = useRef(false);
+  useEffect(() => {
+    const post = posts?.find((p) => p.id === new URLSearchParams(window.location.search).get("edit"));
+    if (post && !opened.current) { opened.current = true; edit(post); }
+  }, [posts]);
   const field = (k: keyof Form) => ({ id: `p-${k}`, className: inputClass, value: form[k],
     onChange: (e: { target: { value: string } }) => setForm((f) => ({ ...f, [k]: e.target.value })) });
 
@@ -98,7 +104,7 @@ export default function MyPostsPage() {
   const card = "flex flex-col gap-3 rounded-lg border border-[var(--pt-line)] bg-[var(--pt-surface)] p-4";
   const state = (p: MyPost) => (p.expired ? "EXPIRED" : p.status);
   return (
-    <WorkspaceShell lang={lang} title={m("navMyPosts")} subtitle={m("myPostsHint")} crumbs={[{ label: m("navGroupProperty") }, { label: m("navMyPosts") }]}
+    <WorkspaceShell lang={lang} title={m("navMyPosts")} subtitle={m("myPostsHint")} crumbs={[{ label: m("navSell") }, { label: m("navMyPosts") }]}
       actions={<a href="/posts" className={secondaryAction}>{m("postAll")}</a>}>
       <div ref={top}>{message && <Notice kind={message.kind} testId="post-message">{m(message.key)}</Notice>}</div>
 

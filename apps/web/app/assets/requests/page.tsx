@@ -53,7 +53,7 @@ export default function AssetRequestsPage() {
   const card = "flex flex-col gap-3 rounded-lg border border-[var(--pt-line)] bg-[var(--pt-surface)] p-4";
   return (
     <WorkspaceShell lang={lang} title={m("requestsTitle")} subtitle={m("requestsHint")}
-      crumbs={[{ label: m("navGroupProperty") }, { label: m("navLinkRequests") }]}>
+      crumbs={[{ label: m("navMyProperties") }, { label: m("navLinkRequests") }]}>
       {message && <Notice kind={message.kind} testId="request-message">{m(message.key)}</Notice>}
       {holdersFailed && <LoadFailed lang={lang} error={holdersFailed} onRetry={() => window.location.reload()} testId="holders-load-error" />}
 

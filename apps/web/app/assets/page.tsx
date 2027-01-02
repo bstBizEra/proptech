@@ -49,7 +49,7 @@ export default function AssetsPage() {
 
   return (
     <WorkspaceShell lang={lang} title={m("assetsTitle")} subtitle={m("registryDisclaimer")}
-      crumbs={[{ label: m("navGroupProperty") }, { label: m("assetsTitle") }]}
+      crumbs={[{ label: m("navMyProperties") }, { label: m("assetsTitle") }]}
       actions={<a href="/assets/new" data-testid="register-asset" className={primaryAction}>{m("registerAsset")}</a>}>
       {/* Summary tiles: what the portfolio holds at a glance. */}
       {assets && assets.length > 0 && (

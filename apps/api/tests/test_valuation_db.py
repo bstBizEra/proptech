@@ -179,6 +179,19 @@ def test_a_later_edit_never_changes_an_issued_valuation(land, noy, admin, analys
     assert [(h["id"], h["superseded"]) for h in history] == [(second["id"], False), (first["id"], True)]
 
 
+def test_the_asset_list_says_what_each_record_still_needs(land, noy, admin, analyst, conn, valuer) -> None:
+    """WP-0167: Home shows one next step per record from the list alone, so the list carries what the page knows."""
+    three_prices(valuer, analyst, conn)
+    bare = register(noy, conn).json()
+    outcome = value(noy, land).json()["outcome"]
+    rows = {a["id"]: a for a in noy.get("/api/v1/assets").json()}
+    for a in (land, bare):
+        full = noy.get(f"/api/v1/assets/{a['id']}").json()
+        assert (rows[a["id"]]["point"], rows[a["id"]]["site_facts"]) == (full["point"], full["site_facts"])
+    assert (rows[land["id"]]["deed_files"], rows[land["id"]]["latest_valuation"]) == (1, outcome)
+    assert (rows[bare["id"]]["deed_files"], rows[bare["id"]]["latest_valuation"]) == (0, None)
+
+
 def test_answers_fill_unknown_site_facts_and_never_overwrite_known_ones(land, noy, admin, analyst, conn, valuer) -> None:
     """WP-0154: the owner answers each site question once; a fact they already recorded is kept."""
     three_prices(valuer, analyst, conn)

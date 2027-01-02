@@ -73,7 +73,7 @@ export default function PricesPage() {
   const link = "font-semibold text-[var(--pt-brand)] underline underline-offset-4";
   const swatch = (color: string) => <span aria-hidden="true" className="inline-block h-4 w-4 shrink-0 rounded-sm border border-[var(--pt-line)]" style={{ background: color }} />;
   return (
-    <WorkspaceShell lang={lang} title={m("navPrices")} subtitle={m("pricesHint")} crumbs={[{ label: m("navGroupProperty") }, { label: m("navPrices") }]}>
+    <WorkspaceShell lang={lang} title={m("navPrices")} subtitle={m("pricesHint")} crumbs={[]}>
       <div className="grid gap-3 sm:grid-cols-2 lg:max-w-xl">
         <UnitSelect id="pm-province" label={m("province")} units={provinces} value={provinces.find((p) => p.id === provinceId) ?? null} lang={lang}
           placeholder={m("choose")} onChange={(u) => { setChosen(u); setDistrict(null); }} />

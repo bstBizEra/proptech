@@ -2254,6 +2254,11 @@ export interface components {
             created_at: string;
             /** Deed Area Sqm */
             deed_area_sqm: string | null;
+            /**
+             * Deed Files
+             * @description Files attached to its current deed
+             */
+            deed_files: number;
             /** District */
             district: {
                 [key: string]: unknown;
@@ -2263,6 +2268,11 @@ export interface components {
              * Format: uuid
              */
             id: string;
+            /**
+             * Latest Valuation
+             * @description Outcome of the newest valuation my parties asked for
+             */
+            latest_valuation: string | null;
             /** Location Source */
             location_source: string;
             /** Ltd Display */
@@ -2415,6 +2425,11 @@ export interface components {
             created_at: string;
             /** Deed Area Sqm */
             deed_area_sqm: string | null;
+            /**
+             * Deed Files
+             * @description Files attached to its current deed
+             */
+            deed_files: number;
             /** District */
             district: {
                 [key: string]: unknown;
@@ -2424,6 +2439,11 @@ export interface components {
              * Format: uuid
              */
             id: string;
+            /**
+             * Latest Valuation
+             * @description Outcome of the newest valuation my parties asked for
+             */
+            latest_valuation: string | null;
             /** Ltd Display */
             ltd_display: string | null;
             /** My Relationships */
@@ -2438,10 +2458,15 @@ export interface components {
              * @default false
              */
             pledged: boolean;
+            /** Point */
+            point: {
+                [key: string]: unknown;
+            } | null;
             /** Province */
             province: {
                 [key: string]: unknown;
             };
+            site_facts: components["schemas"]["SiteFacts-Output"];
             /** Source Note */
             source_note?: string | null;
             /** Source Url */

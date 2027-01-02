@@ -36,7 +36,7 @@ export default function MyPlotsPage() {
 
   if (me === null) return <SignInRequired lang={lang} />;
   return (
-    <WorkspaceShell lang={lang} title={m("navMyPlots")} subtitle={m("myPlotsHint")} crumbs={[{ label: m("navGroupProperty") }, { label: m("navMyPlots") }]}
+    <WorkspaceShell lang={lang} title={m("navMyPlots")} subtitle={m("myPlotsHint")} crumbs={[{ label: m("navSell") }, { label: m("navMyPlots") }]}
       actions={<a href="/projects" className={secondaryAction}>{m("navProjects")}</a>}>
       {message && <Notice kind={message.kind} testId="my-plots-message">{m(message.key)}</Notice>}
       {failed && <LoadFailed lang={lang} error={failed} onRetry={() => void load()} testId="my-plots-load-error" />}

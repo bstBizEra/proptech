@@ -856,6 +856,11 @@
             ],
             "title": "Deed Area Sqm"
           },
+          "deed_files": {
+            "description": "Files attached to its current deed",
+            "title": "Deed Files",
+            "type": "integer"
+          },
           "district": {
             "additionalProperties": true,
             "title": "District",
@@ -865,6 +870,18 @@
             "format": "uuid",
             "title": "Id",
             "type": "string"
+          },
+          "latest_valuation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Outcome of the newest valuation my parties asked for",
+            "title": "Latest Valuation"
           },
           "location_source": {
             "title": "Location Source",
@@ -1015,10 +1032,12 @@
           "my_relationships",
           "created_at",
           "point",
+          "site_facts",
+          "deed_files",
+          "latest_valuation",
           "location_source",
           "village_missing_reason",
           "record_version",
-          "site_facts",
           "relationships",
           "title"
         ],
@@ -1341,6 +1360,11 @@
             ],
             "title": "Deed Area Sqm"
           },
+          "deed_files": {
+            "description": "Files attached to its current deed",
+            "title": "Deed Files",
+            "type": "integer"
+          },
           "district": {
             "additionalProperties": true,
             "title": "District",
@@ -1350,6 +1374,18 @@
             "format": "uuid",
             "title": "Id",
             "type": "string"
+          },
+          "latest_valuation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Outcome of the newest valuation my parties asked for",
+            "title": "Latest Valuation"
           },
           "ltd_display": {
             "anyOf": [
@@ -1390,10 +1426,25 @@
             "title": "Pledged",
             "type": "boolean"
           },
+          "point": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Point"
+          },
           "province": {
             "additionalProperties": true,
             "title": "Province",
             "type": "object"
+          },
+          "site_facts": {
+            "$ref": "#/components/schemas/SiteFacts-Output"
           },
           "source_note": {
             "anyOf": [
@@ -1447,7 +1498,11 @@
           "district",
           "village",
           "my_relationships",
-          "created_at"
+          "created_at",
+          "point",
+          "site_facts",
+          "deed_files",
+          "latest_valuation"
         ],
         "title": "AssetSummary",
         "type": "object"

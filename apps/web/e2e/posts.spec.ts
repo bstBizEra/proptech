@@ -105,6 +105,12 @@ test("a property post goes public only after an administrator approves it", asyn
   await author.reload();
   await expect(mine).toContainText("ລາຄາບໍ່ຊັດເຈນ");
 
+  // Home says so too, and its button opens this post to correct (WP-0167).
+  await author.goto("/home");
+  await author.getByTestId("home-post").filter({ hasText: TITLE }).getByRole("link", { name: "ແກ້ໄຂ ແລະ ສົ່ງໃໝ່" }).click();
+  await expect(form.getByLabel("ຫົວຂໍ້ *")).toHaveValue(new RegExp(TITLE));
+  await author.goto("/my-posts");
+
   // And it can be deleted for good.
   await mine.getByTestId("post-delete").click();
   await mine.getByRole("button", { name: "ແມ່ນ, ລຶບ" }).click();

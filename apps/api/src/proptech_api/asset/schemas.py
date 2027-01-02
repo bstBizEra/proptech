@@ -186,6 +186,11 @@ class AssetSummary(BaseModel):
     asking_currency: str = "LAK"
     status: str = "ACTIVE"
     pledged: bool = Field(default=False, description="Its owner recorded a loan this property secures")
+    # WP-0167: what the record's checklist reads, so a list can say each property's next step without more requests.
+    point: dict | None
+    site_facts: SiteFacts
+    deed_files: int = Field(description="Files attached to its current deed")
+    latest_valuation: str | None = Field(description="Outcome of the newest valuation my parties asked for")
 
 
 class TitleParty(BaseModel):
@@ -231,11 +236,9 @@ class Title(BaseModel):
 
 
 class AssetDetail(AssetSummary):
-    point: dict | None
     location_source: str
     village_missing_reason: str | None
     record_version: int
-    site_facts: SiteFacts
     relationships: list[Relationship]
     title: Title | None
 

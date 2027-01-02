@@ -21,7 +21,7 @@ const ICON_BTN = "relative inline-flex size-11 items-center justify-center round
 
 /**
  * The site header (WP-0148, from WP-0112). Signed in it is an ERP top bar in three parts, as Odoo and ERPNext
- * arrange theirs: the mark, the work areas (companies, property, the staff desks), then the person's own tools
+ * arrange theirs: the mark, the work areas (home, properties, selling, prices, companies, the staff desks), then the person's own tools
  * on the right (notifications, their menu with profile, account and sign-out, the language). The areas render
  * once: a row from 1280 px, a disclosure under the bar below it. Each area's own pages are in its side menu.
  * Signed out it stays the light public header.
@@ -69,7 +69,7 @@ export function SiteHeader() {
       </a>
       <nav aria-label={t(lang, "navMain")}
         className={`mx-auto flex flex-wrap items-center gap-x-2 px-4 py-2 ${bar ? "w-full" : "max-w-6xl xl:gap-x-4"}`}>
-        <a href={bar ? "/assets" : "/"} className="flex items-center gap-2 rounded-md py-1 pr-1 text-lg">
+        <a href={bar ? "/home" : "/"} className="flex items-center gap-2 rounded-md py-1 pr-1 text-lg">
           {/* On the dark bar (and in dark mode) the mark sits on a white tile: its slate bar and white cut-lines need a light ground. */}
           <img src="/brand/bizprop-mark.svg" alt={bar ? "BizProp+" : ""} width={44} height={30}
             className={`h-[30px] w-auto ${bar ? "box-content rounded bg-white p-0.5" : "dark:box-content dark:rounded-md dark:bg-white dark:px-1.5 dark:py-1"}`} />
@@ -83,8 +83,11 @@ export function SiteHeader() {
           className={`${open ? "flex" : "hidden"} order-last w-full flex-col gap-1 border-t pb-3 pt-2 xl:order-none xl:ml-4 xl:flex xl:w-auto xl:flex-row xl:items-center xl:border-0 xl:p-0 ${bar ? "border-white/15" : "border-[var(--pt-line)] xl:ml-auto"}`}>
           {me ? (
             <>
+              <a {...tab("/home")} data-testid="home-link">{t(lang, "navHome")}</a>
+              <a {...tab("/assets", ["/valuations"])} data-testid="assets-link">{t(lang, "navMyProperties")}</a>
+              <a {...tab("/my-posts", ["/my-plots", "/posts"])} data-testid="sell-link">{t(lang, "navSell")}</a>
+              <a {...tab("/prices")}>{t(lang, "navPrices")}</a>
               <a {...tab("/organizations", ["/invitations"])}>{t(lang, "navOrganizations")}</a>
-              <a {...tab("/assets", ["/my-posts", "/my-plots", "/prices"])} data-testid="assets-link">{t(lang, "navAssets")}</a>
               {staff && <span aria-hidden="true" className="my-1 h-px bg-white/15 xl:mx-1 xl:my-0 xl:h-5 xl:w-px" />}
               {isValuationOfficer(me) && <a {...tab("/valuer")} data-testid="valuer-link">{t(lang, "navValuer")}</a>}
               {me.second_step_needed && <a {...tab("/admin")} data-testid="second-step-link">{t(lang, "staffNav")}</a>}
@@ -94,7 +97,8 @@ export function SiteHeader() {
             // Signed out: the public pages, then the way in (WP-0055).
             <>
               {PUBLIC_PAGES.map(([href, key]) => <a key={href} {...tab(href)}>{t(lang, key)}</a>)}
-              <a href={`/auth/login?returnTo=${encodeURIComponent(pathname)}&lang=${lang}`}
+              {/* Signing in from the front page opens Home; from any other page it returns there. */}
+              <a href={`/auth/login?returnTo=${encodeURIComponent(pathname === "/" ? "/home" : pathname)}&lang=${lang}`}
                 className={`${ROW} mt-1 justify-center border border-[var(--pt-brand)] font-semibold text-[var(--pt-brand)] xl:ml-2 xl:mt-0`}>
                 {t(lang, "signIn")}
               </a>

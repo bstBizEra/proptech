@@ -666,7 +666,7 @@ def _relationships(conn: Connection, asset_ids: list[uuid.UUID],
     return found
 
 
-def _summary_rows(conn: Connection, asset_ids: list[uuid.UUID]):
+def _summary_rows(conn: Connection, asset_ids: list[uuid.UUID], parties: list[uuid.UUID]):
     return conn.execute(text("""
         SELECT x.id, x.asset_code, x.asset_type, x.nickname, x.onboarding_source, x.created_at, x.status, x.record_version,
                x.frontage_m, x.depth_m, x.road_access, x.road_width_m, x.utility_electricity, x.utility_water,
@@ -674,6 +674,9 @@ def _summary_rows(conn: Connection, asset_ids: list[uuid.UUID]):
                x.source_url, x.source_note, x.asking_price, x.asking_currency,
                x.village_missing_reason, x.location_source, ST_Y(x.location) AS lat, ST_X(x.location) AS lon,
                EXISTS (SELECT 1 FROM asset.pledge g WHERE g.asset_id = x.id) AS pledged,
+               (SELECT count(*) FROM evidence.document_link k WHERE k.subject_type = 'TITLE' AND k.subject_id = t.id) AS deed_files,
+               (SELECT e.outcome FROM valuation.evaluation e WHERE e.asset_id = x.id AND e.requesting_party_id = ANY(:p)
+                ORDER BY e.created_at DESC, e.id LIMIT 1) AS latest_valuation,
                t.ltd_number, lp.deed_area_sqm,
                p.id AS p_id, p.name_lo AS p_lo, p.name_en AS p_en, d.id AS d_id, d.name_lo AS d_lo, d.name_en AS d_en,
                v.id AS v_id, v.name_lo AS v_lo, v.name_en AS v_en
@@ -685,7 +688,7 @@ def _summary_rows(conn: Connection, asset_ids: list[uuid.UUID]):
         LEFT JOIN registry.land_parcel lp ON lp.id = ap.parcel_id
         LEFT JOIN registry.land_title t ON t.parcel_id = lp.id AND t.record_status = 'CURRENT'
         WHERE x.id = ANY(:a)
-    """), {"a": asset_ids}).all()
+    """), {"a": asset_ids, "p": parties}).all()
 
 
 def _unit(i, lo, en) -> dict:
@@ -694,8 +697,9 @@ def _unit(i, lo, en) -> dict:
 
 def _summaries(conn: Connection, c: Caller, asset_ids: list[uuid.UUID]) -> list[a.AssetSummary]:
     """In the order given, with the same few queries for one asset or a hundred (WP-0164)."""
-    rows = {r.id: r for r in _summary_rows(conn, asset_ids)}
-    mine = _relationships(conn, asset_ids, my_parties(conn, c.account.id))
+    parties = my_parties(conn, c.account.id)
+    rows = {r.id: r for r in _summary_rows(conn, asset_ids, parties)}
+    mine = _relationships(conn, asset_ids, parties)
     return [_summary(rows[i], mine[i]) for i in asset_ids]
 
 
@@ -707,7 +711,10 @@ def _summary(r, my_relationships: list[a.Relationship]) -> a.AssetSummary:
         asking_price=r.asking_price, asking_currency=r.asking_currency,
         ltd_display=display_ltd(r.ltd_number) if r.ltd_number else None, deed_area_sqm=r.deed_area_sqm,
         province=_unit(r.p_id, r.p_lo, r.p_en), district=_unit(r.d_id, r.d_lo, r.d_en),
-        village=_unit(r.v_id, r.v_lo, r.v_en) if r.v_id else None, my_relationships=my_relationships)
+        village=_unit(r.v_id, r.v_lo, r.v_en) if r.v_id else None, my_relationships=my_relationships,
+        point={"lat": r.lat, "lon": r.lon} if r.lat is not None else None,
+        site_facts=a.SiteFacts(**{k: getattr(r, k) for k in a.SITE_FACTS}),
+        deed_files=r.deed_files, latest_valuation=r.latest_valuation)
 
 
 def load_title(conn: Connection, title_id: uuid.UUID) -> a.Title:
@@ -731,12 +738,13 @@ def load_title(conn: Connection, title_id: uuid.UUID) -> a.Title:
 
 
 def load_asset(conn: Connection, c: Caller, asset_id: uuid.UUID) -> a.AssetDetail:
-    r = _summary_rows(conn, [asset_id])[0]
-    summary = _summary(r, _relationships(conn, [asset_id], my_parties(conn, c.account.id))[asset_id])
+    parties = my_parties(conn, c.account.id)
+    r = _summary_rows(conn, [asset_id], parties)[0]
+    summary = _summary(r, _relationships(conn, [asset_id], parties)[asset_id])
     title_id = current_title_id(conn, asset_id)
-    return a.AssetDetail(**summary.model_dump(), point={"lat": r.lat, "lon": r.lon} if r.lat is not None else None,
+    return a.AssetDetail(**summary.model_dump(),
                          location_source=r.location_source, village_missing_reason=r.village_missing_reason,
                          record_version=r.record_version,
-                         site_facts=a.SiteFacts(**{k: getattr(r, k) for k in a.SITE_FACTS}), relationships=_relationships(conn, [asset_id])[asset_id],
+                         relationships=_relationships(conn, [asset_id])[asset_id],
                          title=load_title(conn, title_id) if title_id else None)
 
