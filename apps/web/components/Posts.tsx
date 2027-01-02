@@ -3,15 +3,16 @@
 import { createReferenceApi, formatDate, money, type AdminUnit, type PostCard, type PostDetail } from "@proptech/api-client";
 import { displayName, t, type Lang, type MessageKey } from "@proptech/i18n";
 import { useParams } from "next/navigation";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
-import { errorKey, type ErrorKey } from "./bff";
 import { Notice } from "./Field";
 import { CONTACT_POST_KEY, remember } from "./handoff";
 import { LoadFailed } from "./LoadFailed";
 import { UnitSelect } from "./LocationPicker";
+import { PlotsSection } from "./Plots";
 import { Shell } from "./PublicPages";
 import { PageHero, PRIMARY, SECTION, useM } from "./Site";
+import { usePublic } from "./usePublic";
 
 /** Property posts (WP-0159): the public list, one post, and the pieces the author's and administrator's pages share. */
 
@@ -50,6 +51,7 @@ export function PostFacts({ post, lang }: { post: PostCard; lang: Lang }) {
         {[post.place, displayName(post.district, lang).text, displayName(post.province, lang).text].filter(Boolean).join(", ")}
         {post.area_sqm && ` · ${Number(post.area_sqm).toLocaleString("en-US")} m²`}
       </p>
+      {post.plots > 0 && <p className="text-sm font-medium tabular-nums">{m("plotCount")}: {post.plots} · {post.plots_available} {m("plotCountFree")}</p>}
     </>
   );
 }
@@ -91,20 +93,43 @@ export function PostBody({ post, lang, heading: Heading = "h2" }: { post: PostDe
   );
 }
 
-/** A public read straight from the API (same origin), no session. */
-function usePublic<T>(path: string) {
-  const [data, setData] = useState<T | null>(null);
-  const [failed, setFailed] = useState<{ status: number; key: ErrorKey } | null>(null);
-  const load = useCallback(async () => {
-    try {
-      const r = await fetch(`/api/v1/${path}`, { cache: "no-store" });
-      const body: unknown = await r.json().catch(() => null);
-      setFailed(r.ok ? null : { status: r.status, key: errorKey(r.status, body) });
-      if (r.ok) setData(body as T);
-    } catch { setFailed({ status: 0, key: "networkError" }); }
-  }, [path]);
-  useEffect(() => { void load(); }, [load]);
-  return { data, failed, load };
+function PostCards({ posts, lang }: { posts: PostCard[]; lang: Lang }) {
+  return (
+    <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3" data-testid="posts">
+      {posts.map((p) => (
+        <li key={p.id} className="flex flex-col gap-2 rounded-lg border border-[var(--pt-line)] bg-[var(--pt-surface)] p-5">
+          <h2 className="break-words text-lg font-semibold">
+            <a href={`/posts/${p.id}`} className="text-[var(--pt-brand)] underline-offset-4 hover:underline">{p.title}</a>
+          </h2>
+          <PostFacts post={p} lang={lang} />
+          <p className="text-xs text-[var(--pt-muted)]">{t(lang, "postPublished")} {formatDate(p.published_at)}</p>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Land projects: the posts that have plots (WP-0161). */
+export function ProjectsPage() {
+  const { lang, m } = useM();
+  const { data: projects, failed, load } = usePublic<PostCard[]>("posts?with_plots=true");
+  return (
+    <Shell>
+      <PageHero title={m("projectsTitle")} lead={m("projectsLead")} note={m("postsNotChecked")} />
+      <section className={`${SECTION} flex flex-col gap-6 py-10`} aria-label={m("projectsTitle")}>
+        {failed && <LoadFailed lang={lang} error={failed.key} onRetry={() => void load()} testId="projects-load-error" />}
+        {!projects && !failed && <p>{m("loading")}</p>}
+        {!failed && projects?.length === 0 && <p className="text-[var(--pt-muted)]" data-testid="projects-none">{m("projectsNone")}</p>}
+        {!failed && projects && <PostCards posts={projects} lang={lang} />}
+      </section>
+      <section className="border-t border-[var(--pt-line)] bg-[var(--pt-surface)] py-14">
+        <div className={`${SECTION} flex flex-col items-start gap-4 md:flex-row md:items-center md:justify-between`}>
+          <p className="max-w-xl text-xl font-semibold">{m("projInterest")}</p>
+          <a href="/my-posts" className={PRIMARY}>{m("postWrite")}</a>
+        </div>
+      </section>
+    </Shell>
+  );
 }
 
 export function PostsPage() {
@@ -143,17 +168,7 @@ export function PostsPage() {
         {failed && <LoadFailed lang={lang} error={failed.key} onRetry={() => void load()} testId="posts-load-error" />}
         {!posts && !failed && <p>{m("loading")}</p>}
         {!failed && posts?.length === 0 && <p className="text-[var(--pt-muted)]" data-testid="posts-none">{m("postsNone")}</p>}
-        <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3" data-testid="posts">
-          {!failed && posts?.map((p) => (
-            <li key={p.id} className="flex flex-col gap-2 rounded-lg border border-[var(--pt-line)] bg-[var(--pt-surface)] p-5">
-              <h2 className="break-words text-lg font-semibold">
-                <a href={`/posts/${p.id}`} className="text-[var(--pt-brand)] underline-offset-4 hover:underline">{p.title}</a>
-              </h2>
-              <PostFacts post={p} lang={lang} />
-              <p className="text-xs text-[var(--pt-muted)]">{m("postPublished")} {formatDate(p.published_at)}</p>
-            </li>
-          ))}
-        </ul>
+        {!failed && posts && <PostCards posts={posts} lang={lang} />}
       </section>
     </Shell>
   );
@@ -174,6 +189,7 @@ export function PostPage() {
         {post && (
           <article className="flex max-w-3xl flex-col gap-5" data-testid="post">
             <PostBody post={post} lang={lang} heading="h1" />
+            {post.plots > 0 && <PlotsSection postId={post.id} lang={lang} />}
             <p role="note" className="rounded-md border border-[var(--pt-accent)]/50 bg-[var(--pt-warn-bg)] px-3 py-2 text-sm">{m("postsNotChecked")}</p>
             <p className="text-sm text-[var(--pt-muted)]">
               {m("postPublished")} {formatDate(post.published_at)} ·{" "}

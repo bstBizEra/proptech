@@ -71,6 +71,12 @@ CASES = {
     ("POST", "/api/v1/notifications/{notification_id}/read"): {},
     ("PUT", "/api/v1/my/posts/{post_id}"): {"json": "POST"},
     ("DELETE", "/api/v1/my/posts/{post_id}"): {},
+    ("GET", "/api/v1/my/posts/{post_id}/plots"): {},
+    ("POST", "/api/v1/my/posts/{post_id}/plots"): {"json": {"plots": [{"number": "B-1", "area_sqm": "400"}]}},
+    ("PUT", "/api/v1/my/plots/{plot_id}"): {"json": {"number": "A-1", "area_sqm": "400"}},
+    ("DELETE", "/api/v1/my/plots/{plot_id}"): {},
+    ("POST", "/api/v1/my/plot-requests/{request_id}/decision"): {"json": {"decision": "ACCEPT"}, "ids": {"request_id": "plot_request_id"}},
+    ("DELETE", "/api/v1/my/plot-requests/{request_id}"): {"ids": {"request_id": "plot_request_id"}},
 }
 # Routes answered by membership of an asset or organization; a former member must lose them.
 MEMBERSHIP_PREFIXES = ("/api/v1/assets/", "/api/v1/organizations/", "/api/v1/valuations/")
@@ -83,7 +89,7 @@ def test_every_owner_only_record_route_has_a_case() -> None:
 
 @pytest.fixture
 def records(land, noy, conn, store, scanner):
-    """noy's records: verified LAND asset (claim, notification), a valuation, a building asset, an org, a document, a post."""
+    """noy's records: verified LAND asset (claim, notification), a valuation, a building asset, an org, a document, a post with a plot."""
     party = me(noy)
     evaluation = value(noy, land)
     assert evaluation.status_code == 201, evaluation.text
@@ -99,8 +105,13 @@ def records(land, noy, conn, store, scanner):
     assert items, "the claim decision should have notified noy"
     post = noy.post("/api/v1/my/posts", json=_post_body(conn))
     assert post.status_code == 201, post.text
+    plots = noy.post(f"/api/v1/my/posts/{post.json()['id']}/plots", json={"plots": [{"number": "A-1", "area_sqm": "400"}]})
+    assert plots.status_code == 201, plots.text
+    plot_request = conn.execute(text("""
+        INSERT INTO posts.plot_request (plot_id, customer_account, contact_name, contact_phone)
+        SELECT l.id, o.author_account, 'Noy', '020 5555 1234' FROM posts.plot l JOIN posts.post o ON o.id = l.post_id RETURNING id""")).scalar()
     return {
-        "post_id": post.json()["id"],
+        "post_id": post.json()["id"], "plot_id": plots.json()[0]["id"], "plot_request_id": str(plot_request),
         "asset_id": land["id"], "building_asset_id": building_asset["id"], "building_id": building.json()["id"],
         "org_id": org.json()["id"], "invitation_id": str(uuid.uuid4()), "document_id": doc.json()["id"],
         "request_id": land["my_relationships"][0]["id"], "evaluation_id": evaluation.json()["id"],

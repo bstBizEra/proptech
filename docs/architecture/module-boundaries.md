@@ -61,7 +61,7 @@ existing `contact` and `evidence` jobs. #67 merged to `main` just before this te
 the edge was not in the baseline and `main` at `f85b2d0` failed the test. Recorded here as an
 allowed edge, not as debt: the worker is the dispatcher for scheduled module jobs.
 
-**Added 2027-01-02: `posts` (WP-0159).** The property posts module follows `contact`: the same four imports, its own
+**Added 2027-01-02: `posts` (WP-0159, plots of land projects in WP-0161).** The property posts module follows `contact`: the same four imports, its own
 schema, and the caller and admin checks of `identity.access`.
 
 ## Known debt

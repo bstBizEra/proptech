@@ -3633,6 +3633,69 @@
         "title": "MeUpdate",
         "type": "object"
       },
+      "MyPlotRequest": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "plot_id": {
+            "format": "uuid",
+            "title": "Plot Id",
+            "type": "string"
+          },
+          "plot_number": {
+            "title": "Plot Number",
+            "type": "string"
+          },
+          "plot_state": {
+            "enum": [
+              "AVAILABLE",
+              "RESERVED",
+              "SOLD"
+            ],
+            "title": "Plot State",
+            "type": "string"
+          },
+          "post_id": {
+            "format": "uuid",
+            "title": "Post Id",
+            "type": "string"
+          },
+          "post_title": {
+            "title": "Post Title",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "SENT",
+              "ACCEPTED",
+              "DECLINED",
+              "CANCELLED"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "plot_id",
+          "post_id",
+          "post_title",
+          "plot_number",
+          "plot_state",
+          "status",
+          "created_at"
+        ],
+        "title": "MyPlotRequest",
+        "type": "object"
+      },
       "MyPost": {
         "properties": {
           "area_sqm": {
@@ -3707,6 +3770,15 @@
               }
             ],
             "title": "Place"
+          },
+          "plots": {
+            "description": "Plots of a land project (WP-0161); 0 for any other post",
+            "title": "Plots",
+            "type": "integer"
+          },
+          "plots_available": {
+            "title": "Plots Available",
+            "type": "integer"
           },
           "price": {
             "anyOf": [
@@ -3833,6 +3905,8 @@
           "currency",
           "price_per",
           "has_video",
+          "plots",
+          "plots_available",
           "published_at",
           "body",
           "contact_name",
@@ -3875,7 +3949,9 @@
               "VALUATION_PROPOSED",
               "STAFF_ROLE_PROPOSED",
               "POST_RECEIVED",
-              "POST_DECIDED"
+              "POST_DECIDED",
+              "PLOT_REQUESTED",
+              "PLOT_REQUEST_DECIDED"
             ],
             "title": "Kind",
             "type": "string"
@@ -4374,6 +4450,72 @@
         "title": "OtherPartyIn",
         "type": "object"
       },
+      "OwnerPlot": {
+        "properties": {
+          "area_sqm": {
+            "title": "Area Sqm",
+            "type": "string"
+          },
+          "currency": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Currency"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "number": {
+            "title": "Number",
+            "type": "string"
+          },
+          "price": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price"
+          },
+          "requests": {
+            "items": {
+              "$ref": "#/components/schemas/ReceivedRequest"
+            },
+            "title": "Requests",
+            "type": "array"
+          },
+          "state": {
+            "enum": [
+              "AVAILABLE",
+              "RESERVED",
+              "SOLD"
+            ],
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "area_sqm",
+          "price",
+          "currency",
+          "state",
+          "requests"
+        ],
+        "title": "OwnerPlot",
+        "type": "object"
+      },
       "PartyEligibility": {
         "properties": {
           "missing": {
@@ -4755,6 +4897,219 @@
         "title": "Place",
         "type": "object"
       },
+      "Plot": {
+        "properties": {
+          "area_sqm": {
+            "title": "Area Sqm",
+            "type": "string"
+          },
+          "currency": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Currency"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "number": {
+            "title": "Number",
+            "type": "string"
+          },
+          "price": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price"
+          },
+          "state": {
+            "enum": [
+              "AVAILABLE",
+              "RESERVED",
+              "SOLD"
+            ],
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "area_sqm",
+          "price",
+          "currency",
+          "state"
+        ],
+        "title": "Plot",
+        "type": "object"
+      },
+      "PlotIn": {
+        "additionalProperties": false,
+        "properties": {
+          "area_sqm": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Area Sqm"
+          },
+          "currency": {
+            "anyOf": [
+              {
+                "enum": [
+                  "LAK",
+                  "USD",
+                  "THB"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Currency"
+          },
+          "number": {
+            "description": "The plot's number or name on the project's plan",
+            "maxLength": 20,
+            "minLength": 1,
+            "title": "Number",
+            "type": "string"
+          },
+          "price": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price"
+          },
+          "state": {
+            "default": "AVAILABLE",
+            "enum": [
+              "AVAILABLE",
+              "RESERVED",
+              "SOLD"
+            ],
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "number",
+          "area_sqm"
+        ],
+        "title": "PlotIn",
+        "type": "object"
+      },
+      "PlotRequestDecision": {
+        "additionalProperties": false,
+        "properties": {
+          "decision": {
+            "enum": [
+              "ACCEPT",
+              "DECLINE"
+            ],
+            "title": "Decision",
+            "type": "string"
+          }
+        },
+        "required": [
+          "decision"
+        ],
+        "title": "PlotRequestDecision",
+        "type": "object"
+      },
+      "PlotRequestIn": {
+        "additionalProperties": false,
+        "properties": {
+          "contact_name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Contact Name",
+            "type": "string"
+          },
+          "contact_phone": {
+            "maxLength": 32,
+            "title": "Contact Phone",
+            "type": "string"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          },
+          "plot_id": {
+            "format": "uuid",
+            "title": "Plot Id",
+            "type": "string"
+          },
+          "share_contact": {
+            "const": true,
+            "description": "The caller agrees that the project owner gets the name and phone number",
+            "title": "Share Contact",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "plot_id",
+          "contact_name",
+          "contact_phone",
+          "share_contact"
+        ],
+        "title": "PlotRequestIn",
+        "type": "object"
+      },
+      "PlotsIn": {
+        "additionalProperties": false,
+        "properties": {
+          "plots": {
+            "items": {
+              "$ref": "#/components/schemas/PlotIn"
+            },
+            "maxItems": 300,
+            "minItems": 1,
+            "title": "Plots",
+            "type": "array"
+          }
+        },
+        "required": [
+          "plots"
+        ],
+        "title": "PlotsIn",
+        "type": "object"
+      },
       "PoiProximity": {
         "properties": {
           "level": {
@@ -4857,6 +5212,15 @@
             ],
             "title": "Place"
           },
+          "plots": {
+            "description": "Plots of a land project (WP-0161); 0 for any other post",
+            "title": "Plots",
+            "type": "integer"
+          },
+          "plots_available": {
+            "title": "Plots Available",
+            "type": "integer"
+          },
           "price": {
             "anyOf": [
               {
@@ -4931,6 +5295,8 @@
           "currency",
           "price_per",
           "has_video",
+          "plots",
+          "plots_available",
           "published_at"
         ],
         "title": "PostCard",
@@ -5034,6 +5400,15 @@
             ],
             "title": "Place"
           },
+          "plots": {
+            "description": "Plots of a land project (WP-0161); 0 for any other post",
+            "title": "Plots",
+            "type": "integer"
+          },
+          "plots_available": {
+            "title": "Plots Available",
+            "type": "integer"
+          },
           "price": {
             "anyOf": [
               {
@@ -5130,6 +5505,8 @@
           "currency",
           "price_per",
           "has_video",
+          "plots",
+          "plots_available",
           "published_at",
           "body",
           "contact_name",
@@ -6144,6 +6521,57 @@
           "reason"
         ],
         "title": "ProposalIn",
+        "type": "object"
+      },
+      "ReceivedRequest": {
+        "properties": {
+          "contact_name": {
+            "title": "Contact Name",
+            "type": "string"
+          },
+          "contact_phone": {
+            "title": "Contact Phone",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          },
+          "status": {
+            "enum": [
+              "SENT",
+              "ACCEPTED"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "contact_name",
+          "contact_phone",
+          "message",
+          "created_at"
+        ],
+        "title": "ReceivedRequest",
         "type": "object"
       },
       "RecordParty": {
@@ -8016,6 +8444,15 @@
             ],
             "title": "Place"
           },
+          "plots": {
+            "description": "Plots of a land project (WP-0161); 0 for any other post",
+            "title": "Plots",
+            "type": "integer"
+          },
+          "plots_available": {
+            "title": "Plots Available",
+            "type": "integer"
+          },
           "price": {
             "anyOf": [
               {
@@ -8095,6 +8532,8 @@
           "currency",
           "price_per",
           "has_video",
+          "plots",
+          "plots_available",
           "published_at",
           "unit_price"
         ],
@@ -16091,6 +16530,505 @@
         ]
       }
     },
+    "/api/v1/my/plot-requests": {
+      "get": {
+        "description": "Plots the caller asked for, newest first; kept in view when the project itself is no longer public.",
+        "operationId": "my_requests_api_v1_my_plot_requests_get",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-correlation-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Correlation-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/MyPlotRequest"
+                  },
+                  "title": "Response My Requests Api V1 My Plot Requests Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured"
+          }
+        },
+        "summary": "My Requests",
+        "tags": [
+          "plots"
+        ]
+      },
+      "post": {
+        "description": "Ask the owner of a public project to reserve one available plot.",
+        "operationId": "ask_for_plot_api_v1_my_plot_requests_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-correlation-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Correlation-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlotRequestIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyPlotRequest"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
+          "404": {
+            "description": "Not found, or not the caller's (same answer)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "429": {
+            "description": "TOO_MANY: too many requests in one day"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured"
+          }
+        },
+        "summary": "Ask For Plot",
+        "tags": [
+          "plots"
+        ]
+      }
+    },
+    "/api/v1/my/plot-requests/{request_id}": {
+      "delete": {
+        "description": "The customer takes the request back; a plot reserved for them is available again.",
+        "operationId": "cancel_request_api_v1_my_plot_requests__request_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "request_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Request Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-correlation-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Correlation-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
+          "404": {
+            "description": "Not found, or not the caller's (same answer)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured"
+          }
+        },
+        "summary": "Cancel Request",
+        "tags": [
+          "plots"
+        ]
+      }
+    },
+    "/api/v1/my/plot-requests/{request_id}/decision": {
+      "post": {
+        "description": "The project owner reserves the plot for this customer, or declines the request.",
+        "operationId": "decide_request_api_v1_my_plot_requests__request_id__decision_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "request_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Request Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-correlation-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Correlation-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlotRequestDecision"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
+          "404": {
+            "description": "Not found, or not the caller's (same answer)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured"
+          }
+        },
+        "summary": "Decide Request",
+        "tags": [
+          "plots"
+        ]
+      }
+    },
+    "/api/v1/my/plots/{plot_id}": {
+      "delete": {
+        "description": "Remove a plot nobody is waiting for.",
+        "operationId": "delete_plot_api_v1_my_plots__plot_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plot_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plot Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-correlation-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Correlation-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
+          "404": {
+            "description": "Not found, or not the caller's (same answer)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured"
+          }
+        },
+        "summary": "Delete Plot",
+        "tags": [
+          "plots"
+        ]
+      },
+      "put": {
+        "description": "Change a plot. Making it available again ends its reservation; selling it declines the requests still waiting.",
+        "operationId": "change_plot_api_v1_my_plots__plot_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plot_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plot Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-correlation-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Correlation-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlotIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Plot"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
+          "404": {
+            "description": "Not found, or not the caller's (same answer)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured"
+          }
+        },
+        "summary": "Change Plot",
+        "tags": [
+          "plots"
+        ]
+      }
+    },
     "/api/v1/my/posts": {
       "get": {
         "operationId": "my_posts_api_v1_my_posts_get",
@@ -16418,6 +17356,191 @@
         "summary": "Edit Post",
         "tags": [
           "posts"
+        ]
+      }
+    },
+    "/api/v1/my/posts/{post_id}/plots": {
+      "get": {
+        "operationId": "my_plots_api_v1_my_posts__post_id__plots_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "post_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Post Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-correlation-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Correlation-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/OwnerPlot"
+                  },
+                  "title": "Response My Plots Api V1 My Posts  Post Id  Plots Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
+          "404": {
+            "description": "Not found, or not the caller's (same answer)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured"
+          }
+        },
+        "summary": "My Plots",
+        "tags": [
+          "plots"
+        ]
+      },
+      "post": {
+        "description": "Add plots to the caller's own post for sale; all of them or none.",
+        "operationId": "add_plots_api_v1_my_posts__post_id__plots_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "post_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Post Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-correlation-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Correlation-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlotsIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/OwnerPlot"
+                  },
+                  "title": "Response Add Plots Api V1 My Posts  Post Id  Plots Post",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Sign-in required: the bearer token is missing or invalid (WWW-Authenticate)"
+          },
+          "404": {
+            "description": "Not found, or not the caller's (same answer)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured"
+          }
+        },
+        "summary": "Add Plots",
+        "tags": [
+          "plots"
         ]
       }
     },
@@ -17629,7 +18752,7 @@
     },
     "/api/v1/posts": {
       "get": {
-        "description": "Published posts, newest first.",
+        "description": "Published posts, newest first; `with_plots` keeps only land projects.",
         "operationId": "list_posts_api_v1_posts_get",
         "parameters": [
           {
@@ -17690,6 +18813,16 @@
                 }
               ],
               "title": "Province Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "with_plots",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "With Plots",
+              "type": "boolean"
             }
           }
         ],
@@ -17774,6 +18907,60 @@
         "summary": "Read Post",
         "tags": [
           "posts"
+        ]
+      }
+    },
+    "/api/v1/posts/{post_id}/plots": {
+      "get": {
+        "description": "The plots of a published post: size, price and state, nothing about who asked for one.",
+        "operationId": "read_plots_api_v1_posts__post_id__plots_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "post_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Post Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Plot"
+                  },
+                  "title": "Response Read Plots Api V1 Posts  Post Id  Plots Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "Post not found, or not visible to the caller (same answer)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "description": "SERVICE_BUSY: no database connection was free in time (Retry-After)"
+          }
+        },
+        "summary": "Read Plots",
+        "tags": [
+          "plots"
         ]
       }
     },

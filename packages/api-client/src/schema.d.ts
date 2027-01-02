@@ -1060,6 +1060,94 @@ export interface paths {
         patch: operations["patch_me_api_v1_me_patch"];
         trace?: never;
     };
+    "/api/v1/my/plot-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * My Requests
+         * @description Plots the caller asked for, newest first; kept in view when the project itself is no longer public.
+         */
+        get: operations["my_requests_api_v1_my_plot_requests_get"];
+        put?: never;
+        /**
+         * Ask For Plot
+         * @description Ask the owner of a public project to reserve one available plot.
+         */
+        post: operations["ask_for_plot_api_v1_my_plot_requests_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/my/plot-requests/{request_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Cancel Request
+         * @description The customer takes the request back; a plot reserved for them is available again.
+         */
+        delete: operations["cancel_request_api_v1_my_plot_requests__request_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/my/plot-requests/{request_id}/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Decide Request
+         * @description The project owner reserves the plot for this customer, or declines the request.
+         */
+        post: operations["decide_request_api_v1_my_plot_requests__request_id__decision_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/my/plots/{plot_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Change Plot
+         * @description Change a plot. Making it available again ends its reservation; selling it declines the requests still waiting.
+         */
+        put: operations["change_plot_api_v1_my_plots__plot_id__put"];
+        post?: never;
+        /**
+         * Delete Plot
+         * @description Remove a plot nobody is waiting for.
+         */
+        delete: operations["delete_plot_api_v1_my_plots__plot_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/my/posts": {
         parameters: {
             query?: never;
@@ -1094,6 +1182,27 @@ export interface paths {
         post?: never;
         /** Delete Post */
         delete: operations["delete_post_api_v1_my_posts__post_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/my/posts/{post_id}/plots": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My Plots */
+        get: operations["my_plots_api_v1_my_posts__post_id__plots_get"];
+        put?: never;
+        /**
+         * Add Plots
+         * @description Add plots to the caller's own post for sale; all of them or none.
+         */
+        post: operations["add_plots_api_v1_my_posts__post_id__plots_post"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -1302,7 +1411,7 @@ export interface paths {
         };
         /**
          * List Posts
-         * @description Published posts, newest first.
+         * @description Published posts, newest first; `with_plots` keeps only land projects.
          */
         get: operations["list_posts_api_v1_posts_get"];
         put?: never;
@@ -1322,6 +1431,26 @@ export interface paths {
         };
         /** Read Post */
         get: operations["read_post_api_v1_posts__post_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/posts/{post_id}/plots": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Plots
+         * @description The plots of a published post: size, price and state, nothing about who asked for one.
+         */
+        get: operations["read_plots_api_v1_posts__post_id__plots_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2942,6 +3071,43 @@ export interface components {
              */
             preferred_language: "lo" | "en";
         };
+        /** MyPlotRequest */
+        MyPlotRequest: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Plot Id
+             * Format: uuid
+             */
+            plot_id: string;
+            /** Plot Number */
+            plot_number: string;
+            /**
+             * Plot State
+             * @enum {string}
+             */
+            plot_state: "AVAILABLE" | "RESERVED" | "SOLD";
+            /**
+             * Post Id
+             * Format: uuid
+             */
+            post_id: string;
+            /** Post Title */
+            post_title: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "SENT" | "ACCEPTED" | "DECLINED" | "CANCELLED";
+        };
         /** MyPost */
         MyPost: {
             /** Area Sqm */
@@ -2968,6 +3134,13 @@ export interface components {
             id: string;
             /** Place */
             place: string | null;
+            /**
+             * Plots
+             * @description Plots of a land project (WP-0161); 0 for any other post
+             */
+            plots: number;
+            /** Plots Available */
+            plots_available: number;
             /** Price */
             price: string | null;
             /** Price Per */
@@ -3022,7 +3195,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "ASSET_CLAIM_DECIDED" | "ASSET_REQUEST_DECIDED" | "ASSET_PARTY_ADDED" | "MANDATE_DECIDED" | "VALUATION_REVIEWED" | "STAFF_ROLE_DECIDED" | "CONTACT_RECEIVED" | "STAFF_ROLE_EXPIRING" | "VALUATION_REVIEW_NEEDED" | "VALUATION_PROPOSED" | "STAFF_ROLE_PROPOSED" | "POST_RECEIVED" | "POST_DECIDED";
+            kind: "ASSET_CLAIM_DECIDED" | "ASSET_REQUEST_DECIDED" | "ASSET_PARTY_ADDED" | "MANDATE_DECIDED" | "VALUATION_REVIEWED" | "STAFF_ROLE_DECIDED" | "CONTACT_RECEIVED" | "STAFF_ROLE_EXPIRING" | "VALUATION_REVIEW_NEEDED" | "VALUATION_PROPOSED" | "STAFF_ROLE_PROPOSED" | "POST_RECEIVED" | "POST_DECIDED" | "PLOT_REQUESTED" | "PLOT_REQUEST_DECIDED";
             /** Link Id */
             link_id: string | null;
             /** Link Type */
@@ -3162,6 +3335,29 @@ export interface components {
             /** Share Pct */
             share_pct?: number | string | null;
         };
+        /** OwnerPlot */
+        OwnerPlot: {
+            /** Area Sqm */
+            area_sqm: string;
+            /** Currency */
+            currency: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Number */
+            number: string;
+            /** Price */
+            price: string | null;
+            /** Requests */
+            requests: components["schemas"]["ReceivedRequest"][];
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "AVAILABLE" | "RESERVED" | "SOLD";
+        };
         /** PartyEligibility */
         PartyEligibility: {
             /** Missing */
@@ -3272,6 +3468,80 @@ export interface components {
             /** Name Lo */
             name_lo: string | null;
         };
+        /** Plot */
+        Plot: {
+            /** Area Sqm */
+            area_sqm: string;
+            /** Currency */
+            currency: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Number */
+            number: string;
+            /** Price */
+            price: string | null;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "AVAILABLE" | "RESERVED" | "SOLD";
+        };
+        /** PlotIn */
+        PlotIn: {
+            /** Area Sqm */
+            area_sqm: number | string;
+            /** Currency */
+            currency?: ("LAK" | "USD" | "THB") | null;
+            /**
+             * Number
+             * @description The plot's number or name on the project's plan
+             */
+            number: string;
+            /** Price */
+            price?: number | string | null;
+            /**
+             * State
+             * @default AVAILABLE
+             * @enum {string}
+             */
+            state: "AVAILABLE" | "RESERVED" | "SOLD";
+        };
+        /** PlotRequestDecision */
+        PlotRequestDecision: {
+            /**
+             * Decision
+             * @enum {string}
+             */
+            decision: "ACCEPT" | "DECLINE";
+        };
+        /** PlotRequestIn */
+        PlotRequestIn: {
+            /** Contact Name */
+            contact_name: string;
+            /** Contact Phone */
+            contact_phone: string;
+            /** Message */
+            message?: string | null;
+            /**
+             * Plot Id
+             * Format: uuid
+             */
+            plot_id: string;
+            /**
+             * Share Contact
+             * @description The caller agrees that the project owner gets the name and phone number
+             * @constant
+             */
+            share_contact: true;
+        };
+        /** PlotsIn */
+        PlotsIn: {
+            /** Plots */
+            plots: components["schemas"]["PlotIn"][];
+        };
         /** PoiProximity */
         PoiProximity: {
             /** Level */
@@ -3311,6 +3581,13 @@ export interface components {
             id: string;
             /** Place */
             place: string | null;
+            /**
+             * Plots
+             * @description Plots of a land project (WP-0161); 0 for any other post
+             */
+            plots: number;
+            /** Plots Available */
+            plots_available: number;
             /** Price */
             price: string | null;
             /** Price Per */
@@ -3372,6 +3649,13 @@ export interface components {
             id: string;
             /** Place */
             place: string | null;
+            /**
+             * Plots
+             * @description Plots of a land project (WP-0161); 0 for any other post
+             */
+            plots: number;
+            /** Plots Available */
+            plots_available: number;
             /** Price */
             price: string | null;
             /** Price Per */
@@ -3743,6 +4027,30 @@ export interface components {
             reason: string;
             /** Reference Unit Price */
             reference_unit_price?: number | string | null;
+        };
+        /** ReceivedRequest */
+        ReceivedRequest: {
+            /** Contact Name */
+            contact_name: string;
+            /** Contact Phone */
+            contact_phone: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Message */
+            message: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "SENT" | "ACCEPTED";
         };
         /** RecordParty */
         RecordParty: {
@@ -4330,6 +4638,13 @@ export interface components {
             id: string;
             /** Place */
             place: string | null;
+            /**
+             * Plots
+             * @description Plots of a land project (WP-0161); 0 for any other post
+             */
+            plots: number;
+            /** Plots Available */
+            plots_available: number;
             /** Price */
             price: string | null;
             /** Price Per */
@@ -8518,6 +8833,338 @@ export interface operations {
             };
         };
     };
+    my_requests_api_v1_my_plot_requests_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-correlation-id"?: string | null;
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyPlotRequest"][];
+                };
+            };
+            /** @description Sign-in required: the bearer token is missing or invalid (WWW-Authenticate) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ask_for_plot_api_v1_my_plot_requests_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-correlation-id"?: string | null;
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlotRequestIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyPlotRequest"];
+                };
+            };
+            /** @description Sign-in required: the bearer token is missing or invalid (WWW-Authenticate) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not found, or not the caller's (same answer) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description TOO_MANY: too many requests in one day */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    cancel_request_api_v1_my_plot_requests__request_id__delete: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-correlation-id"?: string | null;
+                authorization?: string | null;
+            };
+            path: {
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sign-in required: the bearer token is missing or invalid (WWW-Authenticate) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not found, or not the caller's (same answer) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    decide_request_api_v1_my_plot_requests__request_id__decision_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-correlation-id"?: string | null;
+                authorization?: string | null;
+            };
+            path: {
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlotRequestDecision"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sign-in required: the bearer token is missing or invalid (WWW-Authenticate) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not found, or not the caller's (same answer) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    change_plot_api_v1_my_plots__plot_id__put: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-correlation-id"?: string | null;
+                authorization?: string | null;
+            };
+            path: {
+                plot_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlotIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Plot"];
+                };
+            };
+            /** @description Sign-in required: the bearer token is missing or invalid (WWW-Authenticate) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not found, or not the caller's (same answer) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    delete_plot_api_v1_my_plots__plot_id__delete: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-correlation-id"?: string | null;
+                authorization?: string | null;
+            };
+            path: {
+                plot_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sign-in required: the bearer token is missing or invalid (WWW-Authenticate) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not found, or not the caller's (same answer) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     my_posts_api_v1_my_posts_get: {
         parameters: {
             query?: never;
@@ -8716,6 +9363,120 @@ export interface operations {
                 content?: never;
             };
             /** @description Post not found, or not visible to the caller (same answer) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    my_plots_api_v1_my_posts__post_id__plots_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-correlation-id"?: string | null;
+                authorization?: string | null;
+            };
+            path: {
+                post_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OwnerPlot"][];
+                };
+            };
+            /** @description Sign-in required: the bearer token is missing or invalid (WWW-Authenticate) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not found, or not the caller's (same answer) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description SERVICE_BUSY: no database connection was free in time (Retry-After); or The identity provider is not configured */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    add_plots_api_v1_my_posts__post_id__plots_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-correlation-id"?: string | null;
+                authorization?: string | null;
+            };
+            path: {
+                post_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlotsIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OwnerPlot"][];
+                };
+            };
+            /** @description Sign-in required: the bearer token is missing or invalid (WWW-Authenticate) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not found, or not the caller's (same answer) */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -9490,6 +10251,7 @@ export interface operations {
                 purpose?: ("SALE" | "RENT" | "INVEST") | null;
                 property_type?: ("LAND" | "LAND_AND_BUILDING" | "CONDO" | "OTHER") | null;
                 province_id?: string | null;
+                with_plots?: boolean;
             };
             header?: never;
             path?: never;
@@ -9542,6 +10304,51 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PostDetail"];
+                };
+            };
+            /** @description Post not found, or not visible to the caller (same answer) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description SERVICE_BUSY: no database connection was free in time (Retry-After) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    read_plots_api_v1_posts__post_id__plots_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                post_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Plot"][];
                 };
             };
             /** @description Post not found, or not visible to the caller (same answer) */

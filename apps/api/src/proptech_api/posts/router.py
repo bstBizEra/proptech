@@ -35,6 +35,12 @@ Status = Literal["PENDING", "PUBLISHED", "REJECTED"]
 SUBMITS_PER_DAY = 10        # new posts and edits of one account; deleting a post does not give one back
 
 
+def check_phone(v: str) -> str:
+    if not re.fullmatch(r"\+?[0-9 ()-]+", v) or not 6 <= sum(ch.isdigit() for ch in v) <= 15:
+        raise ValueError("phone must be 6 to 15 digits, with optional +, spaces, dashes or brackets")
+    return v
+
+
 class PostIn(Strict):
     purpose: Purpose
     property_type: PropertyType
@@ -53,12 +59,7 @@ class PostIn(Strict):
     video_link: str | None = Field(default=None, max_length=video.MAX_URL_LEN,
                                    description="One public TikTok or Facebook video, reel or post")
 
-    @field_validator("contact_phone")
-    @classmethod
-    def _phone(cls, v: str) -> str:
-        if not re.fullmatch(r"\+?[0-9 ()-]+", v) or not 6 <= sum(ch.isdigit() for ch in v) <= 15:
-            raise ValueError("phone must be 6 to 15 digits, with optional +, spaces, dashes or brackets")
-        return v
+    _phone = field_validator("contact_phone")(check_phone)
 
     @model_validator(mode="after")
     def _price(self) -> PostIn:
@@ -90,6 +91,8 @@ class PostCard(BaseModel):
     currency: str | None
     price_per: str | None
     has_video: bool
+    plots: int = Field(description="Plots of a land project (WP-0161); 0 for any other post")
+    plots_available: int
     published_at: datetime | None
 
 
@@ -123,7 +126,9 @@ class PostDecision(Strict):
 
 
 POST_SELECT = """
-    SELECT o.*, now() >= o.expires_at AS expired, p.name_lo AS p_lo, p.name_en AS p_en, d.name_lo AS d_lo, d.name_en AS d_en
+    SELECT o.*, now() >= o.expires_at AS expired, p.name_lo AS p_lo, p.name_en AS p_en, d.name_lo AS d_lo, d.name_en AS d_en,
+           (SELECT count(*) FROM posts.plot l WHERE l.post_id = o.id) AS plots,
+           (SELECT count(*) FROM posts.plot l WHERE l.post_id = o.id AND l.state = 'AVAILABLE') AS plots_available
     FROM posts.post o
     JOIN reference.admin_province p ON p.id = o.province_id
     JOIN reference.admin_district d ON d.id = o.district_id
@@ -150,14 +155,16 @@ NOT_FOUND = {404: {"description": "Post not found, or not visible to the caller 
 
 @router.get("/posts", response_model=list[PostCard])
 def list_posts(purpose: Purpose | None = None, property_type: PropertyType | None = None,
-               province_id: uuid.UUID | None = None, conn: Connection = Depends(get_connection)) -> list[PostCard]:
-    """Published posts, newest first."""
+               province_id: uuid.UUID | None = None, with_plots: bool = False,
+               conn: Connection = Depends(get_connection)) -> list[PostCard]:
+    """Published posts, newest first; `with_plots` keeps only land projects."""
     rows = conn.execute(text(f"""{POST_SELECT} WHERE {PUBLIC_POSTS}
         AND (CAST(:purpose AS text) IS NULL OR o.purpose = :purpose)
         AND (CAST(:type AS text) IS NULL OR o.property_type = :type)
         AND (CAST(:province AS uuid) IS NULL OR o.province_id = :province)
+        AND (NOT :plots OR EXISTS (SELECT 1 FROM posts.plot l WHERE l.post_id = o.id))
         ORDER BY o.published_at DESC, o.id LIMIT 200"""),
-        {"purpose": purpose, "type": property_type, "province": province_id})
+        {"purpose": purpose, "type": property_type, "province": province_id, "plots": with_plots})
     return [PostCard(**post_fields(r)) for r in rows]
 
 
@@ -257,6 +264,11 @@ def edit_post(post_id: uuid.UUID, body: PostIn, c: Caller = Depends(caller),
 @router.delete("/my/posts/{post_id}", status_code=204, responses=NOT_FOUND)
 def delete_post(post_id: uuid.UUID, c: Caller = Depends(caller), conn: Connection = Depends(get_connection)) -> None:
     with transaction(conn):
+        if conn.execute(text("""SELECT 1 FROM posts.post o JOIN posts.plot l ON l.post_id = o.id JOIN posts.plot_request r ON r.plot_id = l.id
+                                WHERE o.id = :i AND o.author_account = :me
+                                  AND (r.status = 'SENT' OR (r.status = 'ACCEPTED' AND l.state <> 'SOLD'))"""),
+                        {"i": post_id, "me": c.account.id}).first():
+            raise HTTPException(status_code=409, detail={"code": "PLOT_REQUESTS_OPEN", "detail": "answer the requests for its plots first"})
         if conn.execute(text("DELETE FROM posts.post WHERE id = :i AND author_account = :me"),
                         {"i": post_id, "me": c.account.id}).rowcount == 0:
             raise HTTPException(status_code=404, detail=_NOT_FOUND)

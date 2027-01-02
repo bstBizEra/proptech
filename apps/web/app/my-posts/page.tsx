@@ -156,6 +156,7 @@ export default function MyPostsPage() {
             )}
             <div className="flex flex-wrap gap-2">
               <button type="button" className={secondaryAction} onClick={() => edit(p)}>{m("edit")}</button>
+              {(p.purpose === "SALE" || p.plots > 0) && <a href={`/my-posts/${p.id}/plots`} className={secondaryAction}>{m(p.plots ? "plotsManage" : "plotsAdd")}</a>}
               <ConfirmAction label={m("postDelete")} className={secondaryAction} lang={lang} onConfirm={() => void remove(p.id)} testId="post-delete"
                 ask="postDeleteAsk" yesLabel="postDeleteYes" />
             </div>

@@ -61,9 +61,10 @@ test("a signed-out visitor on a private page gets a way to sign in and come back
   }
 });
 
-test("projects are labelled examples", async ({ page }) => {
+test("the projects page says what BizProp+ has not checked", async ({ page }) => {
   await page.goto("/projects");
-  await expect(page.getByRole("note")).toContainText("ຕົວຢ່າງ");
+  await expect(page.getByRole("note")).toContainText("BizProp+ ບໍ່ໄດ້ກວດສອບ");
+  await expect(page.getByTestId("projects-none").or(page.getByTestId("posts"))).not.toHaveCount(0);
 });
 
 // WP-0056: the contact channel is live. A message needs consent, reaches the admin inbox, and closes once.
