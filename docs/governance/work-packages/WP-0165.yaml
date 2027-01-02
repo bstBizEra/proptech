@@ -10,6 +10,7 @@ scope:
   - apps/api subscriptions module with migration 0038 (trial length on a plan, trial mark on a subscription)
   - apps/web pages /subscriptions and /admin/subscriptions
   - infrastructure/production/README.md (add the plan before opening)
+  - infrastructure/production/compose.smoke.yml (test only, the proxy's ports on this machine alone, because some CI machines hold 127.0.0.2:443)
   out:
   - The plan itself, its price and the payment account (the operator's)
   - Online payment, automatic charge after the trial and a reminder before it ends
