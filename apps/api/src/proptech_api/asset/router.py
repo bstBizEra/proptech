@@ -360,7 +360,7 @@ def list_assets(status: Literal["ACTIVE", "ARCHIVED"] = "ACTIVE", c: Caller = De
                 conn: Connection = Depends(get_connection)):
     """My assets; archived ones only when asked for (WP-0062)."""
     ids = related_asset_ids(conn, c.account.id)
-    return [_summary(conn, c, i) for i in _ordered(conn, ids, status)]
+    return _summaries(conn, c, _ordered(conn, ids, status))
 
 
 @router.get("/assets/{asset_id}", response_model=a.AssetDetail)
@@ -649,25 +649,31 @@ def _ordered(conn: Connection, ids: list[uuid.UUID], status: str = "ACTIVE") -> 
                         {"i": ids, "s": status}).scalars().all()
 
 
-def _relationships(conn: Connection, asset_id: uuid.UUID, only: list[uuid.UUID] | None = None) -> list[a.Relationship]:
+def _relationships(conn: Connection, asset_ids: list[uuid.UUID],
+                   only: list[uuid.UUID] | None = None) -> dict[uuid.UUID, list[a.Relationship]]:
     rows = conn.execute(text("""
-        SELECT r.id, r.party_id, COALESCE(pe.name_lo, o.legal_name_lo) AS party_name_lo, r.role, r.status
+        SELECT r.asset_id, r.id, r.party_id, COALESCE(pe.name_lo, o.legal_name_lo) AS party_name_lo, r.role, r.status
         FROM asset.party_relationship r
         LEFT JOIN customer.person pe ON pe.party_id = r.party_id
         LEFT JOIN customer.organization o ON o.party_id = r.party_id
-        WHERE r.asset_id = :a AND r.status IN ('CLAIMED', 'VERIFIED') AND (CAST(:only AS uuid[]) IS NULL OR r.party_id = ANY(:only))
+        WHERE r.asset_id = ANY(:a) AND r.status IN ('CLAIMED', 'VERIFIED') AND (CAST(:only AS uuid[]) IS NULL OR r.party_id = ANY(:only))
         ORDER BY r.created_at
-    """), {"a": asset_id, "only": only})
-    return [a.Relationship(**r._mapping) for r in rows]
+    """), {"a": asset_ids, "only": only})
+    found: dict[uuid.UUID, list[a.Relationship]] = {i: [] for i in asset_ids}
+    for r in rows:
+        found[r.asset_id].append(a.Relationship(id=r.id, party_id=r.party_id, party_name_lo=r.party_name_lo,
+                                                role=r.role, status=r.status))
+    return found
 
 
-def _summary_row(conn: Connection, asset_id: uuid.UUID):
+def _summary_rows(conn: Connection, asset_ids: list[uuid.UUID]):
     return conn.execute(text("""
         SELECT x.id, x.asset_code, x.asset_type, x.nickname, x.onboarding_source, x.created_at, x.status, x.record_version,
                x.frontage_m, x.depth_m, x.road_access, x.road_width_m, x.utility_electricity, x.utility_water,
                x.utility_drainage, x.utility_internet, x.land_use, x.corner_plot, x.land_level, x.flood_exposure, x.plot_shape,
                x.source_url, x.source_note, x.asking_price, x.asking_currency,
                x.village_missing_reason, x.location_source, ST_Y(x.location) AS lat, ST_X(x.location) AS lon,
+               EXISTS (SELECT 1 FROM asset.pledge g WHERE g.asset_id = x.id) AS pledged,
                t.ltd_number, lp.deed_area_sqm,
                p.id AS p_id, p.name_lo AS p_lo, p.name_en AS p_en, d.id AS d_id, d.name_lo AS d_lo, d.name_en AS d_en,
                v.id AS v_id, v.name_lo AS v_lo, v.name_en AS v_en
@@ -678,25 +684,30 @@ def _summary_row(conn: Connection, asset_id: uuid.UUID):
         LEFT JOIN asset.asset_parcel ap ON ap.asset_id = x.id AND ap.relationship = 'PRIMARY' AND ap.effective_to IS NULL
         LEFT JOIN registry.land_parcel lp ON lp.id = ap.parcel_id
         LEFT JOIN registry.land_title t ON t.parcel_id = lp.id AND t.record_status = 'CURRENT'
-        WHERE x.id = :a
-    """), {"a": asset_id}).one()
+        WHERE x.id = ANY(:a)
+    """), {"a": asset_ids}).all()
 
 
 def _unit(i, lo, en) -> dict:
     return {"id": str(i), "name_lo": lo, "name_en": en}
 
 
-def _summary(conn: Connection, c: Caller, asset_id: uuid.UUID) -> a.AssetSummary:
-    r = _summary_row(conn, asset_id)
+def _summaries(conn: Connection, c: Caller, asset_ids: list[uuid.UUID]) -> list[a.AssetSummary]:
+    """In the order given, with the same few queries for one asset or a hundred (WP-0164)."""
+    rows = {r.id: r for r in _summary_rows(conn, asset_ids)}
+    mine = _relationships(conn, asset_ids, my_parties(conn, c.account.id))
+    return [_summary(rows[i], mine[i]) for i in asset_ids]
+
+
+def _summary(r, my_relationships: list[a.Relationship]) -> a.AssetSummary:
     return a.AssetSummary(
         id=r.id, asset_code=r.asset_code, asset_type=r.asset_type, nickname=r.nickname,
         onboarding_source=r.onboarding_source, created_at=r.created_at,
-        source_url=r.source_url, source_note=r.source_note, status=r.status,
+        source_url=r.source_url, source_note=r.source_note, status=r.status, pledged=r.pledged,
         asking_price=r.asking_price, asking_currency=r.asking_currency,
         ltd_display=display_ltd(r.ltd_number) if r.ltd_number else None, deed_area_sqm=r.deed_area_sqm,
         province=_unit(r.p_id, r.p_lo, r.p_en), district=_unit(r.d_id, r.d_lo, r.d_en),
-        village=_unit(r.v_id, r.v_lo, r.v_en) if r.v_id else None,
-        my_relationships=_relationships(conn, asset_id, my_parties(conn, c.account.id)))
+        village=_unit(r.v_id, r.v_lo, r.v_en) if r.v_id else None, my_relationships=my_relationships)
 
 
 def load_title(conn: Connection, title_id: uuid.UUID) -> a.Title:
@@ -720,12 +731,12 @@ def load_title(conn: Connection, title_id: uuid.UUID) -> a.Title:
 
 
 def load_asset(conn: Connection, c: Caller, asset_id: uuid.UUID) -> a.AssetDetail:
-    summary = _summary(conn, c, asset_id)
-    r = _summary_row(conn, asset_id)
+    r = _summary_rows(conn, [asset_id])[0]
+    summary = _summary(r, _relationships(conn, [asset_id], my_parties(conn, c.account.id))[asset_id])
     title_id = current_title_id(conn, asset_id)
     return a.AssetDetail(**summary.model_dump(), point={"lat": r.lat, "lon": r.lon} if r.lat is not None else None,
                          location_source=r.location_source, village_missing_reason=r.village_missing_reason,
                          record_version=r.record_version,
-                         site_facts=a.SiteFacts(**{k: getattr(r, k) for k in a.SITE_FACTS}), relationships=_relationships(conn, asset_id),
+                         site_facts=a.SiteFacts(**{k: getattr(r, k) for k in a.SITE_FACTS}), relationships=_relationships(conn, [asset_id])[asset_id],
                          title=load_title(conn, title_id) if title_id else None)
 

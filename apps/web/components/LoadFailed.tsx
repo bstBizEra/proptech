@@ -19,7 +19,8 @@ export function LoadFailed({ lang, error, onRetry, testId = "load-error" }: {
       className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-[var(--pt-warn-bg)] p-3 text-sm">
       <span>{t(lang, "loadFailed")} {t(lang, error as MessageKey)}</span>
       {/* WP-0143: an expired sign-in is not fixed by trying again; offer the way back in. */}
-      {error === "signInRequired" ? <SignInLink lang={lang} /> : (
+      {error === "signInRequired" ? <SignInLink lang={lang} />
+        : error === "errSubscriptionNeeded" ? <a href="/subscriptions" className="font-semibold underline">{t(lang, "navSubscriptions")}</a> : (
         <button type="button" className="rounded-md border border-[var(--pt-line)] bg-[var(--pt-surface)] px-3 py-1"
           data-testid={`${testId}-retry`} onClick={onRetry}>{t(lang, "retry")}</button>
       )}

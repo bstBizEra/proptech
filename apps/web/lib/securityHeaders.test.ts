@@ -29,6 +29,11 @@ describe("securityHeaders (WP-0113 PT-04)", () => {
       "Content-Security-Policy-Report-Only")).toContain("connect-src 'self';");
   });
 
+  it("lets only the TikTok and Facebook players load in a frame (WP-0159)", () => {
+    expect(get(securityHeaders({ NODE_ENV: "production" }), "Content-Security-Policy-Report-Only"))
+      .toContain("frame-src https://www.tiktok.com https://www.facebook.com;");
+  });
+
   it("sends HSTS only when the app is served over https", () => {
     expect(get(securityHeaders({ APP_BASE_URL: "https://bizprop.example" }), "Strict-Transport-Security")).toContain("max-age=31536000");
     expect(get(securityHeaders({ APP_BASE_URL: "http://localhost:3000" }), "Strict-Transport-Security")).toBeUndefined();

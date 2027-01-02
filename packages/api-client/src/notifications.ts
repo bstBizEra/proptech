@@ -13,6 +13,9 @@ export const NOTIFICATION_MESSAGES = [
   "STAFF_ROLE_DECIDED_VERIFIED", "STAFF_ROLE_DECIDED_REVOKED", "CONTACT_RECEIVED_RECEIVED",
   "STAFF_ROLE_EXPIRING_EXPIRING", "STAFF_ROLE_EXPIRING_RENEWAL_DUE", "VALUATION_REVIEW_NEEDED_RECEIVED",
   "VALUATION_PROPOSED_RECEIVED", "STAFF_ROLE_PROPOSED_RECEIVED",
+  "POST_RECEIVED_RECEIVED", "POST_DECIDED_VERIFIED", "POST_DECIDED_REJECTED",
+  "PLOT_REQUESTED_RECEIVED", "PLOT_REQUESTED_ENDED", "PLOT_REQUEST_DECIDED_VERIFIED", "PLOT_REQUEST_DECIDED_REJECTED",
+  "SUBSCRIPTION_REQUESTED_RECEIVED", "SUBSCRIPTION_DECIDED_VERIFIED", "SUBSCRIPTION_DECIDED_REJECTED",
 ] as const;
 export type NotificationMessageKey = `ntf_${(typeof NOTIFICATION_MESSAGES)[number]}` | "ntf_OTHER";
 
@@ -29,9 +32,18 @@ export const ADMIN_STAFF = "/admin/platform#q-staff";
 /** The valuation review desk (WP-0129), web only like the admin area. */
 export const VALUER_CASES = "/valuer";
 
-/** Links into the staff areas (admin, valuer desks): the mobile app has none and stays on its notification list. */
+/** Property posts (WP-0159) are on the website only for now: the author's own list, and the approval desk. */
+export const MY_POSTS = "/my-posts";
+export const ADMIN_POSTS = "/admin/posts";
+/** Plots a customer asked for in a land project (WP-0161). */
+export const MY_PLOTS = "/my-plots";
+/** Service plans (WP-0163): the person's own page, and the desk that starts a paid request. */
+export const SUBSCRIPTIONS = "/subscriptions";
+export const ADMIN_SUBSCRIPTIONS = "/admin/subscriptions";
+
+/** Links into the website-only areas (admin, valuer desks, posts): the mobile app stays on its notification list. */
 export function isAdminArea(href: string): boolean {
-  return href.startsWith("/admin") || href.startsWith("/valuer");
+  return ["/admin", "/valuer", MY_POSTS, MY_PLOTS, SUBSCRIPTIONS].some((area) => href.startsWith(area));
 }
 
 /** Same paths on web and mobile. Without a link (a refusal), go to the list the person can still see. */
@@ -48,5 +60,10 @@ export function notificationHref(n: Pick<AppNotification, "kind" | "link_type" |
   if (n.kind === "VALUATION_REVIEW_NEEDED") return VALUER_CASES;  // WP-0129: the case waits on the review desk
   if (n.kind === "VALUATION_PROPOSED") return VALUER_CASES;       // WP-0139: a second officer decides it there
   if (n.kind === "STAFF_ROLE_PROPOSED") return ADMIN_STAFF;       // WP-0139: a second administrator approves it there
+  if (n.kind === "POST_RECEIVED") return ADMIN_POSTS;             // WP-0159
+  if (n.kind === "POST_DECIDED" || n.kind === "PLOT_REQUESTED") return MY_POSTS;   // WP-0161: the project's owner answers there
+  if (n.kind === "PLOT_REQUEST_DECIDED") return MY_PLOTS;
+  if (n.kind === "SUBSCRIPTION_REQUESTED") return ADMIN_SUBSCRIPTIONS;   // WP-0163
+  if (n.kind === "SUBSCRIPTION_DECIDED") return SUBSCRIPTIONS;
   return "/assets";
 }
