@@ -1,0 +1,50 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0165
+stage: 8
+objective: Let a plan begin with a free trial of 7 or 14 days, before the paid subscription.
+outcome: 'An administrator chooses no trial, 7 days or 14 days when adding a plan. A person new to its services starts the trial with one press and uses them at once. When it ends, nothing is charged and the services wait for a payment.'
+problem: 'The operator decided on a free trial and then a paid subscription. A plan could only be paid from the first day.'
+scope:
+  in:
+  - docs/adr/ADR-0005-subscriptions.md (decision 6)
+  - apps/api subscriptions module with migration 0038 (trial length on a plan, trial mark on a subscription)
+  - apps/web pages /subscriptions and /admin/subscriptions
+  - infrastructure/production/README.md (add the plan before opening)
+  - infrastructure/production/compose.smoke.yml (test only, the proxy's ports on this machine alone, because some CI machines hold 127.0.0.2:443)
+  out:
+  - The plan itself, its price and the payment account (the operator's)
+  - Online payment, automatic charge after the trial and a reminder before it ends
+requirements:
+- NFR-SEC-02
+dependencies:
+- ref: "WP-0163 (subscriptions)"
+  status: PENDING
+risks:
+- 'RISK: one person opens several accounts for several trials - each account still needs verified contact details; an administrator can stop a trial'
+authority:
+  risk_class: R2
+  grant: 'Operator on 2027-01-02: "Free for trial as 07 or 14 days, then paid account subscription on the go services"'
+  protected_surfaces_touched:
+  - database migration 0038
+roles:
+  proposer: Operator (task thread)
+  implementer: Implementation Agent (this runtime)
+  reviewer: Operator, through the pull request
+  verifier: CI jobs Database tests and Web E2E
+  conflict_analysis: Built on the WP-0164 branch; WP-0156 to WP-0164 merge first.
+budget:
+  timebox: one round
+  retry_limit: 2
+  circuit_breaker: If this needs a payment provider, stop and report
+acceptance_criteria:
+- A trial opens the plan's services at once and closes them by itself after 7 or 14 days
+- A person who had any of the plan's services before gets no trial, also on a new plan
+- A payment during the trial starts the paid period after the free days
+evidence_obligations:
+- CI result of the Database tests (test_subscriptions_db.py) and Web E2E (subscriptions.spec.ts)
+rollback: offer plans without a trial; or git revert of the WP-0165 commit
+completion_conditions:
+- The pull request is merged by the operator
+invalidation_conditions:
+- The operator decides against a free trial
+status: IN_PROGRESS

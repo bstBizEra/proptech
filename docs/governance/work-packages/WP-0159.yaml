@@ -1,0 +1,59 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0159
+stage: 8
+objective: Let users post property to sell, rent or find investors for, with a TikTok or Facebook video, and let anyone read the approved posts.
+outcome: 'A signed-in user writes a post with details, place, price, contact and one video link. An administrator approves or refuses it. An approved post is public for 90 days, with the platform''s own player loading only when the reader asks for it. The author can change, renew or delete it; a change goes offline until it is approved again.'
+problem: 'The operator asked for a posting service for sale, rent and investment needs. Nothing like it existed.'
+scope:
+  in:
+  - database migration 0034 (posts.property_post)
+  - apps/api module posts (public list and detail, the author's posts, the approval desk)
+  - apps/web /posts, /posts/{id}, /my-posts, /admin/posts, and links to them in the header, side menus and services page
+  - Notifications to administrators and the author, and the count in the staff inbox
+  out:
+  - Photo uploads, a link from a post to a registered asset, and the mobile app's own screens
+  - Paid or promoted posts (subscriptions are a separate decision)
+  - Checking the property, its owner or the price - every page says that nobody did
+requirements:
+- NFR-SEC-01
+- NFR-PRV-01
+dependencies:
+- ref: "WP-0158 (production server)"
+  status: PENDING
+risks:
+- 'RISK: misleading or fraudulent posts - an administrator reads each post first, every page warns the reader, each post can be reported, and a published post can be taken offline'
+- 'RISK: a personal phone number is public - the author must agree to that for each submission, and deleting the post deletes it'
+- 'RISK: TikTok or Facebook see who watches - nothing loads from them before the reader presses the button'
+- 'RISK: the Facebook player address could not be tried from the development machine - the link to the original is always there'
+authority:
+  risk_class: R3
+  grant: 'Operator on 2027-01-02: "continue develop until enterprise production, do not over coding", and "Post service to sell, rental or investment need, embed video from Tiktok, Facebook Rell or Post with detail as professional"'
+  protected_surfaces_touched:
+  - database/migrations (new table, no change to existing data)
+  - docs/security/permission-matrix.yaml (eight new endpoints)
+  - .github/workflows/ci.yml (the new test file in the API job)
+roles:
+  proposer: Operator (task thread)
+  implementer: Implementation Agent (this runtime)
+  reviewer: Operator, through the pull request
+  verifier: CI jobs API tests and Web E2E
+  conflict_analysis: Built on the WP-0158 branch, which shares generated files and the header; WP-0156 to WP-0158 merge first.
+budget:
+  timebox: one round
+  retry_limit: 2
+  circuit_breaker: If posts need more than one table or a new service, stop and report
+acceptance_criteria:
+- A post is never public before an administrator approved exactly that version
+- Nobody approves their own post
+- Only TikTok and Facebook links to one video, reel or post are accepted, and the player address is built by bProp, never taken from the user
+- Text from users is shown as text, never as markup
+- No request goes to TikTok or Facebook before the reader presses the button
+- Another user's post answers as if it did not exist
+evidence_obligations:
+- CI result of the API tests and Web E2E (posts.spec.ts)
+rollback: git revert of the WP-0159 commit; migration 0034 downgrades by dropping the one new table
+completion_conditions:
+- The pull request is merged by the operator
+invalidation_conditions:
+- The operator decides against posts from users
+status: IN_PROGRESS

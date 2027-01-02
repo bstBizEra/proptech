@@ -15,9 +15,11 @@
     "port": "${PROPTECH_SMTP_PORT:1025}",
     "from": "${PROPTECH_SMTP_FROM:no-reply@bizprop.invalid}",
     "fromDisplayName": "BizProp+",
-    "ssl": "false",
+    "ssl": "${PROPTECH_SMTP_SSL:false}",
     "starttls": "${PROPTECH_SMTP_STARTTLS:false}",
-    "auth": "false"
+    "auth": "${PROPTECH_SMTP_AUTH:false}",
+    "user": "${PROPTECH_SMTP_USER:}",
+    "password": "${PROPTECH_SMTP_PASSWORD:}"
   },
   "bruteForceProtected": true,
   "permanentLockout": false,
@@ -111,6 +113,16 @@
             "id.token.claim": "false",
             "userinfo.token.claim": "false"
           }
+        },
+        {
+          "name": "amr",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-amr-mapper",
+          "config": {
+            "access.token.claim": "true",
+            "id.token.claim": "false",
+            "introspection.token.claim": "true"
+          }
         }
       ],
       "defaultClientScopes": [
@@ -173,6 +185,16 @@
             "id.token.claim": "false",
             "userinfo.token.claim": "false"
           }
+        },
+        {
+          "name": "amr",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-amr-mapper",
+          "config": {
+            "access.token.claim": "true",
+            "id.token.claim": "false",
+            "introspection.token.claim": "true"
+          }
         }
       ],
       "defaultClientScopes": [
@@ -200,5 +222,125 @@
       }
     }
   ],
-  "loginTheme": "proptech"
+  "loginTheme": "proptech",
+  "authenticationFlows": [
+    {
+      "alias": "proptech browser",
+      "description": "Password, then the authenticator code for anyone who has one",
+      "providerId": "basic-flow",
+      "topLevel": true,
+      "builtIn": false,
+      "authenticationExecutions": [
+        {
+          "authenticator": "auth-cookie",
+          "authenticatorFlow": false,
+          "requirement": "ALTERNATIVE",
+          "priority": 10,
+          "userSetupAllowed": false
+        },
+        {
+          "flowAlias": "proptech forms",
+          "authenticatorFlow": true,
+          "requirement": "ALTERNATIVE",
+          "priority": 20,
+          "userSetupAllowed": false
+        }
+      ]
+    },
+    {
+      "alias": "proptech forms",
+      "description": "User name and password, then the second step",
+      "providerId": "basic-flow",
+      "topLevel": false,
+      "builtIn": false,
+      "authenticationExecutions": [
+        {
+          "authenticator": "auth-username-password-form",
+          "authenticatorFlow": false,
+          "requirement": "REQUIRED",
+          "priority": 10,
+          "userSetupAllowed": false
+        },
+        {
+          "flowAlias": "proptech second step",
+          "authenticatorFlow": true,
+          "requirement": "CONDITIONAL",
+          "priority": 20,
+          "userSetupAllowed": false
+        }
+      ]
+    },
+    {
+      "alias": "proptech second step",
+      "description": "Runs only for accounts with an authenticator app",
+      "providerId": "basic-flow",
+      "topLevel": false,
+      "builtIn": false,
+      "authenticationExecutions": [
+        {
+          "authenticator": "conditional-user-configured",
+          "authenticatorFlow": false,
+          "requirement": "REQUIRED",
+          "priority": 10,
+          "userSetupAllowed": false
+        },
+        {
+          "authenticator": "auth-otp-form",
+          "authenticatorFlow": false,
+          "requirement": "REQUIRED",
+          "priority": 20,
+          "userSetupAllowed": false,
+          "authenticatorConfig": "proptech otp reference"
+        }
+      ]
+    },
+    {
+      "alias": "proptech reset password",
+      "description": "Password only: an authenticator cannot be replaced by mail",
+      "providerId": "basic-flow",
+      "topLevel": true,
+      "builtIn": false,
+      "authenticationExecutions": [
+        {
+          "authenticator": "reset-credentials-choose-user",
+          "authenticatorFlow": false,
+          "requirement": "REQUIRED",
+          "priority": 10,
+          "userSetupAllowed": false
+        },
+        {
+          "authenticator": "reset-credential-email",
+          "authenticatorFlow": false,
+          "requirement": "REQUIRED",
+          "priority": 20,
+          "userSetupAllowed": false,
+          "authenticatorConfig": "proptech sign in after reset"
+        },
+        {
+          "authenticator": "reset-password",
+          "authenticatorFlow": false,
+          "requirement": "REQUIRED",
+          "priority": 30,
+          "userSetupAllowed": false
+        }
+      ]
+    }
+  ],
+  "authenticatorConfig": [
+    {
+      "alias": "proptech otp reference",
+      "config": {
+        "default.reference.value": "otp",
+        "default.reference.maxAge": "36000"
+      }
+    },
+    {
+      "alias": "proptech sign in after reset",
+      "config": {
+        "force-login": "true"
+      }
+    }
+  ],
+  "browserFlow": "proptech browser",
+  "resetCredentialsFlow": "proptech reset password"
 }

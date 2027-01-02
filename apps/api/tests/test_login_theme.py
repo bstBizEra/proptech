@@ -88,3 +88,22 @@ def test_the_lao_font_is_vendored_with_its_licence() -> None:
         data = (THEME / "resources" / "fonts" / name).read_bytes()
         assert data[:4] == b"wOF2", f"{name} is not a WOFF2 file"
     assert "SIL Open Font License" in (THEME / "resources" / "fonts" / "OFL-NotoSansLao.txt").read_text(encoding="utf-8")
+
+
+def test_a_second_sign_in_step_is_asked_for_and_told_to_the_api() -> None:
+    # WP-0157: password, then the code for anyone with an authenticator; `amr` in the access token carries it.
+    realm = json.loads(REALM.read_text(encoding="utf-8"))
+    flows = {f["alias"]: f["authenticationExecutions"] for f in realm["authenticationFlows"]}
+    assert realm["browserFlow"] == "proptech browser"
+    forms = flows["proptech forms"]
+    assert [(e.get("authenticator"), e["requirement"]) for e in forms] == [("auth-username-password-form", "REQUIRED"), (None, "CONDITIONAL")]
+    second = {e["authenticator"]: e for e in flows[forms[1]["flowAlias"]]}
+    assert second["auth-otp-form"]["requirement"] == "REQUIRED"
+    configs = {c["alias"]: c["config"] for c in realm["authenticatorConfig"]}
+    assert configs[second["auth-otp-form"]["authenticatorConfig"]]["default.reference.value"] == "otp"
+    for c in realm["clients"]:
+        amr = [m for m in c["protocolMappers"] if m["protocolMapper"] == "oidc-amr-mapper"]
+        assert amr and amr[0]["config"]["access.token.claim"] == "true", c["clientId"]
+    # A forgotten password is reset by mail; that never adds, removes or skips the authenticator.
+    steps = {e.get("authenticator") for e in flows[realm["resetCredentialsFlow"]]}
+    assert steps == {"reset-credentials-choose-user", "reset-credential-email", "reset-password"}

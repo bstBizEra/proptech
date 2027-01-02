@@ -48,6 +48,7 @@ export type PickerAction =
   | { type: "PICK_POINT"; point: Point; source: "MAP" | "GPS" }
   | { type: "LOCATE_SUCCEEDED"; point: Point; result: LocateResult }
   | { type: "LOCATE_FAILED"; point: Point; error: ApiFailure }
+  | { type: "CLEAR_POINT" }
   | { type: "ACCEPT_SUGGESTION" }
   | { type: "REJECT_SUGGESTION" }
   | { type: "CONFIRM" };
@@ -65,6 +66,17 @@ export const initialPickerState: PickerState = {
   error: null,
   confirmed: false,
 };
+
+/** Start from a saved place (WP-0166), so changing one part of it does not mean choosing every part again. */
+export function savedPickerState(saved: {
+  province: object; district: object; village: object | null; point: Point | null; location_source: string;
+} | null | undefined): PickerState {
+  if (!saved) return initialPickerState;
+  const source = saved.location_source;
+  return { ...initialPickerState, province: saved.province as AdminUnit, district: saved.district as AdminUnit,
+    village: saved.village as AdminUnit | null, point: saved.point,
+    pointSource: saved.point && (source === "MAP" || source === "GPS") ? source : null };
+}
 
 const samePoint = (a: Point | null, b: Point) => a !== null && a.lat === b.lat && a.lon === b.lon;
 
@@ -97,6 +109,8 @@ export function pickerReducer(state: PickerState, action: PickerAction): PickerS
     case "LOCATE_FAILED":
       if (!samePoint(state.point, action.point)) return state;
       return { ...state, locating: false, error: action.error };
+    case "CLEAR_POINT":
+      return { ...state, point: null, pointSource: null, suggestion: null, confirmed: false };
     case "ACCEPT_SUGGESTION": {
       if (!state.suggestion) return state;
       const { result } = state.suggestion;

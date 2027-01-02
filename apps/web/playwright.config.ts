@@ -23,8 +23,10 @@ export default defineConfig({
     },
   },
   projects: [
-    { name: "desktop", use: { ...devices["Desktop Chrome"] } },
+    { name: "desktop", use: { ...devices["Desktop Chrome"] }, testIgnore: /subscriptions\.spec\.ts/ },
     // Journeys that share IdP/database state (lockout, unique registration numbers) run once, on desktop.
-    { name: "mobile-web", use: { ...devices["Pixel 7"] }, testIgnore: /(auth|onboarding|load-errors|organizations|admin-invitations|documents|assets|admin-assets|asset-requests|valuation|valuation-review|staff-roles|reference-data)\.spec\.ts/ },
+    { name: "mobile-web", use: { ...devices["Pixel 7"] }, testIgnore: /(auth|onboarding|load-errors|organizations|admin-invitations|documents|assets|admin-assets|asset-requests|valuation|valuation-review|staff-roles|reference-data|posts|prices|plots|subscriptions)\.spec\.ts/ },
+    // WP-0163: an open plan closes its service to everyone, so this journey runs alone, after the others.
+    { name: "subscriptions", use: { ...devices["Desktop Chrome"] }, testMatch: /subscriptions\.spec\.ts/, dependencies: ["desktop", "mobile-web"] },
   ],
 });

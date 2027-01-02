@@ -60,6 +60,9 @@ CASES = {
         "json": {"building_type": "SHOPHOUSE"}, "headers": VERSION, "ids": {"asset_id": "building_asset_id"}},
     ("POST", "/api/v1/assets/{asset_id}/buildings/{building_id}/remove"): {
         "json": REASON, "headers": VERSION, "ids": {"asset_id": "building_asset_id"}},
+    ("GET", "/api/v1/assets/{asset_id}/pledges"): {},
+    ("POST", "/api/v1/assets/{asset_id}/pledges"): {"json": {"lender": "Bank B", "pledged_on": "2026-01-05"}},
+    ("DELETE", "/api/v1/assets/{asset_id}/pledges/{pledge_id}"): {},
     ("POST", "/api/v1/asset-claims/{request_id}/withdraw"): {},
     ("GET", "/api/v1/assets/{asset_id}/valuation-eligibility"): {},
     ("POST", "/api/v1/assets/{asset_id}/valuations"): {"json": "VALUATION"},
@@ -69,6 +72,15 @@ CASES = {
     ("GET", "/api/v1/valuations/{evaluation_id}/shares"): {},
     ("POST", "/api/v1/valuations/{evaluation_id}/shares/{share_id}/revoke"): {},
     ("POST", "/api/v1/notifications/{notification_id}/read"): {},
+    ("PUT", "/api/v1/my/posts/{post_id}"): {"json": "POST"},
+    ("DELETE", "/api/v1/my/posts/{post_id}"): {},
+    ("GET", "/api/v1/my/posts/{post_id}/plots"): {},
+    ("POST", "/api/v1/my/posts/{post_id}/plots"): {"json": {"plots": [{"number": "B-1", "area_sqm": "400"}]}},
+    ("PUT", "/api/v1/my/plots/{plot_id}"): {"json": {"number": "A-1", "area_sqm": "400"}},
+    ("DELETE", "/api/v1/my/plots/{plot_id}"): {},
+    ("POST", "/api/v1/my/plot-requests/{request_id}/decision"): {"json": {"decision": "ACCEPT"}, "ids": {"request_id": "plot_request_id"}},
+    ("DELETE", "/api/v1/my/plot-requests/{request_id}"): {"ids": {"request_id": "plot_request_id"}},
+    ("DELETE", "/api/v1/my/subscriptions/{subscription_id}"): {},
 }
 # Routes answered by membership of an asset or organization; a former member must lose them.
 MEMBERSHIP_PREFIXES = ("/api/v1/assets/", "/api/v1/organizations/", "/api/v1/valuations/")
@@ -81,13 +93,15 @@ def test_every_owner_only_record_route_has_a_case() -> None:
 
 @pytest.fixture
 def records(land, noy, conn, store, scanner):
-    """noy's records: verified LAND asset (claim, notification), a valuation, a building asset, an org, a document."""
+    """noy's records: verified LAND asset (claim, notification), a valuation, a building asset, an org, a document, a post with a plot."""
     party = me(noy)
     evaluation = value(noy, land)
     assert evaluation.status_code == 201, evaluation.text
     building_asset = register(noy, conn, asset_type="LAND_AND_BUILDING").json()
     building = noy.post(f"/api/v1/assets/{building_asset['id']}/buildings", json={"building_type": "HOUSE"})
     assert building.status_code == 201, building.text
+    pledge = noy.post(f"/api/v1/assets/{land['id']}/pledges", json={"lender": "Bank A", "pledged_on": "2026-01-05"})
+    assert pledge.status_code == 201, pledge.text
     org = noy.create_org()
     assert org.status_code == 201, org.text
     doc = upload(noy, "PARTY", party, "PERSONAL_ID", PDF, "id.pdf")
@@ -95,23 +109,46 @@ def records(land, noy, conn, store, scanner):
     notes = noy.get("/api/v1/notifications").json()
     items = notes["items"] if isinstance(notes, dict) else notes
     assert items, "the claim decision should have notified noy"
+    post = noy.post("/api/v1/my/posts", json=_post_body(conn))
+    assert post.status_code == 201, post.text
+    plots = noy.post(f"/api/v1/my/posts/{post.json()['id']}/plots", json={"plots": [{"number": "A-1", "area_sqm": "400"}]})
+    assert plots.status_code == 201, plots.text
+    plot_request = conn.execute(text("""
+        INSERT INTO posts.plot_request (plot_id, customer_account, contact_name, contact_phone)
+        SELECT l.id, o.author_account, 'Noy', '020 5555 1234' FROM posts.plot l JOIN posts.post o ON o.id = l.post_id RETURNING id""")).scalar()
+    subscription = conn.execute(text("""
+        WITH p AS (INSERT INTO subscriptions.plan (name_lo, name_en, services, price, currency, months, how_to_pay, created_by, closed_at)
+                   SELECT 'P', 'P', '{POSTS}', 1, 'LAK', 1, 'Pay at the office', author_account, now() FROM posts.post RETURNING id, created_by)
+        INSERT INTO subscriptions.subscription (plan_id, account_id, code) SELECT id, created_by, 'TESTCODE' FROM p RETURNING id""")).scalar()
     return {
+        "subscription_id": str(subscription),
+        "post_id": post.json()["id"], "plot_id": plots.json()[0]["id"], "plot_request_id": str(plot_request),
         "asset_id": land["id"], "building_asset_id": building_asset["id"], "building_id": building.json()["id"],
+        "pledge_id": pledge.json()["id"],
         "org_id": org.json()["id"], "invitation_id": str(uuid.uuid4()), "document_id": doc.json()["id"],
         "request_id": land["my_relationships"][0]["id"], "evaluation_id": evaluation.json()["id"],
         "notification_id": items[0]["id"], "share_id": str(uuid.uuid4()),
     }
 
 
+def _post_body(conn):
+    province, district, *_ = unit_ids(conn, "Vientiane Capital", "Chanthabuly")
+    return {"purpose": "SALE", "property_type": "LAND", "title": "Land near the river", "body": "Flat land with road access.",
+            "province_id": str(province), "district_id": str(district), "contact_name": "Noy",
+            "contact_phone": "+856 20 5555 1234", "contact_public": True}
+
+
 def _call(user, conn, method, path, ids, case):
     names = {k: ids[v] for k, v in case.get("ids", {}).items()}
     url = path.format(**{**ids, **names})
     body = case.get("json")
-    body = {"ADDRESS": location(conn), "DEED": deed(),
+    body = {"ADDRESS": location(conn), "DEED": deed(), "POST": _post_body(conn),
             "VALUATION": {"party_id": me(user), "criteria": NEUTRAL}}.get(body, body) if isinstance(body, str) else body
     kw = {"headers": case.get("headers")} if case.get("headers") else {}
     if body is not None:
         kw["json"] = body
+    if method == "DELETE":
+        return user.client.delete(url, headers=user.h())
     return {"GET": user.get, "POST": user.post, "PUT": user.put, "PATCH": user.patch}[method](url, **kw)
 
 

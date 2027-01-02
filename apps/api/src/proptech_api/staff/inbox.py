@@ -20,7 +20,7 @@ from proptech_api.shared_kernel.schemas import Strict
 
 router = APIRouter(prefix="/api/v1/admin", tags=["admin-staff"])
 
-QueueName = Literal["mandates", "organizations", "asset_claims", "link_requests"]
+QueueName = Literal["mandates", "organizations", "asset_claims", "link_requests", "posts"]
 
 
 class StaffInboxQueue(Strict):
@@ -34,7 +34,7 @@ class StaffInbox(Strict):
 
 
 # Filters mirror admin_list_mandates and admin_list_organizations (company/router.py) and list_claims
-# (asset/admin.py) with status CLAIMED and REQUESTED.
+# (asset/admin.py) with status CLAIMED and REQUESTED, and admin_list_posts (posts/router.py).
 _COUNTS = text("""
     SELECT 'mandates' AS queue, count(*) AS count, min(m.granted_at) AS oldest_at
     FROM customer.representative_mandate m WHERE m.status = 'CLAIMED'
@@ -46,6 +46,8 @@ _COUNTS = text("""
     SELECT 'asset_claims', count(*), min(r.created_at) FROM asset.party_relationship r WHERE r.status = 'CLAIMED'
     UNION ALL
     SELECT 'link_requests', count(*), min(r.created_at) FROM asset.party_relationship r WHERE r.status = 'REQUESTED'
+    UNION ALL
+    SELECT 'posts', count(*), min(o.updated_at) FROM posts.post o WHERE o.status = 'PENDING'
 """)
 
 

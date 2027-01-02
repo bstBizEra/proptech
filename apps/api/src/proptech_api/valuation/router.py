@@ -38,6 +38,7 @@ from proptech_api.identity.access import Caller, _require_consents, _require_val
 from proptech_api.shared_kernel.schemas import Strict
 from proptech_api.reference.db import get_connection
 from proptech_api.reference.router import poi_proximity
+from proptech_api.subscriptions.access import NEEDED, require_service
 from proptech_api.valuation.market import Currency, store_dataset, zone_market
 from proptech_api.valuation_engine import criteria as crit
 from proptech_api.valuation_engine import engine
@@ -250,7 +251,7 @@ def _engine_input(area: Decimal, unit_price: Decimal, currency: str, adjustments
 
 
 @router.post("/assets/{asset_id}/valuations", response_model=Evaluation, status_code=201,
-             responses={**idem.RESPONSES, 429: {"description": "Too many requests: valuations per day; try again later"}})
+             responses={**idem.RESPONSES, **NEEDED, 429: {"description": "Too many requests: valuations per day; try again later"}})
 def request_valuation(asset_id: uuid.UUID, body: EvaluationIn, response: Response,
                       idempotency_key: idem.IdempotencyKey = None, c: Caller = Depends(caller),
                       conn: Connection = Depends(get_connection)):
@@ -270,6 +271,7 @@ def request_valuation(asset_id: uuid.UUID, body: EvaluationIn, response: Respons
             idem.mark_replayed(response)
             return _load(conn, replay)
         _require_consents(conn, c)
+        require_service(conn, c.account.id, "VALUATION")
         eligible, blocked = _eligibility(conn, c, asset_id)
         require_active(conn, asset_id)                     # WP-0062: no new valuation of an archived asset
         if body.party_id not in {p.party_id for p in eligible}:

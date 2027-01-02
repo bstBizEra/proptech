@@ -1,0 +1,57 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0161
+stage: 8
+objective: Let the owner of a land project list its plots, and let customers see which are free and ask to reserve one.
+outcome: 'An owner pastes plot numbers, sizes and prices into a post for sale. Anyone sees the plots and their state. A signed-in customer asks for one with their name and phone number; the owner reserves it for them or declines, and both are told.'
+problem: 'The operator asked for a land plot sales service for project owners and their customers. The projects page showed labelled examples only.'
+scope:
+  in:
+  - apps/api posts/plots.py with migration 0035 (posts.plot, posts.plot_request)
+  - apps/web /projects with real projects, plots on the post page, the owner's plot page, /my-plots for customers
+  - Two notification kinds, for the owner and for the customer
+  out:
+  - Payments, deposits, instalments and contracts
+  - Plot outlines drawn on a map or a site plan
+  - Sales agents, and the mobile app's own screens
+requirements:
+- NFR-PRV-01
+dependencies:
+- ref: "WP-0159 (property posts)"
+  status: PENDING
+- ref: "WP-0160 (price map)"
+  status: PENDING
+risks:
+- 'RISK: two customers hold the same plot - every change locks the plot row, and the database allows one accepted request per plot'
+- 'RISK: a customer''s phone number reaches others - only the project owner and that customer read it, and it is erased when the request ends'
+- 'RISK: a customer takes a reservation for a payment or a contract - the page says it is neither, and to check the deed first'
+authority:
+  risk_class: R3
+  grant: 'Operator on 2027-01-02: "continue develop until enterprise production, do not over coding", and "Land Plot Sales Services for project owner & their customers"'
+  protected_surfaces_touched:
+  - database migration 0035
+  - docs/security/permission-matrix.yaml (nine new endpoints)
+  - .github/workflows/ci.yml (the new test file in the API job)
+roles:
+  proposer: Operator (task thread)
+  implementer: Implementation Agent (this runtime)
+  reviewer: Operator, through the pull request
+  verifier: CI jobs Database tests and Web E2E
+  conflict_analysis: Built on the WP-0160 branch; WP-0156 to WP-0160 merge first.
+budget:
+  timebox: one round
+  retry_limit: 2
+  circuit_breaker: If this needs payments or contracts, stop and report
+acceptance_criteria:
+- Only the owner of a post changes its plots, and only a post for sale has them
+- A plot is reserved for one customer at a time
+- A visitor never sees who asked for a plot
+- The contact details of a declined or cancelled request are erased
+- A project with unanswered requests or a running reservation cannot be deleted
+evidence_obligations:
+- CI result of the Database tests (test_plots_db.py) and Web E2E (plots.spec.ts)
+rollback: git revert of the WP-0161 commit and downgrade to 0034, which is refused once a plot notification exists; the two tables can also stay unused
+completion_conditions:
+- The pull request is merged by the operator
+invalidation_conditions:
+- The operator decides against selling plots through the platform
+status: IN_PROGRESS

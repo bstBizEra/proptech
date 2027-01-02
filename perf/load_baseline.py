@@ -9,8 +9,8 @@ What it does
      Fresh accounts per run keep the valuation quota (10 per account per day, AB-03) intact.
   2. Load: `--vus` virtual users share the accounts (several devices per person), ramp up over `--warmup`
      seconds, then browse for `--duration` seconds with 1-3 s think time: their account, profile,
-     notifications, assets, an asset and its valuations, eligibility, provinces, districts, the province
-     map layer and the point locator. Owners request a valuation now and then, within the quota.
+     notifications, property posts, the land price map, assets, an asset and its valuations, eligibility,
+     provinces, districts, the province map layer and the point locator. Owners request a valuation now and then, within the quota.
   3. Report: per request kind count, p50 / p95 / p99 / max, errors; verdicts against the PRD thresholds;
      the environment it ran in. Samples from the warm-up are not counted.
 
@@ -275,7 +275,7 @@ async def verify(api: httpx.AsyncClient, admin: Account, asset_code: str) -> Non
         "decision": "VERIFY", "evidence_document_ids": cite, "reason": "load-test fixture (WP-0045)"}), "verify claim")
     for domain in ("TITLE_IDENTITY", "LOCATION", "PARCEL_REGISTRY"):
         await _ok(await api.post(f"/api/v1/admin/titles/{claim['title_id']}/verification", headers=h, json={
-            "domain": domain, "status": "VERIFIED", "evidence_document_ids": cite,
+            "domain": domain, "status": "VERIFIED", "expected_status": "UNVERIFIED", "evidence_document_ids": cite,
             "reason": "load-test fixture (WP-0045)"}), f"verify {domain}")
 
 
@@ -330,11 +330,15 @@ class Run:
                 await self.call("GET /profile", "GET", "/api/v1/profile", a)
             elif pick < 0.30:
                 await self.call("GET /notifications", "GET", "/api/v1/notifications", a)
+            elif pick < 0.36:
+                await self.call("GET /posts", "GET", "/api/v1/posts", a)                       # WP-0164
             elif pick < 0.42:
+                await self.call("GET /market/price-map", "GET", "/api/v1/market/price-map", a)
+            elif pick < 0.48:
                 await self.call("GET /assets", "GET", "/api/v1/assets", a)
-            elif pick < 0.52:
+            elif pick < 0.54:
                 await self.call("GET /assets/{id}", "GET", f"/api/v1/assets/{a.asset_id}", a)
-            elif pick < 0.58:
+            elif pick < 0.59:
                 await self.call("GET /assets/{id}/valuations", "GET", f"/api/v1/assets/{a.asset_id}/valuations", a)
             elif pick < 0.64:
                 await self.call("GET /assets/{id}/valuation-eligibility", "GET",
@@ -357,7 +361,7 @@ class Run:
 
     async def keep_tokens_fresh(self, idp: Idp) -> None:
         while time.perf_counter() < self.t_end:
-            await asyncio.sleep(120)                         # access tokens live 300 s in the dev realm
+            await asyncio.sleep(30)                          # access tokens live 60 s (WP-0113)
             for a in self.accounts:
                 a.tokens = await idp.refresh(a.tokens["refresh_token"])
 

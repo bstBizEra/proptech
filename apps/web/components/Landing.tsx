@@ -267,13 +267,12 @@ export function Landing() {
             <h2 id="coming-title" className="text-3xl font-bold tracking-tight">{m("landComingTitle")}</h2>
             <a href="/projects" className="font-semibold text-[var(--pt-brand)] underline-offset-4 hover:underline">{m("navProjects")}</a>
           </div>
-          <ul className="grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
-            {([["Marketplace", "landComingMarket"], ["Development", "landComingDev"], ["Intelligence", "landComingIntel"],
-              [m("landComingJobsTitle"), "landComingJobs"], [m("landComingDirectoryTitle"), "landComingDirectory"],
-              [m("landComingVideoTitle"), "landComingVideo"]] as const).map(([name, body], i) => (
+          <ul className="grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+            {([["Marketplace", "landComingMarket"], ["Intelligence", "landComingIntel"],
+              [m("landComingJobsTitle"), "landComingJobs"], [m("landComingDirectoryTitle"), "landComingDirectory"]] as const).map(([name, body], i) => (
               <li key={body} data-reveal style={delay(i)} className="flex flex-col gap-2">
                 <p className="flex flex-wrap items-center gap-2 text-lg">
-                  {i < 3 ? <Wordmark suffix={name} /> : <span className="font-semibold">{name}</span>}
+                  {i < 2 ? <Wordmark suffix={name} /> : <span className="font-semibold">{name}</span>}
                   <span className="rounded-full bg-[var(--pt-bg)] px-2 py-0.5 text-xs font-medium text-[var(--pt-muted)]">{m("landComingBadge")}</span>
                 </p>
                 <p className="text-[var(--pt-muted)]">{m(body)}</p>
