@@ -52,6 +52,7 @@ class Me(BaseModel):
     preferred_language: Literal["lo", "en"]
     roles: list[str]
     contact_verified: bool
+    second_step_needed: bool = False    # staff roles are held back until a sign-in with an authenticator code
 
 
 class MeUpdate(BaseModel):
@@ -61,7 +62,8 @@ class MeUpdate(BaseModel):
 def _me(account: Account, principal: Principal) -> Me:
     return Me(account_id=account.id, status=account.status,
               preferred_language=account.preferred_language,  # type: ignore[arg-type]
-              roles=sorted(principal.roles), contact_verified=principal.contact_verified)
+              roles=sorted(principal.roles), contact_verified=principal.contact_verified,
+              second_step_needed=principal.second_step_needed)
 
 
 @router.get("/me", response_model=Me)
