@@ -131,7 +131,8 @@ INBOX = "/api/v1/admin/inbox"
 INBOX_LISTS = {"mandates": ("/api/v1/admin/mandates", "granted_at"),
                "organizations": ("/api/v1/admin/organizations", "created_at"),
                "asset_claims": ("/api/v1/admin/asset-claims", "created_at"),
-               "link_requests": ("/api/v1/admin/asset-claims?status=REQUESTED", "created_at")}
+               "link_requests": ("/api/v1/admin/asset-claims?status=REQUESTED", "created_at"),
+               "posts": ("/api/v1/admin/posts", "updated_at")}
 
 
 def test_inbox_counts_and_oldest_match_each_queue_list(client, admin, noy, valuer) -> None:
@@ -150,3 +151,20 @@ def test_inbox_counts_and_oldest_match_each_queue_list(client, admin, noy, value
         assert (queues[name]["oldest_at"] is None) == (oldest is None), name
         if oldest is not None:
             assert datetime.fromisoformat(queues[name]["oldest_at"]) == datetime.fromisoformat(oldest), name
+
+
+def test_staff_desks_wait_for_the_second_sign_in_step(client, idp, admin, valuer, noy, monkeypatch) -> None:
+    def desks(user, **claims):
+        h = {"Authorization": "Bearer " + idp.token(sub=user.sub, roles=user.roles, **claims)}
+        me = client.get("/api/v1/me", headers=h).json()
+        return (me["second_step_needed"], client.get(ADMIN_DESK[0], headers=h).status_code,
+                client.get(VALUER_DESK[0], headers=h).status_code)
+
+    assert desks(admin) == (False, 200, 403) and desks(valuer) == (False, 403, 200)   # off by default
+    monkeypatch.setenv("STAFF_SECOND_STEP", "1")
+    for claims in ({}, {"amr": []}, {"amr": ["pwd"]}, {"amr": "otp"}):
+        assert desks(admin, **claims) == (True, 403, 403), claims
+        assert desks(valuer, **claims) == (True, 403, 403), claims
+    assert desks(admin, amr=["otp"]) == (False, 200, 403)
+    assert desks(valuer, amr=["otp"]) == (False, 403, 200)
+    assert desks(noy) == (False, 403, 403)                                            # customers are not asked

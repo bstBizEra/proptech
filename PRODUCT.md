@@ -31,9 +31,9 @@ BizProp+ is not a certified valuation, not proof of ownership, not a land regist
 
 ## Capabilities (built)
 
-Asset registration (who, where, deed); location by lists, map, GPS, Google Maps link or coordinates; deed capture with Lao OCR suggestions; documents with malware scanning; organisations and representatives; requests to be linked to an already-registered deed; indicative valuation with valuer review; market price evidence; notifications and push; Lao and English throughout.
+Asset registration (who, where, deed); location by lists, map, GPS, Google Maps link or coordinates; deed capture with Lao OCR suggestions; documents with malware scanning; organisations and representatives; requests to be linked to an already-registered deed; indicative valuation with valuer review; a record of loans a property secures, and a read-only valuation link for a lender; market price evidence; posts to sell, rent or find investment; land projects sold by plot, with requests to reserve; land prices by district with suggestions; notifications and push; Lao and English throughout.
 
-Coming (brand sub-lines, not built): BizProp+ Marketplace, Development, Intelligence.
+Coming (brand sub-lines, not built): BizProp+ Marketplace, Intelligence.
 
 ## Voice
 

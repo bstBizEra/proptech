@@ -185,6 +185,7 @@ class AssetSummary(BaseModel):
     asking_price: Decimal | None = None
     asking_currency: str = "LAK"
     status: str = "ACTIVE"
+    pledged: bool = Field(default=False, description="Its owner recorded a loan this property secures")
 
 
 class TitleParty(BaseModel):

@@ -1,0 +1,53 @@
+# Work Package — validates against contracts/schemas/work-package.schema.json
+id: WP-0162
+stage: 8
+objective: Let an owner record the loans a property secures, and let a lender who opens the owner's valuation link know that one exists.
+outcome: 'The asset page lists the loans the owner recorded, with lender, start and end date. The assets list marks a property that secures a loan. A lender who opens a shared valuation reads whether the owner recorded a loan, and that they should ask the land office.'
+problem: 'The operator asked for assets as collateral. An owner could already share a valuation with a lender, but nothing said whether the property already secured another loan.'
+scope:
+  in:
+  - apps/api asset/pledges.py with migration 0036 (asset.pledge)
+  - A yes or no on the shared valuation and on the asset summary
+  - apps/web panel on the asset page, a label in the assets list, a section on the shared valuation
+  out:
+  - Loan amounts, repayments, loan-to-value figures and credit decisions
+  - Registration at the land office, and any link to a bank
+  - The mobile app's own screens
+requirements:
+- NFR-PRV-01
+dependencies:
+- ref: "WP-0130 (share link for a lender)"
+  status: MET
+- ref: "WP-0161 (land plots)"
+  status: PENDING
+risks:
+- 'RISK: a lender takes the owner''s statement for a registry search - the page says BizProp+ has not checked it and to ask the land office'
+- 'RISK: another customer learns who an owner borrowed from - only people linked to the asset read the record, and the shared link never names the lender'
+authority:
+  risk_class: R2
+  grant: 'Operator on 2027-01-02: "continue develop until enterprise production, do not over coding", and "Asset as Collateral"'
+  protected_surfaces_touched:
+  - database migration 0036
+  - docs/security/permission-matrix.yaml (three new endpoints)
+roles:
+  proposer: Operator (task thread)
+  implementer: Implementation Agent (this runtime)
+  reviewer: Operator, through the pull request
+  verifier: CI jobs Database tests and Web E2E
+  conflict_analysis: Built on the WP-0161 branch; WP-0156 to WP-0161 merge first.
+budget:
+  timebox: one round
+  retry_limit: 2
+  circuit_breaker: If this needs loan amounts or a credit decision, stop and report
+acceptance_criteria:
+- Only people linked to the asset read, add or remove its loan records
+- A lender with a share link learns whether a loan is recorded, never the lender's name
+- An archived asset's records do not change
+evidence_obligations:
+- CI result of the Database tests (test_valuation_db.py, test_record_access_matrix_db.py) and Web E2E (valuation-review.spec.ts)
+rollback: git revert of the WP-0162 commit and downgrade to 0035, which drops the recorded loans; the table can also stay unused
+completion_conditions:
+- The pull request is merged by the operator
+invalidation_conditions:
+- The operator decides against keeping loan records
+status: IN_PROGRESS

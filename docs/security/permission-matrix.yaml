@@ -476,6 +476,33 @@ routes:
   platform_admin: deny
   sdd_action: property.edit
   gate: caller + _require_asset + require_active + If-Match version
+- method: GET
+  path: /api/v1/assets/{asset_id}/pledges
+  anonymous: deny
+  customer: deny
+  owner: allow
+  valuation_officer: deny
+  platform_admin: deny
+  sdd_action: property.read
+  gate: caller + _require_asset
+- method: POST
+  path: /api/v1/assets/{asset_id}/pledges
+  anonymous: deny
+  customer: deny
+  owner: allow
+  valuation_officer: deny
+  platform_admin: deny
+  sdd_action: property.edit
+  gate: caller + _require_asset + require_active
+- method: DELETE
+  path: /api/v1/assets/{asset_id}/pledges/{pledge_id}
+  anonymous: deny
+  customer: deny
+  owner: allow
+  valuation_officer: deny
+  platform_admin: deny
+  sdd_action: property.edit
+  gate: caller + _require_asset + require_active
 - method: POST
   path: /api/v1/asset-claims
   anonymous: deny
@@ -909,6 +936,186 @@ routes:
   sdd_action: none
   gate: caller + _require_admin
 - method: GET
+  path: /api/v1/posts
+  anonymous: allow
+  customer: allow
+  owner: allow
+  valuation_officer: allow
+  platform_admin: allow
+  sdd_action: none
+  gate: no caller dependency; approved and current posts only, no contact details (WP-0159)
+- method: GET
+  path: /api/v1/posts/{post_id}
+  anonymous: allow
+  customer: allow
+  owner: allow
+  valuation_officer: allow
+  platform_admin: allow
+  sdd_action: none
+  gate: no caller dependency; approved and current posts only (WP-0159)
+- method: GET
+  path: /api/v1/market/price-map
+  anonymous: deny
+  customer: allow
+  owner: allow
+  valuation_officer: allow
+  platform_admin: allow
+  sdd_action: none
+  gate: caller; one rounded price per district from checked prices only; marks the caller's own districts to the caller alone
+- method: GET
+  path: /api/v1/my/price-contributions
+  anonymous: deny
+  customer: scoped
+  owner: scoped
+  valuation_officer: scoped
+  platform_admin: scoped
+  sdd_action: none
+  gate: caller; only the caller's own contributions
+- method: POST
+  path: /api/v1/my/price-contributions
+  anonymous: deny
+  customer: allow
+  owner: allow
+  valuation_officer: allow
+  platform_admin: allow
+  sdd_action: none
+  gate: caller + ACTIVE account + consents, daily budget; counts only after a valuer verifies it
+- method: GET
+  path: /api/v1/my/posts
+  anonymous: deny
+  customer: scoped
+  owner: scoped
+  valuation_officer: scoped
+  platform_admin: scoped
+  sdd_action: none
+  gate: caller; only the caller's own posts
+- method: POST
+  path: /api/v1/my/posts
+  anonymous: deny
+  customer: allow
+  owner: allow
+  valuation_officer: allow
+  platform_admin: allow
+  sdd_action: none
+  gate: caller + ACTIVE account + consents, daily budget
+- method: PUT
+  path: /api/v1/my/posts/{post_id}
+  anonymous: deny
+  customer: deny
+  owner: allow
+  valuation_officer: deny
+  platform_admin: deny
+  sdd_action: none
+  gate: caller is the author (404 otherwise) + ACTIVE account + consents, daily budget
+- method: DELETE
+  path: /api/v1/my/posts/{post_id}
+  anonymous: deny
+  customer: deny
+  owner: allow
+  valuation_officer: deny
+  platform_admin: deny
+  sdd_action: none
+  gate: caller is the author (404 otherwise)
+- method: GET
+  path: /api/v1/posts/{post_id}/plots
+  anonymous: allow
+  customer: allow
+  owner: allow
+  valuation_officer: allow
+  platform_admin: allow
+  sdd_action: none
+  gate: no caller dependency; plots of an approved and current post only, nothing about requests (WP-0161)
+- method: GET
+  path: /api/v1/my/posts/{post_id}/plots
+  anonymous: deny
+  customer: deny
+  owner: allow
+  valuation_officer: deny
+  platform_admin: deny
+  sdd_action: none
+  gate: caller is the post's author (404 otherwise); includes the contact details customers sent them
+- method: POST
+  path: /api/v1/my/posts/{post_id}/plots
+  anonymous: deny
+  customer: deny
+  owner: allow
+  valuation_officer: deny
+  platform_admin: deny
+  sdd_action: none
+  gate: caller is the post's author (404 otherwise) + ACTIVE account; posts for sale only
+- method: PUT
+  path: /api/v1/my/plots/{plot_id}
+  anonymous: deny
+  customer: deny
+  owner: allow
+  valuation_officer: deny
+  platform_admin: deny
+  sdd_action: none
+  gate: caller is the post's author (404 otherwise) + ACTIVE account
+- method: DELETE
+  path: /api/v1/my/plots/{plot_id}
+  anonymous: deny
+  customer: deny
+  owner: allow
+  valuation_officer: deny
+  platform_admin: deny
+  sdd_action: none
+  gate: caller is the post's author (404 otherwise); not while a request is open
+- method: GET
+  path: /api/v1/my/plot-requests
+  anonymous: deny
+  customer: scoped
+  owner: scoped
+  valuation_officer: scoped
+  platform_admin: scoped
+  sdd_action: none
+  gate: caller; only the caller's own requests
+- method: POST
+  path: /api/v1/my/plot-requests
+  anonymous: deny
+  customer: allow
+  owner: allow
+  valuation_officer: allow
+  platform_admin: allow
+  sdd_action: none
+  gate: caller + ACTIVE account + consents, daily budget; an available plot of a public post, never one's own
+- method: DELETE
+  path: /api/v1/my/plot-requests/{request_id}
+  anonymous: deny
+  customer: deny
+  owner: allow
+  valuation_officer: deny
+  platform_admin: deny
+  sdd_action: none
+  gate: caller made the request (404 otherwise); not after the plot is sold
+- method: POST
+  path: /api/v1/my/plot-requests/{request_id}/decision
+  anonymous: deny
+  customer: deny
+  owner: allow
+  valuation_officer: deny
+  platform_admin: deny
+  sdd_action: none
+  gate: caller is the post's author (404 otherwise) + ACTIVE account
+- method: GET
+  path: /api/v1/admin/posts
+  anonymous: deny
+  customer: deny
+  owner: deny
+  valuation_officer: deny
+  platform_admin: allow
+  sdd_action: none
+  gate: caller + _require_admin
+- method: POST
+  path: /api/v1/admin/posts/{post_id}/decision
+  anonymous: deny
+  customer: deny
+  owner: deny
+  valuation_officer: deny
+  platform_admin: allow
+  sdd_action: none
+  gate: caller + _require_admin, never on one's own post
+- method: GET
   path: /health
   anonymous: allow
   customer: allow
@@ -917,3 +1124,12 @@ routes:
   platform_admin: allow
   sdd_action: none
   gate: liveness probe, no dependencies
+- method: GET
+  path: /ready
+  anonymous: allow
+  customer: allow
+  owner: allow
+  valuation_officer: allow
+  platform_admin: allow
+  sdd_action: none
+  gate: readiness probe, asks the database SELECT 1

@@ -55,6 +55,7 @@ SDD_GROUPS = {
     "evidence": "`docs.documents`, `docs.versions`",
     "identity_projection": "`iam.identities`, `iam.role_grants`",
     "outbox": "`integration.outbox`",
+    "posts": "none (property posts for sale, rent or investment, WP-0159)",
     "public": "none (Alembic bookkeeping)",
     "reference": "`ref.admin_units`, `property.pois`",
     "registry": "`registry.identity_links`, `property.interests`, `docs.extracted_fields`",
